@@ -1,4 +1,4 @@
-// WorldAtlas Tutorials: farm designs and other builds, kept on this device. Each has its video links and photos,
+// Farms (in the Minecraft app): farm designs and other builds, kept on this device. Each has its video links and photos,
 // a supply list (every block and how many, in stacks, and what isn't a block), how much space it takes in
 // blocks, and a 3D view of it built, layer by layer. Its layers are drawn here: pick a layer, paint it with
 // blocks (from a palette, or any block by search) or air, and build up the layers to the finished design.
@@ -57,7 +57,7 @@ function list() {
   };
   q.addEventListener('input', show); show();
   return el('div', {},
-    el('div', { class: 'tt-top' }, el('a', { class: 'tt-link', href: '../index.html', text: '‹ WorldAtlas' }), el('h1', { text: 'Tutorials' }), el('button', { type: 'button', class: 'btn primary', text: '+ New', onclick: () => { const d = blankDesign(); designs.push(d); save(); go({ name: 'edit', id: d.id }); } })),
+    el('div', { class: 'tt-top' }, el('a', { class: 'tt-link', href: '../../../index.html#/minecraft', text: '‹ Minecraft' }), el('h1', { text: 'Farms' }), el('button', { type: 'button', class: 'btn primary', text: '+ New', onclick: () => { const d = blankDesign(); designs.push(d); save(); go({ name: 'edit', id: d.id }); } })),
     el('p', { class: 'muted small', text: 'Farm designs and builds: videos, photos, what to gather, the space it takes, and a 3D view, layer by layer.' }),
     q, el('div', { class: 'tt-cats', role: 'tablist' }, cats.map((c) => el('button', { type: 'button', class: `chip${view.cat === c ? ' on' : ''}`, role: 'tab', 'aria-selected': String(view.cat === c), text: c, onclick: () => { view.cat = c; draw(); } }))),
     grid);
@@ -99,7 +99,7 @@ function designView(id) {
   const groups = [['block', 'Blocks'], ['plant', 'Plants (shown grown)'], ['liquid', 'Water and lava (source blocks)'], ['extra', 'Also needed']];
   const supplyText = () => [`${d.name}: ${f.w}×${f.l}×${f.h} blocks`, ...rows.map((r) => `${r.name}: ${r.count}${r.count >= 64 ? ` (${r.stacks})` : ''}`)].join('\n');
   return el('div', {},
-    el('div', { class: 'tt-top' }, el('button', { type: 'button', class: 'tt-link', text: '‹ Tutorials', onclick: () => go({ name: 'list', cat: 'All', q: '' }) }), el('h1', { text: d.name }), el('button', { type: 'button', class: 'btn', text: 'Edit', onclick: () => go({ name: 'edit', id: d.id }) })),
+    el('div', { class: 'tt-top' }, el('button', { type: 'button', class: 'tt-link', text: '‹ Farms', onclick: () => go({ name: 'list', cat: 'All', q: '' }) }), el('h1', { text: d.name }), el('button', { type: 'button', class: 'btn', text: 'Edit', onclick: () => go({ name: 'edit', id: d.id }) })),
     el('p', { class: 'muted small', text: d.category }),
     v3,
     el('div', { class: 'layerbar' }, el('span', { class: 'small', text: 'Build up' }), slider, layerLabel),

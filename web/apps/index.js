@@ -33,7 +33,12 @@ export const APPS = [
   { id: 'socials', name: 'Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Feed', href: '#/socials', cat: 'creativity', load: () => import('./socials/socials.js') },
   { id: 'inkling', name: 'Inkling', icon: '🖍️', tint: 'ink', note: 'Sketch it · Search it', href: 'apps/inkling/index.html', cat: 'creativity' },
   { id: 'games', name: 'Games', icon: '🦊', tint: 'fox', note: 'Fox Games', href: 'apps/games/fox/index.html', cat: 'games' },
-  { id: 'worldatlas', name: 'WorldAtlas', icon: '🗺️', tint: 'green', note: 'Minecraft world map', href: 'apps/worldatlas/index.html', cat: 'games' },
+  // Minecraft: an app of three. WorldAtlas (the world map, a page of its own: the minecraft repository's build), Farms
+  // (farm designs: 3D layers, supply lists: a page of its own beside it) and Design (a photo made into block art).
+  { id: 'minecraft', name: 'Minecraft', icon: '⛏️', tint: 'green', note: 'WorldAtlas · Farms · Design', href: '#/minecraft', cat: 'games', load: () => import('./minecraft/minecraft.js') },
+  { id: 'worldatlas', name: 'WorldAtlas', icon: '🗺️', tint: 'green', note: 'Your world\'s map', href: 'apps/worldatlas/index.html', parent: 'minecraft', home: false },
+  { id: 'farms', name: 'Farms', icon: '🌾', tint: 'amber', note: 'Farm designs in 3D · Supply lists', href: 'apps/worldatlas/tutorials/index.html', parent: 'minecraft', home: false },
+  { id: 'mcdesign', name: 'Design', icon: '🎨', tint: 'pink', note: 'A photo made into block art', href: '#/mcdesign', parent: 'minecraft', home: false, load: () => import('./minecraft/design.js') },
   { id: 'tradedesk', name: 'Trade Desk', icon: '🏈', tint: 'blue', note: 'LHS fantasy trades', href: 'apps/tradedesk/index.html', cat: 'creativity' },
   // Settings: the ⚙ at the top right of the home screen, not a tile.
   { id: 'settings', name: 'Settings', icon: '⚙️', tint: 'gray', note: 'Home screen · Colors · Jobs', href: '#/settings', home: false, load: () => import('./settings/settings.js') },
@@ -87,7 +92,8 @@ export function homeApps(order = null) {
   const list = APPS.filter((a) => a.home !== false);
   if (!Array.isArray(order)) return list;
   // (Updates became Weather and Sports: they take its place. QR went into Files → Scan.)
-  order = order.flatMap((id) => (id === 'updates' ? ['weather', 'sports'] : id === 'qr' ? [] : [id]));
+  // (WorldAtlas went into Minecraft: it takes its place.)
+  order = order.flatMap((id) => (id === 'updates' ? ['weather', 'sports'] : id === 'qr' ? [] : id === 'worldatlas' ? ['minecraft'] : [id]));
   order = order.filter((id, i) => order.indexOf(id) === i);
   const pos = new Map(order.map((id, i) => [id, i]));
   return [...list].sort((a, b) => (pos.get(a.id) ?? 1e9 + list.indexOf(a)) - (pos.get(b.id) ?? 1e9 + list.indexOf(b)));

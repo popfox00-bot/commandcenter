@@ -8,7 +8,7 @@ A personal, phone-first app. Its home screen is in three parts:
   **Updates** page (Calendar, Weather, Sports and **Packages**), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units** and **Laundry Timer**.
 - **Creativity**: **Rap**, **Socials**, **Inkling** and **Trade Desk**.
-- **Games**: **Games** (Fox Games) and **WorldAtlas** (the Minecraft world map).
+- **Games**: **Games** (Fox Games) and **Minecraft** (WorldAtlas, Farms and Design).
 
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
 **Update to Latest Version**). The version is at the top right of every screen of the app's own (each app
@@ -61,6 +61,8 @@ its own tab bar.
   store section with an icon per food, remembering the exact brand (with a photo) of what you buy.
 - **[Games](#games)**: Fox Games (Best Move, Checkers, That One Ad, Spelling Bee, Daily Word,
   Solitaire, Tile Match, Blackjack, Basketball Draft).
+- **[Minecraft](#minecraft)**: WorldAtlas (the world map), Farms (farm designs in 3D) and Design (a photo
+  made into block art, with its materials and placement map).
 - **[Trade Desk](#trade-desk)**: the LHS Fantasy Football trade analyzer.
 - **[Settings](#settings)**: the app's background color, a preset or any color.
 - **Look:** every button is clearly outlined from the background (on any background color), its text
@@ -1789,25 +1791,33 @@ copies of the `laundrytimer` and `inkling` repositories' pages, with the Home li
 their own manifests and service workers left out (Command Center's keeps them offline). Inkling's folder also
 has `api/status` answering `{"configured":false}`: there's no Inkling server here, so it goes straight to its
 browser mode. To bring in newer versions, copy their pages again and make the same changes. Games played
-in the app go into Fox Games; WorldAtlas is its own app.
+in the app go into Fox Games; Minecraft is its own app.
 
-## WorldAtlas
+## Minecraft
+
+**Minecraft** (⛏️ on Home, under Games) holds three apps, each with a **‹ Minecraft** link back:
+**WorldAtlas** (the map), **Farms** (farm designs with 3D views) and **Design** (a photo made into block art).
+
+### WorldAtlas
 
 **WorldAtlas** opens the Minecraft Bedrock world map (Overworld biomes from the seed, your own markers,
 measuring, the Nether and End (without terrain there: the generator's Nether and End don't match Bedrock),
 experimental structure suggestions learnt from your finds (Overworld villages, outposts, monuments, mansions and
 temples, checked against the biomes; Nether bastions and fortresses; End Cities), Bedrock slime chunks, a portal
-planner; optional sync through its own Apps Script) as its own page, with a **‹ Home**
+planner; optional sync through its own Apps Script) as its own page, with a **‹ Minecraft**
 link at the bottom left. `web/apps/worldatlas/` is the build of the `minecraft` repository (`npm ci && npm run
 build`, its `dist/`), with the Home link and a phone layout (`cc-frame.css`: bigger buttons, the tools in one row,
 every text box at 16px so iPhone Safari doesn't zoom in; the viewport's `maximum-scale=1`; the readout above
-📚 Tutorials and ‹ Home) and Command Center's icon added; Command Center's
+‹ Minecraft) and Command Center's icon added; Command Center's
 service worker keeps it offline. Its markers and settings are kept in the browser under this site, so they're
 the same as the standalone WorldAtlas on the same site. To bring in a newer WorldAtlas, build that repository
-again, replace the folder's `index.html` and `assets/`, and make the same additions.
+again, replace the folder's `index.html` and `assets/`, and make the same additions (the link goes to
+`../../index.html#/minecraft`).
 
-**Tutorials** (📚 Tutorials, above ‹ Home in WorldAtlas; `web/apps/worldatlas/tutorials/`, Command Center's own,
-so a newer WorldAtlas build keeps it: add the link again) keeps farm designs and other builds on this device:
+### Farms
+
+**Farms** (🌾 in Minecraft; `web/apps/worldatlas/tutorials/`, Command Center's own, so a newer WorldAtlas build
+keeps it) keeps farm designs and other builds on this device:
 - Each design has its **video links** and written guides, **photos**, a **supply list** (every block and how many,
   in stacks of 64; the plants shown grown listed apart; water and lava as source blocks; and what isn't a block,
   such as villagers or a zombie, as extras; Copy puts it on the clipboard), the **space it takes** in blocks
@@ -1822,6 +1832,26 @@ so a newer WorldAtlas build keeps it: add the link again) keeps farm designs and
   for its videos and a written guide; the automatic ones are laid out for their shape and materials (which way
   the observers and pistons face is in their notes). Change or delete any; one deleted isn't added back. Designs
   and photos are kept in IndexedDB (photos as their bytes), offline like the rest of the app.
+
+### Design
+
+**Design** (🎨 in Minecraft; `web/apps/minecraft/design.js`, its work in `design-core.js`) turns a photo into
+Minecraft block art, all on this device:
+- **🖼 Choose a photo**: it's cut into a grid of squares; each square's colour is the average of the pixels in
+  it, and each is matched to the nearest block colour (by how different colours look to the eye: CIELAB).
+- Two designs at once: **Standard** (easier: 32, 48, 64 or 80 blocks across) and **Large** (more detail: 96,
+  128, 160 or 192 across); the height follows the photo's shape.
+- **Blocks to use**: Concrete, Wool, Terracotta, Stone, wood & sand (on to start) and Metal & gem blocks (off).
+  **Building it as** a wall (rows counted from the bottom, the way you build up) or a floor (rows from the top);
+  **Smoother shading** scatters blocks to blend colours (dithering). The choices are remembered.
+- Each design shows its size, how many blocks and kinds, and shulker boxes (or stacks) needed; the block picture
+  beside the photo; the **Materials** list (each block with a letter code, how many, in stacks of 64, the total);
+  the **Placement map** in 16 × 16 sections (named like A3: columns A, B… from the left, rows 1, 2… from where you
+  start; tap one on the overview) with each block's code by column and row; and **Row by row**, each row of the
+  section as runs ("5 Clay, 11 White Concrete"), left to right.
+- **Save the picture** (PNG), **Save the placement map** (the whole map with its codes and a legend, PNG) and
+  **Save the materials list** (CSV).
+- The block colours are each block's typical colour, so a block can look a little different in the game.
 
 ## Trade Desk
 
@@ -1878,7 +1908,7 @@ browser lets it keep, which depends on the phone's free space; each kind of data
 with its size and Clear where it can go), **Protect it** (asks the browser not to clear the app's data when
 the phone's low on space), **Google Drive (Saved Files)** (your whole Drive's used and total space: needs the
 Saved Files script at version 5, which adds a `quota` action), and the app's own **limits** (25 MB a file to
-Saved Files, Socials' video and post limits, Tutorials' design size, and so on).
+Saved Files, Socials' video and post limits, Farms' design size, and so on).
 
 **Diagnostics** shows what's loaded on the phone (the face mesh, the face-part maps, face-api, the
 upscaler) and how long each took, how long the last face swap took step by step (finding the faces, the

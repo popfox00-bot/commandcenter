@@ -1,4 +1,4 @@
-// WorldAtlas Tutorials: reached from WorldAtlas; the farms it starts with (3D, supply list, space needed);
+// Minecraft → Farms (once WorldAtlas' Tutorials): reached from the Minecraft app; the farms it starts with (3D, supply list, space needed);
 // a new design drawn layer by layer (palette, search, air), its supply list, a video link; kept after a reload.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,12 +23,18 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-test('Tutorials: from WorldAtlas; a farm\'s 3D view, supply list and size; a design drawn layer by layer, kept after a reload', async () => {
+test('Farms: from the Minecraft app (WorldAtlas just the map, back to Minecraft); a farm\'s 3D view, supply list and size; a design drawn layer by layer, kept after a reload', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}apps/worldatlas/index.html`);
-  await page.getByRole('link', { name: '📚 Tutorials' }).click();
-  await page.getByRole('heading', { name: 'Tutorials' }).waitFor();
+  // Minecraft: WorldAtlas, Farms and Design. WorldAtlas is just the map now (no Tutorials), back to Minecraft.
+  await page.goto(`${origin}${BASE}index.html#/minecraft`);
+  assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design']);
+  await page.getByRole('link', { name: /WorldAtlas/ }).click();
+  await page.waitForURL(/apps\/worldatlas\/index\.html/);
+  assert.equal(await page.getByRole('link', { name: '📚 Tutorials' }).count(), 0);
+  await page.getByRole('link', { name: '‹ Minecraft' }).click();
+  await page.getByRole('link', { name: /Farms/ }).click();
+  await page.getByRole('heading', { name: 'Farms' }).waitFor();
   assert.ok(await page.locator('.card').count() >= 5, 'the farms it starts with');
   // A farm: its 3D view drawn, the space it takes, its supply list, built up layer by layer.
   await page.getByRole('button', { name: /Automatic Sugar Cane Farm/ }).click();
@@ -40,7 +46,7 @@ test('Tutorials: from WorldAtlas; a farm\'s 3D view, supply list and size; a des
   await page.getByLabel('Layers shown').fill('1'); assert.ok((await painted()) < all, 'fewer layers, less of it');
   assert.ok(await page.getByRole('link', { name: 'Videos (YouTube)' }).count());
   // A new design: 3×3, two layers.
-  await page.getByRole('button', { name: '‹ Tutorials' }).click();
+  await page.getByRole('button', { name: '‹ Farms' }).click();
   await page.getByRole('button', { name: '+ New' }).click();
   await page.getByLabel('Name').fill('My hut'); await page.getByLabel('Name').dispatchEvent('change');
   await page.getByLabel('Width').fill('3'); await page.getByLabel('Depth').fill('3'); await page.getByLabel('Layers').fill('2');
@@ -67,4 +73,35 @@ test('Tutorials: from WorldAtlas; a farm\'s 3D view, supply list and size; a des
   assert.equal(await page.getByRole('link', { name: 'Build video' }).getAttribute('href'), 'https://youtu.be/dQw4w9WgXcQ');
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test('Minecraft → Design: a picture made into blocks, Standard and Large; materials, the placement map by section, row by row, saved', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/minecraft`);
+  await page.getByRole('link', { name: /Design/ }).click();
+  await page.waitForURL(/#\/mcdesign$/);
+  // (A picture: a red sky over a blue sea, a white sun, 800 × 450.)
+  const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 800; c.height = 450; const x = c.getContext('2d'); x.fillStyle = '#a12722'; x.fillRect(0, 0, 800, 225); x.fillStyle = '#2c2e8f'; x.fillRect(0, 225, 800, 225); x.fillStyle = '#f4f4f4'; x.beginPath(); x.arc(400, 120, 60, 0, Math.PI * 2); x.fill(); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  await page.locator('#mcd-photo').setInputFiles({ name: 'sunset.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.getByRole('tab', { name: 'Standard · 64×36' }).waitFor();
+  const stats = async () => (await page.locator('.mcd-stats').innerText()).replace(/\s+/g, ' ');
+  assert.match(await stats(), /^64×36 blocks wide × high 2,304 blocks \d+ kinds 1\.3 shulker boxes$/);
+  const names = await page.locator('.mcd-mats tbody td:nth-child(2)').allTextContents();
+  assert.ok(names.slice(0, 3).some((n) => /Red/.test(n)) && names.slice(0, 3).some((n) => /Blue/.test(n)) && names.some((n) => /White/.test(n)), names.join(', '));
+  assert.match(await page.locator('.mcd-mats tfoot').innerText(), /2,304/);
+  // The placement map: 4 × 3 sections of 16 (a wall: rows from the bottom); a section's rows spelled out.
+  await page.getByText(/In 12 sections of 16 × 16/).waitFor();
+  assert.match(await page.locator('.mcd-sec strong').textContent(), /^Section A3: columns 1–16, rows 21–36$/);
+  const rows = page.locator('.mcd-rows li'); assert.equal(await rows.count(), 16);
+  assert.match(await rows.first().textContent(), /^Row 21: .*16 Red/);
+  // Large: twice the detail.
+  await page.getByRole('tab', { name: 'Large · 128×72' }).click();
+  assert.match(await stats(), /^128×72 blocks wide × high 9,216 blocks \d+ kinds 5\.3 shulker boxes$/);
+  // Saved: the materials list.
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '📋 Save the materials list' }).click()]);
+  assert.equal(dl.suggestedFilename(), 'sunset-large-materials.csv');
+  const csv = (await import('node:fs')).readFileSync(await dl.path(), 'utf8'); assert.match(csv, /^Code,Block,Blocks,Stacks\nA,"/); assert.match(csv, /In all,9216/);
+  assert.deepEqual(errors, []);
+  await context.close();
 });

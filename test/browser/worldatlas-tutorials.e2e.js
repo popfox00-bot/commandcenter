@@ -28,7 +28,7 @@ test('Farms: from the Minecraft app (WorldAtlas just the map, back to Minecraft)
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   // Minecraft: WorldAtlas, Farms and Design. WorldAtlas is just the map now (no Tutorials), back to Minecraft.
   await page.goto(`${origin}${BASE}index.html#/minecraft`);
-  assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design']);
+  assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design', 'Map Art Builder']);
   await page.getByRole('link', { name: /WorldAtlas/ }).click();
   await page.waitForURL(/apps\/worldatlas\/index\.html/);
   assert.equal(await page.getByRole('link', { name: '📚 Tutorials' }).count(), 0);
@@ -102,6 +102,81 @@ test('Minecraft → Design: a picture made into blocks, Standard and Large; mate
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '📋 Save the materials list' }).click()]);
   assert.equal(dl.suggestedFilename(), 'sunset-large-materials.csv');
   const csv = (await import('node:fs')).readFileSync(await dl.path(), 'utf8'); assert.match(csv, /^Code,Block,Blocks,Stacks\nA,"/); assert.match(csv, /In all,9216/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Minecraft → Design → 🧊 3D model: a checked .mapart3d.json, the same each time, top = the design; 128 × 128 in under 2 s at phone speed', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/mcdesign`);
+  // (A square picture with detail: stripes of colour and light, 512 × 512, so Large is 128 × 128.)
+  const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); for (let i = 0; i < 16; i++) { x.fillStyle = `hsl(${i * 23}, 70%, ${20 + (i % 5) * 15}%)`; x.fillRect(0, i * 32, 512, 32); } x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  await page.locator('#mcd-photo').setInputFiles({ name: 'stripes.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.getByRole('tab', { name: 'Large · 128×128' }).click();
+  // The 2D design is as it was; the 3D model is below it, with its size.
+  assert.match((await page.locator('.mcd-stats').innerText()).replace(/\s+/g, ' '), /^128×128 blocks wide × high 16,384 blocks/);
+  await page.getByRole('heading', { name: '🧊 3D model' }).waitFor();
+  assert.match(await page.getByLabel('3D model size').textContent(), /^128 wide × 8 high × 128 deep · [\d,]+ blocks \(16,384 design \+ [\d,]+ filler\)$/);
+  await page.getByLabel('Tallest').selectOption('32'); await page.getByLabel('Steps').selectOption('0'); await page.getByLabel('Shape').selectOption('solid');
+  assert.match(await page.getByLabel('3D model size').textContent(), /^128 wide × 32 high × 128 deep · [\d,]+ blocks$/);
+  // At about a phone's speed (the CPU slowed 4×): saved, checked, timed.
+  const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const save = async () => { const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '🧊 Save the 3D model' }).click()]); await page.getByText(/^Saved stripes-large\.mapart3d\.json/).waitFor(); return dl; };
+  const dl1 = await save();
+  const secs = Number((await page.getByText(/^Saved stripes-large/).textContent()).match(/made in ([\d.]+) s/)[1]);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  console.log(`# 128×128 solid, 32 high, CPU 4× slower: ${secs} s`);
+  assert.ok(secs < 2, `${secs} s`);
+  assert.equal(dl1.suggestedFilename(), 'stripes-large.mapart3d.json');
+  const fs = await import('node:fs'); const a = fs.readFileSync(await dl1.path());
+  const dl2 = await save(); const b = fs.readFileSync(await dl2.path());
+  assert.ok(a.equals(b), 'the same picture and settings: the same bytes');
+  const { validateModel } = await import('../../web/apps/minecraft/design-3d.js');
+  const m = JSON.parse(a.toString('utf8')); validateModel(m);
+  assert.deepEqual(m.size, [128, 32, 128]); assert.equal(m.format, 'mapart-3d'); assert.equal(m.version, 1);
+  // (From above: the picture's top-left white square is at the north-west corner, x 0–15, z 0–15.)
+  const top = new Map(); for (const [x, y, z, i] of m.blocks) { const k = z * 128 + x; if (!top.has(k) || y > top.get(k)[0]) top.set(k, [y, m.palette[i]]); }
+  assert.equal(top.size, 128 * 128);
+  for (const [x, z] of [[2, 2], [10, 12]]) assert.match(top.get(z * 128 + x)[1], /white|snow|quartz/, `${x},${z}`);
+  assert.doesNotMatch(top.get(2 * 128 + 100)[1], /white|snow|quartz/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Minecraft → Map Art Builder: the sample, a design sent from Design (flat and 3D), made into a .mcaddon', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/minecraft`);
+  await page.getByRole('link', { name: /Map Art Builder/ }).click();
+  await page.waitForURL(/#\/mapart$/);
+  // The sample: 32 × 32, flat with stone under it, one command.
+  assert.match((await page.getByRole('group', { name: 'The add-on' }).innerText()).replace(/\s+/g, ' '), /^32×32 blocks wide × long 2,048 blocks placed 1 build command$/);
+  assert.equal(await page.getByLabel('Commands to run').textContent(), '/function mapart/sunset\n/function mapart/sunset/done');
+  const { readZip } = await import('../../web/lib/zip.js'); const fs = await import('node:fs');
+  const make = async () => { const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '⬇️ Make the add-on' }).click()]); return dl; };
+  const unzip = async (dl) => Object.fromEntries((await readZip(new Blob([fs.readFileSync(await dl.path())]))).map((f) => [f.name, f.bytes]));
+  let dl = await make(); assert.equal(dl.suggestedFilename(), 'MapArt_sunset.mcaddon');
+  let f = await unzip(dl); assert.ok(f['MapArt_sunset/manifest.json'] && f['MapArt_sunset/structures/mapart_sunset_0_0.mcstructure'] && f['MapArt_sunset/pack_icon.png']);
+  await page.getByText(/^Saved MapArt_sunset\.mcaddon/).waitFor();
+  // From Design: a picture, sent flat, then as a 3D model.
+  await page.goto(`${origin}${BASE}index.html#/mcdesign`);
+  const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#a12722'; x.fillRect(0, 0, 320, 80); x.fillStyle = '#e9ecec'; x.fillRect(0, 80, 320, 80); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  await page.locator('#mcd-photo').setInputFiles({ name: 'flag.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.getByRole('tab', { name: 'Standard · 64×32' }).waitFor();
+  await page.getByRole('button', { name: '🧱 Add-on (flat)' }).click();
+  await page.waitForURL(/#\/mapart$/);
+  await page.getByText('From Design · standard').waitFor();
+  assert.match((await page.getByRole('group', { name: 'The add-on' }).innerText()).replace(/\s+/g, ' '), /^64×32 blocks wide × long 4,096 blocks placed/);
+  assert.equal(await page.getByLabel('Art name').inputValue(), 'flag-standard');
+  // (Back in Design, the picture again: Design starts afresh each time it's opened.)
+  await page.goto(`${origin}${BASE}index.html#/mcdesign`); await page.locator('#mcd-photo').setInputFiles({ name: 'flag.png', mimeType: 'image/png', buffer: Buffer.from(png) }); await page.getByRole('tab', { name: 'Standard · 64×32' }).waitFor();
+  await page.getByRole('button', { name: '🧱 Add-on (3D)' }).click();
+  await page.waitForURL(/#\/mapart$/);
+  await page.getByRole('group', { name: '3D view' }).waitFor();
+  assert.match((await page.getByRole('group', { name: 'The add-on' }).innerText()).replace(/\s+/g, ' '), /^64×\d+×32 wide × tall × deep [\d,]+ blocks placed 1 build command$/);
+  dl = await make(); assert.equal(dl.suggestedFilename(), 'MapArt_flag_standard_3d.mcaddon');
+  f = await unzip(dl); const man = JSON.parse(new TextDecoder().decode(f['MapArt_flag_standard_3d/manifest.json'])); assert.match(man.header.description, /^3D build 64×\d+×32/);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -2195,3 +2195,5 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .mcd-rows { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; font-size: .9rem; }
 .mcd-rows li { padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); line-height: 1.9; }
 .mcd-run { white-space: nowrap; }
+.mcd-3d { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mcd-3d h3 { margin: 0; }

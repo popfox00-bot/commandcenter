@@ -2,10 +2,12 @@
 // matched to the nearest block (design-core.js), in two sizes: Standard (fewer, bigger pixels: easier to build) and
 // Large (more pixels: more like the photo). For each: the picture in blocks, the materials list (every block, how
 // many, in stacks and shulker boxes, each with a short code), and the placement map: the design in 16 × 16 sections,
-// each block's code in its square, and each row spelled out as runs, in the order you'd build it. All on this phone.
+// each block's code in its square, and each row spelled out as runs, in the order you'd build it; and 🧊 a 3D model of it
+// for the Map Art Builder (design-3d.js). All on this phone.
 import { el, fill, store } from '../../lib/dom.js';
 import { downloadBlob, shareFiles, canShareFiles } from '../../lib/files.js';
 import { GROUPS, paletteOf, gridSize, cellColors, blocksFor, materials, stacksOf, rowRuns } from './design-core.js';
+import { DEFAULTS_3D, FILLERS, EXT, MIME, designModel, designModelCount, modelJSON } from './design-3d.js';
 
 const KEY = 'cc.mcdesign.options';
 const DEFAULTS = { groups: GROUPS.filter((g) => g.on).map((g) => g.id), standard: 64, large: 128, dither: false, build: 'wall' };
@@ -15,7 +17,7 @@ const colLabel = (n) => { let s = ''; n += 1; while (n > 0) { const m = (n - 1) 
 const inkOn = (rgb) => (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 140 ? '#111' : '#fff');
 
 export function mount(host) {
-  const o = { ...DEFAULTS, ...store.json(KEY, {}) }; const save = () => store.set(KEY, JSON.stringify(o));
+  const o = { ...DEFAULTS, ...store.json(KEY, {}) }; o.m3 = { ...DEFAULTS_3D, ...(o.m3 ?? {}) }; const save = () => store.set(KEY, JSON.stringify(o));
   let photo = null; let photoName = 'design'; let designs = null; let scale = 'standard'; let section = { sx: 0, sy: 0 };
   const input = el('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', id: 'mcd-photo' });
   input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; if (f) openPhoto(f); });
@@ -51,7 +53,7 @@ export function mount(host) {
     if (!photo) return;
     status.textContent = 'Matching blocks…';
     const palette = paletteOf(o.groups);
-    const one = (long) => { const { w, h } = gridSize(photo.W, photo.H, long); const cells = blocksFor(cellColors(photo.rgba, photo.W, photo.H, w, h), w, h, palette, { dither: o.dither }); return { w, h, cells, palette, ...materials(cells, palette) }; };
+    const one = (long) => { const { w, h } = gridSize(photo.W, photo.H, long); const colors = cellColors(photo.rgba, photo.W, photo.H, w, h); const cells = blocksFor(colors, w, h, palette, { dither: o.dither }); return { w, h, cells, colors, palette, ...materials(cells, palette) }; };
     designs = { standard: one(o.standard), large: one(o.large) }; section = { sx: 0, sy: 0 };
     status.textContent = ''; draw();
   }
@@ -108,6 +110,7 @@ export function mount(host) {
         el('button', { type: 'button', class: 'btn', text: '🖼 Save the picture', onclick: () => saveCanvas(render(d, { cell: Math.max(4, Math.floor(1600 / Math.max(d.w, d.h))) }), `${photoName}-${scale}.png`) }),
         el('button', { type: 'button', class: 'btn', text: '🗺 Save the placement map', onclick: () => saveCanvas(withLegend(d, render(d, { cell: 24, codes: true, map: true })), `${photoName}-${scale}-map.png`) }),
         el('button', { type: 'button', class: 'btn ghost', text: '📋 Save the materials list', onclick: () => downloadBlob(new Blob([csv(d)], { type: 'text/csv' }), `${photoName}-${scale}-materials.csv`) })),
+      model3d(d),
       el('h3', { text: '🧱 Materials' }),
       el('table', { class: 'mcd-mats' }, el('thead', {}, el('tr', {}, ['Code', 'Block', 'Blocks', 'Stacks'].map((t) => el('th', { text: t })))),
         el('tbody', {}, d.list.map((m) => el('tr', {}, el('td', {}, el('span', { class: 'mcd-code', style: { background: m.block.hex, color: inkOn(m.block.rgb) }, text: m.code })), el('td', { text: m.block.name }), el('td', { class: 'num', text: m.count.toLocaleString() }), el('td', { class: 'num', text: stacksOf(m.count).words })))),
@@ -117,6 +120,42 @@ export function mount(host) {
       el('div', { class: 'mcd-mapwrap' }, ov, el('div', { class: 'mcd-sec' }, el('strong', { text: `Section ${secName}: columns ${x0 + 1}–${x0 + sw}, rows ${Math.min(rowNo(d, y0), rowNo(d, y0 + sh - 1))}–${Math.max(rowNo(d, y0), rowNo(d, y0 + sh - 1))}` }), el('div', { class: 'mcd-secmap-scroll' }, secMap))),
       el('h3', { text: `🧭 Row by row · section ${secName}` }),
       el('ol', { class: 'mcd-rows' }, ys.map((y) => el('li', {}, el('strong', { text: `Row ${rowNo(d, y)}: ` }), runsOf(y).flatMap((r, k) => [k ? ', ' : '', el('span', { class: 'mcd-run' }, el('span', { class: 'mcd-code small-code', style: { background: d.palette[r.i].hex, color: inkOn(d.palette[r.i].rgb) }, text: d.codes.get(r.i) }), ` ${r.n} ${d.palette[r.i].name}`)])))));
+  }
+
+  /** 🧊 3D model: its shape and height, how many blocks it takes, and Save (a .mapart3d.json for the Map Art Builder). */
+  function model3d(d) {
+    const m = o.m3; const info = el('p', { class: 'small', role: 'status', 'aria-label': '3D model size' }); const msg = el('p', { class: 'small muted', role: 'status' });
+    const sel = (label, key, choices, num = true) => { const s = el('select', { 'aria-label': label }, choices.map(([v, t]) => el('option', { value: String(v), text: t, selected: m[key] === v }))); s.addEventListener('change', () => { m[key] = num ? Number(s.value) : s.value; save(); redraw(); }); return el('label', { class: 'field' }, el('span', { text: label }), s); };
+    const chk = (label, key) => { const c = el('input', { type: 'checkbox', checked: m[key] }); c.addEventListener('change', () => { m[key] = c.checked; save(); redraw(); }); return el('label', { class: 'check' }, c, el('span', { text: label })); };
+    const box = el('section', { class: 'mcd-3d', 'aria-label': '3D model' });
+    function redraw() {
+      let line = '';
+      try { const c = designModelCount(d, d.colors, m); line = `${c.size[0]} wide × ${c.size[1]} high × ${c.size[2]} deep · ${c.blocks.toLocaleString()} blocks${m.shape === 'surface' ? ` (${c.design.toLocaleString()} design + ${c.filler.toLocaleString()} filler)` : ''}`; } catch (e) { line = e.message; }
+      fill(box,
+        el('h3', { text: '🧊 3D model' }),
+        el('p', { class: 'small muted', text: 'For the Map Art Builder: it lies flat, so from above it\'s this design (the picture\'s top is north). Its height comes from how light each pixel is.' }),
+        el('div', { class: 'mcd-row' },
+          sel('Shape', 'shape', [['surface', 'Coloured top on a filler base'], ['solid', 'Solid colour columns']], false),
+          sel('Tallest', 'height', [4, 8, 16, 32, 64].map((n) => [n, `${n} blocks`])),
+          sel('Steps', 'steps', [[2, '2 levels'], [3, '3 levels'], [4, '4 levels'], [6, '6 levels'], [8, '8 levels'], [0, 'Every level']]),
+          ...(m.shape === 'surface' ? [sel('Filler', 'filler', FILLERS.map(([id, name]) => [id, name]), false)] : [])),
+        el('div', { class: 'row wrap' }, chk('Dark parts high', 'darkHigh'), chk('Smooth bumps', 'smooth')),
+        (info.textContent = line, info),
+        el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn', text: '🧊 Save the 3D model', onclick: saveModel })),
+        msg);
+    }
+    function saveModel() {
+      msg.textContent = 'Making the 3D model…';
+      setTimeout(() => {
+        try {
+          const t0 = performance.now(); const text = modelJSON(designModel(d, d.colors, m)); const secs = (performance.now() - t0) / 1000;
+          const name = `${photoName}-${scale}${EXT}`; const f = new File([text], name, { type: MIME });
+          if (canShareFiles([f])) shareFiles([f], name).catch(() => downloadBlob(f, name)); else downloadBlob(f, name);
+          msg.textContent = `Saved ${name} (checked; made in ${secs.toFixed(1)} s).`;
+        } catch (e) { msg.textContent = `Couldn't make the 3D model: ${e.message}`; }
+      }, 0);
+    }
+    redraw(); return box;
   }
 
   /** The map with its key underneath (each code, its block and how many). */

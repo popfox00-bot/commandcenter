@@ -1852,6 +1852,24 @@ Minecraft block art, all on this device:
 - **Save the picture** (PNG), **Save the placement map** (the whole map with its codes and a legend, PNG) and
   **Save the materials list** (CSV).
 - The block colours are each block's typical colour, so a block can look a little different in the game.
+- **🧊 3D model** (below the save buttons; `design-3d.js`) saves the design as a block model for the Map Art
+  Builder: `<photo>-<size>.mapart3d.json` (`application/json`): `{"format":"mapart-3d","version":1,"size":[W,H,D],
+  "palette":[…],"blocks":[[x,y,z,i],…]}`. It lies flat, so from above it's the 2D design: x is east (the picture's
+  left → right), y is up, z is south (the picture's top row is north, z 0); the lowest corner is 0, 0, 0 and size is
+  one more than the highest x, y, z. Each column's height comes from how light that pixel is (lightest highest, or
+  **Dark parts high**), spread over **Tallest** (4–64 blocks) in a few **Steps** or every level, with **Smooth
+  bumps** (each pixel's brightness averaged with its neighbours) or not. Two **Shapes**:
+  - **Coloured top on a filler base**: only the top block of each column is the design's; under it the **Filler**
+    (stone, cobblestone, dirt or deepslate) goes just deep enough to close the sides where the height changes, and
+    down to the ground around the edges (sand always has a block under it).
+  - **Solid colour columns**: each column is the design's block from the ground up.
+  The size and block count show before saving. Palette entries are Bedrock ids (terracotta is
+  `minecraft:hardened_clay`, a snow block `minecraft:snow`, bricks `minecraft:brick_block`, nether bricks
+  `minecraft:nether_brick`; entries may also be `{"name","states"}`), each once; there's no air; blocks are listed by
+  y, then z, then x, so the same photo and settings always give the same bytes. Every export is checked first
+  (whole numbers ≥ 0 inside the size, no two blocks in one place, real palette entries, no air, at most 2048 wide,
+  2048 deep, 384 high and 9,000,000 blocks), with a clear message if it's over. A 128 × 128 design takes well under
+  a second.
 
 ## Trade Desk
 

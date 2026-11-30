@@ -105,3 +105,41 @@ test('Minecraft → Design: a picture made into blocks, Standard and Large; mate
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Minecraft → Design → 🧊 3D model: a checked .mapart3d.json, the same each time, top = the design; 128 × 128 in under 2 s at phone speed', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/mcdesign`);
+  // (A square picture with detail: stripes of colour and light, 512 × 512, so Large is 128 × 128.)
+  const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); for (let i = 0; i < 16; i++) { x.fillStyle = `hsl(${i * 23}, 70%, ${20 + (i % 5) * 15}%)`; x.fillRect(0, i * 32, 512, 32); } x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  await page.locator('#mcd-photo').setInputFiles({ name: 'stripes.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.getByRole('tab', { name: 'Large · 128×128' }).click();
+  // The 2D design is as it was; the 3D model is below it, with its size.
+  assert.match((await page.locator('.mcd-stats').innerText()).replace(/\s+/g, ' '), /^128×128 blocks wide × high 16,384 blocks/);
+  await page.getByRole('heading', { name: '🧊 3D model' }).waitFor();
+  assert.match(await page.getByLabel('3D model size').textContent(), /^128 wide × 8 high × 128 deep · [\d,]+ blocks \(16,384 design \+ [\d,]+ filler\)$/);
+  await page.getByLabel('Tallest').selectOption('32'); await page.getByLabel('Steps').selectOption('0'); await page.getByLabel('Shape').selectOption('solid');
+  assert.match(await page.getByLabel('3D model size').textContent(), /^128 wide × 32 high × 128 deep · [\d,]+ blocks$/);
+  // At about a phone's speed (the CPU slowed 4×): saved, checked, timed.
+  const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const save = async () => { const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '🧊 Save the 3D model' }).click()]); await page.getByText(/^Saved stripes-large\.mapart3d\.json/).waitFor(); return dl; };
+  const dl1 = await save();
+  const secs = Number((await page.getByText(/^Saved stripes-large/).textContent()).match(/made in ([\d.]+) s/)[1]);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  console.log(`# 128×128 solid, 32 high, CPU 4× slower: ${secs} s`);
+  assert.ok(secs < 2, `${secs} s`);
+  assert.equal(dl1.suggestedFilename(), 'stripes-large.mapart3d.json');
+  const fs = await import('node:fs'); const a = fs.readFileSync(await dl1.path());
+  const dl2 = await save(); const b = fs.readFileSync(await dl2.path());
+  assert.ok(a.equals(b), 'the same picture and settings: the same bytes');
+  const { validateModel } = await import('../../web/apps/minecraft/design-3d.js');
+  const m = JSON.parse(a.toString('utf8')); validateModel(m);
+  assert.deepEqual(m.size, [128, 32, 128]); assert.equal(m.format, 'mapart-3d'); assert.equal(m.version, 1);
+  // (From above: the picture's top-left white square is at the north-west corner, x 0–15, z 0–15.)
+  const top = new Map(); for (const [x, y, z, i] of m.blocks) { const k = z * 128 + x; if (!top.has(k) || y > top.get(k)[0]) top.set(k, [y, m.palette[i]]); }
+  assert.equal(top.size, 128 * 128);
+  for (const [x, z] of [[2, 2], [10, 12]]) assert.match(top.get(z * 128 + x)[1], /white|snow|quartz/, `${x},${z}`);
+  assert.doesNotMatch(top.get(2 * 128 + 100)[1], /white|snow|quartz/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

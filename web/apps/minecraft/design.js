@@ -7,7 +7,8 @@
 import { el, fill, store } from '../../lib/dom.js';
 import { downloadBlob, shareFiles, canShareFiles } from '../../lib/files.js';
 import { GROUPS, paletteOf, gridSize, cellColors, blocksFor, materials, stacksOf, rowRuns } from './design-core.js';
-import { DEFAULTS_3D, FILLERS, EXT, MIME, designModel, designModelCount, modelJSON } from './design-3d.js';
+import { DEFAULTS_3D, FILLERS, EXT, MIME, designModel, designModelCount, modelJSON, bedrockId } from './design-3d.js';
+import { handOff } from './mapart-handoff.js';
 
 const KEY = 'cc.mcdesign.options';
 const DEFAULTS = { groups: GROUPS.filter((g) => g.on).map((g) => g.id), standard: 64, large: 128, dither: false, build: 'wall' };
@@ -109,7 +110,8 @@ export function mount(host) {
       el('div', { class: 'row wrap' },
         el('button', { type: 'button', class: 'btn', text: '🖼 Save the picture', onclick: () => saveCanvas(render(d, { cell: Math.max(4, Math.floor(1600 / Math.max(d.w, d.h))) }), `${photoName}-${scale}.png`) }),
         el('button', { type: 'button', class: 'btn', text: '🗺 Save the placement map', onclick: () => saveCanvas(withLegend(d, render(d, { cell: 24, codes: true, map: true })), `${photoName}-${scale}-map.png`) }),
-        el('button', { type: 'button', class: 'btn ghost', text: '📋 Save the materials list', onclick: () => downloadBlob(new Blob([csv(d)], { type: 'text/csv' }), `${photoName}-${scale}-materials.csv`) })),
+        el('button', { type: 'button', class: 'btn ghost', text: '📋 Save the materials list', onclick: () => downloadBlob(new Blob([csv(d)], { type: 'text/csv' }), `${photoName}-${scale}-materials.csv`) }),
+        el('button', { type: 'button', class: 'btn ghost', text: '🧱 Add-on (flat)', title: 'Make this design into a Minecraft add-on in Map Art Builder', onclick: () => sendFlat(d) })),
       model3d(d),
       el('h3', { text: '🧱 Materials' }),
       el('table', { class: 'mcd-mats' }, el('thead', {}, el('tr', {}, ['Code', 'Block', 'Blocks', 'Stacks'].map((t) => el('th', { text: t })))),
@@ -141,7 +143,7 @@ export function mount(host) {
           ...(m.shape === 'surface' ? [sel('Filler', 'filler', FILLERS.map(([id, name]) => [id, name]), false)] : [])),
         el('div', { class: 'row wrap' }, chk('Dark parts high', 'darkHigh'), chk('Smooth bumps', 'smooth')),
         (info.textContent = line, info),
-        el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn', text: '🧊 Save the 3D model', onclick: saveModel })),
+        el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn', text: '🧊 Save the 3D model', onclick: saveModel }), el('button', { type: 'button', class: 'btn ghost', text: '🧱 Add-on (3D)', onclick: send3d })),
         msg);
     }
     function saveModel() {
@@ -155,7 +157,17 @@ export function mount(host) {
         } catch (e) { msg.textContent = `Couldn't make the 3D model: ${e.message}`; }
       }, 0);
     }
+    function send3d() {
+      try { handOff({ text: modelJSON(designModel(d, d.colors, m)), name: `${photoName}-${scale}-3d`, label: `From Design · ${scale} 3D` }); location.hash = '#/mapart'; } catch (e) { msg.textContent = `Couldn't make the 3D model: ${e.message}`; }
+    }
     redraw(); return box;
+  }
+
+  /** The design, flat, to Map Art Builder (a grid of Bedrock ids, the picture's top row first). */
+  function sendFlat(d) {
+    const ids = d.palette.map((p) => bedrockId(p.id)); const grid = [];
+    for (let y = 0; y < d.h; y++) { const row = []; for (let x = 0; x < d.w; x++) row.push(ids[d.cells[y * d.w + x]]); grid.push(row); }
+    handOff({ text: JSON.stringify(grid), name: `${photoName}-${scale}`, label: `From Design · ${scale}` }); location.hash = '#/mapart';
   }
 
   /** The map with its key underneath (each code, its block and how many). */

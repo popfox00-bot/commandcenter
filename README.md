@@ -61,8 +61,9 @@ its own tab bar.
   store section with an icon per food, remembering the exact brand (with a photo) of what you buy.
 - **[Games](#games)**: Fox Games (Best Move, Checkers, That One Ad, Spelling Bee, Daily Word,
   Solitaire, Tile Match, Blackjack, Basketball Draft).
-- **[Minecraft](#minecraft)**: WorldAtlas (the world map), Farms (farm designs in 3D) and Design (a photo
-  made into block art, with its materials and placement map).
+- **[Minecraft](#minecraft)**: WorldAtlas (the world map), Farms (farm designs in 3D), Design (a photo
+  made into block art, with its materials, placement map and a 3D model) and Map Art Builder (a .mcaddon that
+  builds it in the game).
 - **[Trade Desk](#trade-desk)**: the LHS Fantasy Football trade analyzer.
 - **[Settings](#settings)**: the app's background color, a preset or any color.
 - **Look:** every button is clearly outlined from the background (on any background color), its text
@@ -1795,8 +1796,9 @@ in the app go into Fox Games; Minecraft is its own app.
 
 ## Minecraft
 
-**Minecraft** (⛏️ on Home, under Games) holds three apps, each with a **‹ Minecraft** link back:
-**WorldAtlas** (the map), **Farms** (farm designs with 3D views) and **Design** (a photo made into block art).
+**Minecraft** (⛏️ on Home, under Games) holds four apps, each with a **‹ Minecraft** link back:
+**WorldAtlas** (the map), **Farms** (farm designs with 3D views), **Design** (a photo made into block art) and
+**Map Art Builder** (block art made into a Bedrock add-on that builds it in your world).
 
 ### WorldAtlas
 
@@ -1870,6 +1872,28 @@ Minecraft block art, all on this device:
   (whole numbers ≥ 0 inside the size, no two blocks in one place, real palette entries, no air, at most 2048 wide,
   2048 deep, 384 high and 9,000,000 blocks), with a clear message if it's over. A 128 × 128 design takes well under
   a second.
+- **🧱 Add-on (flat)** and **🧱 Add-on (3D)** send the design, or its 3D model, straight to Map Art Builder.
+
+### Map Art Builder
+
+**Map Art Builder** (🧱 in Minecraft; `web/apps/minecraft/mapart.js`, its work in `mapart-core.js`, brought in from
+the Bedrock Map Art Builder page with its core unchanged) makes a Minecraft Bedrock add-on (`MapArt_<name>.mcaddon`)
+that builds block art in your world with one command, all on this device:
+- **Input**: a block map or 3D model pasted or opened (JSON: a 2D grid of names, `{x, y, block}` lists, palette +
+  index grids, Design's `.mapart3d.json` and other `x, y, z` lists; CSV), a **Photo** (matched to concrete, wool and
+  terracotta at a width you choose; 128 fills one map), a 2D or 3D sample, or a design sent from 🎨 Design.
+- The preview (a 3D model from the top, the front or the side, shaded by depth), its size, blocks and how many
+  commands; **Blocks used** (dashed: names it has no colour for). **Placement** flat (with a stone layer under it or
+  not) or a standing wall; **Scale** 1–8 blocks per pixel; **Anchor coordinates** so every part lands in the same
+  place; checks against the world's height (−64 to 319) and the limits (2048 × 2048 across, 384 high, 9,000,000
+  blocks).
+- **⬇️ Make the add-on**: the art in 64 × 64 structure tiles (`.mcstructure`, little-endian NBT, Bedrock's largest is
+  64 × 384 × 64), functions that load them (big art in parts of up to four 128 × 128 sections, each loading its
+  chunks with ticking areas, then `…/done` to remove them), the manifest and an icon of the art, zipped. On iPhone it
+  goes to the share sheet (Minecraft, or Save to Files). The commands to run are listed, with **Copy first command**.
+- In the game: open the `.mcaddon` with Minecraft, activate the "Map Art" behaviour pack on the world with cheats on,
+  then `/function mapart/<name>` (or `…/part1`, `…/part2` …, then `…/done`). Steps, troubleshooting and the 3D
+  format are on the page.
 
 ## Trade Desk
 

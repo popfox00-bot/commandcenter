@@ -4,7 +4,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "9e942cd28c29",
+  "version": "6639471d2dce",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -47,6 +47,9 @@ const PRECACHE = {
     "apps/minecraft/design-3d.js",
     "apps/minecraft/design-core.js",
     "apps/minecraft/design.js",
+    "apps/minecraft/mapart-core.js",
+    "apps/minecraft/mapart-handoff.js",
+    "apps/minecraft/mapart.js",
     "apps/minecraft/minecraft.js",
     "apps/notes/notes-core.js",
     "apps/notes/notes.js",

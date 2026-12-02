@@ -152,6 +152,15 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   await page.getByRole('link', { name: /Map Art Builder/ }).click();
   await page.waitForURL(/#\/mapart$/);
   await page.getByText('Choose a photo, open or paste a block map').waitFor();
+  // 🖼 Upload a photo: the photo picker, then the photo in blocks (128 wide) with its code.
+  const photo = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#2c2e8f'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#f1af15'; x.fillRect(64, 32, 128, 64); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: '🖼 Upload a photo' }).click()]);
+  await chooser.setFiles({ name: 'flag.png', mimeType: 'image/png', buffer: Buffer.from(photo) });
+  await page.getByText('Your photo').waitFor();
+  assert.match(await page.getByLabel('The art', { exact: true }).textContent(), /^128 × 64 · 8,192 blocks/);
+  assert.match(await page.getByLabel('Code size').textContent(), /^1 command/);
+  await page.getByRole('button', { name: '🖼 Upload another photo' }).waitFor();
+  await page.reload(); await page.getByText('Choose a photo, open or paste a block map').waitFor();
   await page.getByRole('button', { name: 'Try a sample' }).click();
   assert.match(await page.getByLabel('The art', { exact: true }).textContent(), /^32 × 32 · 1,024 blocks · 11 kinds$/);
   // 🔑 Code (the first tab): one command, copied; it reads back as the same picture.

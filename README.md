@@ -1880,9 +1880,9 @@ Minecraft block art, all on this device:
 ### Map Art Builder
 
 **Map Art Builder** (🧱 in Minecraft; `web/apps/minecraft/mapart.js`) gets block art into Minecraft Bedrock, all on
-this device. The art comes from **🖼 Photo** (matched to concrete, wool and terracotta at a width you choose; 128
+this device. The art comes from **🖼 Upload a photo** (the big button at the top; matched to concrete, wool and terracotta at a width you choose; 128
 fills one map), **📂 File** or **📋 Paste** (a block map: JSON grids, `{x, y, block}` lists, CSV; or a 3D model:
-Design's `.mapart3d.json`, `x, y, z` lists), **🎨 From Design** (Design's 🧱 Add-on buttons send the design or its 3D
+Design's `.mapart3d.json`, `x, y, z` lists), **🎨 Design** (Design's 🧱 Add-on buttons send the design or its 3D
 model straight here), or **Try a sample**. The preview shows it (a 3D model from the top, front or side) with its
 size, blocks and kinds. Then two ways in:
 

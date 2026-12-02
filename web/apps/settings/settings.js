@@ -6,7 +6,7 @@
 // Route: #/settings (#/settings/saved and the like: that card opened).
 
 import { el, store } from '../../lib/dom.js';
-import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, isHidden } from '../index.js';
+import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, isHidden } from '../index.js';
 import { dockFavorites, dockChoices, setFavorite, dockIcon, dockTucked, setDockTucked } from '../../lib/dock.js';
 import { savedFilesSettings } from '../../lib/saved-files-setup.js';
 import { snapshot, clearErrors, onDiag } from '../../lib/diag.js';
@@ -120,7 +120,7 @@ export function mount(host) {
   const homeBody = el('div', {},
     el('p', { class: 'small muted', text: 'The order of the apps on the home screen (drag ☰), and which show there (the switch). Saved on this phone only.' }),
     homeList, homeNote,
-    el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })));
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); localStorage.removeItem(HOME_CATS_KEY); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })));
   const bgBody = el('div', {},
     el('p', { class: 'small muted', text: 'Used across the whole app. Saved on this phone only.' }),
     grid,

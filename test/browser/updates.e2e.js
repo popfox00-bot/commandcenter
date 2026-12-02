@@ -257,7 +257,7 @@ test('Sports (its own app): 📊 Update stats pulls live scores and stats on req
   await context.close();
 });
 
-test('📺 Primetime: nationally televised NFL and NBA games, whoever plays, in Sports\' games and on the home screen\'s Updates card', async () => {
+test('📺 Primetime: nationally televised NFL and NBA games, whoever plays, in Sports\' games (not on the home screen\'s Updates card: that\'s your local games)', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Denver' });
   await mockApis(context);
   const T = (id, abbr, name, short) => ({ id, abbreviation: abbr, displayName: name, shortDisplayName: short, color: '003594' });
@@ -271,10 +271,10 @@ test('📺 Primetime: nationally televised NFL and NBA games, whoever plays, in 
   const today = await page.locator('.cal-today').textContent();
   assert.match(today, /Packers[\s\S]*📺 Primetime · NFL/); assert.match(today, /Celtics[\s\S]*📺 Primetime · NBA/);
   assert.doesNotMatch(today, /Pelicans/, 'a local-TV game: not primetime');
-  // The home screen's Updates card lists them with today's games.
+  // The home screen's Updates card: your local teams only, not other teams' primetime games.
   await page.goto(page.url().replace(/#.*$/, '#/'));
   const card = page.locator('.updates-card'); await card.waitFor();
-  assert.match(await card.textContent(), /GB @ LAR[\s\S]*📺/); assert.match(await card.textContent(), /BOS @ LAL/);
+  assert.doesNotMatch(await card.textContent(), /GB @ LAR|BOS @ LAL/);
   assert.deepEqual(errors, []);
   await context.close();
 });

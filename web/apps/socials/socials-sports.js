@@ -104,7 +104,7 @@ export function sportsFront(host, { onAdmin }) {
     const when = pre ? new Date(p.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
     const card = el('div', { class: `sp-card${pre ? ' sp-pre' : ''}`, role: 'img', 'aria-label': pre ? `${p.away.name} at ${p.home.name}, ${when}${p.tv ? ` on ${p.tv}` : ''}` : `${p.away.name} ${p.away.score}, ${p.home.name} ${p.home.score}, ${p.detail}`, style: { background: `linear-gradient(118deg, ${cardColor(p.away)} 0%, ${cardColor(p.away)} 47%, ${cardColor(p.home)} 53%, ${cardColor(p.home)} 100%)` } },
       el('div', { class: 'sp-card-in' },
-        el('div', { class: 'sp-state-row' }, el('span', { class: `sp-state${done || pre ? '' : ' sp-live'}`, text: pre ? `📺 PRIMETIME · ${when.toUpperCase()}` : done ? (p.detail || 'Final').toUpperCase() : `● LIVE · ${p.detail}` }), p.tv && p.primetime ? el('span', { class: 'sp-tv', text: p.tv }) : null),
+        el('div', { class: 'sp-state-row' }, el('span', { class: `sp-state${done || pre ? '' : ' sp-live'}`, text: pre ? `📺 PRIMETIME · ${when.toUpperCase()}` : done ? (p.detail || 'Final').toUpperCase() : `● LIVE · ${p.detail}` }), (p.watch || p.tv) ? el('span', { class: 'sp-tv', 'aria-label': `Watch on ${p.watch || p.tv}`, text: `📺 ${p.watch || p.tv}` }) : null),
         teamRow(p.away, p.home, done, pre), pre ? el('div', { class: 'sp-at', text: '@' }) : null, teamRow(p.home, p.away, done, pre),
         p.venue ? el('div', { class: 'sp-venue', text: p.venue }) : null));
     // (Each team's leaders, side by side; else the game's.)

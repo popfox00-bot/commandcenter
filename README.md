@@ -13,8 +13,11 @@ A personal, phone-first app. Its home screen is in three parts:
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
 **Update to Latest Version**). The version is at the top right of every screen of the app's own (each app
 too), not only Home; apps with a page of their own (WorldAtlas, Trade Desk, Inkling, Laundry Timer, Games) keep
-their own look. The order of the tiles can be changed in Settings → Edit Home Screen (drag a row
-by its ☰; each stays in its part), and any app hidden from the home screen with its switch (Show all
+their own look. The tiles are small, four across. **Hold one down** (half a second) to start editing: the tiles
+wiggle, and one dragged lands where it's let go, in any category (Minecraft into Productivity…; empty categories
+show "Drop apps here" while editing); **Done** (or Escape) stops; kept on the phone. The order can also be changed in
+Settings → Edit Home Screen (drag a row by its ☰; its Reset to default order also puts every app back in its own
+category), and any app hidden from the home screen with its switch (Show all
 brings them back); **Jobs** is opened from Settings. **Recent edits** (unfinished work, newest first: tap
 to continue) are shown in the apps they belong to: Files (all of its own), the Photo Editor (its other
 parts': a collage in progress, seen from Edit), and Magic (FM, Reverse Fill, Fashion).
@@ -1363,8 +1366,10 @@ open (every minute while a game is on, else every few minutes) and on ↻, so a 
 final with its leaders; kept for offline (four days). Its ⚙ settings choose the leagues. **Primetime**: a nationally televised NFL or NBA game coming up (on NBC, ESPN, ABC, Prime Video, TNT, NBA TV,
 Peacock, Netflix…; CBS and FOX count off a Sunday afternoon, when theirs are regional) is a post before it starts
 (📺 PRIMETIME, its network and time; the 📺 Primetime chip shows only those), then its live score and final.
-Primetime games are also in the Sports app's games (📺 Primetime · NFL/NBA, whoever plays) and on the home
-screen's Updates card with today's games. Each team's stat leaders show by their full names (wrapping, never cut
+Primetime games are also in the Sports app's games (📺 Primetime · NFL/NBA, whoever plays), but not on the home
+screen's Updates card, which lists only your local teams' games (the teams Sports follows and the local college
+teams). Every game's post shows where it's on (📺: each TV channel and streaming service ESPN lists, national first,
+then the teams' local ones: "ESPN, ESPN+, Altitude"), as the Sports app and the home card do. Each team's stat leaders show by their full names (wrapping, never cut
 off). **Player stats**: an NFL, college football or NBA game's post lists each team's players who did enough,
 offense only (passing, rushing and receiving yards; points, rebounds, assists, stocks (steals + blocks) and
 3-pointers made), from the game's box score (read when its post comes into view; a final kept). How much counts
@@ -1819,12 +1824,14 @@ the same as the standalone WorldAtlas on the same site. To bring in a newer Worl
 again, replace the folder's `index.html` and `assets/`, and make the same additions (the link goes to
 `../../index.html#/minecraft`).
 
-**🌍 Worlds** (Command Center's own `cc-worlds.js`, so a newer WorldAtlas build keeps it: add its `<script>` before
-WorldAtlas's again): several named worlds, each with its own seed, markers, categories and settings. The button above
-‹ Minecraft shows the world open now; its panel lists them (name, seed), opens one, renames, deletes (not the first,
-nor the one open) and adds one (a name and its seed, as Minecraft shows it, or 🎲 a random one). It works by pointing
-WorldAtlas at a database of the world's own (the first world keeps WorldAtlas's `worldatlas`, so nothing moves; a
-new world's database is made with its seed and no markers before WorldAtlas opens it). WorldAtlas's own sync stays
+**🌍 Worlds**, at the top of WorldAtlas's ⚙ Settings (Command Center's own `cc-worlds.js`, so a newer WorldAtlas build
+keeps it: add its `<script>` before WorldAtlas's again): several named worlds, each with its own seed, Bedrock version,
+markers (saved coordinates), categories and settings, none shared. It lists them (name, seed, how many markers), opens
+one, renames, deletes (not the first, nor the one open) and adds one (a name, its seed as Minecraft shows it or 🎲 a
+random one, and its Bedrock version). It works by pointing WorldAtlas at a database of the world's own (the first
+world keeps WorldAtlas's `worldatlas`, so nothing moves; a new world's database is made with its seed and version and
+no markers before WorldAtlas opens it). Settings' version list shows the Bedrock versions each generator matches
+(WorldAtlas names them by Java's: the Overworld is generated the same in both since 1.18). WorldAtlas's own sync stays
 with the first world: its Apps Script keeps one document, so another world syncing there would mix the two.
 
 ### Farms

@@ -3,7 +3,7 @@
 // stat leaders, and a caption (ESPN's recap headline when it has one, else written from the result). From
 // ESPN's public scoreboards (no key), as the Sports app reads them. Pure: callers fetch, these read.
 
-import { LEAGUES } from '../updates/sports-core.js';
+import { LEAGUES, watchOn } from '../updates/sports-core.js';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 /** [id, label, emoji] of the leagues posted, in their order. */
@@ -114,13 +114,13 @@ export function gamePost(ev, league, now = Date.now()) {
   if (state === 'pre' && !(prime && Date.parse(date) - now < 36 * 3600000 && Date.parse(date) - now > -6 * 3600000)) return null;
   const home = side(comp.competitors?.find((c) => c.homeAway === 'home')); const away = side(comp.competitors?.find((c) => c.homeAway === 'away'));
   if (!home || !away) return null;
-  if (state === 'pre') return { id: `${league}:${ev.id}`, league, date, state: 'pre', detail: st.shortDetail ?? '', home, away, leaders: [], byTeam: { home: [], away: [] }, headline: '', tv, primetime: true, caption: previewCaption({ home, away, tv, date }, now), venue: comp.venue?.fullName ?? '' };
+  if (state === 'pre') return { id: `${league}:${ev.id}`, league, date, state: 'pre', detail: st.shortDetail ?? '', home, away, leaders: [], byTeam: { home: [], away: [] }, headline: '', tv, watch: watchOn(comp) || tv, primetime: true, caption: previewCaption({ home, away, tv, date }, now), venue: comp.venue?.fullName ?? '' };
   const leaders = topLeaders(comp); const byTeam = teamLeaders(comp);
   const head = comp.headlines?.[0]; const headline = head?.shortLinkText ?? head?.description ?? '';
   const done = !!st.completed || state === 'post';
   return {
     id: `${league}:${ev.id}`, league, date: ev.date ?? comp.date, state: done ? 'post' : 'in', detail: st.shortDetail ?? st.detail ?? (done ? 'Final' : ''),
-    home, away, leaders, byTeam, headline, tv, primetime: prime, caption: captionOf({ state: done ? 'post' : 'in', home, away, leaders, headline, detail: st.shortDetail ?? '' }), venue: comp.venue?.fullName ?? '',
+    home, away, leaders, byTeam, headline, tv, watch: watchOn(comp) || tv, primetime: prime, caption: captionOf({ state: done ? 'post' : 'in', home, away, leaders, headline, detail: st.shortDetail ?? '' }), venue: comp.venue?.fullName ?? '',
   };
 }
 

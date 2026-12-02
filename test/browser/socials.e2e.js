@@ -699,7 +699,7 @@ test('Socials opens to its Sports front: games as posts in team colors (final, l
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const team = (abbr, name, short, color, alt) => ({ abbreviation: abbr, displayName: name, shortDisplayName: short, color, alternateColor: alt });
   const L = (name, short, who, v) => ({ name, shortDisplayName: short, leaders: [{ displayValue: v, athlete: { shortName: who } }] });
-  const ev = (id, state, detail, hs, as, home, away, extra = {}) => ({ id, date: new Date(Date.now() - 3600e3).toISOString(), competitions: [{ status: { type: { state, completed: state === 'post', shortDetail: detail } }, headlines: [], leaders: extra.leaders ?? [], competitors: [
+  const ev = (id, state, detail, hs, as, home, away, extra = {}) => ({ id, date: new Date(Date.now() - 3600e3).toISOString(), competitions: [{ status: { type: { state, completed: state === 'post', shortDetail: detail } }, headlines: [], broadcasts: extra.bc ?? [], leaders: extra.leaders ?? [], competitors: [
     { homeAway: 'home', team: home, score: hs, records: [{ summary: '12-5' }], leaders: extra.hl ?? [] }, { homeAway: 'away', team: away, score: as, records: [{ summary: '10-7' }], leaders: [] }] }] });
   const DEN = team('DEN', 'Denver Nuggets', 'Nuggets', '0e2240', 'fec524'); const LAL = team('LAL', 'Los Angeles Lakers', 'Lakers', '552583', 'fdb927');
   let nbaState = 'in';
@@ -707,7 +707,7 @@ test('Socials opens to its Sports front: games as posts in team colors (final, l
     const u = r.request().url();
     const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
     const today = ymd(new Date()); const yest = ymd(new Date(Date.now() - 86400e3));
-    const body = u.includes('/nba/') && u.endsWith(`dates=${today}`) ? { events: [nbaState === 'in' ? ev('1', 'in', '3rd 4:12', '78', '71', DEN, LAL, { hl: [L('points', 'PTS', 'N. Jokic', '24')] }) : ev('1', 'post', 'Final', '112', '104', DEN, LAL, { hl: [L('points', 'PTS', 'N. Jokic', '34')] })] }
+    const body = u.includes('/nba/') && u.endsWith(`dates=${today}`) ? { events: [nbaState === 'in' ? ev('1', 'in', '3rd 4:12', '78', '71', DEN, LAL, { hl: [L('points', 'PTS', 'N. Jokic', '24')], bc: [{ market: 'national', names: ['ESPN'] }, { market: 'home', names: ['Altitude'] }] }) : ev('1', 'post', 'Final', '112', '104', DEN, LAL, { hl: [L('points', 'PTS', 'N. Jokic', '34')] })] }
       : u.includes('/nhl/') && u.endsWith(`dates=${yest}`) ? { events: [ev('2', 'post', 'Final/SO', '3', '2', team('COL', 'Colorado Avalanche', 'Avalanche', '6f263d', '236192'), team('DAL', 'Dallas Stars', 'Stars', '006847', '8f8f8c'))] }
       : { events: [] };
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
@@ -716,6 +716,7 @@ test('Socials opens to its Sports front: games as posts in team colors (final, l
   const nba = page.locator('.sp-post[data-id="nba:1"]');
   await nba.waitFor();
   assert.match(await nba.locator('.sp-state').textContent(), /LIVE · 3rd 4:12/);
+  assert.equal(await nba.locator('.sp-tv').textContent(), '📺 ESPN, Altitude', 'where it\'s on: TV and streaming');
   assert.match(await nba.locator('.sp-caption').textContent(), /Lakers 71, Nuggets 78/);
   const bg = await nba.locator('.sp-card').evaluate((c) => c.style.background);
   assert.match(bg, /rgb\(85, 37, 131\).*rgb\(14, 34, 64\)/, 'the two teams\' colors');
@@ -978,7 +979,7 @@ test('Socials\' Sports front: a nationally televised NFL game coming up (📺 Pr
   });
   await page.goto(`${origin}${BASE}index.html#/socials`);
   const prime = page.locator('.sp-post[data-id="nfl:501"]'); await prime.waitFor();
-  assert.match(await prime.locator('.sp-state').textContent(), /PRIMETIME/); assert.equal(await prime.locator('.sp-tv').textContent(), 'NBC');
+  assert.match(await prime.locator('.sp-state').textContent(), /PRIMETIME/); assert.equal(await prime.locator('.sp-tv').textContent(), '📺 NBC');
   assert.match(await prime.locator('.sp-caption').textContent(), /Rams at Packers, .* on NBC\./);
   assert.equal(await page.locator('.sp-post[data-id="nfl:502"]').count(), 0, 'a local-TV game: not until it starts');
   // (Not started: who's out, from the injury report.)

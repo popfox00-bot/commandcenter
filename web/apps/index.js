@@ -86,6 +86,10 @@ export const isLocked = (app) => !!app?.locked;
 export const HOME_ORDER_KEY = 'cc.home.order';
 /** The apps hidden from the home screen (Settings → Edit Home Screen): their ids. */
 export const HOME_HIDDEN_KEY = 'cc.home.hidden';
+/** Apps moved to another category on the home screen (long press → drag): { appId: categoryId }. */
+export const HOME_CATS_KEY = 'cc.home.cats';
+/** An app's home-screen category: where you moved it, else its own. */
+export const catOf = (app, moved = null) => (moved && typeof moved === 'object' && CATEGORIES.some((c) => c.id === moved[app.id] && c.id !== 'updates') ? moved[app.id] : app.cat ?? 'productivity');
 /** Whether `id` is hidden, by the list kept (`hidden`: an array of ids, or anything else for none). */
 export const isHidden = (id, hidden) => Array.isArray(hidden) && hidden.includes(id);
 /** The apps on the home screen, in the order you set in Settings (apps added later go at the end). */

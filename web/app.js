@@ -2,7 +2,7 @@
 // No build step; every module is plain ES modules served from this folder.
 
 import { $, el, store } from './lib/dom.js';
-import { APPS, FILES_APPS, CATEGORIES, redirect, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, isHidden, isLocked } from './apps/index.js';
+import { APPS, FILES_APPS, CATEGORIES, redirect, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, catOf, isHidden, isLocked } from './apps/index.js';
 import { isOpen as hiddenOpen } from './lib/hidden-lock.js';
 import { setJobsActive } from './jobs.js';
 import { VERSION, HISTORY } from './version.js';
@@ -18,25 +18,76 @@ const dock = mountDock(document.body, APPS);
 window.addEventListener('cc-dock', () => dock.draw());
 
 // The home screen, in three parts: Updates (one card of previews: the next event, the weather, your
-// game; it opens the Updates page), then Productivity and Creativity (tiles, in the order set in Settings).
-// (Recent edits are shown in the apps they belong to: Files, its Photo Editor, Magic.)
+// game; it opens the Updates page), then each category (Productivity, Creativity, Games): small tiles, four
+// across, in the order set (Settings → Edit Home Screen, or here). A long press on a tile starts editing: the
+// tiles wiggle, and one dragged lands where it's let go, in that category too (Minecraft into Productivity…);
+// Done (or Escape) stops. (Recent edits are shown in the apps they belong to: Files, its Photo Editor, Magic.)
+let editing = false;
 function renderHome() {
   let card = null; try { card = updatesCard(); } catch { card = null; }
   $('#home-extras').replaceChildren(...[card].filter(Boolean));
   // (Without the ones hidden in Settings → Edit Home Screen.)
-  const hidden = store.json(HOME_HIDDEN_KEY, []);
+  const hidden = store.json(HOME_HIDDEN_KEY, []); const moved = store.json(HOME_CATS_KEY, {});
   const apps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, hidden));
-  const tile = (a) => el('a', { class: 'app-tile', href: a.href },
+  const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name },
     el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }),
-    el('span', { class: 'app-name', text: a.name }),
-    el('span', { class: 'app-note muted', text: a.note }));
-  $('#app-grid').replaceChildren(...CATEGORIES.filter((c) => c.id !== 'updates').map((c) => {
-    const mine = apps.filter((a) => (a.cat ?? 'productivity') === c.id);
-    return mine.length ? el('section', { class: 'home-cat', 'aria-label': c.name },
-      el('h2', { class: 'home-cat-title', text: c.name }),
-      el('div', { class: 'app-grid' }, ...mine.map(tile))) : null;
-  }).filter(Boolean));
+    el('span', { class: 'app-name', text: a.name }));
+  const grid = $('#app-grid'); grid.classList.toggle('editing', editing);
+  grid.replaceChildren(...[
+    editing ? el('div', { class: 'home-edit-bar' }, el('span', { class: 'small muted', text: 'Drag apps to move them, into any category.' }), el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: () => setEditing(false) })) : null,
+    ...CATEGORIES.filter((c) => c.id !== 'updates').map((c) => {
+      const mine = apps.filter((a) => catOf(a, moved) === c.id);
+      // (While editing, empty categories show too, so an app can be put in one.)
+      return mine.length || editing ? el('section', { class: 'home-cat', 'aria-label': c.name, 'data-cat': c.id },
+        el('h2', { class: 'home-cat-title', text: c.name }),
+        el('div', { class: 'app-grid' }, ...mine.map(tile), editing && !mine.length ? el('p', { class: 'home-drop-here small muted', text: 'Drop apps here' }) : null)) : null;
+    })].filter(Boolean));
 }
+function setEditing(on) { editing = on; renderHome(); }
+/** The order and categories as the tiles now stand on the screen, kept. */
+function saveHomeFromScreen() {
+  const grid = $('#app-grid'); const shown = []; const moved = { ...store.json(HOME_CATS_KEY, {}) };
+  for (const sec of grid.querySelectorAll('.home-cat')) for (const t of sec.querySelectorAll('.app-tile')) {
+    const app = APPS.find((a) => a.id === t.dataset.app); if (!app) continue; shown.push(app.id);
+    if ((app.cat ?? 'productivity') === sec.dataset.cat) delete moved[app.id]; else moved[app.id] = sec.dataset.cat;
+  }
+  // (Hidden apps keep their places among the rest.)
+  const all = homeApps(store.json(HOME_ORDER_KEY, null)).map((a) => a.id); const set = new Set(shown); let k = 0;
+  store.set(HOME_ORDER_KEY, JSON.stringify(all.map((id) => (set.has(id) ? shown[k++] : id))));
+  store.set(HOME_CATS_KEY, JSON.stringify(moved));
+}
+(function homeGestures() {
+  const grid = $('#app-grid'); let press = null; let drag = null;
+  const tileAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('#app-grid .app-tile, #app-grid .home-cat');
+  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.app-tile')) e.preventDefault(); });
+  grid.addEventListener('click', (e) => { if (editing && e.target.closest('.app-tile')) e.preventDefault(); });
+  grid.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest('.app-tile'); if (!t || e.button > 0) return;
+    if (editing) { startDrag(t, e); return; }
+    // (A long press: half a second without moving.)
+    press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { press = null; navigator.vibrate?.(15); setEditing(true); }, 500) };
+  });
+  const cancelPress = () => { if (press) { clearTimeout(press.timer); press = null; } };
+  window.addEventListener('pointermove', (e) => {
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress();
+    if (!drag) return;
+    e.preventDefault();
+    drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
+    const over = tileAt(e.clientX, e.clientY); if (!over || over === drag.tile) return;
+    if (over.classList.contains('app-tile')) {
+      const r = over.getBoundingClientRect(); const after = e.clientX > r.left + r.width / 2;
+      over.parentNode.insertBefore(drag.tile, after ? over.nextSibling : over);
+    } else { const g = over.querySelector('.app-grid'); if (g && !g.contains(drag.tile)) { g.querySelector('.home-drop-here')?.remove(); g.append(drag.tile); } }
+  }, { passive: false });
+  const end = () => { cancelPress(); if (!drag) return; drag.ghost.remove(); drag.tile.classList.remove('dragging'); drag = null; saveHomeFromScreen(); renderHome(); };
+  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) setEditing(false); });
+  function startDrag(t, e) {
+    e.preventDefault(); const r = t.getBoundingClientRect();
+    const ghost = t.cloneNode(true); ghost.classList.add('home-ghost'); Object.assign(ghost.style, { width: `${r.width}px`, left: '0px', top: '0px', transform: `translate(${r.left}px, ${r.top}px)` }); document.body.append(ghost);
+    t.classList.add('dragging'); drag = { tile: t, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top };
+  }
+})();
 
 async function route() {
   const moved = redirect(location.hash);
@@ -46,6 +97,7 @@ async function route() {
   // (An app of the Vault, opened while it's locked: its password first, then on to where it was going.)
   if (isLocked(app) && !hiddenOpen()) { try { sessionStorage.setItem('cc.hidden.next', location.hash); } catch { /* private mode */ } location.replace('#/hidden'); return; }
   const view = section === 'jobs' ? 'jobs' : app ? 'app' : 'home';
+  if (view !== 'home') editing = false;
   if (view === 'home') renderHome(); // the order may have changed in Settings
   for (const [name, node] of Object.entries(views)) node.hidden = name !== view;
   // An app inside another (Files' Photo Editor…, Magic's Downloads…): its own name, and back to

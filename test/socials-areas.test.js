@@ -35,3 +35,14 @@ test('every area: an id, a name, known leagues; all the big cities and Toronto; 
   const seen = new Map();
   for (const a of AREAS) for (const [l, abbrs] of Object.entries(a.pro)) for (const ab of abbrs) { const k = `${l}:${ab}`; assert.ok(!seen.has(k), `${k} in ${seen.get(k)} and ${a.id}`); seen.set(k, a.id); }
 });
+
+test('where each game is on: every TV channel and streaming service listed, national first, once each; on Socials\' posts too', async () => {
+  const { watchOn } = await import('../web/apps/updates/sports-core.js');
+  const { gamePost } = await import('../web/apps/socials/socials-sports-core.js');
+  const comp = { broadcasts: [{ market: 'home', names: ['Altitude'] }, { market: 'national', names: ['ESPN'] }], geoBroadcasts: [{ market: { type: 'National' }, media: { shortName: 'ESPN+' } }, { market: { type: 'Home' }, media: { shortName: 'altitude' } }] };
+  assert.equal(watchOn(comp), 'ESPN, ESPN+, Altitude');
+  assert.equal(watchOn({}), '');
+  const team = (abbr) => ({ team: { abbreviation: abbr, displayName: abbr, shortDisplayName: abbr }, score: '3' });
+  const p = gamePost({ id: '1', date: '2026-12-02T02:00:00Z', competitions: [{ ...comp, status: { type: { state: 'in', shortDetail: '2nd' } }, competitors: [{ homeAway: 'home', ...team('COL') }, { homeAway: 'away', ...team('DAL') }] }] }, 'nhl');
+  assert.equal(p.watch, 'ESPN, ESPN+, Altitude');
+});

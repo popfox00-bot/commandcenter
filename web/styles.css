@@ -2217,3 +2217,4 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .mab-ok { color: var(--ok); }
 .mab-steps { display: grid; gap: 10px; padding-left: 20px; }
 .mab-steps p { margin: 2px 0 0; }
+.sp-area, .sp-chip.sp-area.on { -webkit-appearance: none; appearance: none; padding-right: 30px; font-family: inherit; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }

@@ -724,6 +724,13 @@ test('Socials opens to its Sports front: games as posts in team colors (final, l
   await page.getByRole('tab', { name: /NHL/ }).click();
   assert.equal(await page.locator('.sp-post[data-id^="nba:"]').count(), 0);
   await page.getByRole('tab', { name: /All/ }).click();
+  // 📍 Area: Denver has both games (Nuggets, Avalanche); Dallas only the hockey; Los Angeles only the Lakers.
+  const area = page.getByLabel('Area'); const ids = async () => (await page.locator('.sp-post').evaluateAll((a) => a.map((x) => x.dataset.id))).sort();
+  await area.selectOption({ label: '📍 Denver' }); assert.deepEqual(await ids(), ['nba:1', 'nhl:2']);
+  await area.selectOption({ label: '📍 Dallas–Fort Worth' }); assert.deepEqual(await ids(), ['nhl:2']);
+  await area.selectOption({ label: '📍 Los Angeles' }); assert.deepEqual(await ids(), ['nba:1']);
+  await area.selectOption({ label: '📍 Toronto' }); assert.match(await page.locator('.sp-empty').textContent(), /No Toronto games right now/);
+  await page.getByRole('tab', { name: /All/ }).click(); assert.deepEqual(await ids(), ['nba:1', 'nhl:2']);
   // The game ends; on the next update its post is the final, with the stat leaders.
   nbaState = 'post';
   await page.getByRole('button', { name: 'Refresh' }).click();

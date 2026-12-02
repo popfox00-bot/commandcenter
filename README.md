@@ -1354,7 +1354,10 @@ or darkened, when it's light) under a shade, each team's badge in its colors and
 dimmed, FINAL, FINAL/OT or ● LIVE with the period and clock, the venue), each team's stat leaders side by side
 under its badge (football's lines made short: "341 YDS, 3 TD"), likes and a caption: ESPN's recap headline when it has one, else
 written from the result ("Nuggets beat Lakers 118-109, behind N. Jokic's 34 PTS."). Live games first, then
-results, newest first; chips filter by league. From ESPN's public scoreboards (no key, as the Sports app):
+results, newest first; chips filter by league, and **📍 Area** (a menu beside them) shows one city's teams in
+every league: each major US city with pro teams and Toronto, its NFL, NBA, NHL and MLB teams by ESPN's abbreviations and
+its main college football schools by name (Denver: the Broncos, Nuggets, Avalanche, Rockies, Colorado Buffaloes,
+Colorado State and Air Force; `AREAS` in `socials-sports-core.js`). From ESPN's public scoreboards (no key, as the Sports app):
 today's and yesterday's games for the daily leagues, the current week for football; it updates itself while
 open (every minute while a game is on, else every few minutes) and on ↻, so a live game's post becomes its
 final with its leaders; kept for offline (four days). Its ⚙ settings choose the leagues. **Primetime**: a nationally televised NFL or NBA game coming up (on NBC, ESPN, ABC, Prime Video, TNT, NBA TV,
@@ -1894,6 +1897,11 @@ that builds block art in your world with one command, all on this device:
 - In the game: open the `.mcaddon` with Minecraft, activate the "Map Art" behaviour pack on the world with cheats on,
   then `/function mapart/<name>` (or `…/part1`, `…/part2` …, then `…/done`). Steps, troubleshooting and the 3D
   format are on the page.
+- **/manual**: every add-on also carries the same instruction book, whatever the art (`mapart-manual.js`): type
+  `/manual` (a custom command from the pack's script, `@minecraft/server` 2.0.0) or `/function manual`, and a written
+  book, *Map Art Manual*, drops at your feet with every command (building, parts, done, where it builds, ticking
+  areas, loading a tile by hand). It's an item in a one-block structure (`mystructure:mapart_manual`) loaded where
+  you stand; with several Map Art packs on one world, the first registers `/manual` and they all share the book.
 
 ## Trade Desk
 

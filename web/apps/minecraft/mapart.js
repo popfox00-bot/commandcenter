@@ -43,7 +43,7 @@ function sample2d() {
 
 export function mount(host) {
   const o = { ...DEFAULTS, ...store.json(KEY, {}) }; const save = () => store.set(KEY, JSON.stringify(o));
-  let src = null; let label = ''; let view = 'top'; let lastImg = null; let pasting = false; let code = null; let srcName = ''; let srcAt = 0; let syncNote = ''; let syncing = false;
+  let src = null; let label = ''; let view = 'top'; let lastImg = null; let pasting = false; let code = null; let srcName = ''; let srcAt = 0; let syncNote = ''; let syncing = false; let syncError = ''; let syncAgain = false; const opened = {};
   const cv = el('canvas', { class: 'mab-cv', width: 32, height: 32, 'aria-label': 'Preview of the art in blocks' }); const ctx = cv.getContext('2d');
   const msg = el('p', { class: 'small', role: 'status', id: 'mab-msg' });
   const setMsg = (t, kind = '') => { msg.textContent = t; msg.className = `small${kind === 'err' ? ' mab-err' : kind === 'ok' ? ' mab-ok' : ''}`; };
@@ -135,7 +135,7 @@ export function mount(host) {
       sel('Size', 'scale', [1, 2, 3, 4].map((n) => [n, n === 1 ? '1 block a pixel' : `${n} × ${n} blocks a pixel`]), { num: true }),
       sel('Kinds of block', 'colors', COLOR_LIMITS.map((n) => [n, n ? `At most ${n}` : 'All']), { num: true }),
       sel('Clean-up', 'clean', CLEANUPS));
-    const more = el('details', { class: 'mab-more' }, el('summary', { text: 'Code options' }),
+    const more = el('details', { class: 'mab-more', open: !!opened.code, ontoggle: (ev) => { opened.code = ev.target.open; } }, el('summary', { text: 'Code options' }),
       o.orient === 'flat' ? check('Stone layer underneath', 'support') : null,
       el('div', { class: 'mcd-row' },
         sel('Characters', 'style', [['compact', 'Compact (Chinese characters)'], ['plain', 'Plain (letters and numbers)']]),
@@ -149,6 +149,7 @@ export function mount(host) {
       const c = code.code; const n = c.pieces.length;
       result = el('div', { class: 'mab-code' },
         el('p', { class: 'mab-code-sum', 'aria-label': 'Code size' }, el('strong', { text: n === 1 ? '1 command' : `${n} commands` }), ` · ${c.text.length.toLocaleString()} characters · ${code.kinds} kinds`),
+        saveBar(c),
         n > 1 ? el('p', { class: 'small muted', text: 'Type each one in the game, in any order: it builds when the last is in.' }) : null,
         el('ol', { class: 'mab-pieces' }, c.pieces.map((p, i) => {
           const cmd = `/mapart:build ${p}`;
@@ -162,15 +163,27 @@ export function mount(host) {
   // ---- 🕘 Recent codes ----
   function keepCode(c) {
     const info = `${code.grid[0].length} × ${code.grid.length} · ${code.kinds} kinds · ${o.orient === 'wall' ? 'wall' : 'flat'}${o.scale > 1 ? ` · ${o.scale}× size` : ''}`;
-    const before = recent.list().length; recent.remember({ name: srcName || label || 'Map art', at: srcAt || Date.now(), pieces: c.pieces, info });
-    if (recent.list().length !== before) { render(); syncNow(); }
+    const had = recent.find(c.pieces); const e = recent.remember({ name: srcName || label || 'Map art', at: srcAt || Date.now(), pieces: c.pieces, info });
+    if (!had || !e.synced) { render(); syncNow(); }
+    return e;
   }
   async function syncNow() {
-    const api = connectedSecure(); if (!api || syncing) return;
-    syncing = true;
-    try { const r = await recent.sync(api); syncNote = r.got ? `${r.got} code${r.got === 1 ? '' : 's'} from your other devices.` : ''; } catch (e) { syncNote = /encrypted|unlock/i.test(e.message) ? 'Saved Files is locked: unlock it (Files → Saved Files) and these go to Drive.' : `Not in Drive yet (${e.message}): they'll go next time.`; }
-    syncing = false; if (host.isConnected && o.tab === 'code') render();
+    const api = connectedSecure(); if (!api) return; if (syncing) { syncAgain = true; return; }
+    syncing = true; syncError = '';
+    try { const r = await recent.sync(api); syncNote = r.got ? `${r.got} code${r.got === 1 ? '' : 's'} from your other devices.` : ''; } catch (e) { syncError = /encrypted|unlock/i.test(e.message) ? 'Saved Files is locked (unlock it in Files → Saved Files)' : e.message; syncNote = /encrypted|unlock/i.test(e.message) ? 'Saved Files is locked: unlock it (Files → Saved Files) and these go to Drive.' : `Not in Drive yet (${e.message}): they'll go next time.`; }
+    syncing = false; if (syncAgain) { syncAgain = false; return syncNow(); }
+    if (host.isConnected && o.tab === 'code') render();
   }
+  /** 💾 Save Recent: all of this code's commands kept at once (here and in Saved Files), and whether they are. */
+  function saveBar(c) {
+    const e = recent.find(c.pieces); const on = !!connectedSecure();
+    let state; let text;
+    if (!e) { state = 'none'; text = 'Not saved yet.'; } else if (!on) { state = 'local'; text = '💾 Saved on this device. Connect Saved Files (Files → Saved Files) to have it on your other devices too.'; } else if (e.synced) { state = 'synced'; text = '✅ Saved: on all your devices with Command Center and Saved Files.'; } else if (syncing || !syncError) { state = 'saving'; text = '⏳ Saved on this device, saving to Saved Files…'; } else { state = 'error'; text = `⚠️ Saved on this device, not in Saved Files yet (${syncError}). It goes next time.`; }
+    return el('div', { class: 'mab-save' },
+      el('button', { type: 'button', class: `btn${e ? '' : ' primary'}`, text: e ? (e.synced || !on ? '✓ Saved' : '💾 Save Recent') : '💾 Save Recent', 'aria-label': 'Save Recent', onclick: () => { keepCode(c); setMsg(pieceCount(c) === 1 ? 'Saved to Recent codes.' : `All ${pieceCount(c)} commands saved to Recent codes.`, 'ok'); render(); } }),
+      el('p', { class: `small mab-save-${state}`, role: 'status', 'aria-label': 'Save status', text }));
+  }
+  const pieceCount = (c) => c.pieces.length;
   function recentBox() {
     const all = recent.list(); const on = !!connectedSecure();
     const when = (ms) => new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -214,7 +227,7 @@ export function mount(host) {
         el('label', { class: 'field' }, el('span', { text: 'Art name' }), inp('Art name', 'name', { type: 'text', maxlength: '32', autocomplete: 'off' })),
         is3d ? null : sel('Placement', 'orient', [['flat', 'Flat on the ground'], ['wall', 'Standing wall']]),
         sel('Size', 'scale', [1, 2, 3, 4, 5, 6, 8].map((n) => [n, n === 1 ? '1 block a pixel' : `${n} × ${n} blocks a pixel`]), { num: true })),
-      el('details', { class: 'mab-more' }, el('summary', { text: 'More options' }),
+      el('details', { class: 'mab-more', open: !!opened.file, ontoggle: (ev) => { opened.file = ev.target.open; } }, el('summary', { text: 'More options' }),
         flat ? check('Stone layer underneath', 'support') : null,
         el('fieldset', { class: 'mab-xyz' }, el('legend', { text: 'Anchor coordinates' }),
           el('div', { class: 'mab-xyz-row' }, ['ax', 'ay', 'az'].map((k) => inp(`Anchor ${k[1].toUpperCase()}`, k, { type: 'number', inputmode: 'numeric', placeholder: k[1].toUpperCase() }))),

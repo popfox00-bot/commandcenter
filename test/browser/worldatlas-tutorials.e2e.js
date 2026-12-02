@@ -28,6 +28,7 @@ test('Farms: from the Minecraft app (WorldAtlas just the map, back to Minecraft)
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   // Minecraft: WorldAtlas, Farms and Design. WorldAtlas is just the map now (no Tutorials), back to Minecraft.
   await page.goto(`${origin}${BASE}index.html#/minecraft`);
+  await page.locator('.hub-grid .app-name').nth(3).waitFor(); // (the hub is drawn once its module loads)
   assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design', 'Map Art Builder']);
   await page.getByRole('link', { name: /WorldAtlas/ }).click();
   await page.waitForURL(/apps\/worldatlas\/index\.html/);
@@ -234,16 +235,33 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   };
   // Device 1: a photo, its code copied: remembered, sent to Saved Files/Map Art codes as a text file of its commands.
   const one = await device(); const p1 = one.page;
-  const photo = await p1.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; const x = c.getContext('2d'); x.fillStyle = '#35399d'; x.fillRect(0, 0, 200, 100); x.fillStyle = '#e9ecec'; x.fillRect(50, 25, 100, 50); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  const photo = await p1.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; const x = c.getContext('2d'); x.fillStyle = '#35399d'; x.fillRect(0, 0, 200, 100); x.fillStyle = '#e9ecec'; x.fillRect(50, 25, 100, 50); for (let i = 0; i < 60; i++) { x.fillStyle = ['#a12722', '#f1af15', '#5ea918', '#3aafd9'][i % 4]; x.fillRect((i * 37) % 196, (i * 23) % 96, 4, 4); } const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
   await p1.locator('#mab-photo').setInputFiles({ name: 'castle.png', mimeType: 'image/png', buffer: Buffer.from(photo) });
   await p1.getByLabel('Code size').waitFor();
   const cmd = await p1.locator('.mab-pieces .mab-cmd').first().textContent();
+  // 💾 Save Recent (above the Copy buttons): all its commands kept at once; the status says it's on every device.
+  assert.equal(await p1.getByLabel('Save status').textContent(), 'Not saved yet.');
+  await p1.getByRole('button', { name: 'Save Recent' }).click();
+  await p1.waitForFunction(() => /^✅ Saved: on all your devices/.test(document.querySelector('[aria-label="Save status"]')?.textContent ?? ''));
+  assert.equal(await p1.getByRole('button', { name: 'Save Recent' }).textContent(), '✓ Saved');
+  await p1.getByText('🕘 Recent codes (1)').waitFor();
+  // (Copying it after: still the one entry.)
   await p1.getByRole('button', { name: 'Copy command 1' }).click();
   await p1.getByText('🕘 Recent codes (1)').waitFor();
   await p1.waitForFunction(() => /☁️/.test(document.querySelector('.mab-recent-list li summary')?.textContent ?? ''));
   assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), /^castle · .+ · 1 command · ☁️$/);
   assert.equal(files.length, 1); assert.match(files[0].name, /^castle \d{4}-\d\d-\d\d \d{4}\.txt$/); assert.equal(folders[0].name, 'Map Art codes');
   const text = Buffer.from(files[0].data, 'base64').toString('utf8'); assert.ok(text.includes(cmd)); assert.match(text, /^Map Art code: castle\nUploaded: /); assert.ok(!/data:image|PNG/.test(text));
+  // A code in several commands: Save Recent keeps them all as one entry.
+  await p1.getByText('Code options').click(); await p1.getByLabel('Characters').selectOption('plain'); await p1.getByLabel('Piece length').selectOption('120');
+  const parts = Number((await p1.getByLabel('Code size').textContent()).match(/^(\d+) commands/)?.[1] ?? 1); assert.ok(parts > 1, `${parts}`);
+  await p1.getByRole('button', { name: 'Save Recent' }).click();
+  await p1.waitForFunction(() => /^✅ Saved/.test(document.querySelector('[aria-label="Save status"]')?.textContent ?? ''));
+  await p1.getByText('🕘 Recent codes (2)').waitFor();
+  assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), new RegExp(`^castle · .+ · ${parts} commands · ☁️$`));
+  assert.equal(files.length, 2); assert.equal(Buffer.from(files[1].data, 'base64').toString('utf8').split('\n').filter((l) => l.startsWith('/mapart:build ')).length, parts);
+  await p1.getByLabel('Characters').selectOption('compact'); await p1.getByLabel('Piece length').selectOption('450');
+  await p1.locator('.mab-recent-list li summary').first().click(); await p1.getByRole('button', { name: 'Delete castle' }).first().click(); await p1.getByText('🕘 Recent codes (1)').waitFor();
   // Kept after a reload, and its command copies from the list.
   await p1.reload(); await p1.getByRole('tab', { name: '🔑 Code' }).waitFor(); await p1.getByText('🕘 Recent codes (1)').waitFor();
   await p1.locator('.mab-recent-list li summary').first().click(); await p1.getByRole('button', { name: 'Copy castle command 1' }).click();

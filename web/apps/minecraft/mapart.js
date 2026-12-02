@@ -160,7 +160,7 @@ export function mount(host) {
         el('button', { type: 'button', class: 'btn primary', text: '⬇️ Make the add-on', disabled: block, onclick: make }),
         el('button', { type: 'button', class: 'btn ghost', text: '📋 Copy first command', onclick: () => navigator.clipboard?.writeText(cmds[0]).then(() => setMsg(`Copied ${cmds[0]}`, 'ok'), () => setMsg(`The command is: ${cmds[0]}`)) })),
       el('div', {}, el('strong', { text: 'Commands to run, in order' }), el('pre', { class: 'mab-cmds', 'aria-label': 'Commands to run' }, cmds.join('\n'))),
-      el('p', { class: 'small muted', text: `Saves MapArt_${name}.mcaddon. Open it with Minecraft (iPhone: Share → Minecraft) and it's imported.` }));
+      el('p', { class: 'small muted', text: `Saves MapArt_${name}.mcaddon. Open it with Minecraft (iPhone: Share → Minecraft) and it's imported. In the game, /manual gives a book with every command.` }));
   }
 
   async function iconBytes() {
@@ -184,6 +184,7 @@ export function mount(host) {
       ['Open it in Minecraft', 'Tap the .mcaddon file (iPhone: Share → Minecraft). Minecraft says "Successfully imported". If the file ends in .zip, rename it to end in .mcaddon first. Consoles can\'t import add-ons.'],
       ['Turn it on for your world', 'Edit the world → Behavior Packs → Available → the "Map Art" pack → Activate. Under Game settings, turn on Cheats (this turns off achievements for that world).'],
       ['Build it', 'Type the command. Big art comes in parts (…/part1, …/part2, …): run each, then …/done to clear the temporary ticking areas. Without anchor coordinates, flat art is centred on you; a wall goes 4 blocks north (face north to see it the right way round).'],
+      ['Forgot a command?', 'Type /manual (or /function manual) and a Map Art Manual book drops at your feet, with every command. Every add-on has it, whatever the art.'],
     ];
     fill(host.querySelector('.mab-help'),
       el('h3', { text: 'Get it into your world' }),

@@ -261,3 +261,63 @@ export function lightness(c) {
   const r = (n >> 16) & 255; const g = (n >> 8) & 255; const b = n & 255;
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
+
+// ---- Areas: a city's teams across every league (the 📍 chip) ----
+// Pro teams by league and ESPN abbreviation; college football by ESPN's team name (each area's main schools).
+const A = (id, name, pro, college = []) => ({ id, name, pro, college });
+/** The areas: each major US city with pro teams, and Toronto, A–Z. */
+export const AREAS = [
+  A('atlanta', 'Atlanta', { nfl: ['ATL'], nba: ['ATL'], mlb: ['ATL'] }, ['Georgia Tech Yellow Jackets', 'Georgia Bulldogs', 'Georgia State Panthers']),
+  A('austin-sa', 'Austin / San Antonio', { nba: ['SA'] }, ['Texas Longhorns', 'UTSA Roadrunners', 'Texas State Bobcats']),
+  A('baltimore', 'Baltimore', { nfl: ['BAL'], mlb: ['BAL'] }, ['Maryland Terrapins', 'Navy Midshipmen']),
+  A('boston', 'Boston', { nfl: ['NE'], nba: ['BOS'], nhl: ['BOS'], mlb: ['BOS'] }, ['Boston College Eagles']),
+  A('buffalo', 'Buffalo', { nfl: ['BUF'], nhl: ['BUF'] }, ['Buffalo Bulls']),
+  A('carolina', 'Charlotte / Raleigh', { nfl: ['CAR'], nba: ['CHA'], nhl: ['CAR'] }, ['North Carolina Tar Heels', 'NC State Wolfpack', 'Duke Blue Devils', 'Wake Forest Demon Deacons', 'Charlotte 49ers']),
+  A('chicago', 'Chicago', { nfl: ['CHI'], nba: ['CHI'], nhl: ['CHI'], mlb: ['CHC', 'CHW'] }, ['Northwestern Wildcats', 'Illinois Fighting Illini']),
+  A('cincinnati', 'Cincinnati', { nfl: ['CIN'], mlb: ['CIN'] }, ['Cincinnati Bearcats']),
+  A('cleveland', 'Cleveland', { nfl: ['CLE'], nba: ['CLE'], mlb: ['CLE'] }, ['Kent State Golden Flashes']),
+  A('columbus', 'Columbus', { nhl: ['CBJ'] }, ['Ohio State Buckeyes']),
+  A('dallas', 'Dallas–Fort Worth', { nfl: ['DAL'], nba: ['DAL'], nhl: ['DAL'], mlb: ['TEX'] }, ['SMU Mustangs', 'TCU Horned Frogs', 'North Texas Mean Green']),
+  A('denver', 'Denver', { nfl: ['DEN'], nba: ['DEN'], nhl: ['COL'], mlb: ['COL'] }, ['Colorado Buffaloes', 'Colorado State Rams', 'Air Force Falcons']),
+  A('detroit', 'Detroit', { nfl: ['DET'], nba: ['DET'], nhl: ['DET'], mlb: ['DET'] }, ['Michigan Wolverines', 'Michigan State Spartans']),
+  A('houston', 'Houston', { nfl: ['HOU'], nba: ['HOU'], mlb: ['HOU'] }, ['Houston Cougars', 'Rice Owls', 'Texas A&M Aggies']),
+  A('indianapolis', 'Indianapolis', { nfl: ['IND'], nba: ['IND'] }, ['Indiana Hoosiers', 'Purdue Boilermakers']),
+  A('jacksonville', 'Jacksonville', { nfl: ['JAX'] }, ['Florida Gators', 'Jacksonville State Gamecocks']),
+  A('kansas-city', 'Kansas City', { nfl: ['KC'], mlb: ['KC'] }, ['Kansas Jayhawks', 'Kansas State Wildcats', 'Missouri Tigers']),
+  A('las-vegas', 'Las Vegas', { nfl: ['LV'], nhl: ['VGK'] }, ['UNLV Rebels']),
+  A('los-angeles', 'Los Angeles', { nfl: ['LAR', 'LAC'], nba: ['LAL', 'LAC'], nhl: ['LA', 'ANA'], mlb: ['LAD', 'LAA'] }, ['USC Trojans', 'UCLA Bruins']),
+  A('memphis', 'Memphis', { nba: ['MEM'] }, ['Memphis Tigers']),
+  A('miami', 'Miami', { nfl: ['MIA'], nba: ['MIA'], nhl: ['FLA'], mlb: ['MIA'] }, ['Miami Hurricanes', 'Florida International Panthers', 'Florida Atlantic Owls']),
+  A('milwaukee', 'Milwaukee / Green Bay', { nfl: ['GB'], nba: ['MIL'], mlb: ['MIL'] }, ['Wisconsin Badgers']),
+  A('minneapolis', 'Minneapolis–St. Paul', { nfl: ['MIN'], nba: ['MIN'], nhl: ['MIN'], mlb: ['MIN'] }, ['Minnesota Golden Gophers']),
+  A('nashville', 'Nashville', { nfl: ['TEN'], nhl: ['NSH'] }, ['Vanderbilt Commodores', 'Tennessee Volunteers']),
+  A('new-orleans', 'New Orleans', { nfl: ['NO'], nba: ['NO'] }, ['Tulane Green Wave', 'LSU Tigers']),
+  A('new-york', 'New York', { nfl: ['NYG', 'NYJ'], nba: ['NY', 'BKN'], nhl: ['NYR', 'NYI', 'NJ'], mlb: ['NYY', 'NYM'] }, ['Rutgers Scarlet Knights', 'Army Black Knights', 'Syracuse Orange']),
+  A('oklahoma-city', 'Oklahoma City', { nba: ['OKC'] }, ['Oklahoma Sooners', 'Oklahoma State Cowboys']),
+  A('orlando', 'Orlando', { nba: ['ORL'] }, ['UCF Knights']),
+  A('philadelphia', 'Philadelphia', { nfl: ['PHI'], nba: ['PHI'], nhl: ['PHI'], mlb: ['PHI'] }, ['Temple Owls', 'Penn State Nittany Lions']),
+  A('phoenix', 'Phoenix', { nfl: ['ARI'], nba: ['PHX'], mlb: ['ARI'] }, ['Arizona State Sun Devils', 'Arizona Wildcats']),
+  A('pittsburgh', 'Pittsburgh', { nfl: ['PIT'], nhl: ['PIT'], mlb: ['PIT'] }, ['Pittsburgh Panthers']),
+  A('portland', 'Portland', { nba: ['POR'] }, ['Oregon Ducks', 'Oregon State Beavers']),
+  A('sacramento', 'Sacramento', { nba: ['SAC'], mlb: ['ATH'] }, ['Sacramento State Hornets']),
+  A('salt-lake', 'Salt Lake City', { nba: ['UTAH'], nhl: ['UTAH'] }, ['Utah Utes', 'BYU Cougars', 'Utah State Aggies']),
+  A('san-diego', 'San Diego', { mlb: ['SD'] }, ['San Diego State Aztecs']),
+  A('bay-area', 'San Francisco Bay Area', { nfl: ['SF'], nba: ['GS'], nhl: ['SJ'], mlb: ['SF'] }, ['Stanford Cardinal', 'California Golden Bears', 'San José State Spartans']),
+  A('seattle', 'Seattle', { nfl: ['SEA'], nhl: ['SEA'], mlb: ['SEA'] }, ['Washington Huskies', 'Washington State Cougars']),
+  A('st-louis', 'St. Louis', { nhl: ['STL'], mlb: ['STL'] }, ['Missouri Tigers']),
+  A('tampa', 'Tampa Bay', { nfl: ['TB'], nhl: ['TB'], mlb: ['TB'] }, ['South Florida Bulls']),
+  A('toronto', 'Toronto', { nba: ['TOR'], nhl: ['TOR'], mlb: ['TOR'] }),
+  A('washington', 'Washington, D.C.', { nfl: ['WSH'], nba: ['WSH'], nhl: ['WSH'], mlb: ['WSH'] }, ['Maryland Terrapins', 'Navy Midshipmen']),
+];
+/** A team name for comparing: lower case, no accents or punctuation ("San José State Spartans" → "san jose state spartans"). */
+const plain = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9&]+/g, ' ').trim();
+/** Whether a team (a post's side) plays for `area` in `league`. */
+export function teamInArea(team, league, area) {
+  if (!team || !area) return false;
+  if (league === 'ncaaf') { const n = plain(team.name); return area.college.some((c) => plain(c) === n); }
+  return (area.pro[league] ?? []).includes(String(team.abbr ?? '').toUpperCase());
+}
+/** Whether a game involves `area` (either team). */
+export const inArea = (post, area) => teamInArea(post?.home, post?.league, area) || teamInArea(post?.away, post?.league, area);
+/** An area by id. */
+export const areaById = (id) => AREAS.find((a) => a.id === id) ?? null;

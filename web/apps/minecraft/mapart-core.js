@@ -2,8 +2,10 @@
 // .mapart3d.json and other x, y, z lists) or a photo made into a Minecraft Bedrock add-on (.mcaddon): the art cut into
 // 64 × 64 structure tiles (.mcstructure: little-endian NBT), functions that load them part by part (with ticking areas
 // so far chunks are loaded, removed again by …/done) and a behaviour pack manifest. Brought in from the Bedrock Map
-// Art Builder page (its own core, unchanged), as a module. All on this device.
+// Art Builder page, as a module; every add-on also carries the /manual instruction book (mapart-manual.js). All on
+// this device.
 /* eslint-disable */
+import { addManual } from './mapart-manual.js';
 const ALIAS={terracotta:'hardened_clay',snow_block:'snow',dirt_path:'grass_path',magma_block:'magma',nether_quartz_ore:'quartz_ore',melon:'melon_block',slime_block:'slime',jack_o_lantern:'lit_pumpkin',spawner:'mob_spawner',note_block:'noteblock',red_nether_bricks:'red_nether_brick',nether_bricks:'nether_brick',end_stone_bricks:'end_bricks',cobweb:'web',grass:'grass_block',light_gray_concrete:'light_gray_concrete',silver_concrete:'light_gray_concrete',silver_wool:'light_gray_wool'};
 const EMPTY=new Set(['','air','none','empty','null','void','-','.','transparent','minecraft:air','structure_void','minecraft:structure_void']);
 const COLORS=['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black'];
@@ -307,7 +309,8 @@ function buildAddon(src,opts){
   const done=areaNames.map(x=>'tickingarea remove '+x).join('\n')+`\nsay Map art ${name}: temporary ticking areas removed.\n`;
   files.push({name:fnPath('done'),data:enc.encode(done)});cmds.push('/function mapart/'+name+'/done');
   const dims=is3d?`${v.w}×${v.hgt}×${v.d}`:`${v.w}×${flat?v.d:v.hgt}`;
-  const manifest={format_version:2,header:{name:'Map Art: '+(opts.name||name),description:`${is3d?'3D build':'Pixel art'} ${dims}. Run ${cmds[0]}`,uuid:uuid(),version:[1,0,0],min_engine_version:[1,21,0]},modules:[{type:'data',uuid:uuid(),version:[1,0,0]}]};
+  const manifest={format_version:2,header:{name:'Map Art: '+(opts.name||name),description:`${is3d?'3D build':'Pixel art'} ${dims}. Run ${cmds[0]}. Type /manual for the instruction book.`,uuid:uuid(),version:[1,0,0],min_engine_version:[1,21,0]},modules:[{type:'data',uuid:uuid(),version:[1,0,0]}]};
+  addManual(files,folder,manifest,uuid);// (the /manual instruction book, the same in every add-on)
   files.push({name:folder+'manifest.json',data:enc.encode(JSON.stringify(manifest,null,2))});
   if(opts.icon)files.push({name:folder+'pack_icon.png',data:opts.icon});
   return {zip:makeZip(files),name,cmds,parts:parts.length,tiles,areas:areaNames.length,w:v.w,h:flat?v.d:v.hgt,hgt:v.hgt,d:v.d,count:v.count,partFns,done};

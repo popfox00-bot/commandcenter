@@ -2,10 +2,11 @@
 // football games as they happen and end (socials-sports-core.js): each a card in the two teams' colors with
 // the score, final or live, the stat leaders and a caption; filtered by league; refreshed by itself (every
 // minute while a game is on, else every few minutes) and on ↻, and kept for offline. Its ⚙ settings choose
-// the leagues and hold Admin.
+// the leagues and hold Admin. 📍 Area shows one city's teams in every league (Denver: the Broncos, Nuggets,
+// Avalanche, Rockies, CU Buffs…).
 
 import { el, fill, store } from '../../lib/dom.js';
-import { SPORTS_LEAGUES, boardUrls, postsFrom, mergeFeed, feedOrder, likesOf, lightness, cardColor, summaryUrl, playerRows, qualified, outPlayers, DEFAULT_MINS, MIN_FIELDS, STAT_SPORT } from './socials-sports-core.js';
+import { SPORTS_LEAGUES, boardUrls, postsFrom, mergeFeed, feedOrder, likesOf, lightness, cardColor, summaryUrl, playerRows, qualified, outPlayers, DEFAULT_MINS, MIN_FIELDS, STAT_SPORT, AREAS, areaById, inArea } from './socials-sports-core.js';
 
 const FEED_KEY = 'cc.socials.sports';
 const PREFS_KEY = 'cc.socials.sports.prefs';
@@ -19,7 +20,7 @@ const countLabel = (n) => (n >= 10000 ? `${(n / 1000).toFixed(0)}K` : n >= 1000 
 export function sportsFront(host, { onAdmin }) {
   const kept = store.json(FEED_KEY, null) ?? { at: 0, feed: {} };
   let feed = kept.feed ?? {}; let at = kept.at ?? 0;
-  const prefs = { league: 'all', off: [], ...store.json(PREFS_KEY, {}) }; prefs.mins = { ...DEFAULT_MINS, ...(prefs.mins ?? {}) };
+  const prefs = { league: 'all', off: [], area: '', ...store.json(PREFS_KEY, {}) }; prefs.mins = { ...DEFAULT_MINS, ...(prefs.mins ?? {}) };
   // (Each game's players' stats, read from its box score when its post comes into view: { id: { at, done, rows } }.)
   const boxes = store.json(BOX_KEY, {}) ?? {}; const loading = new Set();
   const keepBoxes = () => { const ids = Object.keys(boxes).sort((a, b) => boxes[b].at - boxes[a].at); for (const k of ids.slice(150)) delete boxes[k]; try { store.set(BOX_KEY, JSON.stringify(boxes)); } catch { /* full */ } };
@@ -124,6 +125,16 @@ export function sportsFront(host, { onAdmin }) {
       el('p', { class: 'sp-caption' }, el('strong', { text: label }), ' ', p.caption));
   }
 
+  /** 📍 Area: a city's teams in every league; chosen from the list (a chip that's a menu). */
+  function areaChip() {
+    const on = prefs.league === 'area' && areaById(prefs.area);
+    const s = el('select', { class: `sp-chip sp-area${on ? ' on' : ''}`, 'aria-label': 'Area', title: 'Show one area\'s teams in every league' },
+      el('option', { value: '', text: on ? '📍 Area: all' : '📍 Area', selected: !on }),
+      AREAS.map((a) => el('option', { value: a.id, text: `📍 ${a.name}`, selected: on && a.id === prefs.area })));
+    s.addEventListener('change', () => { if (s.value) { prefs.area = s.value; prefs.league = 'area'; } else prefs.league = 'all'; keepPrefs(); draw(); });
+    return s;
+  }
+
   function drawStatus() { status.textContent = busy ? 'Updating scores…' : note || (at ? (ago(at) === 'now' ? 'Updated just now' : `Updated ${ago(at)} ago`) : ''); }
   function draw() {
     fill(bar, el('span', { class: 'sp-logo', text: 'Socials' }),
@@ -132,10 +143,12 @@ export function sportsFront(host, { onAdmin }) {
         el('button', { type: 'button', class: 'sp-icon', 'aria-label': 'Settings', text: '⚙', onclick: openSheet })));
     const anyPrime = Object.values(feed).some((p) => p.primetime && !prefs.off.includes(p.league));
     fill(chips, [['all', 'All', '🔥'], ...(anyPrime ? [['prime', 'Primetime', '📺']] : []), ...leagues()].map(([id, label, emoji]) => el('button', { type: 'button', role: 'tab', class: `sp-chip${prefs.league === id ? ' on' : ''}`, 'aria-selected': String(prefs.league === id), text: `${emoji} ${label}`, onclick: () => { prefs.league = id; keepPrefs(); draw(); } })));
-    if (prefs.league !== 'all' && prefs.league !== 'prime' && prefs.off.includes(prefs.league)) prefs.league = 'all';
-    const posts = feedOrder(feed).filter((p) => (prefs.league === 'all' ? !prefs.off.includes(p.league) : prefs.league === 'prime' ? p.primetime && !prefs.off.includes(p.league) : p.league === prefs.league));
+    chips.append(areaChip());
+    if (prefs.league !== 'all' && prefs.league !== 'prime' && prefs.league !== 'area' && prefs.off.includes(prefs.league)) prefs.league = 'all';
+    const area = prefs.league === 'area' ? areaById(prefs.area) : null; if (prefs.league === 'area' && !area) prefs.league = 'all';
+    const posts = feedOrder(feed).filter((p) => (prefs.league === 'all' ? !prefs.off.includes(p.league) : prefs.league === 'prime' ? p.primetime && !prefs.off.includes(p.league) : area ? inArea(p, area) && !prefs.off.includes(p.league) : p.league === prefs.league));
     seen?.disconnect();
-    fill(list, posts.length ? posts.map(post) : el('div', { class: 'sp-empty' }, el('p', { class: 'sp-empty-big', text: busy ? 'Loading the latest games…' : 'No games right now' }), el('p', { class: 'muted', text: busy ? '' : 'Results post here as games finish (live ones as they\'re played).' })));
+    fill(list, posts.length ? posts.map(post) : el('div', { class: 'sp-empty' }, el('p', { class: 'sp-empty-big', text: busy ? 'Loading the latest games…' : area ? `No ${area.name} games right now` : 'No games right now' }), el('p', { class: 'muted', text: busy ? '' : 'Results post here as games finish (live ones as they\'re played).' })));
     for (const a of list.querySelectorAll('.sp-post[data-id]')) seen?.observe(a);
     drawStatus();
   }

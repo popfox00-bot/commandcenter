@@ -1901,6 +1901,12 @@ into the game's chat: `/mapart:build CODE`, with 📋 Copy. No new file for each
 - A long code is split into numbered pieces (`1.3.k7qz.…`), each its own command (Code options: Piece length
   450, 250 or 120 characters): paste each, in any order, and it builds when the last is in. `/mapart:status` says
   which are in, `/mapart:clear` starts again; pieces are kept in the world. Up to 256 × 256 blocks.
+- **🕘 Recent codes** (`mapcode-saved.js`): each code you copy is remembered: the picture's name, the date it was
+  uploaded and its commands (never the picture), newest first, each with 📋 Copy again and 🗑 Delete. With Saved
+  Files connected, each is also a small text file in Saved Files/**Map Art codes** (`<name> <date> <time>.txt`:
+  a few lines about it, then each command on its own line; encrypted there when Saved Files is), and codes saved
+  on your other devices are brought in when Map Art Builder opens (or ↻ Check Saved Files). Deleting one deletes
+  its file too. Offline or locked, they wait here and go next time.
 - The add-on's script builds it where you stand, a block at a time without freezing the game, with ticking areas
   so far parts load (removed after), and says when it's done.
 

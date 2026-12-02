@@ -166,7 +166,7 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   // 🔑 Code (the first tab): one command, copied; it reads back as the same picture.
   assert.equal(await page.getByRole('tab', { name: '🔑 Code' }).getAttribute('aria-selected'), 'true');
   assert.match(await page.getByLabel('Code size').textContent(), /^1 command · \d+ characters · 11 kinds$/);
-  const cmd = await page.locator('.mab-cmd').textContent(); assert.match(cmd, /^\/mapart:build [一-跿]+$/);
+  const cmd = await page.locator('.mab-code .mab-cmd').textContent(); assert.match(cmd, /^\/mapart:build [一-跿]+$/);
   await page.getByRole('button', { name: 'Copy command 1' }).click(); await page.getByText(/^Copied: paste it/).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), cmd);
   const { codeToArt } = await import('../../web/apps/minecraft/mapcode.js');
@@ -177,9 +177,9 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   assert.match(await page.getByLabel('The art', { exact: true }).textContent(), /· 4 kinds$/);
   assert.ok(Number((await page.getByLabel('Code size').textContent()).match(/(\d+) characters/)[1]) < Number(len));
   await page.getByText('Code options').click(); await page.getByLabel('Characters').selectOption('plain');
-  assert.match(await page.locator('.mab-cmd').textContent(), /^\/mapart:build [A-Za-z0-9_-]+$/);
+  assert.match(await page.locator('.mab-code .mab-cmd').textContent(), /^\/mapart:build [A-Za-z0-9_-]+$/);
   await page.getByLabel('Placement').selectOption('wall');
-  assert.equal(codeToArt((await page.locator('.mab-cmd').textContent()).slice(14)).wall, true);
+  assert.equal(codeToArt((await page.locator('.mab-code .mab-cmd').textContent()).slice(14)).wall, true);
   // The permanent add-on.
   const fs = await import('node:fs'); const { readZip } = await import('../../web/lib/zip.js');
   const unzip = async (dl) => Object.fromEntries((await readZip(new Blob([fs.readFileSync(await dl.path())]))).map((f) => [f.name, f.bytes]));
@@ -200,7 +200,7 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   await page.getByText('From Design · standard').waitFor();
   assert.match(await page.getByLabel('The art', { exact: true }).textContent(), /^64 × 32 · 2,048 blocks/);
   await page.getByRole('tab', { name: '🔑 Code' }).click(); await page.getByLabel('Placement').selectOption('flat');
-  const flag = codeToArt((await page.locator('.mab-cmd').textContent()).slice(14)); assert.deepEqual([flag.w, flag.h], [64, 32]);
+  const flag = codeToArt((await page.locator('.mab-code .mab-cmd').textContent()).slice(14)); assert.deepEqual([flag.w, flag.h], [64, 32]);
   assert.ok(flag.blocks.some((b) => /red/.test(b)) && flag.blocks.some((b) => /white/.test(b)));
   await design(); await page.getByRole('button', { name: '🧱 Add-on (3D)' }).click(); await page.waitForURL(/#\/mapart$/);
   await page.getByRole('group', { name: '3D view' }).waitFor();
@@ -212,4 +212,47 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   f = await unzip(dl); assert.match(JSON.parse(new TextDecoder().decode(f['MapArt_flag_standard_3d/manifest.json'])).header.description, /^3D build 64×\d+×32/);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and upload date, no picture), in Saved Files, and on another device', async () => {
+  const files = []; const folders = []; let n = 0;
+  const handle = (req) => {
+    if (req.action === 'ping') return { ok: true, folder: 'Saved Files', version: 5 };
+    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
+    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type })), folders: [], path: [] };
+    if (req.action === 'upload') { let fid = ''; if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; } const f = { id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }; files.push(f); return { ok: true, file: { id: f.id, name: f.name } }; }
+    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return { ok: true, name: f.name, type: f.type, data: f.data }; }
+    if (req.action === 'delete') { const i = files.findIndex((x) => x.id === req.id); if (i >= 0) files.splice(i, 1); return { ok: true }; }
+    return { ok: false, error: 'unknown' };
+  };
+  const URL_ = 'https://script.google.com/macros/s/test/exec';
+  const device = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+    await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
+    await ctx.route(URL_, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(handle(JSON.parse(route.request().postData()))) }));
+    const page = await ctx.newPage(); page.on('dialog', (d) => d.accept()); await page.goto(`${origin}${BASE}index.html#/mapart`); return { ctx, page };
+  };
+  // Device 1: a photo, its code copied: remembered, sent to Saved Files/Map Art codes as a text file of its commands.
+  const one = await device(); const p1 = one.page;
+  const photo = await p1.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; const x = c.getContext('2d'); x.fillStyle = '#35399d'; x.fillRect(0, 0, 200, 100); x.fillStyle = '#e9ecec'; x.fillRect(50, 25, 100, 50); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  await p1.locator('#mab-photo').setInputFiles({ name: 'castle.png', mimeType: 'image/png', buffer: Buffer.from(photo) });
+  await p1.getByLabel('Code size').waitFor();
+  const cmd = await p1.locator('.mab-pieces .mab-cmd').first().textContent();
+  await p1.getByRole('button', { name: 'Copy command 1' }).click();
+  await p1.getByText('🕘 Recent codes (1)').waitFor();
+  await p1.waitForFunction(() => /☁️/.test(document.querySelector('.mab-recent-list li summary')?.textContent ?? ''));
+  assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), /^castle · .+ · 1 command · ☁️$/);
+  assert.equal(files.length, 1); assert.match(files[0].name, /^castle \d{4}-\d\d-\d\d \d{4}\.txt$/); assert.equal(folders[0].name, 'Map Art codes');
+  const text = Buffer.from(files[0].data, 'base64').toString('utf8'); assert.ok(text.includes(cmd)); assert.match(text, /^Map Art code: castle\nUploaded: /); assert.ok(!/data:image|PNG/.test(text));
+  // Kept after a reload, and its command copies from the list.
+  await p1.reload(); await p1.getByRole('tab', { name: '🔑 Code' }).waitFor(); await p1.getByText('🕘 Recent codes (1)').waitFor();
+  await p1.locator('.mab-recent-list li summary').first().click(); await p1.getByRole('button', { name: 'Copy castle command 1' }).click();
+  assert.equal(await p1.evaluate(() => navigator.clipboard.readText()), cmd);
+  // Device 2: the castle's code is there, from Saved Files.
+  const two = await device(); const p2 = two.page;
+  await p2.getByText('🕘 Recent codes (1)').waitFor(); await p2.getByText('1 code from your other devices.').waitFor();
+  await p2.locator('.mab-recent-list li summary').first().click(); assert.equal(await p2.locator('.mab-recent-list .mab-cmd').first().textContent(), cmd);
+  // Deleted there: gone from Saved Files too.
+  await p2.getByRole('button', { name: 'Delete castle' }).click(); await p2.getByText('None yet: copy a code').waitFor(); assert.equal(files.length, 0);
+  await one.ctx.close(); await two.ctx.close();
 });

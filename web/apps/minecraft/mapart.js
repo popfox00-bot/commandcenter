@@ -3,7 +3,8 @@
 //  🔑 Code: a short code to type in the game; the permanent Map Art (codes) add-on, installed once, builds it
 //     (mapcode.js, mapcode-prep.js, mapart-perm.js). Flat pictures and walls.
 //  📦 Add-on file: an add-on for this picture (.mcaddon; mapart-core.js), for anything, 3D models and big art too.
-// All on this device, offline.
+// 🕘 Recent codes: each code copied is remembered (never the picture), and kept in Saved Files for your other
+// devices (mapcode-saved.js). All on this device, offline (but that copy to Drive).
 import { el, fill, store } from '../../lib/dom.js';
 import { downloadBlob, shareFiles, canShareFiles } from '../../lib/files.js';
 import { parseInput, buildAddon, planSize, gridFromPixels, PALETTE, COLOR_OF, baseName, slug } from './mapart-core.js';
@@ -12,6 +13,8 @@ import { bedrockId } from './design-3d.js';
 import { takeHandOff } from './mapart-handoff.js';
 import { codeFor, COLOR_LIMITS, CLEANUPS } from './mapcode-prep.js';
 import { permanentAddon, PERM_FILE } from './mapart-perm.js';
+import * as recent from './mapcode-saved.js';
+import { connectedSecure } from '../../lib/saved-files.js';
 
 const KEY = 'cc.mapart.options';
 const DEFAULTS = { tab: 'code', name: 'sunset', orient: 'flat', scale: 1, support: true, ax: '', ay: '', az: '', width: 128, fam: 'concrete,wool,terracotta', colors: 0, clean: 'off', style: 'compact', piece: 450 };
@@ -40,7 +43,7 @@ function sample2d() {
 
 export function mount(host) {
   const o = { ...DEFAULTS, ...store.json(KEY, {}) }; const save = () => store.set(KEY, JSON.stringify(o));
-  let src = null; let label = ''; let view = 'top'; let lastImg = null; let pasting = false; let code = null;
+  let src = null; let label = ''; let view = 'top'; let lastImg = null; let pasting = false; let code = null; let srcName = ''; let srcAt = 0; let syncNote = ''; let syncing = false;
   const cv = el('canvas', { class: 'mab-cv', width: 32, height: 32, 'aria-label': 'Preview of the art in blocks' }); const ctx = cv.getContext('2d');
   const msg = el('p', { class: 'small', role: 'status', id: 'mab-msg' });
   const setMsg = (t, kind = '') => { msg.textContent = t; msg.className = `small${kind === 'err' ? ' mab-err' : kind === 'ok' ? ' mab-ok' : ''}`; };
@@ -51,7 +54,8 @@ export function mount(host) {
   host.append(el('div', { class: 'mab' }, top, view_, how, helpBox(), fileMap, fileImg));
 
   // ---- the art in ----
-  function fromText(t, lbl) {
+  function fromText(t, lbl, name = lbl) {
+    srcName = name || 'Map art'; srcAt = Date.now();
     try { src = parseInput(t); label = lbl || (src.kind === '3d' ? 'Your 3D model' : 'Your block map'); setMsg(''); } catch (e) { setMsg(e.message, 'err'); }
     render();
   }
@@ -63,9 +67,9 @@ export function mount(host) {
     const pal = PALETTE.filter((p) => o.fam.split(',').includes(p.family));
     src = { kind: '2d', grid: gridFromPixels(x.getImageData(0, 0, W, H).data, W, H, pal) }; label = 'Your photo'; setMsg(''); render();
   }
-  fileMap.addEventListener('change', () => { const f = fileMap.files[0]; fileMap.value = ''; if (!f) return; if (/^image\//.test(f.type)) { loadImg(f); return; } lastImg = null; f.text().then((t) => { txt.value = t.length > 200000 ? '' : t; fromText(t, f.name); }); });
+  fileMap.addEventListener('change', () => { const f = fileMap.files[0]; fileMap.value = ''; if (!f) return; if (/^image\//.test(f.type)) { loadImg(f); return; } lastImg = null; f.text().then((t) => { txt.value = t.length > 200000 ? '' : t; fromText(t, f.name, f.name); }); });
   fileImg.addEventListener('change', () => { const f = fileImg.files[0]; fileImg.value = ''; if (f) loadImg(f); });
-  function loadImg(f) { createImageBitmap(f).then((bmp) => { lastImg = bmp; pasting = false; fromImage(); }).catch(() => setMsg('That photo couldn\'t be read.', 'err')); }
+  function loadImg(f) { createImageBitmap(f).then((bmp) => { lastImg = bmp; pasting = false; srcName = f.name || 'Photo'; srcAt = Date.now(); fromImage(); }).catch(() => setMsg('That photo couldn\'t be read.', 'err')); }
   let tm; txt.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { lastImg = null; fromText(txt.value, 'Pasted'); }, 350); });
 
   const sel = (lbl, key, choices, { num = false, after = render } = {}) => { const s = el('select', { 'aria-label': lbl }, choices.map(([v, t]) => el('option', { value: String(v), text: t, selected: String(o[key]) === String(v) }))); s.addEventListener('change', () => { o[key] = num ? Number(s.value) : s.value; save(); after(); }); return el('label', { class: 'field' }, el('span', { text: lbl }), s); };
@@ -114,7 +118,7 @@ export function mount(host) {
       src ? el('div', { class: 'mab-view' }, el('span', { class: 'mab-tag', text: label }), cv) : el('div', { class: 'mab-view mab-empty' }, el('p', { class: 'muted', text: 'Choose a photo, open or paste a block map, or send a design from 🎨 Design.' })),
       is3d ? el('div', { class: 'segmented', role: 'group', 'aria-label': '3D view' }, [['top', 'Top'], ['front', 'Front'], ['side', 'Side']].map(([v, t]) => el('button', { type: 'button', class: `seg${view === v ? ' active' : ''}`, 'aria-pressed': String(view === v), text: t, onclick: () => { view = v; render(); } }))) : null,
       info ? el('p', { class: 'mab-stats', 'aria-label': 'The art' }, is3d ? `${info.w} × ${info.hgt} × ${info.h} (wide × tall × deep) · ${info.n.toLocaleString()} blocks · ${info.kinds} kinds` : `${info.w} × ${info.h} · ${info.n.toLocaleString()} blocks · ${info.kinds} kinds`) : null,
-      src ? null : el('button', { type: 'button', class: 'sp-link', text: 'Try a sample', onclick: () => { lastImg = null; txt.value = sample2d(); o.name = 'sunset'; save(); fromText(txt.value, 'Sample'); } }));
+      src ? null : el('button', { type: 'button', class: 'sp-link', text: 'Try a sample', onclick: () => { lastImg = null; txt.value = sample2d(); o.name = 'sunset'; save(); fromText(txt.value, 'Sample', 'Sunset sample'); } }));
     fill(how,
       el('div', { class: 'segmented', role: 'tablist', 'aria-label': 'How to get it into Minecraft' }, [['code', '🔑 Code'], ['file', '📦 Add-on file']].map(([v, t]) => el('button', { type: 'button', role: 'tab', class: `seg${o.tab === v ? ' active' : ''}`, 'aria-selected': String(o.tab === v), text: t, onclick: () => { o.tab = v; save(); render(); } }))),
       o.tab === 'code' ? codePanel(is3d) : filePanel(is3d),
@@ -148,11 +152,39 @@ export function mount(host) {
         n > 1 ? el('p', { class: 'small muted', text: 'Type each one in the game, in any order: it builds when the last is in.' }) : null,
         el('ol', { class: 'mab-pieces' }, c.pieces.map((p, i) => {
           const cmd = `/mapart:build ${p}`;
-          return el('li', {}, el('code', { class: 'mab-cmd', text: cmd }), el('button', { type: 'button', class: 'btn', text: n === 1 ? '📋 Copy' : `📋 Copy ${i + 1}`, 'aria-label': `Copy command ${i + 1}`, onclick: () => copy(cmd, n === 1 ? 'Copied: paste it into Minecraft\'s chat.' : `Copied ${i + 1} of ${n}: paste it into Minecraft's chat.`) }));
+          return el('li', {}, el('code', { class: 'mab-cmd', text: cmd }), el('button', { type: 'button', class: 'btn', text: n === 1 ? '📋 Copy' : `📋 Copy ${i + 1}`, 'aria-label': `Copy command ${i + 1}`, onclick: () => { keepCode(c); copy(cmd, n === 1 ? 'Copied: paste it into Minecraft\'s chat.' : `Copied ${i + 1} of ${n}: paste it into Minecraft's chat.`); } }));
         })),
         el('p', { class: 'small muted', text: `It builds ${o.orient === 'wall' ? 'as a wall 4 blocks north of you (face north)' : 'flat, centred where you stand'}. Fewer kinds of block or more clean-up makes the code shorter.` }));
     }
-    return el('div', { class: 'mab-panel' }, intro, settings, result, more, getAddon);
+    return el('div', { class: 'mab-panel' }, intro, settings, result, more, getAddon, recentBox());
+  }
+
+  // ---- 🕘 Recent codes ----
+  function keepCode(c) {
+    const info = `${code.grid[0].length} × ${code.grid.length} · ${code.kinds} kinds · ${o.orient === 'wall' ? 'wall' : 'flat'}${o.scale > 1 ? ` · ${o.scale}× size` : ''}`;
+    const before = recent.list().length; recent.remember({ name: srcName || label || 'Map art', at: srcAt || Date.now(), pieces: c.pieces, info });
+    if (recent.list().length !== before) { render(); syncNow(); }
+  }
+  async function syncNow() {
+    const api = connectedSecure(); if (!api || syncing) return;
+    syncing = true;
+    try { const r = await recent.sync(api); syncNote = r.got ? `${r.got} code${r.got === 1 ? '' : 's'} from your other devices.` : ''; } catch (e) { syncNote = /encrypted|unlock/i.test(e.message) ? 'Saved Files is locked: unlock it (Files → Saved Files) and these go to Drive.' : `Not in Drive yet (${e.message}): they'll go next time.`; }
+    syncing = false; if (host.isConnected && o.tab === 'code') render();
+  }
+  function recentBox() {
+    const all = recent.list(); const on = !!connectedSecure();
+    const when = (ms) => new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return el('details', { class: 'mab-more mab-recent', open: true },
+      el('summary', { text: `🕘 Recent codes${all.length ? ` (${all.length})` : ''}` }),
+      el('p', { class: 'small muted', text: on ? 'Each code you copy is kept here and in Saved Files (Map Art codes), for your other devices. The pictures aren\'t kept.' : 'Each code you copy is kept here (not the picture). Connect Saved Files to have them on your other devices too.' }),
+      syncNote ? el('p', { class: 'small', text: syncNote }) : null,
+      all.length ? el('ul', { class: 'mab-recent-list' }, all.map((e) => el('li', {},
+        el('details', {},
+          el('summary', {}, el('strong', { text: e.name }), el('span', { class: 'small muted', text: ` · ${when(e.at)} · ${e.pieces.length === 1 ? '1 command' : `${e.pieces.length} commands`}${on ? (e.synced ? ' · ☁️' : ' · ⏳') : ''}` })),
+          e.info ? el('p', { class: 'small muted', text: e.info }) : null,
+          el('ol', { class: 'mab-pieces' }, e.pieces.map((cmd, i) => el('li', {}, el('code', { class: 'mab-cmd', text: cmd }), el('button', { type: 'button', class: 'btn', text: e.pieces.length === 1 ? '📋 Copy' : `📋 Copy ${i + 1}`, 'aria-label': `Copy ${e.name} command ${i + 1}`, onclick: () => copy(cmd, `Copied${e.pieces.length > 1 ? ` ${i + 1} of ${e.pieces.length}` : ''}: paste it into Minecraft's chat.`) })))),
+          el('button', { type: 'button', class: 'sp-link', text: '🗑 Delete', 'aria-label': `Delete ${e.name}`, onclick: async () => { if (!confirm(`Delete the code for "${e.name}"${e.fileId ? ' here and from Saved Files' : ''}?`)) return; await recent.remove(e.id, connectedSecure()); render(); } }))))) : el('p', { class: 'small muted', text: 'None yet: copy a code and it shows here.' }),
+      on ? el('button', { type: 'button', class: 'sp-link', text: syncing ? 'Checking Saved Files…' : '↻ Check Saved Files for codes from other devices', onclick: () => { syncNow().then(render); render(); } }) : null);
   }
   function copy(t, done) { (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => setMsg(done, 'ok'), () => setMsg('Copying isn\'t allowed here: press and hold the command to copy it.', 'err')); }
   async function savePermanent() {
@@ -221,6 +253,7 @@ export function mount(host) {
 
   // (From Design, or nothing yet.)
   const sent = takeHandOff();
-  if (sent) { o.name = sent.name || o.name; save(); txt.value = sent.text.length > 200000 ? '' : sent.text; fromText(sent.text, sent.label); } else render();
+  if (sent) { o.name = sent.name || o.name; save(); txt.value = sent.text.length > 200000 ? '' : sent.text; fromText(sent.text, sent.label, sent.name); } else render();
+  syncNow();
   return () => {};
 }

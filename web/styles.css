@@ -2241,3 +2241,8 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .mab-recent-list > li > details[open] { display: grid; gap: 8px; padding-bottom: 8px; }
 .mab-recent-list summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
 .mab-recent-list details[open] > summary::before { content: '▾'; }
+.mab-save { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.mab-save p { margin: 0; }
+.mab-save-synced { color: var(--ok); font-weight: 600; }
+.mab-save-error { color: var(--warn); }
+.mab-save-none { color: var(--muted); }

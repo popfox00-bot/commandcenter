@@ -31,6 +31,8 @@ export function remember(e, now = Date.now()) {
   entry.file = fileName(entry);
   keep([entry, ...v]); return entry;
 }
+/** The entry with these commands, if it's been saved (null if not). */
+export function find(pieces) { const sig = pieces.map((p) => (p.startsWith(CMD) ? p : CMD + p)).join('\n'); return list().find((x) => x.pieces.join('\n') === sig) ?? null; }
 /** One forgotten here. → the entry (or null). */
 export function forget(id) { const v = list(); const e = v.find((x) => x.id === id) ?? null; keep(v.filter((x) => x.id !== id)); return e; }
 

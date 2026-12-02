@@ -1819,6 +1819,14 @@ the same as the standalone WorldAtlas on the same site. To bring in a newer Worl
 again, replace the folder's `index.html` and `assets/`, and make the same additions (the link goes to
 `../../index.html#/minecraft`).
 
+**🌍 Worlds** (Command Center's own `cc-worlds.js`, so a newer WorldAtlas build keeps it: add its `<script>` before
+WorldAtlas's again): several named worlds, each with its own seed, markers, categories and settings. The button above
+‹ Minecraft shows the world open now; its panel lists them (name, seed), opens one, renames, deletes (not the first,
+nor the one open) and adds one (a name and its seed, as Minecraft shows it, or 🎲 a random one). It works by pointing
+WorldAtlas at a database of the world's own (the first world keeps WorldAtlas's `worldatlas`, so nothing moves; a
+new world's database is made with its seed and no markers before WorldAtlas opens it). WorldAtlas's own sync stays
+with the first world: its Apps Script keeps one document, so another world syncing there would mix the two.
+
 ### Farms
 
 **Farms** (🌾 in Minecraft; `web/apps/worldatlas/tutorials/`, Command Center's own, so a newer WorldAtlas build
@@ -1901,7 +1909,10 @@ into the game's chat: `/mapart:build CODE`, with 📋 Copy. No new file for each
 - A long code is split into numbered pieces (`1.3.k7qz.…`), each its own command (Code options: Piece length
   450, 250 or 120 characters): paste each, in any order, and it builds when the last is in. `/mapart:status` says
   which are in, `/mapart:clear` starts again; pieces are kept in the world. Up to 256 × 256 blocks.
-- **🕘 Recent codes** (`mapcode-saved.js`): each code you copy is remembered: the picture's name, the date it was
+- **💾 Save Recent** (above the Copy buttons) keeps all of a code's commands at once, and its status says where it is:
+  not saved yet; saved on this device (Saved Files not connected); saving to Saved Files; ✅ saved on all your devices
+  with Command Center and Saved Files; or saved here, not in Saved Files yet (and why). Copying a code saves it too.
+- **🕘 Recent codes** (`mapcode-saved.js`): each code you save or copy is remembered: the picture's name, the date it was
   uploaded and its commands (never the picture), newest first, each with 📋 Copy again and 🗑 Delete. With Saved
   Files connected, each is also a small text file in Saved Files/**Map Art codes** (`<name> <date> <time>.txt`:
   a few lines about it, then each command on its own line; encrypted there when Saved Files is), and codes saved

@@ -28,6 +28,7 @@ test('Farms: from the Minecraft app (WorldAtlas just the map, back to Minecraft)
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   // Minecraft: WorldAtlas, Farms and Design. WorldAtlas is just the map now (no Tutorials), back to Minecraft.
   await page.goto(`${origin}${BASE}index.html#/minecraft`);
+  await page.locator('.hub-grid .app-name').nth(3).waitFor(); // (the hub is drawn once its module loads)
   assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design', 'Map Art Builder']);
   await page.getByRole('link', { name: /WorldAtlas/ }).click();
   await page.waitForURL(/apps\/worldatlas\/index\.html/);
@@ -229,21 +230,39 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   const device = async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
     await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
-    await ctx.route(URL_, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(handle(JSON.parse(route.request().postData()))) }));
+    // (Answers a little late, as Drive does: the panel redraws while it's being used.)
+    await ctx.route(URL_, async (route) => { const body = JSON.stringify(handle(JSON.parse(route.request().postData()))); await new Promise((r) => setTimeout(r, 250)); await route.fulfill({ status: 200, contentType: 'application/json', body }); });
     const page = await ctx.newPage(); page.on('dialog', (d) => d.accept()); await page.goto(`${origin}${BASE}index.html#/mapart`); return { ctx, page };
   };
   // Device 1: a photo, its code copied: remembered, sent to Saved Files/Map Art codes as a text file of its commands.
   const one = await device(); const p1 = one.page;
-  const photo = await p1.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; const x = c.getContext('2d'); x.fillStyle = '#35399d'; x.fillRect(0, 0, 200, 100); x.fillStyle = '#e9ecec'; x.fillRect(50, 25, 100, 50); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  const photo = await p1.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; const x = c.getContext('2d'); x.fillStyle = '#35399d'; x.fillRect(0, 0, 200, 100); x.fillStyle = '#e9ecec'; x.fillRect(50, 25, 100, 50); for (let i = 0; i < 60; i++) { x.fillStyle = ['#a12722', '#f1af15', '#5ea918', '#3aafd9'][i % 4]; x.fillRect((i * 37) % 196, (i * 23) % 96, 4, 4); } const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
   await p1.locator('#mab-photo').setInputFiles({ name: 'castle.png', mimeType: 'image/png', buffer: Buffer.from(photo) });
   await p1.getByLabel('Code size').waitFor();
   const cmd = await p1.locator('.mab-pieces .mab-cmd').first().textContent();
+  // 💾 Save Recent (above the Copy buttons): all its commands kept at once; the status says it's on every device.
+  assert.equal(await p1.getByLabel('Save status').textContent(), 'Not saved yet.');
+  await p1.getByRole('button', { name: 'Save Recent' }).click();
+  await p1.waitForFunction(() => /^✅ Saved: on all your devices/.test(document.querySelector('[aria-label="Save status"]')?.textContent ?? ''));
+  assert.equal(await p1.getByRole('button', { name: 'Save Recent' }).textContent(), '✓ Saved');
+  await p1.getByText('🕘 Recent codes (1)').waitFor();
+  // (Copying it after: still the one entry.)
   await p1.getByRole('button', { name: 'Copy command 1' }).click();
   await p1.getByText('🕘 Recent codes (1)').waitFor();
   await p1.waitForFunction(() => /☁️/.test(document.querySelector('.mab-recent-list li summary')?.textContent ?? ''));
   assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), /^castle · .+ · 1 command · ☁️$/);
   assert.equal(files.length, 1); assert.match(files[0].name, /^castle \d{4}-\d\d-\d\d \d{4}\.txt$/); assert.equal(folders[0].name, 'Map Art codes');
   const text = Buffer.from(files[0].data, 'base64').toString('utf8'); assert.ok(text.includes(cmd)); assert.match(text, /^Map Art code: castle\nUploaded: /); assert.ok(!/data:image|PNG/.test(text));
+  // A code in several commands: Save Recent keeps them all as one entry.
+  await p1.getByText('Code options').click(); await p1.getByLabel('Characters').selectOption('plain'); await p1.getByLabel('Piece length').selectOption('120');
+  const parts = Number((await p1.getByLabel('Code size').textContent()).match(/^(\d+) commands/)?.[1] ?? 1); assert.ok(parts > 1, `${parts}`);
+  await p1.getByRole('button', { name: 'Save Recent' }).click();
+  await p1.waitForFunction(() => /^✅ Saved/.test(document.querySelector('[aria-label="Save status"]')?.textContent ?? ''));
+  await p1.getByText('🕘 Recent codes (2)').waitFor();
+  assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), new RegExp(`^castle · .+ · ${parts} commands · ☁️$`));
+  assert.equal(files.length, 2); assert.equal(Buffer.from(files[1].data, 'base64').toString('utf8').split('\n').filter((l) => l.startsWith('/mapart:build ')).length, parts);
+  await p1.getByLabel('Characters').selectOption('compact'); await p1.getByLabel('Piece length').selectOption('450');
+  await p1.locator('.mab-recent-list li summary').first().click(); await p1.getByRole('button', { name: 'Delete castle' }).first().click(); await p1.getByText('🕘 Recent codes (1)').waitFor();
   // Kept after a reload, and its command copies from the list.
   await p1.reload(); await p1.getByRole('tab', { name: '🔑 Code' }).waitFor(); await p1.getByText('🕘 Recent codes (1)').waitFor();
   await p1.locator('.mab-recent-list li summary').first().click(); await p1.getByRole('button', { name: 'Copy castle command 1' }).click();
@@ -255,4 +274,51 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   // Deleted there: gone from Saved Files too.
   await p2.getByRole('button', { name: 'Delete castle' }).click(); await p2.getByText('None yet: copy a code').waitFor(); assert.equal(files.length, 0);
   await one.ctx.close(); await two.ctx.close();
+});
+
+test('WorldAtlas → 🌍 Worlds: several named worlds, each with its own seed and markers; the first keeps its data and sync', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
+  const seedShown = async () => { await page.getByRole('button', { name: 'Settings' }).click(); const v = await page.getByLabel('Seed', { exact: true }).inputValue(); await page.getByRole('button', { name: 'Close' }).first().click(); return v; };
+  // (Read straight from IndexedDB on a page without the worlds script.)
+  const plain = await context.newPage(); await plain.goto(`${origin}${BASE}decryption/decrypt.html`);
+  const kv = (db) => plain.evaluate((name) => new Promise((ok) => { const r = indexedDB.open(name, 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('settings'); q.onsuccess = () => { ok(q.result?.seed ?? null); r.result.close(); }; }; }), db);
+  await page.goto(`${origin}${BASE}apps/worldatlas/index.html`);
+  // The first world: "My world", WorldAtlas's own data as before (its default seed).
+  await page.getByRole('button', { name: 'World: My world. Change world' }).waitFor();
+  assert.equal(await seedShown(), '-2829401596156382806');
+  // + New world: a name and a seed; it opens on that seed, with no markers.
+  await page.getByRole('button', { name: /^World: / }).click();
+  await page.getByLabel('New world name').fill('Hardcore'); await page.getByLabel('New world seed').fill('12345');
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Add and open' }).click()]);
+  await page.getByRole('button', { name: 'World: Hardcore. Change world' }).waitFor();
+  assert.equal(await page.title(), 'Hardcore · WorldAtlas');
+  assert.equal(await seedShown(), '12345');
+  // Its seed changed in WorldAtlas's settings stays with it; the first world's is untouched.
+  const dbs = (await plain.evaluate(() => indexedDB.databases())).map((d) => d.name).sort();
+  assert.equal(dbs.length, 2); assert.ok(dbs.includes('worldatlas') && dbs.some((n) => /^worldatlas-w/.test(n)));
+  assert.equal(await kv('worldatlas'), '-2829401596156382806', 'the first world keeps its own seed'); assert.equal(await kv(dbs.find((n) => n !== 'worldatlas')), '12345');
+  // Its sync goes nowhere (the first world's only).
+  assert.match(await page.evaluate(() => fetch('https://script.google.com/macros/s/x/exec').then(() => 'sent', (e) => e.message)), /first world \(My world\) only/);
+  // A third world, an unsigned seed (stored signed, as WorldAtlas keeps it); the list; back to the first.
+  await page.getByRole('button', { name: /^World: / }).click();
+  await page.getByLabel('New world name').fill('Hardcore'); await page.getByLabel('New world seed').fill('5');
+  await page.getByRole('button', { name: 'Add and open' }).click(); await page.getByText('There\'s already a world with that name.').waitFor();
+  await page.getByLabel('New world name').fill('Island'); await page.getByLabel('New world seed').fill('18446744073709551615');
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Add and open' }).click()]);
+  assert.equal(await seedShown(), '-1');
+  await page.getByRole('button', { name: /^World: / }).click();
+  await page.locator('.cc-worlds-what').nth(2).waitFor();
+  assert.deepEqual(await page.locator('.cc-worlds-what').evaluateAll((a) => a.map((x) => x.textContent)), ['My worldSeed -2829401596156382806', 'HardcoreSeed 12345', 'IslandSeed -1 · open now']);
+  // Rename and delete (another world; the first and the open one can't be deleted).
+  page.removeAllListeners('dialog'); page.once('dialog', (d) => d.accept('Speedrun'));
+  await page.getByRole('button', { name: 'Rename Hardcore' }).click(); await page.getByText('SpeedrunSeed 12345').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Delete My world' }).count(), 0); assert.equal(await page.getByRole('button', { name: 'Delete Island' }).count(), 0);
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Delete Speedrun' }).click(); await page.getByText('Deleted Speedrun.').waitFor();
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Open My world' }).click()]);
+  await page.getByRole('button', { name: 'World: My world. Change world' }).waitFor();
+  assert.equal(await seedShown(), '-2829401596156382806');
+  assert.equal((await plain.evaluate(() => indexedDB.databases())).length, 2, 'Speedrun\'s database gone');
+  assert.deepEqual(errors, []);
+  await context.close();
 });

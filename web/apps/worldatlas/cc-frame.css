@@ -47,3 +47,30 @@ input, select, textarea { font-size: 16px !important; }
 @media (max-width: 759px) {
   body:not(:has(.sheet.open)) .readout { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 104px); }
 }
+
+/* 🌍 Worlds (cc-worlds.js): the world open now, above ‹ Minecraft; its panel lists, adds, renames and deletes worlds. */
+.cc-world {
+  position: fixed; left: calc(8px + env(safe-area-inset-left)); bottom: calc(56px + env(safe-area-inset-bottom));
+  z-index: 1200; display: inline-flex; align-items: center; min-height: 40px; max-width: 60vw; padding: 0 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  border-radius: 10px; background: var(--panel, #fff); color: var(--ink, #111); border: 1px solid var(--line, #ddd); cursor: pointer;
+  font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+body:has(.sheet.open) .cc-world, body:has(.cc-worlds) .cc-world, body:has(.cc-worlds) .cc-home { display: none; }
+.cc-worlds { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: end center; background: rgba(0,0,0,.4); font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.cc-worlds-card { width: min(520px, 100%); max-height: 88vh; overflow: auto; display: grid; gap: 12px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--panel, #fff); color: var(--ink, #111); box-shadow: 0 -4px 20px rgba(0,0,0,.3); }
+@media (min-width: 760px) { .cc-worlds { place-items: center; } .cc-worlds-card { border-radius: 16px; } }
+.cc-worlds-head { display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+.cc-worlds button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line, #ccc); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.cc-worlds .cc-worlds-x { min-width: 40px; padding: 0; }
+.cc-worlds .cc-worlds-go { background: var(--accent, #1d4ed8); border-color: var(--accent, #1d4ed8); color: #fff; font-weight: 600; }
+.cc-worlds .cc-worlds-del { color: #b91c1c; }
+.cc-worlds-hint, .cc-worlds-msg { margin: 0; font-size: 13px; opacity: .75; }
+.cc-worlds-msg:empty { display: none; }
+.cc-worlds-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cc-worlds-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
+.cc-worlds-list li.on { border-color: var(--accent, #1d4ed8); box-shadow: inset 0 0 0 1px var(--accent, #1d4ed8); }
+.cc-worlds-what { display: grid; min-width: 0; } .cc-worlds-what span { font-size: 13px; opacity: .75; overflow-wrap: anywhere; }
+.cc-worlds-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cc-worlds-new { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line, #ddd); }
+.cc-worlds-new input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line, #ccc); background: transparent; color: inherit; }
+.cc-worlds-seed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }

@@ -44,7 +44,7 @@ export function weatherSummary(data = store.json(WEATHER_CACHE, null), place = s
  */
 export function gameSummary(data = store.json(SPORTS_CACHE, {})) {
   const games = []; let at = 0;
-  for (const v of Object.values(data ?? {})) { if (!v?.games) continue; at = Math.max(at, v.at ?? 0); for (const g of v.games) games.push(g); }
+  for (const [key, v] of Object.entries(data ?? {})) { if (!v?.games || key === PRIME_KEY) continue; at = Math.max(at, v.at ?? 0); for (const g of v.games) if (!g.primetime) games.push(g); }
   if (!games.length) return null;
   const now = Date.now();
   const seen = new Map(); for (const g of games) seen.set(g.id, g);
@@ -57,17 +57,17 @@ export function gameSummary(data = store.json(SPORTS_CACHE, {})) {
   return next ? { game: next, live: false, at } : last ? { game: last, live: false, at } : null;
 }
 
+/** Where Sports keeps the nationally televised games (not your teams': kept off the home screen). */
+const PRIME_KEY = 'prime:national';
 /**
- * Every game today of the teams Sports follows and the nationally televised NFL and NBA games (📺, from what it
- * last loaded), once each, live ones first, then
- * by start time: [{ game, live, done }].
+ * Every game today of your local teams (the teams Sports follows and the local college teams), from what it last
+ * loaded; not the nationally televised primetime games of other teams. Once each, live ones first, then by
+ * start time: [{ game, live, done }], each with its TV channel or streaming service (game.tv) when known.
  */
-export function todayGames(data = store.json(SPORTS_CACHE, {}), now = new Date(), socials = store.json('cc.socials.sports', null)) {
+export function todayGames(data = store.json(SPORTS_CACHE, {}), now = new Date()) {
   const k = (d) => new Date(d).toDateString(); const today = k(now);
   const seen = new Map();
-  // (Socials' Sports front's primetime games too, as it last loaded them: its posts' ids are "league:espn id".)
-  for (const p of Object.values(socials?.feed ?? socials ?? {})) if (p?.primetime && p.date && k(p.date) === today) { const id = String(p.id).split(':').pop(); seen.set(id, { id, date: p.date, state: p.state, completed: p.state === 'post', detail: p.detail, home: p.home, away: p.away, tv: p.tv, primetime: true }); }
-  for (const v of Object.values(data ?? {})) for (const g of v?.games ?? []) if (g?.id && g.date && k(g.date) === today) seen.set(g.id, { ...seen.get(g.id), ...g });
+  for (const [key, v] of Object.entries(data ?? {})) { if (key === PRIME_KEY) continue; for (const g of v?.games ?? []) if (g?.id && g.date && k(g.date) === today && !g.primetime) seen.set(g.id, { ...seen.get(g.id), ...g }); }
   return [...seen.values()].map((game) => ({ game, live: game.state === 'in', done: game.state === 'post' || !!game.completed }))
     .sort((a, b) => (b.live - a.live) || Date.parse(a.game.date) - Date.parse(b.game.date));
 }
@@ -135,10 +135,10 @@ export function updatesCard() {
         el('a', { class: 'small muted upd-prev-label', href: '#/updates/sports', text: `Sports · ${today.length === 1 ? 'today' : `${today.length} games today`}${live ? ' · Live' : ''}` }),
         el('span', { class: `upd-games${today.length > 4 ? ' many' : ''}` }, ...today.map(({ game, live: on, done }) => el('a', { class: `upd-game-line${on ? ' live' : ''}`, href: `#/updates/sports/${encodeURIComponent(game.id)}`, 'aria-label': `${game.away?.abbr ?? ''} at ${game.home?.abbr ?? ''}: open this game` },
           el('strong', { class: 'upd-game-teams', text: `${side(game.away)} @ ${side(game.home)}` }),
-          el('span', { class: 'small muted upd-game-when', text: `${game.primetime ? '📺 ' : ''}${on ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : `${timeOf(game.date)}${game.tv ? ` · ${game.tv}` : ''}`}` }))))));
+          el('span', { class: 'small muted upd-game-when', text: `${on ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : timeOf(game.date)}${game.tv && !done ? ` · 📺 ${game.tv}` : ''}` }))))));
   } else {
     let line = 'Open to see your teams'; let sub = '';
-    if (g) { const { game } = g; line = `${side(game.away)} @ ${side(game.home)}`; sub = g.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dayOf(game.date)}` : `${dayOf(game.date)} ${timeOf(game.date)}`; }
+    if (g) { const { game } = g; line = `${side(game.away)} @ ${side(game.home)}`; sub = (g.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dayOf(game.date)}` : `${dayOf(game.date)} ${timeOf(game.date)}`) + (game.tv && !game.completed ? ` · 📺 ${game.tv}` : ''); }
     sports = row('🏆', g?.live ? 'Sports · Live' : 'Sports', line, sub, g?.live ? 'live' : '');
     if (g?.game?.id) sports.href = `#/updates/sports/${encodeURIComponent(g.game.id)}`;
   }

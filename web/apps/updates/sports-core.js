@@ -53,6 +53,18 @@ function side(c) {
 }
 
 /** One game from a schedule or scoreboard event. */
+/**
+ * Where a game can be watched: every TV channel and streaming service ESPN lists for it (national ones first, then
+ * the teams' local channels and streams), once each: "ESPN, ESPN+, Altitude". '' when none is listed.
+ */
+export function watchOn(comp) {
+  const list = [];
+  const add = (n, national) => { const t = String(n ?? '').trim(); if (t && !list.some((x) => x.t.toLowerCase() === t.toLowerCase())) list.push({ t, national }); };
+  for (const b of comp?.broadcasts ?? []) for (const n of (b?.names?.length ? b.names : [b?.media?.shortName])) add(n, /national/i.test(b?.market ?? ''));
+  for (const g of comp?.geoBroadcasts ?? []) add(g?.media?.shortName, /national/i.test(g?.market?.type ?? g?.market ?? ''));
+  return list.sort((a, b) => b.national - a.national).map((x) => x.t).join(', ');
+}
+
 export function parseGame(ev) {
   const comp = ev?.competitions?.[0];
   if (!comp) return null;
@@ -60,7 +72,7 @@ export function parseGame(ev) {
   const home = side(comp.competitors?.find((c) => c.homeAway === 'home'));
   const away = side(comp.competitors?.find((c) => c.homeAway === 'away'));
   const odds = comp.odds?.[0];
-  const tv = comp.broadcasts?.map((b) => b.media?.shortName ?? b.names?.join('/')).filter(Boolean).join(', ') || comp.geoBroadcasts?.[0]?.media?.shortName || '';
+  const tv = watchOn(comp);
   return {
     id: String(ev.id), date: ev.date ?? comp.date, name: ev.shortName ?? ev.name ?? '',
     state: status.state ?? 'pre', completed: !!status.completed, detail: status.shortDetail ?? status.detail ?? '',

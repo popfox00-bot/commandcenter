@@ -366,3 +366,37 @@ test('Settings: Update to Latest Version at the top: checks now, and says when t
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Home: small tiles, four across; a long press starts editing; an app dragged into another category stays there (after a reload too); Done; Settings\' reset puts it back', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html`);
+  const tiles = page.locator('#app-grid .app-tile'); await tiles.first().waitFor();
+  // Four across, small.
+  const prod = page.locator('.home-cat[data-cat="productivity"] .app-tile');
+  const ys = await prod.evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().top)));
+  assert.equal(ys.filter((y) => y === ys[0]).length, 4, `first row: ${ys}`);
+  assert.equal(await page.locator('.home-cat .app-icon').first().evaluate((e) => e.getBoundingClientRect().width), 58);
+  const cat = async (id) => page.locator(`.home-cat[data-cat="${id}"] .app-name`).allTextContents();
+  assert.ok((await cat('games')).includes('Minecraft'));
+  // A long press on Minecraft: editing (Done; tiles don't open while editing).
+  await page.evaluate(() => window.scrollTo(0, 320)); // (Games and Productivity both in sight, clear of the Dock)
+  const mc = page.locator('.app-tile[data-app="minecraft"]'); const b = await mc.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
+  await page.getByRole('button', { name: 'Done' }).waitFor(); assert.match(page.url(), /index\.html$/);
+  // Dragged onto Productivity (before Notes): it's a Productivity app now.
+  const m2 = await page.locator('.app-tile[data-app="minecraft"]').boundingBox(); const notes = await page.locator('.app-tile[data-app="notes"]').boundingBox();
+  await page.mouse.move(m2.x + m2.width / 2, m2.y + 20); await page.mouse.down();
+  await page.mouse.move(notes.x + 10, notes.y + 20, { steps: 12 }); await page.mouse.move(notes.x + 6, notes.y + 22, { steps: 2 }); await page.mouse.up();
+  assert.deepEqual((await cat('productivity')).slice(0, 2), ['Minecraft', 'Notes']); assert.ok(!(await cat('games')).includes('Minecraft'));
+  await page.getByRole('button', { name: 'Done' }).click(); assert.equal(await page.getByRole('button', { name: 'Done' }).count(), 0);
+  await page.reload(); await tiles.first().waitFor();
+  assert.deepEqual((await cat('productivity')).slice(0, 2), ['Minecraft', 'Notes']);
+  // (Opening an app works again once done.)
+  await page.locator('.app-tile[data-app="notes"]').click(); await page.waitForURL(/#\/notes/);
+  // Settings → Edit Home Screen → Reset to default order: back in Games.
+  await page.goto(`${origin}${BASE}index.html#/settings`); await page.locator('summary', { hasText: 'Edit Home Screen' }).click(); await page.getByRole('button', { name: 'Reset to default order' }).click();
+  await page.goto(`${origin}${BASE}index.html#/`); await tiles.first().waitFor();
+  assert.ok((await cat('games')).includes('Minecraft')); assert.equal((await cat('productivity'))[0], 'Notes');
+  assert.deepEqual(errors, []);
+  await page.close();
+});

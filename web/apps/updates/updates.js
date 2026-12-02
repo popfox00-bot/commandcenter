@@ -413,7 +413,7 @@ export function mount(host, { only = 'weather' } = {}) {
       const scoreRow = (side, lead) => el('span', { class: `upd-score-row${lead ? ' lead' : ''}` }, el('span', { text: side.abbr }), el('b', { text: side.score ?? '0' }));
       const ahead = (x, y) => parseFloat(x.score ?? 0) > parseFloat(y.score ?? 0);
       const score = live || (done && us.score != null) ? el('span', { class: 'upd-score', 'aria-label': `${us.abbr} ${us.score ?? 0}, ${them.abbr} ${them.score ?? 0}` }, scoreRow(us, ahead(us, them)), scoreRow(them, ahead(them, us))) : null;
-      const extra = view === 'day' ? [g.tv && `📺 ${g.tv}`, !done && g.odds?.details && `Line: ${g.odds.details}${g.odds.overUnder ? `, O/U ${g.odds.overUnder}` : ''}`, g.venue && `📍 ${g.venue}`].filter(Boolean) : [g.tv].filter(Boolean);
+      const extra = view === 'day' ? [g.tv && `📺 ${g.tv}`, !done && g.odds?.details && `Line: ${g.odds.details}${g.odds.overUnder ? `, O/U ${g.odds.overUnder}` : ''}`, g.venue && `📍 ${g.venue}`].filter(Boolean) : [g.tv && `📺 ${g.tv}`].filter(Boolean);
       const statsBtn = live || done ? el('button', { type: 'button', class: `btn small-btn ghost upd-stats-btn${open.has(g.id) ? ' active' : ''}`, 'aria-label': `Stats: ${us.abbr} ${at} ${them.abbr}`, text: '📊', onclick: () => gameStats(g, t) }) : null;
       return el('div', { class: `cal-item upd-game${live ? ' upd-live' : ''}${done ? ' upd-done' : ''}${g.id === focusId ? ' upd-focus' : ''}`, 'data-game': g.id, style: { borderLeftColor: live ? '#dc2626' : color } },
         el('span', { class: 'cal-time small upd-status' }, ...status),

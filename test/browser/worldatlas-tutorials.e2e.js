@@ -276,49 +276,58 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   await one.ctx.close(); await two.ctx.close();
 });
 
-test('WorldAtlas → 🌍 Worlds: several named worlds, each with its own seed and markers; the first keeps its data and sync', async () => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
-  const seedShown = async () => { await page.getByRole('button', { name: 'Settings' }).click(); const v = await page.getByLabel('Seed', { exact: true }).inputValue(); await page.getByRole('button', { name: 'Close' }).first().click(); return v; };
-  // (Read straight from IndexedDB on a page without the worlds script.)
+test('WorldAtlas → ⚙ Settings → 🌍 Worlds: named worlds, each with its own seed, Bedrock version and markers (none shared); the first keeps its data and sync', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' }); const page = await context.newPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
+  // (IndexedDB read and written straight, on a page without the worlds script.)
   const plain = await context.newPage(); await plain.goto(`${origin}${BASE}decryption/decrypt.html`);
-  const kv = (db) => plain.evaluate((name) => new Promise((ok) => { const r = indexedDB.open(name, 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('settings'); q.onsuccess = () => { ok(q.result?.seed ?? null); r.result.close(); }; }; }), db);
+  const idb = (db, fn, arg) => plain.evaluate(([name, src, a]) => new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onsuccess = () => { const d = r.result; new Function('d', 'a', `return (${src})(d, a)`)(d, a).then((v) => { d.close(); ok(v); }, no); }; r.onerror = () => no(r.error); }), [db, fn.toString(), arg]);
+  const seedIn = (db) => idb(db, (d) => new Promise((ok) => { const q = d.transaction('kv').objectStore('kv').get('settings'); q.onsuccess = () => ok(q.result?.seed ?? null); }));
+  const addMarker = (db, name) => idb(db, (d, n) => new Promise((ok) => { const t = d.transaction('markers', 'readwrite'); const at = new Date().toISOString(); t.objectStore('markers').put({ id: `m-${n}`, name: n, categoryId: 'base', x: 100, y: null, z: 100, dim: 'overworld', notes: '', status: 'found', createdAt: at, updatedAt: at, showLinked: false }); t.oncomplete = () => ok(true); }), name);
+  const settings = async () => { await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('region', { name: 'Worlds' }).locator('.cc-worlds-what').first().waitFor(); };
+  const close = () => page.getByRole('button', { name: 'Close' }).first().click();
+  const markerNames = async () => { await page.getByRole('button', { name: 'Markers' }).click(); await page.getByLabel('Search markers').waitFor(); const t = await page.locator('.sheet.open').textContent(); await close(); return t; };
   await page.goto(`${origin}${BASE}apps/worldatlas/index.html`);
-  // The first world: "My world", WorldAtlas's own data as before (its default seed).
-  await page.getByRole('button', { name: 'World: My world. Change world' }).waitFor();
-  assert.equal(await seedShown(), '-2829401596156382806');
-  // + New world: a name and a seed; it opens on that seed, with no markers.
-  await page.getByRole('button', { name: /^World: / }).click();
-  await page.getByLabel('New world name').fill('Hardcore'); await page.getByLabel('New world seed').fill('12345');
+  // ⚙ Settings: 🌍 Worlds first (no button over the map now); the first world, "My world", as before.
+  await page.getByRole('button', { name: 'Settings' }).waitFor(); assert.equal(await page.locator('.cc-world').count(), 0);
+  await settings();
+  assert.match(await page.locator('.cc-worlds-list li').first().textContent(), /^My worldSeed -2829401596156382806 · 2 markers · open now/);
+  assert.equal(await page.getByLabel('Seed', { exact: true }).inputValue(), '-2829401596156382806');
+  // The versions are Bedrock's (it lists them by Java's).
+  const versions = await page.locator('.settings select').evaluateAll((ss) => ss.map((s) => [...s.options].map((o) => o.textContent)).find((o) => o.some((t) => /Bedrock 1\.18/.test(t))));
+  assert.deepEqual(versions, ['Bedrock 1.21.50 and newer', 'Bedrock 1.21.40–1.21.44', 'Bedrock 1.21.0–1.21.31', 'Bedrock 1.20', 'Bedrock 1.19.50–1.19.83', 'Bedrock 1.19.0–1.19.41', 'Bedrock 1.18']);
+  assert.ok(!(await page.locator('.settings').textContent()).includes('Java-parity'));
+  // Readable in dark mode: the worlds' text is light on the dark panel.
+  const [fg, bg] = await page.locator('.cc-worlds-what strong').first().evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.closest('li')).backgroundColor]);
+  const lum = (c) => { const [r, g, b] = c.match(/\d+/g).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  assert.ok(lum(fg) > 180 && lum(bg) < 60, `text ${fg} on ${bg}`);
+  // + New world: a name, its seed and Bedrock version; it opens on them, with no markers.
+  await page.getByLabel('New world name').fill('Hardcore'); await page.getByLabel('New world seed').fill('12345'); await page.getByLabel('New world version').selectOption({ label: 'Bedrock 1.20' });
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Add and open' }).click()]);
-  await page.getByRole('button', { name: 'World: Hardcore. Change world' }).waitFor();
   assert.equal(await page.title(), 'Hardcore · WorldAtlas');
-  assert.equal(await seedShown(), '12345');
-  // Its seed changed in WorldAtlas's settings stays with it; the first world's is untouched.
-  const dbs = (await plain.evaluate(() => indexedDB.databases())).map((d) => d.name).sort();
-  assert.equal(dbs.length, 2); assert.ok(dbs.includes('worldatlas') && dbs.some((n) => /^worldatlas-w/.test(n)));
-  assert.equal(await kv('worldatlas'), '-2829401596156382806', 'the first world keeps its own seed'); assert.equal(await kv(dbs.find((n) => n !== 'worldatlas')), '12345');
-  // Its sync goes nowhere (the first world's only).
+  await settings();
+  assert.equal(await page.getByLabel('Seed', { exact: true }).inputValue(), '12345');
+  assert.equal(await page.locator('.settings select').evaluateAll((ss) => ss.find((s) => [...s.options].some((o) => /Bedrock 1\.18/.test(o.textContent) && !s.closest('.cc-worlds')))?.value), '25');
+  await page.getByText('Sync is for your first world (My world) only: Hardcore is kept on this device.').waitFor();
+  assert.match(await page.locator('.cc-worlds-list li.on').textContent(), /^HardcoreSeed 12345 · 0 markers · open now/);
+  await close();
+  // Saved coordinates are each world's own: a marker in one isn't in the other.
+  const dbs = (await plain.evaluate(() => indexedDB.databases())).map((d) => d.name); const hard = dbs.find((n) => n !== 'worldatlas');
+  assert.equal(await seedIn('worldatlas'), '-2829401596156382806'); assert.equal(await seedIn(hard), '12345');
+  await addMarker('worldatlas', 'Home base'); await addMarker(hard, 'Hardcore camp');
+  await page.reload(); await page.getByRole('button', { name: 'Markers' }).waitFor();
+  let names = await markerNames(); assert.ok(names.includes('Hardcore camp') && !names.includes('Home base') && !names.includes('Dungeon A'), names);
   assert.match(await page.evaluate(() => fetch('https://script.google.com/macros/s/x/exec').then(() => 'sent', (e) => e.message)), /first world \(My world\) only/);
-  // A third world, an unsigned seed (stored signed, as WorldAtlas keeps it); the list; back to the first.
-  await page.getByRole('button', { name: /^World: / }).click();
-  await page.getByLabel('New world name').fill('Hardcore'); await page.getByLabel('New world seed').fill('5');
-  await page.getByRole('button', { name: 'Add and open' }).click(); await page.getByText('There\'s already a world with that name.').waitFor();
-  await page.getByLabel('New world name').fill('Island'); await page.getByLabel('New world seed').fill('18446744073709551615');
-  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Add and open' }).click()]);
-  assert.equal(await seedShown(), '-1');
-  await page.getByRole('button', { name: /^World: / }).click();
-  await page.locator('.cc-worlds-what').nth(2).waitFor();
-  assert.deepEqual(await page.locator('.cc-worlds-what').evaluateAll((a) => a.map((x) => x.textContent)), ['My worldSeed -2829401596156382806', 'HardcoreSeed 12345', 'IslandSeed -1 · open now']);
-  // Rename and delete (another world; the first and the open one can't be deleted).
-  page.removeAllListeners('dialog'); page.once('dialog', (d) => d.accept('Speedrun'));
-  await page.getByRole('button', { name: 'Rename Hardcore' }).click(); await page.getByText('SpeedrunSeed 12345').waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Delete My world' }).count(), 0); assert.equal(await page.getByRole('button', { name: 'Delete Island' }).count(), 0);
-  page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Delete Speedrun' }).click(); await page.getByText('Deleted Speedrun.').waitFor();
+  // Rename, a world that can't be deleted (the first, the open one), back to the first: its markers, not Hardcore's.
+  await settings(); page.removeAllListeners('dialog'); page.once('dialog', (d) => d.accept('Speedrun'));
+  await page.getByRole('button', { name: 'Rename Hardcore' }).click(); await page.getByText(/^SpeedrunSeed 12345 · 1 marker · open now/).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Delete My world' }).count(), 0); assert.equal(await page.getByRole('button', { name: 'Delete Speedrun' }).count(), 0);
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Open My world' }).click()]);
-  await page.getByRole('button', { name: 'World: My world. Change world' }).waitFor();
-  assert.equal(await seedShown(), '-2829401596156382806');
-  assert.equal((await plain.evaluate(() => indexedDB.databases())).length, 2, 'Speedrun\'s database gone');
+  names = await markerNames(); assert.ok(names.includes('Home base') && names.includes('Dungeon A') && !names.includes('Hardcore camp'), names);
+  // Deleted (from another world): its database and markers gone.
+  page.on('dialog', (d) => d.accept()); await settings();
+  await page.getByRole('button', { name: 'Delete Speedrun' }).click(); await page.getByText('Deleted Speedrun.').waitFor();
+  assert.deepEqual((await plain.evaluate(() => indexedDB.databases())).map((d) => d.name), ['worldatlas']);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -1,35 +1,34 @@
-// Command Center addition to WorldAtlas: several named worlds, each with its own seed, markers, categories and
-// settings. WorldAtlas (built from the minecraft repository, otherwise unchanged) keeps everything in one IndexedDB
-// database, "worldatlas"; this script runs before it and points it at the chosen world's own database (the first
-// world keeps "worldatlas", so nothing already there moves). A new world's database is made with its seed before
-// WorldAtlas opens it, so it starts on that seed with no markers. 🌍 (bottom left, above ‹ Minecraft) switches,
-// adds, renames and deletes worlds. WorldAtlas's own sync (its Apps Script) stays with the first world: it keeps
-// one document, so another world syncing there would mix the two.
+// Command Center addition to WorldAtlas: several named worlds, each with its own seed, markers (saved
+// coordinates), categories and settings, none shared. WorldAtlas (built from the minecraft repository, otherwise
+// unchanged) keeps everything in one IndexedDB database, "worldatlas"; this script runs before it and points it at
+// the chosen world's own database (the first world keeps "worldatlas", so nothing already there moves). A new
+// world's database is made with its seed before WorldAtlas opens it, so it starts on that seed with no markers.
+// The worlds are in WorldAtlas's ⚙ Settings, at the top (🌍 Worlds): open, add, rename, delete. Settings' version
+// list is shown as the Bedrock versions each generator matches. WorldAtlas's own sync (its Apps Script) stays with
+// the first world: it keeps one document, so another world syncing there would mix the two.
 (() => {
   'use strict';
   const REG = 'cc.worldatlas.worlds'; const CUR = 'cc.worldatlas.world'; const MAIN_DB = 'worldatlas'; const DEFAULT_SEED = '-2829401596156382806';
   const read = () => { try { const v = JSON.parse(localStorage.getItem(REG)); if (Array.isArray(v) && v.some((w) => w.id === 'main')) return v; } catch { /* fresh */ } return [{ id: 'main', name: 'My world', db: MAIN_DB }]; };
   const write = (v) => { try { localStorage.setItem(REG, JSON.stringify(v)); } catch { /* private mode */ } };
-  const worlds = read(); write(worlds);
-  let current = worlds.find((w) => w.id === localStorage.getItem(CUR)) ?? worlds[0];
+  write(read());
+  let current = read().find((w) => w.id === localStorage.getItem(CUR)) ?? read()[0];
   const realOpen = indexedDB.open.bind(indexedDB);
 
-  // ---- WorldAtlas opens the chosen world's database ----
+  // ---- WorldAtlas opens the chosen world's database (its markers, categories and settings only) ----
   indexedDB.open = (name, version) => realOpen(name === MAIN_DB ? current.db : name, version);
   // (Its sync is the first world's only.)
   if (current.id !== 'main') {
     const realFetch = window.fetch.bind(window);
-    window.fetch = (input, init) => (/^https:\/\/script\.google(usercontent)?\.com\//.test(String(input?.url ?? input)) ? Promise.reject(new Error(`Sync is for your first world (${worlds[0].name}) only.`)) : realFetch(input, init));
+    window.fetch = (input, init) => (/^https:\/\/script\.google(usercontent)?\.com\//.test(String(input?.url ?? input)) ? Promise.reject(new Error(`Sync is for your first world (${read()[0].name}) only.`)) : realFetch(input, init));
   }
 
-  // ---- seeds (64-bit, kept as decimal text), as WorldAtlas reads them ----
+  // ---- seeds (64-bit, kept as decimal text, as WorldAtlas reads them) ----
   function normalizeSeed(input) {
     const s = String(input ?? '').trim().replace(/^<|>$/g, '').trim();
-    if (/^-?\d+$/.test(s)) {
-      let v = BigInt(s); if (v < -(1n << 63n) || v >= 1n << 64n) return null;
-      if (v >= 1n << 63n) v -= 1n << 64n; return v.toString();
-    }
-    return null;
+    if (!/^-?\d+$/.test(s)) return null;
+    let v = BigInt(s); if (v < -(1n << 63n) || v >= 1n << 64n) return null;
+    if (v >= 1n << 63n) v -= 1n << 64n; return v.toString();
   }
   const randomSeed = () => { const b = new BigUint64Array(1); crypto.getRandomValues(b); return normalizeSeed(String(b[0])); };
 
@@ -41,59 +40,75 @@
       r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
     });
   }
-  async function makeWorld(db, seed) {
+  async function makeWorld(db, seed, mc) {
     const d = await openRaw(db); const tx = d.transaction('kv', 'readwrite'); const kv = tx.objectStore('kv');
-    kv.put({ seed, sharedUpdatedAt: new Date().toISOString() }, 'settings'); kv.put({ markers: {}, categories: {} }, 'tombstones'); kv.put(true, 'initialized');
+    kv.put({ seed, mc, sharedUpdatedAt: new Date().toISOString() }, 'settings'); kv.put({ markers: {}, categories: {} }, 'tombstones'); kv.put(true, 'initialized');
     await new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); d.close();
   }
-  async function seedOf(w) {
+  async function infoOf(w) {
     try {
-      const d = await openRaw(w.db); const v = await new Promise((ok) => { const r = d.transaction('kv').objectStore('kv').get('settings'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); d.close();
-      return v?.seed ?? (w.id === 'main' ? DEFAULT_SEED : w.seed ?? '');
-    } catch { return w.seed ?? ''; }
+      const d = await openRaw(w.db);
+      const get = (store, key) => new Promise((ok) => { const r = key === undefined ? d.transaction(store).objectStore(store).count() : d.transaction(store).objectStore(store).get(key); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+      const [s, n] = [await get('kv', 'settings'), await get('markers')]; d.close();
+      return { seed: s?.seed ?? (w.id === 'main' ? DEFAULT_SEED : w.seed ?? ''), markers: n ?? 0 };
+    } catch { return { seed: w.seed ?? '', markers: 0 }; }
   }
   const removeDb = (db) => new Promise((ok) => { const r = indexedDB.deleteDatabase(db); r.onsuccess = r.onerror = r.onblocked = () => ok(); });
   const go = (w) => { localStorage.setItem(CUR, w.id); location.reload(); };
 
-  // ---- 🌍 the worlds panel ----
+  // ---- the Bedrock versions each generator matches (WorldAtlas lists them by Java version) ----
+  const BEDROCK = { 0: 'Bedrock 1.21.50 and newer', 27: 'Bedrock 1.21.40–1.21.44', 26: 'Bedrock 1.21.0–1.21.31', 25: 'Bedrock 1.20', 24: 'Bedrock 1.19.50–1.19.83', 23: 'Bedrock 1.19.0–1.19.41', 22: 'Bedrock 1.18' };
+  const VERSIONS = [[0, BEDROCK[0]], [27, BEDROCK[27]], [26, BEDROCK[26]], [25, BEDROCK[25]], [24, BEDROCK[24]], [23, BEDROCK[23]], [22, BEDROCK[22]]];
+
+  // ---- 🌍 Worlds, in Settings ----
   const h = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (v == null || v === false) continue; if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) n.append(c); return n; };
-  function panel() {
-    const box = h('div', { class: 'cc-worlds', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Worlds' });
-    const close = () => box.remove();
-    const card = h('div', { class: 'cc-worlds-card' }); box.append(card);
-    box.addEventListener('click', (e) => { if (e.target === box) close(); });
-    async function draw(note = '') {
-      const list = read(); const seeds = await Promise.all(list.map(seedOf));
-      const name = h('input', { type: 'text', maxlength: '40', placeholder: 'Name', 'aria-label': 'New world name', autocomplete: 'off' });
-      const seed = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Seed (a number)', 'aria-label': 'New world seed', autocomplete: 'off', spellcheck: 'false' });
-      const msg = h('p', { class: 'cc-worlds-msg', role: 'status', text: note });
-      card.replaceChildren(
-        h('div', { class: 'cc-worlds-head' }, h('strong', { text: '🌍 Worlds' }), h('button', { type: 'button', class: 'cc-worlds-x', 'aria-label': 'Close', text: '✕', onclick: close })),
-        h('p', { class: 'cc-worlds-hint', text: 'Each world has its own seed, markers and settings. Your first world keeps WorldAtlas sync.' }),
-        h('ul', { class: 'cc-worlds-list' }, list.map((w, i) => h('li', { class: w.id === current.id ? 'on' : '' },
-          h('div', { class: 'cc-worlds-what' }, h('strong', { text: w.name }), h('span', { text: `Seed ${seeds[i] || '?'}${w.id === current.id ? ' · open now' : ''}` })),
-          h('div', { class: 'cc-worlds-acts' },
-            w.id === current.id ? null : h('button', { type: 'button', class: 'cc-worlds-go', text: 'Open', 'aria-label': `Open ${w.name}`, onclick: () => go(w) }),
-            h('button', { type: 'button', text: 'Rename', 'aria-label': `Rename ${w.name}`, onclick: () => { const n = prompt('World name', w.name); if (!n || !n.trim()) return; const v = read(); const x = v.find((y) => y.id === w.id); if (x) x.name = n.trim().slice(0, 40); write(v); if (w.id === current.id) { current.name = x.name; label(); } draw(); } }),
-            w.id === 'main' || w.id === current.id ? null : h('button', { type: 'button', class: 'cc-worlds-del', text: 'Delete', 'aria-label': `Delete ${w.name}`, onclick: async () => { if (!confirm(`Delete "${w.name}" and all its markers? This can't be undone.`)) return; write(read().filter((y) => y.id !== w.id)); await removeDb(w.db); draw(`Deleted ${w.name}.`); } }))))),
-        h('form', { class: 'cc-worlds-new', onsubmit: async (e) => {
-          e.preventDefault(); const n = name.value.trim(); const s = normalizeSeed(seed.value);
-          if (!n) { msg.textContent = 'Give the world a name.'; name.focus(); return; }
-          if (!s) { msg.textContent = 'Enter its seed (in Minecraft: Settings → Game → Seed), or tap 🎲.'; seed.focus(); return; }
-          if (read().some((w) => w.name.toLowerCase() === n.toLowerCase())) { msg.textContent = 'There\'s already a world with that name.'; return; }
-          const id = `w${Date.now().toString(36)}`; const w = { id, name: n.slice(0, 40), db: `${MAIN_DB}-${id}`, seed: s };
-          try { await makeWorld(w.db, s); } catch (err) { msg.textContent = `Couldn't make it: ${err?.message ?? err}`; return; }
-          write([...read(), w]); go(w);
-        } },
-        h('strong', { text: '+ New world' }), name,
-        h('div', { class: 'cc-worlds-seed' }, seed, h('button', { type: 'button', 'aria-label': 'Random seed', title: 'Random seed', text: '🎲', onclick: () => { seed.value = randomSeed(); } })),
-        h('button', { type: 'submit', class: 'cc-worlds-go', text: 'Add and open' })),
-        msg);
-    }
-    document.body.append(box); draw();
+  async function drawWorlds(box, note = '') {
+    const list = read(); const info = await Promise.all(list.map(infoOf));
+    const name = h('input', { type: 'text', maxlength: '40', placeholder: 'Name', 'aria-label': 'New world name', autocomplete: 'off' });
+    const seed = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Seed (a number)', 'aria-label': 'New world seed', autocomplete: 'off', spellcheck: 'false' });
+    const ver = h('select', { 'aria-label': 'New world version' }, VERSIONS.map(([mc, label]) => h('option', { value: String(mc), text: label })));
+    const msg = h('p', { class: 'cc-worlds-msg', role: 'status', text: note });
+    box.replaceChildren(
+      h('h3', { text: '🌍 Worlds' }),
+      h('p', { class: 'hint', text: 'Each world has its own seed, markers (saved coordinates) and settings; nothing is shared between them. Your first world keeps sync.' }),
+      h('ul', { class: 'cc-worlds-list' }, list.map((w, i) => h('li', { class: w.id === current.id ? 'on' : '' },
+        h('div', { class: 'cc-worlds-what' }, h('strong', { text: w.name }), h('span', { text: `Seed ${info[i].seed || '?'} · ${info[i].markers} marker${info[i].markers === 1 ? '' : 's'}${w.id === current.id ? ' · open now' : ''}` })),
+        h('div', { class: 'cc-worlds-acts' },
+          w.id === current.id ? null : h('button', { type: 'button', class: 'primary', text: 'Open', 'aria-label': `Open ${w.name}`, onclick: () => go(w) }),
+          h('button', { type: 'button', text: 'Rename', 'aria-label': `Rename ${w.name}`, onclick: () => { const n = prompt('World name', w.name); if (!n || !n.trim()) return; const v = read(); const x = v.find((y) => y.id === w.id); if (x) x.name = n.trim().slice(0, 40); write(v); if (w.id === current.id) { current = x; title(); } drawWorlds(box); } }),
+          w.id === 'main' || w.id === current.id ? null : h('button', { type: 'button', class: 'danger', text: 'Delete', 'aria-label': `Delete ${w.name}`, onclick: async () => { if (!confirm(`Delete "${w.name}" and all its markers? This can't be undone.`)) return; write(read().filter((y) => y.id !== w.id)); await removeDb(w.db); drawWorlds(box, `Deleted ${w.name}.`); } }))))),
+      h('form', { class: 'cc-worlds-new', onsubmit: async (e) => {
+        e.preventDefault(); const n = name.value.trim(); const s = normalizeSeed(seed.value);
+        if (!n) { msg.textContent = 'Give the world a name.'; name.focus(); return; }
+        if (!s) { msg.textContent = 'Enter its seed: a number (in Minecraft: pause → Settings → Game → Seed), or tap 🎲.'; seed.focus(); return; }
+        if (read().some((w) => w.name.toLowerCase() === n.toLowerCase())) { msg.textContent = 'There\'s already a world with that name.'; return; }
+        const id = `w${Date.now().toString(36)}`; const w = { id, name: n.slice(0, 40), db: `${MAIN_DB}-${id}`, seed: s };
+        try { await makeWorld(w.db, s, Number(ver.value)); } catch (err) { msg.textContent = `Couldn't make it: ${err?.message ?? err}`; return; }
+        write([...read(), w]); go(w);
+      } },
+      h('strong', { text: '+ New world' }), name,
+      h('div', { class: 'cc-worlds-seed' }, seed, h('button', { type: 'button', 'aria-label': 'Random seed', title: 'Random seed', text: '🎲', onclick: () => { seed.value = randomSeed(); } })),
+      ver,
+      h('button', { type: 'submit', class: 'primary', text: 'Add and open' })),
+      msg);
   }
-  let btn = null;
-  const label = () => { if (btn) { btn.textContent = `🌍 ${current.name}`; btn.setAttribute('aria-label', `World: ${current.name}. Change world`); } document.title = `${current.name} · WorldAtlas`; };
-  function addButton() { btn = h('button', { type: 'button', class: 'cc-world', 'aria-label': `World: ${current.name}. Change world`, onclick: panel }); document.body.append(btn); label(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+  /** WorldAtlas's Settings, when it opens: 🌍 Worlds first, the versions as Bedrock's, sync noted as the first world's. */
+  function intoSettings(settings) {
+    if (settings.dataset.ccWorlds) return; settings.dataset.ccWorlds = '1';
+    const box = h('section', { class: 'cc-worlds', 'aria-label': 'Worlds' }); settings.prepend(box); drawWorlds(box);
+    for (const sel of settings.querySelectorAll('select')) {
+      if (![...sel.options].some((o) => /Java 1\.1[89]|Java 1\.2/.test(o.textContent))) continue;
+      for (const o of sel.options) if (BEDROCK[o.value] != null) o.textContent = BEDROCK[o.value];
+      const label = sel.closest('label, .field')?.querySelector('span'); if (label && /Generator version/.test(label.textContent)) label.textContent = 'Minecraft version (Bedrock)';
+    }
+    for (const p of settings.querySelectorAll('p.hint')) if (/^Biomes: Java-parity generator/.test(p.textContent)) p.textContent = 'Biomes: Bedrock and Java have made the same Overworld from a seed since 1.18, so this map matches your Bedrock world (generated with cubiomes). The Nether and End maps differ, so they aren\'t shown. Structures are predicted experimentally (the castle button), trusted only as far as they match your finds.';
+    if (current.id !== 'main') { const sync = [...settings.querySelectorAll('h3')].find((x) => /Sync/.test(x.textContent)); sync?.after(h('p', { class: 'hint cc-worlds-sync', text: `Sync is for your first world (${read()[0].name}) only: ${current.name} is kept on this device.` })); }
+  }
+  const title = () => { document.title = `${current.name} · WorldAtlas`; };
+  function watch() {
+    title();
+    for (const s of document.querySelectorAll('.settings')) intoSettings(s);
+    new MutationObserver(() => { for (const s of document.querySelectorAll('.settings:not([data-cc-worlds])')) intoSettings(s); }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();

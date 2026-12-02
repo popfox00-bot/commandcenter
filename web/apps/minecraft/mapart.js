@@ -73,11 +73,11 @@ export function mount(host) {
 
   function drawSource() {
     fill(top,
+      el('button', { type: 'button', class: 'btn primary block mab-upload', text: lastImg ? '🖼 Upload another photo' : '🖼 Upload a photo', onclick: () => fileImg.click() }),
       el('div', { class: 'mab-src-btns' },
-        el('label', { class: 'btn primary', for: 'mab-photo', text: '🖼 Photo' }),
-        el('label', { class: 'btn', for: 'mab-file', text: '📂 File' }),
+        el('button', { type: 'button', class: 'btn', text: '📂 File', onclick: () => fileMap.click() }),
         el('button', { type: 'button', class: `btn${pasting ? ' active' : ''}`, text: '📋 Paste', 'aria-pressed': String(pasting), onclick: () => { pasting = !pasting; render(); if (pasting) txt.focus(); } }),
-        el('a', { class: 'btn ghost', href: '#/mcdesign', text: '🎨 From Design' })),
+        el('a', { class: 'btn ghost', href: '#/mcdesign', text: '🎨 Design' })),
       pasting ? el('div', { class: 'mab-paste' }, txt, el('p', { class: 'small muted', text: 'A block map (a grid of block names, x,y lists, CSV) or a 3D model (Design\'s .mapart3d.json, x,y,z lists).' })) : null,
       lastImg ? el('div', { class: 'mcd-row' },
         sel('Width in blocks', 'width', [32, 48, 64, 96, 128, 192, 256].map((n) => [n, `${n}${n === 128 ? ' (one map)' : ''}`]), { num: true, after: fromImage }),

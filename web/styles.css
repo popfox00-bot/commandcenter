@@ -2201,9 +2201,9 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .mab-source, .mab-help { grid-column: 1 / -1; }
 @media (max-width: 820px) { .mab { grid-template-columns: minmax(0, 1fr); } }
 .mab-source, .mab-preview, .mab-how, .mab-panel, .mab-paste, .mab-code { display: grid; gap: 10px; }
-.mab-src-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mab-src-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mab-upload { min-height: 52px; font-size: 1.05rem; }
 .mab-src-btns .btn { justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
-@media (max-width: 420px) { .mab-src-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mab-empty { aspect-ratio: 16 / 9; padding: 16px; text-align: center; }
 .mab-stats { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mab-panel { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }

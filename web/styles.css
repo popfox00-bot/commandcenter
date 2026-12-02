@@ -2197,10 +2197,25 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .mcd-run { white-space: nowrap; }
 .mcd-3d { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .mcd-3d h3 { margin: 0; }
-.mab { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
-.mab-help { grid-column: 1 / -1; }
+.mab { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.mab-source, .mab-help { grid-column: 1 / -1; }
 @media (max-width: 820px) { .mab { grid-template-columns: minmax(0, 1fr); } }
-.mab-side, .mab-controls, .mab-pane { display: grid; gap: 10px; }
+.mab-source, .mab-preview, .mab-how, .mab-panel, .mab-paste, .mab-code { display: grid; gap: 10px; }
+.mab-src-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mab-src-btns .btn { justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 420px) { .mab-src-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mab-empty { aspect-ratio: 16 / 9; padding: 16px; text-align: center; }
+.mab-stats { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mab-panel { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mab-panel > p { margin: 0; }
+.mab-code-sum { margin: 0; }
+.mab-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mab-pieces li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.mab-cmd { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 8px 10px; border-radius: 8px; background: var(--idle-bg); font: 13px/1.4 ui-monospace, Menlo, monospace; user-select: all; -webkit-user-select: all; }
+.mab-more summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+.mab-more[open] { display: grid; gap: 8px; }
+.mab-help summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.mab-help h4 { margin: 8px 0 2px; }
 .mab-view { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--idle-bg); }
 .mab-cv { image-rendering: pixelated; max-width: 92%; max-height: 92%; height: auto; }
 .mab-tag { position: absolute; left: 8px; top: 8px; font-size: .78rem; padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
@@ -2218,3 +2233,6 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .mab-steps { display: grid; gap: 10px; padding-left: 20px; }
 .mab-steps p { margin: 2px 0 0; }
 .sp-area, .sp-chip.sp-area.on { -webkit-appearance: none; appearance: none; padding-right: 30px; font-family: inherit; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.mab-panel .mcd-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mab-more summary::before, .mab-help summary::before { content: '▸'; margin-right: 6px; }
+.mab-more[open] > summary::before, .mab-help[open] > summary::before { content: '▾'; }

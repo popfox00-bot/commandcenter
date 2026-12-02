@@ -1879,29 +1879,45 @@ Minecraft block art, all on this device:
 
 ### Map Art Builder
 
-**Map Art Builder** (🧱 in Minecraft; `web/apps/minecraft/mapart.js`, its work in `mapart-core.js`, brought in from
-the Bedrock Map Art Builder page with its core unchanged) makes a Minecraft Bedrock add-on (`MapArt_<name>.mcaddon`)
-that builds block art in your world with one command, all on this device:
-- **Input**: a block map or 3D model pasted or opened (JSON: a 2D grid of names, `{x, y, block}` lists, palette +
-  index grids, Design's `.mapart3d.json` and other `x, y, z` lists; CSV), a **Photo** (matched to concrete, wool and
-  terracotta at a width you choose; 128 fills one map), a 2D or 3D sample, or a design sent from 🎨 Design.
-- The preview (a 3D model from the top, the front or the side, shaded by depth), its size, blocks and how many
-  commands; **Blocks used** (dashed: names it has no colour for). **Placement** flat (with a stone layer under it or
-  not) or a standing wall; **Scale** 1–8 blocks per pixel; **Anchor coordinates** so every part lands in the same
-  place; checks against the world's height (−64 to 319) and the limits (2048 × 2048 across, 384 high, 9,000,000
-  blocks).
-- **⬇️ Make the add-on**: the art in 64 × 64 structure tiles (`.mcstructure`, little-endian NBT, Bedrock's largest is
-  64 × 384 × 64), functions that load them (big art in parts of up to four 128 × 128 sections, each loading its
-  chunks with ticking areas, then `…/done` to remove them), the manifest and an icon of the art, zipped. On iPhone it
-  goes to the share sheet (Minecraft, or Save to Files). The commands to run are listed, with **Copy first command**.
-- In the game: open the `.mcaddon` with Minecraft, activate the "Map Art" behaviour pack on the world with cheats on,
-  then `/function mapart/<name>` (or `…/part1`, `…/part2` …, then `…/done`). Steps, troubleshooting and the 3D
-  format are on the page.
-- **/manual**: every add-on also carries the same instruction book, whatever the art (`mapart-manual.js`): type
-  `/manual` (a custom command from the pack's script, `@minecraft/server` 2.0.0) or `/function manual`, and a written
-  book, *Map Art Manual*, drops at your feet with every command (building, parts, done, where it builds, ticking
-  areas, loading a tile by hand). It's an item in a one-block structure (`mystructure:mapart_manual`) loaded where
-  you stand; with several Map Art packs on one world, the first registers `/manual` and they all share the book.
+**Map Art Builder** (🧱 in Minecraft; `web/apps/minecraft/mapart.js`) gets block art into Minecraft Bedrock, all on
+this device. The art comes from **🖼 Photo** (matched to concrete, wool and terracotta at a width you choose; 128
+fills one map), **📂 File** or **📋 Paste** (a block map: JSON grids, `{x, y, block}` lists, CSV; or a 3D model:
+Design's `.mapart3d.json`, `x, y, z` lists), **🎨 From Design** (Design's 🧱 Add-on buttons send the design or its 3D
+model straight here), or **Try a sample**. The preview shows it (a 3D model from the top, front or side) with its
+size, blocks and kinds. Then two ways in:
+
+**🔑 Code** (the first tab): install the permanent **Map Art (codes)** add-on once (⬇️ Get the Map Art (codes)
+add-on; `mapart-perm.js`: fixed ids, so getting it again updates it), then each picture is a short code to paste
+into the game's chat: `/mapart:build CODE`, with 📋 Copy. No new file for each picture. Flat pictures and walls.
+- **Placement** (flat on the ground, centred where you stand, with a stone layer under it or not; or a wall 4 blocks
+  north), **Size** (1–4 blocks a pixel), **Kinds of block** (all, or at most 32…4: the least used merged into the
+  nearest colour) and **Clean-up** (off, light, strong: lone stray pixels made like their neighbours). The preview
+  shows the picture as the code will build it, and the code's length updates as you change them.
+- How it's short (`mapcode.js`, the same file in Command Center and in the add-on's script): a fixed numbered list
+  of blocks both sides know (append only), each code listing only the ones it uses; each pixel predicted from its
+  neighbours (same as the left? above?) and only the rest spelled out, through an adaptive binary range coder; then
+  14 bits a character as Chinese characters (**Compact**), or 6 as letters, digits, `-` and `_` (**Plain**, under
+  Code options). A CRC-16 check catches a damaged or half-pasted code. The 32 × 32 sample is 59 characters.
+- A long code is split into numbered pieces (`1.3.k7qz.…`), each its own command (Code options: Piece length
+  450, 250 or 120 characters): paste each, in any order, and it builds when the last is in. `/mapart:status` says
+  which are in, `/mapart:clear` starts again; pieces are kept in the world. Up to 256 × 256 blocks.
+- The add-on's script builds it where you stand, a block at a time without freezing the game, with ticking areas
+  so far parts load (removed after), and says when it's done.
+
+**📦 Add-on file**: an add-on for this picture (`MapArt_<name>.mcaddon`; `mapart-core.js`, from the Bedrock Map Art
+Builder page), for anything, 3D models and big art too: the art in 64 × 64 structure tiles (`.mcstructure`,
+little-endian NBT), functions that load them (big art in parts of up to four 128 × 128 sections with ticking areas,
+then `…/done`), the manifest and an icon. **Art name**, **Placement**, **Size** (1–8), and under More options the
+stone layer and **Anchor coordinates** (so every part lands in the same place); checks against the world's height
+and the limits (2048 × 2048 across, 384 high, 9,000,000 blocks). It lists the commands to run.
+
+On iPhone each add-on goes to the share sheet (Minecraft, or Save to Files). In the game: open the `.mcaddon` with
+Minecraft, activate its pack on the world with cheats on. **How to use it in Minecraft** on the page has the steps.
+- **/manual**: every add-on, either kind, carries the same instruction book (`mapart-manual.js`): type `/manual` (a
+  custom command from the pack's script, `@minecraft/server` 2.0.0) or `/function manual`, and a written book, *Map
+  Art Manual*, drops at your feet with every command (codes and pieces, building, parts, done, where it builds,
+  ticking areas, loading a tile by hand). It's an item in a one-block structure (`mystructure:mapart_manual`) loaded
+  where you stand; with several Map Art packs on one world, the first registers `/manual` and they share the book.
 
 ## Trade Desk
 

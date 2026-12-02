@@ -7,13 +7,15 @@
 export const TITLE = 'Map Art Manual';
 export const AUTHOR = 'Command Center';
 export const PAGES = [
-  '§l§1MAP ART MANUAL§r\n\nHow to build the art from Command Center\'s Map Art Builder in your world.\n\nType §l/manual§r any time for a new copy of this book.',
+  '§l§1MAP ART MANUAL§r\n\nHow to build the art from Command Center\'s Map Art Builder in your world: an add-on file for each picture, or codes with the permanent add-on.\n\nType §l/manual§r any time for a new copy of this book.',
   '§lBEFORE YOU START§r\n\n1. Open the .mcaddon file with Minecraft.\n2. Edit the world: Behavior Packs, activate the Map Art pack.\n3. Game settings: turn on Cheats.\n4. Open the world again after adding new art.',
   '§lBUILD THE ART§r\n\n§l/function mapart/NAME§r\n\nNAME is the art\'s name (shown when you make the add-on). Type §l/function mapart/§r and the list shows every art you\'ve added.',
   '§lBIG ART: PARTS§r\n\nBig art builds in parts:\n§l/function mapart/NAME/part1§r\nthen part2, part3 and on.\nRun each in order from the same spot, or make the add-on with anchor coordinates.',
   '§lWHEN IT\'S BUILT§r\n\n§l/function mapart/NAME/done§r\n\nRemoves the temporary ticking areas the build used to load far chunks. Run it after the last part.',
   '§lWHERE IT BUILDS§r\n\nNo anchor: flat art is centred on you, a wall goes 4 blocks north (face north), a 3D model sits at your feet.\n\nWith anchor coordinates: always at that exact spot.',
   '§lIF SOMETHING\'S MISSING§r\n\nWait 5 seconds and run the same part again: far chunks load first. Running it again is safe.\n\nToo many ticking areas:\n§l/tickingarea list§r\n§l/tickingarea remove NAME§r',
+  '§lCODES§r\n\nWith the permanent Map Art (codes) add-on, no new file for each picture. Copy the code from Command Center and type:\n§l/mapart:build CODE§r\nIt builds where you stand.',
+  '§lCODES IN PIECES§r\n\nA long code comes in pieces (1.3.…, 2.3.…). Type each with §l/mapart:build§r, in any order: it builds when the last is in.\n§l/mapart:status§r what\'s in\n§l/mapart:clear§r start again',
   '§lBY HAND§r\n\nEach 64 × 64 tile:\n§l/structure load mystructure:mapart_NAME_ROW_COL ~ ~ ~§r\n\n§lTHIS BOOK§r\n§l/manual§r\nor §l/function manual§r',
 ];
 /** The structure the book is kept in, and its file in the pack. */

@@ -1819,6 +1819,14 @@ the same as the standalone WorldAtlas on the same site. To bring in a newer Worl
 again, replace the folder's `index.html` and `assets/`, and make the same additions (the link goes to
 `../../index.html#/minecraft`).
 
+**🌍 Worlds** (Command Center's own `cc-worlds.js`, so a newer WorldAtlas build keeps it: add its `<script>` before
+WorldAtlas's again): several named worlds, each with its own seed, markers, categories and settings. The button above
+‹ Minecraft shows the world open now; its panel lists them (name, seed), opens one, renames, deletes (not the first,
+nor the one open) and adds one (a name and its seed, as Minecraft shows it, or 🎲 a random one). It works by pointing
+WorldAtlas at a database of the world's own (the first world keeps WorldAtlas's `worldatlas`, so nothing moves; a
+new world's database is made with its seed and no markers before WorldAtlas opens it). WorldAtlas's own sync stays
+with the first world: its Apps Script keeps one document, so another world syncing there would mix the two.
+
 ### Farms
 
 **Farms** (🌾 in Minecraft; `web/apps/worldatlas/tutorials/`, Command Center's own, so a newer WorldAtlas build

@@ -126,6 +126,10 @@ export function mount(host) {
   }
 
   // ---- 🔑 Code ----
+  // (Code options and More options stay as you left them, whatever redraws the panel meanwhile: the element's own
+  // state first, as it changes the moment it's tapped.)
+  const isOpen = (k) => opened[`${k}El`]?.open ?? !!opened[k];
+  const keepEl = (k, d) => { opened[`${k}El`] = d; return d; };
   function codePanel(is3d) {
     const intro = el('p', { class: 'small muted', text: 'Install the Map Art (codes) add-on once; after that, copy a code here and type it in the game. No new file for each picture.' });
     const getAddon = el('button', { type: 'button', class: 'btn ghost', text: '⬇️ Get the Map Art (codes) add-on (once)', onclick: savePermanent });
@@ -135,12 +139,13 @@ export function mount(host) {
       sel('Size', 'scale', [1, 2, 3, 4].map((n) => [n, n === 1 ? '1 block a pixel' : `${n} × ${n} blocks a pixel`]), { num: true }),
       sel('Kinds of block', 'colors', COLOR_LIMITS.map((n) => [n, n ? `At most ${n}` : 'All']), { num: true }),
       sel('Clean-up', 'clean', CLEANUPS));
-    const more = el('details', { class: 'mab-more', open: !!opened.code, ontoggle: (ev) => { opened.code = ev.target.open; } }, el('summary', { text: 'Code options' }),
+    const more = el('details', { class: 'mab-more', open: isOpen('code'), ontoggle: (ev) => { opened.code = ev.target.open; } }, el('summary', { text: 'Code options' }),
       o.orient === 'flat' ? check('Stone layer underneath', 'support') : null,
       el('div', { class: 'mcd-row' },
         sel('Characters', 'style', [['compact', 'Compact (Chinese characters)'], ['plain', 'Plain (letters and numbers)']]),
         sel('Piece length', 'piece', [[450, 'Long (450)'], [250, 'Medium (250)'], [120, 'Short (120)']], { num: true })),
       el('p', { class: 'small muted', text: 'Compact codes are about 2.5 times shorter. If the game won\'t take a piece (cut off, or "damaged"), choose Plain or a shorter piece length.' }));
+    keepEl('code', more);
     let result;
     if (!src) result = null;
     else if (code?.error) result = el('p', { class: 'mab-err small', text: code.error });
@@ -227,11 +232,11 @@ export function mount(host) {
         el('label', { class: 'field' }, el('span', { text: 'Art name' }), inp('Art name', 'name', { type: 'text', maxlength: '32', autocomplete: 'off' })),
         is3d ? null : sel('Placement', 'orient', [['flat', 'Flat on the ground'], ['wall', 'Standing wall']]),
         sel('Size', 'scale', [1, 2, 3, 4, 5, 6, 8].map((n) => [n, n === 1 ? '1 block a pixel' : `${n} × ${n} blocks a pixel`]), { num: true })),
-      el('details', { class: 'mab-more', open: !!opened.file, ontoggle: (ev) => { opened.file = ev.target.open; } }, el('summary', { text: 'More options' }),
+      keepEl('file', el('details', { class: 'mab-more', open: isOpen('file'), ontoggle: (ev) => { opened.file = ev.target.open; } }, el('summary', { text: 'More options' }),
         flat ? check('Stone layer underneath', 'support') : null,
         el('fieldset', { class: 'mab-xyz' }, el('legend', { text: 'Anchor coordinates' }),
           el('div', { class: 'mab-xyz-row' }, ['ax', 'ay', 'az'].map((k) => inp(`Anchor ${k[1].toUpperCase()}`, k, { type: 'number', inputmode: 'numeric', placeholder: k[1].toUpperCase() }))),
-          el('p', { class: 'small muted', text: 'Blank: it builds around where you stand. With X Y Z, its north-west corner (a wall: west-bottom corner) goes exactly there, wherever you run each part from.' }))),
+          el('p', { class: 'small muted', text: 'Blank: it builds around where you stand. With X Y Z, its north-west corner (a wall: west-bottom corner) goes exactly there, wherever you run each part from.' })))),
       pl ? el('p', { class: 'mab-stats', 'aria-label': 'The add-on' }, `${pl.blocks.toLocaleString()} blocks · ${pl.parts === 1 ? '1 command' : `${pl.parts} parts`}`) : null,
       warn ? el('p', { class: `small${block ? ' mab-err' : ''}`, text: warn }) : null,
       el('button', { type: 'button', class: 'btn primary', text: '⬇️ Make the add-on', disabled: block, onclick: makeFile }),

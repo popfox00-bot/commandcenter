@@ -4,7 +4,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "2838e7d46971",
+  "version": "71184a38499d",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -173,6 +173,7 @@ const PRECACHE = {
     "apps/worldatlas/assets/index-BXKEfvEt.css",
     "apps/worldatlas/assets/index-CdJtVfRg.js",
     "apps/worldatlas/cc-frame.css",
+    "apps/worldatlas/cc-worlds.js",
     "apps/worldatlas/index.html",
     "apps/worldatlas/tutorials/blocks.js",
     "apps/worldatlas/tutorials/designs.js",

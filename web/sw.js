@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "11710edb3941",
+  "version": "f24c4196b3fc",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -38,6 +38,7 @@ const PRECACHE = {
     "apps/games/fox/index.html",
     "apps/garage/garage-3d.js",
     "apps/garage/garage-core.js",
+    "apps/garage/garage-gl.js",
     "apps/garage/garage.css",
     "apps/garage/garage.js",
     "apps/hidden/hidden.css",
@@ -446,10 +447,11 @@ const PRECACHE = {
     "apps/games/fox/fox.css": "b9b8807a8d08",
     "apps/games/fox/fox.js": "1e38c27504f1",
     "apps/games/fox/index.html": "cd5ad738f483",
-    "apps/garage/garage-3d.js": "2d934f245687",
-    "apps/garage/garage-core.js": "f4096062775e",
-    "apps/garage/garage.css": "0878422aac22",
-    "apps/garage/garage.js": "57d823666759",
+    "apps/garage/garage-3d.js": "acc3d3353ffb",
+    "apps/garage/garage-core.js": "b5cae28993f7",
+    "apps/garage/garage-gl.js": "4551dfd93743",
+    "apps/garage/garage.css": "0bf34b126d80",
+    "apps/garage/garage.js": "d995adc53bb2",
     "apps/hidden/hidden.css": "77a4b46da10d",
     "apps/hidden/hidden.js": "37cb1ff34540",
     "apps/hub.js": "aab3406741a8",
@@ -824,8 +826,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "5ae308dd13ec",
-    "version.js": "6f9eca585f8f"
+    "version-now.js": "17701f718be2",
+    "version.js": "cc8e7c7dbcb1"
   },
   "lazy": {
     "version": "f2571bddd83b",

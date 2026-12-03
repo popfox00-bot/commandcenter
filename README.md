@@ -1820,6 +1820,14 @@ for that model year, and the overall crash rating (↻ Look up again; built-in d
 
 Kept on this device, and on your others with Saved Files (it's part of your layout: Command Center/Layout.json).
 
+- **Costs**: ⛽ fill-ups (date, odometer, gallons, cost; a full tank or not) and 🧾 expenses (service, parts, repair,
+  insurance, registration, tolls and parking, wash, other). Miles per gallon between full tanks (average, best, worst,
+  and a chart), the cost per mile over the miles logged, and spending by month for the last year (fuel and the rest,
+  stacked; a tooltip on each bar, and the same as a table). **📷 Scan a receipt**: its photo is read on the phone
+  (Tesseract, offline): the total (the TOTAL / AMOUNT DUE line, else the biggest amount), the date, gallons, the shop,
+  and what kind it is, filled into the form to check; the photo is kept with the expense (on this device).
+- **3D** is drawn by the phone's graphics chip (WebGL, `garage-gl.js`): a depth buffer, smooth shading across the
+  body's curves, highlights and smoothed edges; the canvas's own drawing where WebGL isn't there.
 ## Law School
 
 **Law School** (Productivity, ⚖️; `web/apps/lawschool/`, for now): the schools you applied to as pins on a map of the
@@ -1853,6 +1861,30 @@ found, then fastest) are kept. Pins (without their photos) and high scores are p
 other devices with Saved Files. Map data: world-atlas (Natural Earth, public domain) and us-atlas (US Census Bureau),
 simplified by `scripts/build-world-data.mjs`, which also writes `world-data.js` (names and capitals from
 world-countries, ODbL; cities from GeoNames, CC BY 4.0); drawn with d3-geo and topojson-client (ISC, in `web/vendor/`).
+
+Zoomed in on any other country, its **states or provinces** show (Natural Earth's admin-1, public domain, one small
+file per country in `lazy/admin1/`, made by `scripts/build-world-admin1.mjs`, fetched the first time you zoom in
+there); tap one for its card. More **Trivia**: Flags of the world (every flag; type its country to name it), Find the
+country (tap the one named; three wrong and it's shown), US states, and Landmarks (76 famous places: tap the country
+each is in). **Photos on all your devices**: with Saved Files encryption on and unlocked, each pin photo is kept in
+Saved Files → World photos, encrypted (never sent unencrypted); one added on another device comes down when you open
+its pin, one removed goes from everywhere (`world-photos.js`). Pins from two devices are merged (both kept; the newer
+copy's notes; the photos of both).
+## Reminders
+
+**Reminders** (Settings → 🔔 Reminders; `web/lib/reminders.js`), from the apps themselves, nothing sent anywhere:
+Garage maintenance coming due or overdue (one per vehicle), deadlines you add to a school in Law School (a set number
+of days ahead, and on the day), and the Clock timer when it's done. Shown as notifications when allowed (else listed
+on the home screen, ✓ to dismiss): checked when the app opens or comes back, right on time while it's open, and on
+Android with the app installed now and then in the background (Periodic Background Sync: `sw.js` reads the list the
+app leaves in IndexedDB). A tap opens the app it's from.
+
+## Styles and loading
+
+`web/styles.css` holds what's shared; each app's own styles are in a file beside it (`apps/socials/socials.css`…),
+added the first time it opens (`css()` in `lib/dom.js`; `app.js` waits for them, so nothing shows unstyled). New
+app-only styles go in the app's file. The home screen loads only `version-now.js` (written by `npm run precache`); the
+version history and the Jobs page load when opened.
 
 ## Calculator
 

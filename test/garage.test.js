@@ -76,3 +76,19 @@ test('the 3D model: a closed body and four wheels; a tap picks the nearest part 
   assert.ok(depth(tb.pos) > depth([tb.pos[0], tb.pos[1], 0]) && depth(tb.pos) > depth([tb.pos[0], tb.pos[1], -0.58]), 'the timing belt\'s side faces you');
   const bat = projector({ yaw: yawToward(battery.pos), pitch: 0, zoom: 100 }, 400, 300); assert.ok(bat(battery.pos)[2] > bat([battery.pos[0], battery.pos[1], 0.58])[2], 'the battery\'s (driver) side faces you');
 });
+
+test('costs: miles per gallon between full tanks; spending by month; cost per mile; what a receipt says', async () => {
+  const { newFill, newExpense, mpgOf, costsOf, readReceipt } = await import('../web/apps/garage/garage-core.js');
+  const at = (d) => Date.parse(`${d}T12:00:00`);
+  const fuel = [newFill({ at: at('2026-10-01'), miles: 10000, gallons: 12, cost: 40 }), newFill({ at: at('2026-10-15'), miles: 10300, gallons: 6, cost: 20, full: false }), newFill({ at: at('2026-11-01'), miles: 10600, gallons: 14, cost: 48 })];
+  const m = mpgOf(fuel); assert.deepEqual(m.points.map((p) => p.mpg), [30]); assert.equal(m.avg, 30); // (600 mi over the 20 gal put in since the first full tank)
+  const v = { fuel, expenses: [newExpense({ at: at('2026-11-20'), kind: 'Service', amount: 92 })] };
+  const c = costsOf(v, { now: at('2026-12-01'), months: 3 });
+  assert.deepEqual(c.months.map((x) => [x.key, x.fuel, x.other]), [['2026-10', 60, 0], ['2026-11', 48, 92], ['2026-12', 0, 0]]);
+  assert.equal(c.total, 200); assert.equal(c.driven, 600); assert.equal(c.perMile, 0.33);
+  const r = readReceipt('CHEVRON\n12/02/2026\nREGULAR 10.250 GAL\nSUBTOTAL 35.00\nTAX 2.10\nTOTAL $37.10');
+  assert.deepEqual(r, { amount: 37.1, date: '2026-12-02', gallons: 10.25, vendor: 'CHEVRON', kind: 'fuel' });
+  const s = readReceipt('Midas Auto Service\nNov 3, 2026\nBrake pads 189.00\nLabor 120.00\nTax 15.12\nAmount Due 324.12');
+  assert.equal(s.amount, 324.12); assert.equal(s.date, '2026-11-03'); assert.equal(s.kind, 'Service');
+  assert.deepEqual(readReceipt(''), { amount: null, date: null, gallons: null, vendor: '', kind: 'Other' });
+});

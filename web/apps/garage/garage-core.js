@@ -185,3 +185,63 @@ export function vinSpecs(json) {
 export const recallsOf = (json) => (json?.results ?? json?.Results ?? []).map((r) => ({ id: r.NHTSACampaignNumber ?? '', date: r.ReportReceivedDate ?? '', component: r.Component ?? '', summary: r.Summary ?? '', remedy: r.Remedy ?? '' }));
 /** Overall crash rating (stars) from NHTSA's SafetyRatings (the first variant), or null. */
 export const ratingOf = (json) => { const r = json?.Results?.[0]; return r ? { overall: r.OverallRating ?? null, description: r.VehicleDescription ?? '', id: r.VehicleId ?? null } : null; };
+
+// ---- costs: fill-ups and other expenses, what they add up to, and what a receipt says ----
+export const EXPENSE_KINDS = ['Service', 'Parts', 'Repair', 'Insurance', 'Registration', 'Tolls & parking', 'Wash', 'Other'];
+/** A fill-up: { id, at, miles, gallons, cost, full (a full tank: miles per gallon counted from it) }. */
+export const newFill = ({ at = Date.now(), miles, gallons, cost, full = true }, id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`) => ({ id, at, miles: Number(miles) || 0, gallons: Number(gallons) || 0, cost: Number(cost) || 0, full });
+/** Another expense: { id, at, kind, amount, note, receipt (a photo's key on this device, or null) }. */
+export const newExpense = ({ at = Date.now(), kind = 'Other', amount, note = '', receipt = null }, id = `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`) => ({ id, at, kind, amount: Number(amount) || 0, note: String(note).trim(), receipt });
+/**
+ * Miles per gallon, fill-up to fill-up (full tanks: the miles since the last full tank over the gallons put in since).
+ * → { points: [{ at, miles, mpg }], avg, best, worst }.
+ */
+export function mpgOf(fills = []) {
+  const f = [...fills].filter((x) => x.miles > 0).sort((a, b) => a.miles - b.miles); const points = [];
+  let lastFull = null; let gal = 0;
+  for (const x of f) {
+    gal += x.gallons;
+    if (x.full) { if (lastFull && gal > 0 && x.miles > lastFull.miles) points.push({ at: x.at, miles: x.miles, mpg: Math.round(((x.miles - lastFull.miles) / gal) * 10) / 10 }); lastFull = x; gal = 0; }
+  }
+  const ms = points.map((p) => p.mpg); const span = points.length ? points[points.length - 1].miles - (f.find((x) => x.full)?.miles ?? 0) : 0;
+  const gals = f.filter((x) => x.miles > (f.find((y) => y.full)?.miles ?? Infinity)).reduce((s, x) => s + x.gallons, 0);
+  return { points, avg: span > 0 && gals > 0 ? Math.round((span / gals) * 10) / 10 : null, best: ms.length ? Math.max(...ms) : null, worst: ms.length ? Math.min(...ms) : null };
+}
+/** What it's cost: each of the last `months` months (fuel, other), the totals, and the cost per mile over the miles logged. */
+export function costsOf(v, { now = Date.now(), months = 12 } = {}) {
+  const fills = v.fuel ?? []; const other = v.expenses ?? [];
+  const keyOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const end = new Date(now); const list = [];
+  for (let i = months - 1; i >= 0; i--) { const d = new Date(end.getFullYear(), end.getMonth() - i, 1); list.push({ key: keyOf(d.getTime()), label: d.toLocaleDateString('en-US', { month: 'short' }), fuel: 0, other: 0 }); }
+  const by = new Map(list.map((m) => [m.key, m]));
+  for (const f of fills) { const m = by.get(keyOf(f.at)); if (m) m.fuel += f.cost; }
+  for (const e of other) { const m = by.get(keyOf(e.at)); if (m) m.other += e.amount; }
+  for (const m of list) { m.fuel = Math.round(m.fuel * 100) / 100; m.other = Math.round(m.other * 100) / 100; }
+  const fuel = fills.reduce((s, f) => s + f.cost, 0); const rest = other.reduce((s, e) => s + e.amount, 0);
+  const miles = fills.map((f) => f.miles).filter((x) => x > 0); const driven = miles.length > 1 ? Math.max(...miles) - Math.min(...miles) : 0;
+  return { months: list, fuel: Math.round(fuel * 100) / 100, other: Math.round(rest * 100) / 100, total: Math.round((fuel + rest) * 100) / 100, perMile: driven > 0 ? Math.round(((fuel + rest) / driven) * 100) / 100 : null, driven };
+}
+/**
+ * What a receipt's text says (read from its photo on the phone): { amount, date (YYYY-MM-DD), gallons, vendor, kind }.
+ * The total: a line with TOTAL / AMOUNT / BALANCE / SALE (not SUBTOTAL or TAX) if there is one, else the biggest amount.
+ */
+export function readReceipt(text = '') {
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const money = (l) => [...l.matchAll(/\$?\s?(\d{1,5}(?:,\d{3})*[.,]\d{2})(?!\d)/g)].map((m) => Number(m[1].replace(/,(?=\d{3})/g, '').replace(',', '.')));
+  let amount = null;
+  for (const l of lines) if (/\b(grand\s+)?total|amount(\s+due)?|balance(\s+due)?|\bsale\b|you\s+paid|charge/i.test(l) && !/sub\s*-?total|tax|savings|change\b/i.test(l)) { const m = money(l); if (m.length) amount = Math.max(amount ?? 0, ...m); }
+  if (amount == null) { const all = lines.flatMap(money); if (all.length) amount = Math.max(...all); }
+  let date = null;
+  for (const l of lines) {
+    let m = l.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/); if (m) { date = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`; break; }
+    m = l.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2}|\d{2})\b/); if (m) { const y = m[3].length === 2 ? `20${m[3]}` : m[3]; date = `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; break; }
+    m = l.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b/i); if (m) { const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].slice(0, 3).toLowerCase()) / 3 + 1; date = `${m[3]}-${String(mo).padStart(2, '0')}-${m[2].padStart(2, '0')}`; break; }
+  }
+  if (date && !Number.isFinite(Date.parse(`${date}T12:00:00`))) date = null;
+  const g = String(text).match(/(\d{1,3}[.,]\d{1,3})\s*(gal|gallons|g\b)/i) ?? String(text).match(/gal(?:lons)?\s*[:#]?\s*(\d{1,3}[.,]\d{1,3})/i);
+  const gallons = g ? Number(g[1].replace(',', '.')) : null;
+  const vendor = lines.find((l) => /[a-z]{3,}/i.test(l) && !/receipt|welcome|thank|store\s*#|^\d/i.test(l))?.replace(/\s{2,}/g, ' ').slice(0, 40) ?? '';
+  const fuel = gallons != null || /unleaded|regular|premium|diesel|fuel|pump\s*#|\b(shell|chevron|exxon|mobil|bp|texaco|sunoco|marathon|valero|arco|speedway|wawa|sheetz|circle\s*k|costco\s+gas)\b/i.test(text);
+  const kind = fuel ? 'fuel' : /oil|lube|tire|brake|service|inspection|alignment|jiffy|valvoline|midas|firestone|pep\s*boys|dealer/i.test(text) ? 'Service' : /auto\s*zone|advance\s+auto|o'?reilly|napa|parts|fcp\s*euro|rockauto/i.test(text) ? 'Parts' : /insurance|geico|progressive|allstate|state\s+farm/i.test(text) ? 'Insurance' : /dmv|registration|title|license\s+plate/i.test(text) ? 'Registration' : /car\s*wash|\bwash\b/i.test(text) ? 'Wash' : /toll|parking/i.test(text) ? 'Tolls & parking' : 'Other';
+  return { amount, date, gallons, vendor, kind };
+}

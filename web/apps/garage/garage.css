@@ -53,3 +53,18 @@
 .gar-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 8px 0 0; }
 .gar-specs dt { font-weight: 600; color: var(--muted); font-size: .9rem; }
 .gar-specs dd { margin: 0; font-size: .92rem; }
+.gar-costs { display: grid; gap: 12px; } .gar-h3 { margin: 0 0 6px; font-size: 1rem; }
+.gar-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.gar-tile { display: grid; gap: 2px; padding: 8px; border-radius: 10px; background: var(--idle-bg); } .gar-tile strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.gar-form { display: grid; gap: 8px; } .gar-form .field { margin: 0; }
+.gar-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.gar-grid { stroke: var(--border); stroke-width: 1; } .gar-axis { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.gar-fuel, .gar-fuel-bg { fill: var(--primary); background: var(--primary); } .gar-other, .gar-other-bg { fill: #d97706; background: #d97706; }
+.gar-bar:hover rect:not([fill]) { opacity: .85; }
+.gar-line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; } .gar-dot { fill: var(--primary); stroke: var(--surface); stroke-width: 2; }
+.gar-legend { display: flex; gap: 14px; font-size: .85rem; margin-bottom: 4px; } .gar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gar-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.gar-table table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; } .gar-table td, .gar-table th { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--border); }
+.gar-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.gar-log-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--border); }
+.gar-log-main { display: grid; gap: 1px; min-width: 0; } .gar-log-amt { font-weight: 700; font-variant-numeric: tabular-nums; }

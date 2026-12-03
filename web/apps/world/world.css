@@ -37,3 +37,10 @@
 .world-result { margin: 0; font-weight: 600; }
 .world-scores { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 4px; }
 .world-scores li span { margin-left: 10px; }
+.world-ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 46px; font-size: 1.1rem; } .world-ask .btn { margin-left: auto; }
+.world-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; max-height: 300px; overflow-y: auto; padding: 2px; }
+.world-flag { display: grid; justify-items: center; gap: 1px; padding: 4px 2px; border-radius: 8px; background: var(--idle-bg); text-align: center; }
+.world-flag-emoji { font-size: 1.8rem; line-height: 1.1; }
+.world-flag-name { font-size: .66rem; line-height: 1.15; color: var(--muted); overflow-wrap: anywhere; }
+.world-flag.got { background: color-mix(in srgb, #2fb344 22%, var(--surface)); } .world-flag.got .world-flag-name { color: var(--text); font-weight: 600; }
+.world-flag.miss { background: color-mix(in srgb, #e5484d 18%, var(--surface)); } .world-flag.miss .world-flag-name { color: var(--text); }

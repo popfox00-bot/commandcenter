@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { norm, matcher, game, GAMES, play, clock, record, newPin, pinDate, loadWorld, GAME_MS, wiki } from '../web/apps/world/world-core.js';
+import { norm, matcher, game, GAMES, play, tapPlay, flagOf, LANDMARKS, US_STATES, clock, record, newPin, pinDate, loadWorld, GAME_MS, wiki } from '../web/apps/world/world-core.js';
 import { COUNTRIES, TOP50, CITIES, US_CAPITALS } from '../web/apps/world/world-data.js';
 
 test('the data: 197 countries with continents and capitals; the 50 most populous (20 with their cities); 50 state capitals', () => {
@@ -25,9 +25,9 @@ test('answers: any case, accents, punctuation, "St"/"Saint", "Rep of", "The", an
 });
 
 test('the games: countries, US capitals, each continent\'s capitals', () => {
-  assert.deepEqual(GAMES, ['countries', 'us-capitals', 'europe-capitals', 'asia-capitals', 'africa-capitals', 'north-america-capitals', 'south-america-capitals', 'oceania-capitals']);
+  assert.deepEqual(GAMES, ['countries', 'flags', 'find', 'us-states', 'us-capitals', 'europe-capitals', 'asia-capitals', 'africa-capitals', 'north-america-capitals', 'south-america-capitals', 'oceania-capitals', 'landmarks']);
   assert.equal(game('countries').items.length, 197); assert.equal(game('us-capitals').items.length, 50);
-  const total = GAMES.slice(2).reduce((n, id) => n + game(id).items.length, 0); assert.ok(total >= 190, `${total}`);
+  const total = GAMES.filter((g) => g.endsWith('-capitals') && g !== 'us-capitals').reduce((n, id) => n + game(id).items.length, 0); assert.ok(total >= 190, `${total}`);
   const eu = matcher(game('europe-capitals').items); assert.equal(eu('kiev'), 'UA'); assert.equal(eu('Paris'), 'FR'); assert.equal(eu('reykjavík'), 'IS');
   const us = matcher(game('us-capitals').items); assert.equal(us('st paul'), 'MN'); assert.equal(us('Saint Paul'), 'MN'); assert.equal(us('honolulu'), 'HI');
   assert.equal(game('nope'), null);
@@ -56,4 +56,21 @@ test('pins: named, dated the day added unless given a date; Wikipedia URLs', () 
   p.date = '2020-05-06'; assert.equal(new Date(pinDate(p)).getDate(), 6); assert.equal(new Date(pinDate(p)).getFullYear(), 2020);
   assert.deepEqual(loadWorld(null), { pins: [] }); assert.deepEqual(loadWorld({ pins: [p] }).pins, [p]);
   assert.match(wiki.summary('São Paulo'), /summary\/S%C3%A3o_Paulo$/); assert.match(wiki.search('Kano Nigeria'), /origin=\*/);
+});
+
+test('more games: US states, flags, find the country, landmarks', () => {
+  assert.equal(Object.keys(US_STATES).length, 50); const st = matcher(game('us-states').items); assert.equal(st('new york'), 'NY'); assert.equal(st('MASSACHUSETTS'), 'MA'); assert.equal(st('virginia'), 'VA');
+  assert.equal(flagOf('fr'), '🇫🇷'); assert.equal(game('flags').items.length, 197); assert.equal(game('flags').kind, 'flags');
+  const ids = new Set(game('countries').items.map((i) => i.iso2));
+  for (const [name, lon, lat, iso] of LANDMARKS) { assert.ok(ids.has(iso), `${name}: ${iso}`); assert.ok(Math.abs(lon) <= 180 && Math.abs(lat) <= 90, name); }
+  assert.ok(LANDMARKS.length >= 60); assert.equal(new Set(LANDMARKS.map((l) => l[0])).size, LANDMARKS.length);
+});
+
+test('a tap game: one asked at a time; right moves on; three wrong shows it (missed) and moves on; skip; the end', () => {
+  const g = { id: 't', items: [{ key: 'a', label: 'A', iso2: 'FR' }, { key: 'b', label: 'B', iso2: 'DE' }, { key: 'c', label: 'C', iso2: 'IT' }] };
+  const p = tapPlay(g, 0, () => 0.9); const first = p.current; assert.ok(first);
+  assert.deepEqual(p.guess(first.iso2), { right: true, item: first }); assert.equal(p.index, 1);
+  const second = p.current; assert.equal(p.guess('XX').tries, 1); assert.equal(p.guess(null).tries, 2); const r = p.guess('XX'); assert.ok(r.revealed); assert.ok(p.missed.has(second.key));
+  assert.equal(p.skip().key, p.missed.size === 2 ? [...p.missed][1] : null); assert.ok(p.done); assert.equal(p.guess('FR'), null);
+  assert.deepEqual(p.end(60_000), { score: 1, total: 3, ms: 60_000, at: 60_000 });
 });

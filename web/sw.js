@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "ce2483233041",
+  "version": "11710edb3941",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -613,8 +613,8 @@ const PRECACHE = {
     "apps/world/world-data.js": "9f43071cb45f",
     "apps/world/world-map.js": "3bb387dd6638",
     "apps/world/world-photos.js": "6e957508ad24",
-    "apps/world/world.css": "2627cd2bb2f4",
-    "apps/world/world.js": "fcebf16d23a9",
+    "apps/world/world.css": "03c0fd66201a",
+    "apps/world/world.js": "554c63010e00",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js": "8bf2209810bc",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js": "c3fe553ca7f2",
     "apps/worldatlas/assets/index-BXKEfvEt.css": "416124e7e89f",

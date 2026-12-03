@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "ac56bb03593f",
+  "version": "d6e2f69b6623",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -647,12 +647,12 @@ const PRECACHE = {
     "icons/icon-512-maskable.png": "6dc8e5da6e8c",
     "icons/icon-512.png": "fe9d8cd2492a",
     "icons/icon.svg": "5fe045d5a4dc",
-    "index.html": "d54b7ad721fc",
+    "index.html": "23aa8037a125",
     "jobs.js": "91a4844dcd95",
     "lib/assistant-asr-worker.js": "00cb3a654674",
     "lib/assistant-core.js": "42c5f7323645",
     "lib/assistant-speech.js": "1b6ef5c092d3",
-    "lib/assistant.js": "a1604910776b",
+    "lib/assistant.js": "c77a77c9d987",
     "lib/bg-image.js": "c951972880f2",
     "lib/calendar.js": "dc634189cfe3",
     "lib/ccv2.js": "99e49efdc611",
@@ -702,7 +702,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "f1e9f253433e",
+    "styles.css": "5c30fe20d27d",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",

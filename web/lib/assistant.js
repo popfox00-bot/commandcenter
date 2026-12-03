@@ -99,7 +99,9 @@ function askDownload(status) {
 }
 
 // ---- understood, then done (or asked) ----
+let closing = 0;
 async function run(text, results, status) {
+  clearTimeout(closing); // (A new request: the last one's closing called off.)
   status.textContent = 'Working out what to do…';
   const steps = plan(text, await context());
   results.replaceChildren(); status.textContent = '';
@@ -114,7 +116,7 @@ async function run(text, results, status) {
     catch (e) { out.textContent = `✗ ${e.message}`; out.classList.add('bad'); }
   }
   // (Done, and something opened: out of the way after a moment.)
-  if (steps.length && [...results.querySelectorAll('.asst-done.ok')].length === steps.length && steps.some((s) => s.candidates[0]?.action.kind !== 'calc')) setTimeout(() => { if (results.isConnected && !results.querySelector('.asst-choose')) dlg?.close(); }, 900);
+  if (steps.length && [...results.querySelectorAll('.asst-done.ok')].length === steps.length && steps.some((s) => s.candidates[0]?.action.kind !== 'calc')) closing = setTimeout(() => { if (results.isConnected && !results.querySelector('.asst-choose, .asst-lock')) dlg?.close(); }, 900);
 }
 /** Not sure: the likely ones to tap, or a few more words. → the candidate, { retry: text }, or null. */
 function choose(step, row) {

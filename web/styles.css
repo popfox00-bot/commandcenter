@@ -1295,8 +1295,8 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .switch-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 
 /* The assistant (lib/assistant.js): 🎙️ at the top; its panel. */
-.assist-btn { margin-left: 4px; font-size: 1.05rem; }
-.version-tag + .assist-btn { margin-left: 0; }
+.assist-btn { margin-left: auto; font-size: 1.05rem; }
+.assist-btn + .version-tag { margin-left: 4px; }
 .asst { width: min(560px, calc(100vw - 24px)); max-height: min(86vh, 760px); padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); }
 .asst::backdrop { background: rgb(0 0 0 / .45); }
 .asst-box { display: grid; gap: 10px; padding: 14px 16px 16px; }

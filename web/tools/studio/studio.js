@@ -7,11 +7,13 @@
 // Each tab is mounted the first time it is opened and then kept alive while hidden, so switching
 // tabs never loses a conversion in progress or an open photo.
 
-import { el } from '../../lib/dom.js';
+import { css, el } from '../../lib/dom.js';
 import { handoff } from '../../lib/handoff.js';
 import { FILES_APPS } from '../../apps/index.js';
 import { renderHub } from '../../apps/hub.js';
 import { recentIn } from '../../lib/home-extras.js';
+
+css(new URL('./studio.css', import.meta.url));
 
 const TABS = [
   { id: 'photo', label: 'Photo', load: () => import('../editor/editor.js') },

@@ -4,12 +4,14 @@
 // this phone (My drawings) and saved out as PNG to Photos, or to Saved Files (your Google Drive,
 // through the Files app's Saved Files) when that's set up. Nothing else leaves the phone.
 
-import { el, about } from '../../lib/dom.js';
+import { css, el, about } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { canvasToBlob } from '../../lib/image.js';
 import { shareFiles, canShareFiles, downloadBlob } from '../../lib/files.js';
 import { connectedSecure as savedFiles } from '../../lib/saved-files.js';
 import { PAGES, PAPERS, TOOLS, COLORS, newDrawing, addPoint, drawPaper, drawItem, drawInk, createHistory, isShapeTool, normalizeDrawing } from './draw-core.js';
+
+css(new URL('./draw.css', import.meta.url));
 
 const LIST_KEY = 'draw.list';            // [{ id, name, updated, w, h }]
 const DOC_KEY = (id) => `draw.doc.${id}`;

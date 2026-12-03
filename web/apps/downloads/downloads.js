@@ -11,7 +11,7 @@
 // no other server, no cookies or sign-ins sent. Links pasted and the queue are kept in memory only
 // (never written to the phone); a link cleared or removed is gone.
 
-import { el, fill, store as ls } from '../../lib/dom.js';
+import { css, el, fill, store as ls } from '../../lib/dom.js';
 import { formatBytes } from '../../lib/files.js';
 import { linkFromText, formatTime, uniqueFiles, spreadMarks } from '../../tools/download/download-core.js';
 import { looksLikeVideoFile } from '../../tools/download/find-videos.js';
@@ -22,6 +22,8 @@ import { linkView } from './link-view.js';
 import { historyView } from './history.js';
 import { progressBar, saveAll } from './job-ui.js';
 import { drawStills } from './stills.js';
+
+css(new URL('./downloads.css', import.meta.url));
 
 const STRICT_KEY = 'cc.download.strict';
 const FIND_KEY = 'cc.download.find';

@@ -3,8 +3,10 @@
 // #/updates/<calendar|weather|sports|packages>. Each tab is its own app, mounted when
 // it's opened and put away when another is.
 
-import { el } from '../../lib/dom.js';
+import { css, cssReady, el } from '../../lib/dom.js';
 import { APPS } from '../index.js';
+
+css(new URL('./updates-hub.css', import.meta.url));
 
 const TABS = [['calendar', '📅 Calendar'], ['weather', '⛅ Weather'], ['sports', '🏆 Sports'], ['packages', '📦 Packages']];
 
@@ -28,7 +30,7 @@ export function mount(host) {
     body.replaceChildren(el('p', { class: 'muted center', text: 'Loading…' }));
     const app = APPS.find((a) => a.id === id);
     try {
-      const mod = await app.load();
+      const mod = await app.load(); await cssReady();
       if (me !== run) return;
       body.replaceChildren();
       unmount = mod.mount(body);

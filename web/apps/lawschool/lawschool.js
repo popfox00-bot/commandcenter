@@ -3,15 +3,18 @@
 // in, tap a pin for the school: its result, its picture and summary (from Wikipedia), its website, and its admission
 // numbers (acceptance rate, LSAT and GPA 25th–75th percentiles: enter them from its ABA 509 disclosure, linked).
 // Kept on this device (and your others with Saved Files, as part of your layout).
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { WIDTH, HEIGHT, STATES } from './us-states.js';
 import { KEY, STATUSES, statusOf, project, newSchool, loadSchools, tally, disclosureSearch, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
+import { remindersChanged } from '../../lib/reminders.js';
+
+css(new URL('./lawschool.css', import.meta.url));
 
 const SVG = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } for (const c of kids.flat()) if (c) n.append(c); return n; };
 
 export function mount(host) {
-  const data = loadSchools(store.json(KEY, null)); const save = () => store.set(KEY, JSON.stringify(data));
+  const data = loadSchools(store.json(KEY, null)); const save = () => { store.set(KEY, JSON.stringify(data)); remindersChanged(); };
   let zoom = null; let picked = null; let adding = false; let statusFor = null; let anim = 0;
   const msg = el('p', { class: 'small', role: 'status' });
   const root = el('div', { class: 'law' }); host.append(root);
@@ -89,6 +92,20 @@ export function mount(host) {
       el('div', { class: 'law-status-btns', role: 'group', 'aria-label': 'Result' }, STATUSES.map(([id, label, color]) => el('button', { type: 'button', class: `btn small-btn${sc.status === id ? ' active' : ''}`, 'aria-pressed': String(sc.status === id), onclick: () => { sc.status = id; save(); msg.textContent = `${sc.name}: ${label}.`; render(); } }, el('span', { class: 'law-dot', style: { background: color } }), label))));
   }
   /** Zoomed in: the school. */
+  // (A school's deadlines: application, seat deposit, scholarship…; each a reminder, Settings → 🔔 Reminders.)
+  function deadlinesBox(sc) {
+    const list = [...(sc.deadlines ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+    const label = el('select', { 'aria-label': 'Deadline' }, ['Application', 'Seat deposit', 'Second deposit', 'Scholarship', 'Financial aid', 'Decision expected', 'Visit / admitted students day'].map((t) => el('option', { value: t, text: t })));
+    const date = el('input', { type: 'date', 'aria-label': 'Deadline date' });
+    const today = new Date().toISOString().slice(0, 10);
+    return el('div', { class: 'law-deadlines' },
+      el('h3', { class: 'law-sub', text: 'Deadlines' }),
+      list.length ? el('ul', { class: 'law-dl-list' }, list.map((d) => el('li', { class: `law-dl${d.date < today ? ' past' : ''}` },
+        el('span', { text: `${d.label}` }), el('span', { class: 'small muted', text: new Date(`${d.date}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }),
+        el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove ${d.label} deadline`, text: '✕', onclick: () => { sc.deadlines = (sc.deadlines ?? []).filter((x) => x !== d); save(); render(); } })))) : el('p', { class: 'small muted', text: 'None yet. Add them to be reminded (Settings → 🔔 Reminders).' }),
+      el('form', { class: 'law-dl-add', onsubmit: (e) => { e.preventDefault(); if (!date.value) { date.focus(); return; } (sc.deadlines ??= []).push({ id: `d${Date.now().toString(36)}`, label: label.value, date: date.value }); save(); render(); } },
+        label, date, el('button', { type: 'submit', class: 'btn small-btn', text: 'Add deadline' })));
+  }
   function detailCard(sc) {
     const [, label, color] = statusOf(sc.status); const st = sc.stats ?? {};
     const num = (k, ph) => { const i = el('input', { type: 'text', inputmode: 'decimal', value: st[k] ?? '', placeholder: ph, 'aria-label': `${sc.name} ${k}` }); i.addEventListener('change', () => { sc.stats = { ...(sc.stats ?? {}), [k]: i.value.trim() }; save(); }); return i; };
@@ -102,6 +119,7 @@ export function mount(host) {
         el('div', { class: 'law-range' }, el('span', { class: 'small muted', text: 'LSAT 25th / 50th / 75th' }), el('div', { class: 'law-three' }, num('lsat25', '25th'), num('lsat50', 'median'), num('lsat75', '75th'))),
         el('div', { class: 'law-range' }, el('span', { class: 'small muted', text: 'GPA 25th / 50th / 75th' }), el('div', { class: 'law-three' }, num('gpa25', '25th'), num('gpa50', 'median'), num('gpa75', '75th')))),
       el('p', { class: 'small muted', text: 'From the school\'s ABA Standard 509 disclosure (its latest entering class).' }),
+      deadlinesBox(sc),
       el('div', { class: 'row wrap' },
         sc.website ? el('a', { class: 'btn small-btn primary', href: sc.website, target: '_blank', rel: 'noopener noreferrer', text: '🌐 Website' }) : null,
         el('a', { class: 'btn small-btn', href: disclosureSearch(sc.name), target: '_blank', rel: 'noopener noreferrer', text: '📊 509 disclosure' }),

@@ -6,12 +6,15 @@
 
 import { store } from './dom.js';
 import { connected, filesIn } from './saved-files.js';
+import { mergeWorld } from '../apps/world/world-photos.js';
 
 export const FOLDER = 'Command Center';
 export const FILE = 'Layout.json';
 export const KEYS = ['cc.home.order', 'cc.home.hidden', 'cc.home.cats', 'cc.dock', 'cc.dock.mode', 'cc.mapart.options', 'cc.mcdesign.options', 'cc.worldatlas.worlds', 'cc.garage', 'cc.lawschool', 'cc.world', 'cc.world.scores'];
 const STATE = 'cc.layout.sync'; // { hash, at (ms, of what was last sent or taken), checked (ms) }
 const WORLDS = 'cc.worldatlas.worlds';
+const WORLD = 'cc.world';
+const parse = (t) => { try { return JSON.parse(t); } catch { return null; } };
 
 /** The layout kept on this device: { key: text } (only those set). */
 export function gather() { const out = {}; for (const k of KEYS) { const v = store.get(k); if (v != null) out[k] = v; } return out; }
@@ -25,6 +28,8 @@ export function apply(data) {
   for (const k of KEYS) {
     if (!(k in (data ?? {}))) continue;
     let v = data[k];
+    // (World's pins: those from both devices, less any removed on either.)
+    if (k === WORLD) { const m = mergeWorld(parse(store.get(WORLD)), parse(v)); if (m) v = JSON.stringify(m); }
     if (k === WORLDS) {
       try { const mine = JSON.parse(store.get(WORLDS) ?? '[]'); const theirs = JSON.parse(v); if (Array.isArray(mine) && Array.isArray(theirs)) v = JSON.stringify([...theirs, ...mine.filter((w) => !theirs.some((t) => t.id === w.id))]); } catch { /* theirs as they are */ }
     }
@@ -49,6 +54,8 @@ export async function syncLayout(api, now = Date.now()) {
     return 'taken';
   }
   if (changedHere || !theirs?.data) {
+    // (World's pins added on the other device meanwhile: kept, not overwritten by this one's.)
+    if (theirs?.data?.[WORLD] && mine[WORLD]) { const m = mergeWorld(parse(mine[WORLD]), parse(theirs.data[WORLD])); if (m) { store.set(WORLD, JSON.stringify(m)); mine[WORLD] = store.get(WORLD); } }
     const at = Math.max(now, (theirs?.at ?? 0) + 1);
     await api.upload(new File([JSON.stringify({ format: 'command-center-layout', version: 1, at, data: mine }, null, 1)], FILE, { type: 'application/json' }), 'Settings', FOLDER);
     keepState({ hash: hashOf(mine), at, checked: now }); return 'sent';

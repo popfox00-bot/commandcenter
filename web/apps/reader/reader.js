@@ -3,12 +3,14 @@
 // PDFs, text), organize them in folders; 📤 Export packs a folder or what's picked into one compressed, locked file
 // (.ccv: Reader's password or recovery key opens it anywhere, decrypt.html too) to save to a drive; 📥 Import opens
 // one (or a ZIP, or any files) from a drive back in. The figures at the top: how many files, how big, how many folders.
-import { el, fill } from '../../lib/dom.js';
+import { css, el, fill } from '../../lib/dom.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes } from '../../lib/files.js';
 import { strength } from '../../lib/vault.js';
 import * as R from './reader-store.js';
 import { pack, lock, open as openPackage, kindOf, baseName, LOCKED_EXT } from './reader-core.js';
 import { drivePanel, driveSupported, FOLDER } from './reader-drive.js';
+
+css(new URL('./reader.css', import.meta.url));
 
 const ICON = { image: '🖼', video: '🎬', audio: '🎵', pdf: '📄', text: '📝', zip: '🗜', locked: '🔒', other: '📦' };
 const day = (t) => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });

@@ -1,10 +1,12 @@
 // Calendar app: your own events, in a week (default), day or month view with today highlighted.
 // Events are kept on this phone (IndexedDB) and work offline. Route: #/calendar.
 
-import { el, store } from '../../lib/dom.js';
+import { css, el, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { calendarView, viewDays, byDay, dayKey } from '../../lib/calendar.js';
 import { COLORS, REPEATS, newEvent, normalizeEvent, occurrences, when } from './calendar-core.js';
+
+css(new URL('./calendar.css', import.meta.url));
 
 const EVENTS_KEY = 'calendar.events';
 const VIEW_KEY = 'cc.calendar.view';

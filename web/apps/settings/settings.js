@@ -5,7 +5,7 @@
 // phone, how much room it takes, and clearing what can go), Diagnostics, and the way into Jobs.
 // Route: #/settings (#/settings/saved and the like: that card opened).
 
-import { el, store } from '../../lib/dom.js';
+import { css, el, store } from '../../lib/dom.js';
 import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, isHidden } from '../index.js';
 import { scheduleLayoutSync, state as layoutState } from '../../lib/layout-sync.js';
 import { connected as connectedFiles } from '../../lib/saved-files.js';
@@ -13,9 +13,11 @@ import { dockFavorites, dockChoices, setFavorite, dockIcon, dockTucked, setDockT
 import { savedFilesSettings } from '../../lib/saved-files-setup.js';
 import { snapshot, clearErrors, onDiag } from '../../lib/diag.js';
 import { storageSettings } from '../../lib/storage-usage.js';
-import { VERSION } from '../../version.js';
+import { VERSION } from '../../version-now.js';
 import { updateToLatest } from '../../lib/update.js';
 import { dragHandle, sortable, moved } from '../../lib/drag-sort.js';
+
+css(new URL('./settings.css', import.meta.url));
 
 export function mount(host) {
   const theme = globalThis.ccTheme;
@@ -124,6 +126,29 @@ export function mount(host) {
     updBtn.disabled = false;
   });
 
+  // 🔔 Reminders: Garage maintenance coming due, Law School deadlines, the Clock timer (lib/reminders.js).
+  function remindersBody() {
+    const box = el('div', { class: 'st-rem' });
+    const draw = async () => {
+      const r = await import('../../lib/reminders.js'); const s = r.settings();
+      const perm = globalThis.Notification ? Notification.permission : 'unsupported';
+      const note = el('p', { class: 'small muted', 'aria-live': 'polite' });
+      const sw = (key, label) => { const c = el('input', { type: 'checkbox', checked: s[key] ? true : null, 'aria-label': label }); c.addEventListener('change', () => { r.setSettings({ [key]: c.checked }); }); return el('label', { class: 'switch-row' }, c, el('span', { text: label })); };
+      const ahead = el('select', { 'aria-label': 'Remind me before a deadline' }, [0, 1, 3, 7, 14].map((d) => el('option', { value: String(d), text: d ? `${d} day${d > 1 ? 's' : ''} before` : 'Only on the day', selected: Number(s.ahead) === d ? true : null })));
+      ahead.addEventListener('change', () => r.setSettings({ ahead: Number(ahead.value) }));
+      box.replaceChildren(
+        el('p', { class: 'small muted', text: 'From the apps themselves, nothing sent anywhere: Garage maintenance coming due (or overdue), deadlines you add to a school in Law School, and the Clock timer when it\'s done. Shown when Command Center opens or comes back, right on time while it\'s open, and now and then in the background on Android with the app installed. Without notifications, they\'re listed on the home screen.' }),
+        s.on
+          ? el('div', { class: 'row wrap' }, el('span', { class: 'badge ok', text: perm === 'granted' ? '🔔 On: notifications' : '🔔 On: on the home screen' }), el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Turn off', onclick: async () => { await r.turnOff(); draw(); } }),
+            el('button', { type: 'button', class: 'btn small-btn', text: 'Send a test', onclick: async () => { const reg = await navigator.serviceWorker?.getRegistration?.().catch(() => null); if (perm === 'granted' && reg?.showNotification) { await reg.showNotification('🔔 Command Center', { body: 'Reminders work on this device.', tag: 'test', icon: 'icons/icon-192.png' }); note.textContent = 'Sent.'; } else note.textContent = perm === 'denied' ? 'Notifications are blocked for this site: allow them in your browser\'s or phone\'s settings.' : 'Notifications aren\'t on here: reminders show on the home screen.'; } }))
+          : el('button', { type: 'button', class: 'btn primary', text: '🔔 Turn on reminders', onclick: async () => { const p2 = await r.turnOn(); note.textContent = p2 === 'granted' ? 'On.' : 'On: shown on the home screen (notifications not allowed).'; draw(); } }),
+        sw('garage', '🚗 Garage maintenance'), sw('lawschool', '⚖️ Law School deadlines'), sw('clock', '⏲️ Clock timer'),
+        el('label', { class: 'field' }, el('span', { text: 'Deadlines: remind me' }), ahead),
+        note);
+    };
+    draw(); return box;
+  }
+
   // Every card after App version: folded until tapped, in the order you set (drag one by its ☰), kept on
   // this phone. App version stays first and open.
   const ORDER_KEY = 'cc.settings.order';
@@ -211,6 +236,7 @@ export function mount(host) {
   const SECTIONS = [
     { id: 'home', title: 'Edit Home Screen', body: () => homeBody },
     { id: 'dock', title: 'Dock', body: () => dockBody },
+    { id: 'reminders', title: 'Reminders', body: () => remindersBody() },
     { id: 'background', title: 'Background', body: () => bgBody },
     { id: 'saved', title: 'Saved Files', body: () => inner(savedFilesSettings()) },
     { id: 'storage', title: 'Storage', body: () => inner(storageSettings()) },

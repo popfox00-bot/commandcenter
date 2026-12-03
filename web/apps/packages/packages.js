@@ -5,9 +5,11 @@
 // minutes while it's open, and with ↻. Without it, each has a button to its carrier's own tracking page.
 // Kept on this phone.
 
-import { el, store } from '../../lib/dom.js';
+import { css, el, store } from '../../lib/dom.js';
 import { workerSettings } from '../../lib/worker-api.js';
 import { CARRIERS, clean, detectCarrier, carrierName, trackUrl, STEPS, statusOf } from './packages-core.js';
+
+css(new URL('./packages.css', import.meta.url));
 
 const KEY = 'cc.packages';
 

@@ -47,6 +47,7 @@ test('World: a country tapped shows its bio; a pin with notes, a photo and a dat
   await page.getByText('Added 1 photo to Niger.').waitFor(); await pin.locator('.world-photo img').waitFor();
   await pin.getByLabel('Custom date').fill('2024-07-04'); await pin.getByLabel('Custom date').dispatchEvent('change');
   await page.getByRole('button', { name: 'Niger' }).waitFor(); assert.match(await page.locator('.law-row').textContent(), /Jul 4, 2024 · 1 📷/);
+  await page.getByText('📱 Photos on this device only (Saved Files isn\'t set up).').waitFor(); // (with Saved Files and its encryption: on all your devices)
   await page.reload(); await page.locator('canvas.world-map[data-ready="1"]').waitFor();
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.world')).pins[0]); assert.equal(kept.notes, 'Saw the desert.'); assert.equal(kept.date, '2024-07-04'); assert.equal(kept.photos.length, 1);
   await page.getByRole('button', { name: 'Niger' }).click(); await page.getByRole('region', { name: 'Pinned place' }).locator('.world-photo img').waitFor();

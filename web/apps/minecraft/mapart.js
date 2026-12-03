@@ -5,7 +5,7 @@
 //  📦 Add-on file: an add-on for this picture (.mcaddon; mapart-core.js), for anything, 3D models and big art too.
 // 🕘 Recent codes: each code copied is remembered (never the picture), and kept in Saved Files for your other
 // devices (mapcode-saved.js). All on this device, offline (but that copy to Drive).
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { downloadBlob, shareFiles, canShareFiles } from '../../lib/files.js';
 import { parseInput, buildAddon, planSize, gridFromPixels, PALETTE, COLOR_OF, baseName, slug } from './mapart-core.js';
 import { GROUPS } from './design-core.js';
@@ -15,6 +15,8 @@ import { codeFor, COLOR_LIMITS, CLEANUPS } from './mapcode-prep.js';
 import { permanentAddon, PERM_FILE } from './mapart-perm.js';
 import * as recent from './mapcode-saved.js';
 import { connectedSecure } from '../../lib/saved-files.js';
+
+css(new URL('./mapart.css', import.meta.url));
 
 const KEY = 'cc.mapart.options';
 const DEFAULTS = { tab: 'code', name: 'sunset', orient: 'flat', scale: 1, support: true, ax: '', ay: '', az: '', width: 128, fam: 'concrete,wool,terracotta', colors: 0, clean: 'off', style: 'compact', piece: 450 };
@@ -48,8 +50,8 @@ export function mount(host) {
   const msg = el('p', { class: 'small', role: 'status', id: 'mab-msg' });
   const setMsg = (t, kind = '') => { msg.textContent = t; msg.className = `small${kind === 'err' ? ' mab-err' : kind === 'ok' ? ' mab-ok' : ''}`; };
   const txt = el('textarea', { class: 'mab-txt', spellcheck: 'false', 'aria-label': 'Block map or 3D model', placeholder: '[["white_concrete","red_wool"], …] or a .mapart3d.json' });
-  const fileMap = el('input', { type: 'file', accept: '.json,.csv,.tsv,.txt,application/json,text/*', class: 'visually-hidden', id: 'mab-file' });
-  const fileImg = el('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', id: 'mab-photo' });
+  const fileMap = el('input', { type: 'file', accept: '.json,.csv,.tsv,.txt,application/json,text/*', class: 'visually-hidden', id: 'mab-file', 'aria-label': 'Open a block list file' });
+  const fileImg = el('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', id: 'mab-photo', 'aria-label': 'Upload a photo' });
   const top = el('div', { class: 'mab-source' }); const view_ = el('div', { class: 'mab-preview' }); const how = el('div', { class: 'mab-how' });
   host.append(el('div', { class: 'mab' }, top, view_, how, helpBox(), fileMap, fileImg));
 

@@ -1,0 +1,7 @@
+/* files: its styles, loaded when it opens (split from styles.css; the shared ones stay there). */
+.studio-sub { margin: -2px 0 10px; }
+.studio-hub[hidden] { display: none; }
+.studio-recent:not(:empty) { margin: 0 0 12px; }
+.studio-top { display: flex; justify-content: flex-end; margin: -4px 0 4px; }
+.studio-admin-row { display: flex; justify-content: center; padding-top: 6px; }
+.studio-admin { background: none; border: 0; color: var(--muted); font: inherit; font-size: .8rem; padding: 10px 16px; cursor: pointer; }

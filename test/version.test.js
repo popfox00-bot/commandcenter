@@ -3,9 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { VERSION, HISTORY } from '../web/version.js';
+import { VERSION as NOW } from '../web/version-now.js';
 
 test('version: the history runs newest first, the current version is its first, each with a date and notes', () => {
   assert.equal(VERSION, HISTORY[0].v);
+  assert.equal(NOW, VERSION, 'version-now.js written from the newest entry (npm run precache)');
   const num = (v) => v.split('.').map(Number);
   for (let i = 1; i < HISTORY.length; i++) {
     const [a, b] = [num(HISTORY[i - 1].v), num(HISTORY[i].v)];

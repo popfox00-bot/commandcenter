@@ -41,7 +41,15 @@ export function renderSw(manifest, sw = readFileSync(join(WEB, 'sw.js'), 'utf8')
   return sw.replace(/\/\* PRECACHE:BEGIN \*\/[\s\S]*?\/\* PRECACHE:END \*\//, block);
 }
 
+/** web/version-now.js: just the running version's number, for the home screen (the whole history, version.js, is
+ * loaded only when it's opened). Written from version.js's newest entry. */
+export function renderVersionNow() {
+  const v = readFileSync(join(WEB, 'version.js'), 'utf8').match(/\{ v: '([^']+)'/)[1];
+  return `// The version running now (written by \`npm run precache\` from version.js's newest entry: don't edit by hand).\nexport const VERSION = '${v}';\n`;
+}
+
 if (process.argv[1] === import.meta.filename) {
+  writeFileSync(join(WEB, 'version-now.js'), renderVersionNow());
   const manifest = buildManifest();
   writeFileSync(join(WEB, 'sw.js'), renderSw(manifest));
   console.log(`sw.js: ${manifest.files.length} files, version ${manifest.version}`);

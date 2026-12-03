@@ -3,16 +3,19 @@
 // part and it's shown), Parts (where each is, three DIY videos on YouTube, where to buy) and Details (built in for
 // the 2013 Volvo S60 T5, and looked up once from NHTSA's free vehicle database: the VIN decoded, recalls, crash
 // rating). Kept on this device (and on your others with Saved Files, as part of your layout).
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { KEY, loadGarage, newVehicle, nameOf, scheduleOf, markDone, intervalText, partsFor, searchParts, partLinks, videosFor, youTubeId, urls, vinSpecs, recallsOf, ratingOf } from './garage-core.js';
 import { carViewer, shapeFor } from './garage-3d.js';
+import { remindersChanged } from '../../lib/reminders.js';
+
+css(new URL('./garage.css', import.meta.url));
 
 const TABS = [['schedule', 'Schedule'], ['3d', '3D'], ['parts', 'Parts'], ['details', 'Details']];
 const STATUS = { overdue: 'Overdue', soon: 'Due soon', ok: 'Up to date', unknown: 'No record' };
 const fmtDate = (ms) => new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 
 export function mount(host) {
-  const g = loadGarage(store.json(KEY, null)); const save = () => store.set(KEY, JSON.stringify(g));
+  const g = loadGarage(store.json(KEY, null)); const save = () => { store.set(KEY, JSON.stringify(g)); remindersChanged(); };
   let tab = 'schedule'; let viewer = null; let adding = false; let part = null; let looking = false;
   const vehicle = () => g.vehicles.find((v) => v.id === g.current) ?? g.vehicles[0];
   const msg = el('p', { class: 'small', role: 'status' });

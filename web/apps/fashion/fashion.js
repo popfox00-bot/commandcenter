@@ -12,19 +12,21 @@
 // fine-tuned (drag, pinch, sliders), with undo, kept on the phone between visits, saved at full size.
 // All on this phone (the person finder runs here, offline): nothing leaves it.
 
-import { el, fill, about } from '../../lib/dom.js';
+import { css, el, fill, about } from '../../lib/dom.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas } from '../../lib/image.js';
 import { shareFiles, canShareFiles, downloadBlob } from '../../lib/files.js';
 import { drawLoupe } from '../../lib/loupe.js';
 import { fillPolygon, softenMask, boxBlur } from '../../lib/geometry.js';
 import { noteError } from '../../lib/diag.js';
 import { idb } from '../../lib/idb.js';
-import { VERSION } from '../../version.js';
+import { VERSION } from '../../version-now.js';
 import { handoff } from '../../lib/handoff.js';
 import { colorRegion, sampleShade, strokeShape, strokeMask, membrane } from '../../tools/editor/cleanup.js';
 import { rgbToLab } from '../../lib/color-match.js';
 import { armSkin, strayClothes, KINDS, ZONES, isZone, boxOf, resample, peopleAt, bodyLayout, kindZone, kindRegion, bodyRegion, bodyPlace, garmentPlace, solidify, closeMask, mainParts, fillHoles, rowSpans, rigidPlace, splitSleeves, splitPair, scaleLayout, splitPeople, matteBand, refineOutline } from '../../tools/fashion/fashion-core.js';
 import { buildLayer, finish, uncovered, fillUncovered, lay, leftovers, recolor, isTrace, straps, erasing, garmentZone, eraseGarment, underStrands, shadeUnder } from './compose.js';
+
+css(new URL('./fashion.css', import.meta.url));
 
 const WORK_MAX = 1024;
 const SAVE_MAX = 2560;      // the saved picture's longest side (and no more than ~6 MP: a phone's memory)

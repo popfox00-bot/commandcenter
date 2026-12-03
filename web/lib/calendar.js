@@ -110,7 +110,7 @@ export function calendarView({ state, items, renderItem, onChange, onAdd = null,
           add(key)),
         list.length ? el('div', { class: 'cal-items' }, ...list.map((it) => renderItem(it, view))) : null);
     });
-    body = el('div', { class: 'cal-list cal-week cal-agenda', role: 'list', 'aria-label': `${label} around ${dayLabel(focus, { month: 'long', day: 'numeric' })}` }, ...sections);
+    body = el('div', { class: 'cal-list cal-week cal-agenda', role: 'group', 'aria-label': `${label} around ${dayLabel(focus, { month: 'long', day: 'numeric' })}` }, ...sections);
     // Once on screen: the focused day at the top of the list (the days before it above, a scroll away).
     // A redraw of the same days (new scores, stats opened) keeps where the user scrolled to.
     const kept = agendaScroll.get(label);

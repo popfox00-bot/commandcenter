@@ -2,8 +2,10 @@
 // sum so far shown small above the number, ⌫ to take back a digit, and the keyboard too (digits, + - * /,
 // Enter, Backspace, Esc). The arithmetic: calc-core.js.
 
-import { el } from '../../lib/dom.js';
+import { css, el } from '../../lib/dom.js';
 import { newCalc, press, screen } from './calc-core.js';
+
+css(new URL('./calculator.css', import.meta.url));
 
 const KEYS = [
   ['C', 'fn'], ['±', 'fn'], ['%', 'fn'], ['÷', 'op'],

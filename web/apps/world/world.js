@@ -12,6 +12,7 @@ import { syncPhotos, canSync } from './world-photos.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { connectedSecure, knownHeader } from '../../lib/saved-files.js';
 import { unlocked } from '../../lib/vault.js';
+import { takeIntent } from '../../lib/intents.js';
 
 css(new URL('./world.css', import.meta.url));
 
@@ -240,7 +241,11 @@ export function mount(host) {
   // (Pins from your other devices, when your layout comes in: shown, and their photos fetched as they're needed.)
   const onLayout = () => { const fresh = loadWorld(store.json(KEY, null)); data.pins = fresh.pins; data.removed = fresh.removed; data.removedPhotos = fresh.removedPhotos; if (pinId && !data.pins.some((x) => x.id === pinId)) pinId = null; render(); map?.draw(); };
   window.addEventListener('cc-layout', onLayout);
+  // (From the assistant: a Trivia game, started; or a place shown on the map.)
+  const intent = takeIntent('world');
+  if (intent?.trivia && GAMES.includes(intent.trivia)) { tab = 'trivia'; gameId = intent.trivia; if (intent.start) { const g = game(gameId); run = g.tap ? tapPlay(g) : play(g); msg.textContent = 'Go!'; } }
   render();
+  if (intent?.map && tab === 'map') requestAnimationFrame(() => map?.flyTo(intent.map[0], intent.map[1], 4));
   setTimeout(() => syncNow(new Set()), 1200);
   return () => { window.removeEventListener('cc-layout', onLayout); clearTimeout(photoTimer); clearInterval(timer); map?.destroy(); tmap?.destroy(); for (const u of urls.values()) URL.revokeObjectURL(u); };
 }

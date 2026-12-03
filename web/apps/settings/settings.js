@@ -236,10 +236,10 @@ export function mount(host) {
   const SECTIONS = [
     { id: 'home', title: 'Edit Home Screen', body: () => homeBody },
     { id: 'dock', title: 'Dock', body: () => dockBody },
-    { id: 'reminders', title: 'Reminders', body: () => remindersBody() },
     { id: 'background', title: 'Background', body: () => bgBody },
     { id: 'saved', title: 'Saved Files', body: () => inner(savedFilesSettings()) },
     { id: 'storage', title: 'Storage', body: () => inner(storageSettings()) },
+    { id: 'reminders', title: 'Reminders', body: () => remindersBody() },
     { id: 'diagnostics', title: 'Diagnostics', body: () => diagSection },
     { id: 'suggest', title: 'Suggest Improvements', body: () => sugBody },
     { id: 'jobs', title: 'Jobs', link: true },

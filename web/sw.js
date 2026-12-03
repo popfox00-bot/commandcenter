@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "f24c4196b3fc",
+  "version": "d583f4fe421a",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -510,7 +510,7 @@ const PRECACHE = {
     "apps/saved/saved-app.css": "2ea688d71ed6",
     "apps/saved/saved-app.js": "d4251de4fe98",
     "apps/settings/settings.css": "ce89257ea332",
-    "apps/settings/settings.js": "5a014b0b7a7f",
+    "apps/settings/settings.js": "eea33a39427a",
     "apps/socials/socials-ai-guard.js": "c5a0d53a5fc0",
     "apps/socials/socials-ai-worker.js": "5d3f94f96bf8",
     "apps/socials/socials-ai.js": "bd6c23ee4085",
@@ -639,7 +639,7 @@ const PRECACHE = {
     "icons/icon-512-maskable.png": "6dc8e5da6e8c",
     "icons/icon-512.png": "fe9d8cd2492a",
     "icons/icon.svg": "5fe045d5a4dc",
-    "index.html": "82841efb1aa4",
+    "index.html": "4dce743cb549",
     "jobs.js": "91a4844dcd95",
     "lib/bg-image.js": "c951972880f2",
     "lib/calendar.js": "dc634189cfe3",
@@ -827,7 +827,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "17701f718be2",
-    "version.js": "cc8e7c7dbcb1"
+    "version.js": "e1857e30bd08"
   },
   "lazy": {
     "version": "f2571bddd83b",

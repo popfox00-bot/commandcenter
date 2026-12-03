@@ -2272,3 +2272,30 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .home-dock-pick { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: end center; background: rgb(0 0 0 / .35); }
 .home-dock-pick-card { width: min(480px, 100%); display: grid; gap: 10px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
 .home-dock-pick-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Garage */
+.gar { display: grid; gap: 12px; }
+.gar-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.gar-add { display: grid; gap: 8px; padding: 12px; }
+.gar-add-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gar-pane { display: grid; gap: 10px; }
+.gar-pane > p { margin: 0; }
+.gar-jobs, .gar-parts, .gar-recalls { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gar-job, .gar-parts li, .gar-recalls li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); border-left-width: 4px; }
+.gar-recalls li { grid-template-columns: 1fr; }
+.gar-job-what { display: grid; gap: 2px; min-width: 0; }
+.gar-overdue { border-left-color: var(--bad); } .gar-overdue .gar-due { color: var(--bad); font-weight: 700; }
+.gar-soon { border-left-color: var(--warn); } .gar-soon .gar-due { color: var(--warn); font-weight: 700; }
+.gar-ok { border-left-color: var(--ok); }
+.gar-tag { justify-self: start; font-size: .68rem; padding: 1px 6px; border-radius: 6px; background: var(--idle-bg); color: var(--muted); }
+.gar-note { font-style: italic; }
+.gar-parts li p, .gar-recalls li p { margin: 2px 0 0; }
+.gar-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.gar-stage { position: relative; }
+.gar-canvas { display: block; width: 100%; height: min(62vw, 380px); border-radius: 14px; background: radial-gradient(circle at 50% 40%, var(--surface), var(--idle-bg)); touch-action: none; }
+.gar-zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; }
+.gar-zoom .btn { min-width: 40px; padding: 0; justify-content: center; }
+.gar-part { display: grid; gap: 4px; padding: 12px; }
+.gar-part p { margin: 2px 0; }
+.gar-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.gar-specs dt { font-weight: 600; color: var(--muted); }
+.gar-specs dd { margin: 0; }

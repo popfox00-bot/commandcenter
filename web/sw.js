@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "fefbf29d4789",
+  "version": "c3ccc134ce0a",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -31,6 +31,9 @@ const PRECACHE = {
     "apps/games/fox/fox.css",
     "apps/games/fox/fox.js",
     "apps/games/fox/index.html",
+    "apps/garage/garage-3d.js",
+    "apps/garage/garage-core.js",
+    "apps/garage/garage.js",
     "apps/hidden/hidden.js",
     "apps/hub.js",
     "apps/index.js",
@@ -386,9 +389,12 @@ const PRECACHE = {
     "apps/games/fox/fox.css": "b9b8807a8d08",
     "apps/games/fox/fox.js": "1e38c27504f1",
     "apps/games/fox/index.html": "cd5ad738f483",
+    "apps/garage/garage-3d.js": "83e8c704f172",
+    "apps/garage/garage-core.js": "8df63a119572",
+    "apps/garage/garage.js": "2cb87c9b8bc3",
     "apps/hidden/hidden.js": "fdd91ffc9bec",
     "apps/hub.js": "aab3406741a8",
-    "apps/index.js": "f4577fcfa0c2",
+    "apps/index.js": "2b14464e9d99",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -574,7 +580,7 @@ const PRECACHE = {
     "lib/home-extras.js": "b4d997ac8d72",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
-    "lib/layout-sync.js": "777e5ebc0bdb",
+    "lib/layout-sync.js": "865b4d659139",
     "lib/loupe.js": "9f45ced6847e",
     "lib/new-phone.js": "d352666068ce",
     "lib/passkey.js": "9fb4c80593ea",
@@ -597,7 +603,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "278e16515ebd",
+    "styles.css": "d7c95d330e18",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -715,7 +721,7 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version.js": "6d50c12f8f0a"
+    "version.js": "9bd04eb73fb5"
   },
   "lazy": {
     "version": "05a267772c67",

@@ -1789,6 +1789,30 @@ daylight saving counted for that date, and the same moment in the world clock's 
   app can't ring when the phone is locked). It keeps counting if you leave the Clock.
 - **Stopwatch:** Start, Stop, Lap (the fastest lap green, the slowest red), Reset; it keeps running if you leave.
 
+## Garage
+
+**Garage** (Productivity, 🚗; `web/apps/garage/`): your vehicles, each with its maintenance schedule, a 3D model with
+its parts, and its details. The **2013 Volvo S60 T5** is built in (its specs and Volvo's schedule); **＋ Add vehicle**
+takes the year, make, model, trim, VIN (optional) and miles, and the first time looks it up in NHTSA's free vehicle
+database (no key): the VIN decoded (body, engine, horsepower, fuel, drive, transmission, where it was built), recalls
+for that model year, and the overall crash rating (↻ Look up again; built-in details stay when offline). Set the
+**Odometer** at the top.
+- **🗓 Schedule**: each job (oil, inspection, tire rotation, filters, brake fluid, spark plugs, transmission fluid,
+  timing belt, coolant, wipers, battery…), its interval in miles and months, when it was last done and when it's next
+  due ("in 9,800 mi · by Dec 2027"), most urgent first, coloured overdue / soon (within 1,000 miles or 30 days) / fine.
+  **✓ Done** asks the miles and records it (Service history). The S60's is Volvo's (service every 10,000 miles or 12
+  months; timing belt every 120,000 miles or 10 years), with a few jobs owners commonly add marked; other vehicles get
+  a general schedule. Confirm against the owner's manual.
+- **🚗 3D**: a simplified model of the car (its body lofted from cross-sections, four wheels), see-through so the parts
+  inside show as yellow dots: drag to turn it, pinch (or the mouse wheel, or + −) to zoom, tap a dot for its part.
+  **Find a part** ("oil filter", "battery", "pollen filter"…, by name, other names or system) and the view turns to it
+  and marks it in red. Each part's card says where it is and links how-to videos and parts shops for that vehicle.
+  Locations are approximate (`garage-core.js`'s `PARTS`).
+- **🔩 Parts**: every part, searchable, each with where it is and 🚗 Show (in 3D).
+- **ℹ️ Details**: the specs, NHTSA's recalls and crash rating.
+
+Kept on this device, and on your others with Saved Files (it's part of your layout: Command Center/Layout.json).
+
 ## Calculator
 
 **Calculator** (Productivity, 🧮; `web/apps/calculator/`): a standard calculator laid out as a phone's: C /

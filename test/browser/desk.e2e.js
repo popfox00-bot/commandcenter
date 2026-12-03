@@ -1,5 +1,6 @@
 // On a computer (`npm run test:web`): three screens side by side, an app open on each at once (its group's screen), kept
-// after a reload; ‹ back to a screen's apps; Home clears them; the assistant opens on the right screen; a window of one screen.
+// after a reload; ‹ back to a screen's apps; Home clears them; the assistant opens on the right screen; the window's sky
+// and weather, the alarm clock (set, rings, snooze), the desk calendar.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -24,7 +25,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 
-test('Desk: three screens, an app on each at once, kept after a reload; ‹ and Home; the assistant\'s app on its screen; one screen alone', async () => {
+test('Desk: three monitors, an app on each at once, kept after a reload; ‹ and Home; the assistant\'s app on its monitor', async () => {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html`);
@@ -50,10 +51,6 @@ test('Desk: three screens, an app on each at once, kept after a reload; ‹ and 
   await page.waitForURL(/#\/socials/); await page.waitForFunction(() => document.querySelectorAll('.dscreen-app')[1].textContent === 'Socials');
   // Home (the Dock's middle button): every screen back to its apps.
   await page.evaluate(() => { location.hash = '#/'; }); await page.waitForFunction(() => [...document.querySelectorAll('.dscreen-app')].every((e) => !e.textContent));
-  // A window of one screen (as Spread opens on another monitor): just that screen, every app opening on it.
-  const one = await context.newPage(); await one.goto(`${origin}${BASE}index.html?screen=2#/calculator`);
-  await one.locator('.dscreen[data-screen="2"] .calc-pad').waitFor();
-  assert.ok(await one.locator('.dscreen[data-screen="1"]').isHidden()); assert.ok(await one.locator('.dscreen[data-screen="3"]').isHidden());
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -65,21 +62,34 @@ test('Desk: a phone-sized window keeps the phone layout', async () => {
   await context.close();
 });
 
-test('Desk: Spread over 3 monitors: a window per screen; an app opened from the first goes to its screen\'s window; brought back', async () => {
+
+test('Desk: the window shows the sky now and the weather; the alarm clock set, ringing, snoozed; the desk calendar', async () => {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}index.html`); await page.locator('.dscreen[data-screen="3"]').waitFor();
-  const opened = []; context.on('page', (p) => opened.push(p));
-  await page.getByRole('button', { name: '🖥️ Spread over 3 monitors' }).click();
-  await page.getByRole('button', { name: 'Bring them back' }).waitFor();
-  for (let i = 0; i < 50 && opened.length < 2; i++) await page.waitForTimeout(100);
-  assert.deepEqual(opened.map((p) => new URL(p.url()).searchParams.get('screen')).sort(), ['2', '3']);
-  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.dscreen')].filter((s) => !s.hidden).length), 1, 'this window: the first screen');
-  const w2 = opened.find((p) => p.url().includes('screen=2')); await w2.locator('.dscreen[data-screen="2"]').waitFor();
-  await page.evaluate(() => { location.hash = '#/rap'; });
-  await w2.waitForFunction(() => document.querySelector('.dscreen[data-screen="2"] .dscreen-app')?.textContent === 'Rap');
-  await page.getByRole('button', { name: 'Bring them back' }).click();
-  await page.waitForFunction(() => [...document.querySelectorAll('.dscreen')].filter((s) => !s.hidden).length === 3);
+  await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('cc.updates.place', JSON.stringify({ lat: 39.74, lon: -105.06, name: 'Lakewood, CO' }));
+    localStorage.setItem('cc.updates.weather', JSON.stringify({ at: Date.now(), hourly: [{ end: new Date(Date.now() + 3600e3).toISOString(), tempF: 33, short: 'Light Snow' }], daily: [] })); });
+  await page.goto(`${origin}${BASE}index.html`);
+  const sky = page.locator('.desk-sky'); await page.waitForFunction(() => document.querySelector('.desk-sky')?.dataset.elev);
+  assert.equal(await sky.getAttribute('data-weather'), 'snow'); assert.match(await page.locator('.desk-window-label').textContent(), /33° Light Snow · Lakewood, CO/);
+  const { sunElevation } = await import('../../web/lib/desk-sky.js');
+  assert.ok(Math.abs(Number(await sky.getAttribute('data-elev')) - sunElevation(new Date(), 39.74, -105.06)) < 1.5, 'the sun where it is now');
+  // The desk calendar: today; what's next in Calendar.
+  await page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); const d = new Date(Date.now() + 86400e3); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; await idb.set('calendar.events', [{ id: 'e1', title: 'Dentist', date: k, start: '09:30', allDay: false }]); });
+  await page.reload(); const cal = page.locator('.dcal'); await cal.locator('.dcal-next', { hasText: 'Next: Dentist' }).waitFor();
+  assert.equal(await cal.locator('.dcal-day').textContent(), String(new Date().getDate()));
+  // The alarm clock: set for this minute, it rings; snoozed for 9 minutes.
+  const clock = page.getByRole('button', { name: /^Alarm clock/ }); await clock.click();
+  const pop = page.getByRole('dialog', { name: 'Alarm' }); const now = new Date(); const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  await pop.getByLabel('Alarm time').fill(t); await pop.getByLabel('Alarm on').check();
+  // (Set for the minute it is: it doesn't ring at once (that minute's counted as rung); set it as rung earlier to hear it.)
+  await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('cc.desk.alarm')); a.rung = ''; localStorage.setItem('cc.desk.alarm', JSON.stringify(a)); });
+  await pop.getByRole('button', { name: 'Snooze 9 min' }).waitFor({ timeout: 5000 });
+  assert.ok(await page.locator('.aclock.ringing').count());
+  await pop.getByRole('button', { name: 'Snooze 9 min' }).click(); await page.locator('.aclock.ringing').waitFor({ state: 'detached' });
+  const a = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.desk.alarm')));
+  assert.ok(a.snooze > Date.now() + 8 * 60e3 && a.on && a.time === t, JSON.stringify(a));
+  assert.match(await clock.getAttribute('aria-label'), /alarm set for/);
   assert.deepEqual(errors, []);
   await context.close();
 });

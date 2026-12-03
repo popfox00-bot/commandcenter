@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "d6e2f69b6623",
+  "version": "aa095df32b9c",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -242,6 +242,7 @@ const PRECACHE = {
     "lib/characters-io.js",
     "lib/characters.js",
     "lib/color-match.js",
+    "lib/desk-sky.js",
     "lib/desk.js",
     "lib/diag.js",
     "lib/dock.js",
@@ -280,6 +281,8 @@ const PRECACHE = {
     "lib/upscale.js",
     "lib/vault-ui.js",
     "lib/vault.js",
+    "lib/voice-features.js",
+    "lib/voice-profile.js",
     "lib/webp.js",
     "lib/worker-api.js",
     "lib/zip.js",
@@ -427,7 +430,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "1b96af775253",
+    "app.js": "4ccc1a9d6721",
     "apps/calculator/calc-core.js": "1769308aa1c6",
     "apps/calculator/calculator.css": "aa20b997fb2f",
     "apps/calculator/calculator.js": "8119baa62578",
@@ -518,7 +521,7 @@ const PRECACHE = {
     "apps/saved/saved-app.css": "2ea688d71ed6",
     "apps/saved/saved-app.js": "d4251de4fe98",
     "apps/settings/settings.css": "ce89257ea332",
-    "apps/settings/settings.js": "eea33a39427a",
+    "apps/settings/settings.js": "334cf5a6d281",
     "apps/socials/socials-ai-guard.js": "c5a0d53a5fc0",
     "apps/socials/socials-ai-worker.js": "5d3f94f96bf8",
     "apps/socials/socials-ai.js": "bd6c23ee4085",
@@ -652,14 +655,15 @@ const PRECACHE = {
     "lib/assistant-asr-worker.js": "00cb3a654674",
     "lib/assistant-core.js": "42c5f7323645",
     "lib/assistant-speech.js": "1b6ef5c092d3",
-    "lib/assistant.js": "c77a77c9d987",
+    "lib/assistant.js": "275a56fae20d",
     "lib/bg-image.js": "c951972880f2",
     "lib/calendar.js": "dc634189cfe3",
     "lib/ccv2.js": "99e49efdc611",
     "lib/characters-io.js": "0497aa549d16",
     "lib/characters.js": "114ecb59805c",
     "lib/color-match.js": "ffc2fe957050",
-    "lib/desk.js": "b697f4fc747b",
+    "lib/desk-sky.js": "f7bbbe5530f2",
+    "lib/desk.js": "a39ba22514d0",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "09da931ef5cb",
     "lib/dom.js": "0d94bceded40",
@@ -697,12 +701,14 @@ const PRECACHE = {
     "lib/upscale.js": "78c5eabdbabb",
     "lib/vault-ui.js": "b36fae65f88e",
     "lib/vault.js": "6a5ab363de2a",
+    "lib/voice-features.js": "9b12fbd4b4f0",
+    "lib/voice-profile.js": "c562de3b91df",
     "lib/webp.js": "dea5bee138b1",
     "lib/worker-api.js": "a546bf07e5f1",
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "5c30fe20d27d",
+    "styles.css": "eb0907472ea0",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -840,8 +846,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "5a8f5b8d877e",
-    "version.js": "27332d19f983"
+    "version-now.js": "c96dddb012f3",
+    "version.js": "430129a14c83"
   },
   "lazy": {
     "version": "f2571bddd83b",

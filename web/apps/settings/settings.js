@@ -149,6 +149,51 @@ export function mount(host) {
     draw(); return box;
   }
 
+  // 🎙️ Voice: the setup phrases the assistant needs before it listens (lib/voice-profile.js): said once, kept on this
+  // device encrypted; your voiceprint, each phrase's pattern, and what the speech model mishears for you.
+  function voiceBody() {
+    const box = el('div', { class: 'st-voice' });
+    const draw = async () => {
+      const vp = await import('../../lib/voice-profile.js'); const p = await vp.profile();
+      const only = el('input', { type: 'checkbox', checked: vp.onlyMe() ? true : null, 'aria-label': 'Answer only my voice' }); only.addEventListener('change', () => vp.setOnlyMe(only.checked));
+      box.replaceChildren(
+        el('p', { class: 'small muted', text: 'Before the assistant listens, say a few phrases once. They\'re kept on this device only, encrypted, and never sent anywhere: from them it learns your voice, how you say its commands, and the words the speech model mishears for you.' }),
+        p ? el('div', { class: 'st-voice-done' }, el('span', { class: 'badge ok', text: `✓ Set up · ${p.phrases.length} phrases · ${new Date(p.at).toLocaleDateString()}` }),
+              Object.keys(p.fixes ?? {}).length ? el('p', { class: 'small muted', text: `Mishearings it puts right: ${Object.entries(p.fixes).slice(0, 6).map(([h, m]) => `"${h}" → "${m}"`).join(', ')}` }) : null,
+              el('label', { class: 'switch-row' }, only, el('span', { text: 'Answer only my voice' })),
+              el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn small-btn', text: 'Redo the setup', onclick: () => setup(vp) }), el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Delete my voice data', onclick: async () => { if (!confirm('Delete your voice setup? The assistant will ask for it again before listening.')) return; await vp.forget(); draw(); } })))
+          : el('button', { type: 'button', class: 'btn primary', text: '🎙️ Set up my voice', onclick: () => setup(vp) }));
+    };
+    async function setup(vp) {
+      const sp = await import('../../lib/assistant-speech.js');
+      const got = new Array(vp.PHRASES.length).fill(null); const note = el('p', { class: 'small', role: 'status', 'aria-live': 'polite' });
+      const list = el('ol', { class: 'st-voice-list' });
+      const save = el('button', { type: 'button', class: 'btn primary', text: 'Save my voice', disabled: true, onclick: async () => { save.disabled = true; note.textContent = 'Saving (encrypted)…'; await vp.save(got); note.textContent = 'Saved.'; draw(); } });
+      let ready = false;
+      const row = (text, i) => {
+        const state = el('span', { class: 'small muted', text: 'Not yet' }); const btn = el('button', { type: 'button', class: 'btn small-btn', text: '🎙️ Say it', 'aria-label': `Say: ${text}` });
+        btn.addEventListener('click', async () => {
+          try {
+            if (!ready) {
+              if (!(await sp.deviceReady()) && !confirm(`The speech model (${sp.MODEL_SIZE}) is downloaded once to hear you on this device. Download it?`)) return;
+              note.textContent = 'Getting the speech model ready…'; await sp.loadDevice(true, (f) => { note.textContent = `Getting the speech model ready… ${Math.round(f * 100)}%`; }); ready = true;
+            }
+            for (const b of list.querySelectorAll('button')) b.disabled = true; btn.textContent = '● Listening…'; note.textContent = `Say: "${text}"`;
+            const audio = await sp.record({}).done; btn.textContent = '…';
+            if (audio.length < 16000 * 0.4) { note.textContent = 'Didn\'t hear that: try again, a little closer.'; return; }
+            const heard = await sp.hear(new Float32Array(audio)); got[i] = vp.take(text, audio, heard);
+            state.textContent = `✓ Heard "${heard || '…'}"`; state.classList.remove('muted'); note.textContent = '';
+          } catch (e) { note.textContent = /Permission|NotAllowed/i.test(e.message) ? 'The microphone isn\'t allowed for this site.' : `Couldn't record (${e.message}).`; }
+          finally { for (const b of list.querySelectorAll('button')) b.disabled = false; btn.textContent = got[i] ? '🎙️ Again' : '🎙️ Say it'; save.disabled = got.some((g) => !g); }
+        });
+        return el('li', { class: 'st-voice-row' }, el('strong', { text: `“${text}”` }), state, btn);
+      };
+      list.replaceChildren(...vp.PHRASES.map(row));
+      box.replaceChildren(el('p', { class: 'small', text: 'Tap 🎙️ beside each phrase and say it in your normal voice; it stops by itself when you do.' }), list, note, el('div', { class: 'row' }, save, el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => draw() })));
+    }
+    draw(); return box;
+  }
+
   // Every card after App version: folded until tapped, in the order you set (drag one by its ☰), kept on
   // this phone. App version stays first and open.
   const ORDER_KEY = 'cc.settings.order';
@@ -240,6 +285,7 @@ export function mount(host) {
     { id: 'saved', title: 'Saved Files', body: () => inner(savedFilesSettings()) },
     { id: 'storage', title: 'Storage', body: () => inner(storageSettings()) },
     { id: 'reminders', title: 'Reminders', body: () => remindersBody() },
+    { id: 'voice', title: 'Voice', body: () => voiceBody() },
     { id: 'diagnostics', title: 'Diagnostics', body: () => diagSection },
     { id: 'suggest', title: 'Suggest Improvements', body: () => sugBody },
     { id: 'jobs', title: 'Jobs', link: true },

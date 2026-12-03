@@ -39,7 +39,8 @@ test('a new deploy is applied when the app is reopened, even with HTTP caching',
   const idx = join(dir, 'apps/index.js');
   await writeFile(idx, (await readFile(idx, 'utf8')).replace("name: 'Files'", "name: 'Files v2'"));
   const sw = join(dir, 'sw.js');
-  await writeFile(sw, (await readFile(sw, 'utf8')).replace(/"version": "[0-9a-f]+"/, '"version": "deadbeef0001"'));
+  // (As \`npm run precache\` writes it: the new version, and the changed file's new hash, so it's downloaded, not copied.)
+  await writeFile(sw, (await readFile(sw, 'utf8')).replace(/"version": "[0-9a-f]+"/, '"version": "deadbeef0001"').replace(/"apps\/index\.js": "[0-9a-f]+"/, '"apps/index.js": "ffffffff0001"'));
 
   // "Reopen" the app (navigation triggers the update check). No taps: the update applies itself.
   await page.goto(`${origin}${BASE}`);

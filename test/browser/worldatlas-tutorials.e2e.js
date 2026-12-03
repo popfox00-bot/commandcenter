@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -216,16 +217,7 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
 });
 
 test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and upload date, no picture), in Saved Files, and on another device', async () => {
-  const files = []; const folders = []; let n = 0;
-  const handle = (req) => {
-    if (req.action === 'ping') return { ok: true, folder: 'Saved Files', version: 5 };
-    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
-    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type })), folders: [], path: [] };
-    if (req.action === 'upload') { let fid = ''; if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; } const f = { id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }; files.push(f); return { ok: true, file: { id: f.id, name: f.name } }; }
-    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return { ok: true, name: f.name, type: f.type, data: f.data }; }
-    if (req.action === 'delete') { const i = files.findIndex((x) => x.id === req.id); if (i >= 0) files.splice(i, 1); return { ok: true }; }
-    return { ok: false, error: 'unknown' };
-  };
+  const fake = fakeSavedFiles(); const { files, folders, handle } = fake; // (Saved Files' script: the tests' shared stand-in)
   const URL_ = 'https://script.google.com/macros/s/test/exec';
   const codes = () => files.filter((f) => /\.txt$/.test(f.name)); // (Map Art's; Layout.json goes there too)
   const device = async () => {
@@ -252,7 +244,7 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   await p1.getByText('🕘 Recent codes (1)').waitFor();
   await p1.waitForFunction(() => /☁️/.test(document.querySelector('.mab-recent-list li summary')?.textContent ?? ''));
   assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), /^castle · .+ · 1 command · ☁️$/);
-  assert.equal(codes().length, 1); assert.match(codes()[0].name, /^castle \d{4}-\d\d-\d\d \d{4}\.txt$/); assert.ok(folders.some((f) => f.name === 'Map Art codes'));
+  assert.equal(codes().length, 1); assert.match(codes()[0].name, /^castle \d{4}-\d\d-\d\d \d{4} [0-9a-z]{4}\.txt$/); assert.ok(folders.some((f) => f.name === 'Map Art codes'));
   const text = Buffer.from(codes()[0].data, 'base64').toString('utf8'); assert.ok(text.includes(cmd)); assert.match(text, /^Map Art code: castle\nUploaded: /); assert.ok(!/data:image|PNG/.test(text));
   // A code in several commands: Save Recent keeps them all as one entry.
   await p1.getByText('Code options').click(); await p1.getByLabel('Characters').selectOption('plain'); await p1.getByLabel('Piece length').selectOption('120');
@@ -334,14 +326,7 @@ test('WorldAtlas → ⚙ Settings → 🌍 Worlds: named worlds, each with its o
 });
 
 test('WorldAtlas → 🌍 Worlds → ☁️ Backups: every world backed up to Saved Files; one restored after it was deleted, with its markers and seed', async () => {
-  const files = []; const folders = []; let n = 0;
-  const handle = (req) => {
-    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
-    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type, updated: '2026-12-03T10:00:00Z' })), folders: [], path: [] };
-    if (req.action === 'upload') { let fid = ''; if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; } for (let i = files.length - 1; i >= 0; i--) if (files[i].folder === fid && files[i].name === req.name) files.splice(i, 1); files.push({ id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }); return { ok: true, file: { id: `f${n}`, name: req.name } }; }
-    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return { ok: true, name: f.name, type: f.type, data: f.data }; }
-    return { ok: true, folder: 'Saved Files', version: 5 };
-  };
+  const fake = fakeSavedFiles(); const { files, folders, handle } = fake; // (Saved Files' script: the tests' shared stand-in)
   const URL_ = 'https://script.google.com/macros/s/test/exec';
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);

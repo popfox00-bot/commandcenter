@@ -4,6 +4,7 @@
 // A file is plain text: a few lines about it, then each command on its own line, so it can be read anywhere.
 
 import { store } from '../../lib/dom.js';
+import { filesIn } from '../../lib/saved-files.js';
 
 export const KEY = 'cc.mapart.codes';
 export const DRIVE_FOLDER = 'Map Art codes';
@@ -16,8 +17,9 @@ const keep = (v) => { try { store.set(KEY, JSON.stringify(v.slice(0, MAX))); } c
 const pad = (n) => String(n).padStart(2, '0');
 const stamp = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}`; };
 const tidy = (s) => String(s ?? '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[\\/:*?"<>|\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Map art';
-/** Its file's name: "<name> <upload date and time>.txt". */
-export const fileName = (e) => `${tidy(e.name)} ${stamp(e.at)}.txt`;
+/** Its file's name: "<name> <upload date and time> <its own short tag>.txt" (the tag: two codes of one upload, say
+ * Standard and Large, aren't the same file, as Saved Files replaces a file of the same name). */
+export const fileName = (e) => `${tidy(e.name)} ${stamp(e.at)} ${String(e.id ?? '').slice(-4)}.txt`;
 
 /**
  * A code remembered (or, if the same commands are already there, that one moved to the top). `e`: { name, at,
@@ -63,9 +65,8 @@ export async function sync(api) {
     const f = await api.upload(new File([toText(e)], e.file, { type: 'text/plain' }), 'Map Art Builder', DRIVE_FOLDER);
     keep(list().map((x) => (x.id === e.id ? { ...x, synced: true, fileId: f?.id ?? x.fileId } : x))); sent++;
   }
-  const folder = (await api.folders()).find((f) => f.name === DRIVE_FOLDER || f.path === DRIVE_FOLDER);
-  if (folder) {
-    const { files } = await api.browse(folder.id);
+  {
+    const files = await filesIn(api, DRIVE_FOLDER);
     const known = new Set(list().map((x) => x.file));
     for (const f of files) {
       if (!/\.txt$/i.test(f.name) || known.has(f.name)) continue;

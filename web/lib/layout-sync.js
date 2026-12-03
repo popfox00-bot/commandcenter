@@ -5,7 +5,7 @@
 // device and not here, it's taken (the newest wins); a device syncing for the first time takes what's there. Nothing happens without Saved Files.
 
 import { store } from './dom.js';
-import { connected } from './saved-files.js';
+import { connected, filesIn } from './saved-files.js';
 
 export const FOLDER = 'Command Center';
 export const FILE = 'Layout.json';
@@ -32,10 +32,7 @@ export function apply(data) {
   }
 }
 
-async function findFile(api) {
-  const folder = (await api.folders()).find((f) => f.name === FOLDER || f.path === FOLDER); if (!folder) return null;
-  const { files } = await api.browse(folder.id); return files.find((f) => f.name === FILE) ?? null;
-}
+const findFile = async (api) => (await filesIn(api, FOLDER)).find((f) => f.name === FILE) ?? null;
 /**
  * One round with Saved Files (`api`: a client). → 'sent' | 'taken' | 'same'. Throws when it can't (offline…).
  * `now`: the time to stamp what's sent with.

@@ -87,6 +87,11 @@ export function savedFiles({ url, key }, { fetch: f = globalThis.fetch } = {}) {
   };
 }
 
+/** A folder of Saved Files by its name (or path) ({ id, name, path }), or null: `api` a client (plain or encrypted). */
+export async function folderNamed(api, name) { return (await api.folders()).find((f) => f.name === name || f.path === name) ?? null; }
+/** The files in a folder of Saved Files, by its name ([] when there's no such folder yet). */
+export async function filesIn(api, name) { const f = await folderNamed(api, name); return f ? (await api.browse(f.id)).files : []; }
+
 /** The configured client, or null when Saved Files isn't set up on this phone. */
 export const connected = () => { const c = getConfig(); return c ? savedFiles(c) : null; };
 

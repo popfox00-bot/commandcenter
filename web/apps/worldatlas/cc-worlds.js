@@ -70,7 +70,8 @@
   // ---- ☁️ backups in Saved Files ----
   const BACKUP_FOLDER = 'WorldAtlas worlds';
   const backupName = (w) => `${w.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'World'}.worldatlas.json`;
-  const files = async () => { try { const m = await import('../../lib/saved-files.js'); return m.connected(); } catch { return null; } };
+  const sf = () => import('../../lib/saved-files.js');
+  const files = async () => { try { return (await sf()).connected(); } catch { return null; } };
   async function readWorld(w) {
     const d = await openRaw(w.db);
     const all = (store) => new Promise((ok) => { const r = d.transaction(store).objectStore(store).getAll(); r.onsuccess = () => ok(r.result ?? []); r.onerror = () => ok([]); });
@@ -93,8 +94,7 @@
   }
   async function backups() {
     const api = await files(); if (!api) return null;
-    const folder = (await api.folders()).find((f) => f.name === BACKUP_FOLDER || f.path === BACKUP_FOLDER); if (!folder) return [];
-    return (await api.browse(folder.id)).files.filter((f) => /\.worldatlas\.json$/i.test(f.name)).map((f) => ({ ...f, api }));
+    return (await (await sf()).filesIn(api, BACKUP_FOLDER)).filter((f) => /\.worldatlas\.json$/i.test(f.name)).map((f) => ({ ...f, api }));
   }
   async function restore(f, box) {
     let data; try { data = JSON.parse(await (await f.api.download(f.id)).text()); } catch (e) { drawWorlds(box, `Couldn't read it: ${e?.message ?? e}`); return; }

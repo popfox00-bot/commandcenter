@@ -27,3 +27,19 @@ test('schools: pending to start, results counted; Wikipedia and Wikidata read (a
   assert.deepEqual(fromEntity({ entities: { Q1: { claims: { P856: [{ mainsnak: { datavalue: { value: 'https://law.yale.edu' } } }], P625: [{ mainsnak: { datavalue: { value: { latitude: 41.3, longitude: -72.9 } } } }] } } } }, 'Q1'), { website: 'https://law.yale.edu', lon: -72.9, lat: 41.3 });
   assert.match(wikiUrls.search('Yale law school'), /origin=\*/); assert.match(wikiUrls.summary('Yale Law School'), /page\/summary\/Yale_Law_School$/); assert.match(disclosureSearch('Yale Law School'), /509/);
 });
+
+test('ABA 509 numbers: the school found from its name, Wikipedia title and state; what you typed over them kept', async () => {
+  const { abaMatch, statsFor } = await import('../web/apps/lawschool/lawschool-core.js');
+  const { SCHOOLS, YEAR } = await import('../web/apps/lawschool/aba509.js');
+  assert.equal(YEAR, 2025); assert.equal(SCHOOLS.length, 196);
+  const m = (name, state, title = '') => abaMatch({ name, state, wiki: { title } }, SCHOOLS)?.id ?? null;
+  assert.equal(m('DU Sturm Law', 'CO', 'Sturm College of Law'), 'denver'); assert.equal(m('CU Boulder', 'CO'), 'colorado');
+  assert.equal(m('UCLA Law', 'CA'), 'california-los-angeles'); assert.equal(m('NYU Law', 'NY'), 'new-york-university');
+  assert.equal(m('Michigan Law', 'MI'), 'michigan'); assert.equal(m('Michigan State Law', 'MI'), 'michigan-state-university');
+  assert.equal(m('Penn Carey Law', 'PA', 'University of Pennsylvania Carey Law School'), 'pennsylvania'); assert.equal(m('Yale Law School', 'CT'), 'yale-university');
+  assert.equal(m('Some Law School', 'ZZ'), null);
+  assert.equal(abaMatch({ name: 'X', state: 'CO', aba: 'denver' }, SCHOOLS).id, 'denver'); assert.equal(abaMatch({ name: 'CU', state: 'CO', aba: 'none' }, SCHOOLS), null);
+  const du = SCHOOLS.find((s) => s.id === 'denver');
+  assert.deepEqual(statsFor({ stats: { lsat50: '161' } }, du), { accept: '41.33', lsat25: '156', lsat50: '161', lsat75: '162', gpa25: '3.36', gpa50: '3.66', gpa75: '3.8' });
+  assert.deepEqual(statsFor({}, null), { accept: '', lsat25: '', lsat50: '', lsat75: '', gpa25: '', gpa50: '', gpa75: '' });
+});

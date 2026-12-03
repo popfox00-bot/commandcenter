@@ -59,7 +59,16 @@ test('Law School: schools pinned from Wikipedia; a result set on the whole map; 
   assert.match(await card.locator('.law-img').getAttribute('src'), /^data:image\/jpeg/);
   assert.match(await card.textContent(), /University of Colorado Law SchoolPending.*is a law school\..*Admissions/);
   assert.equal(await card.getByRole('link', { name: '🌐 Website' }).getAttribute('href'), 'https://www.colorado.edu/law');
-  assert.equal(await page.getByRole('group', { name: 'Result' }).count(), 0, 'zoomed in: details, not the result picker');
+  // Its ABA 509 numbers filled in (the University of Colorado's, 2025 entering class); its result set here too.
+  assert.equal(await card.getByLabel('University of Colorado Law School accept').inputValue(), '27.56');
+  assert.deepEqual(await Promise.all(['lsat25', 'lsat50', 'lsat75', 'gpa50'].map((k) => card.getByLabel(`University of Colorado Law School ${k}`).inputValue())), ['161', '164', '167', '3.81']);
+  assert.match(await card.locator('.law-facts').textContent(), /Applied \/ admitted3,458 \/ 953.*First-time bar pass89\.68%/);
+  assert.equal(await card.getByLabel('ABA school').inputValue(), 'colorado');
+  await card.getByRole('group', { name: 'Result' }).getByRole('button', { name: 'Waitlisted' }).click();
+  await page.getByText('University of Colorado Law School: Waitlisted.').waitFor();
+  // (Nothing wider than the phone: the deadline's date box too.)
+  const vw = await page.evaluate(() => document.documentElement.clientWidth);
+  for (const loc of [card.getByLabel('Deadline date'), card.getByLabel('Deadline', { exact: true }), card.getByRole('button', { name: 'Add deadline' })]) { const bb = await loc.boundingBox(); assert.ok(bb.x >= 0 && bb.x + bb.width <= vw, `inside the screen: ${JSON.stringify(bb)}`); }
   await card.getByLabel('University of Colorado Law School accept').fill('22'); await card.getByLabel('University of Colorado Law School lsat50').fill('165'); await card.getByLabel('University of Colorado Law School lsat50').press('Tab');
   await page.getByRole('button', { name: '‹ All states' }).click(); await page.getByRole('heading', { name: 'Your law schools' }).waitFor();
   // Kept after a reload.

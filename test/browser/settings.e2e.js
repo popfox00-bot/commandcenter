@@ -400,3 +400,47 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('Home editing: ✕ hides an app (and + brings it back), ⭐ puts one in the Dock; the layout goes to Saved Files and another device takes it', async () => {
+  const files = []; const folders = []; let n = 0;
+  const handle = (req) => {
+    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
+    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type })), folders: [], path: [] };
+    if (req.action === 'upload') { let fid = ''; if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; } for (let i = files.length - 1; i >= 0; i--) if (files[i].folder === fid && files[i].name === req.name) files.splice(i, 1); files.push({ id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }); return { ok: true, file: { id: `f${n}`, name: req.name } }; }
+    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return { ok: true, name: f.name, type: f.type, data: f.data }; }
+    return { ok: true, folder: 'Saved Files', version: 5 };
+  };
+  const URL_ = 'https://script.google.com/macros/s/test/exec';
+  const device = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
+    await ctx.route(URL_, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(handle(JSON.parse(route.request().postData()))) }));
+    const page = await ctx.newPage(); await page.goto(`${origin}${BASE}index.html`); await page.locator('#app-grid .app-tile').first().waitFor(); return { ctx, page };
+  };
+  const one = await device(); const p = one.page;
+  await p.waitForFunction(() => /"hash"/.test(localStorage.getItem('cc.layout.sync') ?? ''), null, { timeout: 15000 }); // (its first round: sent, there being nothing in Saved Files)
+  // Editing: ✕ on Rap hides it; it's listed to bring back; brought back; hidden again.
+  const rap = await p.locator('.app-tile[data-app="rap"]').boundingBox();
+  await p.mouse.move(rap.x + rap.width / 2, rap.y + 20); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();
+  await p.getByRole('button', { name: 'Hide Rap' }).click();
+  assert.equal(await p.locator('.app-tile[data-app="rap"]').count(), 0);
+  await p.getByRole('button', { name: 'Show Rap' }).click(); await p.locator('.app-tile[data-app="rap"]').waitFor();
+  await p.getByRole('button', { name: 'Hide Rap' }).click();
+  // ⭐ on Minecraft: the Dock's Right 2 place.
+  await p.getByRole('button', { name: 'Put Minecraft in the Dock' }).click();
+  await p.getByRole('button', { name: /^Right 2 \(now Calculator\)$/ }).click();
+  assert.equal(await p.locator('#dock .dock-fav[data-slot="3"]').getAttribute('aria-label'), 'Minecraft');
+  await p.getByRole('button', { name: 'Done' }).click();
+  // Sent to Saved Files (Command Center/Layout.json).
+  await p.waitForFunction(() => true); await new Promise((r) => setTimeout(r, 3500));
+  const layout = files.find((f) => f.name === 'Layout.json'); assert.ok(layout, 'Layout.json in Saved Files'); const data = JSON.parse(Buffer.from(layout.data, 'base64').toString('utf8')).data;
+  assert.equal(data['cc.home.hidden'], '["rap"]'); assert.equal(JSON.parse(data['cc.dock'])[3], 'minecraft');
+  // Another device: the same home screen and Dock.
+  const two = await device(); const q = two.page;
+  await q.waitForFunction(() => !document.querySelector('.app-tile[data-app="rap"]'), null, { timeout: 15000 });
+  await q.waitForFunction(() => document.querySelector('#dock .dock-fav[data-slot="3"]')?.getAttribute('aria-label') === 'Minecraft', null, { timeout: 15000 });
+  // Settings says so, with Sync now.
+  await q.goto(`${origin}${BASE}index.html#/settings`); await q.locator('summary', { hasText: 'Edit Home Screen' }).click();
+  assert.match(await q.getByLabel('Layout sync').textContent(), /kept the same on all your devices through Saved Files/);
+  await one.ctx.close(); await two.ctx.close();
+});

@@ -135,6 +135,9 @@ async function fakeScript(context, key = 'k3y', { version = 4 } = {}) {
       const d = folders.find((x) => x.id === req.id); d.parent = req.to || ''; return send({ ok: true, folder: { id: d.id, name: d.name, parent: d.parent } });
     }
     if (req.action === 'move') { const f = files.find((x) => x.id === req.id); f.parent = req.to || ''; return send({ ok: true, file: { id: f.id } }); }
+    // (Command Center's layout (Layout.json, synced on its own whenever Saved Files is set up): answered, kept apart, so
+    // these tests see only their own files and folders.)
+    if (req.action === 'upload' && req.name === 'Layout.json') return send({ ok: true, file: { id: 'layout', name: req.name } });
     if (req.action === 'upload' && req.folder) {
       kit.push({ folder: req.folder, name: req.name, data: req.data });
       if (!folders.some((d) => d.name === req.folder && !d.parent)) folders.push({ id: `d${folders.length + 1}`, name: req.folder, parent: '' });

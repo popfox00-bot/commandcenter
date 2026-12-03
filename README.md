@@ -15,7 +15,14 @@ A personal, phone-first app. Its home screen is in three parts:
 too), not only Home; apps with a page of their own (WorldAtlas, Trade Desk, Inkling, Laundry Timer, Games) keep
 their own look. The tiles are small, four across. **Hold one down** (half a second) to start editing: the tiles
 wiggle, and one dragged lands where it's let go, in any category (Minecraft into Productivity…; empty categories
-show "Drop apps here" while editing); **Done** (or Escape) stops; kept on the phone. The order can also be changed in
+show "Drop apps here" while editing); while editing, **✕** on a tile hides it (hidden ones are listed at the top, **+** brings
+one back) and **⭐** puts it in the Dock (pick Left 1, Left 2, Right 1 or Right 2: the one there swaps); **Done** (or
+Escape) stops. **Your layout on all your devices** (`web/lib/layout-sync.js`): with Saved Files connected, the home
+screen (order, categories, hidden apps), the Dock, Map Art Builder's and Design's options and your WorldAtlas worlds
+(names and seeds) are one small file, Saved Files/Command Center/Layout.json (plain: only settings), checked on
+opening, on coming back to the app and after changes: changed here, it's sent; changed on another device, it's taken
+(the newest wins; a device's first time takes what's there; worlds are only added to). Settings → Edit Home Screen
+says when it last checked, with ↻ Sync layout now. The order can also be changed in
 Settings → Edit Home Screen (drag a row by its ☰; its Reset to default order also puts every app back in its own
 category), and any app hidden from the home screen with its switch (Show all
 brings them back); **Jobs** is opened from Settings. **Recent edits** (unfinished work, newest first: tap
@@ -1833,6 +1840,11 @@ world keeps WorldAtlas's `worldatlas`, so nothing moves; a new world's database 
 no markers before WorldAtlas opens it). Settings' version list shows the Bedrock versions each generator matches
 (WorldAtlas names them by Java's: the Overworld is generated the same in both since 1.18). WorldAtlas's own sync stays
 with the first world: its Apps Script keeps one document, so another world syncing there would mix the two.
+**☁️ Backups (Saved Files)**, in the same place: **Back up all worlds** puts each world's markers, categories and
+settings in Saved Files/WorldAtlas worlds as `<name>.worldatlas.json` (WorldAtlas's own export format, so its Import
+takes it too; replaced each time); **Restore…** lists them and puts one back: into the world of that name (asked
+first), or as a new world. The world list follows Command Center's layout sync, so a world made on your phone shows on
+your computer too, starting on its seed until its backup is restored there.
 
 ### Farms
 

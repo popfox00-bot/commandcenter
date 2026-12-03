@@ -5,7 +5,10 @@
 // world's database is made with its seed before WorldAtlas opens it, so it starts on that seed with no markers.
 // The worlds are in WorldAtlas's ⚙ Settings, at the top (🌍 Worlds): open, add, rename, delete. Settings' version
 // list is shown as the Bedrock versions each generator matches. WorldAtlas's own sync (its Apps Script) stays with
-// the first world: it keeps one document, so another world syncing there would mix the two.
+// the first world: it keeps one document, so another world syncing there would mix the two. Instead each world
+// can be backed up to Saved Files (WorldAtlas worlds/<name>.worldatlas.json, WorldAtlas's own export format, so its
+// Import takes it too) and restored there on any device; the world list itself follows Command Center's layout
+// sync, and a world listed from another device starts on its seed until its backup is restored.
 (() => {
   'use strict';
   const REG = 'cc.worldatlas.worlds'; const CUR = 'cc.worldatlas.world'; const MAIN_DB = 'worldatlas'; const DEFAULT_SEED = '-2829401596156382806';
@@ -20,7 +23,9 @@
   // (Its sync is the first world's only.)
   if (current.id !== 'main') {
     const realFetch = window.fetch.bind(window);
-    window.fetch = (input, init) => (/^https:\/\/script\.google(usercontent)?\.com\//.test(String(input?.url ?? input)) ? Promise.reject(new Error(`Sync is for your first world (${read()[0].name}) only.`)) : realFetch(input, init));
+    // (Command Center's Saved Files, for backups, still goes: it's its own Apps Script.)
+    const savedUrl = () => { try { return JSON.parse(localStorage.getItem('cc.savedFiles'))?.url ?? ''; } catch { return ''; } };
+    window.fetch = (input, init) => { const u = String(input?.url ?? input); return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) && u !== savedUrl() ? Promise.reject(new Error(`Sync is for your first world (${read()[0].name}) only.`)) : realFetch(input, init); };
   }
 
   // ---- seeds (64-bit, kept as decimal text, as WorldAtlas reads them) ----
@@ -54,7 +59,52 @@
     } catch { return { seed: w.seed ?? '', markers: 0 }; }
   }
   const removeDb = (db) => new Promise((ok) => { const r = indexedDB.deleteDatabase(db); r.onsuccess = r.onerror = r.onblocked = () => ok(); });
-  const go = (w) => { localStorage.setItem(CUR, w.id); location.reload(); };
+  /** A world's database made if this device doesn't have it yet (a world listed from another device). */
+  async function ensureWorld(w) {
+    if (w.id === 'main') return;
+    const d = await openRaw(w.db); const has = await new Promise((ok) => { const r = d.transaction('kv').objectStore('kv').get('initialized'); r.onsuccess = () => ok(!!r.result); r.onerror = () => ok(false); }); d.close();
+    if (!has) await makeWorld(w.db, w.seed ?? DEFAULT_SEED, w.mc ?? 0);
+  }
+  const go = async (w) => { try { await ensureWorld(w); } catch { /* WorldAtlas makes it then */ } localStorage.setItem(CUR, w.id); location.reload(); };
+
+  // ---- ☁️ backups in Saved Files ----
+  const BACKUP_FOLDER = 'WorldAtlas worlds';
+  const backupName = (w) => `${w.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'World'}.worldatlas.json`;
+  const files = async () => { try { const m = await import('../../lib/saved-files.js'); return m.connected(); } catch { return null; } };
+  async function readWorld(w) {
+    const d = await openRaw(w.db);
+    const all = (store) => new Promise((ok) => { const r = d.transaction(store).objectStore(store).getAll(); r.onsuccess = () => ok(r.result ?? []); r.onerror = () => ok([]); });
+    const settings = await new Promise((ok) => { const r = d.transaction('kv').objectStore('kv').get('settings'); r.onsuccess = () => ok(r.result ?? {}); r.onerror = () => ok({}); });
+    const out = { format: 'worldatlas', version: 1, exportedAt: new Date().toISOString(), world: { name: w.name }, settings: { ...settings, seed: settings.seed ?? w.seed ?? DEFAULT_SEED, mc: settings.mc ?? w.mc ?? 0 }, categories: await all('categories'), markers: await all('markers') };
+    delete out.settings.view; delete out.settings.measure; d.close(); return out;
+  }
+  async function writeWorld(db, data) {
+    const d = await openRaw(db); const tx = d.transaction(['markers', 'categories', 'kv'], 'readwrite');
+    const m = tx.objectStore('markers'); const c = tx.objectStore('categories'); const kv = tx.objectStore('kv'); m.clear(); c.clear();
+    for (const x of data.markers ?? []) if (x?.id) m.put(x);
+    for (const x of data.categories ?? []) if (x?.id) c.put(x);
+    kv.put({ ...(data.settings ?? {}), sharedUpdatedAt: new Date().toISOString() }, 'settings'); kv.put({ markers: {}, categories: {} }, 'tombstones'); kv.put(true, 'initialized');
+    await new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); d.close();
+  }
+  async function backUpAll(note) {
+    const api = await files(); if (!api) { note('Connect Saved Files in Command Center first.'); return; }
+    note('Backing up…');
+    try { const list = read(); for (const w of list) { const data = await readWorld(w); await api.upload(new File([JSON.stringify(data)], backupName(w), { type: 'application/json' }), 'WorldAtlas', BACKUP_FOLDER); } note(`☁️ Backed up ${list.length} world${list.length === 1 ? '' : 's'} to Saved Files (${BACKUP_FOLDER}).`); } catch (e) { note(`Couldn't back up: ${e?.message ?? e}`); }
+  }
+  async function backups() {
+    const api = await files(); if (!api) return null;
+    const folder = (await api.folders()).find((f) => f.name === BACKUP_FOLDER || f.path === BACKUP_FOLDER); if (!folder) return [];
+    return (await api.browse(folder.id)).files.filter((f) => /\.worldatlas\.json$/i.test(f.name)).map((f) => ({ ...f, api }));
+  }
+  async function restore(f, box) {
+    let data; try { data = JSON.parse(await (await f.api.download(f.id)).text()); } catch (e) { drawWorlds(box, `Couldn't read it: ${e?.message ?? e}`); return; }
+    if (data?.format !== 'worldatlas' || !Array.isArray(data.markers)) { drawWorlds(box, 'That isn\'t a WorldAtlas backup.'); return; }
+    const name = String(data.world?.name ?? f.name.replace(/\.worldatlas\.json$/i, '')).slice(0, 40); const list = read(); let w = list.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (w && !confirm(`Replace "${w.name}"'s markers and settings with this backup (${data.markers.length} marker${data.markers.length === 1 ? '' : 's'})?`)) return;
+    if (!w) { const id = `w${Date.now().toString(36)}`; w = { id, name, db: `${MAIN_DB}-${id}`, seed: data.settings?.seed ?? DEFAULT_SEED, mc: data.settings?.mc ?? 0 }; write([...list, w]); }
+    await writeWorld(w.db, data);
+    if (w.id === current.id) location.reload(); else drawWorlds(box, `Restored ${w.name} (${data.markers.length} marker${data.markers.length === 1 ? '' : 's'}).`);
+  }
 
   // ---- the Bedrock versions each generator matches (WorldAtlas lists them by Java version) ----
   const BEDROCK = { 0: 'Bedrock 1.21.50 and newer', 27: 'Bedrock 1.21.40–1.21.44', 26: 'Bedrock 1.21.0–1.21.31', 25: 'Bedrock 1.20', 24: 'Bedrock 1.19.50–1.19.83', 23: 'Bedrock 1.19.0–1.19.41', 22: 'Bedrock 1.18' };
@@ -68,6 +118,21 @@
     const seed = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'Seed (a number)', 'aria-label': 'New world seed', autocomplete: 'off', spellcheck: 'false' });
     const ver = h('select', { 'aria-label': 'New world version' }, VERSIONS.map(([mc, label]) => h('option', { value: String(mc), text: label })));
     const msg = h('p', { class: 'cc-worlds-msg', role: 'status', text: note });
+    const say = (t) => { msg.textContent = t; };
+    const restoreList = h('ul', { class: 'cc-worlds-list cc-worlds-restore', 'aria-label': 'Backups in Saved Files' });
+    const backupBox = h('div', { class: 'cc-worlds-backup' },
+      h('strong', { text: '☁️ Backups (Saved Files)' }),
+      h('p', { class: 'hint', text: 'Each world\'s markers, categories and settings, as a file in Saved Files (WorldAtlas worlds), to keep or restore on any device.' }),
+      h('div', { class: 'cc-worlds-acts' },
+        h('button', { type: 'button', text: '☁️ Back up all worlds', onclick: () => backUpAll(say) }),
+        h('button', { type: 'button', text: '⬇ Restore…', onclick: async () => {
+          say('Looking in Saved Files…'); let list; try { list = await backups(); } catch (e) { say(`Couldn't reach Saved Files: ${e?.message ?? e}`); return; }
+          if (list === null) { say('Connect Saved Files in Command Center first.'); return; }
+          if (!list.length) { say('No backups in Saved Files yet: ☁️ Back up all worlds first.'); restoreList.replaceChildren(); return; }
+          say(''); restoreList.replaceChildren(...list.map((f) => h('li', {}, h('div', { class: 'cc-worlds-what' }, h('strong', { text: f.name.replace(/\.worldatlas\.json$/i, '') }), h('span', { text: f.updated ? `Backed up ${new Date(f.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'Backup' })),
+            h('div', { class: 'cc-worlds-acts' }, h('button', { type: 'button', class: 'primary', text: 'Restore', 'aria-label': `Restore ${f.name.replace(/\.worldatlas\.json$/i, '')}`, onclick: () => restore(f, box) })))));
+        } })),
+      restoreList);
     box.replaceChildren(
       h('h3', { text: '🌍 Worlds' }),
       h('p', { class: 'hint', text: 'Each world has its own seed, markers (saved coordinates) and settings; nothing is shared between them. Your first world keeps sync.' }),
@@ -82,7 +147,7 @@
         if (!n) { msg.textContent = 'Give the world a name.'; name.focus(); return; }
         if (!s) { msg.textContent = 'Enter its seed: a number (in Minecraft: pause → Settings → Game → Seed), or tap 🎲.'; seed.focus(); return; }
         if (read().some((w) => w.name.toLowerCase() === n.toLowerCase())) { msg.textContent = 'There\'s already a world with that name.'; return; }
-        const id = `w${Date.now().toString(36)}`; const w = { id, name: n.slice(0, 40), db: `${MAIN_DB}-${id}`, seed: s };
+        const id = `w${Date.now().toString(36)}`; const w = { id, name: n.slice(0, 40), db: `${MAIN_DB}-${id}`, seed: s, mc: Number(ver.value) };
         try { await makeWorld(w.db, s, Number(ver.value)); } catch (err) { msg.textContent = `Couldn't make it: ${err?.message ?? err}`; return; }
         write([...read(), w]); go(w);
       } },
@@ -90,6 +155,7 @@
       h('div', { class: 'cc-worlds-seed' }, seed, h('button', { type: 'button', 'aria-label': 'Random seed', title: 'Random seed', text: '🎲', onclick: () => { seed.value = randomSeed(); } })),
       ver,
       h('button', { type: 'submit', class: 'primary', text: 'Add and open' })),
+      backupBox,
       msg);
   }
   /** WorldAtlas's Settings, when it opens: 🌍 Worlds first, the versions as Bedrock's, sync noted as the first world's. */

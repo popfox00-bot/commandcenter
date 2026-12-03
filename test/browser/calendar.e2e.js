@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -111,48 +112,12 @@ test('Calendar: week view with today highlighted; add, repeat, month and day vie
 });
 
 /** A stand-in for the Saved Files Apps Script web app (same requests and answers). */
+// (Saved Files' script: the tests' shared stand-in; Command Center's own Layout.json, synced whenever Saved Files is
+// set up, kept apart so these tests see only their own files and folders.)
 async function fakeScript(context, key = 'k3y', { version = 4 } = {}) {
-  const files = []; const kit = []; const folders = []; let n = 0; const calls = [];
-  const pathOf = (id) => { const out = []; for (let d = folders.find((x) => x.id === id); d; d = folders.find((x) => x.id === d.parent)) out.unshift({ id: d.id, name: d.name }); return out; };
-  await context.route('https://script.google.com/macros/s/TEST/exec', async (route) => {
-    const req = JSON.parse(route.request().postData());
-    calls.push({ action: req.action, type: route.request().headers()['content-type'], folder: req.folder, folderId: req.folderId });
-    const send = (body) => route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
-    if (req.key !== key) return send({ ok: false, error: 'Wrong access key' });
-    const here = version >= 3 && req.action === 'list' ? (req.folder || '') : '';
-    if (here && !folders.some((d) => d.id === here)) return send({ ok: false, error: 'No such folder' });
-    if (req.action === 'ping') return send({ ok: true, folder: 'Command Center', version });
-    if (req.action === 'list') {
-      const list = files.filter((f) => (f.parent || '') === here).map(({ data, parent, ...f }) => f).reverse();
-      return send(version >= 3 ? { ok: true, files: list, folders: folders.filter((d) => d.parent === here).map(({ id, name }) => ({ id, name, updated: NOW })).sort((a, b) => a.name.localeCompare(b.name)), path: pathOf(here) } : { ok: true, files: list });
-    }
-    if (req.action === 'folders') return send({ ok: true, folders: folders.map((d) => ({ id: d.id, name: d.name, path: pathOf(d.id).map((p) => p.name).join('/') })) });
-    if (req.action === 'mkdir') { const d = { id: `d${folders.length + 1}`, name: req.name, parent: req.parent || '' }; folders.push(d); return send({ ok: true, folder: { id: d.id, name: d.name, updated: NOW } }); }
-    if (req.action === 'rename') { const d = folders.find((x) => x.id === req.id); d.name = req.name; return send({ ok: true, folder: { id: d.id, name: d.name } }); }
-    if (req.action === 'rmdir') { folders.splice(folders.findIndex((x) => x.id === req.id), 1); return send({ ok: true }); }
-    if (req.action === 'movedir') {
-      if (version < 4) return send({ ok: false, error: 'Unknown action' });
-      const d = folders.find((x) => x.id === req.id); d.parent = req.to || ''; return send({ ok: true, folder: { id: d.id, name: d.name, parent: d.parent } });
-    }
-    if (req.action === 'move') { const f = files.find((x) => x.id === req.id); f.parent = req.to || ''; return send({ ok: true, file: { id: f.id } }); }
-    // (Command Center's layout (Layout.json, synced on its own whenever Saved Files is set up): answered, kept apart, so
-    // these tests see only their own files and folders.)
-    if (req.action === 'upload' && req.name === 'Layout.json') return send({ ok: true, file: { id: 'layout', name: req.name } });
-    if (req.action === 'upload' && req.folder) {
-      kit.push({ folder: req.folder, name: req.name, data: req.data });
-      if (!folders.some((d) => d.name === req.folder && !d.parent)) folders.push({ id: `d${folders.length + 1}`, name: req.folder, parent: '' });
-      // (In that folder too, as Drive has it: listed, downloaded, deleted; same names replaced.)
-      const dir = folders.find((d) => d.name === req.folder && !d.parent).id;
-      const same = files.findIndex((x) => x.parent === dir && x.name === req.name); if (same >= 0) files.splice(same, 1);
-      files.push({ id: `k${kit.length}`, name: req.name, type: req.type, size: Buffer.from(req.data, 'base64').length, updated: NOW + (++n), data: req.data, from: req.from, parent: dir });
-      return send({ ok: true, file: { id: `k${kit.length}`, name: req.name, folder: req.folder } });
-    }
-    if (req.action === 'upload') { const f = { id: `f${++n}`, name: req.name, type: req.type, size: Buffer.from(req.data, 'base64').length, updated: NOW + n, data: req.data, from: req.from, parent: req.folderId || '' }; files.push(f); const { data, parent, ...info } = f; return send({ ok: true, file: info }); }
-    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return send(f ? { ok: true, name: f.name, type: f.type, data: f.data } : { ok: false, error: 'No such file' }); }
-    if (req.action === 'delete') { files.splice(files.findIndex((x) => x.id === req.id), 1); return send({ ok: true }); }
-    return send({ ok: false, error: 'Unknown action' });
-  });
-  return { files, kit, folders, calls };
+  const fake = fakeSavedFiles({ key, version, now: NOW, apart: ['Layout.json'] });
+  await fake.route(context, 'https://script.google.com/macros/s/TEST/exec');
+  return fake;
 }
 
 test('Magic → Saved Files: connect in Settings with the URL and key, save, list, open, delete; Draw saves to it', async () => {

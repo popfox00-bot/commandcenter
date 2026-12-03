@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -402,14 +403,7 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
 });
 
 test('Home editing: ✕ hides an app (and + brings it back), ⭐ puts one in the Dock; the layout goes to Saved Files and another device takes it', async () => {
-  const files = []; const folders = []; let n = 0;
-  const handle = (req) => {
-    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
-    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type })), folders: [], path: [] };
-    if (req.action === 'upload') { let fid = ''; if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; } for (let i = files.length - 1; i >= 0; i--) if (files[i].folder === fid && files[i].name === req.name) files.splice(i, 1); files.push({ id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }); return { ok: true, file: { id: `f${n}`, name: req.name } }; }
-    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return { ok: true, name: f.name, type: f.type, data: f.data }; }
-    return { ok: true, folder: 'Saved Files', version: 5 };
-  };
+  const fake = fakeSavedFiles(); const { files, folders, handle } = fake; // (Saved Files' script: the tests' shared stand-in)
   const URL_ = 'https://script.google.com/macros/s/test/exec';
   const device = async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

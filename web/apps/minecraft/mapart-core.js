@@ -6,6 +6,8 @@
 // this device.
 /* eslint-disable */
 import { addManual } from './mapart-manual.js';
+import { createZip, crc32 } from '../../lib/zip.js';
+import { W } from './nbt.js';
 const ALIAS={terracotta:'hardened_clay',snow_block:'snow',dirt_path:'grass_path',magma_block:'magma',nether_quartz_ore:'quartz_ore',melon:'melon_block',slime_block:'slime',jack_o_lantern:'lit_pumpkin',spawner:'mob_spawner',note_block:'noteblock',red_nether_bricks:'red_nether_brick',nether_bricks:'nether_brick',end_stone_bricks:'end_bricks',cobweb:'web',grass:'grass_block',light_gray_concrete:'light_gray_concrete',silver_concrete:'light_gray_concrete',silver_wool:'light_gray_wool'};
 const EMPTY=new Set(['','air','none','empty','null','void','-','.','transparent','minecraft:air','structure_void','minecraft:structure_void']);
 const COLORS=['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black'];
@@ -156,15 +158,8 @@ function parseInput(text){
 function nearest(r,g,b,pal){let best=null,bd=Infinity;for(const p of pal){const [R,G,B]=p.rgb,rm=(r+R)/2,dr=r-R,dg=g-G,db=b-B;const d=(2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db;if(d<bd){bd=d;best=p.name;}}return best;}
 function gridFromPixels(data,w,h,pal){const g=[];for(let y=0;y<h;y++){const row=[];for(let x=0;x<w;x++){const i=(y*w+x)*4;row.push(data[i+3]<128?null:nearest(data[i],data[i+1],data[i+2],pal));}g.push(row);}return g;}
 
-// ---- little-endian NBT ----
+// ---- little-endian NBT (the writer: nbt.js) ----
 const enc=new TextEncoder();
-class W{constructor(n){this.u=new Uint8Array(n||1024);this.d=new DataView(this.u.buffer);this.p=0;}
- need(k){if(this.p+k>this.u.length){let n=this.u.length*2;while(n<this.p+k)n*=2;const u=new Uint8Array(n);u.set(this.u);this.u=u;this.d=new DataView(u.buffer);}}
- u8(v){this.need(1);this.u[this.p++]=v&255;}i16(v){this.need(2);this.d.setInt16(this.p,v,true);this.p+=2;}i32(v){this.need(4);this.d.setInt32(this.p,v,true);this.p+=4;}
- i32s(arr){this.need(arr.length*4);for(let i=0;i<arr.length;i++){this.d.setInt32(this.p,arr[i],true);this.p+=4;}}
- fill32(v,n){this.need(n*4);for(let i=0;i<n;i++){this.d.setInt32(this.p,v,true);this.p+=4;}}
- str(s){const e=enc.encode(s);this.i16(e.length);this.need(e.length);this.u.set(e,this.p);this.p+=e.length;}
- tag(t,n){this.u8(t);this.str(n);}bytes(){return this.u.slice(0,this.p);}}
 function defaultStates(name){
   const id=name.split(':')[1]||'';const s={};
   if(/_leaves$/.test(id)||id==='azalea_leaves_flowered'){s.persistent_bit=true;s.update_bit=false;}
@@ -203,23 +198,8 @@ function writeStructure(sx,sy,sz,L0,keys){
   w.u8(0);
   return w.bytes();
 }
-// ---- zip (store) ----
-const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
-function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
-function makeZip(files){// [{name, data:Uint8Array}]
-  const parts=[],central=[];let off=0;
-  const le=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push((n>>>(8*i))&255);return a;};
-  for(const f of files){
-    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
-    const lh=new Uint8Array([...le(0x04034b50,4),...le(20,2),...le(0x0800,2),...le(0,2),...le(0,2),...le(0x21,2),...le(crc,4),...le(sz,4),...le(sz,4),...le(nm.length,2),...le(0,2),...nm]);
-    parts.push(lh,f.data);
-    central.push(new Uint8Array([...le(0x02014b50,4),...le(20,2),...le(20,2),...le(0x0800,2),...le(0,2),...le(0,2),...le(0x21,2),...le(crc,4),...le(sz,4),...le(sz,4),...le(nm.length,2),...le(0,2),...le(0,2),...le(0,2),...le(0,2),...le(0,4),...le(off,4),...nm]));
-    off+=lh.length+sz;
-  }
-  const cdSize=central.reduce((a,c)=>a+c.length,0);
-  const end=new Uint8Array([...le(0x06054b50,4),0,0,0,0,...le(files.length,2),...le(files.length,2),...le(cdSize,4),...le(off,4),0,0]);
-  const all=[...parts,...central,end];const total=all.reduce((a,c)=>a+c.length,0);const out=new Uint8Array(total);let p=0;for(const a of all){out.set(a,p);p+=a.length;}return out;
-}
+// ---- zip: Command Center's own writer (lib/zip.js) ----
+const makeZip=(files)=>createZip(files.map((f)=>({name:f.name,bytes:f.data})));// [{name, data:Uint8Array}]
 function uuid(){const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 function slug(s){return (String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,32))||'art';}
 

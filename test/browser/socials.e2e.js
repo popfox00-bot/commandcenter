@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -109,24 +110,8 @@ test('Socials: accounts, a post, following, the feed, likes and comments, kept a
 });
 
 /** A Saved Files script stand-in (its web app's actions, in memory), shared by two "devices". */
-function fakeScript() {
-  const files = []; const folders = []; let n = 0;
-  const handle = (req) => {
-    if (req.action === 'ping') return { ok: true, folder: 'Saved Files', version: 4 };
-    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
-    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type })), folders: [], path: [] };
-    if (req.action === 'upload') {
-      let fid = '';
-      if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; }
-      for (let i = files.length - 1; i >= 0; i--) if (files[i].folder === fid && files[i].name === req.name) files.splice(i, 1);
-      const f = { id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }; files.push(f);
-      return { ok: true, file: { id: f.id, name: f.name } };
-    }
-    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return f ? { ok: true, name: f.name, type: f.type, data: f.data } : { ok: false, error: 'gone' }; }
-    return { ok: false, error: 'unknown' };
-  };
-  return { files, handle };
-}
+// (Saved Files' script: the tests' shared stand-in.)
+const fakeScript = () => fakeSavedFiles();
 
 test('Socials on two devices: the same password opens the same Socials from Drive, encrypted there; a post on one reaches the other', async () => {
   const script = fakeScript(); const URL_ = 'https://script.google.com/macros/s/test/exec';

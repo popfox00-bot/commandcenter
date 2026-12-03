@@ -129,7 +129,13 @@ bookmarks still work: the Tools icon's tools, QR (now in Files → Scan), Saved 
 Everything they do happens in the browser on your phone. Nothing is uploaded (except what you save
 to [Saved Files](#saved-files), your own Drive; [Downloads](#downloads) only fetches the video link
 you paste), and after the first visit they work offline: the
-service worker precaches the whole app, including its libraries.
+service worker precaches the whole app, including its libraries (about 16 MB). **An update downloads only what
+changed**: each file is listed in `web/sw.js` with a hash of its content (`npm run precache`), each version's cache
+keeps the hashes it was filled with, and a new version copies every file whose hash is the same from the last one,
+downloading the rest (usually a few small files, not the whole app). The big on-device models (face recognition,
+pose, cut-outs, text recognition, upscaling: `vendor/mediapipe`, `face`, `tesseract`, `esrgan`, `ort`, about 55 MB)
+are cached the first time a tool uses them, in a cache named by their content, so they're kept across updates and
+downloaded again only if they change; a tool needs a connection the first time it uses one.
 
 ### Video Editor
 

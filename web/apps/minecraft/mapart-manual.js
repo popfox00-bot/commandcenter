@@ -22,24 +22,8 @@ export const PAGES = [
 export const STRUCTURE = 'mystructure:mapart_manual';
 export const STRUCTURE_FILE = 'structures/mapart_manual.mcstructure';
 
-// ---- a little-endian NBT writer (what Bedrock's .mcstructure files are) ----
+import { V, nbt } from './nbt.js';
 const enc = new TextEncoder();
-const T = { byte: 1, short: 2, int: 3, long: 4, float: 5, string: 8, list: 9, compound: 10 };
-class Out {
-  constructor() { this.parts = []; this.n = 0; }
-  raw(u8) { this.parts.push(u8); this.n += u8.length; }
-  num(kind, v) { const b = new Uint8Array({ byte: 1, short: 2, int: 4, long: 8, float: 4 }[kind]); const d = new DataView(b.buffer); if (kind === 'byte') d.setInt8(0, v); else if (kind === 'short') d.setInt16(0, v, true); else if (kind === 'int') d.setInt32(0, v, true); else if (kind === 'long') d.setBigInt64(0, BigInt(v), true); else d.setFloat32(0, v, true); this.raw(b); }
-  str(s) { const e = enc.encode(s); this.num('short', e.length); this.raw(e); }
-  bytes() { const out = new Uint8Array(this.n); let p = 0; for (const x of this.parts) { out.set(x, p); p += x.length; } return out; }
-}
-// (A value: [type, payload]. Compounds are [['name', value], …]; lists are [itemType, [payload, …]].)
-const V = { byte: (v) => ['byte', v], short: (v) => ['short', v], int: (v) => ['int', v], long: (v) => ['long', v], float: (v) => ['float', v], string: (v) => ['string', v], list: (type, items) => ['list', [type, items]], compound: (entries) => ['compound', entries] };
-function payload(w, type, v) {
-  if (type === 'string') w.str(v);
-  else if (type === 'compound') { for (const [name, [t, x]] of v) { w.num('byte', T[t]); w.str(name); payload(w, t, x); } w.num('byte', 0); } else if (type === 'list') { const [t, items] = v; w.num('byte', items.length ? T[t] : (T[t] ?? 0)); w.num('int', items.length); for (const x of items) payload(w, t, x); } else w.num(type, v);
-}
-/** NBT bytes of a root compound. */
-export function nbt(entries) { const w = new Out(); w.num('byte', T.compound); w.str(''); payload(w, 'compound', entries); return w.bytes(); }
 
 /** The written book as an item stack (Bedrock's names). */
 const bookItem = () => [

@@ -7,7 +7,7 @@
 
 import { idb } from './idb.js';
 import { el } from './dom.js';
-import { getConfig, savedFiles } from './saved-files.js';
+import { getConfig, savedFiles, filesIn } from './saved-files.js';
 import { downloadBlob } from './files.js';
 
 export const FOLDER = 'Backups';
@@ -79,8 +79,7 @@ export async function autoBackup({ force = false, now = Date.now() } = {}) {
   // (Only the newest few kept in Drive (to Drive's trash, as any deleted file).)
   let removed = 0;
   try {
-    const d = (await api.folders()).find((f) => f.path === FOLDER || f.name === FOLDER);
-    if (d) { const { files } = await api.browse(d.id); const old = files.filter((f) => isBackupName(f.name)).sort((a, b) => (b.updated ?? 0) - (a.updated ?? 0)).slice(KEEP); for (const f of old) { await api.remove(f.id); removed++; } }
+    { const files = await filesIn(api, FOLDER); const old = files.filter((f) => isBackupName(f.name)).sort((a, b) => (b.updated ?? 0) - (a.updated ?? 0)).slice(KEEP); for (const f of old) { await api.remove(f.id); removed++; } }
   } catch { /* next time */ }
   return { done: true, name, removed };
 }
@@ -103,8 +102,7 @@ export const fileName = (at = new Date()) => `cc-extras-${at.getFullYear()}-${St
 
 /** The newest backup in Saved Files' Backups folder ({ id, name } or null). */
 export async function newestInDrive(api) {
-  const d = (await api.folders()).find((f) => f.path === FOLDER || f.name === FOLDER); if (!d) return null;
-  const { files } = await api.browse(d.id);
+  const files = await filesIn(api, FOLDER);
   return files.filter((f) => isBackupName(f.name)).sort((a, b) => (b.updated ?? 0) - (a.updated ?? 0))[0] ?? null;
 }
 

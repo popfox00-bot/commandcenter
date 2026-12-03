@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "d583f4fe421a",
+  "version": "2ab93b5bbb83",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -57,6 +57,7 @@ const PRECACHE = {
     "apps/inkling/public/vendor/anthropic-sdk.js",
     "apps/laundrytimer/cc-frame.css",
     "apps/laundrytimer/index.html",
+    "apps/lawschool/aba509.js",
     "apps/lawschool/lawschool-core.js",
     "apps/lawschool/lawschool.css",
     "apps/lawschool/lawschool.js",
@@ -468,9 +469,10 @@ const PRECACHE = {
     "apps/inkling/public/vendor/anthropic-sdk.js": "ce58507bfd8f",
     "apps/laundrytimer/cc-frame.css": "33a784f13444",
     "apps/laundrytimer/index.html": "138f71b96ffc",
-    "apps/lawschool/lawschool-core.js": "2ef801684899",
-    "apps/lawschool/lawschool.css": "d6efc8c14c49",
-    "apps/lawschool/lawschool.js": "d86ffc2917a0",
+    "apps/lawschool/aba509.js": "e566ccb238c8",
+    "apps/lawschool/lawschool-core.js": "52f87e74ac79",
+    "apps/lawschool/lawschool.css": "adeb76043244",
+    "apps/lawschool/lawschool.js": "17d90910d30b",
     "apps/lawschool/us-states.js": "de468018b3cd",
     "apps/magic/magic.js": "070122829fe5",
     "apps/minecraft/design-3d.js": "ddc547fc0aa5",
@@ -826,8 +828,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "17701f718be2",
-    "version.js": "e1857e30bd08"
+    "version-now.js": "3908da6ab0b2",
+    "version.js": "efb306efa97a"
   },
   "lazy": {
     "version": "f2571bddd83b",

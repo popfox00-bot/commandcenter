@@ -5,7 +5,8 @@
 // Kept on this device (and your others with Saved Files, as part of your layout).
 import { css, el, fill, store } from '../../lib/dom.js';
 import { WIDTH, HEIGHT, STATES } from './us-states.js';
-import { KEY, STATUSES, statusOf, project, newSchool, loadSchools, tally, disclosureSearch, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
+import { SCHOOLS as ABA, YEAR as ABA_YEAR } from './aba509.js';
+import { KEY, abaMatch, statsFor, STATUSES, statusOf, project, newSchool, loadSchools, tally, disclosureSearch, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
 import { remindersChanged } from '../../lib/reminders.js';
 
 css(new URL('./lawschool.css', import.meta.url));
@@ -107,18 +108,31 @@ export function mount(host) {
         label, date, el('button', { type: 'submit', class: 'btn small-btn', text: 'Add deadline' })));
   }
   function detailCard(sc) {
-    const [, label, color] = statusOf(sc.status); const st = sc.stats ?? {};
+    const [, label, color] = statusOf(sc.status);
+    // (Its ABA 509 numbers (every ABA-approved school's, kept in the app): filled in; what you type over them is kept.)
+    const aba = abaMatch(sc, ABA); const st = statsFor(sc, aba);
     const num = (k, ph) => { const i = el('input', { type: 'text', inputmode: 'decimal', value: st[k] ?? '', placeholder: ph, 'aria-label': `${sc.name} ${k}` }); i.addEventListener('change', () => { sc.stats = { ...(sc.stats ?? {}), [k]: i.value.trim() }; save(); }); return i; };
+    const money = (n) => (n == null ? '—' : `$${Math.round(n).toLocaleString('en-US')}`);
+    const which = el('select', { 'aria-label': 'ABA school' }, el('option', { value: 'none', text: 'Not matched', selected: !aba ? true : null }), ABA.filter((x) => x.state === sc.state).map((x) => el('option', { value: x.id, text: `${x.name} (${x.city})`, selected: aba?.id === x.id ? true : null })));
+    which.addEventListener('change', () => { sc.aba = which.value; sc.stats = {}; save(); render(); });
     return el('section', { class: 'card law-detail', 'aria-label': sc.name },
       sc.image ? el('img', { class: 'law-img', src: sc.image, alt: sc.name }) : null,
       el('div', { class: 'card-head' }, el('h2', { text: sc.name }), el('span', { class: 'badge law-badge', style: { background: color, color: '#fff' }, text: label })),
+      // (Its result, here too.)
+      el('div', { class: 'law-status-btns', role: 'group', 'aria-label': 'Result' }, STATUSES.map(([id, lbl, c]) => el('button', { type: 'button', class: `btn small-btn${sc.status === id ? ' active' : ''}`, 'aria-pressed': String(sc.status === id), onclick: () => { sc.status = id; save(); msg.textContent = `${sc.name}: ${lbl}.`; render(); } }, el('span', { class: 'law-dot', style: { background: c } }), lbl))),
       sc.wiki?.extract ? el('p', { class: 'small', text: sc.wiki.extract }) : el('p', { class: 'small muted', text: 'No summary yet: ↻ to look it up.' }),
       el('h3', { class: 'law-sub', text: 'Admissions' }),
+      aba ? el('div', { class: 'law-facts' },
+        el('div', {}, el('span', { class: 'small muted', text: 'Applied / admitted' }), el('strong', { text: `${aba.apps?.toLocaleString('en-US') ?? '—'} / ${aba.offers?.toLocaleString('en-US') ?? '—'}` })),
+        el('div', {}, el('span', { class: 'small muted', text: 'Tuition (a year)' }), el('strong', { text: aba.tuitionOut && aba.tuitionOut !== aba.tuition ? `${money(aba.tuition)} · ${money(aba.tuitionOut)} non-res.` : money(aba.tuition) })),
+        el('div', {}, el('span', { class: 'small muted', text: 'Scholarships' }), el('strong', { text: aba.grantPct != null ? `${aba.grantPct}% get one · median ${money(aba.grant50)}` : '—' })),
+        el('div', {}, el('span', { class: 'small muted', text: 'First-time bar pass' }), el('strong', { text: aba.bar != null ? `${aba.bar}%` : '—' }))) : null,
       el('div', { class: 'law-stats' },
         el('label', { class: 'field' }, el('span', { text: 'Acceptance rate (%)' }), num('accept', 'e.g. 22')),
         el('div', { class: 'law-range' }, el('span', { class: 'small muted', text: 'LSAT 25th / 50th / 75th' }), el('div', { class: 'law-three' }, num('lsat25', '25th'), num('lsat50', 'median'), num('lsat75', '75th'))),
         el('div', { class: 'law-range' }, el('span', { class: 'small muted', text: 'GPA 25th / 50th / 75th' }), el('div', { class: 'law-three' }, num('gpa25', '25th'), num('gpa50', 'median'), num('gpa75', '75th')))),
-      el('p', { class: 'small muted', text: 'From the school\'s ABA Standard 509 disclosure (its latest entering class).' }),
+      el('p', { class: 'small muted', text: aba ? `From ${aba.name}'s ABA Standard 509 disclosure (${ABA_YEAR} entering class). Type over any number to change it.` : 'Not matched to an ABA-approved school yet: pick it below, or type its numbers from its ABA 509 disclosure.' }),
+      el('label', { class: 'field law-match' }, el('span', { text: 'ABA school' }), which),
       deadlinesBox(sc),
       el('div', { class: 'row wrap' },
         sc.website ? el('a', { class: 'btn small-btn primary', href: sc.website, target: '_blank', rel: 'noopener noreferrer', text: '🌐 Website' }) : null,

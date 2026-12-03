@@ -1836,7 +1836,12 @@ name and state); it's looked up on Wikipedia (and Wikidata) for its picture (mad
 on the map and website, else pinned in the middle of its state. On the whole map, **tap a pin to set its result**;
 **tap a state to zoom in** on it (‹ All states to come back). Zoomed in, **tap a pin for the school**: its result, its
 picture and summary, its admission numbers (acceptance rate, LSAT and GPA 25th / median / 75th: entered from its ABA
-Standard 509 disclosure, which 📊 finds), its 🌐 website and Wikipedia. The list below the map does the same. The states
+Standard 509 disclosure, which 📊 finds), its 🌐 website and Wikipedia. The zoomed-in card sets its result too, and its
+numbers are filled in from every ABA-approved school's 509 disclosure (2025 entering class: acceptance rate, LSAT and GPA
+percentiles, applications and offers, tuition, scholarships, first-time bar passage), kept in `aba509.js` (from
+OpenLawPrep's cleaned dataset of the ABA's files, MIT; `scripts/build-aba509.mjs`). The school is matched from its name,
+its Wikipedia title and its state ("DU", "CU Boulder", "UCLA"…); **ABA school** picks another, and anything typed over
+a number is kept. The list below the map does the same. The states
 are us-atlas's (public domain, US Census Bureau), drawn in Albers USA and simplified into `us-states.js` by
 `scripts/build-us-states.mjs`; pins use the same projection (`lawschool-core.js`, checked against d3-geo's). Kept on
 this device, and on your others with Saved Files (part of your layout).

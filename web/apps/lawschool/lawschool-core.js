@@ -56,3 +56,39 @@ export function fromEntity(j, qid) {
   const e = j?.entities?.[qid]; const site = e?.claims?.P856?.[0]?.mainsnak?.datavalue?.value ?? ''; const c = e?.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
   return { website: typeof site === 'string' ? site : '', lon: c?.longitude ?? null, lat: c?.latitude ?? null };
 }
+
+// ---- a school's ABA 509 numbers: which of the 196 ABA-approved schools it is ----
+const STOP = new Set(['law', 'school', 'college', 'of', 'the', 'university', 'center', 'and', 'at', 'in', 'univ', 'u', 'sch', 'colleges']);
+// (What people call them: the ABA school's id.)
+const NICK = { ucla: 'california-los-angeles', usc: 'southern-california', nyu: 'new-york-university', uva: 'virginia', upenn: 'pennsylvania', penn: 'pennsylvania', gw: 'george-washington-university', gwu: 'george-washington-university', bu: 'boston-university', bc: 'boston-college', byu: 'brigham-young-university', lsu: 'louisiana-state-university', smu: 'southern-methodist-university', unc: 'north-carolina', unlv: 'nevada-las-vegas', asu: 'arizona-state-university', fsu: 'florida-state-university', fiu: 'florida-international-university', uga: 'georgia', uf: 'florida', ut: 'texas', uw: 'washington', uiuc: 'illinois', cuny: 'city-new-york', 'w&m': 'william-mary', wm: 'william-mary', wustl: 'washington-university-st-louis', washu: 'washington-university-st-louis', osu: 'the-ohio-state-university', ou: 'oklahoma', uci: 'california-irvine', ucd: 'california-davis', 'uc davis': 'california-davis', 'uc irvine': 'california-irvine', 'uc berkeley': 'california-berkeley', berkeley: 'california-berkeley', 'uc law sf': 'california-san-francisco', hastings: 'california-san-francisco', cardozo: 'cardozo-yeshiva-university', 'chicago-kent': 'chicago-kent-illinois-institute-of-technology', 'case western': 'case-western-reserve-university', 'w&l': 'washington-and-lee-university', wlu: 'washington-and-lee-university', 'notre dame': 'notre-dame', umich: 'michigan', umn: 'minnesota', uconn: 'connecticut', umd: 'maryland', pitt: 'pittsburgh', uh: 'houston', ku: 'kansas', uk: 'kentucky', cu: 'colorado', du: 'denver' };
+const words = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+/**
+ * The ABA school a school you added is (`schools`: aba509.js's list): in its state, the one whose name shares the most
+ * words with what you typed, its Wikipedia title and summary's first lines, or whose initials you typed ("CU", "DU").
+ * The one school of its state when there's only one. → the school, or null when it can't tell.
+ */
+export function abaMatch(sc, schools) {
+  if (sc.aba === 'none') return null;
+  if (sc.aba) return schools.find((s) => s.id === sc.aba) ?? null;
+  const here = schools.filter((s) => s.state === sc.state); if (!here.length) return null;
+  const lower = String(sc.name).toLowerCase();
+  for (const [nick, id] of Object.entries(NICK)) if (new RegExp(`(^|[^a-z&])${nick.replace(/[&-]/g, '\\$&')}($|[^a-z&])`).test(lower)) { const hit = here.find((s) => s.id === id); if (hit) return hit; }
+  const typed = words(sc.name); const told = new Set([...typed, ...words(sc.wiki?.title), ...words(String(sc.wiki?.extract ?? '').slice(0, 160))]);
+  let best = null; let bestScore = 0; let tie = false;
+  for (const s of here) {
+    const sig = words(`${s.name} ${s.city}`).filter((w) => !STOP.has(w));
+    // (Each of its words you gave: more; each you didn't: less (Michigan, not Michigan State).)
+    let score = sig.filter((w) => told.has(w)).length * 2 + sig.filter((w) => typed.includes(w)).length - sig.filter((w) => !told.has(w) && w !== words(s.city).join(' ')).length * 0.5;
+    // ("CU" for the University of Colorado, "DU" for Denver: the initials typed, in any order, with U for University)
+    const initials = new Set([...sig.map((w) => w[0]), ...(/university/i.test(s.name) ? ['u'] : [])]);
+    for (const t of String(sc.name).split(/\s+/)) if (/^[A-Z]{2,4}$/.test(t) && [...t.toLowerCase()].every((c) => initials.has(c)) && sig.some((w) => t.toLowerCase().includes(w[0]))) score += 3;
+    if (score > bestScore) { best = s; bestScore = score; tie = false; } else if (score === bestScore && score > 0) tie = true;
+  }
+  if (best && !tie) return best;
+  return here.length === 1 ? here[0] : null;
+}
+/** The numbers shown for a school: what you entered, else its ABA 509 figure. */
+export function statsFor(sc, aba) {
+  const st = sc.stats ?? {}; const pick = (k, v) => (st[k] != null && st[k] !== '' ? st[k] : v == null ? '' : String(v));
+  return { accept: pick('accept', aba?.accept), lsat25: pick('lsat25', aba?.lsat[0]), lsat50: pick('lsat50', aba?.lsat[1]), lsat75: pick('lsat75', aba?.lsat[2]), gpa25: pick('gpa25', aba?.gpa[0]), gpa50: pick('gpa50', aba?.gpa[1]), gpa75: pick('gpa75', aba?.gpa[2]) };
+}

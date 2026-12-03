@@ -1789,6 +1789,71 @@ daylight saving counted for that date, and the same moment in the world clock's 
   app can't ring when the phone is locked). It keeps counting if you leave the Clock.
 - **Stopwatch:** Start, Stop, Lap (the fastest lap green, the slowest red), Reset; it keeps running if you leave.
 
+## Garage
+
+**Garage** (Productivity, 🚗; `web/apps/garage/`): your vehicles, each with its maintenance schedule, a 3D model with
+its parts, and its details. The **2013 Volvo S60 T5** is built in (its specs and Volvo's schedule); **＋ Add vehicle**
+takes the year, make, model, trim, VIN (optional) and miles, and the first time looks it up in NHTSA's free vehicle
+database (no key): the VIN decoded (body, engine, horsepower, fuel, drive, transmission, where it was built), recalls
+for that model year, and the overall crash rating (↻ Look up again; built-in details stay when offline). Set the
+**Odometer** at the top.
+- **Schedule**: each job (oil, inspection, tire rotation, filters, brake fluid, spark plugs, transmission fluid,
+  timing belt, coolant, wipers, battery…), its interval in miles and months, when it was last done and when it's next
+  due ("in 9,800 mi · by Dec 2027"), most urgent first, coloured overdue / soon (within 1,000 miles or 30 days) / fine.
+  **✓ Done** asks the miles and records it (Service history). The S60's is Volvo's (service every 10,000 miles or 12
+  months; timing belt every 120,000 miles or 10 years), with a few jobs owners commonly add marked; other vehicles get
+  a general schedule. Confirm against the owner's manual.
+- **3D**: the car's shape from its real dimensions (`garage-3d.js`'s `SHAPES`: the 2013 S60's own, from Volvo's
+  figures: 4,628 mm long, 1,865 wide, 1,484 high, 2,776 mm wheelbase, 235/45 R17 tires, its fastback roof falling into a
+  short trunk; other vehicles a sedan, hatchback, SUV or pickup by NHTSA's body class or the model), its body lofted
+  from rounded sections, with glass, grille, headlights, tail lights, mirrors and 5-spoke wheels, see-through so the
+  parts inside show as yellow dots: drag to turn it, pinch (or the mouse wheel, or + −) to zoom, tap a dot for its part.
+  **Find a part** ("oil filter", "battery", "pollen filter"…, by name, other names or system) and the view turns to it
+  and marks it in red. Each part's card says where it is and gives **three DIY videos on YouTube**: the job for this
+  exact vehicle, where the part is and how to reach it, and the same platform's guides (Volvo's P3 cars: S60, V60, XC60,
+  S80, XC70 of 2011–2018 share most parts) or common problems; paste a YouTube link to **keep** up to three videos of your
+  own for a part; and the parts shops (FCP Euro, RockAuto).
+  Locations are approximate (`garage-core.js`'s `PARTS`).
+- **Parts**: every part, searchable, each with where it is and Show in 3D.
+- **Details**: the specs, NHTSA's recalls and crash rating. The vehicle card at the top shows the odometer and what's
+  overdue or due soon; ＋ adds a vehicle.
+
+Kept on this device, and on your others with Saved Files (it's part of your layout: Command Center/Layout.json).
+
+## Law School
+
+**Law School** (Productivity, ⚖️; `web/apps/lawschool/`, for now): the schools you applied to as pins on a map of the
+US, each coloured by its result (pending, accepted, waitlisted, denied), with a count of each. **＋** adds a school (its
+name and state); it's looked up on Wikipedia (and Wikidata) for its picture (made small and kept here), summary, place
+on the map and website, else pinned in the middle of its state. On the whole map, **tap a pin to set its result**;
+**tap a state to zoom in** on it (‹ All states to come back). Zoomed in, **tap a pin for the school**: its result, its
+picture and summary, its admission numbers (acceptance rate, LSAT and GPA 25th / median / 75th: entered from its ABA
+Standard 509 disclosure, which 📊 finds), its 🌐 website and Wikipedia. The list below the map does the same. The states
+are us-atlas's (public domain, US Census Bureau), drawn in Albers USA and simplified into `us-states.js` by
+`scripts/build-us-states.mjs`; pins use the same projection (`lawschool-core.js`, checked against d3-geo's). Kept on
+this device, and on your others with Saved Files (part of your layout).
+
+## World
+
+**World** (Productivity, 🌍; `web/apps/world/`): the whole world on a map with its country borders. **Drag** to scroll
+it (it wraps round, east to west), **pinch, double-tap or scroll** to zoom (＋ / − too; ⤢ back to the whole map); zoomed far out it turns into a
+**globe** you spin. Zoomed in on the US, its states show, and closer still its counties (`lazy/us-counties.json`,
+downloaded the first time and kept). Elsewhere, the 10 biggest cities of each of the 20 most populous countries show as
+you zoom in. **Map tab**: tap a country (any; the 50 most populous show their population rank) or a city for its
+picture and a short bio from Wikipedia, kept on this device after the first look (the country card lists its biggest
+cities). **📍 Add pin**, then tap the map: a pin named for the place, with notes, photos (made at most 1600 px and kept
+on this device, in IndexedDB) and a date: the day it was added, unless you give it one. Your places are listed below,
+newest first. **Trivia tab**: Countries of the world (197), US state capitals (50), and the capitals of Europe, Asia,
+Africa, North America, South America and Oceania. Start: 15 minutes, a text box and an empty map; each one you name
+fills in (a small green burst) and the count goes up. Names are matched whatever the case, accents or punctuation, with
+"St"/"Saint", "Rep of", "&"/"and", "The …" and the other names countries go by (UK, UAE, USA, DRC, Ivory Coast, Czech
+Republic, Burma, Holland…); a name is taken the moment it's typed and the box cleared ("Niger" at once; keep typing past a found one for
+"Nigeria"). The Trivia maps zoom in (they stay flat, never a globe); ⤢ Whole map puts the view back. Give up (or time's up) and the missed ones show in red, listed below; the ten best results of each game (most
+found, then fastest) are kept. Pins (without their photos) and high scores are part of your layout, so they're on your
+other devices with Saved Files. Map data: world-atlas (Natural Earth, public domain) and us-atlas (US Census Bureau),
+simplified by `scripts/build-world-data.mjs`, which also writes `world-data.js` (names and capitals from
+world-countries, ODbL; cities from GeoNames, CC BY 4.0); drawn with d3-geo and topojson-client (ISC, in `web/vendor/`).
+
 ## Calculator
 
 **Calculator** (Productivity, 🧮; `web/apps/calculator/`): a standard calculator laid out as a phone's: C /

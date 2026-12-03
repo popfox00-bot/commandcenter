@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "fefbf29d4789",
+  "version": "e91883c24c94",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -31,6 +31,9 @@ const PRECACHE = {
     "apps/games/fox/fox.css",
     "apps/games/fox/fox.js",
     "apps/games/fox/index.html",
+    "apps/garage/garage-3d.js",
+    "apps/garage/garage-core.js",
+    "apps/garage/garage.js",
     "apps/hidden/hidden.js",
     "apps/hub.js",
     "apps/index.js",
@@ -46,6 +49,9 @@ const PRECACHE = {
     "apps/inkling/public/vendor/anthropic-sdk.js",
     "apps/laundrytimer/cc-frame.css",
     "apps/laundrytimer/index.html",
+    "apps/lawschool/lawschool-core.js",
+    "apps/lawschool/lawschool.js",
+    "apps/lawschool/us-states.js",
     "apps/magic/magic.js",
     "apps/minecraft/design-3d.js",
     "apps/minecraft/design-core.js",
@@ -172,6 +178,12 @@ const PRECACHE = {
     "apps/updates/weather-core.js",
     "apps/updates-hub/updates-hub.js",
     "apps/weather/weather.js",
+    "apps/world/geo/countries.json",
+    "apps/world/geo/us-states.json",
+    "apps/world/world-core.js",
+    "apps/world/world-data.js",
+    "apps/world/world-map.js",
+    "apps/world/world.js",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js",
     "apps/worldatlas/assets/index-BXKEfvEt.css",
@@ -317,6 +329,10 @@ const PRECACHE = {
     "tools/video/video-ui.js",
     "tools/video/video3d-worker.js",
     "tools/video/video3d.js",
+    "vendor/d3/LICENSE-d3-array",
+    "vendor/d3/LICENSE-d3-geo",
+    "vendor/d3/d3-array.min.mjs",
+    "vendor/d3/d3-geo.min.mjs",
     "vendor/gifenc/LICENSE",
     "vendor/gifenc/gifenc.esm.js",
     "vendor/mediabunny/LICENSE",
@@ -352,6 +368,20 @@ const PRECACHE = {
     "vendor/pdfjs/wasm/jbig2.wasm",
     "vendor/pdfjs/wasm/openjpeg.wasm",
     "vendor/pdfjs/wasm/qcms_bg.wasm",
+    "vendor/topojson/LICENSE",
+    "vendor/topojson/bbox.js",
+    "vendor/topojson/bisect.js",
+    "vendor/topojson/feature.js",
+    "vendor/topojson/identity.js",
+    "vendor/topojson/index.js",
+    "vendor/topojson/merge.js",
+    "vendor/topojson/mesh.js",
+    "vendor/topojson/neighbors.js",
+    "vendor/topojson/quantize.js",
+    "vendor/topojson/reverse.js",
+    "vendor/topojson/stitch.js",
+    "vendor/topojson/transform.js",
+    "vendor/topojson/untransform.js",
     "vendor/uqr/LICENSE",
     "vendor/uqr/uqr.mjs",
     "vendor/webp/LICENSE",
@@ -386,9 +416,12 @@ const PRECACHE = {
     "apps/games/fox/fox.css": "b9b8807a8d08",
     "apps/games/fox/fox.js": "1e38c27504f1",
     "apps/games/fox/index.html": "cd5ad738f483",
+    "apps/garage/garage-3d.js": "2d934f245687",
+    "apps/garage/garage-core.js": "f4096062775e",
+    "apps/garage/garage.js": "1e768a0ad32f",
     "apps/hidden/hidden.js": "fdd91ffc9bec",
     "apps/hub.js": "aab3406741a8",
-    "apps/index.js": "f4577fcfa0c2",
+    "apps/index.js": "f717cf1adb98",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -401,6 +434,9 @@ const PRECACHE = {
     "apps/inkling/public/vendor/anthropic-sdk.js": "ce58507bfd8f",
     "apps/laundrytimer/cc-frame.css": "33a784f13444",
     "apps/laundrytimer/index.html": "138f71b96ffc",
+    "apps/lawschool/lawschool-core.js": "2ef801684899",
+    "apps/lawschool/lawschool.js": "823ea7f004f7",
+    "apps/lawschool/us-states.js": "de468018b3cd",
     "apps/magic/magic.js": "070122829fe5",
     "apps/minecraft/design-3d.js": "ddc547fc0aa5",
     "apps/minecraft/design-core.js": "9a0388815adc",
@@ -527,6 +563,12 @@ const PRECACHE = {
     "apps/updates/weather-core.js": "6cd0293245b1",
     "apps/updates-hub/updates-hub.js": "38cf99f9c378",
     "apps/weather/weather.js": "762cdf6474f7",
+    "apps/world/geo/countries.json": "681a96c0eade",
+    "apps/world/geo/us-states.json": "aa7acbbcd830",
+    "apps/world/world-core.js": "214e5964e967",
+    "apps/world/world-data.js": "9f43071cb45f",
+    "apps/world/world-map.js": "9b05be85cbec",
+    "apps/world/world.js": "f695611ccbf9",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js": "8bf2209810bc",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js": "c3fe553ca7f2",
     "apps/worldatlas/assets/index-BXKEfvEt.css": "416124e7e89f",
@@ -574,7 +616,7 @@ const PRECACHE = {
     "lib/home-extras.js": "b4d997ac8d72",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
-    "lib/layout-sync.js": "777e5ebc0bdb",
+    "lib/layout-sync.js": "69a3bc483d9e",
     "lib/loupe.js": "9f45ced6847e",
     "lib/new-phone.js": "d352666068ce",
     "lib/passkey.js": "9fb4c80593ea",
@@ -597,7 +639,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "278e16515ebd",
+    "styles.css": "9c322078f4fb",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -671,6 +713,10 @@ const PRECACHE = {
     "tools/video/video-ui.js": "a419485397f9",
     "tools/video/video3d-worker.js": "b5a66b361192",
     "tools/video/video3d.js": "fa5b13a7b1a3",
+    "vendor/d3/LICENSE-d3-array": "2a6d2d5f32ba",
+    "vendor/d3/LICENSE-d3-geo": "3ded44a2c793",
+    "vendor/d3/d3-array.min.mjs": "4e24ca07df2a",
+    "vendor/d3/d3-geo.min.mjs": "4428cb6cc298",
     "vendor/gifenc/LICENSE": "47bc590c39d8",
     "vendor/gifenc/gifenc.esm.js": "cec614f6b773",
     "vendor/mediabunny/LICENSE": "3f3d9e0024b1",
@@ -706,6 +752,20 @@ const PRECACHE = {
     "vendor/pdfjs/wasm/jbig2.wasm": "e6bee67724a7",
     "vendor/pdfjs/wasm/openjpeg.wasm": "004a0e62db93",
     "vendor/pdfjs/wasm/qcms_bg.wasm": "663d86126d5f",
+    "vendor/topojson/LICENSE": "4c4d15b635e0",
+    "vendor/topojson/bbox.js": "8fc44c9d879c",
+    "vendor/topojson/bisect.js": "a985e2b5b51c",
+    "vendor/topojson/feature.js": "7cf92b3e5274",
+    "vendor/topojson/identity.js": "38f849a76a92",
+    "vendor/topojson/index.js": "721de0b44967",
+    "vendor/topojson/merge.js": "5a94306ec851",
+    "vendor/topojson/mesh.js": "0f2ac01b8f25",
+    "vendor/topojson/neighbors.js": "f54f5b2332b7",
+    "vendor/topojson/quantize.js": "1994800e526b",
+    "vendor/topojson/reverse.js": "4f53edde5080",
+    "vendor/topojson/stitch.js": "e4648a939f43",
+    "vendor/topojson/transform.js": "af3f04ceed8f",
+    "vendor/topojson/untransform.js": "69b13d6e66f3",
     "vendor/uqr/LICENSE": "b39d50e24727",
     "vendor/uqr/uqr.mjs": "7f0e61c2f13b",
     "vendor/webp/LICENSE": "8c3690b09c16",
@@ -715,16 +775,17 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version.js": "6d50c12f8f0a"
+    "version.js": "6f9eca585f8f"
   },
   "lazy": {
-    "version": "05a267772c67",
+    "version": "cdf13e35dad4",
     "folders": [
       "vendor/mediapipe/",
       "vendor/face/",
       "vendor/tesseract/",
       "vendor/esrgan/",
-      "vendor/ort/"
+      "vendor/ort/",
+      "apps/world/lazy/"
     ]
   }
 };
@@ -780,12 +841,12 @@ self.addEventListener('fetch', (e) => {
 
   // (The on-device models: kept the first time they're used, in this build's models cache.)
   if (PRECACHE.lazy.folders.some((d) => rel.startsWith(d))) {
-    e.respondWith(caches.open(LAZY).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    e.respondWith(caches.open(LAZY).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => (res.ok ? c.put(e.request, res.clone()).then(() => res, () => res) : res)))));
     return;
   }
   // (Socials' AI engine and voices: kept the first time they're used, in a cache of their own (not replaced with each version).)
   if (rel.startsWith('vendor/transformers/') || rel.startsWith('vendor/kokoro/')) {
-    e.respondWith(caches.open(AI_LIB).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    e.respondWith(caches.open(AI_LIB).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => (res.ok ? c.put(e.request, res.clone()).then(() => res, () => res) : res)))));
     return;
   }
   if (NETWORK_FIRST.has(rel)) {

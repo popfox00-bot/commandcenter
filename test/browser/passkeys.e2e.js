@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -68,17 +69,11 @@ test('Face ID opens the hidden area as well as its password; turned off, only th
 for (const prf of [true, false]) {
   test(`Face ID opens Socials (${prf ? 'with prf: it can sync with no password' : 'without prf: the password asked for only to sync'})`, async () => {
     const { ctx, page } = await faceIdPage({ prf });
-    const URL_ = 'https://script.google.com/macros/s/test/exec'; let synced = 0;
+    const URL_ = 'https://script.google.com/macros/s/test/exec';
     await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
-    const files = []; let n = 0;
-    await ctx.route(URL_, async (route) => {
-      const q = JSON.parse(route.request().postData()); let out = { ok: true };
-      if (q.action === 'folders') out = { ok: true, folders: files.length ? [{ id: 'd1', name: 'Socials', path: 'Socials' }] : [] };
-      else if (q.action === 'list') out = { ok: true, files: files.map(({ id, name }) => ({ id, name })) };
-      else if (q.action === 'upload') { synced++; for (let i = files.length - 1; i >= 0; i--) if (files[i].name === q.name) files.splice(i, 1); files.push({ id: `f${++n}`, name: q.name, type: q.type, data: q.data }); out = { ok: true, file: { id: `f${n}`, name: q.name } }; }
-      else if (q.action === 'download') { const f = files.find((x) => x.id === q.id); out = { ok: true, name: f.name, type: f.type, data: f.data }; }
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(out) });
-    });
+    // (Saved Files' script: the tests' shared stand-in; Socials' uploads counted, not Command Center's own layout file.)
+    const fake = fakeSavedFiles({ apart: ['Layout.json'] }); await fake.route(ctx, URL_);
+    const synced = () => fake.calls.filter((c) => c.action === 'upload' && c.folder !== 'Command Center').length;
     await page.goto(`${origin}${BASE}index.html#/socials/admin`);
     await page.getByLabel('Password', { exact: true }).fill('heron42'); await page.getByLabel('Password again').fill('heron42');
     await page.getByRole('button', { name: 'Set password' }).click();
@@ -91,17 +86,17 @@ for (const prf of [true, false]) {
     await page.reload();
     await page.getByRole('button', { name: '🔓 Use Face ID' }).click();
     await page.locator('.so-switch').waitFor();
-    const before = synced;
+    const before = synced();
     await page.getByRole('button', { name: /Sync and password/ }).click();
     if (prf) {
       await page.getByRole('button', { name: 'Sync now' }).click();
       await page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? ''));
-      assert.ok(synced > before, 'synced with no password typed');
+      assert.ok(synced() > before, 'synced with no password typed');
     } else {
       await page.getByText('Socials was opened with Face ID').waitFor();
       await page.getByLabel('Your Socials password').first().fill('heron42'); await page.getByRole('button', { name: 'Sync with it' }).click();
       await page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? ''), null, { timeout: 20000 });
-      assert.ok(synced > before, 'synced once the password was given');
+      assert.ok(synced() > before, 'synced once the password was given');
     }
     await ctx.close();
   });

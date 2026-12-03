@@ -1797,19 +1797,26 @@ takes the year, make, model, trim, VIN (optional) and miles, and the first time 
 database (no key): the VIN decoded (body, engine, horsepower, fuel, drive, transmission, where it was built), recalls
 for that model year, and the overall crash rating (↻ Look up again; built-in details stay when offline). Set the
 **Odometer** at the top.
-- **🗓 Schedule**: each job (oil, inspection, tire rotation, filters, brake fluid, spark plugs, transmission fluid,
+- **Schedule**: each job (oil, inspection, tire rotation, filters, brake fluid, spark plugs, transmission fluid,
   timing belt, coolant, wipers, battery…), its interval in miles and months, when it was last done and when it's next
   due ("in 9,800 mi · by Dec 2027"), most urgent first, coloured overdue / soon (within 1,000 miles or 30 days) / fine.
   **✓ Done** asks the miles and records it (Service history). The S60's is Volvo's (service every 10,000 miles or 12
   months; timing belt every 120,000 miles or 10 years), with a few jobs owners commonly add marked; other vehicles get
   a general schedule. Confirm against the owner's manual.
-- **🚗 3D**: a simplified model of the car (its body lofted from cross-sections, four wheels), see-through so the parts
-  inside show as yellow dots: drag to turn it, pinch (or the mouse wheel, or + −) to zoom, tap a dot for its part.
+- **3D**: the car's shape from its real dimensions (`garage-3d.js`'s `SHAPES`: the 2013 S60's own, from Volvo's
+  figures: 4,628 mm long, 1,865 wide, 1,484 high, 2,776 mm wheelbase, 235/45 R17 tires, its fastback roof falling into a
+  short trunk; other vehicles a sedan, hatchback, SUV or pickup by NHTSA's body class or the model), its body lofted
+  from rounded sections, with glass, grille, headlights, tail lights, mirrors and 5-spoke wheels, see-through so the
+  parts inside show as yellow dots: drag to turn it, pinch (or the mouse wheel, or + −) to zoom, tap a dot for its part.
   **Find a part** ("oil filter", "battery", "pollen filter"…, by name, other names or system) and the view turns to it
-  and marks it in red. Each part's card says where it is and links how-to videos and parts shops for that vehicle.
+  and marks it in red. Each part's card says where it is and gives **three DIY videos on YouTube**: the job for this
+  exact vehicle, where the part is and how to reach it, and the same platform's guides (Volvo's P3 cars: S60, V60, XC60,
+  S80, XC70 of 2011–2018 share most parts) or common problems; paste a YouTube link to **keep** up to three videos of your
+  own for a part; and the parts shops (FCP Euro, RockAuto).
   Locations are approximate (`garage-core.js`'s `PARTS`).
-- **🔩 Parts**: every part, searchable, each with where it is and 🚗 Show (in 3D).
-- **ℹ️ Details**: the specs, NHTSA's recalls and crash rating.
+- **Parts**: every part, searchable, each with where it is and Show in 3D.
+- **Details**: the specs, NHTSA's recalls and crash rating. The vehicle card at the top shows the odometer and what's
+  overdue or due soon; ＋ adds a vehicle.
 
 Kept on this device, and on your others with Saved Files (it's part of your layout: Command Center/Layout.json).
 

@@ -34,7 +34,7 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html`);
   await page.locator('.app-tile[data-app="garage"]').click(); await page.waitForURL(/#\/garage$/);
-  assert.equal(await page.getByLabel('Vehicle').locator('option:checked').textContent(), '2013 Volvo S60 T5');
+  assert.equal(await page.locator('.gar-head h2').textContent(), '2013 Volvo S60 T5');
   // 🗓 Schedule: at 95,000 miles, never done here: overdue; the oil done: next due in 10,000 miles.
   await page.getByLabel('Odometer').fill('95000'); await page.getByLabel('Odometer').press('Enter'); await page.getByLabel('Odometer').blur();
   const oil = page.locator('.gar-job', { hasText: 'Engine oil and filter' });
@@ -42,42 +42,52 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
   page.once('dialog', (d) => d.accept('94800'));
   await page.getByRole('button', { name: 'Mark Engine oil and filter done' }).click();
   await page.getByText('Engine oil and filter marked done.').waitFor();
-  assert.match(await oil.getAttribute('class'), /gar-ok/); assert.match(await oil.textContent(), /in 9,800 mi · by .*Last: 94,800 mi/);
+  assert.match(await oil.getAttribute('class'), /gar-ok/); assert.match(await oil.textContent(), /Up to date.*in 9,800 mi · by .*last at 94,800 mi/);
+  assert.match(await page.getByLabel('Maintenance', { exact: true }).textContent(), /overdue/);
   assert.match(await page.locator('.gar-job', { hasText: 'Timing belt' }).textContent(), /Every 120,000 mi or 10 years/);
   // 🚗 3D: the model drawn; a part found: turned to, marked, its card with how-to and shops.
-  await page.getByRole('tab', { name: '🚗 3D' }).click();
+  await page.getByRole('tab', { name: '3D' }).click();
   const canvas = page.locator('.gar-canvas'); await canvas.waitFor();
   await page.waitForFunction(() => { const c = document.querySelector('.gar-canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 20000; });
   await page.getByLabel('Find a part').fill('battery'); await page.getByRole('button', { name: 'Find', exact: true }).click();
   const card = page.locator('.gar-part'); await card.waitFor();
-  assert.match(await card.textContent(), /^Battery.*Electrical.*driver side/); assert.equal(await card.getByRole('link').count(), 3);
+  assert.match(await card.textContent(), /^BatteryElectrical.*driver side/);
+  // Three DIY videos on YouTube (this car, where it is, the same platform's guides), and two shops.
+  const vids = card.getByRole('list', { name: 'DIY videos' }).getByRole('link'); assert.equal(await vids.count(), 3);
+  assert.match(decodeURIComponent(await vids.first().getAttribute('href')), /youtube\.com\/results\?search_query=2013 Volvo S60 T5 Battery replacement DIY/);
+  assert.match(await vids.nth(2).textContent(), /Same-platform guides \(Volvo P3\)/);
+  // A video of your own kept for the part (a YouTube link), then removed.
+  page.once('dialog', (d) => d.accept('My battery swap'));
+  await card.getByLabel('Keep a video for Battery').fill('https://youtu.be/dQw4w9WgXcQ'); await card.getByRole('button', { name: 'Keep' }).click();
+  const kept = page.locator('.gar-part').getByRole('list', { name: 'Videos you kept' }); await kept.waitFor();
+  assert.equal(await kept.getByRole('link').getAttribute('href'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); assert.match(await kept.textContent(), /My battery swap/);
   // A drag turns it (the picture changes); the battery stays chosen.
   const shot = () => canvas.evaluate((c) => c.toDataURL());
   const before = await shot(); const box = await canvas.boundingBox();
   await page.mouse.move(box.x + 100, box.y + 100); await page.mouse.down(); await page.mouse.move(box.x + 180, box.y + 110, { steps: 6 }); await page.mouse.up();
-  assert.notEqual(await shot(), before); assert.match(await card.textContent(), /^Battery/);
+  assert.notEqual(await shot(), before); assert.match(await page.locator('.gar-part').textContent(), /^Battery/);
   await page.getByLabel('Find a part').fill('nothing like this'); await page.getByRole('button', { name: 'Find', exact: true }).click(); await page.getByText('No part matches "nothing like this".').waitFor();
   // 🔩 Parts: searched; shown in 3D.
-  await page.getByRole('tab', { name: '🔩 Parts' }).click(); await page.getByLabel('Search parts').fill('pollen');
-  assert.deepEqual(await page.locator('.gar-parts li strong').allTextContents(), ['Cabin air filter']);
+  await page.getByRole('tab', { name: 'Parts' }).click(); await page.getByLabel('Search parts').fill('pollen');
+  assert.deepEqual(await page.locator('.gar-part-row strong').allTextContents(), ['Cabin air filter']);
   await page.getByRole('button', { name: 'Show Cabin air filter in 3D' }).click(); await page.locator('.gar-part', { hasText: 'Cabin air filter' }).waitFor();
   // ℹ️ Details: built-in specs, and NHTSA's recall and rating (looked up the first time).
-  await page.getByRole('tab', { name: 'ℹ️ Details' }).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
   await page.locator('.gar-recalls li').first().waitFor();
   assert.match(await page.getByLabel('Specifications').textContent(), /Engine2\.5 L turbocharged inline-5/);
   assert.match(await page.locator('.gar-recalls').textContent(), /FUEL SYSTEM · 13V999000.*A fuel line may crack\..*Remedy: Dealers will replace it\./);
   await page.getByText('⭐ NHTSA overall crash rating: 5 of 5').waitFor();
   // Added by VIN: decoded, its own general schedule.
-  await page.getByRole('button', { name: '＋ Add vehicle' }).click();
+  await page.getByRole('button', { name: 'Add vehicle' }).click();
   await page.getByLabel('Year').selectOption('2018'); await page.getByLabel('Make').fill('Toyota'); await page.getByLabel('Model').fill('Camry'); await page.getByLabel('VIN').fill('4T1B11HK5JU123456'); await page.getByLabel('Miles').fill('41000');
   await page.getByRole('button', { name: 'Add to garage' }).click();
-  await page.getByText('⚠️ Recalls').waitFor(); await page.getByText('No recalls listed for this model year.').waitFor();
+  await page.getByRole('heading', { name: 'Recalls' }).waitFor(); await page.getByText('No recalls listed for this model year.').waitFor();
   assert.match(await page.getByLabel('Specifications').textContent(), /BodySedan\/Saloon.*Horsepower203/);
   assert.ok(asked.some((u) => u.includes('DecodeVinValues/4T1B11HK5JU123456')));
-  await page.getByRole('tab', { name: '🗓 Schedule' }).click(); assert.match(await page.locator('.gar-job', { hasText: 'Engine oil and filter' }).textContent(), /Every 7,500 mi or 12 months/);
+  await page.getByRole('tab', { name: 'Schedule' }).click(); assert.match(await page.locator('.gar-job', { hasText: 'Engine oil and filter' }).textContent(), /Every 7,500 mi or 12 months/);
   // Kept after a reload.
-  await page.reload(); await page.getByLabel('Vehicle').waitFor();
-  assert.deepEqual(await page.getByLabel('Vehicle').locator('option').allTextContents(), ['2013 Volvo S60 T5', '2018 Toyota Camry SE']);
+  await page.reload(); await page.getByLabel('Vehicle', { exact: true }).waitFor();
+  assert.deepEqual(await page.getByLabel('Vehicle', { exact: true }).locator('option').allTextContents(), ['2013 Volvo S60 T5', '2018 Toyota Camry SE']);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "c3ccc134ce0a",
+  "version": "a52cd9f36a00",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -389,9 +389,9 @@ const PRECACHE = {
     "apps/games/fox/fox.css": "b9b8807a8d08",
     "apps/games/fox/fox.js": "1e38c27504f1",
     "apps/games/fox/index.html": "cd5ad738f483",
-    "apps/garage/garage-3d.js": "83e8c704f172",
-    "apps/garage/garage-core.js": "8df63a119572",
-    "apps/garage/garage.js": "2cb87c9b8bc3",
+    "apps/garage/garage-3d.js": "2d934f245687",
+    "apps/garage/garage-core.js": "f4096062775e",
+    "apps/garage/garage.js": "1e768a0ad32f",
     "apps/hidden/hidden.js": "fdd91ffc9bec",
     "apps/hub.js": "aab3406741a8",
     "apps/index.js": "2b14464e9d99",
@@ -603,7 +603,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "d7c95d330e18",
+    "styles.css": "4c204d552f0f",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -721,7 +721,7 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version.js": "9bd04eb73fb5"
+    "version.js": "8efa719c9002"
   },
   "lazy": {
     "version": "05a267772c67",

@@ -96,18 +96,36 @@ export function searchParts(q, parts = PARTS) {
   const score = (p) => { const n = p.name.toLowerCase(); if (n === t) return 0; if (n.startsWith(t)) return 1; if (n.includes(t)) return 2; if (p.also.some((a) => a.includes(t) || t.includes(a))) return 3; if (p.system.toLowerCase().includes(t)) return 4; return 9; };
   return parts.map((p) => [score(p), p]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
 }
-/** Where to buy or learn about a part for a vehicle: [[label, url]]. */
+/** Where to buy a part for a vehicle: [[label, url]]. */
 export function partLinks(v, part) {
-  const q = encodeURIComponent(`${v.year} ${v.make} ${v.model}${v.trim ? ` ${v.trim}` : ''} ${part.name}`);
-  return [['🔧 How-to videos', `https://www.youtube.com/results?search_query=${q}`], ['🛒 FCP Euro', `https://www.fcpeuro.com/search?q=${encodeURIComponent(`${v.make} ${v.model} ${part.name}`)}`], ['🛒 RockAuto', `https://www.rockauto.com/en/partsearch/?partnum=&q=${q}`]];
+  return [['FCP Euro', `https://www.fcpeuro.com/search?q=${encodeURIComponent(`${v.make} ${v.model} ${part.name}`)}`], ['RockAuto', `https://www.rockauto.com/en/partsearch/?q=${encodeURIComponent(`${v.year} ${v.make} ${v.model} ${part.name}`)}`]];
+}
+const YT = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+const isVolvoP3 = (v) => /volvo/i.test(v.make) && /^(s60|v60|xc60|s80|v70|xc70)$/i.test(v.model) && v.year >= 2011 && v.year <= 2018;
+/**
+ * Three DIY video options for a part on YouTube: the job for this exact vehicle, where the part is and how to get to it,
+ * and guides from the same platform (Volvo's P3 cars share most parts) or common problems. → [{ title, sub, url }].
+ */
+export function videosFor(v, part) {
+  const car = `${v.year} ${v.make} ${v.model}${v.trim ? ` ${v.trim}` : ''}`; const p = part.name.replace(/\s*\(.*\)$/, '');
+  return [
+    { title: `Replace or service: ${p}`, sub: car, url: YT(`${car} ${p} replacement DIY`) },
+    { title: `Where it is and how to reach it`, sub: `${v.make} ${v.model} ${p}`, url: YT(`${v.make} ${v.model} ${p} location removal`) },
+    isVolvoP3(v) ? { title: 'Same-platform guides (Volvo P3)', sub: 'S60 · V60 · XC60 · S80 · XC70, 2011–2018', url: YT(`Volvo P3 S60 V60 XC60 ${p} DIY`) } : { title: 'Common problems and tips', sub: `${v.make} ${v.model}`, url: YT(`${v.make} ${v.model} ${p} problems tips`) },
+  ];
+}
+/** A YouTube video's id from a link (watch, youtu.be, shorts, embed), or null. */
+export function youTubeId(url) {
+  const m = String(url ?? '').trim().match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null;
 }
 
 // ---- vehicles ----
 const schedOf = (list) => list.map(([id, name, miles, months, note, extra]) => ({ id, name, miles, months, note, extra: !!extra, last: null }));
 /** A new vehicle: { id, year, make, model, trim, vin, miles, color, specs, schedule, log, info }. */
 export function newVehicle({ year, make, model, trim = '', vin = '', miles = 0 }, id = `v${Date.now().toString(36)}`) {
+  // (videos: links to YouTube videos kept for a part: { partId: [{ id, title }] }.)
   const s60 = Number(year) === 2013 && /volvo/i.test(make) && /^s60$/i.test(String(model).trim()) && /t5/i.test(trim);
-  return { id: s60 ? S60.id : id, year: Number(year), make: String(make).trim(), model: String(model).trim(), trim: String(trim).trim(), vin: String(vin).trim().toUpperCase(), miles: Number(miles) || 0, color: s60 ? S60.color : '#7a7f87', builtIn: s60, specs: s60 ? S60.specs.map((x) => [...x]) : [], schedule: schedOf(s60 ? S60_SCHEDULE : GENERIC_SCHEDULE), log: [], info: null };
+  return { id: s60 ? S60.id : id, year: Number(year), make: String(make).trim(), model: String(model).trim(), trim: String(trim).trim(), vin: String(vin).trim().toUpperCase(), miles: Number(miles) || 0, color: s60 ? S60.color : '#7a7f87', builtIn: s60, specs: s60 ? S60.specs.map((x) => [...x]) : [], schedule: schedOf(s60 ? S60_SCHEDULE : GENERIC_SCHEDULE), log: [], info: null, videos: {} };
 }
 /** The garage kept: { vehicles, current }; the S60 there to start with. */
 export function loadGarage(raw) {

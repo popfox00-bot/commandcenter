@@ -1,32 +1,95 @@
-// Garage → the 3D car: a simple sedan (its body lofted from cross-sections along its length, four wheels), drawn on a
+// Garage → the 3D car: the vehicle's shape from its real dimensions (the 2013 Volvo S60's own; a sedan, hatchback, SUV
+// or pickup for others), its body lofted from rounded cross-sections, with glass, grille, lights, mirrors and 5-spoke
+// wheels, drawn on a
 // canvas with flat shading, see-through so the parts inside show as dots. Drag to turn it, pinch (or the wheel, or
 // + −) to zoom; tap a dot for the part; find a part and the view turns to it and marks it. No libraries.
 
-/** The body: [{ pts: [[x, y, z]…] (a face), color }]: lofted sections from the back (x −2.3) to the front (2.3). */
-export function carMesh(color = '#2c4a6e') {
-  const faces = []; const N = 26; const L = 2.3;
-  // (The roof line along the length: trunk, rear glass, roof, windshield, hood, nose.)
-  const top = (x) => (x < -1.75 ? 0.98 : x < -0.95 ? 0.98 + ((x + 1.75) / 0.8) * 0.47 : x < 0.35 ? 1.45 : x < 1.15 ? 1.45 - ((x - 0.35) / 0.8) * 0.5 : 0.95 - ((x - 1.15) / 1.15) * 0.2);
-  const half = (x) => 0.93 * (1 - Math.pow(Math.abs(x) / (L + 0.12), 6) * 0.35);
-  const cabin = (x) => x > -1.2 && x < 0.8;
-  const ring = (x) => { const w = half(x); const t = top(x); const wr = cabin(x) ? Math.min(w * 0.78, 0.72) : w * 0.9; return [[-w, 0.2], [-w, 0.72], [-w * 0.95, 0.9], [-wr, t], [wr, t], [w * 0.95, 0.9], [w, 0.72], [w, 0.2]].map(([z, y]) => [x, y, z]); };
+// ---- shapes, from real dimensions (metres; x: back → front, y: up, z: driver side − → passenger +) ----
+const lerp = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1]; const [x1, y1] = pts[i]; return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0); } return pts[pts.length - 1][1]; };
+/**
+ * Body shapes. `top`: the roof line along the length (x, height); `belt`: the window line; `half`: half the width
+ * along the length; `glass`: where the windshield, rear window and side windows are (x ranges); `wheels`: the axles'
+ * x and the wheel radius. The S60's from Volvo's figures: 4,628 mm long, 1,865 wide, 1,484 high, 2,776 wheelbase,
+ * 235/45 R17 tires (643 mm across), its fastback roof falling into a short trunk.
+ */
+export const SHAPES = {
+  's60-2013': { L: 2.314, roofHalf: 0.69, clearance: 0.17, axles: [-1.386, 1.39], wheelR: 0.322,
+    top: [[-2.314, 0.9], [-2.27, 0.99], [-2.0, 1.03], [-1.6, 1.05], [-1.35, 1.12], [-0.75, 1.41], [-0.1, 1.484], [0.45, 1.47], [1.02, 1.07], [1.55, 0.95], [2.05, 0.86], [2.25, 0.76], [2.314, 0.6]],
+    belt: [[-2.31, 0.98], [-1.0, 0.97], [1.0, 0.91], [2.31, 0.84]],
+    half: [[-2.314, 0.78], [-2.15, 0.9], [-1.8, 0.93], [1.75, 0.93], [2.1, 0.88], [2.314, 0.72]],
+    glass: { rear: [-1.35, -0.75], windshield: [0.45, 1.02], side: [-1.25, 0.98] }, grille: 'volvo' },
+  sedan: { L: 2.4, roofHalf: 0.7, clearance: 0.16, axles: [-1.4, 1.42], wheelR: 0.33,
+    top: [[-2.4, 0.92], [-2.3, 1.02], [-1.6, 1.05], [-1.2, 1.4], [-0.2, 1.45], [0.5, 1.43], [1.15, 1.0], [2.1, 0.86], [2.4, 0.66]],
+    belt: [[-2.4, 0.95], [2.4, 0.86]], half: [[-2.4, 0.8], [-2.1, 0.9], [1.9, 0.9], [2.4, 0.74]], glass: { rear: [-1.6, -1.2], windshield: [0.5, 1.15], side: [-1.1, 1.0] } },
+  hatchback: { L: 2.1, roofHalf: 0.68, clearance: 0.15, axles: [-1.25, 1.3], wheelR: 0.31,
+    top: [[-2.1, 0.75], [-2.08, 1.3], [-1.9, 1.45], [0.3, 1.48], [1.0, 1.0], [1.8, 0.85], [2.1, 0.62]],
+    belt: [[-2.1, 0.98], [2.1, 0.88]], half: [[-2.1, 0.8], [-1.9, 0.88], [1.7, 0.88], [2.1, 0.72]], glass: { rear: [-2.08, -1.9], windshield: [0.3, 1.0], side: [-1.8, 0.9] } },
+  suv: { L: 2.38, roofHalf: 0.78, clearance: 0.21, axles: [-1.42, 1.42], wheelR: 0.37,
+    top: [[-2.38, 0.95], [-2.36, 1.6], [-2.1, 1.72], [0.5, 1.75], [1.1, 1.25], [2.1, 1.08], [2.38, 0.8]],
+    belt: [[-2.38, 1.12], [2.38, 1.05]], half: [[-2.38, 0.86], [-2.15, 0.95], [2.0, 0.95], [2.38, 0.82]], glass: { rear: [-2.36, -2.1], windshield: [0.5, 1.1], side: [-2.0, 1.0] } },
+  pickup: { L: 2.85, roofHalf: 0.78, clearance: 0.25, axles: [-1.85, 1.75], wheelR: 0.39,
+    top: [[-2.85, 1.15], [-0.6, 1.15], [-0.55, 1.85], [0.6, 1.88], [1.15, 1.3], [2.5, 1.18], [2.85, 0.9]],
+    belt: [[-2.85, 1.15], [2.85, 1.12]], half: [[-2.85, 0.95], [2.6, 0.98], [2.85, 0.85]], glass: { rear: [-0.58, -0.56], windshield: [0.6, 1.15], side: [-0.5, 1.1] } },
+};
+/** The shape for a vehicle: the S60's own, or one for its body type (NHTSA's body class, or a guess from the model). */
+export function shapeFor(v = {}) {
+  if (v.year === 2013 && /volvo/i.test(v.make ?? '') && /^s60$/i.test(v.model ?? '')) return SHAPES['s60-2013'];
+  const body = `${v.body ?? ''} ${(v.info?.specs ?? []).find(([k]) => k === 'Body')?.[1] ?? ''} ${v.model ?? ''}`.toLowerCase();
+  if (/pickup|truck|f-?150|silverado|ram|tacoma|tundra|sierra|ranger|frontier|colorado/.test(body)) return SHAPES.pickup;
+  if (/sport utility|suv|mpv|crossover|cr-v|rav4|xc\d|explorer|tahoe|highlander|pilot|cx-|tucson|outback|forester|4runner|wrangler|escape|equinox/.test(body)) return SHAPES.suv;
+  if (/hatch|golf|fit|civic hatch|mini|yaris|fiesta|i3/.test(body)) return SHAPES.hatchback;
+  return SHAPES.sedan;
+}
+
+/** The body as faces: [{ pts: [[x, y, z]…], color, glass?, wheel?, light? }]. */
+export function carMesh(color = '#2c4a6e', shape = SHAPES['s60-2013']) {
+  const faces = []; const N = 40; const { L } = shape; const [ra, fa] = shape.axles; const R = shape.wheelR;
+  const top = (x) => lerp(shape.top, x); const belt = (x) => Math.min(lerp(shape.belt, x), top(x) - 0.02); const half = (x) => lerp(shape.half, x);
+  const inX = (x, [a, b]) => x > a && x < b;
+  const gl = shape.glass; const cabin = (x) => inX(x, [gl.rear[0], gl.windshield[1]]);
+  // (A section: rounded at the sill and the shoulder, the cabin drawn in at the top: "tumblehome".)
+  // (14 points a section, always: hood and trunk sections with their top as wide as the body allows.)
+  const ring = (x) => {
+    const w = half(x); const t = top(x); const b = belt(x); const c = shape.clearance; const lo = Math.min(t, c + 0.5);
+    const pts = cabin(x)
+      ? (() => { const wr = Math.min(shape.roofHalf, w * 0.8); return [[-w * 0.93, c], [-w, c + 0.16], [-w, lo], [-w * 0.985, b], [-w * 0.9, b + 0.03], [-wr, t - 0.05], [-wr * 0.72, t], [wr * 0.72, t], [wr, t - 0.05], [w * 0.9, b + 0.03], [w * 0.985, b], [w, lo], [w, c + 0.16], [w * 0.93, c]]; })()
+      : [[-w * 0.93, c], [-w, c + 0.16], [-w, lo], [-w * 0.985, t - 0.03], [-w * 0.95, t - 0.01], [-w * 0.86, t], [-w * 0.55, t], [w * 0.55, t], [w * 0.86, t], [w * 0.95, t - 0.01], [w * 0.985, t - 0.03], [w, lo], [w, c + 0.16], [w * 0.93, c]];
+    return pts.map(([z, y]) => [x, y, z]);
+  };
   const rings = []; for (let i = 0; i <= N; i++) rings.push(ring(-L + (2 * L * i) / N));
-  const glass = '#9fb7c9';
+  const GLASS = '#22313f'; const GRILLE = '#15171a'; const HEAD = '#e8eef3'; const TAIL = '#b3121b'; const TRIM = '#1c1e21';
   for (let i = 0; i < N; i++) {
-    const a = rings[i]; const b = rings[i + 1]; const xm = (a[0][0] + b[0][0]) / 2;
-    for (let k = 0; k < a.length; k++) {
-      const k2 = (k + 1) % a.length; if (k === a.length - 1) continue; // (the underside left open: you look in from below)
-      const isGlass = cabin(xm) && (k === 2 || k === 4) || (k === 3 && (xm > 0.35 && xm < 1.15 || xm > -1.75 && xm < -0.95));
-      faces.push({ pts: [a[k], b[k], b[k2], a[k2]], color: isGlass ? glass : color, glass: isGlass });
+    const a = rings[i]; const b = rings[i + 1]; const xm = (a[0][0] + b[0][0]) / 2; const M = a.length;
+    for (let k = 0; k < M - 1; k++) {
+      const q = [a[k], b[k], b[k + 1], a[k + 1]]; const ym = (a[k][1] + a[k + 1][1]) / 2; const roofish = k >= 5 && k <= M - 7;
+      // (Glass: the side windows above the belt in the cabin; the windshield and rear window across the top.)
+      const side = (k === 4 || k === M - 6) && inX(xm, gl.side) && ym > belt(xm);
+      const screen = roofish && (inX(xm, gl.windshield) || inX(xm, gl.rear));
+      const rocker = k === 0 || k === M - 2;
+      faces.push({ pts: q, color: side || screen ? GLASS : rocker ? TRIM : color, glass: side || screen });
     }
   }
-  faces.push({ pts: [...rings[0]].reverse(), color }); faces.push({ pts: rings[N], color });
-  // Wheels: a dark disc each side of each, and the tread.
-  for (const wx of [-1.39, 1.39]) for (const side of [-1, 1]) {
-    const z0 = side * 0.78; const z1 = side * 0.99; const S = 14; const r = 0.33;
-    const p = (i, z) => [wx + r * Math.cos((2 * Math.PI * i) / S), 0.33 + r * Math.sin((2 * Math.PI * i) / S), z];
-    faces.push({ pts: Array.from({ length: S }, (_, i) => p(i, z1)), color: '#1d1f22', wheel: true });
-    for (let i = 0; i < S; i++) faces.push({ pts: [p(i, z0), p(i + 1, z0), p(i + 1, z1), p(i, z1)], color: '#2a2c30', wheel: true });
+  // Ends: the nose (grille, headlights) and the tail (lights).
+  const endFace = (ring, front) => {
+    const xs = ring[0][0]; const pts = front ? ring : [...ring].reverse();
+    faces.push({ pts, color });
+    const y0 = shape.clearance; const yt = top(xs);
+    const quad = (z0, z1, ya, yb, col, extra = {}) => faces.push({ pts: front ? [[xs + 0.004, ya, z0], [xs + 0.004, ya, z1], [xs + 0.004, yb, z1], [xs + 0.004, yb, z0]] : [[xs - 0.004, ya, z1], [xs - 0.004, ya, z0], [xs - 0.004, yb, z0], [xs - 0.004, yb, z1]], color: col, ...extra });
+    if (front) { quad(-0.36, 0.36, y0 + 0.2, Math.min(yt - 0.06, y0 + 0.5), GRILLE); quad(-0.86 * half(xs) / 0.8, -0.42, yt - 0.14, yt - 0.04, HEAD, { light: true }); quad(0.42, 0.86 * half(xs) / 0.8, yt - 0.14, yt - 0.04, HEAD, { light: true }); quad(-0.7, 0.7, y0 + 0.04, y0 + 0.14, TRIM); } else { quad(-0.9 * half(xs) / 0.8, -0.38, yt - 0.18, yt - 0.04, TAIL, { light: true }); quad(0.38, 0.9 * half(xs) / 0.8, yt - 0.18, yt - 0.04, TAIL, { light: true }); quad(-0.6, 0.6, y0 + 0.06, y0 + 0.16, TRIM); }
+  };
+  endFace(rings[0], false); endFace(rings[N], true);
+  // Side mirrors, at the base of the windshield.
+  for (const s of [-1, 1]) { const mx = gl.windshield[0] + (gl.windshield[1] - gl.windshield[0]) * 0.75; const my = belt(mx) + 0.04; const z0 = s * half(mx); const z1 = s * (half(mx) + 0.17);
+    faces.push({ pts: [[mx, my, z0], [mx, my, z1], [mx, my + 0.12, z1], [mx, my + 0.12, z0]], color: TRIM }); faces.push({ pts: [[mx - 0.12, my + 0.12, z0], [mx - 0.12, my + 0.12, z1], [mx, my + 0.12, z1], [mx, my + 0.12, z0]], color }); }
+  // Wheels: the tire's tread and sidewall, and a 5-spoke rim.
+  for (const wx of [ra, fa]) for (const side of [-1, 1]) {
+    const zIn = side * (half(wx) - 0.2); const zOut = side * (half(wx) + 0.02); const S = 20; const cy = R;
+    const p = (i, z, r = R) => [wx + r * Math.cos((2 * Math.PI * i) / S), cy + r * Math.sin((2 * Math.PI * i) / S), z];
+    faces.push({ pts: Array.from({ length: S }, (_, i) => p(i, zOut)), color: '#141518', wheel: true });
+    faces.push({ pts: Array.from({ length: S }, (_, i) => p(i, zOut + side * 0.005, R * 0.66)), color: '#9aa1a8', wheel: true });
+    for (let k = 0; k < 5; k++) { const a0 = (2 * Math.PI * k) / 5; const sp = (ang, r) => [wx + r * Math.cos(ang), cy + r * Math.sin(ang), zOut + side * 0.01];
+      faces.push({ pts: [sp(a0 - 0.18, R * 0.15), sp(a0 - 0.12, R * 0.62), sp(a0 + 0.12, R * 0.62), sp(a0 + 0.18, R * 0.15)], color: '#3a3f45', wheel: true }); }
+    for (let i = 0; i < S; i++) faces.push({ pts: [p(i, zIn), p(i + 1, zIn), p(i + 1, zOut), p(i, zOut)], color: '#202226', wheel: true });
   }
   return faces;
 }
@@ -56,8 +119,8 @@ export const yawToward = ([x, , z]) => Math.atan2(x * 0.6, Math.abs(z) < 0.2 ? 0
  * The viewer in `canvas`: { draw, select(part), zoomBy(f), setSeeThrough(on), destroy }. `parts`: [{ id, name, pos }];
  * `onPick(part)` when a dot is tapped.
  */
-export function carViewer(canvas, { color, parts, onPick = () => {} }) {
-  const ctx = canvas.getContext('2d'); const mesh = carMesh(color);
+export function carViewer(canvas, { color, parts, shape, onPick = () => {} }) {
+  const ctx = canvas.getContext('2d'); const mesh = carMesh(color, shape);
   const cam = { yaw: -0.7, pitch: 0.42, zoom: 70 }; let selected = null; let seeThrough = true; let pulse = 0; let raf = 0;
   const light = [0.4, 0.8, 0.45]; const ln = Math.hypot(...light); const L = light.map((v) => v / ln);
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(Math.min(255, v * f))); return `rgb(${c.join(',')})`; };
@@ -74,8 +137,8 @@ export function carViewer(canvas, { color, parts, onPick = () => {} }) {
       return { f, pts, depth, lit }; }).sort((p, q) => p.depth - q.depth);
     for (const { f, pts, lit } of drawn) {
       ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) ctx.lineTo(p[0], p[1]); ctx.closePath();
-      ctx.globalAlpha = seeThrough && !f.wheel ? (f.glass ? 0.25 : 0.42) : 1; ctx.fillStyle = shade(f.color, lit); ctx.fill();
-      ctx.globalAlpha = seeThrough ? 0.35 : 0.6; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 0.5; ctx.stroke();
+      ctx.globalAlpha = seeThrough && !f.wheel && !f.light ? (f.glass ? 0.3 : 0.45) : 1; ctx.fillStyle = f.light ? f.color : shade(f.color, f.glass ? 0.6 + lit * 0.5 : lit); ctx.fill();
+      ctx.globalAlpha = seeThrough ? 0.3 : 0.5; ctx.strokeStyle = f.glass ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.18)'; ctx.lineWidth = 0.5; ctx.stroke();
     }
     ctx.globalAlpha = 1;
     // The parts: a dot each (the chosen one large, pulsing, named).

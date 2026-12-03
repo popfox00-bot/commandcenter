@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "a52cd9f36a00",
+  "version": "4b166e810845",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -49,6 +49,9 @@ const PRECACHE = {
     "apps/inkling/public/vendor/anthropic-sdk.js",
     "apps/laundrytimer/cc-frame.css",
     "apps/laundrytimer/index.html",
+    "apps/lawschool/lawschool-core.js",
+    "apps/lawschool/lawschool.js",
+    "apps/lawschool/us-states.js",
     "apps/magic/magic.js",
     "apps/minecraft/design-3d.js",
     "apps/minecraft/design-core.js",
@@ -394,7 +397,7 @@ const PRECACHE = {
     "apps/garage/garage.js": "1e768a0ad32f",
     "apps/hidden/hidden.js": "fdd91ffc9bec",
     "apps/hub.js": "aab3406741a8",
-    "apps/index.js": "2b14464e9d99",
+    "apps/index.js": "5751c53fa78e",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -407,6 +410,9 @@ const PRECACHE = {
     "apps/inkling/public/vendor/anthropic-sdk.js": "ce58507bfd8f",
     "apps/laundrytimer/cc-frame.css": "33a784f13444",
     "apps/laundrytimer/index.html": "138f71b96ffc",
+    "apps/lawschool/lawschool-core.js": "2ef801684899",
+    "apps/lawschool/lawschool.js": "823ea7f004f7",
+    "apps/lawschool/us-states.js": "de468018b3cd",
     "apps/magic/magic.js": "070122829fe5",
     "apps/minecraft/design-3d.js": "ddc547fc0aa5",
     "apps/minecraft/design-core.js": "9a0388815adc",
@@ -580,7 +586,7 @@ const PRECACHE = {
     "lib/home-extras.js": "b4d997ac8d72",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
-    "lib/layout-sync.js": "865b4d659139",
+    "lib/layout-sync.js": "d409b07dd676",
     "lib/loupe.js": "9f45ced6847e",
     "lib/new-phone.js": "d352666068ce",
     "lib/passkey.js": "9fb4c80593ea",
@@ -603,7 +609,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "4c204d552f0f",
+    "styles.css": "8cba43fa6795",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -721,7 +727,7 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version.js": "8efa719c9002"
+    "version.js": "f6868a2c2b42"
   },
   "lazy": {
     "version": "05a267772c67",

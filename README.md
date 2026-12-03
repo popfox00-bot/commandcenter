@@ -1820,6 +1820,19 @@ for that model year, and the overall crash rating (↻ Look up again; built-in d
 
 Kept on this device, and on your others with Saved Files (it's part of your layout: Command Center/Layout.json).
 
+## Law School
+
+**Law School** (Productivity, ⚖️; `web/apps/lawschool/`, for now): the schools you applied to as pins on a map of the
+US, each coloured by its result (pending, accepted, waitlisted, denied), with a count of each. **＋** adds a school (its
+name and state); it's looked up on Wikipedia (and Wikidata) for its picture (made small and kept here), summary, place
+on the map and website, else pinned in the middle of its state. On the whole map, **tap a pin to set its result**;
+**tap a state to zoom in** on it (‹ All states to come back). Zoomed in, **tap a pin for the school**: its result, its
+picture and summary, its admission numbers (acceptance rate, LSAT and GPA 25th / median / 75th: entered from its ABA
+Standard 509 disclosure, which 📊 finds), its 🌐 website and Wikipedia. The list below the map does the same. The states
+are us-atlas's (public domain, US Census Bureau), drawn in Albers USA and simplified into `us-states.js` by
+`scripts/build-us-states.mjs`; pins use the same projection (`lawschool-core.js`, checked against d3-geo's). Kept on
+this device, and on your others with Saved Files (part of your layout).
+
 ## Calculator
 
 **Calculator** (Productivity, 🧮; `web/apps/calculator/`): a standard calculator laid out as a phone's: C /

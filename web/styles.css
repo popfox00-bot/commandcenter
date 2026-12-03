@@ -2322,3 +2322,36 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .gar-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 8px 0 0; }
 .gar-specs dt { font-weight: 600; color: var(--muted); font-size: .9rem; }
 .gar-specs dd { margin: 0; font-size: .92rem; }
+/* Law School: the map (states, pins by result), the result picker, a school's card. */
+.law { display: grid; gap: 12px; }
+.law-head h2 { margin: 0; } .law-head p { margin: 0; }
+.law-tally { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.law-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--idle-bg); font-size: .8rem; font-weight: 600; }
+.law-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.law-stage { padding: 6px; overflow: hidden; }
+.law-map { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.law-state { fill: var(--idle-bg); stroke: var(--surface); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .15s; }
+.law-state.has { fill: color-mix(in srgb, var(--primary) 18%, var(--idle-bg)); }
+.law-state:hover { fill: color-mix(in srgb, var(--primary) 30%, var(--idle-bg)); }
+.law-state.on { fill: color-mix(in srgb, var(--primary) 12%, var(--surface)); stroke: var(--primary); }
+.law-pin { cursor: pointer; }
+.law-pin.on circle:last-of-type { stroke: var(--text); }
+.law-pin-label { fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.law-status { display: grid; gap: 8px; }
+.law-status-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.law-status-btns .btn { justify-content: flex-start; gap: 8px; }
+.law-status-btns .btn.active { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.law-detail { display: grid; gap: 8px; }
+.law-detail h2 { margin: 0; } .law-detail > p { margin: 0; }
+.law-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; }
+.law-badge { white-space: nowrap; }
+.law-sub { margin: 4px 0 0; font-size: .92rem; }
+.law-stats { display: grid; gap: 8px; }
+.law-stats .field { margin: 0; }
+.law-range { display: grid; gap: 4px; }
+.law-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.law-three input, .law-stats input { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.law-add { display: grid; gap: 8px; } .law-add h2 { margin: 0; }
+.law-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.law-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.law-row-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

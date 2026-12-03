@@ -28,6 +28,7 @@ export const APPS = [
   { id: 'clock', name: 'Clock', icon: '🕐', tint: 'blue', note: 'World clock · Timer · Stopwatch', href: '#/clock', cat: 'productivity', load: () => import('./clock/clock.js') },
   { id: 'calculator', name: 'Calculator', icon: '🧮', tint: 'amber', note: 'Standard', href: '#/calculator', cat: 'productivity', load: () => import('./calculator/calculator.js') },
   { id: 'garage', name: 'Garage', icon: '🚗', tint: 'gray', note: 'Vehicles · Maintenance · 3D parts', href: '#/garage', cat: 'productivity', load: () => import('./garage/garage.js') },
+  { id: 'lawschool', name: 'Law School', icon: '⚖️', tint: 'blue', note: 'Applications on a map', href: '#/lawschool', cat: 'productivity', load: () => import('./lawschool/lawschool.js') },
   { id: 'storage', name: 'Storage', icon: '💾', tint: 'slate', note: 'This device · Google Drive', href: '#/storage', cat: 'productivity', load: () => import('./storage/storage.js') },
   { id: 'laundrytimer', name: 'Laundry Timer', icon: '🧺', tint: 'blue', note: 'Washer · Dryer', href: 'apps/laundrytimer/index.html', cat: 'productivity' },
   { id: 'rap', name: 'Rap', icon: '🎤', tint: 'purple', note: 'Write · Rhymes · Saved Songs', href: '#/rap', cat: 'creativity', load: () => import('./rap/rap.js') },

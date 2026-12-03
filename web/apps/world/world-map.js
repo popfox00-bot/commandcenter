@@ -17,14 +17,14 @@ export const STATE_CODES = { '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06
 export const VIEWS = { world: [10, 20, 1.2], Europe: [15, 52, 4.2], Asia: [90, 30, 2.2], Africa: [18, 2, 2.4], 'North America': [-95, 40, 2.2], 'South America': [-60, -20, 2.6], Oceania: [150, -18, 2.6], US: [-97, 39, 4] };
 
 /**
- * The map on `canvas`. opts: { region ('us' for the US only, flat), view: [lon, lat, zoom], fill(f, { colors, mix(colour, t) }) → colour | null
+ * The map on `canvas`. opts: { region ('us' for the US only), flat (never a globe: Trivia), view: [lon, lat, zoom], fill(f, { colors, mix(colour, t) }) → colour | null
  * for a country (or a state, on the US map), pins() → [{ id, lon, lat, label, color }], dots() → [{ at: [lon, lat],
  * color, label }], cities() → [{ name, lon, lat, iso2 }] (shown zoomed in), onTap({ lon, lat, country, state, pin,
  * city }) }. → { draw, flyTo, burst, view, destroy }.
  */
 export function worldMap(canvas, opts = {}) {
   const us = opts.region === 'us'; const ctx = canvas.getContext('2d');
-  let [lon, lat, zoom] = opts.view ?? (us ? [-96, 38, 1] : VIEWS.world);
+  const home = opts.view ?? (us ? [-96, 38, 1] : VIEWS.world); let [lon, lat, zoom] = home;
   let world = null; let states = null; let counties = null; let countiesAsked = false; let W = 0; let H = 0; let dpr = 1; let frame = 0; let bursts = [];
   const colors = {}; const readColors = () => { const cs = getComputedStyle(canvas); for (const k of ['surface', 'idle-bg', 'border', 'primary', 'text', 'muted', 'bg']) colors[k] = cs.getPropertyValue(`--${k}`).trim() || '#888'; };
   // (Canvas can't read CSS variables or color-mix: colours made here, `t` of `c` over the land's colour.)
@@ -42,7 +42,7 @@ export function worldMap(canvas, opts = {}) {
     const k = (W / (2 * Math.PI)) * zoom; const y = Math.max(-80, Math.min(80, lat));
     return geoEquirectangular().rotate([-lon, 0]).scale(k).translate([W / 2, H / 2 + (y * Math.PI / 180) * k]).precision(0.5);
   }
-  const globe = () => !us && zoom < GLOBE;
+  const globe = () => !us && !opts.flat && zoom < GLOBE;
   function globeR() { return Math.min(W, H) * 0.47 * (0.6 + 0.4 * Math.max(0, Math.min(1, (zoom - 0.5) / (GLOBE - 0.5)))); }
 
   function draw() { if (!frame) frame = requestAnimationFrame(paint); }
@@ -83,7 +83,7 @@ export function worldMap(canvas, opts = {}) {
 
   // ---- drag, pinch, wheel; a tap that didn't move is a tap ----
   const ptrs = new Map(); let lastTap = null; let moved = 0; let pinch = null; let anim = 0;
-  const clampZoom = (z) => Math.max(us ? 0.7 : 0.5, Math.min(us ? 14 : 60, z));
+  const clampZoom = (z) => Math.max(us ? 0.7 : opts.flat ? 1 : 0.5, Math.min(us ? 14 : 60, z));
   function pan(dx, dy) {
     if (!W) return;
     if (us) { lon -= dx / (W * 0.012 * zoom); lat += dy / (W * 0.0155 * zoom); return; }
@@ -135,6 +135,8 @@ export function worldMap(canvas, opts = {}) {
     },
     /** Zoom in or out a step (the + and − buttons). */
     zoomBy(f) { zoomAt(zoom * f, W / 2, H / 2); },
+    /** Back to where it opened (the whole map, or its region). */
+    reset() { this.flyTo(home[0], home[1], home[2]); },
     /** A small green burst at a place (or at the middle of a country's shape). */
     burst(at) { const sparks = Array.from({ length: 16 }, (_, i) => ({ a: (i / 16) * Math.PI * 2 + Math.random() * 0.3, v: 0.6 + Math.random() * 0.4, h: 110 + Math.random() * 40 })); bursts.push({ at, t0: performance.now(), sparks }); draw(); },
     centroid: (f) => geoCentroid(f),

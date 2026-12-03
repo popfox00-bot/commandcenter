@@ -47,13 +47,10 @@ export function capitalNames(cap) { return [cap, ...(CAPITAL_EXTRA[cap] ?? [])];
 /** A game in play: answers checked, found counted; done when all are found or time's up. */
 export function play(g, now = Date.now()) {
   const match = matcher(g.items); const found = new Set(); let ended = 0;
-  const all = g.items.map((i) => [i.key, i.names.flatMap(variants)]);
   return {
     game: g, startedAt: now, found,
     /** An answer: → { item } for a new one found, { again: item } if found already, or null. */
     answer(text) { const key = match(text); if (!key) return null; const item = g.items.find((i) => i.key === key); if (found.has(key)) return { again: item }; found.add(key); return { item }; },
-    /** Whether what's typed so far could still become a longer name not yet found ("Niger" → "Nigeria"): wait a moment then. */
-    ambiguous(text) { const n = norm(text); if (!n) return false; return all.some(([k, vs]) => !found.has(k) && vs.some((v) => v.length > n.length && v.startsWith(n))); },
     left(t = Date.now()) { return Math.max(0, GAME_MS - (t - now)); },
     get done() { return !!ended || found.size === g.items.length; },
     end(t = Date.now()) { ended ||= t; return { score: found.size, total: g.items.length, ms: Math.min(GAME_MS, ended - now), at: ended }; },

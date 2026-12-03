@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "353c5f440e7b",
+  "version": "e91883c24c94",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -565,10 +565,10 @@ const PRECACHE = {
     "apps/weather/weather.js": "762cdf6474f7",
     "apps/world/geo/countries.json": "681a96c0eade",
     "apps/world/geo/us-states.json": "aa7acbbcd830",
-    "apps/world/world-core.js": "2d10a69e5276",
+    "apps/world/world-core.js": "214e5964e967",
     "apps/world/world-data.js": "9f43071cb45f",
-    "apps/world/world-map.js": "77fc9e3aeced",
-    "apps/world/world.js": "2b2367fcdf94",
+    "apps/world/world-map.js": "9b05be85cbec",
+    "apps/world/world.js": "f695611ccbf9",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js": "8bf2209810bc",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js": "c3fe553ca7f2",
     "apps/worldatlas/assets/index-BXKEfvEt.css": "416124e7e89f",
@@ -775,7 +775,7 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version.js": "4ea018b1a0ba"
+    "version.js": "6f9eca585f8f"
   },
   "lazy": {
     "version": "cdf13e35dad4",
@@ -841,12 +841,12 @@ self.addEventListener('fetch', (e) => {
 
   // (The on-device models: kept the first time they're used, in this build's models cache.)
   if (PRECACHE.lazy.folders.some((d) => rel.startsWith(d))) {
-    e.respondWith(caches.open(LAZY).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    e.respondWith(caches.open(LAZY).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => (res.ok ? c.put(e.request, res.clone()).then(() => res, () => res) : res)))));
     return;
   }
   // (Socials' AI engine and voices: kept the first time they're used, in a cache of their own (not replaced with each version).)
   if (rel.startsWith('vendor/transformers/') || rel.startsWith('vendor/kokoro/')) {
-    e.respondWith(caches.open(AI_LIB).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    e.respondWith(caches.open(AI_LIB).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => (res.ok ? c.put(e.request, res.clone()).then(() => res, () => res) : res)))));
     return;
   }
   if (NETWORK_FIRST.has(rel)) {

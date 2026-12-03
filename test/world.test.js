@@ -1,5 +1,5 @@
 // World (world-core.js, world-data.js): answers matched however they're written (case, accents, "St", "Rep of", the
-// names a country goes by), the Trivia games and their sizes, a game played (found, again, "Niger" waiting for
+// names a country goes by), the Trivia games and their sizes, a game played (found, again, "Niger" then
 // "Nigeria", the clock, the end), high scores (more found first, then faster; ten kept), pins and their dates.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,11 +33,10 @@ test('the games: countries, US capitals, each continent\'s capitals', () => {
   assert.equal(game('nope'), null);
 });
 
-test('a game: found, found again, "Niger" waits for "Nigeria", the clock, the end', () => {
+test('a game: found, found again, "Niger" then "Nigeria", the clock, the end', () => {
   const t0 = 1_000_000; const p = play(game('countries'), t0);
   assert.equal(p.answer('france').item.label, 'France'); assert.ok(p.answer('France').again); assert.equal(p.answer('nowhere'), null);
-  assert.equal(p.ambiguous('niger'), true); assert.equal(p.ambiguous('nigeria'), false); assert.equal(p.ambiguous('dominica'), true); assert.equal(p.ambiguous('fra'), false, 'France found already');
-  assert.equal(p.answer('niger').item.label, 'Niger'); assert.equal(p.ambiguous('niger'), true); assert.equal(p.answer('nigeria').item.label, 'Nigeria');
+  assert.equal(p.answer('niger').item.label, 'Niger'); assert.ok(p.answer('niger').again, 'typing on past "niger"…'); assert.equal(p.answer('nigeria').item.label, 'Nigeria', '…to "nigeria"');
   assert.equal(p.left(t0 + 60_000), GAME_MS - 60_000); assert.equal(p.left(t0 + GAME_MS + 5), 0); assert.equal(clock(GAME_MS), '15:00'); assert.equal(clock(61_000), '1:01'); assert.equal(clock(400), '0:01');
   assert.equal(p.done, false); const r = p.end(t0 + 90_000); assert.deepEqual(r, { score: 3, total: 197, ms: 90_000, at: t0 + 90_000 }); assert.equal(p.done, true);
 });

@@ -55,13 +55,22 @@ test('World: a country tapped shows its bio; a pin with notes, a photo and a dat
   await page.getByRole('button', { name: 'Start' }).click();
   const box2 = page.getByLabel('Type a country');
   for (const [a, name] of [['ivory coast', 'Ivory Coast'], ['UK', 'United Kingdom'], ['uae', 'United Arab Emirates'], ['Rep of Congo', 'Republic of the Congo'], ['saint kitts', 'Saint Kitts and Nevis']]) { await box2.fill(a); await page.getByText(`✓ ${name}`, { exact: true }).waitFor(); assert.equal(await box2.inputValue(), ''); }
-  await box2.fill('niger'); await page.waitForTimeout(1200); // ("niger" could be "nigeria": taken after a pause)
-  await box2.fill('uk'); await page.getByText('United Kingdom: already found.').waitFor();
-  assert.equal(await page.getByLabel('Found').textContent(), '6 / 197');
+  // "Niger" taken the moment it's typed (cleared); then "Nigeria" typed on past it (found already: the box kept).
+  await box2.pressSequentially('niger'); await page.getByText('✓ Niger', { exact: true }).waitFor(); assert.equal(await box2.inputValue(), '');
+  await box2.pressSequentially('nigeri'); assert.equal(await box2.inputValue(), 'nigeri'); await box2.press('a'); await page.getByText('✓ Nigeria', { exact: true }).waitFor(); assert.equal(await box2.inputValue(), '');
+  await box2.fill('uk'); assert.equal(await box2.inputValue(), 'uk'); await box2.press('Enter'); await page.getByText('United Kingdom: already found.').waitFor(); assert.equal(await box2.inputValue(), '');
+  assert.equal(await page.getByLabel('Found').textContent(), '7 / 197');
+  // Its map zooms in but never becomes a globe; ⤢ Whole map puts it back.
+  const tm = page.locator('canvas.world-map'); const view0 = await tm.getAttribute('data-view');
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Zoom out' }).click();
+  assert.equal((await tm.getAttribute('data-view')).split(' ')[2], '1.00', 'no further out than the flat map');
+  await page.getByRole('button', { name: 'Zoom in' }).click(); await page.getByRole('button', { name: 'Zoom in' }).click(); await page.waitForTimeout(100);
+  assert.ok(Number((await tm.getAttribute('data-view')).split(' ')[2]) > 3);
+  await page.getByRole('button', { name: 'Reset zoom' }).click(); await page.waitForTimeout(800); assert.equal(await tm.getAttribute('data-view'), view0);
   assert.match(await page.getByLabel('Time left').textContent(), /^1[45]:\d\d$/);
   await page.getByRole('button', { name: 'Give up' }).click();
-  await page.getByText(/New best! You found 6 of 197/).waitFor();
-  assert.match(await page.getByRole('region', { name: 'High scores' }).textContent(), /6\/197/);
+  await page.getByText(/New best! You found 7 of 197/).waitFor();
+  assert.match(await page.getByRole('region', { name: 'High scores' }).textContent(), /7\/197/);
   // Europe's capitals.
   await page.getByRole('listitem').filter({ hasText: 'Europe capitals' }).click(); await page.getByRole('button', { name: 'Start' }).click();
   await page.getByLabel('Type a capital').fill('Paris'); await page.getByText('✓ Paris (France)').waitFor();

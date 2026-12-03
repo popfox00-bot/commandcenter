@@ -1836,7 +1836,7 @@ this device, and on your others with Saved Files (part of your layout).
 ## World
 
 **World** (Productivity, 🌍; `web/apps/world/`): the whole world on a map with its country borders. **Drag** to scroll
-it (it wraps round, east to west), **pinch, double-tap or scroll** to zoom (＋ / − too); zoomed far out it turns into a
+it (it wraps round, east to west), **pinch, double-tap or scroll** to zoom (＋ / − too; ⤢ back to the whole map); zoomed far out it turns into a
 **globe** you spin. Zoomed in on the US, its states show, and closer still its counties (`lazy/us-counties.json`,
 downloaded the first time and kept). Elsewhere, the 10 biggest cities of each of the 20 most populous countries show as
 you zoom in. **Map tab**: tap a country (any; the 50 most populous show their population rank) or a city for its
@@ -1847,8 +1847,8 @@ newest first. **Trivia tab**: Countries of the world (197), US state capitals (5
 Africa, North America, South America and Oceania. Start: 15 minutes, a text box and an empty map; each one you name
 fills in (a small green burst) and the count goes up. Names are matched whatever the case, accents or punctuation, with
 "St"/"Saint", "Rep of", "&"/"and", "The …" and the other names countries go by (UK, UAE, USA, DRC, Ivory Coast, Czech
-Republic, Burma, Holland…); a name that could still become a longer one ("Niger" → "Nigeria") waits for a pause or
-Enter. Give up (or time's up) and the missed ones show in red, listed below; the ten best results of each game (most
+Republic, Burma, Holland…); a name is taken the moment it's typed and the box cleared ("Niger" at once; keep typing past a found one for
+"Nigeria"). The Trivia maps zoom in (they stay flat, never a globe); ⤢ Whole map puts the view back. Give up (or time's up) and the missed ones show in red, listed below; the ten best results of each game (most
 found, then fastest) are kept. Pins (without their photos) and high scores are part of your layout, so they're on your
 other devices with Saved Files. Map data: world-atlas (Natural Earth, public domain) and us-atlas (US Census Bureau),
 simplified by `scripts/build-world-data.mjs`, which also writes `world-data.js` (names and capitals from

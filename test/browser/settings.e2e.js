@@ -119,7 +119,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.waitForSelector('#view-home:not([hidden])');
   assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Law School', 'World', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Inkling', 'Trade Desk', 'Games', 'Minecraft']);
   // Each in its category, in that order: Productivity, then Creativity.
-  assert.deepEqual(await page.$$eval('.home-cat', (cs) => cs.map((c) => `${c.querySelector('.home-cat-title').textContent}: ${[...c.querySelectorAll('.app-name')].map((n) => n.textContent).join(', ')}`)), ['Productivity: Draw, Notes, Files, Units, Clock, Calculator, Garage, Law School, Storage, Laundry Timer', 'Creativity: Rap, Socials, Inkling, Trade Desk', 'Games: Games, Minecraft']);
+  assert.deepEqual(await page.$$eval('.home-cat', (cs) => cs.map((c) => `${c.querySelector('.home-cat-title').textContent}: ${[...c.querySelectorAll('.app-name')].map((n) => n.textContent).join(', ')}`)), ['Productivity: Draw, Notes, Files, Units, Clock, Calculator, Garage, Law School, World, Storage, Laundry Timer', 'Creativity: Rap, Socials, Inkling, Trade Desk', 'Games: Games, Minecraft']);
   await page.reload();
   await page.waitForSelector('.app-tile');
   assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Law School', 'World', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Inkling', 'Trade Desk', 'Games', 'Minecraft'], 'kept after a reload');

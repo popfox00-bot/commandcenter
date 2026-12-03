@@ -20,7 +20,7 @@ export function mount(host) {
   const data = loadWorld(store.json(KEY, null)); const save = () => store.set(KEY, JSON.stringify(data));
   let scores = store.json(SCORES_KEY, {}) ?? {};
   let tab = 'map'; let adding = false; let mapStage = null; let mapView; let place = null; let pinId = null; let map = null; let tmap = null;
-  let gameId = 'countries'; let run = null; let result = null; let timer = 0; let wait = 0;
+  let gameId = 'countries'; let run = null; let result = null; let timer = 0;
   const urls = new Map(); const msg = el('p', { class: 'small', role: 'status' });
   const root = el('div', { class: 'world' }); host.append(root);
   // (The map stays put while the cards around it change: a tap, then another, lands on the same map.)
@@ -74,6 +74,7 @@ export function mount(host) {
     mapStage = el('div', { class: 'card world-stage' }, canvas,
       el('div', { class: 'world-tools' },
         addBtn,
+        el('button', { type: 'button', class: 'btn small-btn ghost', text: '⤢', 'aria-label': 'Reset zoom', title: 'Whole map', onclick: () => map.reset() }),
         el('span', { class: 'grow' }),
         el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoom out', text: '−', onclick: () => map.zoomBy(1 / 1.8) }),
         el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoom in', text: '+', onclick: () => map.zoomBy(1.8) })));
@@ -125,7 +126,7 @@ export function mount(host) {
     const canvas = el('canvas', { class: 'world-map', role: 'img', 'aria-label': `${g.name} map` });
     const found = run?.found ?? new Set(); const over = !run && result?.gameId === gameId; const reveal = over ? result.found : null;
     tmap?.destroy(); tmap = worldMap(canvas, {
-      region: g.region === 'us' ? 'us' : 'world', view: g.region === 'us' ? undefined : (VIEWS[g.region] ?? VIEWS.world),
+      region: g.region === 'us' ? 'us' : 'world', flat: true, view: g.region === 'us' ? undefined : (VIEWS[g.region] ?? VIEWS.world),
       fill: (f, k) => {
         if (g.region === 'us') { const code = STATE_CODES[f.id]; if (found.has(code) || reveal?.has(code)) return k.mix(GREEN, 0.4); return null; }
         const c = countryOf(f); if (!c) return null;
@@ -141,12 +142,12 @@ export function mount(host) {
     const count = el('div', { class: 'world-count', 'aria-live': 'polite', 'aria-label': 'Found' }, el('strong', { text: String(found.size) }), ` / ${g.items.length}`);
     const time = el('div', { class: 'world-clock', 'aria-label': 'Time left', text: clock(run ? run.left() : 15 * 60 * 1000) });
     const input = el('input', { type: 'text', class: 'world-answer', 'aria-label': g.kind === 'countries' ? 'Type a country' : 'Type a capital', placeholder: run ? (g.kind === 'countries' ? 'Type a country…' : 'Type a capital…') : 'Press Start', disabled: !run, autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
-    const tryIt = (force) => {
-      clearTimeout(wait); if (!run) return; const text = input.value; const m = run.answer.bind(run);
-      if (!force && run.ambiguous(text)) { wait = setTimeout(() => tryIt(true), 900); return; }
-      const r = m(text); if (!r) return;
+    // (A new one is taken the moment it's typed and the box cleared: "Niger" goes in at once; one found already
+    // doesn't stop you typing on, so "Nigeria" can follow. Enter on one found already says so and clears.)
+    const tryIt = (enter) => {
+      if (!run) return; const r = run.answer(input.value); if (!r) return;
+      if (r.again) { if (enter) { input.value = ''; msg.textContent = `${r.again.label}: already found.`; } return; }
       input.value = '';
-      if (r.again) { msg.textContent = `${r.again.label}: already found.`; return; }
       count.firstChild.textContent = String(run.found.size); msg.textContent = g.kind === 'countries' ? `✓ ${r.item.label}` : `✓ ${r.item.label}${r.item.country ? ` (${r.item.country})` : ''}`;
       const at = r.item.at ?? (() => { const c = byIso.get(r.item.iso2); const f = c && (tmap.countryAt(c.latlng ? [c.latlng[1], c.latlng[0]] : c.cap)); return f && countryOf(f)?.iso2 === c.iso2 ? tmap.centroid(f) : c?.latlng ? [c.latlng[1], c.latlng[0]] : c?.cap; })();
       tmap.draw(); if (at) tmap.burst(at); count.classList.remove('pop'); void count.offsetWidth; count.classList.add('pop');
@@ -163,14 +164,14 @@ export function mount(host) {
           run ? el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Give up', onclick: () => finish() }) : el('button', { type: 'button', class: 'btn primary', text: over ? 'Play again' : 'Start', onclick: () => { run = play(g); result = null; msg.textContent = 'Go!'; render(); } })),
         input,
         el('div', { class: 'world-stage' }, canvas,
-          el('div', { class: 'world-tools' }, el('span', { class: 'grow' }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoom out', text: '−', onclick: () => tmap.zoomBy(1 / 1.8) }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoom in', text: '+', onclick: () => tmap.zoomBy(1.8) }))),
+          el('div', { class: 'world-tools' }, el('button', { type: 'button', class: 'btn small-btn ghost', text: '⤢ Whole map', 'aria-label': 'Reset zoom', onclick: () => tmap.reset() }), el('span', { class: 'grow' }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoom out', text: '−', onclick: () => tmap.zoomBy(1 / 1.8) }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zoom in', text: '+', onclick: () => tmap.zoomBy(1.8) }))),
         over ? el('p', { class: 'world-result', text: `${result.isBest ? '🏆 New best! ' : ''}You found ${result.score} of ${result.total} in ${clock(result.ms)}.${result.score < result.total ? ' The ones you missed are in red.' : ''}` }) : null,
         over && result.score < result.total ? el('details', {}, el('summary', { text: `Missed (${result.total - result.score})` }), el('p', { class: 'small', text: g.items.filter((i) => !result.found.has(i.key)).map((i) => (i.country ? `${i.label} (${i.country})` : i.label)).join(', ') })) : null),
       el('section', { class: 'card', 'aria-label': 'High scores' }, el('h2', { text: 'High scores' }),
         list.length ? el('ol', { class: 'world-scores' }, list.map((s) => el('li', {}, el('strong', { text: `${s.score}/${s.total}` }), el('span', { text: clock(s.ms) }), el('span', { class: 'small muted', text: day(s.at) })))) : el('p', { class: 'small muted', text: 'No games yet.' })));
   }
   function finish() {
-    if (!run) return; clearInterval(timer); clearTimeout(wait); const g = run.game; const r = run.end(); const found = new Set(run.found); run = null;
+    if (!run) return; clearInterval(timer); const g = run.game; const r = run.end(); const found = new Set(run.found); run = null;
     const k = record(scores, g.id, r); scores = k.scores; store.set(SCORES_KEY, JSON.stringify(scores));
     result = { ...r, gameId: g.id, found, isBest: k.isBest }; msg.textContent = `Time! ${r.score} of ${r.total}.`; render();
   }
@@ -190,5 +191,5 @@ export function mount(host) {
     } else { fill(stageSlot); fill(cardsSlot, triviaPane()); }
   }
   render();
-  return () => { clearInterval(timer); clearTimeout(wait); map?.destroy(); tmap?.destroy(); for (const u of urls.values()) URL.revokeObjectURL(u); };
+  return () => { clearInterval(timer); map?.destroy(); tmap?.destroy(); for (const u of urls.values()) URL.revokeObjectURL(u); };
 }

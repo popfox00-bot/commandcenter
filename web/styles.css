@@ -2355,3 +2355,33 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .law-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .law-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
 .law-row-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* World */
+.world, .world-slot { display: grid; gap: 12px; } .world-slot:empty { display: none; }
+.world-head h2, .world-head p { margin: 0; } .world-head .segmented { margin-top: 10px; }
+.world-stage { position: relative; padding: 6px; overflow: hidden; }
+.world-map { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--bg); touch-action: none; cursor: grab; user-select: none; }
+@media (min-width: 720px) { .world-map { aspect-ratio: 16 / 9; } }
+.world-tools { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .world-tools .grow { flex: 1; }
+.world-pin, .world-place { display: grid; gap: 8px; } .world-pin h2, .world-place h2 { margin: 0; } .world-place p { margin: 0; }
+.world-pin .field { margin: 0; } .world-pin textarea { width: 100%; resize: vertical; }
+.world-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; } .world-photos:empty { display: none; }
+.world-photo { margin: 0; } .world-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.world-photo figcaption { display: flex; justify-content: space-between; align-items: center; padding-top: 2px; }
+.world-photo .linkish { border: 0; background: none; color: var(--muted); cursor: pointer; min-width: 32px; min-height: 32px; }
+.world-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; }
+.world-bio { line-height: 1.45; }
+.world-cities { display: grid; gap: 4px; } .world-cities .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.world-trivia { display: grid; gap: 12px; } .world-trivia h2 { margin: 0; }
+.world-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+.world-game { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.world-game.active { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); } .world-game:disabled { opacity: .55; cursor: default; }
+.world-play { display: grid; gap: 10px; } .world-play .world-stage { padding: 0; }
+.world-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .world-bar p { margin: 2px 0 0; }
+.world-clock { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; } .world-clock.low { color: #e5484d; }
+.world-count { font-size: 1.1rem; font-variant-numeric: tabular-nums; } .world-count strong { font-size: 1.6rem; color: #2fb344; }
+.world-count.pop strong { animation: world-pop .35s ease-out; } @keyframes world-pop { 40% { transform: scale(1.25); } } .world-count strong { display: inline-block; }
+.world-answer { width: 100%; font-size: 1.1rem; min-height: 46px; margin: 0; }
+.world-result { margin: 0; font-weight: 600; }
+.world-scores { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 4px; } .world-scores li span { margin-left: 10px; }
+@media (prefers-reduced-motion: reduce) { .world-count.pop strong { animation: none; } }

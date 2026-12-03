@@ -1833,6 +1833,27 @@ are us-atlas's (public domain, US Census Bureau), drawn in Albers USA and simpli
 `scripts/build-us-states.mjs`; pins use the same projection (`lawschool-core.js`, checked against d3-geo's). Kept on
 this device, and on your others with Saved Files (part of your layout).
 
+## World
+
+**World** (Productivity, 🌍; `web/apps/world/`): the whole world on a map with its country borders. **Drag** to scroll
+it (it wraps round, east to west), **pinch, double-tap or scroll** to zoom (＋ / − too); zoomed far out it turns into a
+**globe** you spin. Zoomed in on the US, its states show, and closer still its counties (`lazy/us-counties.json`,
+downloaded the first time and kept). Elsewhere, the 10 biggest cities of each of the 20 most populous countries show as
+you zoom in. **Map tab**: tap a country (any; the 50 most populous show their population rank) or a city for its
+picture and a short bio from Wikipedia, kept on this device after the first look (the country card lists its biggest
+cities). **📍 Add pin**, then tap the map: a pin named for the place, with notes, photos (made at most 1600 px and kept
+on this device, in IndexedDB) and a date: the day it was added, unless you give it one. Your places are listed below,
+newest first. **Trivia tab**: Countries of the world (197), US state capitals (50), and the capitals of Europe, Asia,
+Africa, North America, South America and Oceania. Start: 15 minutes, a text box and an empty map; each one you name
+fills in (a small green burst) and the count goes up. Names are matched whatever the case, accents or punctuation, with
+"St"/"Saint", "Rep of", "&"/"and", "The …" and the other names countries go by (UK, UAE, USA, DRC, Ivory Coast, Czech
+Republic, Burma, Holland…); a name that could still become a longer one ("Niger" → "Nigeria") waits for a pause or
+Enter. Give up (or time's up) and the missed ones show in red, listed below; the ten best results of each game (most
+found, then fastest) are kept. Pins (without their photos) and high scores are part of your layout, so they're on your
+other devices with Saved Files. Map data: world-atlas (Natural Earth, public domain) and us-atlas (US Census Bureau),
+simplified by `scripts/build-world-data.mjs`, which also writes `world-data.js` (names and capitals from
+world-countries, ODbL; cities from GeoNames, CC BY 4.0); drawn with d3-geo and topojson-client (ISC, in `web/vendor/`).
+
 ## Calculator
 
 **Calculator** (Productivity, 🧮; `web/apps/calculator/`): a standard calculator laid out as a phone's: C /

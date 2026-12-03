@@ -30,9 +30,14 @@ test('Reminders: turned on; a timer ending notifies (allowed); a deadline listed
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html#/settings`); await page.evaluate(() => navigator.serviceWorker.ready);
   await page.locator('summary', { hasText: 'Reminders' }).click();
-  await page.getByRole('button', { name: '🔔 Turn on reminders' }).click(); await page.getByText('🔔 On: notifications').waitFor();
-  await page.evaluate(() => { localStorage.setItem('cc.clock.timer', JSON.stringify({ end: Date.now() + 1500, total: 2 })); dispatchEvent(new Event('cc-reminders-changed')); });
-  await page.waitForFunction(async () => (await (await navigator.serviceWorker.ready).getNotifications()).some((n) => n.title === '⏲️ Time\'s up'), null, { timeout: 15000 });
+  // (Only where this browser grants notifications to a test: some headless builds don't.)
+  const granted = await page.evaluate(() => Notification.permission === 'granted');
+  await page.getByRole('button', { name: '🔔 Turn on reminders' }).click();
+  if (granted) {
+    await page.getByText('🔔 On: notifications').waitFor();
+    await page.evaluate(() => { localStorage.setItem('cc.clock.timer', JSON.stringify({ end: Date.now() + 1500, total: 2 })); dispatchEvent(new Event('cc-reminders-changed')); });
+    await page.waitForFunction(async () => (await (await navigator.serviceWorker.ready).getNotifications()).some((n) => n.title === '⏲️ Time\'s up'), null, { timeout: 15000 });
+  } else await page.getByText(/🔔 On: /).waitFor();
   assert.deepEqual(errors, []); await ctx.close();
   // Not allowed: listed on the home screen; ✓ and it's gone (and stays gone).
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });

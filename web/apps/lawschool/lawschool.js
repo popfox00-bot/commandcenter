@@ -8,6 +8,7 @@ import { WIDTH, HEIGHT, STATES } from './us-states.js';
 import { SCHOOLS as ABA, YEAR as ABA_YEAR } from './aba509.js';
 import { KEY, abaMatch, statsFor, STATUSES, statusOf, project, newSchool, loadSchools, tally, disclosureSearch, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
 import { remindersChanged } from '../../lib/reminders.js';
+import { takeIntent } from '../../lib/intents.js';
 
 css(new URL('./lawschool.css', import.meta.url));
 
@@ -78,9 +79,11 @@ export function mount(host) {
       msg);
   }
 
+  let prefill = null;
   function addForm() {
-    const name = el('input', { type: 'text', placeholder: 'e.g. University of Colorado Law School', 'aria-label': 'School name', autocomplete: 'off' });
-    const st = el('select', { 'aria-label': 'State' }, el('option', { value: '', text: 'State…' }), STATES.map((x) => el('option', { value: x.code, text: x.name })));
+    const name = el('input', { type: 'text', placeholder: 'e.g. University of Colorado Law School', 'aria-label': 'School name', autocomplete: 'off', value: prefill?.name ?? '' });
+    const st = el('select', { 'aria-label': 'State' }, el('option', { value: '', text: 'State…' }), STATES.map((x) => el('option', { value: x.code, text: x.name, selected: prefill?.state && (x.code.toLowerCase() === prefill.state.toLowerCase() || x.name.toLowerCase() === prefill.state.toLowerCase()) ? true : null })));
+    prefill = null;
     return el('form', { class: 'card law-add', onsubmit: async (e) => {
       e.preventDefault(); if (!name.value.trim()) { msg.textContent = 'Enter the school\'s name.'; return; } if (!st.value) { msg.textContent = 'Pick its state.'; return; }
       const sc = newSchool({ name: name.value, state: st.value }); data.schools.push(sc); adding = false; save(); msg.textContent = `Looking up ${sc.name}…`; render(); await lookUp(sc);
@@ -142,6 +145,11 @@ export function mount(host) {
         el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Remove', onclick: () => { if (!confirm(`Remove ${sc.name}?`)) return; data.schools = data.schools.filter((x) => x.id !== sc.id); picked = null; save(); render(); } })));
   }
 
+  // (From the assistant: a school shown (its result just set), or one to add, filled in.)
+  const intent = takeIntent('lawschool');
+  if (intent?.add) { adding = true; prefill = intent.add; }
+  const shown = intent?.pick && data.schools.find((x) => x.id === intent.pick);
+  if (shown) { zoom = shown.state; view = boxFor(shown.state); picked = shown.id; }
   render();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => drawMap()) : null; ro?.observe(svg);
   return () => { cancelAnimationFrame(anim); ro?.disconnect(); };

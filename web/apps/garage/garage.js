@@ -8,6 +8,7 @@ import { KEY, loadGarage, newVehicle, newFill, newExpense, mpgOf, costsOf, readR
 import { carViewer, shapeFor } from './garage-3d.js';
 import { remindersChanged } from '../../lib/reminders.js';
 import { idb } from '../../lib/idb.js';
+import { takeIntent } from '../../lib/intents.js';
 
 css(new URL('./garage.css', import.meta.url));
 
@@ -240,6 +241,7 @@ export function mount(host) {
       i ? el('p', { class: 'small muted', text: `From NHTSA, ${fmtDate(i.at)}.` }) : null);
   }
 
+  { const it = takeIntent('garage'); if (it?.tab && TABS.some(([id]) => id === it.tab)) tab = it.tab; }
   render();
   return () => { viewer?.destroy(); };
 }

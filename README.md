@@ -1875,6 +1875,38 @@ each is in). **Photos on all your devices**: with Saved Files encryption on and 
 Saved Files → World photos, encrypted (never sent unencrypted); one added on another device comes down when you open
 its pin, one removed goes from everywhere (`world-photos.js`). Pins from two devices are merged (both kept; the newer
 copy's notes; the photos of both).
+## Assistant
+
+**🎙️ Assistant** (at the top of every screen, or ⌘/Ctrl + K; `web/lib/assistant.js`): say or type an app and/or what to
+do, and it's done. It works out what you mean (`assistant-core.js`, tested on its own) from everything in Command
+Center: your apps (and what people call them), your Law School schools, World's Trivia games and countries, Settings'
+cards. Actions:
+- open any app, Socials' new post or messages, a Settings card, Home;
+- start a World Trivia game, show a country on the World map;
+- set a Law School school's result ("I got into Yale", "mark CU Boulder as waitlisted"), add a school;
+- start or cancel a timer, start or stop the stopwatch;
+- work out a sum ("18 percent of 64", "12 times 4 plus 3"; a small parser, no eval);
+- add a note or grocery items, log a Garage fill-up, turn reminders on or off.
+
+Several at once with "then". Words a phone mishears are matched loosely (a letter or two off). When it's sure, it does
+it (and says so, in the device's own voice, unless that's off); when it isn't, it shows the likely choices to tap, or
+asks you to say it another way. A Vault app asks for the Vault's password (or Face ID) in the panel first. Speech:
+on this device by Whisper tiny (English, about 40 MB, downloaded once when first used, after asking; run by
+Transformers.js in `assistant-asr-worker.js`, its network fenced like Socials' AI: nothing you say leaves the device),
+or, if chosen under ⚙ Listening, the browser's own recognition (quicker; the browser may send the sound to Apple or
+Google). Typing always works. Apps take what it asks of them when they open (`lib/intents.js`).
+
+## On a computer
+
+In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): three screens side by side, Productivity,
+Creativity and Games (as the home screen groups apps, your moves included), each with its own app open at once. An app
+opens on its group's screen and the others stay as they are; apps that are pages of their own (Games, Trade Desk…)
+open inside their screen. Each screen has ‹ back to its apps and ⤢ for more room; what's open is kept after a reload,
+and Home (the Dock's middle button) clears them. **🖥️ Spread over 3 monitors** opens screens 2 and 3 in windows of
+their own, each on another monitor where the browser allows it (Window Management; otherwise side by side to drag
+there). An app opened from the first window goes to its screen's window (BroadcastChannel); **Bring them back** closes
+them. The Dock and every app work as on the phone, and phones keep the phone layout.
+
 ## Reminders
 
 **Reminders** (Settings → 🔔 Reminders; `web/lib/reminders.js`), from the apps themselves, nothing sent anywhere:

@@ -10,6 +10,7 @@ import { updateToLatest } from './lib/update.js';
 import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
 import { scheduleLayoutSync } from './lib/layout-sync.js';
 import { loadBg, showBg } from './lib/bg-image.js';
+import { startDesk } from './lib/desk.js';
 
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
 let mountedApp = null;
@@ -130,6 +131,18 @@ async function route() {
   // (An app of the Vault, opened while it's locked: its password first, then on to where it was going.)
   if (isLocked(app) && !hiddenOpen()) { try { sessionStorage.setItem('cc.hidden.next', location.hash); } catch { /* private mode */ } location.replace('#/hidden'); return; }
   const view = section === 'jobs' ? 'jobs' : app ? 'app' : 'home';
+  // (On a computer: three screens, each app on its group's (lib/desk.js); Jobs as on the phone.)
+  if (desk) {
+    document.body.classList.toggle('desk-jobs', view === 'jobs');
+    if (view !== 'jobs') {
+      for (const node of Object.values(views)) node.hidden = true;
+      $('#title').textContent = 'Command Center'; $('#jobs-actions').hidden = true; $('#version').hidden = false; $('#home-settings').hidden = false;
+      setJobsActive(false); dock.draw(app?.id ?? '');
+      if (!(view === 'app' && app.id === 'socials')) showBg(null);
+      await desk.route(app, location.hash || '#/');
+      return;
+    }
+  }
   if (view !== 'home') editing = false;
   if (view === 'home') { renderHome(); scheduleLayoutSync(); } // the order may have changed in Settings (or on another device)
   for (const [name, node] of Object.entries(views)) node.hidden = name !== view;
@@ -202,9 +215,18 @@ $('#version').addEventListener('click', async () => {
 });
 $('#versions').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
+// (A computer: the three screens, set up before the first route.)
+const desk = startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, updatesCard });
+// (Grown from a phone-sized window to a computer's, or back: the layout that fits, after a reload.)
+if (typeof matchMedia === 'function' && !new URLSearchParams(location.search).get('screen')) { const mq = matchMedia('(min-width: 1400px) and (pointer: fine)'); mq.addEventListener?.('change', () => { if (!!desk !== mq.matches) location.reload(); }); }
 renderHome();
 window.addEventListener('hashchange', route);
 route();
+// The assistant (🎙️ at the top, ⌘/Ctrl + K): say or type what to do; its code loaded the first time it's used.
+let assistant = null;
+const assistantReady = () => (assistant ??= import('./lib/assistant.js').then((m) => { m.startAssistant({ apps: APPS, locked: isLocked, vaultOpen: hiddenOpen, again: () => { if (mountedApp) { mountedApp.unmount?.(); mountedApp = null; } route(); } }); return m; }));
+$('#assist').addEventListener('click', () => assistantReady().then((m) => m.openAssistant()));
+document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !assistant) { e.preventDefault(); assistantReady().then((m) => m.openAssistant({ listen: false })); } });
 // (The extras' weekly backup, when it's on and due: a little after opening, out of the way.)
 // (Your layout on all your devices, through Saved Files: on opening, on coming back to the app, after changes.)
 setTimeout(() => scheduleLayoutSync(0), 1500);

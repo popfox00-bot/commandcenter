@@ -1293,3 +1293,49 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .rem-text { flex: 1; display: grid; gap: 2px; color: var(--text); text-decoration: none; min-height: 44px; align-content: center; }
 .st-rem { display: grid; gap: 10px; } .st-rem .field { margin: 0; }
 .switch-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+
+/* The assistant (lib/assistant.js): 🎙️ at the top; its panel. */
+.assist-btn { margin-left: 4px; font-size: 1.05rem; }
+.version-tag + .assist-btn { margin-left: 0; }
+.asst { width: min(560px, calc(100vw - 24px)); max-height: min(86vh, 760px); padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); }
+.asst::backdrop { background: rgb(0 0 0 / .45); }
+.asst-box { display: grid; gap: 10px; padding: 14px 16px 16px; }
+.asst-head { display: flex; align-items: center; justify-content: space-between; } .asst-head h2 { margin: 0; font-size: 1.1rem; }
+.asst-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.asst-input { width: 100%; min-width: 0; margin: 0; min-height: 46px; font-size: 16px; }
+.asst-mic { width: 52px; height: 52px; border-radius: 50%; border: 0; font-size: 1.5rem; background: var(--idle-bg); cursor: pointer; }
+.asst-mic.on { background: #e5484d; animation: asst-pulse 1.2s ease-in-out infinite; }
+@keyframes asst-pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, #e5484d 25%, transparent); } }
+.asst-level { width: 6px; height: 40px; border-radius: 3px; background: linear-gradient(to top, #2fb344 calc(var(--lvl, 0) * 100%), var(--idle-bg) 0); }
+.asst-status { margin: 0; min-height: 1.2em; }
+.asst-results { display: grid; gap: 8px; } .asst-step { display: grid; gap: 4px; padding: 8px 10px; border-radius: 10px; background: var(--idle-bg); } .asst-step p { margin: 0; }
+.asst-done.ok { color: var(--ok); font-weight: 600; } .asst-done.bad { color: var(--bad); font-weight: 600; }
+.asst-answer { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.asst-choose, .asst-lock, .asst-ask { display: grid; gap: 6px; } .asst-choose .asst-opt { justify-content: flex-start; text-align: left; }
+.asst-more { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; } .asst-more input, .asst-lock input { margin: 0; min-width: 0; }
+.asst-try { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .asst-chip { min-height: 32px; font-size: .82rem; }
+.asst-opts .field { margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { .asst-mic.on { animation: none; } }
+
+/* On a computer (lib/desk.js): three screens side by side, each its own app; the Dock as ever along the bottom. */
+body.desk-on .view { max-width: none; }
+.desk-bar { display: none; }
+body.desk-on .desk-bar { display: flex; align-items: center; gap: 12px; padding: 6px 16px 0; }
+body.desk-on.desk-jobs .desk, body.desk-on.desk-jobs .desk-bar { display: none; }
+.desk { display: none; }
+body.desk-on .desk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 10px 12px calc(84px + env(safe-area-inset-bottom)); height: calc(100dvh - 58px); box-sizing: border-box; }
+body.desk-on .desk.one, body.desk-on .desk.spread { grid-auto-columns: minmax(0, 1fr); }
+.dscreen { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--border); border-radius: 16px; background: color-mix(in srgb, var(--surface) 70%, var(--bg)); overflow: hidden; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.dscreen[hidden] { display: none; }
+.dscreen.wide { grid-column: span 2; }
+.dscreen.current { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.dscreen-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface); min-height: 48px; }
+.dscreen-name { font-size: .95rem; } .dscreen-app { color: var(--muted); font-size: .9rem; } .dscreen-app:not(:empty)::before { content: '· '; }
+.dscreen-back { font-size: 1.4rem; text-decoration: none; color: var(--primary); padding: 0 6px; line-height: 1; } .dscreen-back[hidden] { display: none; }
+.dscreen-head .grow { flex: 1; }
+.dscreen-host { flex: 1; min-height: 0; overflow: auto; padding: 12px; overscroll-behavior: contain; }
+.dscreen.has-app:has(.dscreen-frame) .dscreen-host { padding: 0; overflow: hidden; }
+.dscreen-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+.dscreen-home { display: grid; gap: 12px; align-content: start; }
+.dscreen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+body.desk-single .desk { height: calc(100dvh - 58px); }

@@ -4,7 +4,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "cee4a92d6e8a",
+  "version": "a3dd2cc11a35",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -216,6 +216,7 @@ const PRECACHE = {
     "lib/home-extras.js",
     "lib/idb.js",
     "lib/image.js",
+    "lib/layout-sync.js",
     "lib/loupe.js",
     "lib/new-phone.js",
     "lib/passkey.js",

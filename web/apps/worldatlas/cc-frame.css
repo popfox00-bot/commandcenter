@@ -67,3 +67,7 @@ input, select, textarea { font-size: 16px !important; }
 .cc-worlds-new input, .cc-worlds-new select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
 .cc-worlds-new input::placeholder { color: var(--muted); }
 .cc-worlds-seed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.cc-worlds-backup { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.cc-worlds-backup strong { color: var(--text); }
+.cc-worlds-backup .cc-worlds-acts { justify-content: flex-start; }
+.cc-worlds-restore:empty { display: none; }

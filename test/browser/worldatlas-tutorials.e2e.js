@@ -227,6 +227,7 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
     return { ok: false, error: 'unknown' };
   };
   const URL_ = 'https://script.google.com/macros/s/test/exec';
+  const codes = () => files.filter((f) => /\.txt$/.test(f.name)); // (Map Art's; Layout.json goes there too)
   const device = async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
     await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
@@ -251,8 +252,8 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   await p1.getByText('🕘 Recent codes (1)').waitFor();
   await p1.waitForFunction(() => /☁️/.test(document.querySelector('.mab-recent-list li summary')?.textContent ?? ''));
   assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), /^castle · .+ · 1 command · ☁️$/);
-  assert.equal(files.length, 1); assert.match(files[0].name, /^castle \d{4}-\d\d-\d\d \d{4}\.txt$/); assert.equal(folders[0].name, 'Map Art codes');
-  const text = Buffer.from(files[0].data, 'base64').toString('utf8'); assert.ok(text.includes(cmd)); assert.match(text, /^Map Art code: castle\nUploaded: /); assert.ok(!/data:image|PNG/.test(text));
+  assert.equal(codes().length, 1); assert.match(codes()[0].name, /^castle \d{4}-\d\d-\d\d \d{4}\.txt$/); assert.ok(folders.some((f) => f.name === 'Map Art codes'));
+  const text = Buffer.from(codes()[0].data, 'base64').toString('utf8'); assert.ok(text.includes(cmd)); assert.match(text, /^Map Art code: castle\nUploaded: /); assert.ok(!/data:image|PNG/.test(text));
   // A code in several commands: Save Recent keeps them all as one entry.
   await p1.getByText('Code options').click(); await p1.getByLabel('Characters').selectOption('plain'); await p1.getByLabel('Piece length').selectOption('120');
   const parts = Number((await p1.getByLabel('Code size').textContent()).match(/^(\d+) commands/)?.[1] ?? 1); assert.ok(parts > 1, `${parts}`);
@@ -260,7 +261,7 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   await p1.waitForFunction(() => /^✅ Saved/.test(document.querySelector('[aria-label="Save status"]')?.textContent ?? ''));
   await p1.getByText('🕘 Recent codes (2)').waitFor();
   assert.match(await p1.locator('.mab-recent-list li summary').first().textContent(), new RegExp(`^castle · .+ · ${parts} commands · ☁️$`));
-  assert.equal(files.length, 2); assert.equal(Buffer.from(files[1].data, 'base64').toString('utf8').split('\n').filter((l) => l.startsWith('/mapart:build ')).length, parts);
+  assert.equal(codes().length, 2); assert.equal(Buffer.from(codes()[1].data, 'base64').toString('utf8').split('\n').filter((l) => l.startsWith('/mapart:build ')).length, parts);
   await p1.getByLabel('Characters').selectOption('compact'); await p1.getByLabel('Piece length').selectOption('450');
   await p1.locator('.mab-recent-list li summary').first().click(); await p1.getByRole('button', { name: 'Delete castle' }).first().click(); await p1.getByText('🕘 Recent codes (1)').waitFor();
   // Kept after a reload, and its command copies from the list.
@@ -272,7 +273,7 @@ test('Map Art Builder → 🕘 Recent codes: a copied code remembered (name and 
   await p2.getByText('🕘 Recent codes (1)').waitFor(); await p2.getByText('1 code from your other devices.').waitFor();
   await p2.locator('.mab-recent-list li summary').first().click(); assert.equal(await p2.locator('.mab-recent-list .mab-cmd').first().textContent(), cmd);
   // Deleted there: gone from Saved Files too.
-  await p2.getByRole('button', { name: 'Delete castle' }).click(); await p2.getByText('None yet: copy a code').waitFor(); assert.equal(files.length, 0);
+  await p2.getByRole('button', { name: 'Delete castle' }).click(); await p2.getByText('None yet: copy a code').waitFor(); assert.equal(codes().length, 0);
   await one.ctx.close(); await two.ctx.close();
 });
 
@@ -328,6 +329,49 @@ test('WorldAtlas → ⚙ Settings → 🌍 Worlds: named worlds, each with its o
   page.on('dialog', (d) => d.accept()); await settings();
   await page.getByRole('button', { name: 'Delete Speedrun' }).click(); await page.getByText('Deleted Speedrun.').waitFor();
   assert.deepEqual((await plain.evaluate(() => indexedDB.databases())).map((d) => d.name), ['worldatlas']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('WorldAtlas → 🌍 Worlds → ☁️ Backups: every world backed up to Saved Files; one restored after it was deleted, with its markers and seed', async () => {
+  const files = []; const folders = []; let n = 0;
+  const handle = (req) => {
+    if (req.action === 'folders') return { ok: true, folders: folders.map((f) => ({ id: f.id, name: f.name, path: f.name })) };
+    if (req.action === 'list') return { ok: true, files: files.filter((f) => f.folder === (req.folder ?? '')).map(({ id, name, type }) => ({ id, name, type, updated: '2026-12-03T10:00:00Z' })), folders: [], path: [] };
+    if (req.action === 'upload') { let fid = ''; if (req.folder) { let f = folders.find((x) => x.name === req.folder); if (!f) { f = { id: `d${++n}`, name: req.folder }; folders.push(f); } fid = f.id; } for (let i = files.length - 1; i >= 0; i--) if (files[i].folder === fid && files[i].name === req.name) files.splice(i, 1); files.push({ id: `f${++n}`, name: req.name, type: req.type, data: req.data, folder: fid }); return { ok: true, file: { id: `f${n}`, name: req.name } }; }
+    if (req.action === 'download') { const f = files.find((x) => x.id === req.id); return { ok: true, name: f.name, type: f.type, data: f.data }; }
+    return { ok: true, folder: 'Saved Files', version: 5 };
+  };
+  const URL_ = 'https://script.google.com/macros/s/test/exec';
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
+  await context.route(URL_, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(handle(JSON.parse(route.request().postData()))) }));
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
+  const plain = await context.newPage(); await plain.goto(`${origin}${BASE}decryption/decrypt.html`);
+  const addMarker = (db, name) => plain.evaluate(([d0, nm]) => new Promise((ok) => { const r = indexedDB.open(d0, 1); r.onsuccess = () => { const t = r.result.transaction('markers', 'readwrite'); const at = new Date().toISOString(); t.objectStore('markers').put({ id: `m-${nm}`, name: nm, categoryId: 'base', x: 1, y: null, z: 2, dim: 'overworld', notes: '', status: 'found', createdAt: at, updatedAt: at, showLinked: false }); t.oncomplete = () => { r.result.close(); ok(); }; }; }), [db, name]);
+  const settings = async () => { await page.getByRole('button', { name: 'Settings' }).click(); await page.locator('.cc-worlds-what').first().waitFor(); };
+  await page.goto(`${origin}${BASE}apps/worldatlas/index.html`);
+  // A second world with a marker.
+  await settings(); await page.getByLabel('New world name').fill('Island'); await page.getByLabel('New world seed').fill('777');
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Add and open' }).click()]);
+  const island = (await plain.evaluate(() => indexedDB.databases())).map((d) => d.name).find((x) => x !== 'worldatlas');
+  await addMarker(island, 'Island hut');
+  // ☁️ Back up all worlds: a file each in Saved Files/WorldAtlas worlds, in WorldAtlas's export format.
+  await settings(); await page.getByRole('button', { name: '☁️ Back up all worlds' }).click();
+  await page.getByText('☁️ Backed up 2 worlds to Saved Files (WorldAtlas worlds).').waitFor();
+  assert.deepEqual(files.map((f) => f.name).sort(), ['Island.worldatlas.json', 'My world.worldatlas.json']); assert.equal(folders[0].name, 'WorldAtlas worlds');
+  const isl = JSON.parse(Buffer.from(files.find((f) => f.name === 'Island.worldatlas.json').data, 'base64').toString('utf8'));
+  assert.equal(isl.format, 'worldatlas'); assert.equal(isl.settings.seed, '777'); assert.deepEqual(isl.markers.map((m) => m.name), ['Island hut']);
+  // Island deleted (from the first world), then restored: back with its seed and marker.
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Open My world' }).click()]);
+  await settings(); await page.getByRole('button', { name: 'Delete Island' }).click(); await page.getByText('Deleted Island.').waitFor();
+  await page.getByRole('button', { name: '⬇ Restore…' }).click();
+  await page.getByRole('button', { name: 'Restore Island' }).click();
+  await page.getByText('Restored Island (1 marker).').waitFor();
+  assert.match(await page.locator('.cc-worlds-list li', { hasText: 'Island' }).first().textContent(), /IslandSeed 777 · 1 marker/);
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Open Island' }).click()]);
+  await page.getByRole('button', { name: 'Markers' }).click(); await page.getByLabel('Search markers').waitFor();
+  assert.ok((await page.locator('.sheet.open').textContent()).includes('Island hut'));
   assert.deepEqual(errors, []);
   await context.close();
 });

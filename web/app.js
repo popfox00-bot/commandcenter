@@ -8,7 +8,8 @@ import { setJobsActive } from './jobs.js';
 import { VERSION, HISTORY } from './version.js';
 import { updatesCard } from './lib/home-extras.js';
 import { updateToLatest } from './lib/update.js';
-import { mountDock } from './lib/dock.js';
+import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
+import { scheduleLayoutSync } from './lib/layout-sync.js';
 import { loadBg, showBg } from './lib/bg-image.js';
 
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
@@ -29,12 +30,17 @@ function renderHome() {
   // (Without the ones hidden in Settings → Edit Home Screen.)
   const hidden = store.json(HOME_HIDDEN_KEY, []); const moved = store.json(HOME_CATS_KEY, {});
   const apps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, hidden));
+  const hiddenApps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => isHidden(a.id, hidden));
   const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name },
     el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }),
-    el('span', { class: 'app-name', text: a.name }));
+    el('span', { class: 'app-name', text: a.name }),
+    // (While editing: ✕ hides it from the home screen, ⭐ puts it in the Dock.)
+    editing ? el('button', { type: 'button', class: 'tile-act tile-hide', 'aria-label': `Hide ${a.name}`, text: '✕', onclick: (e) => { e.preventDefault(); e.stopPropagation(); setHidden(a.id, true); } }) : null,
+    editing && dockChoices(APPS).some((d) => d.id === a.id) ? el('button', { type: 'button', class: 'tile-act tile-dock', 'aria-label': `Put ${a.name} in the Dock`, text: '⭐', onclick: (e) => { e.preventDefault(); e.stopPropagation(); dockPicker(a); } }) : null);
   const grid = $('#app-grid'); grid.classList.toggle('editing', editing);
   grid.replaceChildren(...[
-    editing ? el('div', { class: 'home-edit-bar' }, el('span', { class: 'small muted', text: 'Drag apps to move them, into any category.' }), el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: () => setEditing(false) })) : null,
+    editing ? el('div', { class: 'home-edit-bar' }, el('span', { class: 'small muted', text: 'Drag apps to move them, into any category. ✕ hides one, ⭐ puts it in the Dock.' }), el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: () => setEditing(false) })) : null,
+    editing && hiddenApps.length ? el('div', { class: 'home-hidden', 'aria-label': 'Hidden apps' }, el('span', { class: 'small muted', text: 'Hidden:' }), ...hiddenApps.map((a) => el('button', { type: 'button', class: 'btn small', 'aria-label': `Show ${a.name}`, text: `+ ${a.icon} ${a.name}`, onclick: () => setHidden(a.id, false) }))) : null,
     ...CATEGORIES.filter((c) => c.id !== 'updates').map((c) => {
       const mine = apps.filter((a) => catOf(a, moved) === c.id);
       // (While editing, empty categories show too, so an app can be put in one.)
@@ -43,7 +49,23 @@ function renderHome() {
         el('div', { class: 'app-grid' }, ...mine.map(tile), editing && !mine.length ? el('p', { class: 'home-drop-here small muted', text: 'Drop apps here' }) : null)) : null;
     })].filter(Boolean));
 }
-function setEditing(on) { editing = on; renderHome(); }
+function setEditing(on) { editing = on; renderHome(); if (!on) scheduleLayoutSync(); }
+function setHidden(id, hide) {
+  const now = Array.isArray(store.json(HOME_HIDDEN_KEY, [])) ? store.json(HOME_HIDDEN_KEY, []) : [];
+  store.set(HOME_HIDDEN_KEY, JSON.stringify(hide ? [...new Set([...now, id])] : now.filter((x) => x !== id))); renderHome(); scheduleLayoutSync();
+}
+/** ⭐: which of the Dock's four places the app goes in (one already there swaps). */
+function dockPicker(app) {
+  const fav = dockFavorites(APPS); const names = ['Left 1', 'Left 2', 'Right 1', 'Right 2'];
+  const box = el('div', { class: 'home-dock-pick', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Put ${app.name} in the Dock` });
+  const close = () => box.remove();
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  box.append(el('div', { class: 'home-dock-pick-card card' },
+    el('strong', { text: `${app.icon} ${app.name} in the Dock: which place?` }),
+    el('div', { class: 'home-dock-pick-slots' }, fav.map((id, i) => { const was = APPS.find((a) => a.id === id); return el('button', { type: 'button', class: `btn${id === app.id ? ' primary' : ''}`, 'aria-label': `${names[i]} (now ${was?.name ?? 'empty'})`, text: `${names[i]} · ${was ? `${was.icon} ${was.name}` : 'empty'}`, onclick: () => { setFavorite(APPS, i, app.id); window.dispatchEvent(new Event('cc-dock')); close(); scheduleLayoutSync(); } }); })),
+    el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: close })));
+  document.body.append(box);
+}
 /** The order and categories as the tiles now stand on the screen, kept. */
 function saveHomeFromScreen() {
   const grid = $('#app-grid'); const shown = []; const moved = { ...store.json(HOME_CATS_KEY, {}) };
@@ -62,7 +84,7 @@ function saveHomeFromScreen() {
   grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.app-tile')) e.preventDefault(); });
   grid.addEventListener('click', (e) => { if (editing && e.target.closest('.app-tile')) e.preventDefault(); });
   grid.addEventListener('pointerdown', (e) => {
-    const t = e.target.closest('.app-tile'); if (!t || e.button > 0) return;
+    const t = e.target.closest('.app-tile'); if (!t || e.button > 0 || e.target.closest('.tile-act')) return;
     if (editing) { startDrag(t, e); return; }
     // (A long press: half a second without moving.)
     press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { press = null; navigator.vibrate?.(15); setEditing(true); }, 500) };
@@ -79,7 +101,7 @@ function saveHomeFromScreen() {
       over.parentNode.insertBefore(drag.tile, after ? over.nextSibling : over);
     } else { const g = over.querySelector('.app-grid'); if (g && !g.contains(drag.tile)) { g.querySelector('.home-drop-here')?.remove(); g.append(drag.tile); } }
   }, { passive: false });
-  const end = () => { cancelPress(); if (!drag) return; drag.ghost.remove(); drag.tile.classList.remove('dragging'); drag = null; saveHomeFromScreen(); renderHome(); };
+  const end = () => { cancelPress(); if (!drag) return; drag.ghost.remove(); drag.tile.classList.remove('dragging'); drag = null; saveHomeFromScreen(); renderHome(); scheduleLayoutSync(); };
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) setEditing(false); });
   function startDrag(t, e) {
@@ -98,7 +120,7 @@ async function route() {
   if (isLocked(app) && !hiddenOpen()) { try { sessionStorage.setItem('cc.hidden.next', location.hash); } catch { /* private mode */ } location.replace('#/hidden'); return; }
   const view = section === 'jobs' ? 'jobs' : app ? 'app' : 'home';
   if (view !== 'home') editing = false;
-  if (view === 'home') renderHome(); // the order may have changed in Settings
+  if (view === 'home') { renderHome(); scheduleLayoutSync(); } // the order may have changed in Settings (or on another device)
   for (const [name, node] of Object.entries(views)) node.hidden = name !== view;
   // An app inside another (Files' Photo Editor…, Magic's Downloads…): its own name, and back to
   // the one it's in.
@@ -167,6 +189,11 @@ renderHome();
 window.addEventListener('hashchange', route);
 route();
 // (The extras' weekly backup, when it's on and due: a little after opening, out of the way.)
+// (Your layout on all your devices, through Saved Files: on opening, on coming back to the app, after changes.)
+setTimeout(() => scheduleLayoutSync(0), 1500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleLayoutSync(500); });
+window.addEventListener('cc-dock', () => scheduleLayoutSync());
+window.addEventListener('cc-layout', () => { if (!$('#view-home').hidden) renderHome(); });
 setTimeout(() => { import('./lib/extras-backup.js').then((m) => m.autoBackup()).catch(() => {}); }, 15000);
 
 // Service worker: offline support and updates. A new version installs in the background and then

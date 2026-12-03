@@ -7,6 +7,8 @@
 
 import { el, store } from '../../lib/dom.js';
 import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, isHidden } from '../index.js';
+import { scheduleLayoutSync, state as layoutState } from '../../lib/layout-sync.js';
+import { connected as connectedFiles } from '../../lib/saved-files.js';
 import { dockFavorites, dockChoices, setFavorite, dockIcon, dockTucked, setDockTucked } from '../../lib/dock.js';
 import { savedFilesSettings } from '../../lib/saved-files-setup.js';
 import { snapshot, clearErrors, onDiag } from '../../lib/diag.js';
@@ -41,6 +43,14 @@ export function mount(host) {
     custom.value = bg ?? (matchMedia('(prefers-color-scheme: dark)').matches ? '#0f1115' : '#f6f7f9');
     const preset = theme.PRESETS.find((p) => p.bg === bg);
     status.textContent = bg ? `Background: ${preset ? preset.name : bg.toUpperCase()}. Text and cards adjust to stay readable.` : 'Background: follows the phone\'s light or dark mode.';
+  }
+
+  // (Your layout on all your devices: what it says, and Sync now.)
+  function layoutSyncNote() {
+    const p = el('p', { class: 'small muted', 'aria-label': 'Layout sync' });
+    const say = () => { const st = layoutState(); p.textContent = connectedFiles() ? `Your home screen, Dock, Map Art options and WorldAtlas worlds are kept the same on all your devices through Saved Files (Command Center/Layout.json).${st.checked ? ` Last checked ${new Date(st.checked).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` : ''}` : 'Connect Saved Files to keep your home screen, Dock, Map Art options and WorldAtlas worlds the same on all your devices.'; };
+    say();
+    return el('div', { class: 'st-layout-sync' }, p, connectedFiles() ? el('button', { type: 'button', class: 'btn', text: '↻ Sync layout now', onclick: async (e) => { e.target.disabled = true; p.textContent = 'Syncing…'; const r = await scheduleLayoutSync(0); say(); if (r === 'taken') { p.textContent += ' Updated from another device.'; drawHome(); } else if (r === null) p.textContent += ' Couldn\'t reach Saved Files just now.'; e.target.disabled = false; } }) : null);
   }
 
   // ---------- Edit Home Screen ----------
@@ -120,7 +130,8 @@ export function mount(host) {
   const homeBody = el('div', {},
     el('p', { class: 'small muted', text: 'The order of the apps on the home screen (drag ☰), and which show there (the switch). Saved on this phone only.' }),
     homeList, homeNote,
-    el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); localStorage.removeItem(HOME_CATS_KEY); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })));
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); localStorage.removeItem(HOME_CATS_KEY); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })),
+    layoutSyncNote());
   const bgBody = el('div', {},
     el('p', { class: 'small muted', text: 'Used across the whole app. Saved on this phone only.' }),
     grid,

@@ -7,10 +7,13 @@
 //   open. It keeps counting if you leave the Clock.
 // - Stopwatch: start, stop, laps (the fastest and slowest marked), reset; it keeps running if you leave.
 
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { DEFAULT_CLOCKS, searchPlaces, partsIn, offsetMin, diffLabel, dayLabel, hm12, validZone } from '../../lib/places.js';
 import { dragHandle, sortable, moved } from '../../lib/drag-sort.js';
 import { sceneOf, skyOf, sceneSvg } from './scenes.js';
+import { remindersChanged } from '../../lib/reminders.js';
+
+css(new URL('./clock.css', import.meta.url));
 
 const PLACES_KEY = 'cc.clock.places';
 const TIMER_KEY = 'cc.clock.timer';
@@ -91,7 +94,8 @@ export function mount(host) {
   // ---- Timer
   let timer = store.json(TIMER_KEY, null); // { end, total } running | { left, total } paused | null
   let ringing = null;
-  const saveTimer = () => store.set(TIMER_KEY, JSON.stringify(timer ?? null));
+  // (A reminder when it's done, even with the app in the background: lib/reminders.js.)
+  const saveTimer = () => { store.set(TIMER_KEY, JSON.stringify(timer ?? null)); remindersChanged(); };
   const left = () => (timer ? (timer.end ? (timer.end - Date.now()) / 1000 : timer.left) : 0);
   function ring() {
     if (ringing) return;

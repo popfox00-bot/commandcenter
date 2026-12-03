@@ -7,10 +7,12 @@
 // screenshot. Untitled songs get a title from what they're about. Songs are kept on this phone.
 // Everything works offline (dictation uses the phone's speech recognition). Routes: #/rap, #/rap/songs.
 
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { parseWords, tokens, syllables, rhymesFor, buildModel, nextWords, completeLine, nextLines, rhymeLetters, schemeName, rhymeOptions, rhymeScheme, themesOf, smartTitle } from './rap-core.js';
 import { importLyrics, IMPORT_ACCEPT } from './rap-import.js';
 import { LINES, ENDINGS } from './rap-corpus.js';
+
+css(new URL('./rap.css', import.meta.url));
 
 const SONGS_KEY = 'cc.rap.songs';
 const CURRENT_KEY = 'cc.rap.current';
@@ -178,7 +180,7 @@ export function mount(host) {
     const bar = el('div', { class: 'row space rap-bar' },
       el('div', { class: 'row rap-title-row' }, titleInput, useTitle),
       el('div', { class: 'row' },
-        el('span', { class: 'rap-scheme', title: 'Rhyme scheme of the last lines', 'aria-label': 'Rhyme scheme' }),
+        el('span', { class: 'rap-scheme', title: 'Rhyme scheme of the last lines', role: 'note', 'aria-label': 'Rhyme scheme' }),
         mic,
         el('button', { class: `chip${explicit ? ' active' : ''}`, 'aria-pressed': String(explicit), title: 'Explicit words in suggestions', text: '🅴', onclick: (e) => { explicit = !explicit; store.set(EXPLICIT_KEY, explicit ? 'on' : 'off'); e.currentTarget.classList.toggle('active', explicit); e.currentTarget.setAttribute('aria-pressed', String(explicit)); suggest(); } }),
         el('button', { class: 'btn small-btn ghost', text: 'New ▸', onclick: newMenu })));
@@ -210,7 +212,7 @@ export function mount(host) {
         };
         input.addEventListener('click', follow);
         input.addEventListener('keyup', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') follow(); });
-        return el('div', { class: 'rap-row is-current' }, letter, input, el('span', { class: 'rap-syl', 'aria-label': 'Syllables' }), ...noteParts(i));
+        return el('div', { class: 'rap-row is-current' }, letter, input, el('span', { class: 'rap-syl', role: 'note', 'aria-label': 'Syllables' }), ...noteParts(i));
       }
       const d = i - at;
       const words = text.split(/(\s+)/).map((part) => (/\S/.test(part) ? el('span', { class: 'rap-word', text: part }) : part));

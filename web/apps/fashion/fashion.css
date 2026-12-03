@@ -1,0 +1,24 @@
+/* fashion: its styles, loaded when it opens (split from styles.css; the shared ones stay there). */
+.fa-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fa-slot { display: grid; justify-items: center; gap: 6px; padding: 12px; text-align: center; cursor: pointer; }
+.fa-thumb { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--idle-bg); }
+.fa-empty { display: grid; place-items: center; font-size: 2.4rem; }
+.fa-stage { display: flex; justify-content: center; background: var(--idle-bg); border-radius: var(--radius); overflow: hidden; }
+.fa-canvas { display: block; max-width: 100%; max-height: 62vh; width: auto; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fa-tunes { display: grid; gap: 4px; }
+.fa-tune { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: 8px; }
+.fa-range { width: 100%; }
+.fa-more { border: 1px solid var(--line, var(--border)); border-radius: var(--radius); padding: 4px 12px; background: var(--surface); }
+.fa-more[open] { padding-bottom: 12px; display: grid; gap: 10px; }
+.fa-found { display: grid; gap: 6px; }
+.fa-found-row { gap: 10px; }
+.fa-found-item { flex: none; display: grid; justify-items: center; gap: 4px; padding: 6px; border-radius: 12px; border: 1px solid var(--line, var(--border)); background: var(--surface); color: var(--text); min-width: 84px; }
+.fa-found-item.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.fa-saved { position: relative; flex: none; }
+.fa-saved-del { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.8rem; line-height: 1; }
+.fa-who { display: grid; gap: 6px; }
+.fa-who .chips { gap: 8px; }
+.fa-who-item { flex: none; display: grid; justify-items: center; gap: 2px; padding: 4px; border-radius: 999px 999px 12px 12px; border: 1px solid var(--line, var(--border)); background: var(--surface); color: var(--text); min-width: 56px; }
+.fa-who-item.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.fa-check-item { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; margin: 8px 0; }
+.fa-check-item p { margin: 0 0 6px; }

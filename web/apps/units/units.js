@@ -3,9 +3,11 @@
 // every other unit of that kind under it. Currency by the day's rates (European Central Bank, through
 // frankfurter.app; else open.er-api.com), kept on this phone so it works offline with the last ones loaded.
 
-import { el, store } from '../../lib/dom.js';
+import { css, el, store } from '../../lib/dom.js';
 import { KINDS, CURRENCIES, convert, convertMoney, show, parseRates } from './units-core.js';
 import { PLACES, DEFAULT_CLOCKS, searchPlaces, localZone, partsIn, instantOf, offsetMin, diffLabel, hm12 } from '../../lib/places.js';
+
+css(new URL('./units.css', import.meta.url));
 
 const PREFS = 'cc.units.prefs';
 /** Each kind's icon on its tab. */

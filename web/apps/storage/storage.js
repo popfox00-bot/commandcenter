@@ -8,10 +8,12 @@
 // - What limits uploads to Drive, and what encryption does to storage, explained with the numbers.
 // Sizes over 1,000 MB are shown in GB.
 
-import { el } from '../../lib/dom.js';
+import { css, el } from '../../lib/dom.js';
 import { usage, clearGroup, bar, human, APP_LIMITS } from '../../lib/storage-usage.js';
 import { connected } from '../../lib/saved-files.js';
 import { slices, pct, tallyDrive, itemName, VAULT_OVERHEAD, SOCIALS_OVERHEAD, DRIVE_FILE_MAX } from './storage-core.js';
+
+css(new URL('./storage.css', import.meta.url));
 
 const SVG = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, String(v)); for (const c of kids) if (c) n.append(c); return n; };

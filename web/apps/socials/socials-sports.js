@@ -30,7 +30,9 @@ export function sportsFront(host, { onAdmin }) {
 
   const root = el('div', { class: 'sp' });
   const bar = el('div', { class: 'sp-top' });
-  const chips = el('div', { class: 'sp-chips', role: 'tablist', 'aria-label': 'Leagues' });
+  // (The league tabs, then the area picker beside them in the same row: only tabs inside the tab list.)
+  const tabs = el('div', { class: 'sp-tabs', role: 'tablist', 'aria-label': 'Leagues' });
+  const chips = el('div', { class: 'sp-chips' }, tabs);
   const status = el('p', { class: 'sp-status small muted', 'aria-live': 'polite' });
   const list = el('div', { class: 'sp-feed' });
   const sheet = el('div', { class: 'sp-sheet', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' });
@@ -142,8 +144,8 @@ export function sportsFront(host, { onAdmin }) {
         el('button', { type: 'button', class: 'sp-icon', 'aria-label': 'Refresh', text: '↻', onclick: refresh }),
         el('button', { type: 'button', class: 'sp-icon', 'aria-label': 'Settings', text: '⚙', onclick: openSheet })));
     const anyPrime = Object.values(feed).some((p) => p.primetime && !prefs.off.includes(p.league));
-    fill(chips, [['all', 'All', '🔥'], ...(anyPrime ? [['prime', 'Primetime', '📺']] : []), ...leagues()].map(([id, label, emoji]) => el('button', { type: 'button', role: 'tab', class: `sp-chip${prefs.league === id ? ' on' : ''}`, 'aria-selected': String(prefs.league === id), text: `${emoji} ${label}`, onclick: () => { prefs.league = id; keepPrefs(); draw(); } })));
-    chips.append(areaChip());
+    fill(tabs, [['all', 'All', '🔥'], ...(anyPrime ? [['prime', 'Primetime', '📺']] : []), ...leagues()].map(([id, label, emoji]) => el('button', { type: 'button', role: 'tab', class: `sp-chip${prefs.league === id ? ' on' : ''}`, 'aria-selected': String(prefs.league === id), text: `${emoji} ${label}`, onclick: () => { prefs.league = id; keepPrefs(); draw(); } })));
+    fill(chips, tabs, areaChip());
     if (prefs.league !== 'all' && prefs.league !== 'prime' && prefs.league !== 'area' && prefs.off.includes(prefs.league)) prefs.league = 'all';
     const area = prefs.league === 'area' ? areaById(prefs.area) : null; if (prefs.league === 'area' && !area) prefs.league = 'all';
     const posts = feedOrder(feed).filter((p) => (prefs.league === 'all' ? !prefs.off.includes(p.league) : prefs.league === 'prime' ? p.primetime && !prefs.off.includes(p.league) : area ? inArea(p, area) && !prefs.off.includes(p.league) : p.league === prefs.league));

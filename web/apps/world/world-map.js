@@ -1,6 +1,7 @@
 // World, the map: the whole world drawn on a canvas with its country borders. Drag to scroll it (it goes round and
 // round, east to west), pinch, double-tap or scroll to zoom; zoomed far out it becomes a globe you spin. Zoomed in on the US its
-// states show, and closer still its counties (loaded the first time); elsewhere, the big cities. Pins, the found
+// states show, and closer still its counties (loaded the first time); in any other country, its states or provinces
+// (each country's loaded the first time), and the big cities. Pins, the found
 // countries and capitals of a Trivia game, and a small green burst for each right answer, drawn on top.
 import { geoPath, geoEquirectangular, geoOrthographic, geoAlbersUsa, geoContains, geoDistance, geoCentroid } from '../../vendor/d3/d3-geo.min.mjs';
 import { feature, mesh } from '../../vendor/topojson/index.js';
@@ -25,7 +26,9 @@ export const VIEWS = { world: [10, 20, 1.2], Europe: [15, 52, 4.2], Asia: [90, 3
 export function worldMap(canvas, opts = {}) {
   const us = opts.region === 'us'; const ctx = canvas.getContext('2d');
   const home = opts.view ?? (us ? [-96, 38, 1] : VIEWS.world); let [lon, lat, zoom] = home;
-  let world = null; let states = null; let counties = null; let countiesAsked = false; let W = 0; let H = 0; let dpr = 1; let frame = 0; let bursts = [];
+  let world = null; let states = null; let counties = null; let countiesAsked = false;
+  // (Other countries' states and provinces: each country's the first time you zoom in on it (lazy/admin1/), then kept.)
+  const regions = new Map(); let regionIndex = null; fetch(new URL('lazy/admin1/index.json', BASE)).then((r) => r.json()).then((j) => { regionIndex = j; }).catch(() => {}); let W = 0; let H = 0; let dpr = 1; let frame = 0; let bursts = [];
   const colors = {}; const readColors = () => { const cs = getComputedStyle(canvas); for (const k of ['surface', 'idle-bg', 'border', 'primary', 'text', 'muted', 'bg']) colors[k] = cs.getPropertyValue(`--${k}`).trim() || '#888'; };
   // (Canvas can't read CSS variables or color-mix: colours made here, `t` of `c` over the land's colour.)
   const rgb = (c) => { ctx.fillStyle = '#000'; ctx.fillStyle = c; const v = ctx.fillStyle; if (v[0] === '#') return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)); return v.match(/[\d.]+/g).slice(0, 3).map(Number); };
@@ -63,6 +66,14 @@ export function worldMap(canvas, opts = {}) {
     if ((us ? zoom >= 2.2 : zoom >= 9 && usInView())) {
       if (counties) { ctx.beginPath(); path(counties.borders); ctx.strokeStyle = colors.border; ctx.globalAlpha = 0.55; ctx.lineWidth = 0.5; ctx.stroke(); ctx.globalAlpha = 1; }
       else if (!countiesAsked) { countiesAsked = true; load('lazy/us-counties.json', 'counties').then((d) => { counties = d; draw(); }).catch(() => { countiesAsked = false; }); }
+    }
+    if (!us && !globe() && zoom >= 3.5 && regionIndex && opts.isoOf) {
+      // (The country in the middle of the screen: its regions fetched; every one fetched so far drawn.)
+      const mid = p.invert?.([W / 2, H / 2]); const f = mid && world?.features.find((x) => geoContains(x, mid)); const iso = f && opts.isoOf(f);
+      if (iso && iso !== 'US' && regionIndex[iso] && !regions.has(iso)) { regions.set(iso, null); load(`lazy/admin1/${iso}.json`, 'regions').then((d) => { regions.set(iso, d); draw(); }).catch(() => regions.delete(iso)); }
+      ctx.strokeStyle = colors.muted; ctx.globalAlpha = 0.55; ctx.lineWidth = zoom >= 8 ? 1 : 0.7;
+      for (const d of regions.values()) if (d) { ctx.beginPath(); path(d.borders); ctx.stroke(); }
+      ctx.globalAlpha = 1;
     }
     if (states && (us ? zoom >= 2.2 : usInView())) { ctx.beginPath(); path(states.borders); ctx.strokeStyle = colors.muted; ctx.globalAlpha = 0.7; ctx.lineWidth = zoom >= 9 ? 1.4 : 0.9; ctx.stroke(); ctx.globalAlpha = 1; }
     const visible = (at) => { if (globe() && geoDistance(at, [lon, lat]) > Math.PI / 2 - 0.02) return null; const xy = p(at); return xy && xy[0] > -20 && xy[0] < W + 20 && xy[1] > -20 && xy[1] < H + 20 ? xy : null; };
@@ -120,6 +131,7 @@ export function worldMap(canvas, opts = {}) {
     if (opts.cities && zoom >= 3.2 && !us) out.city = opts.cities().find((c) => near(c, 12)) ?? null;
     if (world && !us) out.country = world.features.find((f) => geoContains(f, at)) ?? null;
     if (states && (us || zoom >= 3)) out.state = states.features.find((f) => geoContains(f, at)) ?? null;
+    if (!us && zoom >= 3.5) for (const d of regions.values()) { const r = d?.features.find((f) => geoContains(f, at)); if (r) { out.region = r; break; } }
     return out;
   }
   function tap(xy) { const h = hit(xy); if (h) opts.onTap?.(h); }

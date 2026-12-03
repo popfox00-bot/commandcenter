@@ -2,12 +2,14 @@
 // ID: set the first time, asked for after that. It says "Welcome!" and holds
 // its apps: Magic (Downloads, FM, Reverse Fill, Fashion) and Saved Files, opened only once it's unlocked.
 
-import { el } from '../../lib/dom.js';
+import { css, el } from '../../lib/dom.js';
 import { childrenOf } from '../index.js';
 import { renderHub } from '../hub.js';
 import { hasPassword, isOpen, setPassword, tryPassword, waitLeft, lock, openWithPasskey } from '../../lib/hidden-lock.js';
 import { bgSetting, showBg, loadBg } from '../../lib/bg-image.js';
 import { passkeysSupported, deviceCanPasskey, hasPasskey, createPasskey, usePasskey, removePasskey } from '../../lib/passkey.js';
+
+css(new URL('./hidden.css', import.meta.url));
 
 export function mount(host) {
   const box = el('div', { class: 'hid' });

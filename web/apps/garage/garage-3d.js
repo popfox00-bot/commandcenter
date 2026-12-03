@@ -3,6 +3,7 @@
 // wheels, drawn on a
 // canvas with flat shading, see-through so the parts inside show as dots. Drag to turn it, pinch (or the wheel, or
 // + −) to zoom; tap a dot for the part; find a part and the view turns to it and marks it. No libraries.
+import { glRenderer } from './garage-gl.js';
 
 // ---- shapes, from real dimensions (metres; x: back → front, y: up, z: driver side − → passenger +) ----
 const lerp = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1]; const [x1, y1] = pts[i]; return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0); } return pts[pts.length - 1][1]; };
@@ -119,8 +120,9 @@ export const yawToward = ([x, , z]) => Math.atan2(x * 0.6, Math.abs(z) < 0.2 ? 0
  * The viewer in `canvas`: { draw, select(part), zoomBy(f), setSeeThrough(on), destroy }. `parts`: [{ id, name, pos }];
  * `onPick(part)` when a dot is tapped.
  */
-export function carViewer(canvas, { color, parts, shape, onPick = () => {} }) {
+export function carViewer(canvas, { color, parts, shape, onPick = () => {}, useGl = true }) {
   const ctx = canvas.getContext('2d'); const mesh = carMesh(color, shape);
+  let gl = null; try { gl = useGl ? glRenderer() : null; } catch { gl = null; }
   const cam = { yaw: -0.7, pitch: 0.42, zoom: 70 }; let selected = null; let seeThrough = true; let pulse = 0; let raf = 0;
   const light = [0.4, 0.8, 0.45]; const ln = Math.hypot(...light); const L = light.map((v) => v / ln);
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(Math.min(255, v * f))); return `rgb(${c.join(',')})`; };
@@ -130,7 +132,10 @@ export function carViewer(canvas, { color, parts, shape, onPick = () => {} }) {
     ctx.clearRect(0, 0, w, h);
     // (The ground's shadow.)
     ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); const g = [[-2.4, 0, -1.05], [2.4, 0, -1.05], [2.4, 0, 1.05], [-2.4, 0, 1.05]].map(proj); ctx.moveTo(g[0][0], g[0][1]); for (const p of g.slice(1)) ctx.lineTo(p[0], p[1]); ctx.fill();
-    const drawn = mesh.map((f) => { const pts = f.pts.map(proj); const depth = pts.reduce((s, p) => s + p[2], 0) / pts.length;
+    // (With the graphics chip: drawn by it, copied in; else by the canvas, back faces first.)
+    const glc = gl && !gl.lost() ? gl.render(mesh, cam, proj, w, h, Math.min(2, window.devicePixelRatio || 1), seeThrough) : null;
+    if (glc) ctx.drawImage(glc, 0, 0, w, h);
+    const drawn = glc ? [] : mesh.map((f) => { const pts = f.pts.map(proj); const depth = pts.reduce((s, p) => s + p[2], 0) / pts.length;
       const a = f.pts[0]; const b = f.pts[1]; const c = f.pts[2]; const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1;
       const lit = 0.55 + 0.45 * Math.abs((n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nl);
@@ -175,6 +180,8 @@ export function carViewer(canvas, { color, parts, shape, onPick = () => {} }) {
     setSeeThrough(on) { seeThrough = on; draw(); },
     get camera() { return { ...cam }; },
     get selected() { return selected; },
+    /** Drawn by the graphics chip (WebGL), or by the canvas. */
+    get webgl() { return !!gl && !gl.lost(); },
     destroy() { cancelAnimationFrame(raf); ro?.disconnect(); },
   };
 }

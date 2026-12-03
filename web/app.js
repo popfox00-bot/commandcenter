@@ -1,11 +1,10 @@
 // Command Center PWA shell: home screen of apps, hash routing, service worker updates.
 // No build step; every module is plain ES modules served from this folder.
 
-import { $, el, store } from './lib/dom.js';
+import { $, el, store, cssReady } from './lib/dom.js';
 import { APPS, FILES_APPS, CATEGORIES, redirect, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, catOf, isHidden, isLocked } from './apps/index.js';
 import { isOpen as hiddenOpen } from './lib/hidden-lock.js';
-import { setJobsActive } from './jobs.js';
-import { VERSION, HISTORY } from './version.js';
+import { VERSION } from './version-now.js';
 import { updatesCard } from './lib/home-extras.js';
 import { updateToLatest } from './lib/update.js';
 import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
@@ -23,10 +22,22 @@ window.addEventListener('cc-dock', () => dock.draw());
 // across, in the order set (Settings → Edit Home Screen, or here). A long press on a tile starts editing: the
 // tiles wiggle, and one dragged lands where it's let go, in that category too (Minecraft into Productivity…);
 // Done (or Escape) stops. (Recent edits are shown in the apps they belong to: Files, its Photo Editor, Magic.)
+// (Reminders due with no notifications allowed: listed above Updates, each dismissed with ✓.)
+let reminders = null;
+function remindersCard() {
+  const list = reminders?.homeList() ?? []; if (!list.length) return null;
+  return el('section', { class: 'card rem-card', 'aria-label': 'Reminders' }, el('h2', { class: 'rem-h', text: '🔔 Reminders' }),
+    el('ul', { class: 'rem-list' }, list.map((r) => el('li', { class: 'rem-row' },
+      el('a', { class: 'rem-text', href: r.url }, el('strong', { text: r.title }), el('span', { class: 'small muted', text: r.body })),
+      el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Done: ${r.title}`, text: '✓', onclick: () => reminders.dismiss(r.id) })))));
+}
+window.addEventListener('cc-reminders', () => { if (!$('#view-home').hidden) renderHome(); });
+setTimeout(() => { import('./lib/reminders.js').then((m) => { reminders = m; m.startReminders(); }).catch(() => {}); }, 600);
+
 let editing = false;
 function renderHome() {
   let card = null; try { card = updatesCard(); } catch { card = null; }
-  $('#home-extras').replaceChildren(...[card].filter(Boolean));
+  $('#home-extras').replaceChildren(...[remindersCard(), card].filter(Boolean));
   // (Without the ones hidden in Settings → Edit Home Screen.)
   const hidden = store.json(HOME_HIDDEN_KEY, []); const moved = store.json(HOME_CATS_KEY, {});
   const apps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, hidden));
@@ -157,6 +168,7 @@ async function mountInto(host, entry, id) {
   document.title = `${entry.name} · Command Center`;
   try {
     const mod = await entry.load();
+    await cssReady(); // (its own style sheet in first: nothing shown unstyled)
     host.replaceChildren();
     const unmount = mod.mount(host);
     return { id, unmount: typeof unmount === 'function' ? unmount : null };
@@ -166,11 +178,16 @@ async function mountInto(host, entry, id) {
   }
 }
 
+// Jobs (the automation runner's page): its code loaded the first time it's opened.
+let jobsMod = null;
+function setJobsActive(on) { if (on || jobsMod) (jobsMod ??= import('./jobs.js')).then((m) => m.setJobsActive(on)).catch(() => {}); }
+
 // The version, small at the top right of the home screen; tap it for what changed in each.
 $('#version').textContent = `v${VERSION}`;
 $('#version').setAttribute('aria-label', `Version ${VERSION}: what's new`);
-$('#version').addEventListener('click', () => {
+$('#version').addEventListener('click', async () => {
   const d = $('#versions');
+  const { HISTORY } = await import('./version.js'); // (the whole history: loaded only when it's opened)
   // (Update to Latest Version, here too: checks now and installs a new one if there is.)
   const note = el('p', { class: 'small muted', 'aria-live': 'polite', text: `This is v${VERSION}.` });
   const upd = el('button', { type: 'button', class: 'btn primary block', text: 'Update to Latest Version', onclick: async () => { upd.disabled = true; await updateToLatest((t) => { note.textContent = t; }); upd.disabled = false; } });

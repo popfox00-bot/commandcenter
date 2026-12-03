@@ -9,7 +9,7 @@
 // With Saved Files set up, it's also kept in your own Google Drive, encrypted with that password on the
 // phone first, so your other devices open the same Socials with the same password (socials-sync.js).
 
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { loadState, saveState, unlockData, lockData, rewrapData, resetData, dataKey, dataEncrypted, voiceStore } from './socials-store.js';
 import { makeLock } from '../../lib/hidden-lock.js';
 import { connected } from '../../lib/saved-files.js';
@@ -55,6 +55,8 @@ export const CHAT_THEMES = [
 ];
 import { downloadBlob, shareFiles, canShareFiles } from '../../lib/files.js';
 import { handoff } from '../../lib/handoff.js';
+
+css(new URL('./socials.css', import.meta.url));
 
 // (What's waiting for Drive, kept on the phone so a refresh or closing the app doesn't lose track of it:
 // which photos and videos Drive had at the last sync, and whether anything changed since.)

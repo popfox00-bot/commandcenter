@@ -1,0 +1,8 @@
+/* hidden: its styles, loaded when it opens (split from styles.css; the shared ones stay there). */
+.hid-card { display: grid; gap: 10px; }
+.hid-pw { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); min-height: 44px; }
+.hid-welcome { font-size: 2rem; text-align: center; margin: 24px 0; }
+.hid-shake { animation: hid-shake .3s; }
+.hid-faceid { margin-top: 14px; display: grid; gap: 6px; justify-items: start; }
+.hid-faceid-btn { margin-top: 8px; }
+.hid-bg { display: grid; gap: 6px; }

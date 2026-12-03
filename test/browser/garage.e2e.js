@@ -91,3 +91,34 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Garage → Costs: fill-ups (miles per gallon, cost per mile), an expense, spending by month; a receipt photo read on the phone fills in the form', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/garage`); await page.getByRole('tab', { name: 'Costs' }).click();
+  const fillUp = async (date, miles, gal, cost) => {
+    await page.getByRole('button', { name: '⛽ Add fill-up' }).click(); const f = page.getByRole('form', { name: 'Add fill-up' });
+    await f.getByLabel('Date').fill(date); await f.getByLabel('Odometer at fill-up').fill(String(miles)); await f.getByLabel('Gallons').fill(String(gal)); await f.getByLabel('Fuel cost').fill(String(cost));
+    await f.getByRole('button', { name: 'Add' }).click(); await page.getByText('Fill-up added.').waitFor();
+  };
+  await fillUp('2026-10-01', 90000, 12, 42); await fillUp('2026-11-01', 90360, 12, 44);
+  const tiles = await page.locator('.gar-tiles').textContent();
+  assert.match(tiles, /Miles per gallon30/); assert.match(tiles, /Cost per mile\$0\.24over 360 mi/);
+  await page.getByRole('button', { name: '🧾 Add expense' }).click(); const ex = page.getByRole('form', { name: 'Add expense' });
+  await ex.getByLabel('Kind').selectOption('Insurance'); await ex.getByLabel('Amount').fill('120'); await ex.getByLabel('Date').fill('2026-11-05'); await ex.getByRole('button', { name: 'Add' }).click();
+  await page.getByText('Expense added.').waitFor();
+  assert.equal(await page.locator('.gar-log-row').count(), 3);
+  assert.match(await page.locator('.gar-table').evaluate((d) => d.textContent), /Nov\$44\.00\$120\.00/);
+  assert.ok(await page.locator('.gar-chart .gar-other').count() >= 1);
+  // A receipt: its photo read here (Tesseract, offline); a service receipt fills in an expense, the photo kept with it.
+  const png = await page.evaluate(async () => { const c = new OffscreenCanvas(900, 700); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 700); x.fillStyle = '#000'; x.font = 'bold 54px sans-serif';
+    ['JIFFY LUBE', 'Oil Change Service', 'Date: Nov 20, 2026', 'Subtotal 70.00', 'Tax 5.60', 'TOTAL 75.60'].forEach((t, i) => x.fillText(t, 60, 100 + i * 100));
+    const b = await c.convertToBlob({ type: 'image/png' }); const s = new Uint8Array(await b.arrayBuffer()); let t = ''; for (const v of s) t += String.fromCharCode(v); return btoa(t); });
+  await page.getByLabel('Receipt photo').setInputFiles({ name: 'r.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const form = page.getByRole('form', { name: 'Add expense' }); await form.waitFor({ timeout: 90000 });
+  assert.equal(await form.getByLabel('Amount').inputValue(), '75.6'); assert.equal(await form.getByLabel('Kind').inputValue(), 'Service'); assert.equal(await form.getByLabel('Date').inputValue(), '2026-11-20');
+  await form.getByRole('button', { name: 'Add' }).click(); await page.getByRole('button', { name: 'Open the receipt' }).waitFor();
+  await page.reload(); await page.getByRole('tab', { name: 'Costs' }).click(); assert.equal(await page.locator('.gar-log-row').count(), 4);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

@@ -3,17 +3,24 @@
 // part and it's shown), Parts (where each is, three DIY videos on YouTube, where to buy) and Details (built in for
 // the 2013 Volvo S60 T5, and looked up once from NHTSA's free vehicle database: the VIN decoded, recalls, crash
 // rating). Kept on this device (and on your others with Saved Files, as part of your layout).
-import { el, fill, store } from '../../lib/dom.js';
-import { KEY, loadGarage, newVehicle, nameOf, scheduleOf, markDone, intervalText, partsFor, searchParts, partLinks, videosFor, youTubeId, urls, vinSpecs, recallsOf, ratingOf } from './garage-core.js';
+import { css, el, fill, store } from '../../lib/dom.js';
+import { KEY, loadGarage, newVehicle, newFill, newExpense, mpgOf, costsOf, readReceipt, EXPENSE_KINDS, nameOf, scheduleOf, markDone, intervalText, partsFor, searchParts, partLinks, videosFor, youTubeId, urls, vinSpecs, recallsOf, ratingOf } from './garage-core.js';
 import { carViewer, shapeFor } from './garage-3d.js';
+import { remindersChanged } from '../../lib/reminders.js';
+import { idb } from '../../lib/idb.js';
 
-const TABS = [['schedule', 'Schedule'], ['3d', '3D'], ['parts', 'Parts'], ['details', 'Details']];
+css(new URL('./garage.css', import.meta.url));
+
+const TABS = [['schedule', 'Schedule'], ['costs', 'Costs'], ['3d', '3D'], ['parts', 'Parts'], ['details', 'Details']];
+const money = (n) => (n == null ? '—' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
+const SVG = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v); for (const c of kids.flat()) if (c) n.append(c); return n; };
 const STATUS = { overdue: 'Overdue', soon: 'Due soon', ok: 'Up to date', unknown: 'No record' };
 const fmtDate = (ms) => new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 
 export function mount(host) {
-  const g = loadGarage(store.json(KEY, null)); const save = () => store.set(KEY, JSON.stringify(g));
-  let tab = 'schedule'; let viewer = null; let adding = false; let part = null; let looking = false;
+  const g = loadGarage(store.json(KEY, null)); const save = () => { store.set(KEY, JSON.stringify(g)); remindersChanged(); };
+  let tab = 'schedule'; let viewer = null; let costForm = null; let draft = null; let reading = ''; let adding = false; let part = null; let looking = false;
   const vehicle = () => g.vehicles.find((v) => v.id === g.current) ?? g.vehicles[0];
   const msg = el('p', { class: 'small', role: 'status' });
   const root = el('div', { class: 'gar' }); host.append(root);
@@ -43,7 +50,7 @@ export function mount(host) {
           el('div', { class: 'gar-badges', 'aria-label': 'Maintenance' }, over ? el('span', { class: 'badge gar-b-over', text: `${over} overdue` }) : null, soon ? el('span', { class: 'badge gar-b-soon', text: `${soon} due soon` }) : null, !over && !soon ? el('span', { class: 'badge gar-b-ok', text: 'Nothing due' }) : null))),
       adding ? addForm() : null,
       el('div', { class: 'segmented', role: 'tablist', 'aria-label': 'Garage' }, TABS.map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; render(); } }))),
-      tab === 'schedule' ? schedulePane(v, rows) : tab === '3d' ? threeDPane(v) : tab === 'parts' ? partsPane(v) : detailsPane(v),
+      tab === 'schedule' ? schedulePane(v, rows) : tab === 'costs' ? costsPane(v) : tab === '3d' ? threeDPane(v) : tab === 'parts' ? partsPane(v) : detailsPane(v),
       msg);
     if (tab === 'details' && !v.info) lookUp(v);
   }
@@ -132,6 +139,92 @@ export function mount(host) {
   }
 
   // ---- Details ----
+  // ---- 💲 Costs: fill-ups and other expenses; what they come to (a month at a time, per mile, miles per gallon); a
+  // receipt's photo read on the phone (Tesseract, offline) to fill in the form, and kept with the expense. ----
+  function costsPane(v) {
+    const c = costsOf(v); const m = mpgOf(v.fuel ?? []);
+    const tile = (label, value, sub) => el('div', { class: 'gar-tile' }, el('span', { class: 'small muted', text: label }), el('strong', { text: value }), sub ? el('span', { class: 'small muted', text: sub }) : null);
+    const log = [...(v.fuel ?? []).map((f) => ({ ...f, type: 'fuel' })), ...(v.expenses ?? []).map((e) => ({ ...e, type: 'other' }))].sort((a, b) => b.at - a.at);
+    return el('div', { class: 'gar-costs' },
+      el('section', { class: 'card' },
+        el('div', { class: 'gar-tiles' }, tile('Last 12 months', money(c.months.reduce((s, x) => s + x.fuel + x.other, 0)), `${money(c.months.reduce((s, x) => s + x.fuel, 0))} fuel`), tile('Cost per mile', c.perMile != null ? money(c.perMile) : '—', c.driven ? `over ${c.driven.toLocaleString('en-US')} mi` : 'log 2+ fill-ups'), tile('Miles per gallon', m.avg != null ? String(m.avg) : '—', m.best != null ? `best ${m.best} · worst ${m.worst}` : 'log full tanks')),
+        el('div', { class: 'row wrap' },
+          el('button', { type: 'button', class: 'btn small-btn primary', text: '⛽ Add fill-up', onclick: () => { costForm = 'fuel'; draft = null; render(); } }),
+          el('button', { type: 'button', class: 'btn small-btn', text: '🧾 Add expense', onclick: () => { costForm = 'other'; draft = null; render(); } }),
+          (() => { const f = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Receipt photo', onchange: () => f.files[0] && scanReceipt(v, f.files[0]) }); return [f, el('button', { type: 'button', class: 'btn small-btn', text: '📷 Scan a receipt', onclick: () => f.click() })]; })()),
+        reading ? el('p', { class: 'small', role: 'status', text: reading }) : null),
+      costForm ? costFormCard(v) : null,
+      el('section', { class: 'card', 'aria-label': 'Spending by month' }, el('h3', { class: 'gar-h3', text: 'Spending by month' }), spendChart(c.months)),
+      m.points.length > 1 ? el('section', { class: 'card', 'aria-label': 'Miles per gallon' }, el('h3', { class: 'gar-h3', text: 'Miles per gallon' }), mpgChart(m.points)) : null,
+      el('section', { class: 'card', 'aria-label': 'Cost log' }, el('h3', { class: 'gar-h3', text: 'Log' }),
+        log.length ? el('ul', { class: 'gar-log' }, log.map((x) => el('li', { class: 'gar-log-row' },
+          el('span', { class: 'gar-log-ic', 'aria-hidden': 'true', text: x.type === 'fuel' ? '⛽' : '🧾' }),
+          el('span', { class: 'gar-log-main' }, el('strong', { text: x.type === 'fuel' ? `${x.gallons ? `${x.gallons} gal` : 'Fill-up'}${x.full ? '' : ' (partial)'}` : x.kind }), el('span', { class: 'small muted', text: [fmtDate(x.at), x.miles ? `${x.miles.toLocaleString('en-US')} mi` : '', x.note].filter(Boolean).join(' · ') })),
+          x.receipt ? el('button', { type: 'button', class: 'btn small-btn ghost', text: '🧾', 'aria-label': 'Open the receipt', onclick: async () => { const b = await idb.get(x.receipt); if (b) window.open(URL.createObjectURL(b), '_blank', 'noopener'); } }) : el('span'),
+          el('span', { class: 'gar-log-amt', text: money(x.type === 'fuel' ? x.cost : x.amount) }),
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove', text: '✕', onclick: async () => { if (!confirm('Remove this entry?')) return; if (x.type === 'fuel') v.fuel = v.fuel.filter((y) => y.id !== x.id); else { v.expenses = v.expenses.filter((y) => y.id !== x.id); if (x.receipt) await idb.del(x.receipt); } save(); render(); } }))))
+          : el('p', { class: 'small muted', text: 'Nothing logged yet. Add fill-ups for miles per gallon and cost per mile, and expenses (service, parts, insurance…), or scan a receipt.' })));
+  }
+  function costFormCard(v) {
+    const d = draft ?? {}; const today = new Date().toISOString().slice(0, 10);
+    const field = (label, input) => el('label', { class: 'field' }, el('span', { text: label }), input);
+    const date = el('input', { type: 'date', value: d.date ?? today, 'aria-label': 'Date' });
+    const num = (label, val, ph) => el('input', { type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: val ?? '', placeholder: ph, 'aria-label': label });
+    if (costForm === 'fuel') {
+      const miles = num('Odometer at fill-up', d.miles ?? (v.miles || ''), 'mi'); const gal = num('Gallons', d.gallons, 'e.g. 11.5'); const cost = num('Fuel cost', d.amount, '$');
+      const full = el('input', { type: 'checkbox', checked: true, 'aria-label': 'Filled the tank' });
+      return el('form', { class: 'card gar-form', 'aria-label': 'Add fill-up', onsubmit: (e) => { e.preventDefault(); const f = newFill({ at: Date.parse(`${date.value || today}T12:00:00`), miles: miles.value, gallons: gal.value, cost: cost.value, full: full.checked }); (v.fuel ??= []).push(f); if (f.miles > v.miles) v.miles = f.miles; costForm = null; draft = null; save(); msg.textContent = 'Fill-up added.'; render(); } },
+        el('h3', { class: 'gar-h3', text: '⛽ Fill-up' }), field('Date', date), field('Odometer (mi)', miles), field('Gallons', gal), field('Cost ($)', cost),
+        el('label', { class: 'check' }, full, el('span', { class: 'small', text: 'Filled the tank (counts for miles per gallon)' })),
+        el('div', { class: 'row' }, el('button', { type: 'submit', class: 'btn primary', text: 'Add' }), el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => { costForm = null; draft = null; render(); } })));
+    }
+    const kind = el('select', { 'aria-label': 'Kind' }, EXPENSE_KINDS.map((k) => el('option', { value: k, text: k, selected: k === (d.kind && d.kind !== 'fuel' ? d.kind : 'Service') ? true : null })));
+    const amount = num('Amount', d.amount, '$'); const note = el('input', { type: 'text', value: d.vendor ?? '', placeholder: 'What, where (optional)', 'aria-label': 'Note' });
+    return el('form', { class: 'card gar-form', 'aria-label': 'Add expense', onsubmit: (e) => { e.preventDefault(); (v.expenses ??= []).push(newExpense({ at: Date.parse(`${date.value || today}T12:00:00`), kind: kind.value, amount: amount.value, note: note.value, receipt: d.receipt ?? null })); costForm = null; draft = null; save(); msg.textContent = 'Expense added.'; render(); } },
+      el('h3', { class: 'gar-h3', text: d.receipt ? '🧾 Expense (from the receipt: check it)' : '🧾 Expense' }), field('Kind', kind), field('Amount ($)', amount), field('Date', date), field('Note', note),
+      el('div', { class: 'row' }, el('button', { type: 'submit', class: 'btn primary', text: 'Add' }), el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: async () => { if (d.receipt) await idb.del(d.receipt); costForm = null; draft = null; render(); } })));
+  }
+  async function scanReceipt(v, file) {
+    reading = 'Reading the receipt… (on this phone)'; render();
+    let text = '';
+    try { const { textFromImage } = await import('../rap/rap-import.js'); text = await textFromImage(file, (p) => { reading = `Reading the receipt… ${Math.round(p * 100)}%`; const st = root.querySelector('.gar-costs [role="status"]'); if (st) st.textContent = reading; }); } catch (e) { reading = `Couldn't read it (${e.message}): fill it in yourself.`; }
+    const r = readReceipt(text);
+    // (The photo kept on this phone with the expense, made small.)
+    let receipt = null;
+    try { const bmp = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.(); const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.82)); receipt = `garage.receipt.${Date.now().toString(36)}`; await idb.set(receipt, blob); } catch { receipt = null; }
+    draft = { ...r, receipt: r.kind === 'fuel' ? null : receipt }; if (r.kind === 'fuel' && receipt) await idb.del(receipt);
+    costForm = r.kind === 'fuel' ? 'fuel' : 'other';
+    reading = text ? `Read: ${[r.vendor, r.amount != null ? money(r.amount) : null, r.date, r.gallons ? `${r.gallons} gal` : null].filter(Boolean).join(' · ') || 'nothing clear'}. Check it below.` : reading;
+    render();
+  }
+  // (Bars: each month's fuel and other costs stacked, a gap between; a tooltip on each; a table too.)
+  function spendChart(months) {
+    const W = 340; const H = 160; const padL = 34; const padB = 20; const max = Math.max(50, ...months.map((x) => x.fuel + x.other));
+    const nice = (() => { const p = 10 ** Math.floor(Math.log10(max)); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= max) return k * p; return 10 * p; })();
+    const bw = (W - padL) / months.length; const y = (val) => H - padB - (val / nice) * (H - padB - 8);
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'gar-chart', role: 'img', 'aria-label': 'Spending by month, fuel and other costs' },
+      [0, 0.5, 1].map((t) => [sv('line', { x1: padL, x2: W, y1: y(nice * t), y2: y(nice * t), class: 'gar-grid' }), sv('text', { x: padL - 4, y: y(nice * t) + 3, class: 'gar-axis', 'text-anchor': 'end' }, `$${Math.round(nice * t)}`)]),
+      months.map((mo, i) => {
+        const x = padL + i * bw + bw * 0.18; const w = bw * 0.64; const yf = y(mo.fuel); const yo = y(mo.fuel + mo.other);
+        return sv('g', { class: 'gar-bar' },
+          sv('title', {}, `${mo.label}: ${money(mo.fuel + mo.other)} (fuel ${money(mo.fuel)}, other ${money(mo.other)})`),
+          sv('rect', { x: padL + i * bw, y: 0, width: bw, height: H - padB, fill: 'transparent' }),
+          mo.fuel ? sv('rect', { x, y: yf, width: w, height: Math.max(1, H - padB - yf), rx: 2, class: 'gar-fuel' }) : null,
+          mo.other ? sv('rect', { x, y: yo, width: w, height: Math.max(1, yf - yo - (mo.fuel ? 2 : 0)), rx: 2, class: 'gar-other' }) : null,
+          sv('text', { x: padL + i * bw + bw / 2, y: H - 6, class: 'gar-axis', 'text-anchor': 'middle' }, i % 2 === months.length % 2 ? mo.label : ''));
+      }));
+    return el('div', {}, el('div', { class: 'gar-legend' }, el('span', {}, el('i', { class: 'gar-sw gar-fuel-bg' }), 'Fuel'), el('span', {}, el('i', { class: 'gar-sw gar-other-bg' }), 'Other')), svg,
+      el('details', { class: 'gar-table' }, el('summary', { class: 'small', text: 'As a table' }), el('table', {}, el('tr', {}, el('th', { text: 'Month' }), el('th', { text: 'Fuel' }), el('th', { text: 'Other' })), months.map((mo) => el('tr', {}, el('td', { text: mo.label }), el('td', { text: money(mo.fuel) }), el('td', { text: money(mo.other) }))))));
+  }
+  function mpgChart(points) {
+    const W = 340; const H = 140; const padL = 30; const padB = 18; const lo = Math.floor(Math.min(...points.map((p) => p.mpg)) - 2); const hi = Math.ceil(Math.max(...points.map((p) => p.mpg)) + 2);
+    const x = (i) => padL + (i / (points.length - 1)) * (W - padL - 8); const y = (v2) => H - padB - ((v2 - lo) / (hi - lo)) * (H - padB - 8);
+    return sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'gar-chart', role: 'img', 'aria-label': `Miles per gallon, ${points.length} fill-ups` },
+      [lo, hi].map((t) => [sv('line', { x1: padL, x2: W, y1: y(t), y2: y(t), class: 'gar-grid' }), sv('text', { x: padL - 4, y: y(t) + 3, class: 'gar-axis', 'text-anchor': 'end' }, String(t))]),
+      sv('polyline', { points: points.map((p, i) => `${x(i)},${y(p.mpg)}`).join(' '), class: 'gar-line' }),
+      points.map((p, i) => sv('g', {}, sv('title', {}, `${fmtDate(p.at)}: ${p.mpg} mpg at ${p.miles.toLocaleString('en-US')} mi`), sv('circle', { cx: x(i), cy: y(p.mpg), r: 10, fill: 'transparent' }), sv('circle', { cx: x(i), cy: y(p.mpg), r: 4, class: 'gar-dot' }))));
+  }
+
   function detailsPane(v) {
     const i = v.info; const specs = [...(v.specs ?? []), ...(i?.specs ?? []).filter(([k]) => !(v.specs ?? []).some(([s]) => s === k))];
     return el('div', { class: 'gar-pane' },

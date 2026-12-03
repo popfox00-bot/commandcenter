@@ -10,6 +10,23 @@ export const store = {
 
 /** el('button', { class: 'btn', text: 'Go', onclick }, ...children). Text is always set via textContent. */
 /** node.replaceChildren(...kids), skipping null/false/undefined (which replaceChildren would show as text). */
+// An app's own style sheet (most of an app's styles are kept with it, not in styles.css): added once, the first time
+// the app opens. The app opens once its sheets are in (app.js waits for cssReady()), so nothing shows unstyled.
+const sheets = new Map();
+/** Adds a style sheet to the page once; → a promise, settled when it has loaded (or failed to). */
+export function css(url) {
+  const href = String(url);
+  if (typeof document === 'undefined') return Promise.resolve();
+  if (!sheets.has(href)) {
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = href;
+    sheets.set(href, new Promise((done) => { link.onload = () => done(); link.onerror = () => done(); }));
+    document.head.append(link);
+  }
+  return sheets.get(href);
+}
+/** Settles when every style sheet added so far has loaded. */
+export const cssReady = () => Promise.all(sheets.values());
+
 export function fill(node, ...kids) {
   node.replaceChildren(...kids.flat().filter((c) => c != null && c !== false));
   return node;

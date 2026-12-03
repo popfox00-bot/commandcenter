@@ -1,7 +1,7 @@
 // "Update to Latest Version" (Settings, and the version history on the home screen): checks for a new
 // version now and, if there is one, installs it and reloads; nothing kept on the phone is lost.
 
-import { VERSION } from '../version.js';
+import { VERSION } from '../version-now.js';
 
 /** Check now; `say(text)` is told how it goes. Resolves when it's done (or reloading). */
 export async function updateToLatest(say) {

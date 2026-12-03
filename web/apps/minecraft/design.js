@@ -4,11 +4,13 @@
 // many, in stacks and shulker boxes, each with a short code), and the placement map: the design in 16 × 16 sections,
 // each block's code in its square, and each row spelled out as runs, in the order you'd build it; and 🧊 a 3D model of it
 // for the Map Art Builder (design-3d.js). All on this phone.
-import { el, fill, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { downloadBlob, shareFiles, canShareFiles } from '../../lib/files.js';
 import { GROUPS, paletteOf, gridSize, cellColors, blocksFor, materials, stacksOf, rowRuns } from './design-core.js';
 import { DEFAULTS_3D, FILLERS, EXT, MIME, designModel, designModelCount, modelJSON, bedrockId } from './design-3d.js';
 import { handOff } from './mapart-handoff.js';
+
+css(new URL('./design.css', import.meta.url));
 
 const KEY = 'cc.mcdesign.options';
 const DEFAULTS = { groups: GROUPS.filter((g) => g.on).map((g) => g.id), standard: 64, large: 128, dither: false, build: 'wall' };

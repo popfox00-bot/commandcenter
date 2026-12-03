@@ -77,7 +77,8 @@ for (const prf of [true, false]) {
     await page.goto(`${origin}${BASE}index.html#/socials/admin`);
     await page.getByLabel('Password', { exact: true }).fill('heron42'); await page.getByLabel('Password again').fill('heron42');
     await page.getByRole('button', { name: 'Set password' }).click();
-    await page.getByLabel('Username', { exact: true }).fill('owner.me'); await page.getByRole('button', { name: 'Create account' }).click();
+    // (With Saved Files set up, Drive is looked in first (and the password's key made): a while on a busy machine.)
+    await page.getByLabel('Username', { exact: true }).waitFor({ timeout: 60000 }); await page.getByLabel('Username', { exact: true }).fill('owner.me'); await page.getByRole('button', { name: 'Create account' }).click();
     await page.getByText('Your recovery key').waitFor({ timeout: 60000 }); await page.getByRole('button', { name: 'I\'ve saved it' }).click();
     await page.getByRole('button', { name: /Sync and password/ }).click();
     await page.getByRole('button', { name: 'Set up Face ID' }).click();

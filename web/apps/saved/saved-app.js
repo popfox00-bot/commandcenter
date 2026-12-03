@@ -2,6 +2,9 @@
 // photo opened from it goes to Files → Photo Editor, a PDF to Files → PDF.
 import { mount as mountSaved } from '../../tools/saved/saved.js';
 import { handoff } from '../../lib/handoff.js';
+import { css } from '../../lib/dom.js';
+
+css(new URL('./saved-app.css', import.meta.url));
 
 export function mount(host) {
   // (From a home-screen shortcut: #/saved/search or #/saved/scan.)

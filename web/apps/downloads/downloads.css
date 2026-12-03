@@ -1,0 +1,93 @@
+/* downloads: its styles, loaded when it opens (split from styles.css; the shared ones stay there). */
+.studio-tabs { margin-bottom: 12px; }
+.studio-tabs a.chip { display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; }
+.dl-url { flex: 1; min-width: 0; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.dl-thumb { margin: 0; display: grid; gap: 2px; }
+.dl-thumb figcaption { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dl-pic { aspect-ratio: var(--dl-ar, 16 / 9); border-radius: 8px; overflow: hidden; background: #111; display: grid; }
+.dl-probe { position: absolute; left: -9999px; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.dl-strict { display: flex; gap: 8px; align-items: center; justify-content: flex-start; color: var(--muted); text-align: left; }
+.dl-thumb[role=button] { cursor: pointer; }
+.dl-thumb[role=button]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+.dl-closer .dl-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.dl-part { display: grid; gap: 6px; }
+.dl-part select { margin-left: 4px; }
+.dl-list-head { margin-top: 12px; }
+.dl-list { display: grid; gap: 10px; }
+.dl-card { display: grid; gap: 6px; }
+.dl-title { display: grid; min-width: 0; }
+.dl-name { overflow-wrap: anywhere; }
+.dl-btns { gap: 8px; }
+.dl-fp { display: grid; gap: 4px; }
+.dl-hash { font-size: .75rem; overflow-wrap: anywhere; user-select: all; }
+.dl-fp-in { width: 100%; font-size: 16px; }
+.dl-field { position: relative; flex: 1; min-width: 0; }
+.dl-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--idle-bg); color: var(--text); font-size: 15px; line-height: 1; cursor: pointer; }
+.dl-clear[hidden] { display: none; }
+.dl-paste-hint { margin: -4px 0 0; }
+.dl-tabs { margin-bottom: 10px; }
+.dl-pane { display: grid; gap: 10px; }
+.dl-pane[hidden] { display: none; }
+.dl-paste { flex: none; }
+.dl-flash { margin: 0; }
+.dl-flash[hidden], .dl-paste-hint[hidden] { display: none; }
+.dl-queue-row { gap: 8px; }
+.dl-queue-row:empty { display: none; }
+.dl-view { display: grid; gap: 10px; }
+.dl-share-note { margin: 0; color: var(--warn); }
+.dl-hist-head { justify-content: space-between; align-items: center; gap: 8px; }
+.dl-qhead { justify-content: space-between; align-items: center; gap: 8px; }
+.dl-qhead[hidden], .dl-qlist[hidden], .dl-qitem[hidden] { display: none; }
+.dl-qlist { display: grid; gap: 8px; }
+.dl-qrow { cursor: pointer; display: grid; gap: 4px; }
+.dl-qrow.dl-bad { opacity: .8; }
+.dl-qitem { display: grid; gap: 8px; }
+.dl-back { justify-self: start; }
+.dl-qurl { margin: 0; overflow-wrap: anywhere; }
+.dl-ok { margin: 0; color: var(--ok); font-weight: 600; }
+.dl-ok-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok-bg); }
+.dl-expiry { color: var(--warn); font-weight: 500; }
+.dl-summary { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.dl-summary[hidden] { display: none; }
+.dl-six { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) {
+  .dl-six { grid-template-columns: repeat(3, 1fr); }
+}
+.dl-two { gap: 8px; }
+.dl-more { border-top: 1px solid var(--border); padding-top: 6px; }
+.dl-more[hidden] { display: none; }
+.dl-more > summary::before { content: '▸ '; }
+.dl-more[open] > summary::before { content: '▾ '; }
+.dl-more-body { display: grid; gap: 10px; padding-top: 4px; }
+.dl-kvs { display: grid; gap: 4px; font-size: .88rem; }
+.dl-kv { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; }
+.dl-kv span:last-child { overflow-wrap: anywhere; }
+.dl-sub { margin: 4px 0 0; font-weight: 600; font-size: .9rem; }
+.dl-qline { display: flex; align-items: center; gap: 10px; }
+.dl-badge { flex: none; font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--run-bg); color: var(--run); }
+.dl-qitem-head { gap: 10px; align-items: center; }
+.dl-options { color: var(--muted); }
+.dl-options p { margin: 6px 0 0; }
+.dl-num { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); font-weight: 700; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; transition: background .2s, border-color .2s, color .2s; }
+.dl-six.dl-tall { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 640px) {
+  .dl-six.dl-tall { grid-template-columns: repeat(6, 1fr); }
+}
+.dl-batch { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.dl-batch .dl-title { flex: 1; min-width: 0; display: grid; }
+.dl-batch .dl-title .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 2px; }
+.dl-strip[hidden] { display: none; }
+.dl-strip .dl-pic { border-radius: 4px; }
+.dl-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: .92rem; justify-self: start; }
+.dl-switch-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.dl-switch-track { position: relative; width: 46px; height: 28px; border-radius: 999px; background: var(--idle-bg); border: 1px solid var(--border); transition: background .15s; flex: none; }
+.dl-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+.dl-switch-input:checked + .dl-switch-track { background: var(--ok); border-color: var(--ok); }
+.dl-switch-input:checked + .dl-switch-track::after { transform: translateX(18px); }
+.dl-switch-input:focus-visible + .dl-switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+.dl-finder { display: grid; gap: 8px; }
+.dl-finder[hidden] { display: none; }
+.dl-found { display: flex; align-items: center; gap: 10px; }
+.dl-found .dl-title { flex: 1; min-width: 0; display: grid; }

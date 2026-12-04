@@ -28,13 +28,18 @@ export const APPS = [
   { id: 'calculator', name: 'Calculator', icon: '🧮', tint: 'amber', note: 'Standard', href: '#/calculator', cat: 'productivity', load: () => import('./calculator/calculator.js') },
   { id: 'garage', name: 'Garage', icon: '🚗', tint: 'gray', note: 'Vehicles · Maintenance · 3D parts', href: '#/garage', cat: 'productivity', load: () => import('./garage/garage.js') },
   { id: 'lawschool', name: 'Law School', icon: '⚖️', tint: 'blue', note: 'Applications on a map', href: '#/lawschool', cat: 'productivity', load: () => import('./lawschool/lawschool.js') },
-  { id: 'world', name: 'World', icon: '🌍', tint: 'teal', note: 'Map · Globe · Pins · Trivia', href: '#/world', cat: 'productivity', load: () => import('./world/world.js') },
+  // Travel was World: its map, pins, photos and notes (it keeps the id and #/world, so your pins and home spot stay).
+  { id: 'world', name: 'Travel', icon: '✈️', tint: 'teal', note: 'Map · Globe · Your places', href: '#/world', cat: 'productivity', load: () => import('./world/world.js') },
   { id: 'storage', name: 'Storage', icon: '💾', tint: 'slate', note: 'This device · Google Drive', href: '#/storage', cat: 'productivity', load: () => import('./storage/storage.js') },
   { id: 'laundrytimer', name: 'Laundry Timer', icon: '🧺', tint: 'blue', note: 'Washer · Dryer', href: 'apps/laundrytimer/index.html', cat: 'productivity' },
   { id: 'rap', name: 'Rap', icon: '🎤', tint: 'purple', note: 'Write · Rhymes · Saved Songs', href: '#/rap', cat: 'creativity', load: () => import('./rap/rap.js') },
   { id: 'socials', name: 'Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Feed', href: '#/socials', cat: 'creativity', load: () => import('./socials/socials.js') },
   { id: 'inkling', name: 'Inkling', icon: '🖍️', tint: 'ink', note: 'Sketch it · Search it', href: 'apps/inkling/index.html', cat: 'creativity' },
   { id: 'games', name: 'Games', icon: '🦊', tint: 'fox', note: 'Fox Games', href: 'apps/games/fox/index.html', cat: 'games' },
+  // World's Trivia, an app of its own in Games.
+  { id: 'worldtrivia', name: 'World Trivia', icon: '🏆', tint: 'amber', note: 'Countries · Capitals · Flags · States', href: '#/worldtrivia', cat: 'games', load: () => import('./world/trivia.js') },
+  // A map of GTA VI's Leonida, like WorldAtlas for a Minecraft world.
+  { id: 'gta', name: 'GTA', icon: '🌴', tint: 'pink', note: 'Leonida map · Places · Story / Free roam', href: '#/gta', cat: 'games', load: () => import('./gta/gta.js') },
   // Minecraft: an app of three. WorldAtlas (the world map, a page of its own: the minecraft repository's build), Farms
   // (farm designs: 3D layers, supply lists: a page of its own beside it) and Design (a photo made into block art).
   { id: 'minecraft', name: 'Minecraft', icon: '⛏️', tint: 'green', note: 'WorldAtlas · Farms · Design · Map Art', href: '#/minecraft', cat: 'games', load: () => import('./minecraft/minecraft.js') },
@@ -112,6 +117,8 @@ export function homeApps(order = null) {
  */
 export function redirect(hash) {
   if (hash === '#/tools' || hash === '#/tools/') return '#/';
+  // World became Travel (#/world still) and World Trivia: #/travel opens Travel.
+  if (/^#\/travel(\/.*)?$/.test(hash)) return '#/world';
   if (hash === '#/tools/convert') return '#/files/convert';
   // Magic held Downloads, FM, Reverse Fill and Fashion; they're in the Vault now, each its own app.
   if (/^#\/magic(\/.*)?$/.test(hash)) return '#/hidden';

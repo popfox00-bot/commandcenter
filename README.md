@@ -8,7 +8,7 @@ A personal, phone-first app. Its home screen is in three parts:
   **Updates** page (Calendar, Weather, Sports and **Packages**), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units** and **Laundry Timer**.
 - **Creativity**: **Rap**, **Socials**, **Inkling** and **Trade Desk**.
-- **Games**: **Games** (Fox Games) and **Minecraft** (WorldAtlas, Farms and Design).
+- **Games**: **Games** (Fox Games), **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
 
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
 **Update to Latest Version**). The version is at the top right of every screen of the app's own (each app
@@ -105,7 +105,7 @@ choices that keep usage under them.
 
 - [Files, Draw and QR](#files-draw-and-qr): [Video Editor](#video-editor) · [Reader](#reader) · [Saved Files](#saved-files) · [Downloads](#downloads)
 - [FM (FaceMask)](#fm-facemask): face swaps, Quick Swap, Characters · [Reverse Fill](#reverse-fill) · [Fashion](#fashion)
-- [Calendar](#calendar) · [Notes](#notes) · [Rap](#rap) · [Socials](#socials) · [Games](#games) · [Settings](#settings)
+- [Calendar](#calendar) · [Notes](#notes) · [Rap](#rap) · [Socials](#socials) · [Games](#games) · [GTA](#gta) · [Travel and World Trivia](#travel-and-world-trivia) · [Settings](#settings)
 - [Weather and Sports](#weather-and-sports): [weather](#weather) · [sports](#sports) · [push jobs](#push-jobs-weather-alerts-and-sports)
 - [Repository layout](#repository-layout)
 - [Quick start (local, no cloud)](#quick-start-local-no-cloud)
@@ -1854,9 +1854,14 @@ are us-atlas's (public domain, US Census Bureau), drawn in Albers USA and simpli
 `scripts/build-us-states.mjs`; pins use the same projection (`lawschool-core.js`, checked against d3-geo's). Kept on
 this device, and on your others with Saved Files (part of your layout).
 
-## World
+## Travel and World Trivia
 
-**World** (Productivity, 🌍; `web/apps/world/`): the whole world on a map with its country borders. **Drag** to scroll
+World is two apps now: **Travel** (Productivity, ✈️; `world.js`: the map, your pins with notes and photos, the places'
+bios; it keeps World's id and `#/world`, so your pins, photos and home spot stay; old `#/travel` links open it) and
+**World Trivia** (Games, 🏆; `trivia.js`, `#/worldtrivia`: every Trivia game, its own app; the assistant's "start world
+countries trivia" opens it). Below, the Map tab is Travel and the Trivia tab is World Trivia.
+
+**Travel** (`web/apps/world/`): the whole world on a map with its country borders. **Drag** to scroll
 it (it wraps round, east to west), **pinch, double-tap or scroll** to zoom (＋ / − too; ⤢ back to the whole map); zoomed far out it turns into a
 **globe** you spin. Zoomed in on the US, its states show, and closer still its counties (`lazy/us-counties.json`,
 downloaded the first time and kept). Elsewhere, the 10 biggest cities of each of the 20 most populous countries show as
@@ -2152,6 +2157,29 @@ icons): the only changes are the Home link (`cc-frame.css`), its own manifest an
 out (Command Center's keeps it offline), and two lines the secret scanners mistook for keys (a storage
 key's name, a counter) marked as fine. To bring in a newer Trade Desk, copy its `index.html` again and
 make the same changes.
+
+## GTA
+
+**GTA** (Games, 🌴; `web/apps/gta/`): a map of **Leonida**, GTA VI's state, the way WorldAtlas is a map of a Minecraft
+world. Its land, sea and shallows, beaches, parks, built-up areas, roads (highways in orange), railways and, close in,
+buildings are drawn in the app from vector shapes, with the districts named (Vice City, Vice Beach, Port Gellhorn,
+Ambrosia…). Every place the community has found so far (about 8,200) is a marker in its kind's colour, with its icon
+close in: **places you go into** (shops and services, food, bars and clubs, hotels, safehouses, police, hospitals and
+government, banks, stores to stick up, arcades, leisure) and **things to do or pick up** (collectibles such as cards,
+flamingos, hidden packages and meteorites; activities such as stunt jumps, races and random events; crimes such as
+safes, towable ATMs and gang operations).
+- **Search** by name, type, area or kind ("tattoo", "safehouse", "Vice Beach hotel"): tap a result for its card and the
+  map zooms to it. Drag to move, scroll, pinch or double-tap to zoom (＋ / −, ⤢ the whole map; arrow keys too).
+- **Show on the map**: Everything, 🚪 Go inside or ✋ Do or pick up; each kind on or off (All, None, or a group's name
+  for only that group), with how many there are; Hide done.
+- **Story mode / Free roam**: each has its own ✓ done list (Mark done on a place's card; counts show done/total) and its
+  own 📍 markers (Add marker, tap the map, name it, add a note). Kept on this device (`cc.gta`). The data doesn't say
+  which places are open in which mode, so both modes show every place.
+- The map data (`lazy/map.json`, `lazy/places.json`, about 750 KB to download, gzipped) downloads the first time GTA opens and is
+  kept, so it works offline after that. It is built by `scripts/build-gta.mjs` from
+  [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) (fbritoferreira), **CC BY 4.0**: shapes simplified,
+  coordinates rounded, its locations and places merged; its map tiles and screenshots are not used (`lazy/CREDITS.txt`).
+  A fan-made map, not affiliated with Rockstar Games.
 
 ## Games
 

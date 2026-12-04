@@ -49,13 +49,17 @@ test('Socials on two devices: the same password opens the same Socials from Driv
   // Device 2 comments; device 1, syncing, sees it.
   await B.page.getByRole('button', { name: 'Comments', exact: true }).click();
   await B.page.getByLabel('Add a comment').fill('Seen on the second phone'); await B.page.getByRole('button', { name: 'Post', exact: true }).click();
-  await B.page.getByRole('button', { name: 'Sync and password' }).click(); await B.page.getByRole('button', { name: 'Sync now' }).click();
-  await B.page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? ''));
-  await A.page.getByRole('button', { name: 'Sync and password' }).click(); await A.page.getByRole('button', { name: 'Sync now' }).click();
-  await A.page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? ''));
+  await B.page.getByRole('button', { name: 'Sync and password' }).click();
+  // (An earlier "Synced" cleared first, so the wait is for this sync.)
+  await B.page.evaluate(() => { const m = document.querySelector('.so-sync-msg'); if (m) m.textContent = ''; }); await B.page.getByRole('button', { name: 'Sync now' }).click();
+  await B.page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? '') && !document.querySelector('.so-cloud')?.textContent?.startsWith('⟳'));
+  await A.page.getByRole('button', { name: 'Sync and password' }).click();
+  // (An earlier "Synced" cleared first, so the wait is for this sync.)
+  await A.page.evaluate(() => { const m = document.querySelector('.so-sync-msg'); if (m) m.textContent = ''; }); await A.page.getByRole('button', { name: 'Sync now' }).click();
+  await A.page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? '') && !document.querySelector('.so-cloud')?.textContent?.startsWith('⟳'));
   await A.page.getByRole('button', { name: 'Home' }).click();
   await A.page.getByRole('button', { name: 'Comments', exact: true }).click();
-  await A.page.locator('.so-comment', { hasText: 'Seen on the second phone' }).waitFor();
+  await A.page.locator('.so-comment', { hasText: 'Seen on the second phone' }).waitFor({ timeout: 20000 });
   await A.ctx.close(); await B.ctx.close();
 });
 

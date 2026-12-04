@@ -143,7 +143,7 @@ export function understand(text, ctx) {
     }
   }
   // (Each action's app; opening that app is no rival to doing the thing in it: "open reminders settings" opens the card.)
-  const APP = { trivia: 'world', map: 'world', 'law-status': 'lawschool', 'law-add': 'lawschool', timer: 'clock', 'timer-cancel': 'clock', stopwatch: 'clock', calc: 'calculator', grocery: 'notes', note: 'notes', fill: 'garage', reminders: 'settings', settings: 'settings' };
+  const APP = { trivia: 'worldtrivia', map: 'world', 'law-status': 'lawschool', 'law-add': 'lawschool', timer: 'clock', 'timer-cancel': 'clock', stopwatch: 'clock', calc: 'calculator', grocery: 'notes', note: 'notes', fill: 'garage', reminders: 'settings', settings: 'settings' };
   for (const c of out) c.app = c.action.app ?? APP[c.action.kind] ?? null;
   for (const c of out) if (c.action.kind === 'open' && out.some((d) => d !== c && d.action.kind !== 'open' && d.app === c.action.app && d.score >= 0.8)) c.score = Math.min(c.score, 0.6);
   // (One per kind and target, best first.)

@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "3d47c8560d28",
+  "version": "d0faaea6dd56",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -41,6 +41,9 @@ const PRECACHE = {
     "apps/garage/garage-gl.js",
     "apps/garage/garage.css",
     "apps/garage/garage.js",
+    "apps/gta/gta-core.js",
+    "apps/gta/gta.css",
+    "apps/gta/gta.js",
     "apps/hidden/hidden.css",
     "apps/hidden/hidden.js",
     "apps/hub.js",
@@ -200,6 +203,7 @@ const PRECACHE = {
     "apps/weather/weather.js",
     "apps/world/geo/countries.json",
     "apps/world/geo/us-states.json",
+    "apps/world/trivia.js",
     "apps/world/world-core.js",
     "apps/world/world-data.js",
     "apps/world/world-map.js",
@@ -463,10 +467,13 @@ const PRECACHE = {
     "apps/garage/garage-gl.js": "4551dfd93743",
     "apps/garage/garage.css": "0bf34b126d80",
     "apps/garage/garage.js": "9ee94a371019",
+    "apps/gta/gta-core.js": "00b58bcc6f3f",
+    "apps/gta/gta.css": "201426059c3c",
+    "apps/gta/gta.js": "2d04f7d56134",
     "apps/hidden/hidden.css": "51de329e9c9b",
     "apps/hidden/hidden.js": "66521e7fae3b",
     "apps/hub.js": "d7533dac6d10",
-    "apps/index.js": "149585eccc41",
+    "apps/index.js": "32373c2fc469",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -622,12 +629,13 @@ const PRECACHE = {
     "apps/weather/weather.js": "762cdf6474f7",
     "apps/world/geo/countries.json": "681a96c0eade",
     "apps/world/geo/us-states.json": "aa7acbbcd830",
+    "apps/world/trivia.js": "45c85aea47d6",
     "apps/world/world-core.js": "44fd57a7913c",
     "apps/world/world-data.js": "9f43071cb45f",
     "apps/world/world-map.js": "3bb387dd6638",
     "apps/world/world-photos.js": "6e957508ad24",
     "apps/world/world.css": "03c0fd66201a",
-    "apps/world/world.js": "65ead3d7669a",
+    "apps/world/world.js": "3cca39ee3747",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js": "8bf2209810bc",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js": "c3fe553ca7f2",
     "apps/worldatlas/assets/index-BXKEfvEt.css": "416124e7e89f",
@@ -653,9 +661,9 @@ const PRECACHE = {
     "index.html": "23aa8037a125",
     "jobs.js": "91a4844dcd95",
     "lib/assistant-asr-worker.js": "00cb3a654674",
-    "lib/assistant-core.js": "42c5f7323645",
+    "lib/assistant-core.js": "096c40d9662e",
     "lib/assistant-speech.js": "1b6ef5c092d3",
-    "lib/assistant.js": "fbc3d98aacb6",
+    "lib/assistant.js": "44271d45d6b3",
     "lib/bg-image.js": "c951972880f2",
     "lib/calendar.js": "dc634189cfe3",
     "lib/ccv2.js": "99e49efdc611",
@@ -694,8 +702,8 @@ const PRECACHE = {
     "lib/reminders.js": "f7af307dfa5a",
     "lib/saved-files-setup.js": "f67b3e4f0bc3",
     "lib/saved-files.js": "d057b5b23075",
-    "lib/scenes.css": "732271c62a2b",
-    "lib/scenes.js": "89eb80cf108e",
+    "lib/scenes.css": "44c48f55e3b1",
+    "lib/scenes.js": "893470d02540",
     "lib/sha256.js": "a2a3e2196162",
     "lib/storage-usage.js": "de2f1f99257a",
     "lib/suggestions.js": "cf04181de1c2",
@@ -849,17 +857,18 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "87a08ec1cf23",
-    "version.js": "860588cc12ef"
+    "version.js": "28a6ffe75b9a"
   },
   "lazy": {
-    "version": "f2571bddd83b",
+    "version": "a3513d30d414",
     "folders": [
       "vendor/mediapipe/",
       "vendor/face/",
       "vendor/tesseract/",
       "vendor/esrgan/",
       "vendor/ort/",
-      "apps/world/lazy/"
+      "apps/world/lazy/",
+      "apps/gta/lazy/"
     ]
   }
 };

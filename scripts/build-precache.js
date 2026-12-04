@@ -9,7 +9,7 @@ import { join, relative, resolve } from 'node:path';
 export const WEB = resolve(import.meta.dirname, '../web');
 const SKIP = new Set(['sw.js', '.DS_Store']);
 /** Folders cached when first used (on-device models: face, pose, cut-outs, text recognition, upscaling). */
-export const LAZY = ['vendor/mediapipe/', 'vendor/face/', 'vendor/tesseract/', 'vendor/esrgan/', 'vendor/ort/', 'apps/world/lazy/'];
+export const LAZY = ['vendor/mediapipe/', 'vendor/face/', 'vendor/tesseract/', 'vendor/esrgan/', 'vendor/ort/', 'apps/world/lazy/', 'apps/gta/lazy/'];
 const isLazy = (rel) => LAZY.some((d) => `${rel}/`.startsWith(d));
 
 export function listWebFiles(dir = WEB, { lazy = false } = {}) {

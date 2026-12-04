@@ -24,7 +24,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 
-test('World: a country tapped shows its bio; a pin with notes, a photo and a date; Trivia counts answers (any spelling) and keeps the best', async () => {
+test('Travel (was World): a country tapped shows its bio; a pin with notes, a photo and a date; World Trivia (its own app in Games) counts answers (any spelling) and keeps the best', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const json = (body) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   await context.route('https://en.wikipedia.org/api/rest_v1/page/summary/**', (r) => { const t = decodeURIComponent(r.request().url().split('/summary/')[1]).replace(/_/g, ' '); return r.fulfill(json({ title: t, type: 'standard', extract: `${t} is a place.`, content_urls: { desktop: { page: `https://en.wikipedia.org/wiki/${t}` } }, thumbnail: { source: 'https://upload.wikimedia.org/test.png' } })); });
@@ -32,7 +32,9 @@ test('World: a country tapped shows its bio; a pin with notes, a photo and a dat
   await context.route('https://upload.wikimedia.org/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: png }));
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html`);
+  assert.equal(await page.locator('.app-tile[data-app="world"] .app-name').textContent(), 'Travel');
   await page.locator('.app-tile[data-app="world"]').click(); await page.waitForURL(/#\/world$/);
+  await page.getByRole('heading', { name: 'Travel' }).waitFor(); assert.equal(await page.getByRole('tab', { name: '🏆 Trivia' }).count(), 0, 'no Trivia tab in Travel');
   const map = page.locator('canvas.world-map[data-ready="1"]'); await map.waitFor();
   // The middle of the opening view (10°E, 20°N): Niger. Tapped: its bio and picture (kept here).
   const box = await map.boundingBox(); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -52,7 +54,10 @@ test('World: a country tapped shows its bio; a pin with notes, a photo and a dat
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.world')).pins[0]); assert.equal(kept.notes, 'Saw the desert.'); assert.equal(kept.date, '2024-07-04'); assert.equal(kept.photos.length, 1);
   await page.getByRole('button', { name: 'Niger' }).click(); await page.getByRole('region', { name: 'Pinned place' }).locator('.world-photo img').waitFor();
   // Trivia: Countries. Started; answers in any spelling fill in; the count goes up; given up: the score kept.
-  await page.getByRole('tab', { name: '🏆 Trivia' }).click();
+  // (World Trivia: its own app in Games, on the home screen; old #/travel links open Travel.)
+  await page.goto(`${origin}${BASE}index.html#/travel`); await page.waitForURL(/#\/world$/);
+  await page.goto(`${origin}${BASE}index.html#/`); await page.locator('.app-tile[data-app="worldtrivia"]').click(); await page.waitForURL(/#\/worldtrivia$/);
+  await page.getByRole('heading', { name: 'World Trivia' }).waitFor();
   await page.getByRole('button', { name: 'Start' }).click();
   const box2 = page.getByLabel('Type a country');
   for (const [a, name] of [['ivory coast', 'Ivory Coast'], ['UK', 'United Kingdom'], ['uae', 'United Arab Emirates'], ['Rep of Congo', 'Republic of the Congo'], ['saint kitts', 'Saint Kitts and Nevis']]) { await box2.fill(a); await page.getByText(`✓ ${name}`, { exact: true }).waitFor(); assert.equal(await box2.inputValue(), ''); }

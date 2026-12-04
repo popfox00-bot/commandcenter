@@ -23,3 +23,27 @@ Requests the owner asked to keep for later. Nothing here is built until the owne
     whether it was then widened, combined, split or sent full screen.
   - Store it on this device only, appended as it happens.
   - Do nothing else with it yet: no automation, no defaults learned from it, no sync.
+
+## Saved 2026-12-04 (second)
+
+### Admin login from Home (phone and computer)
+- A direct **Admin** button on the home screen, on the phone and on the desk.
+- It asks **Storage** or **Apps**:
+  - **Storage** opens the Vault, with the Vault's existing password (or Face ID).
+  - **Apps** opens Socials' hidden page, with Socials' existing password.
+- This is a shorter route than going to Admin inside each app. Those existing routes stay.
+
+### Vault: door open, with a profile picture
+- While the Vault is unlocked, its door icon shows open.
+- The open door reveals a round profile picture for the Vault.
+- The picture can be changed, the same way as the Vault's background photo.
+
+### Downloads
+- **Queue → Clear All:** a new button that clears the whole queue.
+- **Queue size:** show the total size of what's downloaded in the queue right now (for example "2.35 GB"), updated live.
+- **Delete once saved:** once a download is saved to the phone, delete its data from the app permanently.
+- **History → Clear All:** fix the button, which sometimes gets squashed with its text pushed onto two lines.
+- **After clearing History:**
+  - Confirm that any downloaded data on the device has actually been erased.
+  - If any data couldn't be erased, say so.
+  - While erasing is still going on, show it as pending until it finishes.

@@ -3,7 +3,7 @@
 // opened from Settings; other apps load on first open. Two apps hold others:
 // - Files: Photo Editor (with Collage and Cutout), Convert, PDF and Scan (documents, and QR codes):
 //   all on this phone, offline.
-// - Magic (in the Vault, behind its password): Downloads (a video from a link: needs a connection),
+// - The Vault (behind its password): Downloads (a video from a link: needs a connection),
 //   FM (FaceMask), Reverse Fill and Fashion. Saved Files (your own Google Drive folder) is in the hidden
 //   area too, an app of its own.
 // Games is Fox Games, a self-contained page of its own (web/apps/games/fox/). Trade Desk is the LHS
@@ -22,7 +22,6 @@ export const APPS = [
   { id: 'packages', name: 'Packages', icon: '📦', tint: 'amber', note: 'Tracking numbers · Live status', href: '#/packages', cat: 'updates', home: false, parent: 'updates', load: () => import('./packages/packages.js') },
   { id: 'notes', name: 'Notes', icon: '📝', tint: 'green', note: 'Notes · Grocery list', href: '#/notes', cat: 'productivity', load: () => import('./notes/notes.js') },
   { id: 'files', name: 'Files', icon: '🗂️', tint: 'blue', note: 'Photos · Video · Convert · PDF · Scan', href: '#/files', cat: 'productivity', load: () => import('../tools/studio/studio.js') },
-  { id: 'magic', name: 'Magic', icon: '🪄', tint: 'purple', note: 'Downloads · FM · Reverse Fill · Fashion', href: '#/magic', parent: 'hidden', home: false, locked: true, load: () => import('./magic/magic.js') },
   { id: 'draw', name: 'Draw', icon: '✏️', tint: 'pink', note: 'Sketch and design', href: '#/draw', cat: 'productivity', load: () => import('../tools/draw/draw.js') },
   { id: 'units', name: 'Units', icon: '📐', tint: 'teal', note: 'Units · Currency', href: '#/units', cat: 'productivity', load: () => import('./units/units.js') },
   { id: 'clock', name: 'Clock', icon: '🕐', tint: 'blue', note: 'World clock · Timer · Stopwatch', href: '#/clock', cat: 'productivity', load: () => import('./clock/clock.js') },
@@ -48,11 +47,11 @@ export const APPS = [
   { id: 'settings', name: 'Settings', icon: '⚙️', tint: 'gray', note: 'Home screen · Colors · Jobs', href: '#/settings', home: false, load: () => import('./settings/settings.js') },
   // Updates: Calendar, Weather and Sports together (the home screen's Updates card opens it).
   { id: 'updates', name: 'Updates', icon: '📰', tint: 'amber', note: 'Calendar · Weather · Sports · Packages', href: '#/updates', home: false, load: () => import('./updates-hub/updates-hub.js') },
-  // In Magic (its own apps, opened from it).
-  { id: 'downloads', name: 'Downloads', icon: '⬇️', tint: 'blue', note: 'Video links · Queue · History', href: '#/downloads', parent: 'magic', home: false, locked: true, load: () => import('./downloads/downloads.js') },
-  { id: 'fm', name: 'FM', icon: '🎭', tint: 'purple', note: 'FaceMask · Quick Swap · Characters', href: '#/fm', parent: 'magic', home: false, locked: true, load: () => import('./fm/fm.js') },
-  { id: 'refill', name: 'Reverse Fill', icon: '🎨', tint: 'amber', note: 'Take off a label, logo or stain', href: '#/refill', parent: 'magic', home: false, locked: true, load: () => import('./refill/refill.js') },
-  { id: 'fashion', name: 'Fashion', icon: '👕', tint: 'pink', note: 'Put a top, pants, hat or shoes on', href: '#/fashion', parent: 'magic', home: false, locked: true, load: () => import('./fashion/fashion.js') },
+  // In the Vault (each opened from it).
+  { id: 'downloads', name: 'Downloads', icon: '⬇️', tint: 'blue', note: 'Video links · Queue · History', href: '#/downloads', parent: 'hidden', home: false, locked: true, load: () => import('./downloads/downloads.js') },
+  { id: 'fm', name: 'FM', icon: '🎭', tint: 'purple', note: 'FaceMask · Quick Swap · Characters', href: '#/fm', parent: 'hidden', home: false, locked: true, load: () => import('./fm/fm.js') },
+  { id: 'refill', name: 'Reverse Fill', icon: '🎨', tint: 'amber', note: 'Take off a label, logo or stain', href: '#/refill', parent: 'hidden', home: false, locked: true, load: () => import('./refill/refill.js') },
+  { id: 'fashion', name: 'Fashion', icon: '👕', tint: 'pink', note: 'Put a top, pants, hat or shoes on', href: '#/fashion', parent: 'hidden', home: false, locked: true, load: () => import('./fashion/fashion.js') },
   { id: 'saved', name: 'Saved Files', icon: '☁️', tint: 'slate', note: 'Your Google Drive folder', href: '#/saved', parent: 'hidden', home: false, locked: true, load: () => import('./saved/saved-app.js') },
   { id: 'reader', name: 'Reader', icon: '🔐', tint: 'ink', note: 'Encrypted files · Folders · Drives', href: '#/reader', parent: 'hidden', home: false, locked: true, load: () => import('./reader/reader.js') },
   // The Vault: not on the home screen; Files' ⚙ settings → Admin, behind its own password (web/lib/hidden-lock.js).
@@ -81,9 +80,9 @@ export const FILES_APPS = [
   { id: 'scan', name: 'Scan', icon: '📷', tint: 'ink', note: 'Documents · QR codes', tabs: ['scan', 'qr'] },
 ];
 
-/** The apps inside an app (Magic's, the Vault's), for its page of them. */
+/** The apps inside an app (the Vault's), for its page of them. */
 export const childrenOf = (id) => APPS.filter((a) => a.parent === id);
-/** Whether an app is in the Vault (Magic and its apps, Saved Files): opened only once it's unlocked. */
+/** Whether an app is in the Vault (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader): opened only once it's unlocked. */
 export const isLocked = (app) => !!app?.locked;
 
 export const HOME_ORDER_KEY = 'cc.home.order';
@@ -114,9 +113,11 @@ export function homeApps(order = null) {
 export function redirect(hash) {
   if (hash === '#/tools' || hash === '#/tools/') return '#/';
   if (hash === '#/tools/convert') return '#/files/convert';
-  // Download was a tab of Files; it's the Downloads app (in Magic) now.
+  // Magic held Downloads, FM, Reverse Fill and Fashion; they're in the Vault now, each its own app.
+  if (/^#\/magic(\/.*)?$/.test(hash)) return '#/hidden';
+  // Download was a tab of Files; it's the Downloads app (in the Vault) now.
   if (hash === '#/files/download') return '#/downloads';
-  // Saved Files was a tab of Files; it's in Magic now.
+  // Saved Files was a tab of Files; it's in the Vault now.
   if (hash === '#/files/saved') return '#/saved';
   // QR was an app of its own; it's part of Files → Scan now.
   if (/^#\/(tools\/)?qr(\/.*)?$/.test(hash)) return '#/files/qr';

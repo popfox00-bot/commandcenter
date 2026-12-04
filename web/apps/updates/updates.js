@@ -208,7 +208,7 @@ export function mount(host, { only = 'weather' } = {}) {
         el('a', { class: 'btn small-btn', href: 'https://www.airnow.gov/', target: '_blank', rel: 'noopener noreferrer', text: 'AirNow' })));
       kids.push(pushNote('weather-alerts', 'Push alerts for these (Weather Service alerts, freezes, wind, air quality) come from the weather-alerts job.'));
       kids.push(about('Sources: National Weather Service (alerts, forecast, gusts) and Open-Meteo (U.S. AQI, CAMS model). Air quality is a model estimate; AirNow has the official monitor readings.'));
-      pane.replaceChildren(...kids);
+      pane.replaceChildren(...kids.filter(Boolean));
     }
 
     return { load };
@@ -510,7 +510,7 @@ export function mount(host, { only = 'weather' } = {}) {
       }
       kids.push(pushNote('sports', 'Push updates (final scores, game-day reminders with TV and line) come from the sports job, for the teams set in its settings.'));
       kids.push(el('p', { class: 'muted small', text: 'Scores, schedules and lines from ESPN\'s public data. Lines are for information only.' }));
-      pane.replaceChildren(...kids);
+      pane.replaceChildren(...kids.filter(Boolean));
     }
 
     return { load };

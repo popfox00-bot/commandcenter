@@ -1,7 +1,7 @@
 // "Files" app: a page of its own apps (Photo Editor, Video Editor, Convert, PDF, Scan), each opened from it. Photo
 // Editor has Edit, Collage and Cutout; Video Editor has Edit and 2D → 3D; Scan has Documents and QR codes.
 // Routes: #/files (its page of apps) and #/files/<tab> (photo, collage, cutout, video, video3d, convert, pdf, scan,
-// qr). A file handed over from Saved Files (in Magic) opens in the Photo Editor or PDF. Its ⚙ settings hold
+// qr). A file handed over from Saved Files (in the Vault) opens in the Photo Editor or PDF. Its ⚙ settings hold
 // Admin, the way into the Vault.
 // Going from a photo being edited to Collage puts it in a frame; to Cutout asks what to do with it.
 // Each tab is mounted the first time it is opened and then kept alive while hidden, so switching

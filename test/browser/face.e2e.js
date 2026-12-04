@@ -56,9 +56,9 @@ test('faces: FM is an app of its own (the Photo Editor has no face tools); 🙂 
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // FM in Magic.
-  await page.goto(`${origin}${BASE}#/magic`);
-  await page.waitForSelector('.app-tile[href="#/fm"]');
+  // FM, in the Vault.
+  await page.goto(`${origin}${BASE}#/hidden`);
+  await page.waitForSelector('.vault-case[href="#/fm"]');
   const png = await page.evaluate(async () => {
     const c = new OffscreenCanvas(400, 300); const x = c.getContext('2d');
     x.fillStyle = '#c9a07a'; x.fillRect(0, 0, 400, 300);
@@ -592,7 +592,7 @@ function pixel(page, fx, fy) {
   }, [fx, fy]);
 }
 
-/** The Reverse Fill app (Magic) with a photo of a can: a green wall; a blue can (x 70–130) with a white label (y 40–70), red bands on it, black print. */
+/** The Reverse Fill app (in the Vault) with a photo of a can: a green wall; a blue can (x 70–130) with a white label (y 40–70), red bands on it, black print. */
 async function canInRefill() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   await context.route('**/vendor/mediapipe/**', (route) => route.abort());
@@ -600,8 +600,8 @@ async function canInRefill() {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}#/magic`);
-  await page.click('.app-tile[href="#/refill"]');
+  await page.goto(`${origin}${BASE}#/hidden`);
+  await page.click('.vault-case[href="#/refill"]');
   await page.waitForSelector('#ed-file', { state: 'attached' });
   const png = await page.evaluate(async () => {
     const c = new OffscreenCanvas(200, 120);
@@ -641,7 +641,7 @@ async function canInRefill() {
   return { context, page, errors, box, at, check };
 }
 
-test('Magic → 🎨 Reverse Fill: press on a color (a magnifier shows it), the area is found and outlined by itself; removed and filled with the can, not the wall', async () => {
+test('Vault → 🎨 Reverse Fill: press on a color (a magnifier shows it), the area is found and outlined by itself; removed and filled with the can, not the wall', async () => {
   const { context, page, errors, box, at, check } = await canInRefill();
   await page.waitForSelector('text=/Press on the color to remove/');
   // Pressed beside the label, moved onto it (the magnifier follows), let go: the white picked there.
@@ -660,7 +660,7 @@ test('Magic → 🎨 Reverse Fill: press on a color (a magnifier shows it), the 
   await context.close();
 });
 
-test('Magic → 🎨 Reverse Fill, ✏️ Draw my own loop: pick the shades, trace roughly around it', async () => {
+test('Vault → 🎨 Reverse Fill, ✏️ Draw my own loop: pick the shades, trace roughly around it', async () => {
   const { context, page, errors, box, at, check } = await canInRefill();
   await page.getByRole('button', { name: '✏️ Draw my own loop' }).click();
   let b = await box();
@@ -703,7 +703,7 @@ test('faces: the upscaler (vendor/esrgan, by face-api\'s TensorFlow.js) loads on
   await context.close();
 });
 
-test('Magic → 🎨 Reverse Fill: 🧽 brush some out of what goes, 🖌 brush more in', async () => {
+test('Vault → 🎨 Reverse Fill: 🧽 brush some out of what goes, 🖌 brush more in', async () => {
   const { context, page, errors, box, at } = await canInRefill();
   const count = () => page.evaluate(async () => {
     // (Pink: what goes, drawn over the photo; read once the overlay has been drawn again after the change.)
@@ -742,7 +742,7 @@ test('Magic → 🎨 Reverse Fill: 🧽 brush some out of what goes, 🖌 brush 
   await context.close();
 });
 
-test('Magic → 🎨 Reverse Fill: after a fill, ◑ Hold for before shows the photo as it was; 👕 Use as a Fashion piece opens it in Fashion', async () => {
+test('Vault → 🎨 Reverse Fill: after a fill, ◑ Hold for before shows the photo as it was; 👕 Use as a Fashion piece opens it in Fashion', async () => {
   const { context, page, errors, box, at } = await canInRefill();
   const b = await box();
   await page.mouse.click(...at(b, 0.6, 0.47)); // the label's white

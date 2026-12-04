@@ -27,7 +27,7 @@ Settings → Edit Home Screen (drag a row by its ☰; its Reset to default order
 category), and any app hidden from the home screen with its switch (Show all
 brings them back); **Jobs** is opened from Settings. **Recent edits** (unfinished work, newest first: tap
 to continue) are shown in the apps they belong to: Files (all of its own), the Photo Editor (its other
-parts': a collage in progress, seen from Edit), and Magic (FM, Reverse Fill, Fashion).
+parts': a collage in progress, seen from Edit), and the Vault (FM, Reverse Fill, Fashion).
 
 **The Dock.** Along the bottom of every screen of the app's own (Home, each app, Jobs), a short bar: in its
 middle a rounded square (the app's icon) that goes back to the home screen, and two **Favorites** on each side,
@@ -54,19 +54,19 @@ its own tab bar.
   [QR codes](#qr--barcode): scan with a link safety check before anything opens, make your own).
   Converted images have an **Edit** button (opens the photo editor) and converted PDFs a **Write on
   it** button. **[Draw](#draw)** is a sketching canvas that saves to Photos or to Saved Files.
-- **Magic** and **[Saved Files](#saved-files)** (your own Google Drive folder) are kept behind their own
-  password (set on the phone, only a salted hash of it kept), not on the home screen; a link to either
-  asks for it first. Magic is a page of four apps: **[Downloads](#downloads)** (a video from a link, with a queue
-  and a history; it needs a connection), **[FM](#fm-facemask)** (face swaps), **[Reverse
-  Fill](#reverse-fill)** (take a label, logo or stain off a surface) and **[Fashion](#fashion)** (put a
-  top, pants, a hat or shoes from one photo onto the person in another). Each app inside Files or Magic shows
-  its own name at the top, and **‹** goes back to Files or Magic.
+- **The Vault** holds **[Downloads](#downloads)** (a video from a link, with a queue and a history; it needs
+  a connection), **[FM](#fm-facemask)** (face swaps), **[Reverse Fill](#reverse-fill)** (take a label, logo or
+  stain off a surface), **[Fashion](#fashion)** (put a top, pants, a hat or shoes from one photo onto the person in
+  another), **[Saved Files](#saved-files)** (your own Google Drive folder) and Reader, each opened straight from it.
+  It's behind its own password (set on the phone; only a salted hash of it kept) and not on the home screen; a link
+  to one of its apps asks for the password first. Each app inside Files or the Vault shows its own name at the top,
+  and **‹** goes back to Files or the Vault.
 - **[Calendar](#calendar)**: your own events, in a week, day or month view, kept on the phone.
 - **[Weather](#weather)** (Weather Service alerts, forecast, freezes, wind, air quality for ZIP 80214
   by default) and **[Sports](#sports)** (a calendar of your teams' games, plus college football near
   your ZIP, with live scores, TV, lines and results): two apps. Both work on the phone with no setup;
   the same rules drive push notifications from two jobs.
-- **[FM](#fm-facemask)** (FaceMask, in Magic): face swaps, ⚡ Quick Swap and Characters, on the phone, offline.
+- **[FM](#fm-facemask)** (FaceMask, in the Vault): face swaps, ⚡ Quick Swap and Characters, on the phone, offline.
 - **[Notes](#notes)**: notes and checklists with photos, and a grocery list that sorts itself by
   store section with an icon per food, remembering the exact brand (with a photo) of what you buy.
 - **[Games](#games)**: Fox Games (Best Move, Checkers, That One Ad, Spelling Bee, Daily Word,
@@ -244,7 +244,7 @@ Modeled on the iPhone Photos editor; edits are non-destructive and the original 
   smudged, **📋 Copy From Area**: tap a clean spot elsewhere (sand, sky, wall), then tap, brush or
   circle the area to cover: it gets that spot one to one, its edge blended into the new surroundings
   (or **Use on the last clean-up** to redo the last one that way). (Reverse Fill, removing a thing
-  by its colors, is an app of its own in Magic: [Reverse Fill](#reverse-fill).) Each
+  by its colors, is an app of its own in the Vault: [Reverse Fill](#reverse-fill).) Each
   clean-up is one undo step, is shown without it under ◑, and is part of every export.
 - With a mouse, chip rows (Adjust, Filters, Markup…) have a scroll bar, and the scroll wheel moves
   them sideways.
@@ -591,7 +591,7 @@ It needs a connection, and it's careful about what it fetches:
 
 ### Saved Files
 
-(In the **Vault**, with Magic: reached from Files' settings, behind its own password or Face ID. A photo opened
+(In the **Vault**: reached from Files' settings, behind its own password or Face ID. A photo opened
 from it goes to Files → Photo Editor, a PDF to Files → PDF. The Vault can have a **background picture** of yours,
 set in it, kept only on this phone.)
 
@@ -910,7 +910,7 @@ mouth (quarter turns and straighten; undo to go back).
 
 ## Reverse Fill
 
-**🎨 Reverse Fill** (an app of its own in Magic; once FM's second tab) removes a thing by its colors, a label
+**🎨 Reverse Fill** (an app of its own in the Vault; once FM's second tab) removes a thing by its colors, a label
 off a can, a sticker, a logo, a flower in the hair, and fills in with the surface around it, its color,
 light and texture, not what's behind. **Press on the color** to remove: a magnifier shows what's under
 your finger, closer up, with the exact color it will pick beside it; slide to aim and let go to pick
@@ -940,7 +940,7 @@ away** (brushed, with a brush size). One undo step.
 
 ## Fashion
 
-**👕 Fashion** (in Magic) puts a piece of clothing from one photo onto the person in another, on the
+**👕 Fashion** (in the Vault) puts a piece of clothing from one photo onto the person in another, on the
 phone (nothing is uploaded). Pick **1 · Base** (the person to dress) and **2 · Piece** (a photo with
 the clothes in it: worn by someone, or on its own).
 
@@ -1924,6 +1924,23 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
     snooze 9 minutes or stop.
   - A desk calendar: today, and what's next in Calendar; tap it to open Calendar.
 - The Dock and every app work as on the phone, and phones keep the phone layout.
+
+## Each app's look
+
+Every app has its own look (`web/lib/scenes.js`, `scenes.css`): a banner along its top with its own illustration
+(inline SVG), its name and what it's for, and a backdrop behind it, faint enough to read over (stronger in dark mode).
+On a computer the backdrops show inside the monitors.
+- **Productivity:** Notes a legal pad, Files a light table, Draw a canvas, Units a blueprint, Clock a night sky,
+  Calculator brushed metal, Garage a workshop pegboard, Law School a wood-panelled library, World an old map, Storage a
+  server rack, Settings a control panel.
+- **Creativity and Games:** Rap a studio's acoustic foam, Minecraft grass and dirt blocks.
+- **Updates:** Calendar a planner, Weather the sky, Packages cardboard, and Sports one field that's a gridiron, a
+  hardwood court and an ice rink side by side.
+- **The Vault's apps:** each a room of its own.
+
+Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
+swung open once it's unlocked, and its apps (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader: Magic is
+gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
 
 ## Reminders
 

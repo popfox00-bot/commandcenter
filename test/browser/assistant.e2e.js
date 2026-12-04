@@ -51,11 +51,11 @@ test('Assistant: typed requests done across the apps; asked when unsure; the Vau
   await pick.getByRole('button', { name: 'Open Minecraft' }).click(); await page.waitForURL(/#\/minecraft$/);
   // A Vault app: the Vault's password here first.
   await page.evaluate(async () => { const l = await import('./lib/hidden-lock.js'); await l.setPassword('heron42'); l.lock(); });
-  await ask('open magic');
+  await ask('open fashion');
   const lock = page.getByRole('form', { name: 'Vault password' }); await lock.waitFor();
   await lock.getByLabel('Vault password').fill('nope'); await lock.getByRole('button', { name: 'Unlock' }).click(); await lock.getByText('That\'s not it.').waitFor();
   await lock.getByLabel('Vault password').fill('heron42'); await lock.getByRole('button', { name: 'Unlock' }).click();
-  await page.waitForURL(/#\/magic/);
+  await page.waitForURL(/#\/fashion/);
   assert.deepEqual(errors, []);
   await context.close();
 });

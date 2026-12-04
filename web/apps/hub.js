@@ -1,4 +1,4 @@
-// An app that holds others (Magic, Files): its page of them, tiles like the home screen's.
+// An app that holds others (the Vault, Files): its page of them, tiles like the home screen's.
 import { el } from '../lib/dom.js';
 
 /** @param {HTMLElement} host @param {{ name: string, icon: string, tint: string, note: string, href: string }[]} items */

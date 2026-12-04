@@ -32,7 +32,7 @@ test('Assistant: typed requests done across the apps; asked when unsure; the Vau
   const ask = async (text) => { if (!(await page.locator('dialog.asst[open]').count())) await page.getByRole('button', { name: /^Assistant/ }).click(); const box = page.getByLabel('What to do', { exact: true }); await box.fill(text); await box.press('Enter'); };
   // World Trivia, started.
   await ask('start world countries trivia');
-  await page.waitForURL(/#\/world$/); await page.getByRole('button', { name: 'Give up' }).waitFor(); assert.match(await page.getByLabel('Time left').textContent(), /^1[45]:\d\d$/);
+  await page.waitForURL(/#\/worldtrivia$/); await page.getByRole('button', { name: 'Give up' }).waitFor(); assert.match(await page.getByLabel('Time left').textContent(), /^1[45]:\d\d$/);
   await page.locator('dialog.asst[open]').waitFor({ state: 'detached' }).catch(() => {}); await page.getByLabel('Type a country').fill('france'); await page.getByText('✓ France', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Give up' }).click();
   // Law School: a result set, the school shown.

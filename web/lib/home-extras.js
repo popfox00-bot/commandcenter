@@ -38,6 +38,11 @@ export function weatherSummary(data = store.json(WEATHER_CACHE, null), place = s
   };
 }
 
+/** The forecast periods ahead (after the one going on now) from what Weather last loaded: [{ name, tempF, short, precip }]. */
+export function weatherAhead(data = store.json(WEATHER_CACHE, null), now = Date.now()) {
+  return (data?.daily ?? []).filter((p) => Date.parse(p.start) > now).slice(0, 4).map((p) => ({ name: p.name, tempF: p.tempF ?? null, short: p.short ?? '', precip: p.precip ?? null }));
+}
+
 /**
  * The game to show from what Sports last loaded: a live one first, else the next one coming up, else the
  * latest result (within two days). { game, live, at } or null.

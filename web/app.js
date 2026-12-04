@@ -5,7 +5,7 @@ import { $, el, store, cssReady } from './lib/dom.js';
 import { APPS, FILES_APPS, CATEGORIES, redirect, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, catOf, isHidden, isLocked } from './apps/index.js';
 import { isOpen as hiddenOpen } from './lib/hidden-lock.js';
 import { VERSION } from './version-now.js';
-import { updatesCard, weatherSummary } from './lib/home-extras.js';
+import { updatesCard, weatherSummary, weatherAhead, todayGames, gameSummary } from './lib/home-extras.js';
 import { updateToLatest } from './lib/update.js';
 import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
 import { scheduleLayoutSync } from './lib/layout-sync.js';
@@ -225,7 +225,7 @@ $('#version').addEventListener('click', async () => {
 $('#versions').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 // (A computer: the three screens, set up before the first route.)
-const desk = startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, updatesCard, weather: () => weatherSummary(),
+const desk = startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, weather: () => weatherSummary(), ahead: () => weatherAhead(), games: () => ({ today: todayGames(), next: gameSummary() }),
   // (The desk calendar's "next": Calendar's events of the next two weeks, from now on.)
   events: async () => { const { idb } = await import('./lib/idb.js'); const c = await import('./apps/calendar/calendar-core.js'); const { dayKey, addDays } = await import('./lib/calendar.js'); const list = ((await idb.get('calendar.events')) ?? []).map(c.normalizeEvent).filter(Boolean); const today = dayKey(); return c.occurrences(list, today, addDays(today, 14)).map(({ event, date }) => ({ title: event.title, when: `${date === today ? 'Today' : new Date(`${date}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}${event.allDay ? '' : ` ${c.clock(event.start)}`}`, at: Date.parse(`${date}T${event.allDay ? '23:59' : event.start || '00:00'}:00`) })); } });
 // (Grown from a phone-sized window to a computer's, or back: the layout that fits, after a reload.)

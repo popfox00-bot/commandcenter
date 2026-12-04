@@ -1,2 +1,2 @@
 // The version running now (written by `npm run precache` from version.js's newest entry: don't edit by hand).
-export const VERSION = '3.81';
+export const VERSION = '3.82';

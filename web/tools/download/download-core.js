@@ -493,3 +493,13 @@ function head(chunks, n) {
   for (const c of chunks) { if (o >= out.length) break; const k = Math.min(c.length, out.length - o); out.set(c.subarray(0, k), o); o += k; }
   return out;
 }
+
+/**
+ * The most a phone's share sheet saves in one go without the browser running out of memory (a 670 MB video closed the
+ * app on an iPhone; 400–500 MB were fine): a bigger one is saved in parts.
+ */
+export const SAVE_LIMIT = 520 * 1024 ** 2;
+/** Into how many parts a file of `size` bytes is saved (1: whole; else halves, thirds… each under `limit`). */
+export const partsFor = (size, limit = SAVE_LIMIT) => (size > limit ? Math.ceil(size / limit) : 1);
+/** The times (seconds) where `n` equal parts of something `duration` long begin and end: [0, …, duration]. */
+export const partBounds = (duration, n) => Array.from({ length: n + 1 }, (_, k) => Math.round((duration * k) / n * 1000) / 1000);

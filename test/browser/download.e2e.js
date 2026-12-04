@@ -516,3 +516,39 @@ test('downloads: 🔎 Find videos on a page (a switch): your Worker lists a page
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('downloads: a video too big for the phone to save in one go is saved in parts: an MP4 as videos cut by time, each one that plays', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', acceptDownloads: true });
+  await context.route('https://cdn.example.com/v/*.mp4', cdn(mp4, { type: 'video/mp4' }));
+  await context.route('https://cdn.example.com/v/*.webm', cdn(webm));
+  // A phone's share sheet (recording what it's given), and a small limit (the real one is 520 MB).
+  await context.addInitScript(() => {
+    sessionStorage.setItem('cc.download.saveLimit', String(150 * 1024));
+    window.__shared = []; navigator.canShare = (d) => !!d?.files?.length;
+    navigator.share = async (d) => { for (const f of d.files) window.__shared.push({ name: f.name, size: f.size, bytes: Array.from(new Uint8Array(await f.arrayBuffer())) }); };
+  });
+  const { page, errors } = await openApp(context);
+  await enter(page, 'https://cdn.example.com/v/clock.mp4');
+  await page.waitForFunction(() => document.querySelector('.dl-summary')?.textContent === '328 KB · 2:30');
+  await page.click('.dl-current >> text=⬇️ Download'); await page.waitForSelector('.dl-actions >> text=💾 Save to phone');
+  await page.click('.dl-actions >> text=💾 Save to phone');
+  const sheet = page.locator('.dl-parts'); await sheet.waitFor();
+  assert.match(await sheet.textContent(), /Save in 3 parts.*saved as 3 videos, each a part of it that plays on its own/s);
+  assert.deepEqual(await sheet.locator('.dl-batch .small').allTextContents(), ['0:00–0:50', '0:50–1:40', '1:40–2:30']);
+  assert.equal((await page.evaluate(() => window.__shared)).length, 0, 'nothing shared until a part is tapped');
+  for (let i = 1; i <= 3; i++) { await sheet.getByRole('button', { name: `Save part ${i}` }).click(); await sheet.locator('.dl-batch').nth(i - 1).locator('text=✓ Saved').waitFor(); }
+  assert.match(await sheet.textContent(), /All parts saved\./);
+  const shared = await page.evaluate(() => window.__shared);
+  assert.deepEqual(shared.map((f) => f.name), ['clock (part 1 of 3).mp4', 'clock (part 2 of 3).mp4', 'clock (part 3 of 3).mp4']);
+  const src = { size: mp4.length, read: async (o, n) => new Uint8Array(mp4.subarray(o, o + n)) };
+  // (Cut where the app cuts: three equal times of the whole.)
+  const { partBounds } = await import('../../web/tools/download/download-core.js'); const bnd = partBounds((await planPart(src, 0, 1e9)).end, 3);
+  for (const [k, [a, b]] of [[bnd[0], bnd[1]], [bnd[1], bnd[2]], [bnd[2], bnd[3]]].entries()) {
+    const plan = await planPart(src, a, b); const want = Buffer.concat([plan.head, ...plan.ranges.map((r) => mp4.subarray(r.offset, r.offset + r.length))]);
+    assert.equal(Buffer.compare(Buffer.from(shared[k].bytes), want), 0, `part ${k + 1}: a whole MP4 of its time`);
+    assert.ok(shared[k].size < 150 * 1024, 'each under the limit');
+  }
+  await page.click('.dl-parts >> text=Done'); await page.waitForSelector('.dl-actions >> text=✓ Saved · save again');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

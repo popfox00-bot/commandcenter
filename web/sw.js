@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "73f1ad9db998",
+  "version": "14c680b4a49c",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -445,7 +445,7 @@ const PRECACHE = {
     "apps/downloads/downloads.js": "163a5a2fd8a1",
     "apps/downloads/finder.js": "2b0064c76660",
     "apps/downloads/history.js": "039cf7c1b276",
-    "apps/downloads/job-ui.js": "2eea5abe9526",
+    "apps/downloads/job-ui.js": "bb5ec6c68c89",
     "apps/downloads/link-view.js": "4eaf3ba8faa2",
     "apps/downloads/links.js": "7c65126eb9db",
     "apps/downloads/stills.js": "a1f34a09bedb",
@@ -718,7 +718,7 @@ const PRECACHE = {
     "tools/convert/convert.js": "ac7c1885b629",
     "tools/cutout/cutout-core.js": "2ee77bde8ea2",
     "tools/cutout/cutout.js": "1b3b5f13106a",
-    "tools/download/download-core.js": "6be9fa92bc3c",
+    "tools/download/download-core.js": "803cc765ea94",
     "tools/download/download-jobs.js": "9cafb2ad6f88",
     "tools/download/download-store.js": "b3d89e168585",
     "tools/download/find-videos.js": "aefd9f512080",
@@ -848,8 +848,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "b6622ead3cc7",
-    "version.js": "e0b3355a43bd"
+    "version-now.js": "6f504400fe77",
+    "version.js": "d0facf9eaf66"
   },
   "lazy": {
     "version": "f2571bddd83b",

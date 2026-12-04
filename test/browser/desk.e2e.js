@@ -63,20 +63,37 @@ test('Desk: a phone-sized window keeps the phone layout', async () => {
 });
 
 
-test('Desk: the window shows the sky now and the weather; the alarm clock set, ringing, snoozed; the desk calendar', async () => {
+test('Desk: the window shows the sky now and Weather\'s news; the phone on its stand Sports; the alarm clock set, ringing, snoozed; the desk calendar Calendar\'s events; no Updates card', async () => {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('cc.updates.place', JSON.stringify({ lat: 39.74, lon: -105.06, name: 'Lakewood, CO' }));
-    localStorage.setItem('cc.updates.weather', JSON.stringify({ at: Date.now(), hourly: [{ end: new Date(Date.now() + 3600e3).toISOString(), tempF: 33, short: 'Light Snow' }], daily: [] })); });
+    const iso = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+    localStorage.setItem('cc.updates.weather', JSON.stringify({ at: Date.now(), hourly: [{ end: iso(1), tempF: 33, short: 'Light Snow', precip: 70 }],
+      daily: [{ name: 'Today', start: iso(-2), end: iso(4), isDaytime: true, tempF: 36, short: 'Snow' }, { name: 'Tonight', start: iso(4), end: iso(16), isDaytime: false, tempF: 18, short: 'Clear', precip: 10 }, { name: 'Saturday', start: iso(16), end: iso(28), isDaytime: true, tempF: 44, short: 'Sunny' }],
+      alerts: [{ event: 'Winter Storm Warning' }] }));
+    localStorage.setItem('cc.updates.sports', JSON.stringify({ 'nfl:den': { games: [{ id: 'g1', date: iso(-1), state: 'in', detail: 'Q3 4:12', away: { abbr: 'KC', score: 10 }, home: { abbr: 'DEN', score: 17 }, tv: 'CBS' }] } })); });
   await page.goto(`${origin}${BASE}index.html`);
   const sky = page.locator('.desk-sky'); await page.waitForFunction(() => document.querySelector('.desk-sky')?.dataset.elev);
   assert.equal(await sky.getAttribute('data-weather'), 'snow'); assert.match(await page.locator('.desk-window-label').textContent(), /33° Light Snow · Lakewood, CO/);
+  // (Weather's news in the window: today's high and low, rain, the alert, the periods ahead.)
+  assert.equal(await page.locator('.desk-window-facts').textContent(), 'H 36° · L 18° · 70% rain');
+  assert.match(await page.locator('.desk-window-alert').textContent(), /Winter Storm Warning/);
+  assert.deepEqual(await page.locator('.desk-ahead strong').allTextContents(), ['Tonight', 'Saturday']);
+  // (No Updates card on the monitors; Sports on the phone, live.)
+  assert.equal(await page.locator('#desk .updates-card').count(), 0);
+  const phone = page.locator('.dphone'); assert.match(await phone.locator('.dphone-head').textContent(), /Sports · Live/);
+  assert.match(await phone.locator('.dphone-game.live').textContent(), /KC 10 @ DEN 17.*Q3 4:12.*CBS/);
+  assert.match(await phone.locator('.dphone-game').getAttribute('href'), /#\/updates\/sports\/g1$/);
+  // (The phone stands behind the clock and above it.)
+  const pb = await page.locator('.desk-phone').boundingBox(); const cb = await page.locator('.desk-clock').boundingBox();
+  assert.ok(pb.y < cb.y && pb.x < cb.x + cb.width, JSON.stringify({ pb, cb }));
   const { sunElevation } = await import('../../web/lib/desk-sky.js');
   assert.ok(Math.abs(Number(await sky.getAttribute('data-elev')) - sunElevation(new Date(), 39.74, -105.06)) < 1.5, 'the sun where it is now');
   // The desk calendar: today; what's next in Calendar.
   await page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); const d = new Date(Date.now() + 86400e3); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; await idb.set('calendar.events', [{ id: 'e1', title: 'Dentist', date: k, start: '09:30', allDay: false }]); });
-  await page.reload(); const cal = page.locator('.dcal'); await cal.locator('.dcal-next', { hasText: 'Next: Dentist' }).waitFor();
+  await page.reload(); const cal = page.locator('.dcal'); await cal.locator('.dcal-ev', { hasText: 'Dentist' }).waitFor();
+  assert.match(await cal.getAttribute('aria-label'), /Coming up: Dentist · .* 9:30/);
   assert.equal(await cal.locator('.dcal-day').textContent(), String(new Date().getDate()));
   // The alarm clock: set for this minute, it rings; snoozed for 9 minutes.
   const clock = page.getByRole('button', { name: /^Alarm clock/ }); await clock.click();

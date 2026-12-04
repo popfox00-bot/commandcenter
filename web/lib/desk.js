@@ -3,7 +3,9 @@
 // its own app open at once: an app opens on its group's monitor and the others stay as they are (‹ back to its apps,
 // ⤢ a wider monitor). Behind them a window: the sky as it is now where you are (its colour from the sun's height, day
 // and night) and the weather outside (desk-sky.js). On the desk an alarm clock (set it, it rings, snooze) and a desk
-// calendar (today, and what's next from Calendar). The Dock along the bottom and every app work as on the phone.
+// calendar (today, and what's coming up from Calendar) and a phone on a stand (Sports: today's games, live scores).
+// What the phone's Updates card shows is on the desk itself: the weather in the window, events on the calendar, games
+// on the phone. The Dock along the bottom and every app work as on the phone.
 import { el, store } from './dom.js';
 import { skyWindow } from './desk-sky.js';
 
@@ -12,8 +14,9 @@ export const ALARM = 'cc.desk.alarm'; // { time: 'HH:MM', on, rung (the day it l
 export const isDeskWidth = () => typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
 
 /**
- * The desk. `o`: { apps, categories: [[id, name]], catOf(id), homeApps(), mountInto(host, app, id), updatesCard(),
- * weather() (Weather's summary, or null), events() (→ Promise of Calendar's events) }. → { route(app, hash), screens } or null.
+ * The desk. `o`: { apps, categories: [[id, name]], catOf(id), homeApps(), mountInto(host, app, id),
+ * weather() (Weather's summary, or null), ahead() (Weather's next periods: [{ name, tempF, short, precip }]),
+ * games() (Sports: { today: [{ game, live, done }], next: { game, live } or null }), events() (→ Promise of Calendar's events) }. → { route(app, hash), screens } or null.
  */
 export function startDesk(o) {
   if (!isDeskWidth()) return null;
@@ -28,11 +31,21 @@ export function startDesk(o) {
   // ---- the window, behind the monitors ----
   const place = () => { const pl = store.json('cc.updates.place', null) ?? {}; return { lat: Number(pl.lat ?? 39.7436), lon: Number(pl.lon ?? -105.0617), name: pl.name || 'Lakewood, CO' }; };
   const weatherNow = () => { try { return o.weather() ?? null; } catch { return null; } };
+  // (Over the sky, Weather's news: now, today's high and low, rain, any alert, and the periods ahead.)
   const sky = el('canvas', { class: 'desk-sky', 'aria-hidden': 'true' }); const label = el('span', { class: 'desk-window-label' });
-  root.append(el('a', { class: 'desk-window', href: '#/updates/weather', 'aria-label': 'The window: the sky and the weather now (opens Weather)' }, sky, el('span', { class: 'desk-window-bars', 'aria-hidden': 'true' }), label));
+  const facts = el('span', { class: 'desk-window-facts' }); const alert = el('span', { class: 'desk-window-alert', hidden: true }); const ahead = el('span', { class: 'desk-window-ahead' });
+  const win = el('a', { class: 'desk-window', href: '#/updates/weather' }, sky, el('span', { class: 'desk-window-bars', 'aria-hidden': 'true' }), el('span', { class: 'desk-window-news' }, el('span', { class: 'desk-window-line' }, label, facts, alert), ahead));
+  root.append(win);
   skyWindow(sky, () => ({ ...place(), sky: weatherNow()?.sky ?? '' }));
-  const drawLabel = () => { const w = weatherNow(); label.textContent = w ? `${w.now != null ? `${w.now}° ` : ''}${w.sky || ''} · ${w.place}` : `${place().name} · tap for the forecast`; };
-  drawLabel(); setInterval(drawLabel, 60_000);
+  const drawLabel = () => {
+    const w = weatherNow(); label.textContent = w ? `${w.now != null ? `${w.now}° ` : ''}${w.sky || ''} · ${w.place}` : `${place().name} · tap for the forecast`;
+    facts.textContent = w ? [w.high != null ? `H ${w.high}°` : null, w.low != null ? `L ${w.low}°` : null, w.rain ? `${w.rain}% rain` : null].filter(Boolean).join(' · ') : ''; facts.hidden = !facts.textContent;
+    alert.textContent = w?.alerts ? `⚠️ ${w.alert ?? 'Weather alert'}${w.alerts > 1 ? ` +${w.alerts - 1}` : ''}` : ''; alert.hidden = !w?.alerts;
+    let next = []; try { next = (o.ahead?.() ?? []).slice(0, 4); } catch { next = []; }
+    ahead.replaceChildren(...next.map((p) => el('span', { class: 'desk-ahead' }, el('strong', { text: p.name }), ` ${p.tempF != null ? `${p.tempF}°` : ''} ${p.short || ''}${p.precip ? ` · ${p.precip}%` : ''}`)));
+    win.setAttribute('aria-label', `The window: ${[label.textContent, facts.textContent, alert.textContent, ...next.map((p) => `${p.name} ${p.tempF ?? ''}° ${p.short || ''}`)].filter(Boolean).join('. ')} (opens Weather)`);
+  };
+  drawLabel(); setInterval(drawLabel, 60_000); addEventListener('storage', (e) => { if (/^cc\.updates\./.test(e.key ?? '')) drawLabel(); });
 
   // ---- the monitors ----
   const row = el('div', { class: 'desk-monitors' }); root.append(row);
@@ -53,8 +66,7 @@ export function startDesk(o) {
     const apps = o.homeApps().filter((a) => o.catOf(a.id) === s.id);
     // (An app that's a page of its own (Games, Trade Desk…): opened inside this monitor.)
     const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: a.href.startsWith('#/') ? null : (e) => { e.preventDefault(); page(s.i, a); } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
-    let card = null; if (s.i === 0) { try { card = o.updatesCard(); } catch { card = null; } }
-    s.host.replaceChildren(el('div', { class: 'dscreen-home' }, card, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
+    s.host.replaceChildren(el('div', { class: 'dscreen-home' }, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
     s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app'); delete s.node.dataset.scene;
   }
   function close(i) { const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); }
@@ -80,8 +92,8 @@ export function startDesk(o) {
   }
   function restore(i) { const h = st.screens[i]; if (h?.startsWith('page:')) { const pa = o.apps.find((a) => a.id === h.slice(5)); if (pa) { page(i, pa); return; } } const id = h?.split('/')[1]; const app = o.apps.find((a) => a.id === id && a.load); if (app) open(i, app, h); else launcher(screens[i]); }
 
-  // ---- the desk: an alarm clock, a calendar ----
-  root.append(el('div', { class: 'desk-top', 'aria-label': 'On the desk' }, alarmClock(), deskCalendar(o)));
+  // ---- the desk: a phone on its stand (behind the clock), an alarm clock, a calendar ----
+  root.append(el('div', { class: 'desk-top', 'aria-label': 'On the desk' }, deskPhone(o), alarmClock(), deskCalendar(o)));
 
   for (const s of screens) launcher(s);
   for (const s of screens) if (st.screens[s.i]) restore(s.i);
@@ -144,20 +156,45 @@ function alarmClock() {
   return el('div', { class: 'desk-item desk-clock' }, btn, pop);
 }
 
-// ---- the desk calendar: the month, today's date and day; what's next from Calendar ----
+// ---- the desk calendar: the month, today's date and day; below them what's coming up from Calendar ----
 function deskCalendar(o) {
-  const month = el('span', { class: 'dcal-month' }); const num = el('span', { class: 'dcal-day' }); const wd = el('span', { class: 'dcal-weekday' }); const next = el('span', { class: 'dcal-next' });
+  const month = el('span', { class: 'dcal-month' }); const num = el('span', { class: 'dcal-day' }); const wd = el('span', { class: 'dcal-weekday' }); const next = el('ul', { class: 'dcal-next' });
   const card = el('a', { class: 'dcal', href: '#/updates/calendar', 'aria-label': 'Desk calendar (opens Calendar)' }, el('span', { class: 'dcal-rings', 'aria-hidden': 'true' }), month, num, wd, next);
   let shown = '';
   const draw = async () => {
     const d = new Date(); const key = day(d);
     if (shown !== key) { shown = key; month.textContent = d.toLocaleDateString([], { month: 'long' }); num.textContent = String(d.getDate()); wd.textContent = d.toLocaleDateString([], { weekday: 'long' }); }
-    try {
-      const list = await o.events(); const n = list.find((x) => x.at >= Date.now() - 3600_000);
-      next.textContent = n ? `Next: ${n.title}${n.when ? ` · ${n.when}` : ''}` : 'Nothing coming up';
-    } catch { next.textContent = ''; }
-    card.setAttribute('aria-label', `Desk calendar: ${wd.textContent}, ${month.textContent} ${num.textContent}. ${next.textContent} (opens Calendar)`);
+    let evs = [];
+    try { evs = (await o.events()).filter((x) => x.at >= Date.now() - 3600_000).slice(0, 4); } catch { evs = []; }
+    next.replaceChildren(...evs.map((n) => el('li', { class: 'dcal-ev' }, el('strong', { text: n.title || 'Untitled' }), n.when ? el('span', { text: n.when }) : null)));
+    next.hidden = !evs.length; evs = evs.map((n) => `${n.title || 'Untitled'}${n.when ? ` · ${n.when}` : ''}`);
+    card.setAttribute('aria-label', `Desk calendar: ${wd.textContent}, ${month.textContent} ${num.textContent}. ${evs.length ? `Coming up: ${evs.join('; ')}` : 'Nothing coming up'} (opens Calendar)`);
   };
   draw(); setInterval(draw, 60_000);
   return el('div', { class: 'desk-item desk-cal' }, card);
+}
+
+// ---- the phone on its stand: Sports (today's games of your teams, live ones first; else the next or latest) ----
+const side = (x) => (x ? `${x.abbr || x.short || ''}${x.score != null ? ` ${x.score}` : ''}` : '');
+const clockOf = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+/** The lines the phone shows: [{ id, teams, when, live }] and its heading. */
+export function phoneLines(g) {
+  if (g?.today?.length) return { head: g.today.some((x) => x.live) ? 'Live' : 'Today', lines: g.today.map(({ game, live, done }) => ({ id: game.id, teams: `${side(game.away)} @ ${side(game.home)}`, when: `${live ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : clockOf(game.date)}${game.tv && !done ? ` · 📺 ${game.tv}` : ''}`, live })) };
+  const n = g?.next; if (!n?.game) return { head: 'Sports', lines: [] };
+  const { game } = n; const d = new Date(game.date); const dd = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  return { head: n.live ? 'Live' : game.completed ? 'Latest' : 'Next', lines: [{ id: game.id, teams: `${side(game.away)} @ ${side(game.home)}`, when: n.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dd}` : `${dd} ${clockOf(game.date)}${game.tv ? ` · 📺 ${game.tv}` : ''}`, live: !!n.live }] };
+}
+function deskPhone(o) {
+  const head = el('span', { class: 'dphone-head' }); const list = el('span', { class: 'dphone-list' });
+  const phone = el('div', { class: 'dphone', role: 'group' }, el('span', { class: 'dphone-notch', 'aria-hidden': 'true' }), el('span', { class: 'dphone-screen' }, el('a', { class: 'dphone-top', href: '#/updates/sports' }, el('span', { 'aria-hidden': 'true', text: '🏆' }), head), list));
+  const draw = () => {
+    let g = null; try { g = o.games?.() ?? null; } catch { g = null; }
+    const { head: h, lines } = phoneLines(g); head.textContent = `Sports · ${h}`;
+    list.replaceChildren(...(lines.length ? lines.map((x) => el('a', { class: `dphone-game${x.live ? ' live' : ''}`, href: x.id ? `#/updates/sports/${encodeURIComponent(x.id)}` : '#/updates/sports' }, el('strong', { text: x.teams }), el('span', { text: x.when })))
+      : [el('a', { class: 'dphone-empty', href: '#/updates/sports', text: 'Open Sports to see your teams here' })]));
+    phone.classList.toggle('live', lines.some((x) => x.live));
+    phone.setAttribute('aria-label', `Phone: Sports · ${h}. ${lines.map((x) => `${x.teams}, ${x.when}`).join('; ') || 'no games'}`);
+  };
+  draw(); setInterval(draw, 30_000); addEventListener('storage', (e) => { if (/^cc\.updates\./.test(e.key ?? '')) draw(); });
+  return el('div', { class: 'desk-item desk-phone' }, phone, el('span', { class: 'dphone-stand', 'aria-hidden': 'true' }));
 }

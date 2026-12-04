@@ -1926,11 +1926,16 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
   - Its colour follows the sun's height (NOAA's approximations): night with stars, dawn, day, dusk. The sun crosses
     the window and the moon shows at night.
   - The weather is what Weather last loaded: drifting clouds, rain, snow, fog and a storm's flashes, with the
-    temperature and conditions on a label. Tapping the window opens Weather.
+    temperature and conditions on a label. Over the sky is the rest of Weather's news: today's high and low, the chance
+    of rain, any alert, and the next few forecast periods. Tapping the window opens Weather.
 - **On the desk:**
   - An alarm clock: the time; tap it to set an alarm. It rings while Command Center is open on the computer, with
     snooze 9 minutes or stop.
-  - A desk calendar: today, and what's next in Calendar; tap it to open Calendar.
+  - A desk calendar (bottom right): today, and below the date the next few events from Calendar (none shown when
+    nothing's coming up); tap it to open Calendar.
+  - A phone on a stand, behind the clock and above it: Sports. Today's games of your teams (live ones first, with the
+    score and the TV channel), or else the next or latest game; tap a game to open it.
+- No Updates card on the monitors: its weather, calendar and sports are on the window, the calendar and the phone.
 - The Dock and every app work as on the phone, and phones keep the phone layout.
 
 ## Each app's look

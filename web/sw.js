@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "14c680b4a49c",
+  "version": "3d47c8560d28",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -431,7 +431,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "965589fc3f57",
+    "app.js": "b8099056a39e",
     "apps/calculator/calc-core.js": "1769308aa1c6",
     "apps/calculator/calculator.css": "aa20b997fb2f",
     "apps/calculator/calculator.js": "8119baa62578",
@@ -663,7 +663,7 @@ const PRECACHE = {
     "lib/characters.js": "114ecb59805c",
     "lib/color-match.js": "ffc2fe957050",
     "lib/desk-sky.js": "f7bbbe5530f2",
-    "lib/desk.js": "5759bfc5aa39",
+    "lib/desk.js": "f4ec80b93783",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "09da931ef5cb",
     "lib/dom.js": "0d94bceded40",
@@ -678,7 +678,7 @@ const PRECACHE = {
     "lib/geometry.js": "53bde3aeac47",
     "lib/handoff.js": "2ab1c7e4f0e1",
     "lib/hidden-lock.js": "2283ac64ee33",
-    "lib/home-extras.js": "547909ae576a",
+    "lib/home-extras.js": "66cea1c56cc7",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
@@ -710,7 +710,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "eb0907472ea0",
+    "styles.css": "144e91c468aa",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -848,8 +848,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "6f504400fe77",
-    "version.js": "d0facf9eaf66"
+    "version-now.js": "87a08ec1cf23",
+    "version.js": "860588cc12ef"
   },
   "lazy": {
     "version": "f2571bddd83b",

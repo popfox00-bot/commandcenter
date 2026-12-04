@@ -1317,20 +1317,33 @@ img.vid-gif { object-fit: contain; background: var(--idle-bg); }
 .asst-opts .field { margin: 6px 0 0; }
 @media (prefers-reduced-motion: reduce) { .asst-mic.on { animation: none; } }
 
-/* On a computer (lib/desk.js): three screens side by side, each its own app; the Dock as ever along the bottom. */
+/* On a computer (lib/desk.js): a desk, all on one screen: a window behind three monitors, an alarm clock and a
+   calendar on the desk; the Dock as ever along the bottom. */
+body.desk-on { --wall: #e7e1d8; --wall2: #d9d1c5; --frame: #f6f3ee; --wood: #a77a52; --wood2: #7d5636; --bezel: #15171b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.desk-on { --wall: #23262c; --wall2: #1a1c21; --frame: #3a3d44; --wood: #5b4330; --wood2: #3d2c1f; --bezel: #0b0c0e; } }
+:root[data-theme="dark"] body.desk-on { --wall: #23262c; --wall2: #1a1c21; --frame: #3a3d44; --wood: #5b4330; --wood2: #3d2c1f; --bezel: #0b0c0e; }
 body.desk-on .view { max-width: none; }
-.desk-bar { display: none; }
-body.desk-on .desk-bar { display: flex; align-items: center; gap: 12px; padding: 6px 16px 0; }
-body.desk-on.desk-jobs .desk, body.desk-on.desk-jobs .desk-bar { display: none; }
 .desk { display: none; }
-body.desk-on .desk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 10px 12px calc(84px + env(safe-area-inset-bottom)); height: calc(100dvh - 58px); box-sizing: border-box; }
-body.desk-on .desk.one, body.desk-on .desk.spread { grid-auto-columns: minmax(0, 1fr); }
-.dscreen { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--border); border-radius: 16px; background: color-mix(in srgb, var(--surface) 70%, var(--bg)); overflow: hidden; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
-.dscreen[hidden] { display: none; }
-.dscreen.wide { grid-column: span 2; }
-.dscreen.current { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
-.dscreen-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface); min-height: 48px; }
-.dscreen-name { font-size: .95rem; } .dscreen-app { color: var(--muted); font-size: .9rem; } .dscreen-app:not(:empty)::before { content: '· '; }
+body.desk-on .desk { display: block; position: relative; height: calc(100dvh - 58px); overflow: hidden; background: linear-gradient(180deg, var(--wall), var(--wall2)); }
+body.desk-on.desk-jobs .desk { display: none; }
+/* The window. */
+.desk-window { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(62%, 1100px); height: 44%; border: 12px solid var(--frame); border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 18px rgb(0 0 0 / .25), 0 6px 18px rgb(0 0 0 / .18); z-index: 0; display: block; }
+.desk-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.desk-window-bars::before, .desk-window-bars::after { content: ''; position: absolute; background: var(--frame); }
+.desk-window-bars::before { left: 50%; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); } .desk-window-bars::after { top: 50%; left: 0; right: 0; height: 8px; transform: translateY(-50%); }
+.desk-window-label { position: absolute; left: 10px; top: 8px; padding: 3px 9px; border-radius: 999px; background: rgb(0 0 0 / .35); color: #fff; font-size: .78rem; font-weight: 600; backdrop-filter: blur(4px); }
+/* The monitors. */
+.desk-monitors { position: absolute; left: 184px; right: 184px; top: 92px; bottom: 112px; display: flex; gap: 2%; align-items: stretch; z-index: 1; }
+.dmon { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.dmon.wide { flex: 2 1 0; }
+.dmon-bezel { position: relative; flex: 1; min-height: 0; width: 100%; padding: 9px 9px 20px; border-radius: 14px; background: var(--bezel); box-shadow: 0 14px 30px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .06); display: flex; }
+.dmon-led { position: absolute; bottom: 7px; left: 50%; width: 5px; height: 5px; border-radius: 50%; background: #3ddc84; transform: translateX(-50%); box-shadow: 0 0 6px #3ddc84; }
+.dmon-neck { width: 54px; height: 30px; background: linear-gradient(90deg, #6b7079, #9aa0a8 45%, #5d626a); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.dmon-foot { width: 190px; height: 10px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #a3a8b0, #5f646c); box-shadow: 0 4px 8px rgb(0 0 0 / .3); }
+.dscreen { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 6px; background: var(--bg); overflow: hidden; }
+.dscreen.current { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent); }
+.dscreen-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--surface); min-height: 44px; }
+.dscreen-name { font-size: .92rem; } .dscreen-app { color: var(--muted); font-size: .88rem; } .dscreen-app:not(:empty)::before { content: '· '; }
 .dscreen-back { font-size: 1.4rem; text-decoration: none; color: var(--primary); padding: 0 6px; line-height: 1; } .dscreen-back[hidden] { display: none; }
 .dscreen-head .grow { flex: 1; }
 .dscreen-host { flex: 1; min-height: 0; overflow: auto; padding: 12px; overscroll-behavior: contain; }
@@ -1338,4 +1351,24 @@ body.desk-on .desk.one, body.desk-on .desk.spread { grid-auto-columns: minmax(0,
 .dscreen-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
 .dscreen-home { display: grid; gap: 12px; align-content: start; }
 .dscreen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
-body.desk-single .desk { height: calc(100dvh - 58px); }
+/* The desk, and what's on it. */
+.desk-top { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; background: linear-gradient(180deg, color-mix(in srgb, var(--wood) 85%, #fff) 0, var(--wood) 10px, var(--wood2)); box-shadow: 0 -2px 0 rgb(0 0 0 / .15), inset 0 6px 10px rgb(255 255 255 / .08); z-index: 0; }
+.desk-item { position: absolute; bottom: 84px; z-index: 2; }
+.desk-clock { left: 18px; } .desk-cal { right: 18px; }
+.aclock { display: grid; justify-items: center; gap: 3px; padding: 8px 14px 6px; border: 0; border-radius: 14px 14px 10px 10px; background: linear-gradient(180deg, #2b2e35, #16181c); box-shadow: 0 8px 16px rgb(0 0 0 / .35); cursor: pointer; color: #ff5a4f; font-family: inherit; }
+.aclock-screen { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 8px; background: #0b0c0e; box-shadow: inset 0 0 8px rgb(0 0 0 / .8); }
+.aclock-time { font: 700 2rem/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .04em; text-shadow: 0 0 10px rgb(255 90 79 / .6); font-variant-numeric: tabular-nums; }
+.aclock-ampm { font: 700 .7rem/1 ui-monospace, monospace; opacity: .85; }
+.aclock-set { font-size: .72rem; color: #c9ccd2; } .aclock.on .aclock-set { color: #ffd166; }
+.aclock.ringing { animation: aclock-shake .25s linear infinite; } @keyframes aclock-shake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.aclock-pop { position: absolute; bottom: calc(100% + 10px); left: 0; display: grid; gap: 8px; width: 230px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+.aclock-pop[hidden] { display: none; } .aclock-pop .field { margin: 0; } .aclock-ring { font-size: 1.3rem; }
+.dcal { position: relative; display: grid; justify-items: center; width: 150px; padding: 16px 10px 10px; border-radius: 8px; background: #fffdf8; color: #222; text-decoration: none; box-shadow: 0 8px 16px rgb(0 0 0 / .3); transform: perspective(500px) rotateX(8deg); }
+.dcal-rings { position: absolute; top: -6px; left: 0; right: 0; height: 14px; background: radial-gradient(circle at 25% 50%, #888 3px, transparent 4px), radial-gradient(circle at 75% 50%, #888 3px, transparent 4px); }
+.dcal-month { width: calc(100% + 20px); margin: -16px -10px 4px; padding: 6px 0 4px; border-radius: 8px 8px 0 0; background: #e5484d; color: #fff; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
+.dcal-day { font-size: 2.6rem; font-weight: 800; line-height: 1; } .dcal-weekday { font-size: .82rem; font-weight: 600; color: #555; }
+.dcal-next { margin-top: 4px; font-size: .7rem; color: #666; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .aclock.ringing { animation: none; } }
+.st-voice { display: grid; gap: 10px; } .st-voice-done { display: grid; gap: 8px; }
+.st-voice-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.st-voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; } .st-voice-row .small { grid-column: 1; } .st-voice-row .btn { grid-row: 1 / span 2; grid-column: 2; }

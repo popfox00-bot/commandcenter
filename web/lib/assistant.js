@@ -69,10 +69,18 @@ export async function openAssistant({ listen = true, text = '' } = {}) {
 
 async function listenNow(input, mic, level, status, go) {
   try {
+    // (Your voice set up first (Settings → Voice): required before it listens; typing works without it.)
+    const vp = await import('./voice-profile.js'); const { corrected } = await import('./voice-features.js');
+    if (!(await vp.ready())) {
+      const box = el('div', { class: 'asst-ask' }, el('p', { class: 'small', text: 'Before the assistant listens, set up your voice: a few phrases said once, kept on this device encrypted. Typing works now.' }),
+        el('div', { class: 'row wrap' }, el('a', { class: 'btn primary small-btn', href: '#/settings/voice', text: '🎙️ Set up my voice', onclick: () => dlg?.close() }), el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Type instead', onclick: () => { box.remove(); input.focus(); } })));
+      status.textContent = ''; status.after(box); return;
+    }
+    const fixes = (await vp.profile())?.fixes ?? {};
     if (speech.engine() === 'browser') {
       mic.classList.add('on'); status.textContent = 'Listening…';
       cur = speech.listenBrowser({ onPartial: (t) => { input.value = t; } });
-      const t = await cur.done; cur = null; mic.classList.remove('on'); input.value = t || input.value; if (input.value.trim()) go(); else status.textContent = 'Didn\'t catch that: try again, or type it.';
+      const t = await cur.done; cur = null; mic.classList.remove('on'); input.value = corrected(t || input.value, fixes); if (input.value.trim()) go(); else status.textContent = 'Didn\'t catch that: try again, or type it.';
       return;
     }
     // (On this device: the speech model, downloaded once (asked first).)
@@ -84,9 +92,16 @@ async function listenNow(input, mic, level, status, go) {
     cur = speech.record({ onLevel: (v) => { level.style.setProperty('--lvl', v.toFixed(2)); } });
     const audio = await cur.done; cur = null; mic.classList.remove('on'); level.style.setProperty('--lvl', '0');
     if (audio.length < 16000 * 0.3) { status.textContent = 'Didn\'t hear anything: try again, or type it.'; return; }
-    status.textContent = 'Working out what you said…'; await loadP;
-    const t = (await speech.hear(audio)).replace(/^[\s.]+|[\s.]+$/g, '');
-    if (!t || /^\[.*\]$|^\(.*\)$/.test(t)) { status.textContent = 'Didn\'t catch that: try again, or type it.'; return; }
+    status.textContent = 'Working out what you said…';
+    // (Your voice? And does it sound like one of your setup phrases?)
+    const chk = await vp.check(audio);
+    if (vp.onlyMe() && !chk.you) { status.textContent = 'That didn\'t sound like you, so nothing was done (Settings → Voice: Answer only my voice).'; return; }
+    await loadP;
+    let t = corrected((await speech.hear(new Float32Array(audio))).replace(/^[\s.]+|[\s.]+$/g, ''), fixes);
+    if (!t || /^\[.*\]$|^\(.*\)$/.test(t)) t = '';
+    // (Not sure what the model heard: the setup phrase it sounds like, if it's close.)
+    if (chk.phrase && (!t || !plan(t, await context()).every((x) => x.sure))) { status.textContent = `Sounded like your “${chk.phrase}”.`; t = chk.phrase; }
+    if (!t) { status.textContent = 'Didn\'t catch that: try again, or type it.'; return; }
     input.value = t; go();
   } catch (e) { cur = null; mic.classList.remove('on'); status.textContent = /Permission|NotAllowed|denied/i.test(e.message) ? 'The microphone isn\'t allowed: allow it for this site, or type what to do.' : `Couldn't listen (${e.message}). Type what to do instead.`; }
 }

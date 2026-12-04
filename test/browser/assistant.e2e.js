@@ -59,3 +59,31 @@ test('Assistant: typed requests done across the apps; asked when unsure; the Vau
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Voice: set up first (Settings → Voice) before the assistant listens; the phrases kept encrypted; deleted', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html`);
+  // The mic before setup: asked to set up the voice (typing still works).
+  await page.getByRole('button', { name: /^Assistant/ }).click();
+  await page.getByRole('link', { name: '🎙️ Set up my voice' }).click(); await page.waitForURL(/#\/settings\/voice$/);
+  await page.getByRole('button', { name: '🎙️ Set up my voice' }).waitFor();
+  // The phrases (here, made-up sounds standing in for a voice) kept: encrypted on the device.
+  await page.evaluate(async () => {
+    const vp = await import('./lib/voice-profile.js');
+    const sayIt = (i) => { const x = new Float32Array(16000 * 1.6); for (let k = 4800; k < 20800; k++) x[k] = 0.2 * Math.sin((2 * Math.PI * (120 + 15 * i + (k % 3200) / 40) * k) / 16000); return x; };
+    await vp.save(vp.PHRASES.map((t, i) => vp.take(t, sayIt(i), i === 2 ? 'change status in lost cool to accepted' : t.toLowerCase())));
+  });
+  const raw = await page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); const r = await idb.get('voice.profile'); return { iv: !!r.iv, bytes: r.data.byteLength, plain: new TextDecoder().decode(r.data).includes('socials') }; });
+  assert.ok(raw.iv && raw.bytes > 1000 && !raw.plain, `encrypted: ${JSON.stringify(raw)}`);
+  await page.reload(); await page.locator('summary', { hasText: 'Voice' }).waitFor();
+  const card = page.locator('.st-voice'); await card.locator('.badge', { hasText: /✓ Set up · 10 phrases/ }).waitFor();
+  const fx = await card.textContent(); assert.ok(fx.includes(`"lost" → "law"`) && fx.includes(`"cool" → "school"`), fx);
+  // The setup's phrase list, to redo it.
+  await card.getByRole('button', { name: 'Redo the setup' }).click(); await card.locator('.st-voice-row').nth(9).waitFor(); assert.equal(await card.locator('.st-voice-row').count(), 10); await card.getByRole('button', { name: 'Cancel' }).click();
+  page.once('dialog', (d) => d.accept()); await card.getByRole('button', { name: 'Delete my voice data' }).click();
+  await card.getByRole('button', { name: '🎙️ Set up my voice' }).waitFor();
+  assert.equal(await page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); return (await idb.get('voice.profile')) ?? null; }), null);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

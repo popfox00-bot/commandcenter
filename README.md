@@ -1896,16 +1896,34 @@ Transformers.js in `assistant-asr-worker.js`, its network fenced like Socials' A
 or, if chosen under ⚙ Listening, the browser's own recognition (quicker; the browser may send the sound to Apple or
 Google). Typing always works. Apps take what it asks of them when they open (`lib/intents.js`).
 
+**🎙️ Voice** (Settings → Voice; `lib/voice-profile.js`, `lib/voice-features.js`): needed once before the assistant
+listens. You say ten short command phrases, kept on this device only, encrypted with AES-GCM and a key the browser
+keeps and won't export. From them it computes:
+- **Your voiceprint** (MFCCs over your speech). With **Answer only my voice** on, a command that doesn't sound like you
+  is ignored.
+- **Each phrase's pattern.** A command that sounds like one of them (dynamic time warping) is recognized even when the
+  speech model isn't sure.
+- **The words the speech model mishears for you,** put right in later commands.
+
+"Delete my voice data" removes it all, the key included.
+
 ## On a computer
 
-In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): three screens side by side, Productivity,
-Creativity and Games (as the home screen groups apps, your moves included), each with its own app open at once. An app
-opens on its group's screen and the others stay as they are; apps that are pages of their own (Games, Trade Desk…)
-open inside their screen. Each screen has ‹ back to its apps and ⤢ for more room; what's open is kept after a reload,
-and Home (the Dock's middle button) clears them. **🖥️ Spread over 3 monitors** opens screens 2 and 3 in windows of
-their own, each on another monitor where the browser allows it (Window Management; otherwise side by side to drag
-there). An app opened from the first window goes to its screen's window (BroadcastChannel); **Bring them back** closes
-them. The Dock and every app work as on the phone, and phones keep the phone layout.
+In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated desk, all on one screen.
+- **Three monitors** on the desk: Productivity, Creativity and Games (as the home screen groups apps, your moves
+  included), each with its own app open at once. An app opens on its group's monitor and the others stay as they are.
+  Apps that are pages of their own (Games, Trade Desk…) open inside their monitor. Each monitor has ‹ back to its apps
+  and ⤢ to make it wider. What's open is kept after a reload, and Home (the Dock's middle button) clears them.
+- **A window behind the monitors** (`desk-sky.js`): the sky as it is now where you are, from your Weather place.
+  - Its colour follows the sun's height (NOAA's approximations): night with stars, dawn, day, dusk. The sun crosses
+    the window and the moon shows at night.
+  - The weather is what Weather last loaded: drifting clouds, rain, snow, fog and a storm's flashes, with the
+    temperature and conditions on a label. Tapping the window opens Weather.
+- **On the desk:**
+  - An alarm clock: the time; tap it to set an alarm. It rings while Command Center is open on the computer, with
+    snooze 9 minutes or stop.
+  - A desk calendar: today, and what's next in Calendar; tap it to open Calendar.
+- The Dock and every app work as on the phone, and phones keep the phone layout.
 
 ## Reminders
 

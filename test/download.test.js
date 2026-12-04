@@ -325,3 +325,11 @@ test('fingerprint: SHA-256 a piece at a time, saved and picked up again, checked
   assert.equal(sameFingerprint(want, want.replace(/.$/, '0') === want ? want.replace(/.$/, '1') : want.replace(/.$/, '0')), false);
   assert.equal(sameFingerprint(want, 'nonsense'), false);
 });
+
+test('a file too big to save in one go: in parts each under the limit (halves, thirds…), cut at equal times', async () => {
+  const { SAVE_LIMIT, partsFor, partBounds } = await import('../web/tools/download/download-core.js');
+  const MB = 1024 ** 2;
+  assert.ok(SAVE_LIMIT > 500 * MB && SAVE_LIMIT < 670 * MB, 'over what saved fine (400–500 MB), under what crashed (670 MB)');
+  assert.equal(partsFor(450 * MB), 1); assert.equal(partsFor(670 * MB), 2); assert.equal(partsFor(1200 * MB), 3); assert.equal(partsFor(100, 40), 3);
+  assert.deepEqual(partBounds(150, 2), [0, 75, 150]); assert.deepEqual(partBounds(100, 3), [0, 33.333, 66.667, 100]);
+});

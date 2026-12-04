@@ -562,6 +562,14 @@ It needs a connection, and it's careful about what it fetches:
 - **Sites that don't let apps fetch their files** (no CORS): the previews are shown as paused frames
   instead of stills, and a failed download offers **↗ Open in the browser** to save it from there.
 
+
+**Too big to save in one go:** a phone's share sheet copies the file it's given, and a video of about 670 MB made
+Safari close the page (400–500 MB were fine). So a file over 520 MB (`SAVE_LIMIT`) is saved in parts:
+- **An MP4** is cut by time into halves (thirds…, each under the limit) with the same cutter as ✂️ Save a part. Each
+  part is a video that plays on its own, made only when its 💾 Save is tapped, straight from storage.
+- **Other kinds** go as pieces of the file, to put back together on a computer.
+
+Each part is its own share sheet. Save all does the same for a file that's too big.
 ### Reader
 
 (In the **Vault**.) Your private files, in folders, encrypted on this phone, opened by themselves while the Vault is open.

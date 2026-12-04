@@ -264,13 +264,13 @@ test('the version small at the top right, on Home and in every app; tapped, the 
   assert.ok(await dialog.getByRole('button', { name: 'Update to Latest Version' }).isVisible());
   await dialog.getByRole('button', { name: 'Close' }).click();
   assert.equal(await dialog.isVisible(), false);
-  // Inside an app too (its ⚙ only on Home), and inside one in the hidden area (Magic).
+  // Inside an app too (its ⚙ only on Home), and inside the Vault.
   await page.goto(`${origin}${BASE}#/notes`); await page.waitForSelector('#view-app:not([hidden])');
   assert.equal(await tag.isVisible(), true);
   assert.equal(await tag.textContent(), `v${VERSION}`);
   assert.equal(await page.locator('#home-settings').isHidden(), true);
   await page.evaluate(() => sessionStorage.setItem('cc.hidden.open', '1'));
-  await page.goto(`${origin}${BASE}#/magic`); await page.waitForSelector('#app-host .app-tile');
+  await page.goto(`${origin}${BASE}#/hidden`); await page.waitForSelector('#app-host .vault-case');
   assert.equal(await tag.isVisible(), true);
   assert.deepEqual(errors, []);
   await context.close();

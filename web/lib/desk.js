@@ -55,7 +55,7 @@ export function startDesk(o) {
     const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: a.href.startsWith('#/') ? null : (e) => { e.preventDefault(); page(s.i, a); } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
     let card = null; if (s.i === 0) { try { card = o.updatesCard(); } catch { card = null; } }
     s.host.replaceChildren(el('div', { class: 'dscreen-home' }, card, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
-    s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app');
+    s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app'); delete s.node.dataset.scene;
   }
   function close(i) { const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); }
   /** The monitor an app opens on: its group's (an app inside another: that one's). */
@@ -73,6 +73,8 @@ export function startDesk(o) {
     const s = screens[i];
     if (s.mounted?.id !== app.id) { s.mounted?.unmount?.(); s.mounted = null; s.node.classList.add('has-app'); s.mounted = await o.mountInto(s.host, app, app.id); }
     s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = hash; keep(st);
+    // (Its look inside the monitor: its backdrop.)
+    import('./scenes.js').then((m) => { const k = m.sceneKey(app.id, hash); if (k) s.node.dataset.scene = k; else delete s.node.dataset.scene; }).catch(() => {});
     for (const x of screens) x.node.classList.toggle('current', x === s);
     document.title = `${app.name} · Command Center`;
   }

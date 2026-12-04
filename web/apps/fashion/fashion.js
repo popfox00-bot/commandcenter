@@ -1,4 +1,4 @@
-// Fashion (in Magic): put a piece of clothing from one photo onto the person in another. Two photos: the
+// Fashion (in the Vault): put a piece of clothing from one photo onto the person in another. Two photos: the
 // base (the person to dress) and the piece (a photo with the top, jacket, pants, dress, hat or shoes in
 // it, worn or not). Pick its kind, then the piece itself: ✨ found by itself (where that kind is worn),
 // 👆 a tap on its color (the area of the colors tapped, grown from all the spots together; the magnifier

@@ -1,7 +1,7 @@
 // What sits on the home screen above the apps: today's weather and your teams' games at a glance (from
 // what Weather and Sports last loaded, kept on the phone: Home makes no requests of its own). And Recent
 // edits (unfinished work, newest first, each opening its app, which offers to continue), shown in the
-// apps they belong to (Files, its Photo Editor, Magic), not on the home screen.
+// apps they belong to (Files, its Photo Editor, the Vault), not on the home screen.
 
 import { el, store } from './dom.js';
 import { idb } from './idb.js';

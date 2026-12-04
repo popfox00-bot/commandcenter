@@ -1,4 +1,4 @@
-// Saved Files (in Magic): the files in your own Google Drive folder (web/tools/saved/saved.js). A
+// Saved Files (in the Vault): the files in your own Google Drive folder (web/tools/saved/saved.js). A
 // photo opened from it goes to Files → Photo Editor, a PDF to Files → PDF.
 import { mount as mountSaved } from '../../tools/saved/saved.js';
 import { handoff } from '../../lib/handoff.js';

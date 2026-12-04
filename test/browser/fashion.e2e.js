@@ -1,4 +1,4 @@
-// Browser test for Fashion (Magic, `npm run test:web`): a drawn figure in a blue shirt (the base) and a
+// Browser test for Fashion (in the Vault, `npm run test:web`): a drawn figure in a blue shirt (the base) and a
 // striped tee on white (the piece). The person finder (vendor/mediapipe) is turned off, so everything is
 // done by tapping: the tee's two colors picked (one piece, stripe against stripe), the base's shirt tapped
 // as what it goes on; 🔁 Replace covers the shirt with the tee fitted to its shape, 🧥 Overlay with Fit to
@@ -37,8 +37,8 @@ test('Fashion: pick a striped tee by tapping its colors, tap the shirt it replac
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}#/magic`);
-  await page.click('.app-tile[href="#/fashion"]');
+  await page.goto(`${origin}${BASE}#/hidden`);
+  await page.click('.vault-case[href="#/fashion"]');
   await page.waitForSelector('#fa-base', { state: 'attached' });
   const imgs = await page.evaluate(async () => {
     const mk = async (w, h, draw) => { const c = new OffscreenCanvas(w, h); const x = c.getContext('2d'); draw(x); return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())); };

@@ -1,10 +1,11 @@
 // The Vault: reached from Files' ⚙ settings → Admin, behind its own password (web/lib/hidden-lock.js) or Face
 // ID: set the first time, asked for after that. It says "Welcome!" and holds
-// its apps: Magic (Downloads, FM, Reverse Fill, Fashion) and Saved Files, opened only once it's unlocked.
+// its apps on the shelves of a steel safe (its round door swung open above them): Downloads, FM, Reverse Fill,
+// Fashion, Saved Files and Reader, each opened straight from here once it's unlocked; under them, recent edits.
 
 import { css, el } from '../../lib/dom.js';
 import { childrenOf } from '../index.js';
-import { renderHub } from '../hub.js';
+import { recentIn } from '../../lib/home-extras.js';
 import { hasPassword, isOpen, setPassword, tryPassword, waitLeft, lock, openWithPasskey } from '../../lib/hidden-lock.js';
 import { bgSetting, showBg, loadBg } from '../../lib/bg-image.js';
 import { passkeysSupported, deviceCanPasskey, hasPasskey, createPasskey, usePasskey, removePasskey } from '../../lib/passkey.js';
@@ -20,14 +21,32 @@ export function mount(host) {
     let next = null; try { next = sessionStorage.getItem('cc.hidden.next'); sessionStorage.removeItem('cc.hidden.next'); } catch { next = null; }
     if (next && next !== '#/hidden') { location.replace(next); return; }
     loadBg('vault').then((b) => { if (isOpen()) showBg(b); });
-    const apps = el('div', { class: 'hid-apps' });
-    renderHub(apps, childrenOf('hidden'));
-    box.replaceChildren(el('section', { class: 'card hid-card' },
-      el('h2', { class: 'hid-welcome', text: '🔐 Vault' }),
-      apps,
+    // (The safe: its door open above; its apps on steel shelves, each a case to open.)
+    const list = childrenOf('hidden');
+    const shelves = el('nav', { class: 'vault-shelves', 'aria-label': 'In the Vault' }, list.map((a) => el('a', { class: 'vault-case', href: a.href, 'data-app': a.id, 'aria-label': a.name },
+      el('span', { class: 'vault-case-lid', 'aria-hidden': 'true' }), el('span', { class: `app-icon tint-${a.tint} vault-case-icon`, 'aria-hidden': 'true', text: a.icon }),
+      el('span', { class: 'vault-case-name', text: a.name }), el('span', { class: 'vault-case-note', text: a.note }))));
+    const scene = el('section', { class: 'vault', 'aria-label': 'Vault' },
+      el('div', { class: 'vault-top' }, vaultDoor(), el('div', { class: 'vault-title' }, el('h2', { class: 'hid-welcome', text: 'Vault' }), el('p', { class: 'small', text: `${list.length} apps, opened only while it's unlocked` }))),
+      shelves);
+    recentIn(scene, (href) => list.some((a) => a.href === href));
+    box.replaceChildren(scene, el('section', { class: 'card hid-card vault-panel' },
       el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: '🔒 Lock', onclick: () => { lock(); ask(); location.hash = '#/'; } })),
       faceIdSetting(),
       el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Background ' }), 'behind the Vault and its apps: a picture of yours, kept only on this phone.'), bgSetting('vault', 'Vault background', (b) => showBg(b)))));
+  }
+
+  // (The safe's round door, swung open: its wheel, its bolts, its hinges.)
+  function vaultDoor() {
+    const NS = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 200 200'); svg.setAttribute('class', 'vault-door'); svg.setAttribute('aria-hidden', 'true');
+    const bolts = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle cx="${100 + Math.cos(a) * 82}" cy="${100 + Math.sin(a) * 82}" r="5" fill="url(#vb)"/>`; }).join('');
+    const spokes = Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return `<line x1="100" y1="100" x2="${100 + Math.cos(a) * 34}" y2="${100 + Math.sin(a) * 34}" stroke="url(#vh)" stroke-width="7" stroke-linecap="round"/><circle cx="${100 + Math.cos(a) * 36}" cy="${100 + Math.sin(a) * 36}" r="6" fill="url(#vh)"/>`; }).join('');
+    svg.innerHTML = `<defs><radialGradient id="vd" cx="40%" cy="35%"><stop offset="0" stop-color="#d9dde3"/><stop offset=".6" stop-color="#8d949e"/><stop offset="1" stop-color="#4b5059"/></radialGradient><linearGradient id="vh" x1="0" x2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#a87b22"/></linearGradient><radialGradient id="vb"><stop offset="0" stop-color="#f1f3f6"/><stop offset="1" stop-color="#5d636c"/></radialGradient></defs>
+      <rect x="2" y="70" width="18" height="16" rx="3" fill="#596069"/><rect x="2" y="114" width="18" height="16" rx="3" fill="#596069"/>
+      <circle cx="100" cy="100" r="96" fill="#3c4148"/><circle cx="100" cy="100" r="90" fill="url(#vd)" stroke="#2e3238" stroke-width="3"/>
+      <circle cx="100" cy="100" r="66" fill="none" stroke="#6b717a" stroke-width="2"/><circle cx="100" cy="100" r="58" fill="none" stroke="#a9afb7" stroke-width="1"/>${bolts}${spokes}
+      <circle cx="100" cy="100" r="15" fill="url(#vh)" stroke="#7a5916" stroke-width="2"/><circle cx="100" cy="100" r="5" fill="#5a4210"/>`;
+    return svg;
   }
 
   // (Face ID (a passkey) to open it, as well as the password: set up or turned off here, once it's open.)
@@ -76,7 +95,8 @@ export function mount(host) {
         if (r.ok) { openWithPasskey(); welcome(); } else note.textContent = r.reason;
       } }));
     }
-    box.replaceChildren(form);
+    // (Locked: the safe shut, its door in front.)
+    box.replaceChildren(el('section', { class: 'vault vault-shut', 'aria-label': 'Vault (locked)' }, el('div', { class: 'vault-top vault-top-shut' }, vaultDoor()), form));
     showBg(null); // (Locked: no picture of its showing.)
     pw.focus();
   }

@@ -22,7 +22,7 @@ window.addEventListener('cc-dock', () => dock.draw());
 // game; it opens the Updates page), then each category (Productivity, Creativity, Games): small tiles, four
 // across, in the order set (Settings → Edit Home Screen, or here). A long press on a tile starts editing: the
 // tiles wiggle, and one dragged lands where it's let go, in that category too (Minecraft into Productivity…);
-// Done (or Escape) stops. (Recent edits are shown in the apps they belong to: Files, its Photo Editor, Magic.)
+// Done (or Escape) stops. (Recent edits are shown in the apps they belong to: Files, its Photo Editor, the Vault.)
 // (Reminders due with no notifications allowed: listed above Updates, each dismissed with ✓.)
 let reminders = null;
 function remindersCard() {
@@ -146,7 +146,7 @@ async function route() {
   if (view !== 'home') editing = false;
   if (view === 'home') { renderHome(); scheduleLayoutSync(); } // the order may have changed in Settings (or on another device)
   for (const [name, node] of Object.entries(views)) node.hidden = name !== view;
-  // An app inside another (Files' Photo Editor…, Magic's Downloads…): its own name, and back to
+  // An app inside another (Files' Photo Editor…, the Vault's Downloads…): its own name, and back to
   // the one it's in.
   const tab = (location.hash || '').split('/')[2] ?? '';
   const inFiles = app?.id === 'files' ? FILES_APPS.find((f) => f.tabs.includes(tab)) : null;
@@ -171,10 +171,19 @@ async function route() {
   if (!(view === 'app' && app.id === 'socials')) showBg(null);
   if (inVault && hiddenOpen()) { const here = location.hash; loadBg('vault').then((b) => { if (location.hash === here && hiddenOpen()) showBg(b); }); }
   if (view === 'app' && !mountedApp) mountedApp = await mountInto($('#app-host'), app, app.id);
+  // (Its look: a banner along its top and a backdrop behind it (lib/scenes.js); none on Home or Jobs.)
+  await showScene(view === 'app' ? app : null);
   if (view !== 'app') document.title = view === 'home' ? 'Command Center' : `${$('#title').textContent} · Command Center`;
   window.scrollTo(0, 0);
 }
 
+let scenes = null;
+async function showScene(app) {
+  const key = app ? (scenes ??= await import('./lib/scenes.js').catch(() => null))?.sceneKey(app.id, location.hash) ?? null : null;
+  if (key) document.body.dataset.scene = key; else delete document.body.dataset.scene;
+  document.querySelector('#view-app > .scene-banner')?.remove();
+  const b = key ? scenes.banner(key, app.id === 'updates' ? key.charAt(0).toUpperCase() + key.slice(1) : app.name) : null; if (b) $('#app-host').before(b);
+}
 /** Load a tool/app module and mount it; returns { id, unmount } (unmount may be null). */
 async function mountInto(host, entry, id) {
   host.replaceChildren(el('p', { class: 'muted center', text: 'Loading…' }));

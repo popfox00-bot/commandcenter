@@ -55,7 +55,7 @@ async function convertTo(page, label) {
   return page.$$eval('.result strong', (els) => els.map((e) => e.textContent));
 }
 
-test('home screen of apps: Files holds the others; Magic and Saved Files only once the hidden area is unlocked (each back to where it came from), Jobs is in Settings; old links still work; no setup needed', async () => {
+test('home screen of apps: Files holds the others; the Vault\'s apps only once it\'s unlocked (each back to where it came from), Jobs is in Settings; old links still work; no setup needed', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(context);
   await page.waitForSelector('.app-tile');
@@ -83,7 +83,7 @@ test('home screen of apps: Files holds the others; Magic and Saved Files only on
   await page.click('#view-app .back');
   await page.click('#view-app .back');
   await page.waitForSelector('#view-home:not([hidden])');
-  // Magic (and its apps) in the hidden area: a link to it asks for that password first, then goes on.
+  // The Vault's apps: a link to one asks for its password first, then goes on.
   await page.evaluate(() => { location.hash = '#/downloads'; });
   await page.waitForSelector('.hid-pw');
   assert.equal(await page.isVisible('.dl-url'), false, 'nothing of it shown while locked');
@@ -92,15 +92,11 @@ test('home screen of apps: Files holds the others; Magic and Saved Files only on
   await page.click('button:has-text("Set password")');
   await page.waitForSelector('.dl-url');
   assert.equal(await page.textContent('#title'), 'Downloads');
-  assert.equal(await page.textContent('#view-app .back'), '‹ Magic');
-  await page.click('#view-app .back');
-  await page.waitForFunction(() => location.hash === '#/magic');
-  await page.waitForSelector('#app-host .app-tile');
-  assert.deepEqual(await page.$$eval('#app-host .app-name', (els) => els.map((e) => e.textContent)), ['Downloads', 'FM', 'Reverse Fill', 'Fashion']);
+  assert.equal(await page.textContent('#view-app .back'), '‹ Vault');
   await page.click('#view-app .back');
   await page.waitForFunction(() => location.hash === '#/hidden');
-  await page.waitForSelector('.hid-apps .app-tile');
-  assert.deepEqual(await page.$$eval('.hid-apps .app-name', (els) => els.map((e) => e.textContent)), ['Magic', 'Saved Files', 'Reader']);
+  await page.waitForSelector('#app-host .vault-case');
+  assert.deepEqual(await page.$$eval('#app-host .vault-case-name', (els) => els.map((e) => e.textContent)), ['Downloads', 'FM', 'Reverse Fill', 'Fashion', 'Saved Files', 'Reader']);
   // Locked again: Saved Files asks first too.
   await page.click('button:has-text("Lock")');
   await page.waitForSelector('#view-home:not([hidden])');

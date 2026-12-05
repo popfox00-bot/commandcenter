@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "bf97a5cb9927",
+  "version": "42d8d8452aab",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -677,9 +677,9 @@ const PRECACHE = {
     "lib/characters-io.js": "0497aa549d16",
     "lib/characters.js": "114ecb59805c",
     "lib/color-match.js": "ffc2fe957050",
-    "lib/desk-sky.js": "f7bbbe5530f2",
+    "lib/desk-sky.js": "b6d85d42de46",
     "lib/desk.css": "38f3cabe206e",
-    "lib/desk.js": "c154e74647cc",
+    "lib/desk.js": "34645e9996d4",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "08dee8365824",
     "lib/dom.js": "0d94bceded40",
@@ -694,7 +694,7 @@ const PRECACHE = {
     "lib/geometry.js": "53bde3aeac47",
     "lib/handoff.js": "2ab1c7e4f0e1",
     "lib/hidden-lock.js": "2283ac64ee33",
-    "lib/home-extras.js": "613fdf6363aa",
+    "lib/home-extras.js": "81d824216de5",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
@@ -867,7 +867,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "72a12d841943",
-    "version.js": "a8c5aeb98501"
+    "version.js": "a1b2a730ba6c"
   },
   "lazy": {
     "version": "a3513d30d414",

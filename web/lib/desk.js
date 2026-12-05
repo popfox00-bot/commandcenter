@@ -63,9 +63,9 @@ export function startDesk(o) {
   const facts = el('span', { class: 'desk-window-facts' }); const alert = el('span', { class: 'desk-window-alert', hidden: true }); const ahead = el('span', { class: 'desk-window-ahead' });
   const win = el('a', { class: 'desk-window', href: '#/updates/weather', 'data-object': 'window' }, sky, el('span', { class: 'desk-window-bars', 'aria-hidden': 'true' }), el('span', { class: 'desk-window-news' }, el('span', { class: 'desk-window-line' }, label, facts, alert), ahead));
   root.append(win);
-  skyWindow(sky, () => ({ ...place(), sky: weatherNow()?.sky ?? '' }));
+  skyWindow(sky, () => { const w = weatherNow(); return { ...place(), sky: `${w?.sky ?? ''}${w?.fog && !/fog|haze|smoke|mist/i.test(w?.sky ?? '') ? ' patchy fog' : ''}` }; });
   const drawLabel = () => {
-    const w = weatherNow(); label.textContent = w ? `${w.now != null ? `${w.now}° ` : ''}${w.sky || ''} · ${w.place}` : `${place().name} · tap for the forecast`;
+    const w = weatherNow(); label.textContent = w ? `${w.now != null ? `${w.now}° ` : ''}${w.sky || ''}${w.fog && !/fog|haze|smoke|mist/i.test(w.sky || '') ? ', patchy fog' : ''} · ${w.place}` : `${place().name} · tap for the forecast`;
     facts.textContent = w ? [w.high != null ? `H ${w.high}°` : null, w.low != null ? `L ${w.low}°` : null, w.rain ? `${w.rain}% rain` : null].filter(Boolean).join(' · ') : ''; facts.hidden = !facts.textContent;
     alert.textContent = w?.alerts ? `⚠️ ${w.alert ?? 'Weather alert'}${w.alerts > 1 ? ` +${w.alerts - 1}` : ''}` : ''; alert.hidden = !w?.alerts;
     let next = []; try { next = (o.ahead?.() ?? []).slice(0, 4); } catch { next = []; }

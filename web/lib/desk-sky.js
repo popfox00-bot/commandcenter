@@ -32,7 +32,9 @@ export function skyColors(elev, cloud = 0) {
 export function weatherOf(sky = '') {
   const s = String(sky).toLowerCase();
   const cloud = /mostly cloudy/.test(s) ? 0.7 : /overcast|\bcloudy\b/.test(s) && !/partly|mostly sunny/.test(s) ? 0.9 : /partly/.test(s) ? 0.45 : /mostly sunny|mostly clear/.test(s) ? 0.2 : /rain|shower|drizzle|snow|storm|sleet/.test(s) ? 0.85 : /fog|haze|smoke/.test(s) ? 0.6 : 0;
-  return { cloud, rain: /rain|shower|drizzle|sleet/.test(s), snow: /snow|flurr|sleet|blizzard/.test(s), storm: /thunder|t-storm|storm/.test(s), fog: /fog|haze|smoke|mist/.test(s) };
+  // (Fog in the words, even beside "Sunny": a fog never shows a clear sky.)
+  const fog = /fog|haze|smoke|mist/.test(s);
+  return { cloud: fog ? Math.max(cloud, 0.55) : cloud, rain: /rain|shower|drizzle|sleet/.test(s), snow: /snow|flurr|sleet|blizzard/.test(s), storm: /thunder|t-storm|storm/.test(s), fog };
 }
 
 /** The window drawn on `canvas`, from `get()` → { lat, lon, sky (weather words) }. → { draw, stop }. */
@@ -61,7 +63,12 @@ export function skyWindow(canvas, get) {
     // (Rain or snow falling; a storm's flash now and then; fog over it all.)
     if (w.rain || w.snow) for (const d of drops) { d[1] += dt * (w.snow ? 0.12 : 1.1) * d[2]; d[0] += dt * (w.snow ? 0.03 * Math.sin(t / 900 + d[2] * 9) : 0.08); if (d[1] > 1) { d[1] = 0; d[0] = Math.random(); } ctx.strokeStyle = w.snow ? 'rgba(255,255,255,.9)' : 'rgba(200,220,255,.55)'; ctx.fillStyle = 'rgba(255,255,255,.9)'; if (w.snow && !w.rain) { ctx.beginPath(); ctx.arc(d[0] * W, d[1] * H, 1.6 * d[2], 0, 7); ctx.fill(); } else { ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d[0] * W, d[1] * H); ctx.lineTo(d[0] * W - 2, d[1] * H + 9 * d[2]); ctx.stroke(); } }
     if (w.storm) { if (flash <= 0 && Math.random() < 0.004) flash = 1; if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.6})`; ctx.fillRect(0, 0, W, H); flash -= dt * 3; } }
-    if (w.fog) { ctx.fillStyle = 'rgba(210,214,222,.45)'; ctx.fillRect(0, H * 0.35, W, H * 0.65); }
+    // (Fog: a pale veil over the whole window, thickest low down, with slow drifting banks; greyer at night.)
+    if (w.fog) {
+      const f = elev < -4 ? [120, 126, 140] : [214, 218, 226]; const fg = ctx.createLinearGradient(0, 0, 0, H);
+      fg.addColorStop(0, `rgba(${f},.35)`); fg.addColorStop(0.5, `rgba(${f},.6)`); fg.addColorStop(1, `rgba(${f},.85)`); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      for (let b = 0; b < 3; b++) { const y = H * (0.45 + b * 0.18); const x = ((t / (24000 + b * 9000) + b * 0.37) % 1.6 - 0.3) * W; const bg = ctx.createRadialGradient(x, y, 4, x, y, W * 0.45); bg.addColorStop(0, `rgba(${f},.45)`); bg.addColorStop(1, `rgba(${f},0)`); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); }
+    }
     canvas.dataset.elev = elev.toFixed(1); canvas.dataset.weather = Object.entries(w).filter(([k, v]) => k !== 'cloud' && v).map(([k]) => k).join(' ') || (w.cloud > 0.5 ? 'cloudy' : 'clear');
   }
   raf = requestAnimationFrame(paint);

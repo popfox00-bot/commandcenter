@@ -18,6 +18,8 @@ test('weather words read for the window', () => {
   assert.deepEqual(weatherOf('Sunny'), { cloud: 0, rain: false, snow: false, storm: false, fog: false });
   assert.equal(weatherOf('Partly Cloudy').cloud, 0.45); assert.equal(weatherOf('Mostly Cloudy').cloud, 0.7);
   assert.ok(weatherOf('Rain Showers Likely').rain); assert.ok(weatherOf('Light Snow').snow); assert.ok(weatherOf('Chance Thunderstorms').storm); assert.ok(weatherOf('Patchy Fog').fog);
+  // (Fog beside "Sunny" still greys the sky and veils the sun.)
+  const f = weatherOf('Sunny and Patchy Fog'); assert.ok(f.fog); assert.ok(f.cloud >= 0.55);
 });
 
 test('merging monitors with their boxes: the first ticked keeps its app; ticked again, separated; the third merged in too', async () => {
@@ -39,4 +41,11 @@ test('the desk\'s own apps belong to its objects (each opens on the monitor near
   assert.equal(objectOf('garage'), 'keys'); assert.equal(objectOf('calculator'), 'calc'); assert.equal(objectOf('clock'), 'clock');
   assert.equal(objectOf('updates', '#/updates/weather'), 'window'); assert.equal(objectOf('updates', '#/updates/sports/g1'), 'phone'); assert.equal(objectOf('updates', '#/updates'), 'cal');
   assert.equal(objectOf('notes'), ''); assert.ok(!('packages' in DESK_APPS));
+});
+
+test('the window shows the fog the forecast opens with, though the hour says Sunny', async () => {
+  const { weatherSummary } = await import('../web/lib/home-extras.js');
+  const n = Date.now(); const h = 3600e3; const iso = (x) => new Date(x).toISOString();
+  const day = (short) => weatherSummary({ hourly: [{ start: iso(n - h), end: iso(n + h), short: 'Sunny', tempF: 50 }], daily: [{ start: iso(n - 2 * h), end: iso(n + 5 * h), isDaytime: true, short }] }, { name: 'X' });
+  assert.equal(day('Patchy Fog then Sunny').fog, true); assert.equal(day('Sunny then Patchy Fog').fog, false); assert.equal(day('Sunny').fog, false);
 });

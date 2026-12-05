@@ -1944,7 +1944,9 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
     the window and the moon shows at night.
   - The weather is what Weather last loaded: drifting clouds, rain, snow, fog and a storm's flashes, with the
     temperature and conditions on a label. Over the sky is the rest of Weather's news: today's high and low, the chance
-    of rain, any alert, and the next few forecast periods. Tapping the window opens Weather.
+    of rain, any alert, and the next few forecast periods. Tapping the window opens Weather. Fog shows whenever the
+    forecast has it, even beside "Sunny" or when only the period's forecast opens with it ("Patchy Fog then Sunny"):
+    a pale veil over the window with drifting banks, the sun dimmed behind it, and "patchy fog" on the label.
 - **On the wall:** car keys on a hook at the top left: **Garage**.
 - **On the desk** (each opens its app on the monitor nearest it, and none of them is on a monitor's apps):
   - A clock: the time; tap it for **Clock** (world clock, timer, stopwatch).

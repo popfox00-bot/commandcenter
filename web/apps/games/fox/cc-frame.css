@@ -13,3 +13,4 @@ input, select, textarea { font-size: 16px !important; }
 
 /* A game opened as an app of its own (index.html#play=<id>): no Fox Games tabs. */
 .cc-solo .tab-bar { display: none; }
+.cc-framed .cc-home { display: none; }

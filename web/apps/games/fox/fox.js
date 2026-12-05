@@ -72,6 +72,8 @@
   // that now (left out of Fox Games' lists, CC_ONLY). Played that way, ← Back leaves the game: to Command Center's
   // home, or (inside a desk monitor) back to its start.
   var CC_ONLY = ["bballdraft"];
+  // (Inside a desk monitor, which has its own ‹ Apps: no ‹ Home link here, which would open Command Center inside it.)
+  if (window.top !== window) document.documentElement.classList.add("cc-framed");
   var ccPlay = ((location.hash || "").match(/play=([a-z]+)/) || [])[1] || "";
   function ccLeave(){
     if (window.top !== window){ var g = GAMES.filter(function(x){ return x.id === ccPlay; })[0]; if (g) openGame(g); return; }

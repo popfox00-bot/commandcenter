@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "d4b664e00c47",
+  "version": "a6a2f9749622",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -460,9 +460,9 @@ const PRECACHE = {
     "apps/fashion/fashion.css": "3d4770dba762",
     "apps/fashion/fashion.js": "2801b3295329",
     "apps/fm/fm.js": "23f8357903ab",
-    "apps/games/fox/cc-frame.css": "a2b9f3b09085",
+    "apps/games/fox/cc-frame.css": "822b2614178f",
     "apps/games/fox/fox.css": "b9b8807a8d08",
-    "apps/games/fox/fox.js": "86c7167b04b0",
+    "apps/games/fox/fox.js": "350e41d160d2",
     "apps/games/fox/index.html": "cd5ad738f483",
     "apps/garage/garage-3d.js": "acc3d3353ffb",
     "apps/garage/garage-core.js": "b5cae28993f7",
@@ -672,7 +672,7 @@ const PRECACHE = {
     "lib/characters.js": "114ecb59805c",
     "lib/color-match.js": "ffc2fe957050",
     "lib/desk-sky.js": "f7bbbe5530f2",
-    "lib/desk.css": "9c131d15ca8e",
+    "lib/desk.css": "38f3cabe206e",
     "lib/desk.js": "c154e74647cc",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "09da931ef5cb",

@@ -91,3 +91,8 @@
 .dcalc svg { width: 100%; height: 100%; display: block; }
 .aclock { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .desk.merge-picking .dscreen-merge-wrap { animation: none; } .dkeys { transition: none; } }
+/* (A crowded monitor header stays on one line: the app's name shortened first.) */
+.dscreen-back { white-space: nowrap; flex: none; }
+.dscreen-name { white-space: nowrap; }
+.dscreen-app { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.dscreen-head .grow { flex: 0 1 0; }

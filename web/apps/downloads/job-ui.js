@@ -36,13 +36,19 @@ export function jobButtons(job, jobs, { extra = [] } = {}) {
     if (!['not-video', 'redirect'].includes(job.code)) b.push(el('button', { class: 'btn primary', text: job.status === 'paused' || (job.loaded && job.ranges) ? '▶ Continue' : '⟳ Try again', onclick: () => jobs.resume(job) }));
     if (job.code === 'blocked' && navigator.onLine) b.push(openInBrowser(job.url));
   }
-  if (job.status === 'done') b.push(el('button', { class: `btn ${job.saved ? '' : 'primary'}`, text: job.saved ? '✓ Saved · save again' : '💾 Save to phone', onclick: () => saveJob(job, jobs) }));
+  // (Saved: the app's copy erased, so there's nothing to save again; said while it goes and once it's done.)
+  if (job.status === 'done' && job.saved) b.push(el('span', { class: `small dl-cleared ${job.clearError ? 'warn-text' : 'muted'}`, role: 'status', text: clearedText(job) }));
+  else if (job.status === 'done') b.push(el('button', { class: 'btn primary', text: '💾 Save to phone', onclick: () => saveJob(job, jobs) }));
   return [...b, ...extra];
 }
-export const jobState = (job, jobs) => `${job.status}|${jobs.isLive(job)}|${job.hash}|${job.code ?? ''}|${job.details ? 1 : 0}|${job.saved ? 1 : 0}`;
+export const jobState = (job, jobs) => `${job.status}|${jobs.isLive(job)}|${job.hash}|${job.code ?? ''}|${job.details ? 1 : 0}|${job.saved ? 1 : 0}|${job.cleared ? 1 : job.clearing ? 2 : job.clearError ? 3 : 0}`;
+/** A saved download's copy in the app: erased, being erased, or not erased (why). */
+export const clearedText = (job) => (job.cleared ? '✓ Saved to the phone · erased from the app' : job.clearError ? `✓ Saved to the phone · ${job.clearError}` : '✓ Saved to the phone · erasing it from the app…');
 /** What went wrong, said plainly. */
 export const jobMessage = (job) => (job.error ? job.error + (job.code === 'blocked' && job.status === 'failed' ? ' Some sites only let their own pages fetch their videos: open it in the browser and save it from there (Share → Save to Files, or ⋮ → Download).' : '') : '');
 
+/** How long a download (not a share) is given to read the file before it's erased (tests set 0). */
+const clearAfter = () => { try { const v = sessionStorage.getItem('cc.download.clearAfter'); return v == null ? 60_000 : Number(v); } catch { return 60_000; } };
 /** The size saved in one go (tests set a smaller one, to see parts without 600 MB files). */
 const saveLimit = () => { try { return Number(sessionStorage.getItem('cc.download.saveLimit')) || SAVE_LIMIT; } catch { return SAVE_LIMIT; } };
 
@@ -101,7 +107,8 @@ export async function saveJob(job, jobs) {
     // The share sheet where there is one (cancelled: nothing saved, nothing else done); else a download.
     if (canShareFiles([f])) { if (await shareFiles([f], f.name)) await jobs.markSaved(job); return; }
     downloadBlob(f, f.name);
-    await jobs.markSaved(job);
+    // (A download reads the file from storage as it goes: erased a minute later.)
+    await jobs.markSaved(job, { after: clearAfter() });
   } catch (e) { noteError('Downloads: save', e); alert(`Couldn't save it: ${e.message}`); }
 }
 
@@ -114,19 +121,19 @@ export async function saveJob(job, jobs) {
  * turn. Resolves how many were saved (counting on, while the batch sheet is open, via `onSaved`).
  */
 export async function saveAll(list, jobs, { onSaved = () => {} } = {}) {
-  const picked = uniqueFiles(list.filter((j) => j.status === 'done')).map((p) => ({ ...p, size: p.item.loaded || p.item.total || 0 }));
+  const picked = uniqueFiles(list.filter((j) => j.status === 'done' && !j.saved)).map((p) => ({ ...p, size: p.item.loaded || p.item.total || 0 }));
   if (!picked.length) return 0;
-  const done = async (batch) => {
-    for (const { item } of batch) await jobs.markSaved(item);
+  const done = async (batch, after = 0) => {
+    for (const { item } of batch) await jobs.markSaved(item, { after });
     // (The same file downloaded twice counts as saved too.)
     const hashes = new Set(batch.map((p) => p.item.hash).filter(Boolean));
-    for (const j of list) if (j.status === 'done' && !j.saved && hashes.has(j.hash)) await jobs.markSaved(j);
+    for (const j of list) if (j.status === 'done' && !j.saved && hashes.has(j.hash)) await jobs.markSaved(j, { after });
   };
   const filesOf = (batch) => Promise.all(batch.map(({ item, name }) => jobs.file(item, name)));
   try {
     // No share sheet for files (a computer): each downloaded in turn, one file made at a time.
     if (!navigator.share || !canShareFiles([new File([new Blob()], 'x.mp4', { type: 'video/mp4' })])) {
-      for (const p of picked) { const [f] = await filesOf([p]); downloadBlob(f, f.name); await done([p]); await new Promise((r) => setTimeout(r, 400)); }
+      for (const p of picked) { const [f] = await filesOf([p]); downloadBlob(f, f.name); await done([p], clearAfter()); await new Promise((r) => setTimeout(r, 400)); }
       return picked.length;
     }
     // (Tests set a smaller limit, to see batches without 200 MB files.)

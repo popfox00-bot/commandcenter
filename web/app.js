@@ -136,7 +136,7 @@ async function route() {
     document.body.classList.toggle('desk-jobs', view === 'jobs');
     if (view !== 'jobs') {
       for (const node of Object.values(views)) node.hidden = true;
-      $('#title').textContent = 'Command Center'; $('#jobs-actions').hidden = true; $('#version').hidden = false; $('#home-settings').hidden = false;
+      $('#title').textContent = 'Command Center'; $('#jobs-actions').hidden = true; $('#version').hidden = false; $('#home-settings').hidden = false; $('#home-admin').hidden = false;
       setJobsActive(false); dock.draw(app?.id ?? '');
       if (!(view === 'app' && app.id === 'socials')) showBg(null);
       await desk.route(app, location.hash || '#/');
@@ -158,7 +158,7 @@ async function route() {
   // (The version on every screen of the app's own (Home, each app, Jobs): which one is running is always in
   // sight. Apps with a page of their own (WorldAtlas, Trade Desk…) have their own look.)
   $('#version').hidden = false;
-  $('#home-settings').hidden = view !== 'home';
+  $('#home-settings').hidden = view !== 'home'; $('#home-admin').hidden = view !== 'home';
   setJobsActive(view === 'jobs');
   dock.draw(view === 'app' ? app.id : view === 'jobs' ? 'jobs' : '');
 
@@ -170,7 +170,7 @@ async function route() {
   const inVault = view === 'app' && (app.id === 'hidden' || isLocked(app));
   if (!(view === 'app' && app.id === 'socials')) showBg(null);
   if (inVault && hiddenOpen()) { const here = location.hash; loadBg('vault').then((b) => { if (location.hash === here && hiddenOpen()) showBg(b); }); }
-  if (view === 'app' && !mountedApp) mountedApp = await mountInto($('#app-host'), app, app.id);
+  if (view === 'app' && !mountedApp) { const m = await mountInto($('#app-host'), app, app.id); if (m.stale) return; mountedApp = m; }
   // (Its look: a banner along its top and a backdrop behind it (lib/scenes.js); none on Home or Jobs.)
   await showScene(view === 'app' ? app : null);
   if (view !== 'app') document.title = view === 'home' ? 'Command Center' : `${$('#title').textContent} · Command Center`;
@@ -186,11 +186,14 @@ async function showScene(app) {
 }
 /** Load a tool/app module and mount it; returns { id, unmount } (unmount may be null). */
 async function mountInto(host, entry, id) {
+  // (Two routes close together: only the last one asked mounts its app here, so it's never there twice.)
+  const turn = (host.ccMount = (host.ccMount ?? 0) + 1);
   host.replaceChildren(el('p', { class: 'muted center', text: 'Loading…' }));
   document.title = `${entry.name} · Command Center`;
   try {
     const mod = await entry.load();
     await cssReady(); // (its own style sheet in first: nothing shown unstyled)
+    if (host.ccMount !== turn) return { id, unmount: null, stale: true };
     host.replaceChildren();
     const unmount = mod.mount(host);
     return { id, unmount: typeof unmount === 'function' ? unmount : null };
@@ -223,6 +226,16 @@ $('#version').addEventListener('click', async () => {
   d.showModal();
 });
 $('#versions').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+// (Admin, from Home: straight to Storage (the Vault) or Apps (Socials' accounts), each behind its own password.)
+$('#home-admin').addEventListener('click', () => {
+  const dlg = el('dialog', { class: 'ed-dialog admin-pick', 'aria-label': 'Admin' }, el('form', { method: 'dialog', class: 'sheet' },
+    el('div', { class: 'card-head' }, el('h2', { text: '🔐 Admin' }), el('button', { class: 'icon-btn', 'aria-label': 'Close', text: '✕' })),
+    el('p', { class: 'small muted', text: 'Each asks for its own password (or Face ID).' }),
+    el('div', { class: 'admin-choices' },
+      el('a', { class: 'btn primary admin-choice', href: '#/hidden', onclick: () => dlg.close() }, el('strong', { text: '🗄️ Storage' }), el('span', { class: 'small', text: 'The Vault' })),
+      el('a', { class: 'btn primary admin-choice', href: '#/socials/admin', onclick: () => dlg.close() }, el('strong', { text: '📸 Apps' }), el('span', { class: 'small', text: 'Socials\' accounts' })))));
+  dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
+});
 
 // (A computer: the three screens, set up before the first route.)
 const desk = startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, weather: () => weatherSummary(), ahead: () => weatherAhead(), games: () => ({ today: todayGames(), next: gameSummary() }),

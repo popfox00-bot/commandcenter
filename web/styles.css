@@ -894,6 +894,7 @@ details.about > p { margin: 4px 0 0; color: var(--text); line-height: 1.5; }
 .upd-lead-val .muted { font-size: .78rem; }
 /* Home, by category: the Updates card (a line each of Calendar, Weather, Sports), then Productivity and
    Creativity, each a heading over its tiles. The ⚙ Settings beside the version at the top right. */
+.admin-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .admin-choice { display: grid; gap: 2px; padding: 16px 10px; text-align: center; text-decoration: none; }
 .home-settings { display: inline-grid; place-items: center; text-decoration: none; color: var(--text); margin-left: 2px; }
 .home-cats { display: grid; gap: 4px; max-width: 520px; margin: 0 auto; padding-bottom: 20px; }
 .home-cat-title { margin: 14px 16px 0; font-size: .82rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -1337,9 +1338,31 @@ body.desk-on.desk-jobs .desk { display: none; }
 .desk-window-facts { font-weight: 500; } .desk-window-alert { background: rgb(190 40 30 / .78); } .desk-window-facts[hidden], .desk-window-alert[hidden] { display: none; }
 .desk-ahead { font-weight: 500; font-size: .72rem; } .desk-ahead strong { font-weight: 700; }
 /* The monitors. */
-.desk-monitors { position: absolute; left: 184px; right: 184px; top: 92px; bottom: 112px; display: flex; gap: 2%; align-items: stretch; z-index: 1; }
-.dmon { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.dmon.wide { flex: 2 1 0; }
+.desk-monitors { position: absolute; left: 184px; right: 184px; top: 92px; bottom: 112px; display: flex; gap: 0; align-items: stretch; z-index: 1; }
+.dmon { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; transition: flex-grow .25s ease; }
+.dmon[hidden] { display: none; }
+/* (Touching: only the outer corners rounded; a thin seam between them.) */
+.dmon .dmon-bezel { border-radius: 0; } .dmon.first .dmon-bezel { border-top-left-radius: 14px; border-bottom-left-radius: 14px; } .dmon.last .dmon-bezel { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+.dmon:not(.last) .dmon-bezel { box-shadow: 0 14px 30px rgb(0 0 0 / .35), inset -1px 0 0 rgb(255 255 255 / .08); }
+.desk-join { position: absolute; top: 14px; right: 16px; z-index: 3; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(6px); box-shadow: 0 4px 12px rgb(0 0 0 / .15); }
+.desk-join .seg { padding: 4px 12px; font-size: .82rem; }
+/* (‹ back: big when the app fits its monitor; ⛶ full screen picked out when it doesn't.) */
+.dscreen.fits .dscreen-back { font-size: 1.15rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.dscreen.fits .dscreen-back::after { content: ' Apps'; font-size: .9rem; }
+.dscreen-full[hidden] { display: none; }
+.dscreen.squeezed .dscreen-full { animation: dfull-pulse 1.6s ease 2; }
+@keyframes dfull-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 40%, transparent); } }
+.desk-open-pop .btn { display: grid; gap: 1px; } .desk-open-pop .fit-hint { font-size: .7rem; font-weight: 600; opacity: .85; }
+.desk-open-pop { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 5; display: grid; gap: 8px; width: min(280px, 90%); padding: 14px; border-radius: 14px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 14px 30px rgb(0 0 0 / .3); }
+.dscreen { position: relative; }
+/* Full screen: the app over the whole desk. */
+.desk-full { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
+.desk-full[hidden] { display: none; }
+.desk-full-head { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.desk-full-back { font-size: 1.05rem; font-weight: 700; }
+.desk-full-host { flex: 1; min-height: 0; overflow: auto; padding: 16px max(16px, calc((100% - 1100px) / 2)); }
+.desk-full-host:has(.dscreen-frame) { padding: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .dmon { transition: none; } .dscreen.squeezed .dscreen-full { animation: none; } }
 .dmon-bezel { position: relative; flex: 1; min-height: 0; width: 100%; padding: 9px 9px 20px; border-radius: 14px; background: var(--bezel); box-shadow: 0 14px 30px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .06); display: flex; }
 .dmon-led { position: absolute; bottom: 7px; left: 50%; width: 5px; height: 5px; border-radius: 50%; background: #3ddc84; transform: translateX(-50%); box-shadow: 0 0 6px #3ddc84; }
 .dmon-neck { width: 54px; height: 30px; background: linear-gradient(90deg, #6b7079, #9aa0a8 45%, #5d626a); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }

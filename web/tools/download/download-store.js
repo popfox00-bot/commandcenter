@@ -66,6 +66,12 @@ export const store = {
       if (record) t.objectStore('jobs').delete(id);
     });
   },
+  /** How many stored pieces are left for these downloads (all of them, with no ids): 0 once they're erased. */
+  async left(ids = null) {
+    const keys = await tx(['pieces'], 'readonly', (t) => (t ? req(t.objectStore('pieces').getAllKeys()) : [...mem.pieces.keys()]));
+    const want = ids ? new Set(ids) : null;
+    return keys.filter((k) => !want || want.has(String(k).split(':')[0])).length;
+  },
   /** Whether downloads only last this visit (no storage). */
   async memoryOnly() { await db(); return !!mem; },
 };

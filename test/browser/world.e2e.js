@@ -34,7 +34,7 @@ test('Travel (was World): a country tapped shows its bio; a pin with notes, a ph
   await page.goto(`${origin}${BASE}index.html`);
   assert.equal(await page.locator('.app-tile[data-app="world"] .app-name').textContent(), 'Travel');
   await page.locator('.app-tile[data-app="world"]').click(); await page.waitForURL(/#\/world$/);
-  await page.getByRole('heading', { name: 'Travel' }).waitFor(); assert.equal(await page.getByRole('tab', { name: '🏆 Trivia' }).count(), 0, 'no Trivia tab in Travel');
+  await page.locator('#app-host').getByRole('heading', { name: 'Travel' }).waitFor(); assert.equal(await page.getByRole('tab', { name: '🏆 Trivia' }).count(), 0, 'no Trivia tab in Travel');
   const map = page.locator('canvas.world-map[data-ready="1"]'); await map.waitFor();
   // The middle of the opening view (10°E, 20°N): Niger. Tapped: its bio and picture (kept here).
   const box = await map.boundingBox(); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -57,7 +57,7 @@ test('Travel (was World): a country tapped shows its bio; a pin with notes, a ph
   // (World Trivia: its own app in Games, on the home screen; old #/travel links open Travel.)
   await page.goto(`${origin}${BASE}index.html#/travel`); await page.waitForURL(/#\/world$/);
   await page.goto(`${origin}${BASE}index.html#/`); await page.locator('.app-tile[data-app="worldtrivia"]').click(); await page.waitForURL(/#\/worldtrivia$/);
-  await page.getByRole('heading', { name: 'World Trivia' }).waitFor();
+  await page.locator('#app-host').getByRole('heading', { name: 'World Trivia' }).waitFor();
   await page.getByRole('button', { name: 'Start' }).click();
   const box2 = page.getByLabel('Type a country');
   for (const [a, name] of [['ivory coast', 'Ivory Coast'], ['UK', 'United Kingdom'], ['uae', 'United Arab Emirates'], ['Rep of Congo', 'Republic of the Congo'], ['saint kitts', 'Saint Kitts and Nevis']]) { await box2.fill(a); await page.getByText(`✓ ${name}`, { exact: true }).waitFor(); assert.equal(await box2.inputValue(), ''); }

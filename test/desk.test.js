@@ -30,3 +30,11 @@ test('the alarm rings at its minute once a day, or when a snooze is over', async
   assert.equal(alarmDue({ on: true, time: '07:01' }, at), false);
   assert.equal(alarmDue({ on: true, time: '07:00', rung: '2026-12-03', snooze: at.getTime() - 1 }, at), true, 'snooze over');
 });
+
+test('opening an app on the desk: the view that fits best (1, 2, 3 monitors or full screen), and which monitors join', async () => {
+  const { fitFor, spanFor, NEED } = await import('../web/lib/desk.js');
+  assert.equal(fitFor(360, 390), 1); assert.equal(fitFor(NEED.gta, 390), 2); assert.equal(fitFor(NEED.tradedesk, 390), 3); assert.equal(fitFor(2000, 390), 'full');
+  assert.equal(spanFor(0, 1), null); assert.deepEqual(spanFor(0, 2), [0, 1]); assert.deepEqual(spanFor(2, 2), [1, 2]); assert.deepEqual(spanFor(1, 3), [0, 2]);
+  // (The middle one joins the side that's free.)
+  assert.deepEqual(spanFor(1, 2, (j) => j === 2), [1, 2]); assert.deepEqual(spanFor(1, 2, (j) => j === 0), [0, 1]);
+});

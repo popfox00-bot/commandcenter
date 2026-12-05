@@ -3,6 +3,7 @@
 // edits (unfinished work, newest first, each opening its app, which offers to continue), shown in the
 // apps they belong to (Files, its Photo Editor, the Vault), not on the home screen.
 
+import { leagueBadge } from './league.js';
 import { el, store } from './dom.js';
 import { idb } from './idb.js';
 
@@ -49,7 +50,7 @@ export function weatherAhead(data = store.json(WEATHER_CACHE, null), now = Date.
  */
 export function gameSummary(data = store.json(SPORTS_CACHE, {})) {
   const games = []; let at = 0;
-  for (const [key, v] of Object.entries(data ?? {})) { if (!v?.games || key === PRIME_KEY) continue; at = Math.max(at, v.at ?? 0); for (const g of v.games) if (!g.primetime) games.push(g); }
+  for (const [key, v] of Object.entries(data ?? {})) { if (!v?.games || key === PRIME_KEY) continue; at = Math.max(at, v.at ?? 0); for (const g of v.games) if (!g.primetime) games.push({ league: key.split(':')[0], ...g }); }
   if (!games.length) return null;
   const now = Date.now();
   const seen = new Map(); for (const g of games) seen.set(g.id, g);
@@ -72,7 +73,7 @@ const PRIME_KEY = 'prime:national';
 export function todayGames(data = store.json(SPORTS_CACHE, {}), now = new Date()) {
   const k = (d) => new Date(d).toDateString(); const today = k(now);
   const seen = new Map();
-  for (const [key, v] of Object.entries(data ?? {})) { if (key === PRIME_KEY) continue; for (const g of v?.games ?? []) if (g?.id && g.date && k(g.date) === today && !g.primetime) seen.set(g.id, { ...seen.get(g.id), ...g }); }
+  for (const [key, v] of Object.entries(data ?? {})) { if (key === PRIME_KEY) continue; for (const g of v?.games ?? []) if (g?.id && g.date && k(g.date) === today && !g.primetime) seen.set(g.id, { league: key.split(':')[0], ...seen.get(g.id), ...g }); }
   return [...seen.values()].map((game) => ({ game, live: game.state === 'in', done: game.state === 'post' || !!game.completed }))
     .sort((a, b) => (b.live - a.live) || Date.parse(a.game.date) - Date.parse(b.game.date));
 }
@@ -138,8 +139,8 @@ export function updatesCard() {
       el('a', { class: 'upd-prev-icon', href: '#/updates/sports', 'aria-label': 'Sports', text: '🏆' }),
       el('span', { class: 'upd-prev-text' },
         el('a', { class: 'small muted upd-prev-label', href: '#/updates/sports', text: `Sports · ${today.length === 1 ? 'today' : `${today.length} games today`}${live ? ' · Live' : ''}` }),
-        el('span', { class: `upd-games${today.length > 4 ? ' many' : ''}` }, ...today.map(({ game, live: on, done }) => el('a', { class: `upd-game-line${on ? ' live' : ''}`, href: `#/updates/sports/${encodeURIComponent(game.id)}`, 'aria-label': `${game.away?.abbr ?? ''} at ${game.home?.abbr ?? ''}: open this game` },
-          el('strong', { class: 'upd-game-teams', text: `${side(game.away)} @ ${side(game.home)}` }),
+        el('span', { class: `upd-games${today.length > 4 ? ' many' : ''}` }, ...today.map(({ game, live: on, done }) => el('a', { class: `upd-game-line has-league${on ? ' live' : ''}`, href: `#/updates/sports/${encodeURIComponent(game.id)}`, 'aria-label': `${game.away?.abbr ?? ''} at ${game.home?.abbr ?? ''}: open this game` },
+          corner(game.league), el('strong', { class: 'upd-game-teams', text: `${side(game.away)} @ ${side(game.home)}` }),
           el('span', { class: 'small muted upd-game-when', text: `${on ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : timeOf(game.date)}${game.tv && !done ? ` · 📺 ${game.tv}` : ''}` }))))));
   } else {
     let line = 'Open to see your teams'; let sub = '';
@@ -154,6 +155,9 @@ export function updatesCard() {
   nextEvent().then((e) => { if (e) cal.replaceWith(row('📅', 'Calendar', e.title, `${e.day} · ${e.when}`)); }).catch(() => {});
   return card;
 }
+
+/** A league's badge for a card's corner (or nothing). */
+function corner(league) { const b = leagueBadge(league, { small: true }); b?.classList.add('corner'); return b; }
 
 /** Unfinished work kept by the editors: [{ key, name, icon, href, at, blob? }] newest first. */
 export async function recentEdits() {

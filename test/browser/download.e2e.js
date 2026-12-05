@@ -35,7 +35,7 @@ before(async () => {
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
   // (Its apps are in the hidden area: opened here as if it's been unlocked in this tab.)
   const plain = browser.newContext.bind(browser);
-  browser.newContext = async (o) => { const c = await plain(o); await c.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); return c; };
+  browser.newContext = async (o) => { const c = await plain(o); await c.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); sessionStorage.setItem('cc.download.clearAfter', '0'); } catch { /* private mode */ } }); return c; };
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -120,24 +120,21 @@ test('downloads: its own app; checked as soon as it\'s in; stills and a closer l
   const [dl1] = await Promise.all([page.waitForEvent('download'), page.click('.dl-actions >> text=💾 Save to phone')]);
   assert.equal(Buffer.compare(await readFile(await dl1.path()), webm), 0, 'the same bytes as the link');
 
-  // History: its details and fingerprint.
+  // History: its details and fingerprint. Saved to the phone, so the app's copy is erased (checked in storage).
   await tab(page, 'History');
-  await page.waitForSelector('.dl-card >> text=✓ Saved · save again');
+  await page.waitForSelector('.dl-card >> text=✓ Saved to the phone · erased from the app');
   assert.equal(await page.textContent('.dl-card .dl-title .small'), '53 KB · 2:30');
-  assert.match(await page.textContent('.dl-hist-head'), /1 download · 53 KB on this phone/);
+  assert.match(await page.textContent('.dl-hist-head'), /1 download · 0 B on this phone/);
+  assert.equal(await page.evaluate(async () => (await import('./tools/download/download-store.js')).store.left()), 0, 'nothing of it left in storage');
   await page.click('.dl-card .dl-more > summary');
   assert.match(await page.textContent('.dl-card .dl-more-body'), /Details96×54 · 2 fps · VP9 · no sound/);
   assert.match(await page.textContent('.dl-fp .linkish'), new RegExp(`Fingerprint ${sha(webm).slice(0, 8)} ${sha(webm).slice(8, 16)}`));
   await page.fill('.dl-fp-in', sha(webm).toUpperCase());
   assert.match(await page.textContent('.dl-fp .ok-text'), /Matches/);
-  // Kept on the phone: still there after a reload, and saves the same bytes.
+  // Its record stays after a reload (saved, erased), with nothing to save again.
   await page.reload();
-  await page.waitForSelector('.dl-card >> text=✓ Saved · save again');
-  // Saved once already: it says so, and saves again.
-  assert.equal(await page.textContent('.dl-card .dl-btns button'), '✓ Saved · save again');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.dl-card .dl-btns button')]);
-  assert.equal(dl.suggestedFilename(), 'clock.webm');
-  assert.equal(Buffer.compare(await readFile(await dl.path()), webm), 0);
+  await page.waitForSelector('.dl-card >> text=✓ Saved to the phone · erased from the app');
+  assert.equal(await page.locator('.dl-card .dl-btns button', { hasText: 'Save to phone' }).count(), 0);
   // Nothing but the link was fetched, and no cookies or referrer went with it.
   assert.ok(seen.length > 0 && seen.every((s) => s.url === 'https://cdn.example.com/v/clock.webm'));
   assert.ok(seen.every((s) => !s.headers.cookie && !s.headers.referer));
@@ -257,10 +254,12 @@ test('downloads: the queue — add links while one checks, each with its view an
   await page.click('.dl-qrow >> nth=2');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.dl-qitem >> text=💾 Save to phone')]);
   assert.equal(dl.suggestedFilename(), 'c.webm');
-  await page.waitForSelector('.dl-qitem >> text=✓ Saved · save again');
+  await page.waitForSelector('.dl-qitem >> text=✓ Saved to the phone · erased from the app');
   await page.click('text=‹ Queue');
   assert.deepEqual(await page.$$eval('.dl-qrow .dl-num', (els) => els.map((e) => e.className)), ['dl-num done', 'dl-num done', 'dl-num saved']);
-  assert.match(await page.textContent('.dl-qrow >> nth=2'), /✓ Saved · 53 KB/);
+  assert.match(await page.textContent('.dl-qrow >> nth=2'), /✓ Saved · erased from the app · 53 KB/);
+  // What the queue's downloads take on the phone: the two not saved (the saved one's erased).
+  await page.waitForFunction(() => /^\d+(\.\d+)? KB downloaded in the queue on this phone$/.test(document.querySelector('.dl-qsize')?.textContent ?? '')); const qs = await page.textContent('.dl-qsize'); assert.ok(!/^0 /.test(qs), qs);
   // Removing from the queue: the link's gone (its download stays in History); the rest renumbered.
   await page.click('.dl-qrow >> nth=0 >> .dl-x');
   assert.equal(await page.$$eval('.dl-qrow', (els) => els.length), 2);
@@ -276,6 +275,20 @@ test('downloads: the queue — add links while one checks, each with its view an
   assert.equal(await page.textContent('.dl-qrow.dl-now .dl-badge'), 'Now');
   await page.click('.dl-qrow.dl-now');
   await page.waitForFunction(() => location.hash === '#/downloads');
+  // Clear all in the queue: every link gone, and what they downloaded erased from the phone (checked).
+  await tab(page, 'Queue');
+  page.once('dialog', (d) => d.accept());
+  await page.click('.dl-qhead >> text=🗑 Clear all');
+  await page.waitForSelector('.dl-flash >> text=/✓ Queue cleared: 53 KB erased from this phone\./');
+  assert.equal(await page.locator('.dl-qrow:not(.dl-now)').count(), 0);
+  // Clear all in History: every one erased, and it says so once it's checked.
+  await tab(page, 'History');
+  assert.equal(await page.$eval('.dl-hist-head .dl-clear-all', (b) => getComputedStyle(b).whiteSpace), 'nowrap');
+  page.once('dialog', (d) => d.accept());
+  await page.click('.dl-hist-head >> text=🗑 Clear all');
+  await page.waitForSelector('.dl-cleared-note.ok >> text=/✓ Cleared\. .*has been erased from this phone: checked, none of it remains\./');
+  await page.waitForSelector('text=Nothing downloaded yet.');
+  assert.equal(await page.evaluate(async () => (await import('./tools/download/download-store.js')).store.left()), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -548,7 +561,7 @@ test('downloads: a video too big for the phone to save in one go is saved in par
     assert.equal(Buffer.compare(Buffer.from(shared[k].bytes), want), 0, `part ${k + 1}: a whole MP4 of its time`);
     assert.ok(shared[k].size < 150 * 1024, 'each under the limit');
   }
-  await page.click('.dl-parts >> text=Done'); await page.waitForSelector('.dl-actions >> text=✓ Saved · save again');
+  await page.click('.dl-parts >> text=Done'); await page.waitForSelector('.dl-actions >> text=✓ Saved to the phone · erased from the app');
   assert.deepEqual(errors, []);
   await context.close();
 });

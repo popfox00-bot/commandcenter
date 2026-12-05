@@ -2070,6 +2070,13 @@ takes it too; replaced each time); **Restore…** lists them and puts one back: 
 first), or as a new world. The world list follows Command Center's layout sync, so a world made on your phone shows on
 your computer too, starting on its seed until its backup is restored there.
 
+**Suggested structures** (WorldAtlas's 🏰): each suggestion has **Not found** beside **+ Marker**: a spot checked and
+found empty comes off the list into **Checked · not found** (greyed, this kind or every kind in the dimension, each
+with Undo) and, for villages, monuments, mansions, temples and the Nether, rules out the seed formulas that put one
+there. Once one kind's finds settle the seed formula, every other kind uses it. **Current location** (X and Z per
+dimension, or the map centre) sorts the list by nearest to you. The End suggests nothing inside the 1,000-block square
+round the main island (−1,000 to 1,000 on both axes).
+
 ### Farms
 
 **Farms** (🌾 in Minecraft; `web/apps/worldatlas/tutorials/`, Command Center's own, so a newer WorldAtlas build

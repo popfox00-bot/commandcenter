@@ -43,10 +43,9 @@ input, select, textarea { font-size: 16px !important; }
   .tabs { order: 2; }
   .goto { order: 3; flex: 1 1 100%; }
 }
-/* On a narrow phone the map's readout sits above ‹ Minecraft. */
-@media (max-width: 759px) {
-  body:not(:has(.sheet.open)) .readout { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 56px); }
-}
+/* The map's readout (the coordinates) sits above ‹ Minecraft, on a phone and on a computer alike, so the link never
+   covers it. */
+body:not(:has(.sheet.open)) .readout { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 56px); }
 
 /* 🌍 Worlds (cc-worlds.js), at the top of WorldAtlas's Settings, in its own colours (light and dark). */
 .cc-worlds { display: grid; gap: 10px; padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--line); color: var(--text); }

@@ -236,6 +236,8 @@ test('Socials: Tag and Collab folded and alphabetical, collab tags too; # Commun
   await page.getByLabel('Message', { exact: true }).fill('hi zed'); await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).first().click();
   await page.locator('.so-switch').click();
+  // (Zed's unread counted once the message is saved: on a slow machine, a moment later; the list opened again till then.)
+  for (let t = Date.now(); Date.now() - t < 10000 && (await order()).join() !== 'owner.me,zed,mo,amy';) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (!(await page.locator('.so-person-main').count())) await page.locator('.so-switch').click(); }
   assert.deepEqual(await order(), ['owner.me', 'zed', 'mo', 'amy']);
   await page.getByRole('button', { name: 'Use @amy' }).click(); await page.locator('.so-switch').click();
   assert.deepEqual(await order(), ['owner.me', 'zed', 'amy', 'mo'], 'used: amy up');

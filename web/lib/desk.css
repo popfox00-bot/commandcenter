@@ -16,16 +16,12 @@
 /* (Touching: only the outer corners rounded; a thin seam between them.) */
 .dmon .dmon-bezel { border-radius: 0; } .dmon.first .dmon-bezel { border-top-left-radius: 14px; border-bottom-left-radius: 14px; } .dmon.last .dmon-bezel { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
 .dmon:not(.last) .dmon-bezel { box-shadow: 0 14px 30px rgb(0 0 0 / .35), inset -1px 0 0 rgb(255 255 255 / .08); }
-.desk-join { position: absolute; top: 14px; right: 16px; z-index: 3; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(6px); box-shadow: 0 4px 12px rgb(0 0 0 / .15); }
-.desk-join .seg { padding: 4px 12px; font-size: .82rem; }
 /* (‹ back: big when the app fits its monitor; ⛶ full screen picked out when it doesn't.) */
 .dscreen.fits .dscreen-back { font-size: 1.15rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .dscreen.fits .dscreen-back::after { content: ' Apps'; font-size: .9rem; }
 .dscreen-full[hidden] { display: none; }
 .dscreen.squeezed .dscreen-full { animation: dfull-pulse 1.6s ease 2; }
 @keyframes dfull-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 40%, transparent); } }
-.desk-open-pop .btn { display: grid; gap: 1px; } .desk-open-pop .fit-hint { font-size: .7rem; font-weight: 600; opacity: .85; }
-.desk-open-pop { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 5; display: grid; gap: 8px; width: min(280px, 90%); padding: 14px; border-radius: 14px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 14px 30px rgb(0 0 0 / .3); }
 .dscreen { position: relative; }
 /* Full screen: the app over the whole desk. */
 .desk-full { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
@@ -69,10 +65,6 @@
 .aclock-screen { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 8px; background: #0b0c0e; box-shadow: inset 0 0 8px rgb(0 0 0 / .8); }
 .aclock-time { font: 700 2rem/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .04em; text-shadow: 0 0 10px rgb(255 90 79 / .6); font-variant-numeric: tabular-nums; }
 .aclock-ampm { font: 700 .7rem/1 ui-monospace, monospace; opacity: .85; }
-.aclock-set { font-size: .72rem; color: #c9ccd2; } .aclock.on .aclock-set { color: #ffd166; }
-.aclock.ringing { animation: aclock-shake .25s linear infinite; } @keyframes aclock-shake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
-.aclock-pop { position: absolute; bottom: calc(100% + 10px); left: 0; display: grid; gap: 8px; width: 230px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
-.aclock-pop[hidden] { display: none; } .aclock-pop .field { margin: 0; } .aclock-ring { font-size: 1.3rem; }
 .dcal { position: relative; display: grid; justify-items: center; width: 150px; padding: 16px 10px 10px; border-radius: 8px; background: #fffdf8; color: #222; text-decoration: none; box-shadow: 0 8px 16px rgb(0 0 0 / .3); transform: perspective(500px) rotateX(8deg); }
 .dcal-rings { position: absolute; top: -6px; left: 0; right: 0; height: 14px; background: radial-gradient(circle at 25% 50%, #888 3px, transparent 4px), radial-gradient(circle at 75% 50%, #888 3px, transparent 4px); }
 .dcal-month { width: calc(100% + 20px); margin: -16px -10px 4px; padding: 6px 0 4px; border-radius: 8px 8px 0 0; background: #e5484d; color: #fff; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
@@ -80,4 +72,27 @@
 .dcal-next { width: 100%; margin: 6px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px dashed #ccc; display: grid; gap: 4px; } .dcal-next[hidden] { display: none; }
 .dcal-ev { display: grid; font-size: .68rem; line-height: 1.25; color: #555; text-align: left; min-width: 0; }
 .dcal-ev strong { color: #222; font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dcal-ev span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .aclock.ringing { animation: none; } }
+
+/* A monitor's category, ◀ ▶ to change it; its box to merge it with another (top right). */
+.dscreen-arrow { border: 0; background: transparent; color: var(--muted); font-size: .8rem; padding: 4px 6px; border-radius: 6px; cursor: pointer; line-height: 1; }
+.dscreen-arrow:hover { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.dscreen-merge-wrap { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+.dscreen-merge { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.desk.merge-picking .dscreen-merge-wrap { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); animation: dmerge-pulse 1.2s ease infinite; }
+.dmon.merge-waiting .dscreen-merge-wrap { animation: none; background: color-mix(in srgb, var(--primary) 18%, transparent); }
+@keyframes dmerge-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent); } }
+/* Car keys on a hook, on the wall at the top left (Garage). */
+.desk-keys { position: absolute; top: 18px; left: 46px; z-index: 2; }
+.dkeys { display: block; width: 64px; height: 88px; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .3)); transform-origin: 50% 10%; transition: transform .2s; }
+.dkeys:hover { transform: rotate(-6deg); } .dkeys svg { width: 100%; height: 100%; display: block; }
+/* A calculator on the desk, in front of the right-hand monitor (Calculator). */
+.desk-calc { right: 236px; bottom: 64px; z-index: 3; }
+.dcalc { display: block; width: 46px; height: 64px; transform: perspective(300px) rotateX(28deg); filter: drop-shadow(0 6px 6px rgb(0 0 0 / .35)); }
+.dcalc svg { width: 100%; height: 100%; display: block; }
+.aclock { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .desk.merge-picking .dscreen-merge-wrap { animation: none; } .dkeys { transition: none; } }
+/* (A crowded monitor header stays on one line: the app's name shortened first.) */
+.dscreen-back { white-space: nowrap; flex: none; }
+.dscreen-name { white-space: nowrap; }
+.dscreen-app { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.dscreen-head .grow { flex: 0 1 0; }

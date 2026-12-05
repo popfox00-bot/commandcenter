@@ -67,6 +67,19 @@
   document.getElementById("themeLightBtn").addEventListener("click", function(){ setTheme("light"); });
   document.getElementById("themeDarkBtn").addEventListener("click", function(){ setTheme("dark"); });
 
+  // ================= COMMAND CENTER =================
+  // Each game is also an app of its own in Command Center's Games (index.html#play=<id>); Basketball Draft is only
+  // that now (left out of Fox Games' lists, CC_ONLY). Played that way, ← Back leaves the game: to Command Center's
+  // home, or (inside a desk monitor) back to its start.
+  var CC_ONLY = ["bballdraft"];
+  // (Inside a desk monitor, which has its own ‹ Apps: no ‹ Home link here, which would open Command Center inside it.)
+  if (window.top !== window) document.documentElement.classList.add("cc-framed");
+  var ccPlay = ((location.hash || "").match(/play=([a-z]+)/) || [])[1] || "";
+  function ccLeave(){
+    if (window.top !== window){ var g = GAMES.filter(function(x){ return x.id === ccPlay; })[0]; if (g) openGame(g); return; }
+    location.href = "../../../index.html#/";
+  }
+
   // ================= GAME CATALOG =================
   var GAMES = [
     { id:"chess", name:"Best Move", page:"chessPage", defaultFavorite:true, icon:
@@ -147,6 +160,8 @@
   // ================= NAVIGATION =================
   var pages = ["favoritesPage","newGamesPage","statsPage","settingsPage","chessPage","checkersPage","roadPage","spellingbeePage","dailyFivePage","solitairePage","tileMatchPage","blackjackPage","bballPage"];
   function showPage(id){
+    // (Command Center: a game opened as an app of its own has no Fox Games menu to go back to.)
+    if (ccPlay && ["favoritesPage","newGamesPage","statsPage","settingsPage"].indexOf(id) !== -1){ ccLeave(); return; }
     pages.forEach(function(p){ document.getElementById(p).classList.toggle("active", p===id); });
     ["tabFavorites","tabNewGames","tabStats","tabSettings"].forEach(function(t){
       document.getElementById(t).classList.toggle("active", document.getElementById(t).dataset.page === id);
@@ -207,7 +222,7 @@
   function renderFavorites(){
     var grid = document.getElementById("favoritesGrid");
     grid.innerHTML = "";
-    var favGames = GAMES.filter(function(g){ return isFavorite(g.id); });
+    var favGames = GAMES.filter(function(g){ return isFavorite(g.id) && CC_ONLY.indexOf(g.id) === -1; });
     if (favGames.length === 0){
       grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">No favorites yet — add one from New Games.</div>';
       return;
@@ -217,7 +232,7 @@
   function renderNewGames(){
     var grid = document.getElementById("newGamesGrid");
     grid.innerHTML = "";
-    var newGames = GAMES.filter(function(g){ return !isFavorite(g.id); });
+    var newGames = GAMES.filter(function(g){ return !isFavorite(g.id) && CC_ONLY.indexOf(g.id) === -1; });
     if (newGames.length === 0){
       grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">You\'ve favorited everything here. More games coming soon.</div>';
       return;
@@ -6721,4 +6736,15 @@
   ensureFavorites();
   applyTheme(store.settings.theme || "dark");
   renderFavorites();
+  // Command Center: index.html#play=<id> opens that game straight away, as an app of its own (no Fox Games tabs).
+  if (ccPlay){
+    var ccGame = GAMES.filter(function(g){ return g.id === ccPlay; })[0];
+    if (ccGame){ document.body.classList.add("cc-solo"); document.body.dataset.game = ccGame.id; document.title = ccGame.name; openGame(ccGame); }
+    else ccPlay = "";
+  }
+  // (Another game's link while this page is open: that game.)
+  window.addEventListener("hashchange", function(){
+    var id = ((location.hash || "").match(/play=([a-z]+)/) || [])[1] || ""; var g = GAMES.filter(function(x){ return x.id === id; })[0];
+    if (!g) return; ccPlay = id; document.body.classList.add("cc-solo"); document.body.dataset.game = id; document.title = g.name; openGame(g);
+  });
 })();

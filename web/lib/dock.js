@@ -1,6 +1,6 @@
 // The Dock: a short bar along the bottom of every screen of the app (Home, each app, Jobs). In its middle, a
-// rounded square that goes back to the home screen; two Favorites on each side, each going straight to an
-// app. Which four is yours: hold one down (or right-click it) to change it, or Settings → Dock. Kept on this
+// rounded square that goes back to the home screen; two Favorites on each side (four each side on a computer), each
+// going straight to an app. Which ones is yours: hold one down (or right-click it) to change it, or Settings → Dock. Kept on this
 // phone. Hidden while typing (the keyboard's up), and under anything full screen.
 //
 // It can be tucked away: a small Command logo at the bottom left opens it, and closes it again. Each app keeps
@@ -26,24 +26,31 @@ export function setDockTucked(appId, tucked) {
 
 /** The Favorites to start with: two on the left, two on the right. */
 export const DEFAULT_DOCK = ['notes', 'clock', 'socials', 'calculator'];
+/** On a computer, two more on each side (slots 4–5 left of the others, 6–7 right of them). */
+export const DEFAULT_DOCK_MORE = ['files', 'units', 'rap', 'shopping'];
+/** How many Favorites the Dock shows: four on a phone, eight on a computer (the desk). */
+export const dockSize = () => (typeof document !== 'undefined' && document.body?.classList.contains('desk-on') ? 8 : 4);
 
 /** The apps a Favorite can be: any of the app's own, not the Vault's (a Dock shouldn't give it away). */
 export function dockChoices(apps) {
   return apps.filter((a) => a.href && !a.locked && a.parent !== 'hidden' && !['hidden', 'jobs'].includes(a.id));
 }
 
-/** The four Favorites (app ids) kept, any that's gone replaced by a default not already there. */
-export function dockFavorites(apps, saved = store.json(DOCK_KEY, null)) {
-  const ok = new Set(dockChoices(apps).map((a) => a.id));
-  const out = Array.isArray(saved) ? saved.slice(0, 4).map((id) => (ok.has(id) ? id : null)) : [...DEFAULT_DOCK];
-  while (out.length < 4) out.push(null);
-  for (let i = 0; i < 4; i++) if (!out[i]) out[i] = [...DEFAULT_DOCK, ...ok].find((id) => ok.has(id) && !out.includes(id)) ?? null;
+/**
+ * The Favorites (app ids) kept, `n` of them (4, or 8 on a computer), any that's gone (or missing) replaced by a default
+ * not already there.
+ */
+export function dockFavorites(apps, saved = store.json(DOCK_KEY, null), n = 4) {
+  const ok = new Set(dockChoices(apps).map((a) => a.id)); const defaults = [...DEFAULT_DOCK, ...DEFAULT_DOCK_MORE];
+  const out = (Array.isArray(saved) ? saved : DEFAULT_DOCK).slice(0, n).map((id) => (ok.has(id) ? id : null));
+  while (out.length < n) out.push(null);
+  for (let i = 0; i < n; i++) if (!out[i]) out[i] = [defaults[i], ...defaults, ...ok].find((id) => id && ok.has(id) && !out.includes(id)) ?? null;
   return out;
 }
 
-/** Keep Favorite `slot` (0–3) as app `id`; one already elsewhere in the Dock swaps places with it. */
+/** Keep Favorite `slot` (0–7) as app `id`; one already elsewhere in the Dock swaps places with it. */
 export function setFavorite(apps, slot, id) {
-  const fav = dockFavorites(apps); const was = fav.indexOf(id);
+  const fav = dockFavorites(apps, store.json(DOCK_KEY, null), 8); const was = fav.indexOf(id);
   if (was >= 0) fav[was] = fav[slot];
   fav[slot] = id; store.set(DOCK_KEY, JSON.stringify(fav));
   return fav;
@@ -67,9 +74,9 @@ export function mountDock(host, apps) {
 
   /** Choose an app for Favorite `slot`. */
   function pick(slot) {
-    const fav = dockFavorites(apps); const choices = dockChoices(apps);
+    const fav = dockFavorites(apps, store.json(DOCK_KEY, null), 8); const choices = dockChoices(apps);
     picker.replaceChildren(
-      el('div', { class: 'dock-pick-head' }, el('h2', { id: 'dock-pick-title', text: `Favorite ${slot < 2 ? 'on the left' : 'on the right'}` }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', text: '✕', onclick: () => picker.close() })),
+      el('div', { class: 'dock-pick-head' }, el('h2', { id: 'dock-pick-title', text: `Favorite ${slot < 2 || slot === 4 || slot === 5 ? 'on the left' : 'on the right'}` }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', text: '✕', onclick: () => picker.close() })),
       el('p', { class: 'small muted', text: 'Tap an app to put it here.' }),
       el('div', { class: 'dock-pick-grid' }, choices.map((a) => el('button', { type: 'button', class: `dock-pick-app${fav[slot] === a.id ? ' on' : ''}`, 'aria-pressed': String(fav[slot] === a.id), onclick: () => { setFavorite(apps, slot, a.id); picker.close(); draw(current); window.dispatchEvent(new Event('cc-dock')); } }, dockIcon(a), el('span', { class: 'small', text: a.name })))));
     picker.showModal();
@@ -100,11 +107,15 @@ export function mountDock(host, apps) {
 
   function draw(cur = current) {
     current = cur; place();
-    const fav = dockFavorites(apps);
+    // (On a computer, two more each side: 4 5 · 0 1 · Home · 2 3 · 6 7.)
+    const n = dockSize(); const fav = dockFavorites(apps, store.json(DOCK_KEY, null), n);
+    nav.classList.toggle('dock-wide', n === 8);
     nav.replaceChildren(
+      ...(n === 8 ? [favLink(fav[4], 4), favLink(fav[5], 5)] : []),
       favLink(fav[0], 0), favLink(fav[1], 1),
       el('a', { class: `dock-home${!cur ? ' on' : ''}`, href: '#/', 'aria-label': 'Home', 'aria-current': !cur ? 'page' : null, onclick: () => { if (!cur) window.scrollTo({ top: 0, behavior: 'smooth' }); } }, el('img', { src: 'icons/icon.svg', alt: '', width: '28', height: '28' })),
-      favLink(fav[2], 2), favLink(fav[3], 3));
+      favLink(fav[2], 2), favLink(fav[3], 3),
+      ...(n === 8 ? [favLink(fav[6], 6), favLink(fav[7], 7)] : []));
   }
 
   // (The keyboard up: out of its way.)

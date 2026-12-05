@@ -1,4 +1,4 @@
-/* Updates (apps/updates/updates.js: Calendar, Weather, Sports, Packages tabs): loaded when one opens. The home card's
+/* Updates (apps/updates/updates.js: Calendar, Weather, Sports tabs): loaded when one opens. The home card's
    lines (.upd-prev…, .upd-game-line…) stay in styles.css. */
 .upd-pane { display: grid; gap: 10px; }
 .upd-pane h3 { margin: 10px 0 0; }

@@ -23,7 +23,7 @@ const dayOf = (iso) => {
   return k(d) === k(t) ? 'Today' : k(d) === k(tomorrow) ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 };
 
-/** A short summary of the weather Weather last loaded: { place, now, sky, high, low, alerts, at } or null. */
+/** A short summary of the weather Weather last loaded: { place, now, sky, high, low, rain, fog, alerts, at } or null. */
 export function weatherSummary(data = store.json(WEATHER_CACHE, null), place = store.json(PLACE_KEY, {})) {
   if (!data?.hourly?.length && !data?.daily?.length) return null;
   const now = Date.now();
@@ -31,11 +31,14 @@ export function weatherSummary(data = store.json(WEATHER_CACHE, null), place = s
   // (Today's high and low: the day's period and the night after it.)
   const day = (data.daily ?? []).find((p) => p.isDaytime && Date.parse(p.end) > now) ?? null;
   const night = (data.daily ?? []).find((p) => !p.isDaytime && Date.parse(p.end) > now) ?? null;
+  // (The period going on now, for fog it opens with ("Patchy Fog then Sunny") that the hour's words may leave out.)
+  const cur = (data.daily ?? []).find((p) => Date.parse(p.start) <= now && Date.parse(p.end) > now) ?? null;
+  const fogNow = /fog|haze|smoke|mist/i.test(String(cur?.short ?? '').split(/\bthen\b/i)[0]);
   return {
     place: place?.name || DEFAULT_PLACE_NAME,
     now: hour?.tempF ?? day?.tempF ?? null, sky: hour?.short ?? day?.short ?? '',
     high: day?.tempF ?? null, low: night?.tempF ?? null, rain: hour?.precip ?? null,
-    alerts: (data.alerts ?? []).length, alert: data.alerts?.[0]?.event ?? data.alerts?.[0]?.headline ?? null, at: data.at,
+    fog: fogNow || /fog|haze|smoke|mist/i.test(hour?.short ?? ''), alerts: (data.alerts ?? []).length, alert: data.alerts?.[0]?.event ?? data.alerts?.[0]?.headline ?? null, at: data.at,
   };
 }
 
@@ -115,8 +118,7 @@ export async function nextEvent(now = new Date()) {
 
 /**
  * The home screen's Updates card: one card with a line of each of Calendar, Weather and Sports (the next
- * event, the weather now, your next or live game), each opening its tab of the Updates page (Packages is
- * there as a tab only, not in the preview).
+ * event, the weather now, your next or live game), each opening its tab of the Updates page.
  */
 export function updatesCard() {
   const w = weatherSummary(); const g = gameSummary();

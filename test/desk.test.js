@@ -18,23 +18,34 @@ test('weather words read for the window', () => {
   assert.deepEqual(weatherOf('Sunny'), { cloud: 0, rain: false, snow: false, storm: false, fog: false });
   assert.equal(weatherOf('Partly Cloudy').cloud, 0.45); assert.equal(weatherOf('Mostly Cloudy').cloud, 0.7);
   assert.ok(weatherOf('Rain Showers Likely').rain); assert.ok(weatherOf('Light Snow').snow); assert.ok(weatherOf('Chance Thunderstorms').storm); assert.ok(weatherOf('Patchy Fog').fog);
+  // (Fog beside "Sunny" still greys the sky and veils the sun.)
+  const f = weatherOf('Sunny and Patchy Fog'); assert.ok(f.fog); assert.ok(f.cloud >= 0.55);
 });
 
-test('the alarm rings at its minute once a day, or when a snooze is over', async () => {
+test('merging monitors with their boxes: the first ticked keeps its app; ticked again, separated; the third merged in too', async () => {
   globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-  const { alarmDue } = await import('../web/lib/desk.js');
-  const at = new Date(2026, 11, 3, 7, 0, 20);
-  assert.equal(alarmDue({ on: true, time: '07:00' }, at), true);
-  assert.equal(alarmDue({ on: true, time: '07:00', rung: '2026-12-03' }, at), false, 'rung today already');
-  assert.equal(alarmDue({ on: false, time: '07:00' }, at), false);
-  assert.equal(alarmDue({ on: true, time: '07:01' }, at), false);
-  assert.equal(alarmDue({ on: true, time: '07:00', rung: '2026-12-03', snooze: at.getTime() - 1 }, at), true, 'snooze over');
+  const { mergeStep } = await import('../web/lib/desk.js');
+  let s = { span: null, owner: null, pending: null };
+  s = mergeStep(s, 1); assert.deepEqual(s, { span: null, owner: null, pending: 1 }, 'the middle one waits');
+  s = mergeStep(s, 2); assert.deepEqual(s, { span: [1, 2], owner: 1, pending: null }, 'middle + right, the middle\'s app');
+  s = mergeStep(s, 0); assert.equal(s.pending, 0, 'the third waits');
+  s = mergeStep(s, 1); assert.deepEqual(s, { span: [0, 2], owner: 0, pending: null }, 'all three, the third\'s app (ticked first)');
+  s = mergeStep(s, 0); assert.deepEqual(s, { span: null, owner: null, pending: null }, 'unticked: separated');
+  // (Left then right: all three, the left's app; a box ticked twice: nothing.)
+  assert.deepEqual(mergeStep(mergeStep({ span: null, owner: null, pending: null }, 2), 0), { span: [0, 2], owner: 2, pending: null });
+  assert.deepEqual(mergeStep({ span: null, owner: null, pending: 1 }, 1), { span: null, owner: null, pending: null });
 });
 
-test('opening an app on the desk: the view that fits best (1, 2, 3 monitors or full screen), and which monitors join', async () => {
-  const { fitFor, spanFor, NEED } = await import('../web/lib/desk.js');
-  assert.equal(fitFor(360, 390), 1); assert.equal(fitFor(NEED.gta, 390), 2); assert.equal(fitFor(NEED.tradedesk, 390), 3); assert.equal(fitFor(2000, 390), 'full');
-  assert.equal(spanFor(0, 1), null); assert.deepEqual(spanFor(0, 2), [0, 1]); assert.deepEqual(spanFor(2, 2), [1, 2]); assert.deepEqual(spanFor(1, 3), [0, 2]);
-  // (The middle one joins the side that's free.)
-  assert.deepEqual(spanFor(1, 2, (j) => j === 2), [1, 2]); assert.deepEqual(spanFor(1, 2, (j) => j === 0), [0, 1]);
+test('the desk\'s own apps belong to its objects (each opens on the monitor nearest it)', async () => {
+  const { objectOf, DESK_APPS } = await import('../web/lib/desk.js');
+  assert.equal(objectOf('garage'), 'keys'); assert.equal(objectOf('calculator'), 'calc'); assert.equal(objectOf('clock'), 'clock');
+  assert.equal(objectOf('updates', '#/updates/weather'), 'window'); assert.equal(objectOf('updates', '#/updates/sports/g1'), 'phone'); assert.equal(objectOf('updates', '#/updates'), 'cal');
+  assert.equal(objectOf('notes'), ''); assert.ok(!('packages' in DESK_APPS));
+});
+
+test('the window shows the fog the forecast opens with, though the hour says Sunny', async () => {
+  const { weatherSummary } = await import('../web/lib/home-extras.js');
+  const n = Date.now(); const h = 3600e3; const iso = (x) => new Date(x).toISOString();
+  const day = (short) => weatherSummary({ hourly: [{ start: iso(n - h), end: iso(n + h), short: 'Sunny', tempF: 50 }], daily: [{ start: iso(n - 2 * h), end: iso(n + 5 * h), isDaytime: true, short }] }, { name: 'X' });
+  assert.equal(day('Patchy Fog then Sunny').fog, true); assert.equal(day('Sunny then Patchy Fog').fog, false); assert.equal(day('Sunny').fog, false);
 });

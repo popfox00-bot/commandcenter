@@ -17,9 +17,13 @@ test('the Dock\'s Favorites: four, from the app\'s own apps (not the hidden area
 test('picking a Favorite already in the Dock swaps the two', () => {
   const mem = new Map(); globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
   try {
-    assert.deepEqual(setFavorite(APPS, 0, 'socials'), ['socials', 'clock', 'notes', 'calculator']);
-    assert.deepEqual(JSON.parse(mem.get(DOCK_KEY)), ['socials', 'clock', 'notes', 'calculator']);
-    assert.deepEqual(setFavorite(APPS, 3, 'draw'), ['socials', 'clock', 'notes', 'draw']);
+    assert.deepEqual(setFavorite(APPS, 0, 'socials').slice(0, 4), ['socials', 'clock', 'notes', 'calculator']);
+    assert.deepEqual(JSON.parse(mem.get(DOCK_KEY)).slice(0, 4), ['socials', 'clock', 'notes', 'calculator']);
+    assert.deepEqual(setFavorite(APPS, 3, 'draw').slice(0, 4), ['socials', 'clock', 'notes', 'draw']);
+    // (On a computer, eight: the four more to start with, each once; one picked there swaps too.)
+    assert.deepEqual(dockFavorites(APPS, JSON.parse(mem.get(DOCK_KEY)), 8).slice(4), ['files', 'units', 'rap', 'shopping']);
+    assert.deepEqual(setFavorite(APPS, 7, 'notes').slice(2, 3), ['shopping']);
+    assert.equal(new Set(dockFavorites(APPS, JSON.parse(mem.get(DOCK_KEY)), 8)).size, 8);
   } finally { delete globalThis.localStorage; }
 });
 

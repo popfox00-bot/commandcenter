@@ -5,12 +5,14 @@
 // come from the weather-alerts and sports jobs. Routes: #/weather, #/sports.
 
 import { leagueBadge } from '../../lib/league.js';
-import { el, store, about } from '../../lib/dom.js';
+import { css, el, store, about } from '../../lib/dom.js';
 import * as W from './weather-core.js';
 import * as S from './sports-core.js';
 import { nearbyColleges } from './college-sites.js';
 import { nationalTv, isPrimetime } from '../socials/socials-sports-core.js';
 import { calendarView, byDay, dayKey } from '../../lib/calendar.js';
+
+css(new URL('./updates.css', import.meta.url));
 
 const PLACE_KEY = 'cc.updates.place';
 const WEATHER_CACHE = 'cc.updates.weather';
@@ -126,8 +128,11 @@ export function mount(host, { only = 'weather' } = {}) {
         store.set(WEATHER_CACHE, JSON.stringify(data));
         render(data);
       } catch (err) {
-        if (fresh) render(cached, { error: `Couldn't refresh: ${err.message}` });
-        else pane.replaceChildren(locationBar(el('p', { class: 'bad-text small', text: `Couldn't load the weather: ${err.message}` })));
+        // (Said plainly: offline, or the weather service didn't answer; with a way to try again.)
+        const why = navigator.onLine === false || /failed to fetch|network|load failed/i.test(err.message) ? 'You\'re offline, or the weather service didn\'t answer.' : err.message;
+        if (fresh) render(cached, { error: `Couldn't refresh: ${why}` });
+        else pane.replaceChildren(locationBar(el('div', { class: 'upd-offline' }, el('p', { class: 'bad-text small', text: `Couldn't load the weather. ${why}` }),
+          el('button', { type: 'button', class: 'btn small-btn', text: '⟳ Try again', onclick: () => load(true) }))));
       } finally { loading = false; }
     }
 

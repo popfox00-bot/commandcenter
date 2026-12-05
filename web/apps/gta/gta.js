@@ -46,11 +46,15 @@ export function mount(host) {
     const clampView = () => { const f = fit(); view.s = Math.max(f.s * 0.8, Math.min(f.s * 60, view.s)); view.cx = Math.max(B.x0, Math.min(B.x1, view.cx)); view.cy = Math.max(B.y0, Math.min(B.y1, view.cy)); };
     let raf = 0; const draw = () => { if (!raf) raf = requestAnimationFrame(paint); };
     const token = (v, f) => getComputedStyle(root).getPropertyValue(v).trim() || f;
+    // (Its colours read once, and again only when the theme changes: not every frame.)
+    let colors = null; const colorsNow = () => (colors ??= { sea: token('--gta-sea', '#1f6f8b'), land: token('--gta-land', '#e9e2cf'), shallow: token('--gta-shallow', '#4fa3b8'), sand: token('--gta-sand', '#f2d79b'), park: token('--gta-park', '#a8d08d'), urban: token('--gta-urban', '#d9d2c3'), building: token('--gta-building', '#c2b8a6'), road: token('--gta-road', '#ffffff'), highway: token('--gta-highway', '#f5b041'), text: token('--gta-text', '#1d2a33') });
+    const themeQ = matchMedia('(prefers-color-scheme: dark)'); const retheme = () => { colors = null; draw(); }; themeQ.addEventListener?.('change', retheme);
+    const themeObs = new MutationObserver(retheme); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     function size() { const r = canvas.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); if (!view) view = fit(); clampView(); draw(); }
     let visible = [];
     function paint() {
       raf = 0; if (!W) return; const dpr = canvas.width / W; const k = view.s;
-      const C = { sea: token('--gta-sea', '#1f6f8b'), land: token('--gta-land', '#e9e2cf'), shallow: token('--gta-shallow', '#4fa3b8'), sand: token('--gta-sand', '#f2d79b'), park: token('--gta-park', '#a8d08d'), urban: token('--gta-urban', '#d9d2c3'), building: token('--gta-building', '#c2b8a6'), road: token('--gta-road', '#ffffff'), highway: token('--gta-highway', '#f5b041'), text: token('--gta-text', '#1d2a33') };
+      const C = colorsNow();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = C.sea; ctx.fillRect(0, 0, W, H);
       ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.cx * k), dpr * (H / 2 - view.cy * k));
       ctx.fillStyle = C.shallow; if (surf.shallow) ctx.fill(surf.shallow, 'evenodd');
@@ -168,7 +172,7 @@ export function mount(host) {
       el('details', { class: 'card gta-filters' }, el('summary', { text: 'Show on the map' }), access, filterBox),
       el('p', { class: 'small muted gta-credit' }, 'Map data from ', el('a', { href: 'https://github.com/fbritoferreira/gta6', target: '_blank', rel: 'noopener noreferrer', text: 'Open GTA 6 Map' }), ' (fbritoferreira), ', el('a', { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener noreferrer', text: 'CC BY 4.0' }), ', simplified for this app. A fan-made map: not affiliated with Rockstar Games. Places are what the community has found so far.'));
     drawModes(); drawFilters(); size();
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); themeQ.removeEventListener?.('change', retheme); themeObs.disconnect(); };
   }
   return () => stop();
 }

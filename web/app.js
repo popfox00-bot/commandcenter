@@ -8,9 +8,7 @@ import { VERSION } from './version-now.js';
 import { updatesCard, weatherSummary, weatherAhead, todayGames, gameSummary } from './lib/home-extras.js';
 import { updateToLatest } from './lib/update.js';
 import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
-import { scheduleLayoutSync } from './lib/layout-sync.js';
 import { loadBg, showBg } from './lib/bg-image.js';
-import { startDesk } from './lib/desk.js';
 
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
 let mountedApp = null;
@@ -226,6 +224,13 @@ $('#version').addEventListener('click', async () => {
   d.showModal();
 });
 $('#versions').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+// (Offline: a small note under the top bar while there's no connection; everything kept on the phone still works.)
+{
+  const note = el('div', { id: 'offline-note', class: 'offline-note', role: 'status', hidden: true, text: '📴 Offline: everything on this phone still works; online parts (weather, scores, sync) wait for a connection.' });
+  document.querySelector('.topbar').after(note);
+  const show = () => { note.hidden = navigator.onLine !== false; };
+  addEventListener('online', show); addEventListener('offline', show); show();
+}
 // (Admin, from Home: straight to Storage (the Vault) or Apps (Socials' accounts), each behind its own password.)
 $('#home-admin').addEventListener('click', () => {
   const dlg = el('dialog', { class: 'ed-dialog admin-pick', 'aria-label': 'Admin' }, el('form', { method: 'dialog', class: 'sheet' },
@@ -238,7 +243,11 @@ $('#home-admin').addEventListener('click', () => {
 });
 
 // (A computer: the three screens, set up before the first route.)
-const desk = startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, weather: () => weatherSummary(), ahead: () => weatherAhead(), games: () => ({ today: todayGames(), next: gameSummary() }),
+// (Layout sync, with Saved Files and its encryption, loaded only when it runs.)
+function scheduleLayoutSync(delay) { return import('./lib/layout-sync.js').then((m) => m.scheduleLayoutSync(delay)).catch(() => null); }
+// (The desk's code and styles are loaded only on a computer.)
+const deskWide = typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
+const desk = !deskWide ? null : (await import('./lib/desk.js')).startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, weather: () => weatherSummary(), ahead: () => weatherAhead(), games: () => ({ today: todayGames(), next: gameSummary() }),
   // (The desk calendar's "next": Calendar's events of the next two weeks, from now on.)
   events: async () => { const { idb } = await import('./lib/idb.js'); const c = await import('./apps/calendar/calendar-core.js'); const { dayKey, addDays } = await import('./lib/calendar.js'); const list = ((await idb.get('calendar.events')) ?? []).map(c.normalizeEvent).filter(Boolean); const today = dayKey(); return c.occurrences(list, today, addDays(today, 14)).map(({ event, date }) => ({ title: event.title, when: `${date === today ? 'Today' : new Date(`${date}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}${event.allDay ? '' : ` ${c.clock(event.start)}`}`, at: Date.parse(`${date}T${event.allDay ? '23:59' : event.start || '00:00'}:00`) })); } });
 // (Grown from a phone-sized window to a computer's, or back: the layout that fits, after a reload.)

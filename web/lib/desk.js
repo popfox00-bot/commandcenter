@@ -6,7 +6,7 @@
 // calendar (today, and what's coming up from Calendar) and a phone on a stand (Sports: today's games, live scores).
 // What the phone's Updates card shows is on the desk itself: the weather in the window, events on the calendar, games
 // on the phone. The Dock along the bottom and every app work as on the phone.
-import { el, fill, store } from './dom.js';
+import { css, el, fill, store } from './dom.js';
 import { skyWindow } from './desk-sky.js';
 import { leagueBadge } from './league.js';
 
@@ -51,6 +51,8 @@ export function startDesk(o) {
   const keep = (s) => { try { sessionStorage.setItem(STATE, JSON.stringify(s)); } catch { /* private mode */ } };
   const st = read();
   const root = el('section', { id: 'desk', class: 'desk', 'aria-label': 'Desk' });
+  // (Its own styles, only on a computer: shown once they're in.)
+  root.style.visibility = 'hidden'; css(new URL('./desk.css', import.meta.url)).then(() => { root.style.visibility = ''; });
   document.querySelector('#view-app').after(root);
 
   // ---- the window, behind the monitors ----

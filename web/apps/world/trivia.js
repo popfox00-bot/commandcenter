@@ -75,7 +75,7 @@ export function mount(host) {
     if (run) { clearInterval(timer); timer = setInterval(() => { if (!run) return; const l = run.left(); time.textContent = clock(l); time.classList.toggle('low', l < 60000); if (l <= 0) finish(); }, 250); setTimeout(() => input?.focus(), 0); }
     const list = scores[gameId] ?? [];
     return el('div', { class: 'world-trivia' },
-      el('section', { class: 'card' }, el('h2', { text: 'World Trivia' }), el('p', { class: 'small muted', text: 'How many can you name in 15 minutes?' }), picker),
+      el('section', { class: 'card', 'aria-label': 'Games' }, el('p', { class: 'small muted', text: 'How many can you name in 15 minutes? Pick a game.' }), picker),
       el('section', { class: 'card world-play', 'aria-label': g.name },
         el('div', { class: 'world-bar' }, el('div', {}, el('h2', { text: g.name }), el('p', { class: 'small muted', text: { countries: 'Name every country in 15 minutes. Any spelling of its name works (UK, Ivory Coast, DRC…).', flags: 'Every flag in the world: type its country to name it (any spelling works).', find: 'A country is named: tap it on the map. Three wrong and it\'s shown, then the next.', states: 'Name all 50 US states in 15 minutes.', landmarks: 'A famous place is named: tap the country it\'s in. Three wrong and it\'s shown.' }[g.kind] ?? `Name every capital${g.region === 'us' ? ' of the 50 states' : ` in ${g.region}`} in 15 minutes.` })), time),
         el('div', { class: 'world-bar' }, count,

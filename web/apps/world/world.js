@@ -149,7 +149,7 @@ export function mount(host) {
     const pin = data.pins.find((p) => p.id === pinId);
     if (!headSlot.firstChild) fill(headSlot,
       el('section', { class: 'card world-head' },
-        el('div', { class: 'card-head' }, el('div', {}, el('h2', { text: 'Travel' }), el('p', { class: 'small muted', text: 'Drag to move, pinch to zoom (far out, a globe). Tap a country or city for its bio; 📍 pin your places with notes and photos.' })),
+        el('div', { class: 'card-head' }, el('div', {}, el('p', { class: 'small muted', text: 'Drag to move, pinch to zoom (far out, a globe). Tap a country or city for its bio; 📍 pin your places with notes and photos.' })),
           el('a', { class: 'btn small-btn ghost', href: '#/worldtrivia', text: '🏆 World Trivia' }))));
     const st = mapPane(); if (stageSlot.firstChild !== st) fill(stageSlot, st);
     const btn = st.addBtn; btn.classList.toggle('primary', adding); btn.setAttribute('aria-pressed', String(adding)); btn.textContent = adding ? 'Tap the map to pin…' : '📍 Add pin';

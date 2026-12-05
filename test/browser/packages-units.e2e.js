@@ -1,5 +1,3 @@
-// Packages (an Updates tab): a tracking number added, its carrier told from it, its live status through
-// your Worker (a stand-in here) as a progress bar and its updates; without the Worker, its carrier's page.
 // Units: lengths and temperatures, and currency by the day's rates (a stand-in), kept for offline use.
 // The home screen's Updates card: each line opens its tab; today's games each open that game.
 import { test, before, after } from 'node:test';
@@ -30,56 +28,7 @@ after(async () => { await browser?.close(); server?.close(); });
 const FAKE_TOKEN = ['stand', 'in'].join('-').padEnd(28, '0');
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, GET, OPTIONS' };
 
-test('Packages: a number added (carrier found from it), its live status through the Worker: the bar, where it is, its updates; kept after a reload', async () => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const asked = [];
-  await context.route('https://worker.example/api/track', async (r) => {
-    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
-    asked.push({ auth: r.request().headers().authorization, body: JSON.parse(r.request().postData()) });
-    return r.fulfill({ headers: CORS, json: { packages: [{ number: '1Z999AA10123456784', status: 'OutForDelivery', sub: '', eta: '2026-11-19T20:00:00Z', events: [{ time: '2026-11-18T13:05:00Z', text: 'Out for delivery', place: 'Lakewood, CO' }, { time: '2026-11-17T22:00:00Z', text: 'Arrived at facility', place: 'Denver, CO' }] }] } });
-  });
-  const page = await context.newPage();
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}`);
-  await page.evaluate((t) => { localStorage.setItem('cc.workerUrl', 'https://worker.example'); localStorage.setItem('cc.apiToken', t); }, FAKE_TOKEN);
-  // Not in the home screen's card: only a tab of the Updates page.
-  await page.waitForSelector('.updates-card');
-  assert.doesNotMatch(await page.textContent('.updates-card'), /Packages/);
-  await page.goto(`${origin}${BASE}#/updates/packages`);
-  await page.waitForSelector('.pk-add');
-  assert.equal(await page.textContent('.upd-hub-tabs [aria-selected=true]'), '📦 Packages');
-  await page.fill('.pk-num', '1z999 aa1 0123456784');
-  await page.waitForSelector('text=Looks like UPS');
-  await page.fill('.pk-name', 'Running shoes');
-  await page.getByRole('button', { name: 'Track it' }).click();
-  await page.waitForSelector('.pk-card >> text=Out for delivery');
-  assert.deepEqual(asked[0].body, { numbers: [{ number: '1Z999AA10123456784', carrier: 'ups' }] });
-  assert.equal(asked[0].auth, `Bearer ${FAKE_TOKEN}`);
-  const card = page.locator('.pk-card');
-  assert.match(await card.textContent(), /Running shoes[\s\S]*UPS · 1Z999AA10123456784/);
-  assert.equal(await card.locator('.pk-step.on').count(), 3, 'label, in transit, out for delivery lit');
-  assert.match(await card.locator('.pk-last').textContent(), /Out for delivery · .*Lakewood, CO/);
-  assert.equal(await card.locator('a.btn').getAttribute('href'), 'https://www.ups.com/track?tracknum=1Z999AA10123456784');
-  await page.reload();
-  await page.waitForSelector('.pk-card >> text=Out for delivery');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
 
-test('Packages without the Worker: kept on the phone, with a button to its carrier\'s own tracking page', async () => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await context.newPage();
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}#/updates/packages`);
-  await page.waitForSelector('.pk-add');
-  await page.fill('.pk-num', '9400100000000000000000');
-  await page.getByRole('button', { name: 'Track it' }).click();
-  await page.waitForSelector('.pk-card');
-  assert.match(await page.textContent('.pk'), /Live status needs your Worker/);
-  assert.equal(await page.locator('.pk-card a.btn').getAttribute('href'), 'https://tools.usps.com/go/TrackConfirmAction?tLabels=9400100000000000000000');
-  assert.deepEqual(errors, []);
-  await context.close();
-});
 
 test('Units: lengths and temperatures, ⇅ swaps, every other unit listed; currency by the day\'s rates, kept for offline', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });

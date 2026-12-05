@@ -5,10 +5,10 @@ A personal, phone-first app. Its home screen is in three parts:
 - **Updates**: one card with a line each of **Calendar** (what's next), **Weather** (now, high and low,
   any alert) and **Sports** (every game today, a line each, live ones in red; the card grows with them),
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
-  **Updates** page (Calendar, Weather, Sports and **Packages**), and a game opens Sports on that game.
+  **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units** and **Laundry Timer**.
 - **Creativity**: **Rap**, **Socials**, **Inkling** and **Trade Desk**.
-- **Games**: **Games** (Fox Games), **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
+- **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
 
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
 **Update to Latest Version**). The version is at the top right of every screen of the app's own (each app
@@ -1738,17 +1738,6 @@ password: the recovery key opens the copy in Drive and sets a new one. Without S
 phone. The rules live in `web/apps/socials/socials-core.js` and `socials-sync.js` (tested in
 `test/socials.test.js`), the screens in `socials.js`.
 
-## Packages
-
-**Packages** (a tab of Updates; not in the home screen's card) follows tracking numbers you add: USPS, UPS,
-FedEx, DHL, Amazon and OnTrac, the carrier told from the number (or picked). Each shows its live status: a
-progress bar (label created → in transit → out for delivery → delivered), where it is now and when it's
-expected, and all its updates; checked when the tab opens, every 10 minutes while it's open, and with ↻.
-Live status comes through your own Worker (the Jobs setup: `POST /api/track`), which asks
-[17TRACK](https://api.17track.net) with a key kept as the Worker secret `TRACK17_KEY`
-(`npx wrangler secret put TRACK17_KEY`); the key never reaches the phone. Without it, each package has a
-button to its carrier's own tracking page. Kept on this phone.
-
 ## Storage
 
 **Storage** (Productivity, 💾; `web/apps/storage/`) shows all of the app's storage in one place, sizes in
@@ -1937,32 +1926,33 @@ keeps and won't export. From them it computes:
 
 In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated desk, all on one screen.
 - **Three monitors** on the desk: Productivity, Creativity and Games (as the home screen groups apps, your moves
-  included), each with its own app open at once. An app opens on its group's monitor and the others stay as they are.
-  Apps that are pages of their own (Games, Trade Desk…) open inside their monitor. The monitors touch, side by side.
-  What's open is kept after a reload, and Home (the Dock's middle button) clears them.
-  - **Opening an app** from a monitor asks how: **Open with 1, 2 or 3 monitors**, or **Full Screen**, the one that fits
-    it best for the screen's width marked **Fits best** (from about how wide each app needs to be, `NEED` in `desk.js`).
-  - **Joining monitors**: the buttons at the top right (Separate, 1 + 2, 2 + 3, 1 + 2 + 3) make the monitor with the app
-    as wide as those joined; Separate puts them back.
+  included), each with its own app open at once, each app on one monitor. The monitors touch, side by side. What's
+  open is kept after a reload, and Home (the Dock's middle button) clears them. Apps that are pages of their own
+  (Games, Trade Desk…) open inside their monitor.
+  - **◀ ▶** beside a monitor's name change its category (Productivity, Creativity, Games…), showing that category's
+    apps; an app opens on a monitor showing its category (switched onto the last one used, if none is).
+  - **Merging:** the small box at a monitor's top right. Tick one, then another: the two (and any between) merge into
+    one, showing the first one's app. Untick it to separate them. With two merged, the third still changes category
+    with ◀ ▶, and can be ticked and then the merged one to merge all three.
   - **‹ Apps** is big while the app fits its monitor; when it doesn't, **⛶** (full screen) is picked out. **Full screen**
     puts the app over the whole desk, a page of its own; **‹ Desk** (or Escape) goes back.
-  - Each of these choices is noted on this device only (`desk.usage` in its storage: the app, the screen's and a
-    monitor's width, the view suggested and the one chosen, monitors joined or separated, full screen and back; the
-    last 2,000). Nothing is done with it yet; it's kept to make the choice automatic later.
+  - Nothing about how the monitors are used is kept (an earlier version's notes are erased).
 - **A window behind the monitors** (`desk-sky.js`): the sky as it is now where you are, from your Weather place.
   - Its colour follows the sun's height (NOAA's approximations): night with stars, dawn, day, dusk. The sun crosses
     the window and the moon shows at night.
   - The weather is what Weather last loaded: drifting clouds, rain, snow, fog and a storm's flashes, with the
     temperature and conditions on a label. Over the sky is the rest of Weather's news: today's high and low, the chance
     of rain, any alert, and the next few forecast periods. Tapping the window opens Weather.
-- **On the desk:**
-  - An alarm clock: the time; tap it to set an alarm. It rings while Command Center is open on the computer, with
-    snooze 9 minutes or stop.
+- **On the wall:** car keys on a hook at the top left: **Garage**.
+- **On the desk** (each opens its app on the monitor nearest it, and none of them is on a monitor's apps):
+  - A clock: the time; tap it for **Clock** (world clock, timer, stopwatch).
+  - A calculator, in front of the right-hand monitor: **Calculator**.
   - A desk calendar (bottom right): today, and below the date the next few events from Calendar (none shown when
     nothing's coming up); tap it to open Calendar.
   - A phone on a stand, behind the clock and above it: Sports. Today's games of your teams (live ones first, with the
     score and the TV channel), or else the next or latest game; tap a game to open it.
-- No Updates card on the monitors: its weather, calendar and sports are on the window, the calendar and the phone.
+- No Updates card on the monitors: its weather, calendar and sports are on the window (Weather, the middle monitor),
+  the calendar (Calendar, the right) and the phone (Sports, the left).
 - **🔐 Admin** (at the top, on the phone's home screen too): **Storage** opens the Vault and **Apps** opens Socials'
   accounts, each asking its own password (or Face ID), without going through each app's own Admin.
 - The Dock and every app work as on the phone, and phones keep the phone layout.
@@ -1976,7 +1966,7 @@ On a computer the backdrops show inside the monitors.
   Calculator brushed metal, Garage a workshop pegboard, Law School a wood-panelled library, World an old map, Storage a
   server rack, Settings a control panel.
 - **Creativity and Games:** Rap a studio's acoustic foam, Minecraft grass and dirt blocks.
-- **Updates:** Calendar a planner, Weather the sky, Packages cardboard, and Sports one field that's a gridiron, a
+- **Updates:** Calendar a planner, Weather the sky, and Sports one field that's a gridiron, a
   hardwood court and an ice rink side by side.
 - **The Vault's apps:** each a room of its own.
 
@@ -2002,7 +1992,7 @@ version history and the Jobs page load when opened.
 
 On a phone the desk (`lib/desk.js`, `desk-sky.js`, `desk.css`) is never loaded, and layout sync (with Saved Files and
 its encryption) loads only when it runs, a moment after start: the home screen is about 245 KB on a phone, down from
-about 290 KB. Notes and Updates (Calendar, Weather, Sports, Packages) bring their own styles (`notes.css`,
+about 290 KB. Notes and Updates (Calendar, Weather, Sports) bring their own styles (`notes.css`,
 `updates.css`); the home card's game lines stay shared. When two page changes come close together, only the last one
 mounts its app. While the phone is offline a small note under the top bar says so (everything kept on the phone still
 works); Weather says plainly when it can't reach the forecast, with ⟳ Try again.
@@ -2228,9 +2218,15 @@ safes, towable ATMs and gang operations).
 
 ## Games
 
-**Games** opens **Fox Games** (all nine games, favorites, statistics and settings, unchanged) as its
+Each Fox Games game is also an app of its own in Games: **Basketball Draft**, **Best Move**, **Checkers**, **That One
+Ad**, **Spelling Bee**, **Daily Word**, **Solitaire**, **Tile Match** and **Blackjack**. Each opens Fox Games' page straight
+into that game (`index.html#play=<id>`), without Fox Games' tabs; its ← Back goes to Command Center's home (inside a desk
+monitor, back to the game's start). Basketball Draft lives only there now: it's left out of Fox Games' own lists
+(`CC_ONLY` in `fox.js`). Scores, favorites and settings are Fox Games' own, shared.
+
+**Games** opens **Fox Games** (eight games in its lists, favorites, statistics and settings) as its
 own page inside the app, with a **‹ Home** link back. Its code lives in `web/apps/games/fox/`
-(`fox.js` and `fox.css` are the original script and styles, byte for byte). The only changes from
+(`fox.js` and `fox.css` are the original script and styles, with only the `#play=` deep link and `CC_ONLY` added to `fox.js`). The only changes from
 the original single file: the script and styles moved into those files so the page can use the same
 strict Content Security Policy as the rest of the app, its own manifest and service worker were
 dropped (Command Center's cover it, so the games work offline), and the Home link and icon were

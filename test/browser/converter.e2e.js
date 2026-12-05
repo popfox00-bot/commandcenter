@@ -59,7 +59,7 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(context);
   await page.waitForSelector('.app-tile');
-  assert.deepEqual(await page.$$eval('.app-name', (els) => els.map((e) => e.textContent)), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Inkling', 'Trade Desk', 'Games', 'World Trivia', 'GTA', 'Minecraft']);
+  assert.deepEqual(await page.$$eval('.app-name', (els) => els.map((e) => e.textContent)), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft']);
   assert.equal(await page.textContent('#title'), 'Command Center');
   // Files: a page of its apps; each opens with its own name, back to Files.
   await page.click('.app-tile >> text=Files');
@@ -218,7 +218,7 @@ test('on a phone, nothing zooms in when tapped: every text box and picker at 16p
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await context.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } });
   const { page } = await openApp(context);
-  const where = ['', '#/files', '#/notes', '#/draw', '#/units', '#/rap', '#/updates', '#/calendar', '#/packages', '#/settings', '#/hidden', '#/downloads', '#/fm', '#/refill', '#/fashion', '#/saved',
+  const where = ['', '#/files', '#/notes', '#/draw', '#/units', '#/rap', '#/updates', '#/calendar', '#/settings', '#/hidden', '#/downloads', '#/fm', '#/refill', '#/fashion', '#/saved',
     '#/files/photo', '#/files/collage', '#/files/cutout', '#/files/convert', '#/files/pdf', '#/files/scan', '#/files/qr'].map((h) => `${BASE_PATH}${h}`)
     .concat(['apps/inkling/index.html', 'apps/tradedesk/index.html', 'apps/laundrytimer/index.html', 'apps/worldatlas/index.html', 'decryption/decrypt.html'].map((p) => `${BASE_PATH}${p}`));
   for (const url of where) {

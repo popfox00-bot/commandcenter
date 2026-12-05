@@ -1,6 +1,5 @@
-// Updates: Calendar, Weather, Sports and Packages together, as tabs (the home screen's Updates card opens it;
-// Packages is only here, not in the card). Route: #/updates (Calendar first) and
-// #/updates/<calendar|weather|sports|packages>. Each tab is its own app, mounted when
+// Updates: Calendar, Weather and Sports together, as tabs (the home screen's Updates card opens it). Route:
+// #/updates (Calendar first) and #/updates/<calendar|weather|sports>. Each tab is its own app, mounted when
 // it's opened and put away when another is.
 
 import { css, cssReady, el } from '../../lib/dom.js';
@@ -8,7 +7,7 @@ import { APPS } from '../index.js';
 
 css(new URL('./updates-hub.css', import.meta.url));
 
-const TABS = [['calendar', '📅 Calendar'], ['weather', '⛅ Weather'], ['sports', '🏆 Sports'], ['packages', '📦 Packages']];
+const TABS = [['calendar', '📅 Calendar'], ['weather', '⛅ Weather'], ['sports', '🏆 Sports']];
 
 export function mount(host) {
   const bar = el('nav', { class: 'segmented upd-hub-tabs', role: 'tablist', 'aria-label': 'Updates' });

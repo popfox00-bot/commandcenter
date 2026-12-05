@@ -25,7 +25,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 
-test('Desk: three monitors, an app on each at once, kept after a reload; ‹ and Home; the assistant\'s app on its monitor', async () => {
+test('Desk: three monitors, an app on each at once (each on one monitor, no questions), kept after a reload; ‹ and Home; the assistant\'s app on its monitor', async () => {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html`);
@@ -33,20 +33,20 @@ test('Desk: three monitors, an app on each at once, kept after a reload; ‹ and
   await scr(3).waitFor(); assert.equal(await page.locator('.dscreen').count(), 3);
   assert.deepEqual(await page.locator('.dscreen-name').allTextContents(), ['Productivity', 'Creativity', 'Games']);
   assert.ok(await page.locator('#view-home').isHidden(), 'no phone home screen');
-  // An app on each, all open at once (each asked how: one monitor).
-  const one = async (n) => scr(n).getByRole('dialog').locator('[data-choice="1"]').click();
-  await scr(1).locator('.app-tile[data-app="calculator"]').click(); await one(1); await scr(1).locator('.calc-pad').waitFor();
-  await scr(2).locator('.app-tile[data-app="rap"]').click(); await one(2); await scr(2).getByRole('tab', { name: /Create/ }).waitFor();
-  await scr(3).locator('.app-tile[data-app="minecraft"]').click(); await one(3); await page.waitForURL(/#\/minecraft/);
-  await scr(1).getByRole('button', { name: '7' }).click();
-  assert.deepEqual(await page.locator('.dscreen-app').allTextContents(), ['Calculator', 'Rap', 'Minecraft']);
-  assert.ok(await scr(1).locator('.calc-pad').isVisible(), 'Calculator still open beside the others');
+  // (The desk's own apps aren't on the monitors: Garage, Calculator, Clock.)
+  for (const id of ['garage', 'calculator', 'clock']) assert.equal(await page.locator(`.dscreen .app-tile[data-app="${id}"]`).count(), 0, id);
+  // An app on each, all open at once.
+  await scr(1).locator('.app-tile[data-app="units"]').click(); await page.waitForURL(/#\/units/);
+  await scr(2).locator('.app-tile[data-app="rap"]').click(); await scr(2).getByRole('tab', { name: /Create/ }).waitFor();
+  await scr(3).locator('.app-tile[data-app="minecraft"]').click(); await page.waitForURL(/#\/minecraft/);
+  await page.waitForFunction(() => [...document.querySelectorAll('.dscreen-app')].map((e) => e.textContent).join() === 'Units,Rap,Minecraft');
+  assert.equal(await page.locator('.desk-open-pop').count(), 0, 'no "Open with" question');
   // Kept after a reload.
   await page.reload(); await scr(2).getByRole('tab', { name: /Create/ }).waitFor();
-  assert.deepEqual(await page.locator('.dscreen-app').allTextContents(), ['Calculator', 'Rap', 'Minecraft']);
+  assert.deepEqual(await page.locator('.dscreen-app').allTextContents(), ['Units', 'Rap', 'Minecraft']);
   // ‹: that screen back to its apps, the others as they are.
   await scr(2).getByRole('link', { name: 'Creativity: its apps' }).click(); await scr(2).locator('.app-tile[data-app="socials"]').waitFor();
-  assert.deepEqual(await page.locator('.dscreen-app').allTextContents(), ['Calculator', '', 'Minecraft']);
+  assert.deepEqual(await page.locator('.dscreen-app').allTextContents(), ['Units', '', 'Minecraft']);
   // The assistant: Socials opens on the Creativity screen.
   await page.getByRole('button', { name: /^Assistant/ }).click(); await page.getByLabel('What to do', { exact: true }).fill('open socials'); await page.getByLabel('What to do', { exact: true }).press('Enter');
   await page.waitForURL(/#\/socials/); await page.waitForFunction(() => document.querySelectorAll('.dscreen-app')[1].textContent === 'Socials');
@@ -64,7 +64,7 @@ test('Desk: a phone-sized window keeps the phone layout', async () => {
 });
 
 
-test('Desk: the window shows the sky now and Weather\'s news; the phone on its stand Sports; the alarm clock set, ringing, snoozed; the desk calendar Calendar\'s events; no Updates card', async () => {
+test('Desk: the window shows the sky now and Weather\'s news; the phone on its stand Sports; the clock, keys, calculator, calendar and window each open their app on the nearest monitor; no Updates card', async () => {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -96,63 +96,49 @@ test('Desk: the window shows the sky now and Weather\'s news; the phone on its s
   await page.reload(); const cal = page.locator('.dcal'); await cal.locator('.dcal-ev', { hasText: 'Dentist' }).waitFor();
   assert.match(await cal.getAttribute('aria-label'), /Coming up: Dentist · .* 9:30/);
   assert.equal(await cal.locator('.dcal-day').textContent(), String(new Date().getDate()));
-  // The alarm clock: set for this minute, it rings; snoozed for 9 minutes.
-  const clock = page.getByRole('button', { name: /^Alarm clock/ }); await clock.click();
-  const pop = page.getByRole('dialog', { name: 'Alarm' }); const now = new Date(); const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  await pop.getByLabel('Alarm time').fill(t); await pop.getByLabel('Alarm on').check();
-  // (Set for the minute it is: it doesn't ring at once (that minute's counted as rung); set it as rung earlier to hear it.)
-  await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('cc.desk.alarm')); a.rung = ''; localStorage.setItem('cc.desk.alarm', JSON.stringify(a)); });
-  await pop.getByRole('button', { name: 'Snooze 9 min' }).waitFor({ timeout: 5000 });
-  assert.ok(await page.locator('.aclock.ringing').count());
-  await pop.getByRole('button', { name: 'Snooze 9 min' }).click(); await page.locator('.aclock.ringing').waitFor({ state: 'detached' });
-  const a = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.desk.alarm')));
-  assert.ok(a.snooze > Date.now() + 8 * 60e3 && a.on && a.time === t, JSON.stringify(a));
-  assert.match(await clock.getAttribute('aria-label'), /alarm set for/);
+  // The desk's own: the clock (no alarm), the keys, the calculator, the calendar, the window, the phone: each app on the monitor nearest it.
+  assert.doesNotMatch(await page.locator('.desk-clock').textContent(), /⏰|off/);
+  const monOf = async (app) => { await page.waitForFunction((n) => [...document.querySelectorAll('.dscreen-app')].some((e) => e.textContent === n), app); return page.evaluate((n) => [...document.querySelectorAll('.dscreen-app')].findIndex((e) => e.textContent === n) + 1, app); };
+  await page.getByRole('link', { name: /^Clock:/ }).click(); assert.equal(await monOf('Clock'), 1, 'the clock: the left monitor');
+  await page.getByRole('link', { name: /Car keys/ }).click(); assert.equal(await monOf('Garage'), 1, 'the keys: the left monitor');
+  await page.getByRole('link', { name: /^Desk calendar/ }).click(); assert.equal(await monOf('Updates'), 3, 'the calendar: the right monitor');
+  await page.getByRole('link', { name: 'Calculator (opens Calculator)' }).click(); assert.equal(await monOf('Calculator'), 3, 'the calculator, in front of the right monitor');
+  await page.locator('.desk-window').click({ position: { x: 600, y: 30 } }); await page.waitForFunction(() => location.hash === '#/updates/weather'); assert.equal(await monOf('Updates'), 2, 'the window: the middle monitor');
   assert.deepEqual(errors, []);
   await context.close();
 });
 
 
-test('Desk: the monitors touch; opening an app asks how (the best fit first); monitors joined and separated; full screen and back; ‹ big when it fits; each choice noted on this device', async () => {
+test('Desk: the monitors touch; ◀ ▶ change a monitor\'s category; ticking two monitors\' boxes merges them (the first ticked keeps its app), unticking separates; full screen and back; the old usage notes erased', async () => {
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html`);
+  await page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); await idb.set('desk.usage', [{ ev: 'open', app: 'x' }]); });
+  await page.reload();
   const scr = (n) => page.locator(`.dscreen[data-screen="${n}"]`); await scr(3).waitFor();
+  await page.waitForFunction(async () => !(await (await import('./lib/idb.js')).idb.get('desk.usage')));
   // Touching: each monitor's right edge is the next one's left.
   const boxes = await page.locator('.dmon').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.right)]));
   assert.ok(Math.abs(boxes[0][1] - boxes[1][0]) <= 1 && Math.abs(boxes[1][1] - boxes[2][0]) <= 1, JSON.stringify(boxes));
-  // Calculator (small): one monitor fits best; ‹ is big.
-  await scr(1).locator('.app-tile[data-app="calculator"]').click();
-  const pop = scr(1).getByRole('dialog', { name: 'Open Calculator' });
-  assert.equal(await pop.locator('.btn.primary').getAttribute('data-choice'), '1');
-  await pop.locator('[data-choice="1"]').click(); await scr(1).locator('.calc-pad').waitFor();
-  assert.ok(await scr(1).evaluate((n) => n.classList.contains('fits')));
-  // GTA (a big map) on Games: two monitors fit best; chosen: monitors 2 and 3 joined, Games' as wide as both.
-  await scr(3).locator('.app-tile[data-app="gta"]').click();
-  const pop2 = scr(3).getByRole('dialog', { name: 'Open GTA' });
-  assert.equal(await pop2.locator('.btn.primary').getAttribute('data-choice'), '2');
-  await pop2.locator('[data-choice="2"]').click(); await page.waitForURL(/#\/gta$/);
-  await page.locator('.dmon[data-monitor="2"][hidden]').waitFor({ state: 'attached' });
-  assert.equal(await page.getByRole('radio', { name: 'Join monitors 2 + 3' }).getAttribute('aria-checked'), 'true');
-  const w3 = await scr(3).evaluate((n) => n.getBoundingClientRect().width); const w1 = await scr(1).evaluate((n) => n.getBoundingClientRect().width);
-  await page.waitForTimeout(400); const w3b = await scr(3).evaluate((n) => n.getBoundingClientRect().width); assert.ok(w3b > w1 * 1.8, `${w3} ${w3b} vs ${w1}`);
-  // Separate again: three monitors.
-  await page.getByRole('radio', { name: 'Separate monitors' }).click(); assert.equal(await page.locator('.dmon:not([hidden])').count(), 3);
+  // ◀ ▶: the right monitor shows Productivity's apps, then back to Games.
+  await scr(3).getByRole('button', { name: 'Monitor 3: the next category' }).click();
+  assert.equal(await scr(3).locator('.dscreen-name').textContent(), 'Productivity'); await scr(3).locator('.app-tile[data-app="notes"]').waitFor();
+  await scr(3).getByRole('button', { name: 'Monitor 3: the category before' }).click(); assert.equal(await scr(3).locator('.dscreen-name').textContent(), 'Games');
+  // An app on the middle monitor; its box ticked, then the right one's: merged, the middle one's app across both.
+  await scr(2).locator('.app-tile[data-app="rap"]').click(); await scr(2).getByRole('tab', { name: /Create/ }).waitFor();
+  await scr(2).getByLabel('Merge monitor 2 with another').check(); assert.ok(await page.locator('.dmon[data-monitor="2"].merge-waiting').count());
+  await scr(3).getByLabel('Merge monitor 3 with another').click(); // (merged: this monitor steps aside)
+  await page.locator('.dmon[data-monitor="3"][hidden]').waitFor({ state: 'attached' }); await page.waitForTimeout(400);
+  const w2 = await scr(2).evaluate((n) => n.getBoundingClientRect().width); const w1 = await scr(1).evaluate((n) => n.getBoundingClientRect().width);
+  assert.ok(w2 > w1 * 1.8, `${w2} vs ${w1}`); assert.equal(await scr(2).locator('.dscreen-app').textContent(), 'Rap');
+  // The third still changes category.
+  await scr(1).getByRole('button', { name: 'Monitor 1: the next category' }).click(); assert.equal(await scr(1).locator('.dscreen-name').textContent(), 'Creativity');
+  // Unticked: separate again.
+  await scr(2).getByLabel('Merge monitor 2 with another').uncheck(); assert.equal(await page.locator('.dmon:not([hidden])').count(), 3);
   // Full screen: the app over the desk; ‹ Desk back.
-  await scr(3).getByRole('button', { name: /^Full screen/ }).click();
-  const full = page.locator('.desk-full'); await full.getByRole('button', { name: '‹ Desk' }).waitFor(); assert.equal(await full.getAttribute('data-app'), 'gta');
-  await full.getByRole('button', { name: '‹ Desk' }).click(); await full.waitFor({ state: 'hidden' });
-  // Full Screen chosen when opening.
-  await scr(2).locator('.app-tile[data-app="rap"]').click(); await scr(2).getByRole('dialog').locator('[data-choice="full"]').click();
-  await full.getByRole('button', { name: '‹ Desk' }).waitFor(); assert.equal(await full.getAttribute('data-app'), 'rap');
+  await scr(2).getByRole('button', { name: /^Full screen/ }).click();
+  const full = page.locator('.desk-full'); await full.getByRole('button', { name: '‹ Desk' }).waitFor(); assert.equal(await full.getAttribute('data-app'), 'rap');
   await page.keyboard.press('Escape'); await full.waitFor({ state: 'hidden' });
-  // Each choice noted, on this device only.
-  await page.waitForFunction(async () => ((await (await import('./lib/idb.js')).idb.get('desk.usage')) ?? []).filter((u) => u.ev === 'exit-full').length === 2);
-  const used = await page.evaluate(async () => (await (await import('./lib/idb.js')).idb.get('desk.usage')) ?? []);
-  const opens = used.filter((u) => u.ev === 'open');
-  assert.deepEqual(opens.map((u) => [u.app, u.suggested, u.chosen]), [['calculator', 1, 1], ['gta', 2, 2], ['rap', 1, 'full']]);
-  assert.ok(used.some((u) => u.ev === 'split') && used.some((u) => u.ev === 'full' && u.app === 'gta') && used.filter((u) => u.ev === 'exit-full').length === 2, JSON.stringify(used.map((u) => [u.ev, u.app])));
-  assert.ok(opens.every((u) => u.w === 1600 && u.monW > 200));
   assert.deepEqual(errors, []);
   await context.close();
 });

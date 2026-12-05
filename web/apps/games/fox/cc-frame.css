@@ -10,3 +10,6 @@
 /* Every text box and picker at 16px (none here is meant to be bigger): iPhone Safari zooms into smaller
    ones when tapped, and the page stays zoomed in. */
 input, select, textarea { font-size: 16px !important; }
+
+/* A game opened as an app of its own (index.html#play=<id>): no Fox Games tabs. */
+.cc-solo .tab-bar { display: none; }

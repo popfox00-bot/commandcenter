@@ -1,41 +1,39 @@
 // On a computer (a wide window and a mouse): a desk, all on the one screen. Three monitors on it, each its own part
 // of Command Center (Productivity, Creativity, Games, as the home screen groups them, your moves included), each with
-// its own app open at once: an app opens on its group's monitor and the others stay as they are (‹ back to its apps,
-// ⤢ a wider monitor). Behind them a window: the sky as it is now where you are (its colour from the sun's height, day
-// and night) and the weather outside (desk-sky.js). On the desk an alarm clock (set it, it rings, snooze) and a desk
-// calendar (today, and what's coming up from Calendar) and a phone on a stand (Sports: today's games, live scores).
+// its own app open at once: an app opens on a monitor showing its group (◀ ▶ change a monitor's group; a box in its
+// corner merges it with another). Behind them a window: the sky as it is now where you are (its colour from the sun's
+// height, day and night) and the weather outside (desk-sky.js). On the wall car keys on a hook (Garage); on the desk a
+// clock (Clock), a calculator (Calculator), a desk calendar (today, and what's coming up from Calendar) and a phone on
+// a stand (Sports: today's games, live scores); each opens its app on the monitor nearest it.
 // What the phone's Updates card shows is on the desk itself: the weather in the window, events on the calendar, games
 // on the phone. The Dock along the bottom and every app work as on the phone.
 import { css, el, fill, store } from './dom.js';
 import { skyWindow } from './desk-sky.js';
 import { leagueBadge } from './league.js';
 
-const STATE = 'cc.desk'; // (session: each monitor's app, which monitors are joined)
-/** Where the desk's use is kept (this device only, nothing done with it yet): each app opened, the view suggested and chosen. */
-export const USAGE = 'desk.usage';
+const STATE = 'cc.desk'; // (session: each monitor's app and category, which monitors are merged)
 /**
- * About how wide each app needs to be to show without squeezing (CSS px); others ~360 (phone-sized). From it: the view
- * suggested when an app is opened (one monitor, two, three, or full screen).
+ * About how wide each app needs to be to show without squeezing (CSS px); others ~360 (phone-sized): ‹ Apps is big
+ * while an app fits its monitor, and ⛶ full screen is picked out when it doesn't.
  */
 export const NEED = { world: 720, gta: 720, worldtrivia: 640, lawschool: 720, garage: 640, draw: 820, files: 760, calendar: 720, minecraft: 620, mapart: 640, mcdesign: 640, tradedesk: 900, inkling: 820, games: 440, socials: 460, fm: 760, refill: 760, fashion: 760, downloads: 520, reader: 640, sports: 620, weather: 560, updates: 620 };
-/** The view that fits `need` px best with monitors `w` px wide: 1, 2 or 3 monitors, or 'full'. */
-export const fitFor = (need, w) => (need <= w ? 1 : need <= 2 * w ? 2 : need <= 3 * w ? 3 : 'full');
-/** Which monitors join to give monitor `i` `n` of them (of 3): [first, last]; null for one. `free(j)`: monitor j has nothing open. */
-export function spanFor(i, n, free = () => true) {
-  if (n <= 1) return null; if (n >= 3) return [0, 2];
-  return i === 0 ? [0, 1] : i === 2 ? [1, 2] : free(0) || !free(2) ? [0, 1] : [1, 2];
+/** Apps that live on the desk itself (not on a monitor's apps): each opens on the monitor nearest its object. */
+export const DESK_APPS = { garage: 'keys', calculator: 'calc', clock: 'clock', sports: 'phone', weather: 'window', calendar: 'cal' };
+/** The desk object an app (or an Updates tab) belongs to, or ''. */
+export const objectOf = (id, hash = '') => (id === 'updates' ? DESK_APPS[String(hash).split('/')[2] || 'calendar'] ?? '' : DESK_APPS[id] ?? '');
+/**
+ * Merging monitors with their checkboxes: the first one ticked waits (`pending`); ticking another merges the two (and
+ * any between them) into one, showing the first one's app. Ticking the merged one's box again separates them; with
+ * two merged, the third can be ticked and then the merged one, to merge all three (the third's app shown).
+ * → { span: [first, last] | null, owner, pending }.
+ */
+export function mergeStep(state, i) {
+  const { span, owner, pending } = state;
+  if (pending === i) return { span, owner, pending: null };
+  if (pending != null) { const a = Math.min(pending, i); const b = Math.max(pending, i); const sp = span ? [Math.min(a, span[0]), Math.max(b, span[1])] : [a, b]; return { span: sp, owner: pending, pending: null }; }
+  if (span && i === owner) return { span: null, owner: null, pending: null };
+  return { span, owner, pending: i };
 }
-/** A use of the desk noted (appended, the last 2,000 kept; on this device only). */
-let noting = Promise.resolve();
-export function noteUse(e) {
-  const entry = { at: Date.now(), w: innerWidth, h: innerHeight, ...e };
-  // (One at a time, so two close together don't overwrite each other.)
-  noting = noting.then(async () => {
-    try { const { idb } = await import('./idb.js'); const list = (await idb.get(USAGE)) ?? []; list.push(entry); await idb.set(USAGE, list.slice(-2000)); } catch { /* not kept */ }
-  });
-  return noting;
-}
-export const ALARM = 'cc.desk.alarm'; // { time: 'HH:MM', on, rung (the day it last rang), snooze (ms) }
 export const isDeskWidth = () => typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
 
 /**
@@ -46,10 +44,12 @@ export const isDeskWidth = () => typeof matchMedia === 'function' && matchMedia(
 export function startDesk(o) {
   if (!isDeskWidth()) return null;
   document.body.classList.add('desk-on');
-  const cats = o.categories.slice(0, 3);
-  const read = () => { try { return { screens: [null, null, null], span: null, ...(JSON.parse(sessionStorage.getItem(STATE)) ?? {}) }; } catch { return { screens: [null, null, null], span: null }; } };
+  // (What the desk used to note of its use (the monitors chosen) is no longer kept: what's there is erased.)
+  import('./idb.js').then(({ idb }) => idb.del('desk.usage')).catch(() => {});
+  const cats = o.categories;
+  const read = () => { try { return { screens: [null, null, null], cats: [0, 1, 2], span: null, owner: null, ...(JSON.parse(sessionStorage.getItem(STATE)) ?? {}) }; } catch { return { screens: [null, null, null], cats: [0, 1, 2], span: null, owner: null }; } };
   const keep = (s) => { try { sessionStorage.setItem(STATE, JSON.stringify(s)); } catch { /* private mode */ } };
-  const st = read();
+  const st = read(); st.cats = (st.cats ?? [0, 1, 2]).map((c, i) => (Number.isInteger(c) && c >= 0 && c < cats.length ? c : i % cats.length));
   const root = el('section', { id: 'desk', class: 'desk', 'aria-label': 'Desk' });
   // (Its own styles, only on a computer: shown once they're in.)
   root.style.visibility = 'hidden'; css(new URL('./desk.css', import.meta.url)).then(() => { root.style.visibility = ''; });
@@ -61,7 +61,7 @@ export function startDesk(o) {
   // (Over the sky, Weather's news: now, today's high and low, rain, any alert, and the periods ahead.)
   const sky = el('canvas', { class: 'desk-sky', 'aria-hidden': 'true' }); const label = el('span', { class: 'desk-window-label' });
   const facts = el('span', { class: 'desk-window-facts' }); const alert = el('span', { class: 'desk-window-alert', hidden: true }); const ahead = el('span', { class: 'desk-window-ahead' });
-  const win = el('a', { class: 'desk-window', href: '#/updates/weather' }, sky, el('span', { class: 'desk-window-bars', 'aria-hidden': 'true' }), el('span', { class: 'desk-window-news' }, el('span', { class: 'desk-window-line' }, label, facts, alert), ahead));
+  const win = el('a', { class: 'desk-window', href: '#/updates/weather', 'data-object': 'window' }, sky, el('span', { class: 'desk-window-bars', 'aria-hidden': 'true' }), el('span', { class: 'desk-window-news' }, el('span', { class: 'desk-window-line' }, label, facts, alert), ahead));
   root.append(win);
   skyWindow(sky, () => ({ ...place(), sky: weatherNow()?.sky ?? '' }));
   const drawLabel = () => {
@@ -74,48 +74,55 @@ export function startDesk(o) {
   };
   drawLabel(); setInterval(drawLabel, 60_000); addEventListener('storage', (e) => { if (/^cc\.updates\./.test(e.key ?? '')) drawLabel(); });
 
-  // ---- the monitors ----
-  // (Side by side, touching. Above them: join monitors (1+2, 2+3, 1+2+3) into one, or keep them separate.)
-  const join = el('div', { class: 'segmented desk-join', role: 'radiogroup', 'aria-label': 'Monitors' });
-  const row = el('div', { class: 'desk-monitors' }); root.append(join, row);
-  const screens = cats.map(([id, name], i) => {
+  // ---- the monitors: side by side, touching; each with its category (◀ ▶ to change it) and a box to merge it ----
+  const row = el('div', { class: 'desk-monitors' }); root.append(row);
+  let pending = null;
+  const screens = [0, 1, 2].map((i) => {
     const host = el('div', { class: 'dscreen-host' });
-    const title = el('span', { class: 'dscreen-app' }); const back = el('a', { class: 'dscreen-back', href: '#/', 'aria-label': `${name}: its apps`, text: '‹' });
+    const title = el('span', { class: 'dscreen-app' }); const back = el('a', { class: 'dscreen-back', href: '#/', text: '‹' });
+    const name = el('strong', { class: 'dscreen-name' });
     const mon = el('div', { class: 'dmon', 'data-monitor': String(i + 1) });
-    const full = el('button', { type: 'button', class: 'icon-btn dscreen-full', 'aria-label': `Full screen: the app on ${name}`, title: 'Full screen', text: '⛶', hidden: true, onclick: () => { const s = screens[i]; const app = s.mounted && o.apps.find((a) => a.id === s.mounted.id); if (app) { noteUse({ ev: 'full', app: app.id, from: spanSize(i) }); fullScreen(app, st.screens[i]?.startsWith('page:') ? null : st.screens[i], i); } } });
-    const node = el('section', { class: 'dscreen', 'data-screen': String(i + 1), 'aria-label': `${name} screen` },
-      el('header', { class: 'dscreen-head' }, back, el('strong', { class: 'dscreen-name', text: name }), title, el('span', { class: 'grow' }), full), host);
+    const prev = el('button', { type: 'button', class: 'dscreen-arrow', 'aria-label': `Monitor ${i + 1}: the category before`, text: '◀', onclick: () => shuffle(i, -1) });
+    const next = el('button', { type: 'button', class: 'dscreen-arrow', 'aria-label': `Monitor ${i + 1}: the next category`, text: '▶', onclick: () => shuffle(i, 1) });
+    const merge = el('input', { type: 'checkbox', class: 'dscreen-merge', title: 'Merge with another monitor: tick this one, then the other', 'aria-label': `Merge monitor ${i + 1} with another`, onchange: () => onMerge(i) });
+    const full = el('button', { type: 'button', class: 'icon-btn dscreen-full', 'aria-label': `Full screen: the app on monitor ${i + 1}`, title: 'Full screen', text: '⛶', hidden: true, onclick: () => { const s = screens[i]; const app = s.mounted && o.apps.find((a) => a.id === s.mounted.id); if (app) fullScreen(app, st.screens[i]?.startsWith('page:') ? null : st.screens[i], i); } });
+    const node = el('section', { class: 'dscreen', 'data-screen': String(i + 1) },
+      el('header', { class: 'dscreen-head' }, back, prev, name, next, title, el('span', { class: 'grow' }), full, el('label', { class: 'dscreen-merge-wrap' }, merge)), host);
     back.addEventListener('click', (e) => { e.preventDefault(); close(i); });
     mon.append(el('div', { class: 'dmon-bezel' }, node, el('span', { class: 'dmon-led', 'aria-hidden': 'true' })), el('span', { class: 'dmon-neck', 'aria-hidden': 'true' }), el('span', { class: 'dmon-foot', 'aria-hidden': 'true' }));
     row.append(mon);
-    return { i, id, name, node, host, title, back, full, mon, mounted: null };
+    return { i, node, host, title, back, name, full, merge, mon, mounted: null, get cat() { return cats[st.cats[i]]; } };
   });
+  const drawNames = () => { for (const s of screens) { const [, nm] = s.cat; s.name.textContent = nm; s.node.setAttribute('aria-label', `Monitor ${s.i + 1}: ${nm}`); s.back.setAttribute('aria-label', `${nm}: its apps`); } };
+  /** Monitor i shows another category (its app, if any, closed): ◀ ▶. */
+  function shuffle(i, step) {
+    st.cats[i] = (st.cats[i] + step + cats.length) % cats.length; keep(st); drawNames();
+    if (screens[i].mounted) close(i); else launcher(screens[i]);
+  }
 
-  // ---- monitors joined: one of them (the one with the app) as wide as all of them, the others out of the way ----
-  const spanSize = (i) => (st.span && i >= st.span[0] && i <= st.span[1] ? st.span[1] - st.span[0] + 1 : 1);
-  const ownerOf = (sp) => { const inSpan = screens.slice(sp[0], sp[1] + 1); return (inSpan.find((x) => x.node.classList.contains('current') && x.mounted) ?? inSpan.find((x) => x.mounted) ?? inSpan[0]).i; };
+  // ---- merged monitors: the first ticked shows its app as wide as all of them; the others out of the way ----
+  function onMerge(i) {
+    const r = mergeStep({ span: st.span, owner: st.owner, pending }, i);
+    st.span = r.span; st.owner = r.owner; pending = r.pending; keep(st); applySpan();
+  }
   function applySpan() {
-    const sp = st.span; const owner = sp ? (st.owner ?? ownerOf(sp)) : -1;
+    const sp = st.span; const owner = sp ? st.owner : -1;
     for (const x of screens) {
       const inSpan = sp && x.i >= sp[0] && x.i <= sp[1];
       x.mon.hidden = !!inSpan && x.i !== owner; x.mon.style.flexGrow = inSpan && x.i === owner ? String(sp[1] - sp[0] + 1) : '';
       x.mon.classList.toggle('joined', !!inSpan && x.i === owner);
+      x.merge.checked = x.i === pending || (!!inSpan && x.i === owner);
+      x.mon.classList.toggle('merge-waiting', x.i === pending);
+      x.merge.title = x.i === owner && sp ? 'Merged: untick to separate' : x.i === pending ? 'Now tick the monitor to merge with' : 'Merge with another monitor: tick this one, then the other';
     }
+    root.classList.toggle('merge-picking', pending != null);
     const visible = screens.filter((x) => !x.mon.hidden);
     for (const x of screens) { x.mon.classList.toggle('first', x === visible[0]); x.mon.classList.toggle('last', x === visible.at(-1)); }
-    const cur = sp ? `${sp[0] + 1}+${sp[1] - sp[0] === 2 ? '2+3' : sp[1] + 1}` : 'sep';
-    fill(join, [['sep', 'Separate'], ['1+2', '1 + 2'], ['2+3', '2 + 3'], ['1+2+3', '1 + 2 + 3']].map(([k, t]) => el('button', { type: 'button', role: 'radio', class: `seg${cur === k ? ' active' : ''}`, 'aria-checked': String(cur === k), 'aria-label': k === 'sep' ? 'Separate monitors' : `Join monitors ${t}`, text: t, onclick: () => setSpan(k === 'sep' ? null : k === '1+2' ? [0, 1] : k === '2+3' ? [1, 2] : [0, 2], null, 'button') })));
     for (const x of screens) fitMark(x);
     clearTimeout(fitT); fitT = setTimeout(() => { for (const x of screens) fitMark(x); }, 320); // (once the monitors have grown)
   }
   let fitT = 0;
-  function setSpan(sp, owner = null, via = '') {
-    const before = st.span ? st.span.join('-') : '';
-    st.span = sp; st.owner = sp ? (owner ?? ownerOf(sp)) : null; keep(st); applySpan();
-    if (via && before !== (sp ? sp.join('-') : '')) noteUse({ ev: sp ? 'join' : 'split', span: sp ? sp[1] - sp[0] + 1 : 1, via, app: st.owner != null ? screens[st.owner].mounted?.id ?? null : null });
-  }
   // (Whether the app on a monitor fits it: then ‹ back is big; if not, ⛶ full screen stands out.)
-  const monWidth = () => { const v = screens.find((x) => !x.mon.hidden && x.mon.style.flexGrow === ''); const r = (v ?? screens[0]).node.getBoundingClientRect(); return r.width || Math.max(320, (innerWidth - 400) / 3); };
   function fitMark(x) {
     const app = x.mounted && o.apps.find((a) => a.id === x.mounted.id); x.full.hidden = !app;
     if (!app) { x.node.classList.remove('fits', 'squeezed'); return; }
@@ -124,25 +131,6 @@ export function startDesk(o) {
   }
   const needOf = (app) => NEED[app.id] ?? NEED[app.parent] ?? 360;
   addEventListener('resize', () => { for (const x of screens) fitMark(x); });
-
-  // ---- opening an app from a monitor: asked how (1, 2 or 3 monitors, or full screen), the best fit first ----
-  let pendingFull = null;
-  function askOpen(s, a, go) {
-    const w = monWidth(); const best = fitFor(needOf(a), w);
-    const pick = (choice) => {
-      pop.remove(); noteUse({ ev: 'open', app: a.id, need: needOf(a), monW: Math.round(w), suggested: best, chosen: choice, via: 'prompt' });
-      if (choice === 'full') { pendingFull = a; go(); return; }
-      setSpan(spanFor(s.i, choice, (j) => !screens[j].mounted), s.i); go();
-    };
-    const opt = (choice, text) => el('button', { type: 'button', class: `btn${choice === best ? ' primary' : ''}`, 'data-choice': String(choice), onclick: () => pick(choice) }, el('span', { text }), choice === best ? el('span', { class: 'fit-hint', text: 'Fits best' }) : null);
-    const pop = el('div', { class: 'desk-open-pop', role: 'dialog', 'aria-label': `Open ${a.name}` },
-      el('strong', { text: `Open ${a.name}` }),
-      opt(1, 'Open with 1 monitor'), opt(2, 'Open with 2 monitors'), opt(3, 'Open with 3 monitors'), opt('full', 'Full Screen'),
-      el('button', { type: 'button', class: 'btn ghost small-btn', text: 'Cancel', onclick: () => { pop.remove(); noteUse({ ev: 'open', app: a.id, suggested: best, chosen: null, via: 'prompt' }); } }));
-    document.querySelectorAll('.desk-open-pop').forEach((p) => p.remove());
-    s.node.append(pop); pop.querySelector('.btn.primary')?.focus();
-    pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') pop.remove(); });
-  }
 
   // ---- full screen: the app over the whole desk, a page of its own; ‹ Desk back ----
   const fullBox = el('section', { class: 'desk-full', 'aria-label': 'Full screen', hidden: true });
@@ -155,35 +143,51 @@ export function startDesk(o) {
     fullBox.dataset.app = app.id; fullBox.hidden = false; root.classList.add('full-on'); st.full = hash ?? `page:${app.id}`; keep(st);
     if (!hash) { host.append(el('iframe', { class: 'dscreen-frame', src: app.href, title: app.name, allow: 'fullscreen; clipboard-write; autoplay' })); fullOff = () => {}; }
     else { const m = await o.mountInto(host, app, app.id); fullOff = () => m?.unmount?.(); }
-    fullBox.dataset.app = app.id; document.title = `${app.name} · Command Center`;
+    document.title = `${app.name} · Command Center`;
   }
   function exitFull(go = true) {
-    if (fullBox.hidden) return; const id = fullBox.dataset.app; fullOff?.(); fullOff = null; fill(fullBox); fullBox.hidden = true; root.classList.remove('full-on'); st.full = null; keep(st);
-    noteUse({ ev: 'exit-full', app: id }); if (go && location.hash !== '#/') location.hash = '#/';
+    if (fullBox.hidden) return; fullOff?.(); fullOff = null; fill(fullBox); fullBox.hidden = true; root.classList.remove('full-on'); st.full = null; keep(st);
+    if (go && location.hash !== '#/') location.hash = '#/';
   }
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !fullBox.hidden && !document.querySelector('dialog[open]')) exitFull(); });
 
+  // ---- a monitor's apps (its category's; the desk's own apps are on the desk), each opened right there ----
   function launcher(s) {
-    const apps = o.homeApps().filter((a) => o.catOf(a.id) === s.id);
-    // (An app that's a page of its own (Games, Trade Desk…): opened inside this monitor.)
-    const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: (e) => { e.preventDefault(); askOpen(s, a, () => { if (!a.href.startsWith('#/')) { if (pendingFull) { pendingFull = null; fullScreen(a, null); } else page(s.i, a); } else if (location.hash === a.href) route(a, a.href); else location.hash = a.href; }); } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
+    const apps = o.homeApps().filter((a) => o.catOf(a.id) === s.cat[0] && !DESK_APPS[a.id]);
+    const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: (e) => { e.preventDefault(); target = { id: a.id, i: s.i }; if (!a.href.startsWith('#/')) { target = null; page(s.i, a); } else if (location.hash === a.href) route(a, a.href); else location.hash = a.href; } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
     s.host.replaceChildren(el('div', { class: 'dscreen-home' }, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
     s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app'); delete s.node.dataset.scene;
   }
   function close(i) { const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); fitMark(s); }
-  /** The monitor an app opens on: its group's (an app inside another: that one's). */
-  function screenOf(app) {
+  const visibleScreens = () => screens.filter((x) => !x.mon.hidden);
+  /** The monitor nearest a desk object (by where they are across the desk). */
+  function nearestTo(obj) {
+    const node = root.querySelector(`[data-object="${obj}"]`); const r = node?.getBoundingClientRect(); if (!r || !r.width) return null;
+    const cx = r.left + r.width / 2; let best = null; let bd = Infinity;
+    for (const x of visibleScreens()) { const m = x.mon.getBoundingClientRect(); const d = Math.abs(m.left + m.width / 2 - cx); if (d < bd) { bd = d; best = x.i; } }
+    return best;
+  }
+  /**
+   * The monitor an app opens on: a desk app's, the one nearest its object; else one showing its category (that
+   * category switched onto the last one used, if none is).
+   */
+  let lastUsed = 0;
+  function screenOf(app, hash) {
+    const obj = objectOf(app.id, hash); if (obj) { const n = nearestTo(obj); if (n != null) return n; }
     let a = app; for (let k = 0; k < 4 && a && !o.catOf(a.id) && a.parent; k++) a = o.apps.find((x) => x.id === a.parent);
-    const c = a ? o.catOf(a.id) : null; const i = cats.findIndex(([id]) => id === c);
-    return i >= 0 ? i : 0;
+    const c = a ? o.catOf(a.id) : null; const ci = cats.findIndex(([id]) => id === c);
+    if (ci < 0) return visibleScreens().some((x) => x.i === lastUsed) ? lastUsed : visibleScreens()[0].i;
+    const showing = visibleScreens().find((x) => st.cats[x.i] === ci); if (showing) return showing.i;
+    const i = visibleScreens().some((x) => x.i === lastUsed) ? lastUsed : visibleScreens()[0].i;
+    st.cats[i] = ci; keep(st); drawNames(); return i;
   }
   function page(i, app) {
     const s = screens[i]; s.mounted?.unmount?.(); s.node.classList.add('has-app');
     s.host.replaceChildren(el('iframe', { class: 'dscreen-frame', src: app.href, title: app.name, allow: 'fullscreen; clipboard-write; autoplay' }));
-    s.mounted = { id: app.id, unmount: null }; s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = `page:${app.id}`; keep(st); fitMark(s);
+    s.mounted = { id: app.id, unmount: null }; s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = `page:${app.id}`; keep(st); fitMark(s); lastUsed = i;
   }
   async function open(i, app, hash) {
-    const s = screens[i];
+    const s = screens[i]; lastUsed = i;
     if (s.mounted?.id !== app.id) { s.mounted?.unmount?.(); s.mounted = null; s.node.classList.add('has-app'); const m = await o.mountInto(s.host, app, app.id); if (m.stale) return; s.mounted = m; }
     s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = hash; keep(st); fitMark(s);
     // (Its look inside the monitor: its backdrop.)
@@ -191,74 +195,59 @@ export function startDesk(o) {
     for (const x of screens) x.node.classList.toggle('current', x === s);
     document.title = `${app.name} · Command Center`;
   }
-  // (Monitor i shows the app: if it's hidden inside joined monitors, it becomes the one shown.)
+  // (Monitor i shows the app: if it's hidden inside merged monitors, it becomes the one shown.)
   const show = (i) => { if (st.span && i >= st.span[0] && i <= st.span[1] && st.owner !== i) { st.owner = i; keep(st); applySpan(); } };
   function restore(i) { const h = st.screens[i]; if (h?.startsWith('page:')) { const pa = o.apps.find((a) => a.id === h.slice(5)); if (pa) { page(i, pa); return; } } const id = h?.split('/')[1]; const app = o.apps.find((a) => a.id === id && a.load); if (app) open(i, app, h); else launcher(screens[i]); }
 
-  // ---- the desk: a phone on its stand (behind the clock), an alarm clock, a calendar ----
-  root.append(el('div', { class: 'desk-top', 'aria-label': 'On the desk' }, deskPhone(o), alarmClock(), deskCalendar(o)));
+  // ---- the desk: keys on a hook (Garage), a phone on its stand (Sports), the clock (Clock), a calculator, the calendar ----
+  root.append(deskKeys(), el('div', { class: 'desk-top', 'aria-label': 'On the desk' }, deskPhone(o), deskClock(), deskCalc(), deskCalendar(o)));
+  // (A desk object tapped: its app opens on the monitor nearest it.)
+  let target = null;
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest?.('[data-object] a, a[data-object]'); if (!a) return;
+    const obj = a.closest('[data-object]').dataset.object; const n = nearestTo(obj); const href = a.getAttribute('href');
+    if (n == null || !href?.startsWith('#/')) return;
+    e.preventDefault(); const app = o.apps.find((x) => x.id === href.split('/')[1]); target = app ? { id: app.id, i: n } : null;
+    if (location.hash === href && app) route(app, href); else location.hash = href;
+  });
 
+  drawNames();
   for (const s of screens) launcher(s);
   for (const s of screens) if (st.screens[s.i]) restore(s.i);
   applySpan();
   if (st.full && !st.full.startsWith('page:')) { const id = st.full.split('/')[1]; const fa = o.apps.find((a) => a.id === id && a.load); if (fa) fullScreen(fa, st.full); }
-  /** Show `app` on its monitor (or full screen, if that was chosen; or, with none, every monitor's apps): true when handled here. */
+  /** Show `app` on its monitor (or, with none, every monitor's apps): true when handled here. */
   async function route(app, hash) {
     if (!app) { if (hash === '#/' || hash === '' || hash === '#') { exitFull(false); for (const s of screens) close(s.i); } return true; }
-    if (pendingFull?.id === app.id) { pendingFull = null; await fullScreen(app, hash); return true; }
     if (!fullBox.hidden) { if (fullBox.dataset.app === app.id) return true; exitFull(false); }
-    const i = screenOf(app); show(i); await open(i, app, hash); return true;
+    const i = target?.id === app.id ? target.i : screenOf(app, hash); target = null;
+    show(i); await open(i, app, hash); return true;
   }
   return { screens, route };
 }
 
-// ---- the alarm clock: the time, an alarm to set; it rings (snooze 9 minutes, or stop) ----
+// ---- the desk clock: the time; tapped, the Clock app (world clock, timer, stopwatch) on the nearest monitor ----
 const two = (n) => String(n).padStart(2, '0');
-const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
 const day = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-/** Whether the alarm should ring at `now`: its time come today (not rung yet), or a snooze over. */
-export function alarmDue(a, now = new Date()) {
-  if (!a?.on || !a.time) return false;
-  if (a.snooze) return now.getTime() >= a.snooze;
-  return hm(now) === a.time && a.rung !== day(now);
-}
-function alarmClock() {
-  const read = () => ({ time: '07:00', on: false, ...(store.json(ALARM, null) ?? {}) }); const write = (a) => store.set(ALARM, JSON.stringify(a));
-  const face = el('span', { class: 'aclock-time', 'aria-live': 'off' }); const ampm = el('span', { class: 'aclock-ampm' }); const set = el('span', { class: 'aclock-set' });
-  const btn = el('button', { type: 'button', class: 'aclock', 'aria-haspopup': 'dialog', 'aria-label': 'Alarm clock' }, el('span', { class: 'aclock-screen' }, face, ampm), set);
-  const pop = el('div', { class: 'aclock-pop', role: 'dialog', 'aria-label': 'Alarm', hidden: true });
-  let ringing = null;
-  const draw = () => {
-    const d = new Date(); const h = d.getHours() % 12 || 12; face.textContent = `${h}:${two(d.getMinutes())}`; ampm.textContent = d.getHours() < 12 ? 'AM' : 'PM';
-    const a = read(); set.textContent = a.on ? `⏰ ${fmt(a.time)}${a.snooze ? ' (snoozed)' : ''}` : '⏰ off'; btn.classList.toggle('on', a.on);
-    btn.setAttribute('aria-label', `Alarm clock: ${h}:${two(d.getMinutes())} ${ampm.textContent}; alarm ${a.on ? `set for ${fmt(a.time)}` : 'off'}`);
-    if (!ringing && alarmDue(a, d)) ring();
-  };
-  const fmt = (t) => { const [H, M] = t.split(':').map(Number); return `${H % 12 || 12}:${two(M)} ${H < 12 ? 'AM' : 'PM'}`; };
-  function ring() {
-    const a = read(); write({ ...a, rung: day(new Date()), snooze: 0 });
-    btn.classList.add('ringing'); let ctx = null;
-    try { ctx = new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(); } catch { ctx = null; }
-    const beep = () => { if (!ctx) return; for (let k = 0; k < 3; k++) { const o2 = ctx.createOscillator(); const g = ctx.createGain(); o2.frequency.value = 880; g.gain.setValueAtTime(0.0001, ctx.currentTime + k * 0.18); g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + k * 0.18 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + k * 0.18 + 0.14); o2.connect(g).connect(ctx.destination); o2.start(ctx.currentTime + k * 0.18); o2.stop(ctx.currentTime + k * 0.18 + 0.16); } };
-    beep(); const iv = setInterval(beep, 1200);
-    const stop = () => { clearInterval(iv); try { ctx?.close(); } catch { /* none */ } ringing = null; btn.classList.remove('ringing'); pop.hidden = true; draw(); };
-    ringing = { stop };
-    pop.replaceChildren(el('strong', { class: 'aclock-ring', text: `⏰ ${fmt(a.time)}` }), el('div', { class: 'row' },
-      el('button', { type: 'button', class: 'btn small-btn', text: 'Snooze 9 min', onclick: () => { write({ ...read(), snooze: Date.now() + 9 * 60_000 }); stop(); } }),
-      el('button', { type: 'button', class: 'btn small-btn primary', text: 'Stop', onclick: () => { write({ ...read(), snooze: 0 }); stop(); } })));
-    pop.hidden = false;
-  }
-  btn.addEventListener('click', () => {
-    if (ringing) return; if (!pop.hidden) { pop.hidden = true; return; }
-    const a = read(); const t = el('input', { type: 'time', value: a.time, 'aria-label': 'Alarm time' }); const on = el('input', { type: 'checkbox', checked: a.on ? true : null, 'aria-label': 'Alarm on' });
-    const save = () => { write({ ...read(), time: t.value || '07:00', on: on.checked, rung: on.checked && t.value === hm(new Date()) ? day(new Date()) : read().rung, snooze: 0 }); draw(); };
-    t.addEventListener('change', save); on.addEventListener('change', save);
-    pop.replaceChildren(el('strong', { text: 'Alarm' }), el('label', { class: 'field' }, el('span', { text: 'Time' }), t), el('label', { class: 'switch-row' }, on, el('span', { text: 'On' })),
-      el('p', { class: 'small muted', text: 'It rings here while Command Center is open on this computer.' }), el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Done', onclick: () => { pop.hidden = true; } }));
-    pop.hidden = false; t.focus();
-  });
+function deskClock() {
+  const face = el('span', { class: 'aclock-time', 'aria-live': 'off' }); const ampm = el('span', { class: 'aclock-ampm' });
+  const btn = el('a', { class: 'aclock', href: '#/clock', 'aria-label': 'Clock' }, el('span', { class: 'aclock-screen' }, face, ampm));
+  const draw = () => { const d = new Date(); const h = d.getHours() % 12 || 12; face.textContent = `${h}:${two(d.getMinutes())}`; ampm.textContent = d.getHours() < 12 ? 'AM' : 'PM'; btn.setAttribute('aria-label', `Clock: ${h}:${two(d.getMinutes())} ${ampm.textContent} (opens Clock)`); };
   draw(); setInterval(draw, 1000);
-  return el('div', { class: 'desk-item desk-clock' }, btn, pop);
+  return el('div', { class: 'desk-item desk-clock', 'data-object': 'clock' }, btn);
+}
+
+// ---- keys on a hook on the wall (Garage), and a calculator on the desk (Calculator) ----
+function deskKeys() {
+  const svg = `<svg viewBox="0 0 80 110" aria-hidden="true"><rect x="22" y="2" width="36" height="12" rx="3" fill="#8a6d3b"/><circle cx="30" cy="8" r="2" fill="#5c4422"/><circle cx="50" cy="8" r="2" fill="#5c4422"/><path d="M40 14v10" stroke="#9aa0a8" stroke-width="3"/><path d="M40 24a5 5 0 1 1 0 .1" fill="none" stroke="#9aa0a8" stroke-width="3"/><circle cx="40" cy="36" r="9" fill="none" stroke="#c9ccd2" stroke-width="3"/><g transform="rotate(-14 34 44)"><rect x="26" y="42" width="16" height="22" rx="7" fill="#2b2d42"/><circle cx="34" cy="50" r="2.4" fill="#e5484d"/><circle cx="34" cy="57" r="2.4" fill="#adb5bd"/><path d="M32 64h4v30l-2 4-2-4z" fill="#c9ccd2"/><path d="M36 74h4M36 80h3M36 86h4" stroke="#c9ccd2" stroke-width="2"/></g><g transform="rotate(16 46 44)"><path d="M44 44h7a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-7z" fill="#d4a017"/><path d="M47 60h3v28l-1.5 3-1.5-3z" fill="#d4a017"/><path d="M50 70h3M50 76h2M50 82h3" stroke="#d4a017" stroke-width="2"/></g></svg>`;
+  const a = el('a', { class: 'dkeys', href: '#/garage', 'aria-label': 'Car keys on a hook (opens Garage)' }); a.innerHTML = svg;
+  return el('div', { class: 'desk-keys', 'data-object': 'keys' }, a);
+}
+function deskCalc() {
+  const keys = Array.from({ length: 12 }, (_, k) => `<rect x="${8 + (k % 3) * 14}" y="${30 + Math.floor(k / 3) * 11}" width="11" height="8" rx="2" fill="${k % 3 === 2 ? '#f59f00' : '#495057'}"/>`).join('');
+  const a = el('a', { class: 'dcalc', href: '#/calculator', 'aria-label': 'Calculator (opens Calculator)' });
+  a.innerHTML = `<svg viewBox="0 0 56 78" aria-hidden="true"><rect x="2" y="2" width="52" height="74" rx="7" fill="#212529"/><rect x="8" y="8" width="40" height="16" rx="3" fill="#a7c957"/><text x="44" y="20" text-anchor="end" font-size="10" font-family="monospace" fill="#1b2d0f">0</text>${keys}</svg>`;
+  return el('div', { class: 'desk-item desk-calc', 'data-object': 'calc' }, a);
 }
 
 // ---- the desk calendar: the month, today's date and day; below them what's coming up from Calendar ----
@@ -276,7 +265,7 @@ function deskCalendar(o) {
     card.setAttribute('aria-label', `Desk calendar: ${wd.textContent}, ${month.textContent} ${num.textContent}. ${evs.length ? `Coming up: ${evs.join('; ')}` : 'Nothing coming up'} (opens Calendar)`);
   };
   draw(); setInterval(draw, 60_000);
-  return el('div', { class: 'desk-item desk-cal' }, card);
+  return el('div', { class: 'desk-item desk-cal', 'data-object': 'cal' }, card);
 }
 
 // ---- the phone on its stand: Sports (today's games of your teams, live ones first; else the next or latest) ----
@@ -302,5 +291,5 @@ function deskPhone(o) {
     phone.setAttribute('aria-label', `Phone: Sports · ${h}. ${lines.map((x) => `${x.teams}, ${x.when}`).join('; ') || 'no games'}`);
   };
   draw(); setInterval(draw, 30_000); addEventListener('storage', (e) => { if (/^cc\.updates\./.test(e.key ?? '')) draw(); });
-  return el('div', { class: 'desk-item desk-phone' }, phone, el('span', { class: 'dphone-stand', 'aria-hidden': 'true' }));
+  return el('div', { class: 'desk-item desk-phone', 'data-object': 'phone' }, phone, el('span', { class: 'dphone-stand', 'aria-hidden': 'true' }));
 }

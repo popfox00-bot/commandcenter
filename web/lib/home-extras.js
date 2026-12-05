@@ -115,8 +115,7 @@ export async function nextEvent(now = new Date()) {
 
 /**
  * The home screen's Updates card: one card with a line of each of Calendar, Weather and Sports (the next
- * event, the weather now, your next or live game), each opening its tab of the Updates page (Packages is
- * there as a tab only, not in the preview).
+ * event, the weather now, your next or live game), each opening its tab of the Updates page.
  */
 export function updatesCard() {
   const w = weatherSummary(); const g = gameSummary();

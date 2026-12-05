@@ -2048,8 +2048,8 @@ temples, checked against the biomes; Nether bastions and fortresses; End Cities)
 planner; optional sync through its own Apps Script) as its own page, with a **‹ Minecraft**
 link at the bottom left. `web/apps/worldatlas/` is the build of the `minecraft` repository (`npm ci && npm run
 build`, its `dist/`), with the Home link and a phone layout (`cc-frame.css`: bigger buttons, the tools in one row,
-every text box at 16px so iPhone Safari doesn't zoom in; the viewport's `maximum-scale=1`; the readout above
-‹ Minecraft) and Command Center's icon added; Command Center's
+every text box at 16px so iPhone Safari doesn't zoom in; the viewport's `maximum-scale=1`; the readout (the
+coordinates) above ‹ Minecraft, on a computer too) and Command Center's icon added; Command Center's
 service worker keeps it offline. Its markers and settings are kept in the browser under this site, so they're
 the same as the standalone WorldAtlas on the same site. To bring in a newer WorldAtlas, build that repository
 again, replace the folder's `index.html` and `assets/`, and make the same additions (the link goes to
@@ -2070,10 +2070,10 @@ takes it too; replaced each time); **Restore…** lists them and puts one back: 
 first), or as a new world. The world list follows Command Center's layout sync, so a world made on your phone shows on
 your computer too, starting on its seed until its backup is restored there.
 
-**Suggested structures** (WorldAtlas's 🏰): each suggestion has **Not found** beside **+ Marker**: a spot checked and
-found empty comes off the list into **Checked · not found** (greyed, this kind or every kind in the dimension, each
-with Undo) and, for villages, monuments, mansions, temples and the Nether, rules out the seed formulas that put one
-there. Once one kind's finds settle the seed formula, every other kind uses it. **Current location** (X and Z per
+**Suggested structures** (WorldAtlas's 🏰): each suggestion has **Not found** (looked, didn't find it: unsure) and
+**Not here** (certain there's none) beside **+ Marker**. Either takes the spot off the list into **Checked** (greyed,
+filtered by kind and by result, each with Undo); Not here on a village, monument, mansion, temple or Nether spot also
+rules out the seed formulas that put one there. Once one kind's finds settle the seed formula, every other kind uses it. **Current location** (X and Z per
 dimension, or the map centre) sorts the list by nearest to you. The End suggests nothing inside the 1,000-block square
 round the main island (−1,000 to 1,000 on both axes).
 

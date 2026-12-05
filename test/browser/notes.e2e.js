@@ -163,10 +163,11 @@ test('games: Fox Games opens from the home screen, plays under the CSP, and link
   await page.waitForURL(/apps\/games\/fox\/index\.html/);
   await page.waitForSelector('.game-tile, .tab-btn');
   assert.equal(await page.title(), 'Fox Games');
-  // Every game is listed under New Games.
+  // Every game but Basketball Draft (its own app now) is listed under New Games.
   await page.click('#tabNewGames');
   const names = await page.$$eval('#newGamesPage .tile-label', (els) => els.map((e) => e.textContent.trim()));
-  for (const g of ['Checkers', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Basketball Draft']) assert.ok(names.includes(g), `${g} in ${names.join(', ')}`);
+  for (const g of ['Checkers', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack']) assert.ok(names.includes(g), `${g} in ${names.join(', ')}`);
+  assert.ok(!names.includes('Basketball Draft'), 'Basketball Draft is an app of its own now, not in Fox Games');
   // Open a game and see its board.
   await page.click('#newGamesPage .game-tile >> text=Checkers');
   await page.waitForTimeout(300);

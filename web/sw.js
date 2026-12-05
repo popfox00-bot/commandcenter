@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "a6a2f9749622",
+  "version": "bf97a5cb9927",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -101,6 +101,9 @@ const PRECACHE = {
     "apps/saved/saved-app.js",
     "apps/settings/settings.css",
     "apps/settings/settings.js",
+    "apps/shopping/shopping-core.js",
+    "apps/shopping/shopping.css",
+    "apps/shopping/shopping.js",
     "apps/socials/socials-ai-guard.js",
     "apps/socials/socials-ai-worker.js",
     "apps/socials/socials-ai.js",
@@ -475,7 +478,7 @@ const PRECACHE = {
     "apps/hidden/hidden.css": "423314e15b95",
     "apps/hidden/hidden.js": "043ed3a6e1cb",
     "apps/hub.js": "d7533dac6d10",
-    "apps/index.js": "79b13ce541c9",
+    "apps/index.js": "0fba66d93c37",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -528,7 +531,10 @@ const PRECACHE = {
     "apps/saved/saved-app.css": "2ea688d71ed6",
     "apps/saved/saved-app.js": "090b7288ed63",
     "apps/settings/settings.css": "ce89257ea332",
-    "apps/settings/settings.js": "334cf5a6d281",
+    "apps/settings/settings.js": "dcec487f2a50",
+    "apps/shopping/shopping-core.js": "15c815efe847",
+    "apps/shopping/shopping.css": "3bdd9d07b7ce",
+    "apps/shopping/shopping.js": "506207b01cbc",
     "apps/socials/socials-ai-guard.js": "c5a0d53a5fc0",
     "apps/socials/socials-ai-worker.js": "5d3f94f96bf8",
     "apps/socials/socials-ai.js": "bd6c23ee4085",
@@ -675,7 +681,7 @@ const PRECACHE = {
     "lib/desk.css": "38f3cabe206e",
     "lib/desk.js": "c154e74647cc",
     "lib/diag.js": "a299e7f2b0f1",
-    "lib/dock.js": "09da931ef5cb",
+    "lib/dock.js": "08dee8365824",
     "lib/dom.js": "0d94bceded40",
     "lib/drag-sort.js": "953b7cf66270",
     "lib/exif.js": "de43df5b466f",
@@ -706,8 +712,8 @@ const PRECACHE = {
     "lib/reminders.js": "f7af307dfa5a",
     "lib/saved-files-setup.js": "f67b3e4f0bc3",
     "lib/saved-files.js": "d057b5b23075",
-    "lib/scenes.css": "d47a409ba30d",
-    "lib/scenes.js": "1c6d45e723bf",
+    "lib/scenes.css": "ff9b473885ee",
+    "lib/scenes.js": "df13f223ca48",
     "lib/sha256.js": "a2a3e2196162",
     "lib/storage-usage.js": "de2f1f99257a",
     "lib/suggestions.js": "cf04181de1c2",
@@ -861,7 +867,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "72a12d841943",
-    "version.js": "e0b8cb5246d3"
+    "version.js": "a8c5aeb98501"
   },
   "lazy": {
     "version": "a3513d30d414",

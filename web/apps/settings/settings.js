@@ -254,7 +254,7 @@ export function mount(host) {
   // (Dock: its four Favorites, each a choice of app; the same as holding one down in the Dock.)
   const dockBody = el('div', {});
   function drawDock() {
-    const fav = dockFavorites(APPS); const choices = dockChoices(APPS);
+    const fav = dockFavorites(APPS, undefined, 8); const choices = dockChoices(APPS);
     const slot = (i, label) => {
       const sel = el('select', { class: 'st-dock-sel', 'aria-label': label }, choices.map((a) => el('option', { value: a.id, text: `${a.icon} ${a.name}` })));
       sel.value = fav[i] ?? '';
@@ -265,6 +265,8 @@ export function mount(host) {
     dockBody.replaceChildren(
       el('p', { class: 'small muted', text: 'The bar along the bottom: Home in the middle, and your four Favorites, two each side, one tap away. You can also hold one down in the Dock to change it.' }),
       el('div', { class: 'st-dock' }, slot(0, 'Left 1'), slot(1, 'Left 2'), slot(2, 'Right 1'), slot(3, 'Right 2')),
+      el('h3', { class: 'small st-dock-h', text: 'On a computer, two more each side' }),
+      el('div', { class: 'st-dock' }, slot(4, 'Far left 1'), slot(5, 'Far left 2'), slot(6, 'Far right 1'), slot(7, 'Far right 2')),
       el('h3', { class: 'small st-dock-h', text: 'Show the Dock in…' }),
       el('p', { class: 'small muted', text: 'Tucked away, it\'s a small Command logo at the bottom left: tap it to open the Dock, and again to close it (each app remembers).' }),
       el('div', { class: 'st-dock-modes' }, [{ id: '', name: 'Home screen', icon: '🏠' }, ...APPS.filter((a) => a.load && !a.locked && a.parent !== 'hidden' && !['hidden', 'jobs'].includes(a.id))].map((a) => {

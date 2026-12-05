@@ -7,7 +7,7 @@ A personal, phone-first app. Its home screen is in three parts:
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units** and **Laundry Timer**.
-- **Creativity**: **Rap**, **Socials**, **Inkling** and **Trade Desk**.
+- **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
 
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
@@ -33,7 +33,9 @@ parts': a collage in progress, seen from Edit), and the Vault (FM, Reverse Fill,
 middle a rounded square (the app's icon) that goes back to the home screen, and two **Favorites** on each side,
 each opening its app in one tap (the one you're in outlined). To start: Notes and Clock on the left, Socials and
 Calculator on the right. Hold one down (or right-click it) to pick another app for that place, or use Settings →
-**Dock** (Left 1, Left 2, Right 1, Right 2); picking one already in the Dock swaps the two. Kept on the phone.
+**Dock** (Left 1, Left 2, Right 1, Right 2); picking one already in the Dock swaps the two. Kept on the phone. On a
+computer (the desk) the Dock has **two more on each side**, eight in all (to start: Files and Units further left, Rap
+and Shopping further right; Settings → Dock → Far left / Far right).
 The Vault's apps are never offered. It steps out of the way while you type (the keyboard's up), and
 anything full screen sits over it; Socials' own tab bar sits just above it (`web/lib/dock.js`). Apps with a page
 of their own (WorldAtlas, Trade Desk, Inkling, Laundry Timer, Games) keep their own look, without it.
@@ -2011,6 +2013,21 @@ Settings → **Suggest Improvements** keeps ideas for future updates: written an
 the phone, and copied to your Google Drive when Saved Files is connected, as one plain file,
 `Command Center/Suggested improvements.md` (not encrypted, so it can be read when the app is next worked
 on; `CLAUDE.md` says to read it at the start of each session and to ask before acting on it).
+
+## Shopping
+
+**Shopping** (Creativity, 🛒; `web/apps/shopping/`): type what you're after: things to buy, food or anything else
+(eggs, paper towels, superglue, AA batteries…), or a meal (pad thai, tacos).
+- **Things to buy:** each one under the part of the store it's usually in (produce, dairy & eggs, paper & cleaning,
+  hardware & tools, electronics, health & beauty, pet…; worked out on the phone, offline, `shopping-core.js`), with
+  where to buy it nearby: Google Maps or Apple Maps searches for the right kind of store (a grocery store for food, a
+  hardware store for tools and glue, any store otherwise) and a web search for who has it in stock. A list gets
+  **Stores near me for all of it** too.
+- **A meal:** where to eat it nearby (Google Maps, Apple Maps, a web search, Yelp), then where to buy it to cook.
+- **Either**, **🛒 Buy** or **🍽️ Eat out** picks which (Either reads a list, or something a store sells, as things to
+  buy). "Nearby" is your Weather place, or where you are (📍 Use where I am; kept on this phone).
+- Nothing you type is sent anywhere until you tap a search (it opens in a new tab). Recent searches are kept on the
+  phone (Clear recent).
 
 ## Laundry Timer and Inkling
 

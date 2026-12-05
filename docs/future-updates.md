@@ -49,3 +49,14 @@ Requests the owner asked to keep for later. Nothing here is built until the owne
   - Confirm that any downloaded data on the device has actually been erased.
   - If any data couldn't be erased, say so.
   - While erasing is still going on, show it as pending until it finishes.
+
+## Saved 2026-12-05
+
+### Desk objects: bigger, more lifelike
+- **Calculator:** larger, and lying flat on the desk realistically (seen at an angle, with a shadow), not standing up.
+  It still opens the Calculator app.
+- **Keys on the hook (Garage):** larger.
+- **Phone on its stand (Sports):** larger and taller.
+- **Clock (Clock):** larger.
+- Each object keeps working as it does now and opens its app on the nearest monitor. Nothing may cover another
+  object or the Dock.

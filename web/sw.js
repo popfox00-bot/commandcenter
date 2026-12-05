@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "26cd41f406e6",
+  "version": "b33412cf0d54",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -437,7 +437,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "f13b07ea8a71",
+    "app.js": "1f75be46e04a",
     "apps/calculator/calc-core.js": "1769308aa1c6",
     "apps/calculator/calculator.css": "aa20b997fb2f",
     "apps/calculator/calculator.js": "8119baa62578",
@@ -660,7 +660,7 @@ const PRECACHE = {
     "icons/icon-512-maskable.png": "6dc8e5da6e8c",
     "icons/icon-512.png": "fe9d8cd2492a",
     "icons/icon.svg": "5fe045d5a4dc",
-    "index.html": "25c63f7b9ed8",
+    "index.html": "d6e0e270887d",
     "jobs.js": "91a4844dcd95",
     "lib/assistant-asr-worker.js": "00cb3a654674",
     "lib/assistant-core.js": "096c40d9662e",
@@ -673,7 +673,7 @@ const PRECACHE = {
     "lib/characters.js": "114ecb59805c",
     "lib/color-match.js": "ffc2fe957050",
     "lib/desk-sky.js": "f7bbbe5530f2",
-    "lib/desk.js": "3a179f042754",
+    "lib/desk.js": "a65e84774d85",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "09da931ef5cb",
     "lib/dom.js": "0d94bceded40",

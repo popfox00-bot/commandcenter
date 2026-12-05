@@ -147,10 +147,11 @@ test('Desk: the monitors touch; opening an app asks how (the best fit first); mo
   await full.getByRole('button', { name: '‹ Desk' }).waitFor(); assert.equal(await full.getAttribute('data-app'), 'rap');
   await page.keyboard.press('Escape'); await full.waitFor({ state: 'hidden' });
   // Each choice noted, on this device only.
+  await page.waitForFunction(async () => ((await (await import('./lib/idb.js')).idb.get('desk.usage')) ?? []).filter((u) => u.ev === 'exit-full').length === 2);
   const used = await page.evaluate(async () => (await (await import('./lib/idb.js')).idb.get('desk.usage')) ?? []);
   const opens = used.filter((u) => u.ev === 'open');
   assert.deepEqual(opens.map((u) => [u.app, u.suggested, u.chosen]), [['calculator', 1, 1], ['gta', 2, 2], ['rap', 1, 'full']]);
-  assert.ok(used.some((u) => u.ev === 'split') && used.some((u) => u.ev === 'full' && u.app === 'gta') && used.filter((u) => u.ev === 'exit-full').length === 2);
+  assert.ok(used.some((u) => u.ev === 'split') && used.some((u) => u.ev === 'full' && u.app === 'gta') && used.filter((u) => u.ev === 'exit-full').length === 2, JSON.stringify(used.map((u) => [u.ev, u.app])));
   assert.ok(opens.every((u) => u.w === 1600 && u.monW > 200));
   assert.deepEqual(errors, []);
   await context.close();

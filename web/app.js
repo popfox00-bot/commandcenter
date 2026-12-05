@@ -170,7 +170,7 @@ async function route() {
   const inVault = view === 'app' && (app.id === 'hidden' || isLocked(app));
   if (!(view === 'app' && app.id === 'socials')) showBg(null);
   if (inVault && hiddenOpen()) { const here = location.hash; loadBg('vault').then((b) => { if (location.hash === here && hiddenOpen()) showBg(b); }); }
-  if (view === 'app' && !mountedApp) mountedApp = await mountInto($('#app-host'), app, app.id);
+  if (view === 'app' && !mountedApp) { const m = await mountInto($('#app-host'), app, app.id); if (m.stale) return; mountedApp = m; }
   // (Its look: a banner along its top and a backdrop behind it (lib/scenes.js); none on Home or Jobs.)
   await showScene(view === 'app' ? app : null);
   if (view !== 'app') document.title = view === 'home' ? 'Command Center' : `${$('#title').textContent} · Command Center`;
@@ -186,11 +186,14 @@ async function showScene(app) {
 }
 /** Load a tool/app module and mount it; returns { id, unmount } (unmount may be null). */
 async function mountInto(host, entry, id) {
+  // (Two routes close together: only the last one asked mounts its app here, so it's never there twice.)
+  const turn = (host.ccMount = (host.ccMount ?? 0) + 1);
   host.replaceChildren(el('p', { class: 'muted center', text: 'Loading…' }));
   document.title = `${entry.name} · Command Center`;
   try {
     const mod = await entry.load();
     await cssReady(); // (its own style sheet in first: nothing shown unstyled)
+    if (host.ccMount !== turn) return { id, unmount: null, stale: true };
     host.replaceChildren();
     const unmount = mod.mount(host);
     return { id, unmount: typeof unmount === 'function' ? unmount : null };

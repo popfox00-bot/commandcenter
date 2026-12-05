@@ -26,11 +26,14 @@ export function spanFor(i, n, free = () => true) {
   return i === 0 ? [0, 1] : i === 2 ? [1, 2] : free(0) || !free(2) ? [0, 1] : [1, 2];
 }
 /** A use of the desk noted (appended, the last 2,000 kept; on this device only). */
-export async function noteUse(e) {
-  try {
-    const { idb } = await import('./idb.js'); const list = (await idb.get(USAGE)) ?? [];
-    list.push({ at: Date.now(), w: innerWidth, h: innerHeight, ...e }); await idb.set(USAGE, list.slice(-2000));
-  } catch { /* not kept */ }
+let noting = Promise.resolve();
+export function noteUse(e) {
+  const entry = { at: Date.now(), w: innerWidth, h: innerHeight, ...e };
+  // (One at a time, so two close together don't overwrite each other.)
+  noting = noting.then(async () => {
+    try { const { idb } = await import('./idb.js'); const list = (await idb.get(USAGE)) ?? []; list.push(entry); await idb.set(USAGE, list.slice(-2000)); } catch { /* not kept */ }
+  });
+  return noting;
 }
 export const ALARM = 'cc.desk.alarm'; // { time: 'HH:MM', on, rung (the day it last rang), snooze (ms) }
 export const isDeskWidth = () => typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
@@ -147,7 +150,7 @@ export function startDesk(o) {
     fullOff?.(); fullOff = null;
     const host = el('div', { class: 'desk-full-host' });
     fill(fullBox, el('header', { class: 'desk-full-head' }, el('button', { type: 'button', class: 'btn desk-full-back', text: '‹ Desk', onclick: () => exitFull() }), el('strong', { text: app.name })), host);
-    fullBox.hidden = false; root.classList.add('full-on'); st.full = hash ?? `page:${app.id}`; keep(st);
+    fullBox.dataset.app = app.id; fullBox.hidden = false; root.classList.add('full-on'); st.full = hash ?? `page:${app.id}`; keep(st);
     if (!hash) { host.append(el('iframe', { class: 'dscreen-frame', src: app.href, title: app.name, allow: 'fullscreen; clipboard-write; autoplay' })); fullOff = () => {}; }
     else { const m = await o.mountInto(host, app, app.id); fullOff = () => m?.unmount?.(); }
     fullBox.dataset.app = app.id; document.title = `${app.name} · Command Center`;
@@ -179,7 +182,7 @@ export function startDesk(o) {
   }
   async function open(i, app, hash) {
     const s = screens[i];
-    if (s.mounted?.id !== app.id) { s.mounted?.unmount?.(); s.mounted = null; s.node.classList.add('has-app'); s.mounted = await o.mountInto(s.host, app, app.id); }
+    if (s.mounted?.id !== app.id) { s.mounted?.unmount?.(); s.mounted = null; s.node.classList.add('has-app'); const m = await o.mountInto(s.host, app, app.id); if (m.stale) return; s.mounted = m; }
     s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = hash; keep(st); fitMark(s);
     // (Its look inside the monitor: its backdrop.)
     import('./scenes.js').then((m) => { const k = m.sceneKey(app.id, hash); if (k) s.node.dataset.scene = k; else delete s.node.dataset.scene; }).catch(() => {});

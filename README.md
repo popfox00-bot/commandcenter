@@ -2081,6 +2081,8 @@ biome, the kind of temple, shipwreck, ruined portal, ocean ruins or mineshaft…
 (untouched)**, Found, **Looted** and Built; Shipwreck, Ruined Portal, Ocean Ruins, Trail Ruins, Mineshaft and Buried
 Treasure are categories. Hovering a marker shows its variant and a colour-coded status tag. WorldAtlas's accent follows
 the dimension: green (Overworld), red (Nether), purple (End).
+The category lists (marker form, list filter, legend) show only what can be in the dimension; your own categories show
+in all three.
 
 ### Farms
 

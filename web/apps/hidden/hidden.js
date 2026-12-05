@@ -27,13 +27,28 @@ export function mount(host) {
       el('span', { class: 'vault-case-lid', 'aria-hidden': 'true' }), el('span', { class: `app-icon tint-${a.tint} vault-case-icon`, 'aria-hidden': 'true', text: a.icon }),
       el('span', { class: 'vault-case-name', text: a.name }), el('span', { class: 'vault-case-note', text: a.note }))));
     const scene = el('section', { class: 'vault', 'aria-label': 'Vault' },
-      el('div', { class: 'vault-top' }, vaultDoor(), el('div', { class: 'vault-title' }, el('h2', { class: 'hid-welcome', text: 'Vault' }), el('p', { class: 'small', text: `${list.length} apps, opened only while it's unlocked` }))),
+      el('div', { class: 'vault-top' }, vaultOpen(), el('div', { class: 'vault-title' }, el('h2', { class: 'hid-welcome', text: 'Vault' }), el('p', { class: 'small', text: `${list.length} apps, opened only while it's unlocked` }))),
       shelves);
     recentIn(scene, (href) => list.some((a) => a.href === href));
     box.replaceChildren(scene, el('section', { class: 'card hid-card vault-panel' },
       el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: '🔒 Lock', onclick: () => { lock(); ask(); location.hash = '#/'; } })),
       faceIdSetting(),
-      el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Background ' }), 'behind the Vault and its apps: a picture of yours, kept only on this phone.'), bgSetting('vault', 'Vault background', (b) => showBg(b)))));
+      el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Background ' }), 'behind the Vault and its apps: a picture of yours, kept only on this phone.'), bgSetting('vault', 'Vault background', (b) => showBg(b))),
+      el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Picture ' }), 'in the open safe, round: one of yours, kept only on this phone.'), bgSetting(PROFILE, 'Vault picture', (b) => showProfile(b)))));
+  }
+
+  // (Open: the door swung aside, and in the round doorway your picture (or a place for one).)
+  const PROFILE = 'vault-profile'; let hole = null; let holeUrl = '';
+  function showProfile(b) {
+    if (!hole) return; if (holeUrl) URL.revokeObjectURL(holeUrl); holeUrl = b ? URL.createObjectURL(b) : '';
+    hole.replaceChildren(b ? el('img', { src: holeUrl, alt: 'Vault picture' }) : el('span', { class: 'vault-hole-empty', 'aria-hidden': 'true', text: '👤' }));
+    hole.classList.toggle('has-pic', !!b);
+  }
+  function vaultOpen() {
+    hole = el('span', { class: 'vault-hole', role: 'img', 'aria-label': 'The open safe' });
+    const box = el('div', { class: 'vault-open' }, hole, vaultDoor());
+    showProfile(null); loadBg(PROFILE).then(showProfile).catch(() => {});
+    return box;
   }
 
   // (The safe's round door, swung open: its wheel, its bolts, its hinges.)

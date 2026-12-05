@@ -191,7 +191,7 @@ export function mount(host) {
     const update = () => {
       const job = l.jobId ? jobs.get(l.jobId) : null;
       title.textContent = job?.name ?? links.name(l);
-      sub.textContent = job ? (job.status === 'done' ? `${job.saved ? '✓ Saved' : 'Downloaded'} · ${[formatBytes(job.loaded), job.duration ? formatTime(job.duration) : ''].filter(Boolean).join(' · ')}` : job.error || { running: 'Downloading', waiting: 'Waiting for the others', paused: 'Paused' }[job.status] || '') : stateText(l);
+      sub.textContent = job ? (job.status === 'done' ? `${job.saved ? (job.cleared ? '✓ Saved · erased from the app' : '✓ Saved') : 'Downloaded'} · ${[formatBytes(job.loaded), job.duration ? formatTime(job.duration) : ''].filter(Boolean).join(' · ')}` : job.error || { running: 'Downloading', waiting: 'Waiting for the others', paused: 'Paused' }[job.status] || '') : stateText(l);
       sub.className = `small ${!l.check.ok || l.state === 'refused' || job?.error ? 'warn-text' : 'muted'}`;
       pb.node.hidden = !job || job.status === 'done';
       fillStrip();
@@ -211,9 +211,9 @@ export function mount(host) {
     const ready = q.filter((l) => !l.jobId && (l.state === 'ready' || l.state === 'blocked'));
     const going = jobs.running();
     // Downloaded in the queue (the Now one too), each distinct file once.
-    const doneJobs = shown.map((l) => (l.jobId ? jobs.get(l.jobId) : null)).filter((j) => j?.status === 'done');
+    const doneJobs = shown.map((l) => (l.jobId ? jobs.get(l.jobId) : null)).filter((j) => j?.status === 'done' && !j.saved);
     const saveable = uniqueFiles(doneJobs);
-    const unsaved = saveable.some(({ item }) => !item.saved);
+    const unsaved = saveable.length > 0;
     fill(queueHead,
       ready.length ? el('button', { class: 'btn primary', text: `⬇️ Download all (${ready.length})`, title: 'Smallest first, a few at once while that\'s quicker', onclick: async () => {
         // Smallest first: the quickest are done first (the size not known: last).
@@ -229,12 +229,33 @@ export function mount(host) {
         b.disabled = false;
         if (n) flashQueue(`✓ Saved ${n} file${n === 1 ? '' : 's'} to the phone.`);
       } }) : null,
-      el('a', { class: 'btn ghost', href: '#/downloads', text: '+ Add link' }));
+      el('a', { class: 'btn ghost', href: '#/downloads', text: '+ Add link' }),
+      q.length ? el('button', { class: 'btn ghost dl-clear-all', text: '🗑 Clear all', onclick: () => clearQueue() }) : null,
+      queueSize);
+    drawQueueSize();
     const key = (l) => `${l === cur ? 'now:' : ''}${l.id}`;
     fill(queueList, shown.length ? shown.map((l) => (rows.get(key(l)) ?? rows.set(key(l), row(l, l === cur)).get(key(l))).node) : el('p', { class: 'muted small', text: 'Nothing here yet. Paste a link on Download, then tap + Queue to add the next.' }),
       going > 1 ? el('p', { class: 'small muted', text: `${going} downloading at once: they share the connection.` }) : null);
     for (const l of shown) rows.get(key(l)).update();
     q.forEach((l, i) => rows.get(key(l)).setNum(i + 1));
+  }
+  // (What the queue's downloads take on the phone now, live; a saved one's copy is erased, so it's nothing.)
+  const queueSize = el('p', { class: 'small muted dl-qsize', 'aria-live': 'polite' });
+  function drawQueueSize() {
+    const list = [links.current(), ...links.queue()].filter(Boolean).map((l) => (l.jobId ? jobs.get(l.jobId) : null)).filter(Boolean);
+    const n = jobs.sizeOf(list); const going = list.some((j) => j.status === 'running');
+    queueSize.textContent = list.length ? `${formatBytes(n)} downloaded in the queue on this phone${going ? ' (and counting)' : ''}` : '';
+    queueSize.hidden = !list.length;
+  }
+  /** Clear all: every link out of the queue, and what they downloaded (not saved yet) erased from the phone, checked. */
+  async function clearQueue() {
+    const q = links.queue(); const js = q.map((l) => (l.jobId ? jobs.get(l.jobId) : null)).filter((j) => j && !j.cleared);
+    const size = jobs.sizeOf(js);
+    if (!confirm(`Clear all ${q.length} from the queue?${js.length ? ` What they downloaded (${formatBytes(size)}, not saved to the phone yet) is erased from this phone too.` : ''}`)) return;
+    for (const l of [...q]) links.remove(l);
+    flashQueue('Clearing… erasing the downloads from this phone.');
+    const r = await jobs.clearAll(js);
+    flashQueue(r.left ? `⚠️ Cleared the queue, but part of ${r.removed === 1 ? 'a download' : 'the downloads'} couldn't be erased from this phone yet (${r.left} piece${r.left === 1 ? '' : 's'} left). Try Clear all in History.` : `✓ Queue cleared${js.length ? `: ${formatBytes(r.freed)} erased from this phone` : ''}.`);
   }
   function showQueueItem(id) {
     const l = id ? links.get(id) : null;
@@ -273,6 +294,7 @@ export function mount(host) {
   }));
   let lastStates = '';
   offs.push(jobs.subscribe((j) => {
+    drawQueueSize();
     if (!j || j.status === 'done') { renderQueue(); return; }
     for (const [, r] of rows) r.update();
     const states = jobs.list().map((x) => x.status).join();

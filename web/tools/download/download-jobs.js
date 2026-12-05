@@ -37,6 +37,8 @@ function createJobs() {
     // Ones that were going when the app closed carry on; ones waiting their turn wait.
     for (const j of jobs) if (j.status === 'running') run(j);
     pump();
+    // (Saved to the phone but not cleared yet (the app closed first): cleared now.)
+    for (const j of jobs) if (j.saved && !j.cleared) purge(j);
   })();
 
   // How fast it goes on this connection, one download alone and several together (bytes/s,
@@ -88,6 +90,23 @@ function createJobs() {
     jobs.unshift(job); await save(job); onChange(null);
     if (wait || after) pump(); else run(job);
     return job;
+  }
+
+  /**
+   * Saved to the phone, so the app's copy is no longer needed: its file erased from storage for good (the record stays,
+   * marked cleared, so the queue and History say it was saved). `after` ms first (a download the browser is still
+   * copying from storage). Checked afterwards: pending while it goes, failed if any of it is left.
+   */
+  async function purge(job, after = 0) {
+    if (job.cleared === true || job.clearing) return;
+    job.clearing = true; changed(job);
+    if (after) await new Promise((r) => setTimeout(r, after));
+    try {
+      await store.clear(job.id);
+      if (await store.left([job.id])) throw new Error('left');
+      job.cleared = true; job.clearError = ''; job.pieces = 0;
+    } catch { job.clearError = 'Couldn\'t erase it from the phone yet: tried again next time the app opens.'; }
+    job.clearing = false; await save(job).catch(() => {}); changed(job);
   }
 
   /** Bytes it has so far (stored and on the way). */
@@ -177,7 +196,7 @@ function createJobs() {
     pause(job) { if (job.status === 'waiting') { job.status = 'paused'; save(job); changed(job); } else live.get(job.id)?.ctrl.abort(); },
     resume(job) { run(job); },
     /** Saved to the phone (Save to phone went through): shown filled in green in the queue. */
-    async markSaved(job) { job.saved = true; await save(job); changed(job); },
+    async markSaved(job, { after = 0 } = {}) { job.saved = true; await save(job); changed(job); purge(job, after); },
     /** Removed, with what it stored: nothing of it is kept anywhere. */
     async remove(job) {
       const l = live.get(job.id); if (l) { l.ctrl.abort(); while (live.has(job.id)) await new Promise((r) => setTimeout(r, 30)); }
@@ -185,12 +204,23 @@ function createJobs() {
       await store.clear(job.id, { record: true });
       jobs = jobs.filter((j) => j !== job); onChange(null);
     },
-    /** All of them removed. */
-    async clearAll() { for (const j of [...jobs]) await this.remove(j); },
+    /**
+     * All of them removed (`only`: just those), then checked: → { removed, left (pieces still stored: 0 when every
+     * file is erased), freed (bytes) }.
+     */
+    async clearAll(only = null) {
+      const list = [...(only ?? jobs)]; const freed = list.reduce((n, j) => n + (j.cleared ? 0 : j.loaded), 0); const ids = list.map((j) => j.id);
+      for (const j of list) { try { await this.remove(j); } catch { /* checked below */ } }
+      return { removed: list.length, left: await store.left(ids), freed };
+    },
+    /** Whether a download's file has been erased (saved, then cleared): 'cleared' | 'clearing' | 'failed' | ''. */
+    clearState: (job) => (job.cleared ? 'cleared' : job.clearing ? 'clearing' : job.clearError ? 'failed' : ''),
     /** Its file (named `name`, or its own name), joined from its stored pieces: no copy made. */
     file: (job, name = job.name) => store.file(job, name, MIME[job.kind] ?? 'video/mp4'),
     /** All they take on the phone. */
-    used: () => jobs.reduce((s, j) => s + j.loaded, 0),
+    used: () => jobs.reduce((s, j) => s + (j.cleared ? 0 : j.loaded), 0),
+    /** What these take on the phone now (downloading ones too; cleared ones nothing). */
+    sizeOf: (list) => list.reduce((s, j) => s + (j && !j.cleared ? loadedOf(j) : 0), 0),
     memoryOnly: () => store.memoryOnly(),
   };
 }

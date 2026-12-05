@@ -16,8 +16,10 @@ import { progressBar, jobButtons, jobState, jobMessage, fingerprint, partPicker 
 export function historyView(host, { jobs, onAgain }) {
   const head = el('div', { class: 'row dl-hist-head' });
   const list = el('div', { class: 'dl-list' });
+  // (After Clear all: whether every file really was erased from the phone; pending while it goes.)
+  const cleared = el('p', { class: 'small dl-cleared-note', role: 'status', hidden: true });
   const note = el('p', { class: 'muted small', hidden: true, text: 'Storage isn\'t available here (a private window?): downloads only last until the app is closed.' });
-  fill(host, head, note, list,
+  fill(host, head, cleared, note, list,
     about('Kept on this phone until you remove them (✕ or Clear all), which deletes the file and its link.'));
   jobs.memoryOnly().then((m) => { note.hidden = !m; });
   const cards = new Map();
@@ -25,7 +27,14 @@ export function historyView(host, { jobs, onAgain }) {
   function renderHead() {
     const n = jobs.list().length;
     fill(head, el('h3', { class: 'dl-list-head', text: n ? `${n} download${n === 1 ? '' : 's'} · ${formatBytes(jobs.used())} on this phone` : 'History' }),
-      n ? el('button', { class: 'btn ghost small-btn', text: '🗑 Clear all', onclick: async () => { if (confirm(`Remove all ${n} downloads? Their files are deleted from this phone.`)) await jobs.clearAll(); } }) : null);
+      n ? el('button', { class: 'btn ghost small-btn dl-clear-all', text: '🗑 Clear all', onclick: () => clearAll(n) }) : null);
+  }
+  async function clearAll(n) {
+    if (!confirm(`Remove all ${n} downloads? Their files are erased from this phone.`)) return;
+    cleared.hidden = false; cleared.className = 'small dl-cleared-note pending'; cleared.textContent = `⏳ Erasing ${n} download${n === 1 ? '' : 's'} from this phone…`;
+    const r = await jobs.clearAll();
+    if (r.left) { cleared.className = 'small dl-cleared-note warn-text'; cleared.textContent = `⚠️ History cleared, but part of the downloaded data couldn't be erased from this phone (${r.left} piece${r.left === 1 ? '' : 's'} still stored). Tap Clear all again, or reopen the app to retry.`; return; }
+    cleared.className = 'small dl-cleared-note ok'; cleared.textContent = `✓ Cleared. ${r.freed ? `All downloaded data (${formatBytes(r.freed)}) has been erased from this phone` : 'Nothing downloaded was left on this phone'}: checked, none of it remains.`;
   }
   function render() {
     const all = jobs.list();
@@ -63,7 +72,7 @@ export function historyView(host, { jobs, onAgain }) {
       // More: where it's from and when, its details, its fingerprint, a part, again.
       const kv = (k, v) => (v ? el('div', { class: 'dl-kv' }, el('span', { class: 'muted', text: k }), el('span', { text: v })) : null);
       const again = [];
-      if (done && (job.kind === 'mp4' || job.kind === 'mov') && !job.part) again.push(el('button', { class: 'btn', text: '✂️ Save a part', onclick: () => partFromFile(job, extra) }));
+      if (done && !job.saved && (job.kind === 'mp4' || job.kind === 'mov') && !job.part) again.push(el('button', { class: 'btn', text: '✂️ Save a part', onclick: () => partFromFile(job, extra) }));
       if (done || job.status === 'failed') again.push(el('button', { class: 'btn ghost', text: '⟳ Download again', onclick: () => onAgain(job.url) }));
       fill(moreBody,
         el('div', { class: 'dl-kvs' },

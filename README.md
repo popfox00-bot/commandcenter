@@ -54,7 +54,8 @@ its own tab bar.
   [QR codes](#qr--barcode): scan with a link safety check before anything opens, make your own).
   Converted images have an **Edit** button (opens the photo editor) and converted PDFs a **Write on
   it** button. **[Draw](#draw)** is a sketching canvas that saves to Photos or to Saved Files.
-- **The Vault** holds **[Downloads](#downloads)** (a video from a link, with a queue and a history; it needs
+- **The Vault**, while it's open, shows its round door swung aside and, in the doorway, a round picture of yours (set
+  under the shelves, like its background; kept only on this phone). It holds **[Downloads](#downloads)** (a video from a link, with a queue and a history; it needs
   a connection), **[FM](#fm-facemask)** (face swaps), **[Reverse Fill](#reverse-fill)** (take a label, logo or
   stain off a surface), **[Fashion](#fashion)** (put a top, pants, a hat or shoes from one photo onto the person in
   another), **[Saved Files](#saved-files)** (your own Google Drive folder) and Reader, each opened straight from it.
@@ -519,7 +520,16 @@ A blank canvas to sketch and design on (**Draw** on the home screen):
   otherwise it starts over). Each has its **fingerprint** (SHA-256, worked out as it downloads: tap
   it to see it all; paste one from the site to check ✓ / ✗), its **details** read from the file
   (picture size, frame rate, codecs, sound, bitrate), **💾 Save to phone**, **✂️ Save a part** of a
-  downloaded MP4 (cut on the phone), **⟳ Download again**, **✕** to remove it, and **🗑 Clear all**.
+  downloaded MP4 (cut on the phone), **⟳ Download again**, **✕** to remove it, and **🗑 Clear all**. After Clear all it
+  checks the app's storage and says so: every downloaded file erased (and how much), or what couldn't be (still
+  stored), with ⏳ while it's erasing.
+- **Saved means erased:** once a download is saved to the phone (the share sheet's Save, a download on a computer, every
+  part of one saved in parts, or Save all), the app's copy is erased from its storage for good (a minute later for a
+  computer's download, which reads it from storage as it goes), checked afterwards. Its record stays, marked
+  **✓ Saved to the phone · erased from the app** (or why it couldn't be, tried again when the app next opens).
+- **Queue:** the size its downloads take on the phone right now ("2.35 GB downloaded in the queue on this phone",
+  live as they download), and **🗑 Clear all**: every link out of the queue and what they downloaded (not saved yet)
+  erased, checked, with what was freed.
 
 **🔎 Find videos on a page** (a switch, off by default): with it on, a link that isn't a video file
 is taken as a web page. It's checked (https, not your own network, not a scam), then sent to **your
@@ -1252,6 +1262,9 @@ ZIP lookup: Zippopotam.us.
 
 ### Sports
 
+Each game and team card shows its league's badge in its top right corner (NFL, NBA, NHL, MLB, MLS, WNBA, NCAA, EPL; drawn in
+the app, `lib/league.js`, not the leagues' own logos), on the home card and the desk's phone too.
+
 A **calendar of the games**: a **week** view by default (the view you pick is remembered), as a
 list focused on **today**: today at the top, the week before above it (grayed, fading the further
 back it goes, a scroll up), and the next two weeks below (softer, still easy to read). **Day** (each
@@ -1925,8 +1938,17 @@ keeps and won't export. From them it computes:
 In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated desk, all on one screen.
 - **Three monitors** on the desk: Productivity, Creativity and Games (as the home screen groups apps, your moves
   included), each with its own app open at once. An app opens on its group's monitor and the others stay as they are.
-  Apps that are pages of their own (Games, Trade Desk…) open inside their monitor. Each monitor has ‹ back to its apps
-  and ⤢ to make it wider. What's open is kept after a reload, and Home (the Dock's middle button) clears them.
+  Apps that are pages of their own (Games, Trade Desk…) open inside their monitor. The monitors touch, side by side.
+  What's open is kept after a reload, and Home (the Dock's middle button) clears them.
+  - **Opening an app** from a monitor asks how: **Open with 1, 2 or 3 monitors**, or **Full Screen**, the one that fits
+    it best for the screen's width marked **Fits best** (from about how wide each app needs to be, `NEED` in `desk.js`).
+  - **Joining monitors**: the buttons at the top right (Separate, 1 + 2, 2 + 3, 1 + 2 + 3) make the monitor with the app
+    as wide as those joined; Separate puts them back.
+  - **‹ Apps** is big while the app fits its monitor; when it doesn't, **⛶** (full screen) is picked out. **Full screen**
+    puts the app over the whole desk, a page of its own; **‹ Desk** (or Escape) goes back.
+  - Each of these choices is noted on this device only (`desk.usage` in its storage: the app, the screen's and a
+    monitor's width, the view suggested and the one chosen, monitors joined or separated, full screen and back; the
+    last 2,000). Nothing is done with it yet; it's kept to make the choice automatic later.
 - **A window behind the monitors** (`desk-sky.js`): the sky as it is now where you are, from your Weather place.
   - Its colour follows the sun's height (NOAA's approximations): night with stars, dawn, day, dusk. The sun crosses
     the window and the moon shows at night.
@@ -1941,6 +1963,8 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
   - A phone on a stand, behind the clock and above it: Sports. Today's games of your teams (live ones first, with the
     score and the TV channel), or else the next or latest game; tap a game to open it.
 - No Updates card on the monitors: its weather, calendar and sports are on the window, the calendar and the phone.
+- **🔐 Admin** (at the top, on the phone's home screen too): **Storage** opens the Vault and **Apps** opens Socials'
+  accounts, each asking its own password (or Face ID), without going through each app's own Admin.
 - The Dock and every app work as on the phone, and phones keep the phone layout.
 
 ## Each app's look

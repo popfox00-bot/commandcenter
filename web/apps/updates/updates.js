@@ -4,6 +4,7 @@
 // straight from public sources on the phone; no setup needed. Push notifications for the same things
 // come from the weather-alerts and sports jobs. Routes: #/weather, #/sports.
 
+import { leagueBadge } from '../../lib/league.js';
 import { el, store, about } from '../../lib/dom.js';
 import * as W from './weather-core.js';
 import * as S from './sports-core.js';
@@ -415,7 +416,9 @@ export function mount(host, { only = 'weather' } = {}) {
       const score = live || (done && us.score != null) ? el('span', { class: 'upd-score', 'aria-label': `${us.abbr} ${us.score ?? 0}, ${them.abbr} ${them.score ?? 0}` }, scoreRow(us, ahead(us, them)), scoreRow(them, ahead(them, us))) : null;
       const extra = view === 'day' ? [g.tv && `📺 ${g.tv}`, !done && g.odds?.details && `Line: ${g.odds.details}${g.odds.overUnder ? `, O/U ${g.odds.overUnder}` : ''}`, g.venue && `📍 ${g.venue}`].filter(Boolean) : [g.tv && `📺 ${g.tv}`].filter(Boolean);
       const statsBtn = live || done ? el('button', { type: 'button', class: `btn small-btn ghost upd-stats-btn${open.has(g.id) ? ' active' : ''}`, 'aria-label': `Stats: ${us.abbr} ${at} ${them.abbr}`, text: '📊', onclick: () => gameStats(g, t) }) : null;
-      return el('div', { class: `cal-item upd-game${live ? ' upd-live' : ''}${done ? ' upd-done' : ''}${g.id === focusId ? ' upd-focus' : ''}`, 'data-game': g.id, style: { borderLeftColor: live ? '#dc2626' : color } },
+      // (Its league's badge in the top right corner.)
+      const lb = leagueBadge(t.league ?? g.league, { small: true }); lb?.classList.add('corner');
+      return el('div', { class: `cal-item upd-game has-league${live ? ' upd-live' : ''}${done ? ' upd-done' : ''}${g.id === focusId ? ' upd-focus' : ''}`, 'data-game': g.id, 'data-league': t.league ?? g.league ?? '', style: { borderLeftColor: live ? '#dc2626' : color } }, lb,
         el('span', { class: 'cal-time small upd-status' }, ...status),
         el('span', { class: 'cal-what' },
           el('span', { class: 'upd-game-head' }, badge, el('strong', { text: `${at} ${them.short || them.name || them.abbr}` }), t.local ? el('span', { class: 'muted small', text: 'local' }) : null, t.prime || g.primetime ? el('span', { class: 'upd-prime small', text: `📺 Primetime · ${t.league === 'nba' ? 'NBA' : 'NFL'}` }) : null),
@@ -439,7 +442,8 @@ export function mount(host, { only = 'weather' } = {}) {
       if (d?.error) lines.push(el('p', { class: 'small bad-text', text: `Couldn't refresh: ${d.error}` }));
       if (!d) lines.push(el('p', { class: 'small muted', text: 'Loading…' }));
       const sub = [S.LEAGUES[t.league]?.name, info?.record, info?.standing, t.local ? `${t.miles} mi away` : ''].filter(Boolean).join(' · ');
-      return el('article', { class: `card upd-team${t.local ? ' upd-local' : ''}`, style: { borderLeftColor: color } },
+      const lb = leagueBadge(t.league); lb?.classList.add('corner');
+      return el('article', { class: `card upd-team has-league${t.local ? ' upd-local' : ''}`, 'data-league': t.league, style: { borderLeftColor: color } }, lb,
         el('div', { class: 'card-head' },
           el('div', { class: 'upd-team-head' },
             el('span', { class: 'upd-badge', style: { background: color, color: info?.alt && info.alt.toLowerCase() !== color.toLowerCase() ? info.alt : '#fff' }, text: info?.abbr ?? String(t.team).toUpperCase() }),

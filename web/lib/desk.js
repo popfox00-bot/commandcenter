@@ -6,10 +6,32 @@
 // calendar (today, and what's coming up from Calendar) and a phone on a stand (Sports: today's games, live scores).
 // What the phone's Updates card shows is on the desk itself: the weather in the window, events on the calendar, games
 // on the phone. The Dock along the bottom and every app work as on the phone.
-import { el, store } from './dom.js';
+import { el, fill, store } from './dom.js';
 import { skyWindow } from './desk-sky.js';
+import { leagueBadge } from './league.js';
 
-const STATE = 'cc.desk'; // (session: each monitor's app)
+const STATE = 'cc.desk'; // (session: each monitor's app, which monitors are joined)
+/** Where the desk's use is kept (this device only, nothing done with it yet): each app opened, the view suggested and chosen. */
+export const USAGE = 'desk.usage';
+/**
+ * About how wide each app needs to be to show without squeezing (CSS px); others ~360 (phone-sized). From it: the view
+ * suggested when an app is opened (one monitor, two, three, or full screen).
+ */
+export const NEED = { world: 720, gta: 720, worldtrivia: 640, lawschool: 720, garage: 640, draw: 820, files: 760, calendar: 720, minecraft: 620, mapart: 640, mcdesign: 640, tradedesk: 900, inkling: 820, games: 440, socials: 460, fm: 760, refill: 760, fashion: 760, downloads: 520, reader: 640, sports: 620, weather: 560, updates: 620 };
+/** The view that fits `need` px best with monitors `w` px wide: 1, 2 or 3 monitors, or 'full'. */
+export const fitFor = (need, w) => (need <= w ? 1 : need <= 2 * w ? 2 : need <= 3 * w ? 3 : 'full');
+/** Which monitors join to give monitor `i` `n` of them (of 3): [first, last]; null for one. `free(j)`: monitor j has nothing open. */
+export function spanFor(i, n, free = () => true) {
+  if (n <= 1) return null; if (n >= 3) return [0, 2];
+  return i === 0 ? [0, 1] : i === 2 ? [1, 2] : free(0) || !free(2) ? [0, 1] : [1, 2];
+}
+/** A use of the desk noted (appended, the last 2,000 kept; on this device only). */
+export async function noteUse(e) {
+  try {
+    const { idb } = await import('./idb.js'); const list = (await idb.get(USAGE)) ?? [];
+    list.push({ at: Date.now(), w: innerWidth, h: innerHeight, ...e }); await idb.set(USAGE, list.slice(-2000));
+  } catch { /* not kept */ }
+}
 export const ALARM = 'cc.desk.alarm'; // { time: 'HH:MM', on, rung (the day it last rang), snooze (ms) }
 export const isDeskWidth = () => typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
 
@@ -22,7 +44,7 @@ export function startDesk(o) {
   if (!isDeskWidth()) return null;
   document.body.classList.add('desk-on');
   const cats = o.categories.slice(0, 3);
-  const read = () => { try { return { screens: [null, null, null], ...(JSON.parse(sessionStorage.getItem(STATE)) ?? {}) }; } catch { return { screens: [null, null, null] }; } };
+  const read = () => { try { return { screens: [null, null, null], span: null, ...(JSON.parse(sessionStorage.getItem(STATE)) ?? {}) }; } catch { return { screens: [null, null, null], span: null }; } };
   const keep = (s) => { try { sessionStorage.setItem(STATE, JSON.stringify(s)); } catch { /* private mode */ } };
   const st = read();
   const root = el('section', { id: 'desk', class: 'desk', 'aria-label': 'Desk' });
@@ -48,28 +70,102 @@ export function startDesk(o) {
   drawLabel(); setInterval(drawLabel, 60_000); addEventListener('storage', (e) => { if (/^cc\.updates\./.test(e.key ?? '')) drawLabel(); });
 
   // ---- the monitors ----
-  const row = el('div', { class: 'desk-monitors' }); root.append(row);
+  // (Side by side, touching. Above them: join monitors (1+2, 2+3, 1+2+3) into one, or keep them separate.)
+  const join = el('div', { class: 'segmented desk-join', role: 'radiogroup', 'aria-label': 'Monitors' });
+  const row = el('div', { class: 'desk-monitors' }); root.append(join, row);
   const screens = cats.map(([id, name], i) => {
     const host = el('div', { class: 'dscreen-host' });
     const title = el('span', { class: 'dscreen-app' }); const back = el('a', { class: 'dscreen-back', href: '#/', 'aria-label': `${name}: its apps`, text: '‹' });
     const mon = el('div', { class: 'dmon', 'data-monitor': String(i + 1) });
-    const wide = el('button', { type: 'button', class: 'icon-btn dscreen-wide', 'aria-label': `A wider monitor for ${name}`, 'aria-pressed': 'false', text: '⤢', onclick: () => { const on = mon.classList.toggle('wide'); wide.setAttribute('aria-pressed', String(on)); } });
+    const full = el('button', { type: 'button', class: 'icon-btn dscreen-full', 'aria-label': `Full screen: the app on ${name}`, title: 'Full screen', text: '⛶', hidden: true, onclick: () => { const s = screens[i]; const app = s.mounted && o.apps.find((a) => a.id === s.mounted.id); if (app) { noteUse({ ev: 'full', app: app.id, from: spanSize(i) }); fullScreen(app, st.screens[i]?.startsWith('page:') ? null : st.screens[i], i); } } });
     const node = el('section', { class: 'dscreen', 'data-screen': String(i + 1), 'aria-label': `${name} screen` },
-      el('header', { class: 'dscreen-head' }, back, el('strong', { class: 'dscreen-name', text: name }), title, el('span', { class: 'grow' }), wide), host);
+      el('header', { class: 'dscreen-head' }, back, el('strong', { class: 'dscreen-name', text: name }), title, el('span', { class: 'grow' }), full), host);
     back.addEventListener('click', (e) => { e.preventDefault(); close(i); });
     mon.append(el('div', { class: 'dmon-bezel' }, node, el('span', { class: 'dmon-led', 'aria-hidden': 'true' })), el('span', { class: 'dmon-neck', 'aria-hidden': 'true' }), el('span', { class: 'dmon-foot', 'aria-hidden': 'true' }));
     row.append(mon);
-    return { i, id, name, node, host, title, back, mounted: null };
+    return { i, id, name, node, host, title, back, full, mon, mounted: null };
   });
+
+  // ---- monitors joined: one of them (the one with the app) as wide as all of them, the others out of the way ----
+  const spanSize = (i) => (st.span && i >= st.span[0] && i <= st.span[1] ? st.span[1] - st.span[0] + 1 : 1);
+  const ownerOf = (sp) => { const inSpan = screens.slice(sp[0], sp[1] + 1); return (inSpan.find((x) => x.node.classList.contains('current') && x.mounted) ?? inSpan.find((x) => x.mounted) ?? inSpan[0]).i; };
+  function applySpan() {
+    const sp = st.span; const owner = sp ? (st.owner ?? ownerOf(sp)) : -1;
+    for (const x of screens) {
+      const inSpan = sp && x.i >= sp[0] && x.i <= sp[1];
+      x.mon.hidden = !!inSpan && x.i !== owner; x.mon.style.flexGrow = inSpan && x.i === owner ? String(sp[1] - sp[0] + 1) : '';
+      x.mon.classList.toggle('joined', !!inSpan && x.i === owner);
+    }
+    const visible = screens.filter((x) => !x.mon.hidden);
+    for (const x of screens) { x.mon.classList.toggle('first', x === visible[0]); x.mon.classList.toggle('last', x === visible.at(-1)); }
+    const cur = sp ? `${sp[0] + 1}+${sp[1] - sp[0] === 2 ? '2+3' : sp[1] + 1}` : 'sep';
+    fill(join, [['sep', 'Separate'], ['1+2', '1 + 2'], ['2+3', '2 + 3'], ['1+2+3', '1 + 2 + 3']].map(([k, t]) => el('button', { type: 'button', role: 'radio', class: `seg${cur === k ? ' active' : ''}`, 'aria-checked': String(cur === k), 'aria-label': k === 'sep' ? 'Separate monitors' : `Join monitors ${t}`, text: t, onclick: () => setSpan(k === 'sep' ? null : k === '1+2' ? [0, 1] : k === '2+3' ? [1, 2] : [0, 2], null, 'button') })));
+    for (const x of screens) fitMark(x);
+    clearTimeout(fitT); fitT = setTimeout(() => { for (const x of screens) fitMark(x); }, 320); // (once the monitors have grown)
+  }
+  let fitT = 0;
+  function setSpan(sp, owner = null, via = '') {
+    const before = st.span ? st.span.join('-') : '';
+    st.span = sp; st.owner = sp ? (owner ?? ownerOf(sp)) : null; keep(st); applySpan();
+    if (via && before !== (sp ? sp.join('-') : '')) noteUse({ ev: sp ? 'join' : 'split', span: sp ? sp[1] - sp[0] + 1 : 1, via, app: st.owner != null ? screens[st.owner].mounted?.id ?? null : null });
+  }
+  // (Whether the app on a monitor fits it: then ‹ back is big; if not, ⛶ full screen stands out.)
+  const monWidth = () => { const v = screens.find((x) => !x.mon.hidden && x.mon.style.flexGrow === ''); const r = (v ?? screens[0]).node.getBoundingClientRect(); return r.width || Math.max(320, (innerWidth - 400) / 3); };
+  function fitMark(x) {
+    const app = x.mounted && o.apps.find((a) => a.id === x.mounted.id); x.full.hidden = !app;
+    if (!app) { x.node.classList.remove('fits', 'squeezed'); return; }
+    const fits = needOf(app) <= x.node.getBoundingClientRect().width + 8;
+    x.node.classList.toggle('fits', fits); x.node.classList.toggle('squeezed', !fits); x.full.classList.toggle('primary', !fits);
+  }
+  const needOf = (app) => NEED[app.id] ?? NEED[app.parent] ?? 360;
+  addEventListener('resize', () => { for (const x of screens) fitMark(x); });
+
+  // ---- opening an app from a monitor: asked how (1, 2 or 3 monitors, or full screen), the best fit first ----
+  let pendingFull = null;
+  function askOpen(s, a, go) {
+    const w = monWidth(); const best = fitFor(needOf(a), w);
+    const pick = (choice) => {
+      pop.remove(); noteUse({ ev: 'open', app: a.id, need: needOf(a), monW: Math.round(w), suggested: best, chosen: choice, via: 'prompt' });
+      if (choice === 'full') { pendingFull = a; go(); return; }
+      setSpan(spanFor(s.i, choice, (j) => !screens[j].mounted), s.i); go();
+    };
+    const opt = (choice, text) => el('button', { type: 'button', class: `btn${choice === best ? ' primary' : ''}`, 'data-choice': String(choice), onclick: () => pick(choice) }, el('span', { text }), choice === best ? el('span', { class: 'fit-hint', text: 'Fits best' }) : null);
+    const pop = el('div', { class: 'desk-open-pop', role: 'dialog', 'aria-label': `Open ${a.name}` },
+      el('strong', { text: `Open ${a.name}` }),
+      opt(1, 'Open with 1 monitor'), opt(2, 'Open with 2 monitors'), opt(3, 'Open with 3 monitors'), opt('full', 'Full Screen'),
+      el('button', { type: 'button', class: 'btn ghost small-btn', text: 'Cancel', onclick: () => { pop.remove(); noteUse({ ev: 'open', app: a.id, suggested: best, chosen: null, via: 'prompt' }); } }));
+    document.querySelectorAll('.desk-open-pop').forEach((p) => p.remove());
+    s.node.append(pop); pop.querySelector('.btn.primary')?.focus();
+    pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') pop.remove(); });
+  }
+
+  // ---- full screen: the app over the whole desk, a page of its own; ‹ Desk back ----
+  const fullBox = el('section', { class: 'desk-full', 'aria-label': 'Full screen', hidden: true });
+  root.append(fullBox); let fullOff = null;
+  async function fullScreen(app, hash, fromScreen = null) {
+    if (fromScreen != null) { const s = screens[fromScreen]; s.mounted?.unmount?.(); s.mounted = null; st.screens[fromScreen] = null; launcher(s); }
+    fullOff?.(); fullOff = null;
+    const host = el('div', { class: 'desk-full-host' });
+    fill(fullBox, el('header', { class: 'desk-full-head' }, el('button', { type: 'button', class: 'btn desk-full-back', text: '‹ Desk', onclick: () => exitFull() }), el('strong', { text: app.name })), host);
+    fullBox.hidden = false; root.classList.add('full-on'); st.full = hash ?? `page:${app.id}`; keep(st);
+    if (!hash) { host.append(el('iframe', { class: 'dscreen-frame', src: app.href, title: app.name, allow: 'fullscreen; clipboard-write; autoplay' })); fullOff = () => {}; }
+    else { const m = await o.mountInto(host, app, app.id); fullOff = () => m?.unmount?.(); }
+    fullBox.dataset.app = app.id; document.title = `${app.name} · Command Center`;
+  }
+  function exitFull(go = true) {
+    if (fullBox.hidden) return; const id = fullBox.dataset.app; fullOff?.(); fullOff = null; fill(fullBox); fullBox.hidden = true; root.classList.remove('full-on'); st.full = null; keep(st);
+    noteUse({ ev: 'exit-full', app: id }); if (go && location.hash !== '#/') location.hash = '#/';
+  }
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !fullBox.hidden && !document.querySelector('dialog[open]')) exitFull(); });
 
   function launcher(s) {
     const apps = o.homeApps().filter((a) => o.catOf(a.id) === s.id);
     // (An app that's a page of its own (Games, Trade Desk…): opened inside this monitor.)
-    const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: a.href.startsWith('#/') ? null : (e) => { e.preventDefault(); page(s.i, a); } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
+    const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: (e) => { e.preventDefault(); askOpen(s, a, () => { if (!a.href.startsWith('#/')) { if (pendingFull) { pendingFull = null; fullScreen(a, null); } else page(s.i, a); } else if (location.hash === a.href) route(a, a.href); else location.hash = a.href; }); } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
     s.host.replaceChildren(el('div', { class: 'dscreen-home' }, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
     s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app'); delete s.node.dataset.scene;
   }
-  function close(i) { const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); }
+  function close(i) { const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); fitMark(s); }
   /** The monitor an app opens on: its group's (an app inside another: that one's). */
   function screenOf(app) {
     let a = app; for (let k = 0; k < 4 && a && !o.catOf(a.id) && a.parent; k++) a = o.apps.find((x) => x.id === a.parent);
@@ -79,17 +175,19 @@ export function startDesk(o) {
   function page(i, app) {
     const s = screens[i]; s.mounted?.unmount?.(); s.node.classList.add('has-app');
     s.host.replaceChildren(el('iframe', { class: 'dscreen-frame', src: app.href, title: app.name, allow: 'fullscreen; clipboard-write; autoplay' }));
-    s.mounted = { id: app.id, unmount: null }; s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = `page:${app.id}`; keep(st);
+    s.mounted = { id: app.id, unmount: null }; s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = `page:${app.id}`; keep(st); fitMark(s);
   }
   async function open(i, app, hash) {
     const s = screens[i];
     if (s.mounted?.id !== app.id) { s.mounted?.unmount?.(); s.mounted = null; s.node.classList.add('has-app'); s.mounted = await o.mountInto(s.host, app, app.id); }
-    s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = hash; keep(st);
+    s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = hash; keep(st); fitMark(s);
     // (Its look inside the monitor: its backdrop.)
     import('./scenes.js').then((m) => { const k = m.sceneKey(app.id, hash); if (k) s.node.dataset.scene = k; else delete s.node.dataset.scene; }).catch(() => {});
     for (const x of screens) x.node.classList.toggle('current', x === s);
     document.title = `${app.name} · Command Center`;
   }
+  // (Monitor i shows the app: if it's hidden inside joined monitors, it becomes the one shown.)
+  const show = (i) => { if (st.span && i >= st.span[0] && i <= st.span[1] && st.owner !== i) { st.owner = i; keep(st); applySpan(); } };
   function restore(i) { const h = st.screens[i]; if (h?.startsWith('page:')) { const pa = o.apps.find((a) => a.id === h.slice(5)); if (pa) { page(i, pa); return; } } const id = h?.split('/')[1]; const app = o.apps.find((a) => a.id === id && a.load); if (app) open(i, app, h); else launcher(screens[i]); }
 
   // ---- the desk: a phone on its stand (behind the clock), an alarm clock, a calendar ----
@@ -97,14 +195,16 @@ export function startDesk(o) {
 
   for (const s of screens) launcher(s);
   for (const s of screens) if (st.screens[s.i]) restore(s.i);
-  return {
-    screens,
-    /** Show `app` on its monitor (or, with none, every monitor's apps): true when handled here. */
-    async route(app, hash) {
-      if (!app) { if (hash === '#/' || hash === '' || hash === '#') for (const s of screens) close(s.i); return true; }
-      await open(screenOf(app), app, hash); return true;
-    },
-  };
+  applySpan();
+  if (st.full && !st.full.startsWith('page:')) { const id = st.full.split('/')[1]; const fa = o.apps.find((a) => a.id === id && a.load); if (fa) fullScreen(fa, st.full); }
+  /** Show `app` on its monitor (or full screen, if that was chosen; or, with none, every monitor's apps): true when handled here. */
+  async function route(app, hash) {
+    if (!app) { if (hash === '#/' || hash === '' || hash === '#') { exitFull(false); for (const s of screens) close(s.i); } return true; }
+    if (pendingFull?.id === app.id) { pendingFull = null; await fullScreen(app, hash); return true; }
+    if (!fullBox.hidden) { if (fullBox.dataset.app === app.id) return true; exitFull(false); }
+    const i = screenOf(app); show(i); await open(i, app, hash); return true;
+  }
+  return { screens, route };
 }
 
 // ---- the alarm clock: the time, an alarm to set; it rings (snooze 9 minutes, or stop) ----
@@ -179,18 +279,19 @@ const side = (x) => (x ? `${x.abbr || x.short || ''}${x.score != null ? ` ${x.sc
 const clockOf = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 /** The lines the phone shows: [{ id, teams, when, live }] and its heading. */
 export function phoneLines(g) {
-  if (g?.today?.length) return { head: g.today.some((x) => x.live) ? 'Live' : 'Today', lines: g.today.map(({ game, live, done }) => ({ id: game.id, teams: `${side(game.away)} @ ${side(game.home)}`, when: `${live ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : clockOf(game.date)}${game.tv && !done ? ` · 📺 ${game.tv}` : ''}`, live })) };
-  const n = g?.next; if (!n?.game) return { head: 'Sports', lines: [] };
+  if (g?.today?.length) return { head: g.today.some((x) => x.live) ? 'Live' : 'Today', lines: g.today.map(({ game, live, done }) => ({ id: game.id, league: game.league ?? '', teams: `${side(game.away)} @ ${side(game.home)}`, when: `${live ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : clockOf(game.date)}${game.tv && !done ? ` · 📺 ${game.tv}` : ''}`, live })) };
+  const n = g?.next; if (!n?.game) return { head: 'No games', lines: [] };
   const { game } = n; const d = new Date(game.date); const dd = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  return { head: n.live ? 'Live' : game.completed ? 'Latest' : 'Next', lines: [{ id: game.id, teams: `${side(game.away)} @ ${side(game.home)}`, when: n.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dd}` : `${dd} ${clockOf(game.date)}${game.tv ? ` · 📺 ${game.tv}` : ''}`, live: !!n.live }] };
+  return { head: n.live ? 'Live' : game.completed ? 'Latest' : 'Next', lines: [{ id: game.id, league: game.league ?? '', teams: `${side(game.away)} @ ${side(game.home)}`, when: n.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dd}` : `${dd} ${clockOf(game.date)}${game.tv ? ` · 📺 ${game.tv}` : ''}`, live: !!n.live }] };
 }
+const cornerBadge = (league) => { const b = leagueBadge(league, { small: true }); b?.classList.add('corner'); return b; };
 function deskPhone(o) {
   const head = el('span', { class: 'dphone-head' }); const list = el('span', { class: 'dphone-list' });
   const phone = el('div', { class: 'dphone', role: 'group' }, el('span', { class: 'dphone-notch', 'aria-hidden': 'true' }), el('span', { class: 'dphone-screen' }, el('a', { class: 'dphone-top', href: '#/updates/sports' }, el('span', { 'aria-hidden': 'true', text: '🏆' }), head), list));
   const draw = () => {
     let g = null; try { g = o.games?.() ?? null; } catch { g = null; }
     const { head: h, lines } = phoneLines(g); head.textContent = `Sports · ${h}`;
-    list.replaceChildren(...(lines.length ? lines.map((x) => el('a', { class: `dphone-game${x.live ? ' live' : ''}`, href: x.id ? `#/updates/sports/${encodeURIComponent(x.id)}` : '#/updates/sports' }, el('strong', { text: x.teams }), el('span', { text: x.when })))
+    list.replaceChildren(...(lines.length ? lines.map((x) => el('a', { class: `dphone-game has-league${x.live ? ' live' : ''}`, href: x.id ? `#/updates/sports/${encodeURIComponent(x.id)}` : '#/updates/sports' }, cornerBadge(x.league), el('strong', { text: x.teams }), el('span', { text: x.when })))
       : [el('a', { class: 'dphone-empty', href: '#/updates/sports', text: 'Open Sports to see your teams here' })]));
     phone.classList.toggle('live', lines.some((x) => x.live));
     phone.setAttribute('aria-label', `Phone: Sports · ${h}. ${lines.map((x) => `${x.teams}, ${x.when}`).join('; ') || 'no games'}`);

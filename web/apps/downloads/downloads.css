@@ -91,3 +91,11 @@
 .dl-finder[hidden] { display: none; }
 .dl-found { display: flex; align-items: center; gap: 10px; }
 .dl-found .dl-title { flex: 1; min-width: 0; display: grid; }
+
+/* Clear all: one line, never squeezed. */
+.dl-clear-all { white-space: nowrap; flex: 0 0 auto; }
+.dl-hist-head { flex-wrap: nowrap; } .dl-hist-head .dl-list-head { min-width: 0; flex: 1 1 auto; }
+.dl-qsize { flex-basis: 100%; margin: 2px 0 0; }
+.dl-cleared-note { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.dl-cleared-note.ok { border-color: color-mix(in srgb, #2fb344 50%, var(--border)); }
+.dl-cleared { align-self: center; }

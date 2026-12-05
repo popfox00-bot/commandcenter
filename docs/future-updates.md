@@ -2,6 +2,8 @@
 
 Requests the owner asked to keep for later. Nothing here is built until the owner says go.
 
+**Both lists below were built in 3.84 (2026-12-05).**
+
 ## Saved 2026-12-04
 
 ### Sports: league logos

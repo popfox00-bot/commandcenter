@@ -2076,6 +2076,11 @@ filtered by kind and by result, each with Undo); Not here on a village, monument
 rules out the seed formulas that put one there. Once one kind's finds settle the seed formula, every other kind uses it. **Current location** (X and Z per
 dimension, or the map centre) sorts the list by nearest to you. The End suggests nothing inside the 1,000-block square
 round the main island (−1,000 to 1,000 on both axes).
+Markers of a structure category have a **Variant** (End City or End City with ship, a bastion's layout, a village's
+biome, the kind of temple, shipwreck, ruined portal, ocean ruins or mineshaft…); statuses are Planned, **Fresh
+(untouched)**, Found, **Looted** and Built; Shipwreck, Ruined Portal, Ocean Ruins, Trail Ruins, Mineshaft and Buried
+Treasure are categories. Hovering a marker shows its variant and a colour-coded status tag. WorldAtlas's accent follows
+the dimension: green (Overworld), red (Nether), purple (End).
 
 ### Farms
 

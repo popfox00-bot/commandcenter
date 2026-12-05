@@ -2000,6 +2000,13 @@ added the first time it opens (`css()` in `lib/dom.js`; `app.js` waits for them,
 app-only styles go in the app's file. The home screen loads only `version-now.js` (written by `npm run precache`); the
 version history and the Jobs page load when opened.
 
+On a phone the desk (`lib/desk.js`, `desk-sky.js`, `desk.css`) is never loaded, and layout sync (with Saved Files and
+its encryption) loads only when it runs, a moment after start: the home screen is about 245 KB on a phone, down from
+about 290 KB. Notes and Updates (Calendar, Weather, Sports, Packages) bring their own styles (`notes.css`,
+`updates.css`); the home card's game lines stay shared. When two page changes come close together, only the last one
+mounts its app. While the phone is offline a small note under the top bar says so (everything kept on the phone still
+works); Weather says plainly when it can't reach the forecast, with ⟳ Try again.
+
 ## Calculator
 
 **Calculator** (Productivity, 🧮; `web/apps/calculator/`): a standard calculator laid out as a phone's: C /

@@ -3,11 +3,13 @@
 // exact brand, so whoever shops gets the right one. Everything stays on the phone (IndexedDB).
 // Routes: #/notes (notes), #/notes/grocery.
 
-import { el, about } from '../../lib/dom.js';
+import { css, el, about } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
 import { shareFiles, canShareFiles } from '../../lib/files.js';
 import { CATEGORIES, CATEGORY, categorize, itemIcon, makeItem, findInCatalog, suggest, groupItems, listToText, sortNotes, notePreview, normalizeName } from './notes-core.js';
+
+css(new URL('./notes.css', import.meta.url));
 
 const NOTES_KEY = 'notes.v1';
 const GROCERY_KEY = 'grocery.v1';

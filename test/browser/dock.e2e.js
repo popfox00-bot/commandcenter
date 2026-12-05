@@ -48,7 +48,7 @@ test('the Dock: Home in the middle, four Favorites; open an app, go Home, change
   assert.match(page.url(), /#\/$/, 'holding it didn\'t open it');
   // Settings → Dock.
   await page.goto(`${origin}${BASE}index.html#/settings/dock`);
-  await page.getByLabel('Right 2').selectOption('draw');
+  await page.getByLabel('Right 2', { exact: true }).selectOption('draw');
   assert.deepEqual(await labels(), ['Units', 'Clock', 'Home', 'Socials', 'Draw']);
   await page.reload(); assert.deepEqual(await labels(), ['Units', 'Clock', 'Home', 'Socials', 'Draw'], 'kept');
   // Typing: the Dock steps out of the way.

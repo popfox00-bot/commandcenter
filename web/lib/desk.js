@@ -18,7 +18,7 @@ const STATE = 'cc.desk'; // (session: each monitor's app and category, which mon
  */
 export const NEED = { world: 720, gta: 720, worldtrivia: 640, lawschool: 720, garage: 640, draw: 820, files: 760, calendar: 720, minecraft: 620, mapart: 640, mcdesign: 640, tradedesk: 900, inkling: 820, games: 440, socials: 460, fm: 760, refill: 760, fashion: 760, downloads: 520, reader: 640, sports: 620, weather: 560, updates: 620 };
 /** Apps that live on the desk itself (not on a monitor's apps): each opens on the monitor nearest its object. */
-export const DESK_APPS = { garage: 'keys', calculator: 'calc', clock: 'clock', sports: 'phone', weather: 'window', calendar: 'cal' };
+export const DESK_APPS = { garage: 'keys', parking: 'keys', calculator: 'calc', clock: 'clock', sports: 'phone', weather: 'window', calendar: 'cal' };
 /** The desk object an app (or an Updates tab) belongs to, or ''. */
 export const objectOf = (id, hash = '') => (id === 'updates' ? DESK_APPS[String(hash).split('/')[2] || 'calendar'] ?? '' : DESK_APPS[id] ?? '');
 /**
@@ -239,15 +239,26 @@ function deskClock() {
 
 // ---- keys on a hook on the wall (Garage), and a calculator on the desk (Calculator) ----
 function deskKeys() {
-  const svg = `<svg viewBox="0 0 80 110" aria-hidden="true"><rect x="22" y="2" width="36" height="12" rx="3" fill="#8a6d3b"/><circle cx="30" cy="8" r="2" fill="#5c4422"/><circle cx="50" cy="8" r="2" fill="#5c4422"/><path d="M40 14v10" stroke="#9aa0a8" stroke-width="3"/><path d="M40 24a5 5 0 1 1 0 .1" fill="none" stroke="#9aa0a8" stroke-width="3"/><circle cx="40" cy="36" r="9" fill="none" stroke="#c9ccd2" stroke-width="3"/><g transform="rotate(-14 34 44)"><rect x="26" y="42" width="16" height="22" rx="7" fill="#2b2d42"/><circle cx="34" cy="50" r="2.4" fill="#e5484d"/><circle cx="34" cy="57" r="2.4" fill="#adb5bd"/><path d="M32 64h4v30l-2 4-2-4z" fill="#c9ccd2"/><path d="M36 74h4M36 80h3M36 86h4" stroke="#c9ccd2" stroke-width="2"/></g><g transform="rotate(16 46 44)"><path d="M44 44h7a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-7z" fill="#d4a017"/><path d="M47 60h3v28l-1.5 3-1.5-3z" fill="#d4a017"/><path d="M50 70h3M50 76h2M50 82h3" stroke="#d4a017" stroke-width="2"/></g></svg>`;
-  const a = el('a', { class: 'dkeys', href: '#/garage', 'aria-label': 'Car keys on a hook (opens Garage)' }); a.innerHTML = svg;
-  return el('div', { class: 'desk-keys', 'data-object': 'keys' }, a);
+  const svg = `<svg viewBox="18 0 44 100" aria-hidden="true"><rect x="22" y="2" width="36" height="12" rx="3" fill="#8a6d3b"/><circle cx="30" cy="8" r="2" fill="#5c4422"/><circle cx="50" cy="8" r="2" fill="#5c4422"/><path d="M40 14v10" stroke="#9aa0a8" stroke-width="3"/><path d="M40 24a5 5 0 1 1 0 .1" fill="none" stroke="#9aa0a8" stroke-width="3"/><circle cx="40" cy="36" r="9" fill="none" stroke="#c9ccd2" stroke-width="3"/><g transform="rotate(-14 34 44)"><rect x="26" y="42" width="16" height="22" rx="7" fill="#2b2d42"/><circle cx="34" cy="50" r="2.4" fill="#e5484d"/><circle cx="34" cy="57" r="2.4" fill="#adb5bd"/><path d="M32 64h4v30l-2 4-2-4z" fill="#c9ccd2"/><path d="M36 74h4M36 80h3M36 86h4" stroke="#c9ccd2" stroke-width="2"/></g><g transform="rotate(16 46 44)"><path d="M44 44h7a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-7z" fill="#d4a017"/><path d="M47 60h3v28l-1.5 3-1.5-3z" fill="#d4a017"/><path d="M50 70h3M50 76h2M50 82h3" stroke="#d4a017" stroke-width="2"/></g></svg>`;
+  // (Tapped: Garage or Parking, each opening on the nearest monitor.)
+  const menu = el('div', { class: 'dkeys-menu', role: 'menu', 'aria-label': 'Open', hidden: true },
+    el('a', { class: 'dkeys-pick', role: 'menuitem', href: '#/garage' }, el('span', { 'aria-hidden': 'true', text: '🚗' }), ' Garage'),
+    el('a', { class: 'dkeys-pick', role: 'menuitem', href: '#/parking' }, el('span', { 'aria-hidden': 'true', text: '🅿️' }), ' Parking'));
+  const btn = el('button', { type: 'button', class: 'dkeys', 'aria-label': 'Car keys on a hook (Garage or Parking)', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }); btn.innerHTML = svg;
+  const shut = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('a').focus(); });
+  menu.addEventListener('click', () => setTimeout(shut));
+  document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) shut(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { shut(); btn.focus(); } });
+  const box = el('div', { class: 'desk-keys', 'data-object': 'keys' }, btn, menu);
+  return box;
 }
 function deskCalc() {
-  const keys = Array.from({ length: 12 }, (_, k) => `<rect x="${8 + (k % 3) * 14}" y="${30 + Math.floor(k / 3) * 11}" width="11" height="8" rx="2" fill="${k % 3 === 2 ? '#f59f00' : '#495057'}"/>`).join('');
+  const keys = Array.from({ length: 20 }, (_, k) => `<rect x="${9 + (k % 4) * 17}" y="${40 + Math.floor(k / 4) * 15}" width="14" height="11" rx="2.5" fill="${k % 4 === 3 ? '#f59f00' : k < 4 ? '#868e96' : '#495057'}"/><rect x="${9 + (k % 4) * 17}" y="${49 + Math.floor(k / 4) * 15}" width="14" height="2" rx="1" fill="rgb(0 0 0 / .35)"/>`).join('');
   const a = el('a', { class: 'dcalc', href: '#/calculator', 'aria-label': 'Calculator (opens Calculator)' });
-  a.innerHTML = `<svg viewBox="0 0 56 78" aria-hidden="true"><rect x="2" y="2" width="52" height="74" rx="7" fill="#212529"/><rect x="8" y="8" width="40" height="16" rx="3" fill="#a7c957"/><text x="44" y="20" text-anchor="end" font-size="10" font-family="monospace" fill="#1b2d0f">0</text>${keys}</svg>`;
-  return el('div', { class: 'desk-item desk-calc', 'data-object': 'calc' }, a);
+  // (Lying flat on the desk: seen at an angle, a little turned, its shadow under it.)
+  a.innerHTML = `<svg viewBox="0 0 84 124" aria-hidden="true"><rect x="2" y="6" width="80" height="116" rx="9" fill="#0d0f12"/><rect x="2" y="2" width="80" height="116" rx="9" fill="#25292e"/><rect x="2" y="2" width="80" height="116" rx="9" fill="none" stroke="#3a3f46" stroke-width="1.5"/><rect x="9" y="9" width="66" height="24" rx="3" fill="#a7c957"/><rect x="9" y="9" width="66" height="7" rx="3" fill="rgb(255 255 255 / .18)"/><text x="70" y="28" text-anchor="end" font-size="15" font-family="monospace" fill="#1b2d0f">0</text>${keys}</svg>`;
+  return el('div', { class: 'desk-item desk-calc', 'data-object': 'calc' }, el('span', { class: 'dcalc-shadow', 'aria-hidden': 'true' }), a);
 }
 
 // ---- the desk calendar: the month, today's date and day; below them what's coming up from Calendar ----

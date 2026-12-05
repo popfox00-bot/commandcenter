@@ -52,6 +52,8 @@ Requests the owner asked to keep for later. Nothing here is built until the owne
 
 ## Saved 2026-12-05
 
+**Both items below were built in 3.89 (2026-12-05).**
+
 ### Desk objects: bigger, more lifelike
 - **Calculator:** larger, and lying flat on the desk realistically (seen at an angle, with a shadow), not standing up.
   It still opens the Calculator app.

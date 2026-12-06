@@ -1386,6 +1386,13 @@ Write lyrics on the phone, offline, with rhymes and suggestions as you go.
 
 ## Socials
 
+**Front: Sports or VSCO.** Socials' ⚙ Settings has a Front switch. **Sports** is the sports feed (below). **VSCO**
+(`web/apps/socials/socials-vsco.js`) changes Socials' look to black and white, with thin lines, quiet spaced-out type,
+and a plain background and banner. It holds one thing: type a VSCO username, or paste a vsco.co link, and **Open**
+shows that profile on VSCO's own site in a new tab. The names opened are listed under Recent (open again, ✕ to
+remove, Clear all), on this device only. Nothing is fetched or downloaded from VSCO. ⚙ there holds the Front switch
+and Admin. The choice is kept.
+
 **Sports front.** Socials opens to a sports feed (`web/apps/socials/socials-sports.js`, `socials-sports-core.js`):
 each NBA, NFL, MLB, NHL and college football game that's on or over is a post from its league's account, a card
 in the two teams' colors (a diagonal split, each team's color dark enough for white text on it (its other color,

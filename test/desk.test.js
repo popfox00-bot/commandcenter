@@ -49,3 +49,9 @@ test('the window shows the fog the forecast opens with, though the hour says Sun
   const day = (short) => weatherSummary({ hourly: [{ start: iso(n - h), end: iso(n + h), short: 'Sunny', tempF: 50 }], daily: [{ start: iso(n - 2 * h), end: iso(n + 5 * h), isDaytime: true, short }] }, { name: 'X' });
   assert.equal(day('Patchy Fog then Sunny').fog, true); assert.equal(day('Sunny then Patchy Fog').fog, false); assert.equal(day('Sunny').fog, false);
 });
+
+test('the phone: a game still live after midnight keeps its TV channel', async () => {
+  const { phoneLines } = await import('../web/lib/desk.js');
+  const r = phoneLines({ today: [], next: { live: true, game: { id: 'g', date: new Date(Date.now() - 3 * 3600e3).toISOString(), detail: 'Q4 2:00', tv: 'ESPN', away: { abbr: 'KC' }, home: { abbr: 'DEN' } } } });
+  assert.equal(r.head, 'Live'); assert.equal(r.lines[0].when, '🔴 Q4 2:00 · 📺 ESPN');
+});

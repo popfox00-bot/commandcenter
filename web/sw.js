@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "6ce26ef0f6cd",
+  "version": "645b2ea47d85",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -685,7 +685,7 @@ const PRECACHE = {
     "lib/color-match.js": "ffc2fe957050",
     "lib/desk-sky.js": "b6d85d42de46",
     "lib/desk.css": "9ec43018e400",
-    "lib/desk.js": "b0e670112de4",
+    "lib/desk.js": "3fbb31c60a7c",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "08dee8365824",
     "lib/dom.js": "0d94bceded40",
@@ -873,7 +873,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "3ce174a0c3a2",
-    "version.js": "af40391317dd"
+    "version.js": "71d8a12e1076"
   },
   "lazy": {
     "version": "a3513d30d414",

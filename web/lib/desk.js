@@ -287,7 +287,7 @@ export function phoneLines(g) {
   if (g?.today?.length) return { head: g.today.some((x) => x.live) ? 'Live' : 'Today', lines: g.today.map(({ game, live, done }) => ({ id: game.id, league: game.league ?? '', teams: `${side(game.away)} @ ${side(game.home)}`, when: `${live ? `🔴 ${game.detail || 'Live'}` : done ? 'Final' : clockOf(game.date)}${game.tv && !done ? ` · 📺 ${game.tv}` : ''}`, live })) };
   const n = g?.next; if (!n?.game) return { head: 'No games', lines: [] };
   const { game } = n; const d = new Date(game.date); const dd = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  return { head: n.live ? 'Live' : game.completed ? 'Latest' : 'Next', lines: [{ id: game.id, league: game.league ?? '', teams: `${side(game.away)} @ ${side(game.home)}`, when: n.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dd}` : `${dd} ${clockOf(game.date)}${game.tv ? ` · 📺 ${game.tv}` : ''}`, live: !!n.live }] };
+  return { head: n.live ? 'Live' : game.completed ? 'Latest' : 'Next', lines: [{ id: game.id, league: game.league ?? '', teams: `${side(game.away)} @ ${side(game.home)}`, when: n.live ? `🔴 ${game.detail || 'Live'}${game.tv ? ` · 📺 ${game.tv}` : ''}` : game.completed ? `Final · ${dd}` : `${dd} ${clockOf(game.date)}${game.tv ? ` · 📺 ${game.tv}` : ''}`, live: !!n.live }] };
 }
 const cornerBadge = (league) => { const b = leagueBadge(league, { small: true }); b?.classList.add('corner'); return b; };
 function deskPhone(o) {

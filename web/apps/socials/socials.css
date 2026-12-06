@@ -98,28 +98,6 @@
 .so-bubble { max-width: 75%; align-self: flex-start; padding: 8px 12px; border-radius: 18px; background: color-mix(in srgb, var(--text) 9%, var(--surface)); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; display: grid; gap: 2px; }
 .so-bubble-time { font-size: .65rem; opacity: .7; justify-self: end; }
 .so-chat-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--bg); }
-.se-bar { display: flex; align-items: center; justify-content: space-between; padding: calc(6px + env(safe-area-inset-top)) 8px 6px; }
-.se-cancel, .se-done { font: inherit; font-weight: 600; background: none; border: 0; color: #f4f4f5; min-height: 44px; padding: 0 12px; cursor: pointer; }
-.se-done { color: #4aa3ff; }
-.se-stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
-.se-frame { position: relative; display: grid; place-items: center; }
-.se-canvas { display: block; touch-action: none; cursor: grab; max-width: 100%; }
-.se-round .se-canvas { border-radius: 50%; }
-.se-tabs { display: flex; justify-content: center; gap: 4px; padding: 6px; }
-.se-tab { font: inherit; background: none; border: 0; color: #a1a1aa; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-weight: 600; }
-.se-panel { min-height: 150px; padding: 6px 12px 12px; display: grid; gap: 10px; align-content: start; }
-.se-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.se-chip { flex: none; font: inherit; font-size: .88rem; background: rgba(255,255,255,.08); color: #f4f4f5; border: 1px solid transparent; border-radius: 999px; min-height: 38px; padding: 0 14px; cursor: pointer; }
-.se-row { display: flex; align-items: center; gap: 10px; }
-.se-label { font-size: .85rem; color: #a1a1aa; min-width: 64px; }
-.se-val { font-variant-numeric: tabular-nums; min-width: 36px; text-align: right; font-size: .85rem; }
-.se-range { flex: 1; accent-color: #4aa3ff; min-height: 32px; }
-.se-icon { font-size: 1.3rem; background: rgba(255,255,255,.08); color: #f4f4f5; border: 0; border-radius: 50%; width: 44px; height: 44px; cursor: pointer; flex: none; }
-.se-hint { margin: 0; color: #a1a1aa; font-size: .88rem; text-align: center; }
-.se-filters { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-.se-filter { flex: none; display: grid; gap: 4px; justify-items: center; background: none; border: 0; color: #a1a1aa; font: inherit; font-size: .75rem; cursor: pointer; padding: 0; }
-.se-thumb { width: 72px; height: 72px; border-radius: 8px; border: 2px solid transparent; }
-.se-filter.on .se-thumb { border-color: #f4f4f5; }
 .so-cloud { position: relative; }
 .so-wait-badge { top: 2px; right: 0; background: #f59e0b; }
 .so-waiting { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #f59e0b 14%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border)); }
@@ -216,13 +194,6 @@
 .so-kind { display: flex; gap: 8px; flex-wrap: wrap; }
 .so-add-new { padding-top: 4px; padding-bottom: 4px; }
 .so-add-new .btn { width: 100%; }
-.se-cropbox { position: absolute; display: none; pointer-events: none; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); outline: 1px solid rgba(0, 0, 0, 0.3); }
-.se-fitting .se-cropbox { display: block; }
-.se-round .se-cropbox { border-radius: 50%; }
-.se-round.se-fitting .se-canvas { border-radius: 0; }
-.se-frame { overflow: hidden; touch-action: none; }
-.se-num { width: 4.5em; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; }
-.se-custom { gap: 8px; align-items: center; }
 .sp-top { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 0; }
 .sp-logo { font: italic 700 1.6rem/1 "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive; letter-spacing: .01em; }
 .sp-top-acts { display: flex; gap: 6px; }
@@ -308,16 +279,6 @@
 .so-typing-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: so-dot 1s infinite ease-in-out; }
 .so-typing-dots i:nth-child(2) { animation-delay: .15s; }
 .so-typing-dots i:nth-child(3) { animation-delay: .3s; }
-.se-handle { position: absolute; width: 26px; height: 26px; pointer-events: auto; touch-action: none; }
-.se-handle::after { content: ''; position: absolute; width: 14px; height: 14px; border: 3px solid #fff; box-shadow: 0 0 3px rgb(0 0 0 / .5); }
-.se-h-nw { left: -13px; top: -13px; }
-.se-h-nw::after { left: 9px; top: 9px; border-right: 0; border-bottom: 0; }
-.se-h-ne { right: -13px; top: -13px; }
-.se-h-ne::after { right: 9px; top: 9px; border-left: 0; border-bottom: 0; }
-.se-h-sw { left: -13px; bottom: -13px; }
-.se-h-sw::after { left: 9px; bottom: 9px; border-right: 0; border-top: 0; }
-.se-h-se { right: -13px; bottom: -13px; }
-.se-h-se::after { right: 9px; bottom: 9px; border-left: 0; border-top: 0; }
 .so-vbox { position: relative; }
 .so-vfit { overflow: hidden; aspect-ratio: var(--a); }
 .so-vid-fit { cursor: pointer; }

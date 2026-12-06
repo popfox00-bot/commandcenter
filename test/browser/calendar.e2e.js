@@ -612,6 +612,67 @@ test('Unknown people: faces that are none of your accounts, grouped by person ac
   await context.close();
 });
 
+test('Scanner: a suggestion in a file with several people rescanned to single one out; an unknown person identified as an account; Stats: scanned vs not, identified by character', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const script = await fakeScript(context);
+  const fx = async (n) => (await readFile(join(import.meta.dirname, '../fixtures', n))).toString('base64');
+  for (const [id, n] of [['p1', 'icon_tags.png'], ['p2', 'icon_mute.png'], ['p3', 'counter_pill.png']]) script.files.push({ id, name: n, type: 'image/png', size: 10, updated: NOW, data: await fx(n), from: 'Files', parent: '' });
+  await context.addInitScript(() => localStorage.setItem('cc.savedFiles', JSON.stringify({ url: 'https://script.google.com/macros/s/TEST/exec', key: 'k3y' })));
+  const { page, errors } = await open(context, '#/files/saved');
+  await page.waitForSelector('.sv-item:has-text("counter_pill.png")');
+  // (Socials with one account, @maya, whose face is known; a scan's review where her file has two people in it.)
+  await page.evaluate(async () => {
+    const S = await import('./apps/socials/socials-store.js'); const C = await import('./apps/socials/socials-core.js');
+    const vec = (k, e = 0) => Array.from({ length: 128 }, (_, i) => Math.sin(i * k) * 0.1 + (i % 2 ? e : -e));
+    const { state } = await S.loadState(); const a = C.addAccount(state, { handle: 'maya', name: 'Maya', kind: 'friend' }); C.learnFace(state, a.id, vec(5)); await S.saveState(state);
+    const { idb } = await import('./lib/idb.js'); await idb.set('cc.saved.scanned', { p1: Date.now() });
+    const pic = await (await fetch('./icons/icon-192.png')).blob();
+    const { openScanner } = await import('./tools/saved/scanner.js');
+    const files = (await import('./lib/saved-files.js')); const api = files.secureFiles(files.savedFiles(files.getConfig()));
+    const f = { id: 'p1', name: 'icon_tags.png', type: 'image/png' };
+    openScanner([f], { download: (id) => api.download(id), results: [{ f, faces: 2, pics: [pic], hits: [{ id: a.id, handle: 'maya', avatar: null, distance: 0.45, sure: 60, crop: pic, d: vec(9) }], all: [{ d: vec(9), size: 0.3, crop: pic }, { d: vec(5, 0.002), size: 0.2, crop: pic }], unknown: [], error: '' }] });
+  });
+  const dlg = page.getByRole('dialog', { name: 'Scan for characters' });
+  await dlg.getByText('60% likely').waitFor();
+  // Rescan: the two faces shown; the second picked is matched again on its own.
+  await dlg.getByRole('button', { name: /Rescan icon_tags\.png: pick which face is @maya/ }).click();
+  assert.equal(await dlg.locator('.sc-facepick').count(), 2);
+  await dlg.getByRole('button', { name: 'Face 2 of 2 in icon_tags.png' }).click();
+  await dlg.getByText(/\d+% likely \(this face\)/).waitFor();
+  assert.match(await dlg.locator('.sc-hit .sc-note').textContent(), /Singled out/);
+  assert.ok(Number((await dlg.locator('.sc-hit .sc-who .muted').textContent()).match(/(\d+)%/)[1]) > 90, 'her own face: sure');
+  await dlg.getByRole('button', { name: 'Close' }).click();
+  // Unknown people: one person in two files, identified as @maya.
+  await page.evaluate(async () => {
+    const { addStrangers } = await import('./tools/saved/scanner.js'); const crop = await (await fetch('./icons/icon-192.png')).blob();
+    const vec = (k, e = 0) => Array.from({ length: 128 }, (_, i) => Math.sin(i * k) * 0.1 + (i % 2 ? e : -e));
+    await addStrangers([{ f: { id: 'p2', name: 'icon_mute.png' }, unknown: [{ d: vec(7), size: 0.3, crop }] }, { f: { id: 'p3', name: 'counter_pill.png' }, unknown: [{ d: vec(7, 0.01), size: 0.3, crop }] }]);
+  });
+  await page.getByRole('button', { name: '⚙ Character matches' }).click();
+  const cm = page.getByRole('dialog', { name: 'Character matches' });
+  await cm.getByRole('tab', { name: '👥 Unknown people · 1' }).click();
+  await cm.getByRole('button', { name: 'Identify the person in 2 files' }).click();
+  await cm.getByLabel('Who this is').selectOption({ label: '@maya · Maya' });
+  await cm.getByRole('button', { name: 'Identify', exact: true }).click();
+  await cm.getByText('Identified as @maya: 2 files matched, and later scans will know them.').waitFor();
+  const learned = await page.evaluate(async () => { const { loadState } = await import('./apps/socials/socials-store.js'); const { state } = await loadState(); return state.accounts.find((x) => x.handle === 'maya').learned.length; });
+  assert.equal(learned, 2, 'their face learned as @maya (the two near-identical ones kept once)');
+  // Stats: this folder's photos scanned and not; identified, by character.
+  await cm.getByRole('tab', { name: '📊 Stats' }).click();
+  await cm.getByText('Identified, by character').waitFor();
+  assert.deepEqual(await cm.locator('.sc-stat strong').allTextContents(), ['1', '2', '3'], '1 scanned, 2 not yet, 3 in all');
+  assert.equal(await cm.getByRole('progressbar', { name: 'Scanned so far' }).getAttribute('aria-valuenow'), '33');
+  assert.deepEqual(await cm.locator('.sc-statlist li').allTextContents(), ['@maya2 files']);
+  await cm.getByRole('button', { name: 'Close' }).click();
+  // The scanner offers the ones not scanned yet.
+  await page.getByRole('button', { name: '🔎 Scan for characters' }).click();
+  const sc = page.getByRole('dialog', { name: 'Scan for characters' });
+  await sc.getByRole('button', { name: 'Not scanned yet (2)' }).click();
+  await sc.getByRole('button', { name: 'Scan 2 files' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('a new phone set up from Drive with one password: Socials joined (its accounts come down), the extras restored, the Vault given the password', async () => {
   const pw = ['otter', 'bay', '31'].join('-');
   const cfgInit = () => localStorage.setItem('cc.savedFiles', JSON.stringify({ url: 'https://script.google.com/macros/s/TEST/exec', key: 'k3y' }));

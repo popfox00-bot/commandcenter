@@ -345,13 +345,13 @@ test('backgrounds: a picture behind all of Socials, an account\'s own on its pro
   const layer = page.locator('.cc-bgimg');
   const bgOf = () => layer.evaluate((e) => (e.hidden ? '' : e.style.backgroundImage));
   await page.locator('.so-sync, [aria-label*="Sync"]').first().click();
-  await page.getByLabel('Choose a picture for Socials background').setInputFiles(await photo(page));
+  await page.getByLabel('Choose a picture for Socials background').setInputFiles(await photo(page)); await page.getByRole('dialog', { name: 'Socials background' }).getByRole('button', { name: 'Done' }).click();
   await page.waitForFunction(() => !document.querySelector('.cc-bgimg')?.hidden);
   const app = await bgOf(); assert.match(app, /^url\("blob:/);
   // The Owner's profile: its own picture there.
   await page.getByRole('button', { name: 'Profile' }).click();
   await page.getByRole('button', { name: 'Edit profile' }).click();
-  await page.getByLabel('Choose a picture for Profile background').setInputFiles({ ...(await photo(page)), name: 'p.png' });
+  await page.getByLabel('Choose a picture for Profile background').setInputFiles({ ...(await photo(page)), name: 'p.png' }); await page.getByRole('dialog', { name: 'Profile background' }).getByRole('button', { name: 'Done' }).click();
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Done' }).click();
   await page.waitForFunction((a) => { const e = document.querySelector('.cc-bgimg'); return e && !e.hidden && e.style.backgroundImage !== a; }, app);

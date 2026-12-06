@@ -378,7 +378,7 @@ test('Socials chat looks: 🎨 a theme for one chat (its bubbles and background 
   assert.notEqual(await mineBg(), usual);
   assert.match(await page.locator('.so-chat').evaluate((c) => getComputedStyle(c).backgroundColor), /rgb\(17, 17, 17\)/);
   // A wallpaper of your own: behind this chat.
-  await dlg.getByLabel('Choose a picture for Chat wallpaper').setInputFiles(await photo(page));
+  await dlg.getByLabel('Choose a picture for Chat wallpaper').setInputFiles(await photo(page)); await page.getByRole('dialog', { name: 'Chat wallpaper' }).getByRole('button', { name: 'Done' }).click();
   await page.waitForFunction(() => document.querySelector('.so-chat')?.classList.contains('so-wallpaper'));
   await dlg.getByRole('button', { name: 'Close' }).click();
   // Another chat keeps the usual look.

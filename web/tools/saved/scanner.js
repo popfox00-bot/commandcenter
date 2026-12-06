@@ -14,6 +14,11 @@ const MATCHES = 'cc.saved.matches';
 /** How sure a match is, from its distance (under 0.5 counts): 0.25 or closer ~100%, 0.5 ~50%. */
 export const sureOf = (d) => Math.max(1, Math.min(99, Math.round(100 - Math.max(0, d - 0.25) * 200)));
 
+/** How close a face is to an account's faces (`known`: [{ id, d }]): its smallest distance, or Infinity. */
+export const distanceTo = (d, id, known) => (known ?? []).reduce((m, k) => (k.id === id ? Math.min(m, near(d, k.d)) : m), Infinity);
+/** The account a face is closest to (under 0.5): { id, distance } or null. */
+export const closestTo = (d, known) => (known ?? []).reduce((b, k) => { const x = near(d, k.d); return x < 0.5 && (!b || x < b.distance) ? { id: k.id, distance: x } : b; }, null);
+
 /** The kept matches: [{ fileId, name, accountId, handle, sure, at }], newest first. */
 export async function listMatches() { const v = await idb.get(MATCHES); return Array.isArray(v) ? v : []; }
 /** A match kept (once per file and account). */
@@ -54,6 +59,24 @@ export async function learn(accountId, d, { not = false } = {}) {
   if (changed) await S.saveState(state);
   return changed;
 }
+/** The files scanned (by id → when), for the counts in ⚙ Character matches → Stats. */
+const SCANNED = 'cc.saved.scanned';
+export async function scannedIds() { const v = await idb.get(SCANNED); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+async function markScanned(ids) { if (!ids.length) return; const m = await scannedIds(); for (const id of ids) m[id] = Date.now(); await idb.set(SCANNED, m); }
+/** Whether a file's been scanned (recorded, or scanned before records were kept: its small pictures were made then). */
+export async function wasScanned(id, rec = null) { return !!(rec ?? await scannedIds())[id] || !!(await idb.get(`cc.saved.thumb.${id}`)); }
+/**
+ * The counts: { files (photos and videos in `files`), scanned, unscanned, everScanned (all scans), byAccount:
+ * [{ handle, files }] (files identified as each character, the most first), unknown (people not yet identified) }.
+ */
+export async function scanStats(files = []) {
+  const rec = await scannedIds(); const list = files.filter(scannable); let scanned = 0;
+  for (const f of list) if (await wasScanned(f.id, rec)) scanned++;
+  const by = new Map(); for (const m of await listMatches()) { const set = by.get(m.handle) ?? new Set(); set.add(m.fileId); by.set(m.handle, set); }
+  const strangers = (await listStrangers()).filter((g) => !g.hidden);
+  return { files: list.length, scanned, unscanned: list.length - scanned, everScanned: Object.keys(rec).length, byAccount: [...by].map(([handle, set]) => ({ handle, files: set.size })).sort((a, b) => b.files - a.files || a.handle.localeCompare(b.handle)), unknown: strangers.length };
+}
+
 /** ✕ Not them: never suggested for that file again, and the face learned as not that account. */
 const REJECTS = 'cc.saved.rejects';
 export async function listRejects() { const v = await idb.get(REJECTS); return Array.isArray(v) ? v : []; }
@@ -113,6 +136,55 @@ export async function strangerToAccount(groupId, { handle, name = '', kind = 'fr
   for (const [fileId, fname] of files) await keepMatch({ fileId, name: fname, accountId: a.id, handle: a.handle, sure: 100 });
   await keepStrangers((await listStrangers()).filter((x) => x.id !== groupId));
   return { id: a.id, handle: a.handle, files: files.map(([id, n]) => ({ id, name: n })) };
+}
+
+/**
+ * A group identified as one of your Socials accounts (who it's supposed to be): its faces learned as that account
+ * (later scans know them), each of its files matched to it, the group gone from Unknown people. → { id, handle, files }.
+ */
+export async function strangerToExisting(groupId, accountId) {
+  const g = (await listStrangers()).find((x) => x.id === groupId); if (!g) throw new Error('That group is gone.');
+  const S = await import('../../apps/socials/socials-store.js'); const C = await import('../../apps/socials/socials-core.js');
+  if (await S.dataEncrypted() && !(await S.dataKey())) throw new Error('Socials is locked.');
+  const { state } = await S.loadState(); const a = C.accountById(state, accountId); if (!a) throw new Error('That account isn\'t in Socials any more.');
+  for (const f of g.faces) C.learnFace(state, a.id, f.d);
+  await S.saveState(state);
+  const files = [...new Map(g.faces.map((f) => [f.fileId, f.name])).entries()];
+  for (const [fileId, fname] of files) await keepMatch({ fileId, name: fname, accountId: a.id, handle: a.handle, sure: 100 });
+  await keepStrangers((await listStrangers()).filter((x) => x.id !== groupId));
+  return { id: a.id, handle: a.handle, files: files.map(([id, n]) => ({ id, name: n })) };
+}
+/** Your Socials accounts to identify someone as: [{ id, handle, name }] (Socials must be unlocked: throws 'locked'). */
+export async function accountChoices() {
+  const S = await import('../../apps/socials/socials-store.js');
+  if (await S.dataEncrypted() && !(await S.dataKey())) throw Object.assign(new Error('Socials is locked.'), { locked: true });
+  const { state } = await S.loadState(); return (state.accounts ?? []).map((a) => ({ id: a.id, handle: a.handle, name: a.name ?? '' })).sort((a, b) => a.handle.localeCompare(b.handle));
+}
+
+/**
+ * Socials unlocked here with Face ID (its passkey), as Socials itself does: { ok } or { ok: false, reason }. A
+ * passkey that gives the password back unlocks Socials' data; one that can't works only once the data's been
+ * unlocked in this session (else the password, once).
+ */
+export async function unlockSocialsFaceId() {
+  const P = await import('../../lib/passkey.js'); const S = await import('../../apps/socials/socials-store.js'); const { makeLock } = await import('../../lib/hidden-lock.js');
+  if (!P.hasPasskey('socials')) return { ok: false, reason: 'Face ID isn\'t set up for Socials (Socials → Settings → Face ID).' };
+  const r = await P.usePasskey('socials'); if (!r.ok) return { ok: false, reason: r.reason || 'Face ID didn\'t work.' };
+  if (r.secret) { if (!(await S.unlockData(r.secret))) return { ok: false, reason: 'Face ID\'s saved password no longer unlocks Socials: enter the password.' }; }
+  else if (await S.dataEncrypted() && !(await S.dataKey())) return { ok: false, reason: 'This Face ID can\'t unlock Socials\' data on this phone: enter the password (once a session).' };
+  makeLock('cc.socials.lock', 'cc.socials.open').openWithPasskey();
+  return { ok: true };
+}
+/** The form that unlocks Socials (Face ID when it's set up, or the password); `then()` once it's open. */
+export function unlockForm(then, { note = 'Socials\' accounts are encrypted on this phone: unlock Socials to compare faces with them (until the app is closed).' } = {}) {
+  const pw = el('input', { type: 'password', class: 'sc-pw', autocomplete: 'current-password', 'aria-label': 'Socials password' });
+  const err = el('p', { class: 'small bad-text', role: 'alert' });
+  const ok = el('button', { type: 'submit', class: 'btn primary', text: 'Unlock' });
+  const face = el('button', { type: 'button', class: 'btn sc-faceid', text: '🔓 Use Face ID', hidden: true, onclick: async () => { face.disabled = true; err.textContent = ''; const r = await unlockSocialsFaceId().catch((e) => ({ ok: false, reason: e.message })); face.disabled = false; if (r.ok) then(); else err.textContent = r.reason; } });
+  import('../../lib/passkey.js').then((P) => { face.hidden = !P.hasPasskey('socials'); }).catch(() => {});
+  const form = el('form', { class: 'sc-unlock' }, el('p', { class: 'small', text: note }), face, pw, ok, err);
+  form.addEventListener('submit', async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ''; const good = await unlockSocials(pw.value).catch(() => false); ok.disabled = false; if (good) then(); else err.textContent = 'That password doesn\'t unlock Socials.'; });
+  return form;
 }
 
 /** Socials unlocked here with its password (for the scanner): true, or false if it's wrong. */
@@ -184,9 +256,17 @@ export async function scanFiles(files, { download, local = null, known, not = []
       let crop = null; try { crop = await shrink(face.shot, 256, face.box); } catch { /* none */ }
       const u = { d: face.d, size: face.size, crop }; if (same) Object.assign(same, u); else unknown.push(u);
     }
-    out.push({ f, faces: faces.length, pics, hits, unknown, error });
+    // (Every person in it, once each (their biggest), to single one out when a suggestion's file has several.)
+    const all = [];
+    for (const face of [...faces].sort((a, b) => b.size - a.size)) {
+      if (face.size < 0.03 || all.some((u) => near(u.d, face.d) < 0.4) || all.length >= 8) continue;
+      let crop = null; try { crop = await shrink(face.shot, 160, face.box); } catch { /* none */ }
+      all.push({ d: face.d, size: face.size, crop });
+    }
+    out.push({ f, faces: faces.length, pics, hits, unknown, all, error });
   }
   try { await addStrangers(out); } catch { /* kept next time */ }
+  try { await markScanned(out.filter((r) => !r.error).map((r) => r.f.id)); } catch { /* counted next time */ }
   return out;
 }
 
@@ -245,9 +325,15 @@ export function openScanner(files, { download, results: preset = null, onChange 
   const dlg = el('dialog', { class: 'ed-dialog sc-dialog', 'aria-label': 'Scan for characters' }, el('div', { class: 'sheet' },
     el('div', { class: 'row space' }, el('h2', { text: '🔎 Scan for characters' }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', text: '✕', onclick: () => dlg.close() })), body));
   let stop = false;
+  // (The accounts' faces, once read: to match a face singled out in the review.)
+  let known = null;
+  const getKnown = async () => (known ??= await knownAccounts());
   const urls = []; const url = (b) => { const u = URL.createObjectURL(b); urls.push(u); return u; };
   dlg.addEventListener('close', () => { stop = true; dlg.remove(); for (const u of urls) URL.revokeObjectURL(u); onClose(); });
 
+  // (Only the ones not scanned yet.)
+  const unscannedBtn = el('button', { type: 'button', class: 'btn small-btn ghost sc-unscanned', text: 'Not scanned yet', onclick: async () => { const rec = await scannedIds(); picked.clear(); for (const f of list) if (!(await wasScanned(f.id, rec))) picked.add(f.id); choose(); } });
+  (async () => { const rec = await scannedIds(); let n = 0; for (const f of list) if (!(await wasScanned(f.id, rec))) n++; unscannedBtn.textContent = `Not scanned yet (${n})`; unscannedBtn.disabled = !n; })().catch(() => {});
   function choose() {
     if (!list.length) { fill(body, el('p', { class: 'muted', text: 'No photos or videos in this folder to scan.' })); return; }
     const count = el('span', {});
@@ -255,21 +341,14 @@ export function openScanner(files, { download, results: preset = null, onChange 
     const paint = () => { count.textContent = `${picked.size} file${picked.size === 1 ? '' : 's'}`; go.disabled = !picked.size; };
     fill(body,
       el('p', { class: 'small muted', text: 'Each file is downloaded and read on this phone: a photo once, a video at 12 stills from all through it. Faces are compared with your Socials accounts\' profile photos and posts, and who they might be is suggested for you to confirm.' }),
-      el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn small-btn ghost', text: 'All', onclick: () => { list.forEach((f) => picked.add(f.id)); choose(); } }), el('button', { type: 'button', class: 'btn small-btn ghost', text: 'None', onclick: () => { picked.clear(); choose(); } })),
+      el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn small-btn ghost', text: 'All', onclick: () => { list.forEach((f) => picked.add(f.id)); choose(); } }), el('button', { type: 'button', class: 'btn small-btn ghost', text: 'None', onclick: () => { picked.clear(); choose(); } }), unscannedBtn),
       el('ul', { class: 'sc-pick' }, list.map((f) => { const c = el('input', { type: 'checkbox', checked: picked.has(f.id) }); c.addEventListener('change', () => { if (c.checked) picked.add(f.id); else picked.delete(f.id); paint(); }); return el('li', {}, el('label', {}, c, ` ${isVideo(f) ? '🎬' : '🖼️'} ${f.name}`)); })),
       go);
     paint();
   }
 
-  // (Socials locked: its password, here, once a session.)
-  function unlock(then) {
-    const pw = el('input', { type: 'password', class: 'sc-pw', autocomplete: 'current-password', 'aria-label': 'Socials password' });
-    const err = el('p', { class: 'small bad-text', role: 'alert' });
-    const ok = el('button', { type: 'submit', class: 'btn primary', text: 'Unlock' });
-    const form = el('form', { class: 'sc-unlock' }, el('p', { class: 'small', text: 'Socials\' accounts are encrypted on this phone: enter the Socials password to compare faces with them (until the app is closed).' }), pw, ok, err);
-    form.addEventListener('submit', async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ''; const good = await unlockSocials(pw.value).catch(() => false); ok.disabled = false; if (good) then(); else err.textContent = 'That password doesn\'t unlock Socials.'; });
-    fill(body, form); pw.focus();
-  }
+  // (Socials locked: Face ID or its password, here, once a session.)
+  function unlock(then) { fill(body, unlockForm(then)); }
 
   async function run() {
     const todo = list.filter((f) => picked.has(f.id));
@@ -280,6 +359,7 @@ export function openScanner(files, { download, results: preset = null, onChange 
     let k;
     try { k = await knownAccounts(); } catch (e) { if (e.locked) { unlock(run); return; } fill(body, el('p', { class: 'bad-text', text: `Couldn't read Socials: ${e.message}` })); return; }
     if (!k.known.length) { fill(body, el('p', { class: 'muted', text: 'None of your Socials accounts has a profile photo with a face yet: add some there, then scan.' })); return; }
+    known = k;
     const results = await scanFiles(todo, { download, known: k.known, not: k.not, accounts: k.accounts, cancelled: () => stop, onProgress: ({ i, n, name, still, stills }) => {
       const q = (i + (stills ? still / stills : 0)) / n; bar.firstChild.style.width = `${Math.max(3, Math.round(q * 100))}%`; bar.setAttribute('aria-valuenow', String(Math.round(q * 100)));
       status.textContent = `${i + 1} of ${n}: ${name}${stills > 1 ? ` (still ${still} of ${stills})` : ''}`;
@@ -296,21 +376,41 @@ export function openScanner(files, { download, results: preset = null, onChange 
     fill(body,
       el('p', { class: 'small', text: `Scanned ${results.length} file${results.length === 1 ? '' : 's'}: ${withHits.length} with someone who might be one of your accounts${unknown ? `, ${unknown} with faces not recognized` : ''}${faceless ? `, ${faceless} with no faces found` : ''}.` }),
       errors.length ? el('p', { class: 'small bad-text', text: `Couldn't read ${errors.length}: ${errors.map((r) => r.f.name).join(', ')}` }) : null,
-      results.some((r) => r.unknown?.length) ? el('p', { class: 'small' }, `👥 ${results.reduce((t, r) => t + (r.unknown?.length ?? 0), 0)} face${results.reduce((t, r) => t + (r.unknown?.length ?? 0), 0) === 1 ? '' : 's'} not one of your accounts: grouped by person in `, el('button', { type: 'button', class: 'so-link sc-link', text: 'Unknown people', onclick: () => { dlg.close(); openMatches({ download, tab: 'unknown' }); } }), ', to make into accounts.') : null,
+      results.some((r) => r.unknown?.length) ? el('p', { class: 'small' }, `👥 ${results.reduce((t, r) => t + (r.unknown?.length ?? 0), 0)} face${results.reduce((t, r) => t + (r.unknown?.length ?? 0), 0) === 1 ? '' : 's'} not one of your accounts: grouped by person in `, el('button', { type: 'button', class: 'so-link sc-link', text: 'Unknown people', onclick: () => { dlg.close(); openMatches({ download, tab: 'unknown', files }); } }), ', to make into accounts.') : null,
       withHits.length ? el('ul', { class: 'sc-results' }, withHits.map((r) => el('li', { class: 'sc-file' },
         el('strong', { class: 'sc-name', text: `${isVideo(r.f) ? '🎬' : '🖼️'} ${r.f.name}` }),
         preview(r),
         el('ul', { class: 'sc-hits' }, r.hits.map((h) => {
           const was = keptOf(r.f.id, h.id);
           const note = el('span', { class: 'small sc-note', 'aria-live': 'polite', text: was ? `✓ Matched${was.draftId ? ' · a draft on Socials' : ''}` : '' });
+          const faceEl = () => (h.crop ? el('img', { class: 'sc-face', src: url(h.crop), alt: `The face in ${r.f.name}` }) : el('span', { class: 'sc-face sc-noface', 'aria-hidden': 'true', text: '🙂' }));
+          let face = faceEl(); const sure = el('span', { class: 'small muted', text: ` ${h.sure}% likely` });
           const row = el('li', { class: 'sc-hit' },
-            el('span', { class: 'sc-pair' },
-              h.crop ? el('img', { class: 'sc-face', src: url(h.crop), alt: `The face in ${r.f.name}` }) : el('span', { class: 'sc-face sc-noface', 'aria-hidden': 'true', text: '🙂' }),
+            el('span', { class: 'sc-pair' }, face,
               el('span', { class: 'sc-vs', 'aria-hidden': 'true', text: '↔' }),
               h.avatar ? el('img', { class: 'sc-av', src: url(h.avatar), alt: `@${h.handle}'s profile photo` }) : el('span', { class: 'sc-av sc-noface', 'aria-hidden': 'true', text: '👤' })),
-            el('span', { class: 'sc-who' }, el('strong', { text: `@${h.handle}` }), el('span', { class: 'small muted', text: ` ${h.sure}% likely` }), note));
+            el('span', { class: 'sc-who' }, el('strong', { text: `@${h.handle}` }), sure, note));
+          // (Several people in the file: single out the one meant, matched again on its own, before yes or no.)
+          const several = (r.all?.length ?? 0) > 1 && !was;
+          const picker = el('div', { class: 'sc-pickface', hidden: true });
+          const rescan = el('button', { type: 'button', class: 'btn small-btn ghost', text: `🔍 Rescan: pick the face (${r.all?.length ?? 0} people)`, hidden: !several, 'aria-label': `Rescan ${r.f.name}: pick which face is @${h.handle}`, onclick: () => { picker.hidden = !picker.hidden; if (!picker.hidden) drawPicker(); } });
+          function drawPicker() {
+            fill(picker, el('p', { class: 'small', text: `Which one is @${h.handle}? Tap their face: it's matched again on its own.` }),
+              el('div', { class: 'sc-faces' }, r.all.map((fc, j) => el('button', { type: 'button', class: `sc-facepick${fc.d === h.d ? ' on' : ''}`, 'aria-label': `Face ${j + 1} of ${r.all.length} in ${r.f.name}`, 'aria-pressed': String(fc.d === h.d), onclick: () => pick(fc) },
+                fc.crop ? el('img', { src: url(fc.crop), alt: '' }) : el('span', { text: '🙂' })))));
+          }
+          async function pick(fc) {
+            let k; try { k = await getKnown(); } catch (e) { if (e.locked) { fill(picker, unlockForm(() => drawPicker(), { note: 'Unlock Socials to match this face.' })); return; } note.textContent = `Couldn't: ${e.message}`; return; }
+            const dist = distanceTo(fc.d, h.id, k.known); const best = closestTo(fc.d, k.known);
+            h.d = fc.d; h.crop = fc.crop; h.distance = dist; h.sure = Number.isFinite(dist) && dist < 0.6 ? sureOf(dist) : 0;
+            const nf = faceEl(); face.replaceWith(nf); face = nf;
+            sure.textContent = h.sure ? ` ${h.sure}% likely (this face)` : ' not close (this face)';
+            const other = best && best.id !== h.id ? k.accounts.find((a) => a.id === best.id) : null;
+            note.textContent = other ? `This face looks more like @${other.handle} (${sureOf(best.distance)}%)` : 'Singled out: say yes or no for this face.';
+            picker.hidden = true;
+          }
           const yes = el('button', { type: 'button', class: 'btn small-btn primary', text: '✓ It\'s them', hidden: !!was, 'aria-label': `It's @${h.handle} in ${r.f.name}`, onclick: async () => {
-            yes.disabled = true; no.disabled = true; note.textContent = `Putting it in @${h.handle}'s drafts…`;
+            yes.disabled = true; no.disabled = true; rescan.hidden = true; picker.hidden = true; note.textContent = `Putting it in @${h.handle}'s drafts…`;
             try {
               const d = await sendToSocials(h.id, r.f, () => download(r.f.id));
               learn(h.id, h.d).catch(() => false); // (more of their faces: matched better next time)
@@ -320,8 +420,8 @@ export function openScanner(files, { download, results: preset = null, onChange 
               yes.hidden = true; no.hidden = true; onChange();
             } catch (e) { note.textContent = e.message === 'Socials is locked.' ? 'Socials is locked: open it (or scan again) to unlock.' : `Couldn't: ${e.message}`; yes.disabled = false; no.disabled = false; }
           } });
-          const no = el('button', { type: 'button', class: 'btn small-btn ghost', text: '✕ Not them', 'aria-label': `Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: () => { row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; note.textContent = 'Not them (not suggested again)'; rejectMatch(r.f.id, h.id, h.d).catch(() => {}); } });
-          row.append(el('span', { class: 'row sc-yesno' }, yes, no)); return row;
+          const no = el('button', { type: 'button', class: 'btn small-btn ghost', text: '✕ Not them', 'aria-label': `Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: () => { row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; rescan.hidden = true; picker.hidden = true; note.textContent = 'Not them (not suggested again)'; rejectMatch(r.f.id, h.id, h.d).catch(() => {}); } });
+          row.append(el('span', { class: 'row sc-yesno' }, yes, no, rescan), picker); return row;
         }))))) : null,
       el('p', { class: 'small muted', text: 'Only suggestions until you say so. "It\'s them" puts the file on that account in Socials as a draft (nothing is shared until you share it there) and marks it matched here. Several people in one file: say yes to each; the first has the draft and the others are added to it as collaborators. The matches are in ⚙ Character matches.' }),
       el('button', { type: 'button', class: 'btn block', text: 'Done', onclick: () => dlg.close() }));
@@ -337,7 +437,7 @@ export function openScanner(files, { download, results: preset = null, onChange 
  * account, or set it aside). `download(id)`: a file (to put a new account's files in its drafts); `tab`. Resolves
  * once it's closed.
  */
-export async function openMatches({ download = null, tab = 'matches' } = {}) {
+export async function openMatches({ download = null, tab = 'matches', files = [] } = {}) {
   const body = el('div', { class: 'sc-body' });
   const tabs = el('div', { class: 'row sc-tabs', role: 'tablist' });
   const dlg = el('dialog', { class: 'ed-dialog sc-dialog', 'aria-label': 'Character matches' }, el('div', { class: 'sheet' },
@@ -347,7 +447,7 @@ export async function openMatches({ download = null, tab = 'matches' } = {}) {
   let showHidden = false;
   const paintTabs = async () => {
     const n = (await listStrangers()).filter((g) => !g.hidden).length;
-    fill(tabs, [['matches', 'Matches'], ['unknown', `👥 Unknown people${n ? ` · ${n}` : ''}`]].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `btn small-btn sv-chip${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } })));
+    fill(tabs, [['matches', 'Matches'], ['unknown', `👥 Unknown people${n ? ` · ${n}` : ''}`], ['stats', '📊 Stats']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `btn small-btn sv-chip${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } })));
   };
   async function matchesTab() {
     const list = await listMatches();
@@ -394,11 +494,50 @@ export async function openMatches({ download = null, tab = 'matches' } = {}) {
           el('div', { class: 'row wrap' },
             g.hidden ? el('button', { type: 'button', class: 'btn small-btn', text: 'Bring back', onclick: async () => { await hideStranger(g.id, false); draw(); } })
               : [el('button', { type: 'button', class: 'btn small-btn primary', text: '＋ Make a Socials account', 'aria-label': `Make a Socials account of the person in ${files.length} file${files.length === 1 ? '' : 's'}`, onclick: (e) => { e.currentTarget.disabled = true; makeForm(g, row); } }),
+                el('button', { type: 'button', class: 'btn small-btn sc-identify-btn', text: '🏷 Identify', 'aria-label': `Identify the person in ${files.length} file${files.length === 1 ? '' : 's'}`, onclick: (e) => { e.currentTarget.disabled = true; identifyForm(g, row); } }),
                 el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Not someone', 'aria-label': `Not someone: set aside the person in ${files.length} file${files.length === 1 ? '' : 's'}`, onclick: async () => { await hideStranger(g.id, true); draw(); } })]));
         return row;
       })) : el('p', { class: 'muted', text: all.length ? 'None to show.' : 'No unknown faces yet: they\'re gathered as you scan.' }),
       hiddenN ? el('button', { type: 'button', class: 'so-link sc-link', text: showHidden ? 'Hide the ones set aside' : `Show the ${hiddenN} set aside`, onclick: () => { showHidden = !showHidden; draw(); } }) : null);
   }
-  async function draw(msg = '') { await paintTabs(); if (tab === 'unknown') await unknownTab(msg); else await matchesTab(); }
+  async function statsTab() {
+    const st = await scanStats(files); const pct = st.files ? Math.round((st.scanned / st.files) * 100) : 0;
+    const most = Math.max(1, ...st.byAccount.map((x) => x.files));
+    fill(body,
+      el('section', { class: 'sc-stats', 'aria-label': 'Scanned' },
+        el('h3', { text: 'Photos and videos in this folder' }),
+        st.files ? [el('div', { class: 'sc-statnums' },
+          el('span', { class: 'sc-stat' }, el('strong', { text: String(st.scanned) }), el('span', { class: 'small muted', text: 'scanned' })),
+          el('span', { class: 'sc-stat' }, el('strong', { text: String(st.unscanned) }), el('span', { class: 'small muted', text: 'not scanned yet' })),
+          el('span', { class: 'sc-stat' }, el('strong', { text: String(st.files) }), el('span', { class: 'small muted', text: 'in all' }))),
+        el('div', { class: 'so-upbar-track sc-statbar', role: 'progressbar', 'aria-label': 'Scanned so far', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, el('span', { class: 'so-upbar-fill', style: { width: `${pct}%` } })),
+        el('p', { class: 'small muted', text: `${pct}% scanned. ${st.everScanned} file${st.everScanned === 1 ? '' : 's'} scanned in all folders.` })]
+          : el('p', { class: 'muted', text: 'No photos or videos in this folder.' })),
+      el('section', { class: 'sc-stats', 'aria-label': 'Identified by character' },
+        el('h3', { text: 'Identified, by character' }),
+        st.byAccount.length ? el('ul', { class: 'sc-statlist' }, st.byAccount.map((x) => el('li', {}, el('span', { class: 'sc-stat-handle', text: `@${x.handle}` }),
+          el('span', { class: 'sc-stat-bar', 'aria-hidden': 'true' }, el('span', { style: { width: `${Math.round((x.files / most) * 100)}%` } })),
+          el('strong', { text: `${x.files} file${x.files === 1 ? '' : 's'}` })))) : el('p', { class: 'muted', text: 'None identified yet.' }),
+        el('p', { class: 'small muted', text: `👥 ${st.unknown} unknown ${st.unknown === 1 ? 'person' : 'people'} not identified yet.` })));
+  }
+  function identifyForm(g, row) {
+    const box = el('div', { class: 'sc-make sc-identify' }); row.append(box);
+    const paint = async () => {
+      let accounts; try { accounts = await accountChoices(); } catch (e) { if (e.locked) { fill(box, unlockForm(paint, { note: 'Unlock Socials to choose who this is.' })); return; } fill(box, el('p', { class: 'small bad-text', text: e.message })); return; }
+      if (!accounts.length) { fill(box, el('p', { class: 'small muted', text: 'No Socials accounts yet: make one with ＋ instead.' })); return; }
+      const who = el('select', { class: 'sc-in', 'aria-label': 'Who this is' }, el('option', { value: '', text: 'Who is this?' }), accounts.map((a) => el('option', { value: a.id, text: `@${a.handle}${a.name ? ` · ${a.name}` : ''}` })));
+      const err = el('p', { class: 'small bad-text', role: 'alert' });
+      const go = el('button', { type: 'button', class: 'btn primary', text: 'Identify', onclick: async () => {
+        if (!who.value) { err.textContent = 'Choose who it is.'; return; }
+        go.disabled = true; err.textContent = '';
+        try { const done = await strangerToExisting(g.id, who.value); await draw(`Identified as @${done.handle}: ${done.files.length} file${done.files.length === 1 ? '' : 's'} matched, and later scans will know them.`); }
+        catch (x) { err.textContent = x.message; go.disabled = false; }
+      } });
+      fill(box, el('p', { class: 'small', text: 'Who is this supposed to be? Their faces are learned as that account and their files matched to it.' }), who, el('div', { class: 'row' }, go, el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => { box.remove(); row.querySelector('.sc-identify-btn')?.removeAttribute('disabled'); } })), err);
+      who.focus();
+    };
+    paint();
+  }
+  async function draw(msg = '') { await paintTabs(); if (tab === 'unknown') await unknownTab(msg); else if (tab === 'stats') await statsTab(); else await matchesTab(); }
   document.body.append(dlg); dlg.showModal(); await draw(); return closed;
 }

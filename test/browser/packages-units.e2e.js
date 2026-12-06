@@ -120,6 +120,11 @@ test('the Vault: Files ⚙ settings → Admin asks for its password (set the fir
   // A background picture behind it (a small PNG made in the page).
   const png = await page.evaluate(async () => { const c = new OffscreenCanvas(40, 30); const x = c.getContext('2d'); x.fillStyle = '#36c'; x.fillRect(0, 0, 40, 30); const b = await c.convertToBlob({ type: 'image/png' }); return [...new Uint8Array(await b.arrayBuffer())]; });
   await page.getByLabel('Choose a picture for Vault background').setInputFiles({ name: 'bg.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  // (Cropped first: the photo editor, starting at the screen's shape; ✎ Edit opens it again, from the original.)
+  const ed = page.getByRole('dialog', { name: 'Vault background' }); await ed.waitFor();
+  assert.equal(await ed.getByRole('button', { name: 'Screen' }).getAttribute('aria-pressed'), 'true');
+  await ed.getByRole('button', { name: 'Done' }).click(); await ed.waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Edit Vault background: crop, move, zoom' }).click(); await ed.waitFor(); await ed.getByRole('button', { name: 'Cancel' }).click(); await ed.waitFor({ state: 'detached' });
   await page.waitForFunction(() => { const e = document.querySelector('.cc-bgimg'); return e && !e.hidden && /blob:/.test(e.style.backgroundImage); });
   await page.getByRole('button', { name: /Lock/ }).click();
   await page.waitForFunction(() => location.hash === '#/');

@@ -9,7 +9,7 @@
 //   Filter:  the Photo Editor's filters, each previewed on the photo, with how strong.
 //   Edit:    its adjustments (Brightness, Contrast, Saturation, Warmth, ...), each a slider.
 
-import { el, fill } from '../../lib/dom.js';
+import { css, el, fill } from '../../lib/dom.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
 import { Renderer } from '../../tools/editor/renderer.js';
 import { defaultState, ADJUSTMENTS, FILTERS } from '../../tools/editor/state.js';
@@ -57,7 +57,8 @@ export const cropHandles = () => ['nw', 'ne', 'sw', 'se'].map((k) => el('span', 
  * finished JPEG (a Blob), or null if cancelled. Throws if the photo can't be opened or this browser has no
  * WebGL 2 (the caller then keeps it as it is).
  */
-export async function editPhoto(file, { avatar = false, maxEdge = avatar ? 480 : 1440, title = avatar ? 'Profile photo' : 'Edit photo' } = {}) {
+export async function editPhoto(file, { avatar = false, maxEdge = avatar ? 480 : 1440, title = avatar ? 'Profile photo' : 'Edit photo', shapes = POST_SHAPES, shape: startShape = null, hint = '' } = {}) {
+  await css(new URL('./socials-editor.css', import.meta.url));
   const bmp = await decodeImage(file, await sniffType(file));
   const preview = el('canvas', { class: 'se-canvas', 'aria-label': 'Your photo' });
   // (On Fit: the frame of what's kept, over the whole photo; drag it, pinch to zoom.)
@@ -71,7 +72,7 @@ export async function editPhoto(file, { avatar = false, maxEdge = avatar ? 480 :
   bmp.close?.();
 
   const st = defaultState();
-  let shape = avatar ? 1 : null; let zoom = 1; let px = 0.5; let py = 0.5;
+  let shape = avatar ? 1 : startShape; let zoom = 1; let px = 0.5; let py = 0.5;
   let tab = 'fit'; let adj = 'brightness'; let custom = { w: '5', h: '7', on: false };
   const apply = () => { const { W, H } = orientedSize(r.srcW, r.srcH, st.rotate); st.crop = fitCrop(shape, zoom, px, py, W, H); };
 
@@ -174,10 +175,10 @@ export async function editPhoto(file, { avatar = false, maxEdge = avatar ? 480 :
         cw.addEventListener('input', onCustom); chh.addEventListener('input', onCustom);
         fill(panel,
           avatar ? el('p', { class: 'se-hint', text: 'Drag the circle over the photo; pinch or slide to zoom.' })
-            : el('div', { class: 'se-chips', role: 'group', 'aria-label': 'Shape' }, POST_SHAPES.map(([label, ratio]) => el('button', { type: 'button', class: `se-chip${!custom.on && shape === ratio ? ' on' : ''}`, 'aria-pressed': String(!custom.on && shape === ratio), text: label, onclick: () => setShape(ratio) })),
+            : el('div', { class: 'se-chips', role: 'group', 'aria-label': 'Shape' }, shapes.map(([label, ratio]) => el('button', { type: 'button', class: `se-chip${!custom.on && shape === ratio ? ' on' : ''}`, 'aria-pressed': String(!custom.on && shape === ratio), text: label, onclick: () => setShape(ratio) })),
               el('button', { type: 'button', class: `se-chip${custom.on ? ' on' : ''}`, 'aria-pressed': String(custom.on), text: 'Custom', onclick: () => setShape(customRatio(custom.w, custom.h) ?? 1, true) })),
           !avatar && custom.on ? el('div', { class: 'se-row se-custom' }, el('span', { class: 'se-label', text: 'Width : height' }), cw, el('span', { text: ':' }), chh) : null,
-          avatar ? null : el('p', { class: 'se-hint', text: 'Drag the frame over the photo to choose what it covers, drag a corner to make it any size; pinch or slide to zoom.' }),
+          avatar ? null : el('p', { class: 'se-hint', text: hint || 'Drag the frame over the photo to choose what it covers, drag a corner to make it any size; pinch or slide to zoom.' }),
           el('div', { class: 'se-row' }, el('span', { class: 'se-label', text: 'Zoom' }), zoomIn,
             el('button', { type: 'button', class: 'se-icon', 'aria-label': 'Turn', text: '↻', onclick: () => { st.rotate = (st.rotate + 1) % 4; zoom = 1; px = py = 0.5; zoomIn.value = '1'; thumbs = null; draw(); } })));
       } else if (tab === 'filter') {
@@ -199,7 +200,8 @@ export async function editPhoto(file, { avatar = false, maxEdge = avatar ? 480 :
       }
     }
 
-    document.body.append(sheet); document.body.classList.add('se-open');
+    // (Over everything: inside an open dialog when it's opened from one, which would otherwise cover it.)
+    const dialogs = [...document.querySelectorAll('dialog[open]')]; (dialogs.at(-1) ?? document.body).append(sheet); document.body.classList.add('se-open');
     drawPanel(); requestAnimationFrame(draw);
     const onResize = () => { if (sheet.isConnected) draw(); else globalThis.removeEventListener('resize', onResize); };
     globalThis.addEventListener('resize', onResize);

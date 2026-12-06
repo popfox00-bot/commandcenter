@@ -2,7 +2,7 @@
 // the public, walks, the searches and links.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeUrl, placesOf, parkingQuery, parkingOf, rateOf, niceCharge, accessOf, kindOf, walkOf, metres, rateLinks, spotLinks } from '../web/apps/parking/parking-core.js';
+import { photonUrl, photonPlaces, queryVariants, splitQuery, rankPlaces, placeUrl, placesOf, parkingQuery, parkingOf, rateOf, niceCharge, accessOf, kindOf, walkOf, metres, rateLinks, spotLinks } from '../web/apps/parking/parking-core.js';
 
 test('rates as mapped: a charge, free, paid with no rate, nothing', () => {
   assert.deepEqual(rateOf({ fee: 'yes', charge: '2.00 USD/hour' }), { text: '$2.00/hour', known: true });
@@ -46,4 +46,29 @@ test('the searches and links', () => {
   assert.match(parkingQuery(39.7, -105, 800), /amenity"="parking"\]\(around:800,39.7,-105\)/);
   assert.deepEqual(rateLinks({ lat: 1, lon: 2, name: 'X' }).map((l) => l.label), ['SpotHero rates', 'ParkWhiz rates', 'Parking on Google Maps']);
   assert.match(spotLinks({ lat: 1, lon: 2 })[0].url, /destination=1,2/);
+});
+
+// (Real Photon answers, trimmed: what it gave for these searches near Lakewood, CO.)
+const F = (name, lat, lon, street, housenumber, city, extra = {}) => ({ geometry: { coordinates: [lon, lat] }, properties: { osm_type: 'N', osm_id: Math.round(lat * 1e5 + lon * 1e3), name, street, housenumber, city, state: 'Colorado', ...extra } });
+const LODO = F('Hapa Sushi Grill & Sake Bar - Lodo', 39.7497, -104.9996, 'Blake Street', '1514', 'Denver', { district: 'Lower Downtown' });
+const PEARL = F('Hapa', 40.0175, -105.2806, 'Pearl Street', '1048', 'Boulder');
+const near = { lat: 39.74, lon: -105.06 };
+
+test('business names as people type them: the name and where, tried a few ways', () => {
+  assert.deepEqual(splitQuery('Hapa Sushi Grill & Sake Bar - Pearl St'), { name: 'Hapa Sushi Grill & Sake Bar', where: 'Pearl St' });
+  assert.deepEqual(splitQuery('Snooze near Union Station'), { name: 'Snooze', where: 'Union Station' });
+  assert.deepEqual(splitQuery('Coors Field'), { name: 'Coors Field', where: '' });
+  assert.deepEqual(queryVariants('Hapa Sushi Grill & Sake Bar - Pearl St'), ['Hapa Sushi Grill & Sake Bar Pearl St', 'hapa Pearl St']);
+  assert.deepEqual(queryVariants('1701 Wynkoop St'), ['1701 Wynkoop St'], 'no bare house number');
+  const u = new URL(photonUrl('Hapa', near)); assert.equal(u.hostname, 'photon.komoot.io'); assert.equal(u.searchParams.get('lat'), '39.740');
+  assert.deepEqual(photonPlaces({ features: [PEARL] }).map((p) => [p.name, p.detail]), [['Hapa', '1048 Pearl Street, Boulder, Colorado']]);
+});
+
+test('ranked: the branch on the street asked for first ("Street" alone doesn\'t count), a place next to the rest of the name, each once', () => {
+  const asTyped = photonPlaces({ features: [LODO, F('ShoGun Japanese Grill & Sushi Bar', 29.56, -95.39, 'West Broadway Street', '11200', 'Pearland')] });
+  const short = photonPlaces({ features: [PEARL, F('Hapa Board Shop', 21.39, -157.95, 'Moanalua Road', '98', 'Waipahu')] });
+  assert.deepEqual(rankPlaces([asTyped, short], 'Hapa Sushi Grill & Sake Bar - Pearl St', near).map((p) => p.name).slice(0, 2), ['Hapa', 'Hapa Sushi Grill & Sake Bar - Lodo']);
+  const union = F('Union Station', 39.7530, -105.0001, 'Wynkoop Street', '1701', 'Denver'); const snooze = F('Snooze', 39.7531, -105.0003, 'Wynkoop Street', '1701', 'Denver');
+  const ranked = rankPlaces([photonPlaces({ features: [union, union] }), photonPlaces({ features: [F('Snooze', 39.80, -105.08, 'W 56th Ave', '7240', 'Arvada'), snooze] })], 'Snooze Union Station', near);
+  assert.equal(ranked[0].name, 'Snooze'); assert.match(ranked[0].detail, /1701 Wynkoop/); assert.equal(ranked.filter((p) => p.name === 'Union Station').length, 1);
 });

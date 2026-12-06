@@ -34,7 +34,7 @@ test('Desk: three monitors, an app on each at once (each on one monitor, no ques
   assert.deepEqual(await page.locator('.dscreen-name').allTextContents(), ['Productivity', 'Creativity', 'Games']);
   assert.ok(await page.locator('#view-home').isHidden(), 'no phone home screen');
   // (The desk's own apps aren't on the monitors: Garage, Calculator, Clock.)
-  for (const id of ['garage', 'calculator', 'clock']) assert.equal(await page.locator(`.dscreen .app-tile[data-app="${id}"]`).count(), 0, id);
+  for (const id of ['garage', 'parking', 'calculator', 'clock']) assert.equal(await page.locator(`.dscreen .app-tile[data-app="${id}"]`).count(), 0, id);
   // An app on each, all open at once.
   await scr(1).locator('.app-tile[data-app="units"]').click(); await page.waitForURL(/#\/units/);
   await scr(2).locator('.app-tile[data-app="rap"]').click(); await scr(2).getByRole('tab', { name: /Create/ }).waitFor();
@@ -100,7 +100,12 @@ test('Desk: the window shows the sky now and Weather\'s news; the phone on its s
   assert.doesNotMatch(await page.locator('.desk-clock').textContent(), /⏰|off/);
   const monOf = async (app) => { await page.waitForFunction((n) => [...document.querySelectorAll('.dscreen-app')].some((e) => e.textContent === n), app); return page.evaluate((n) => [...document.querySelectorAll('.dscreen-app')].findIndex((e) => e.textContent === n) + 1, app); };
   await page.getByRole('link', { name: /^Clock:/ }).click(); assert.equal(await monOf('Clock'), 1, 'the clock: the left monitor');
-  await page.getByRole('link', { name: /Car keys/ }).click(); assert.equal(await monOf('Garage'), 1, 'the keys: the left monitor');
+  // (The keys ask: Garage or Parking; Escape closes the question.)
+  const keys = page.getByRole('button', { name: /Car keys/ }); await keys.click(); assert.equal(await keys.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape'); assert.equal(await page.getByRole('menu').count(), 0);
+  await keys.click(); await page.getByRole('menuitem', { name: 'Garage' }).click(); assert.equal(await monOf('Garage'), 1, 'the keys: the left monitor');
+  await keys.click(); await page.getByRole('menuitem', { name: 'Parking' }).click(); assert.equal(await monOf('Parking'), 1, 'Parking from the keys: the left monitor too');
+  assert.equal(await page.getByRole('menu').count(), 0, 'the question closed once picked');
   await page.getByRole('link', { name: /^Desk calendar/ }).click(); assert.equal(await monOf('Updates'), 3, 'the calendar: the right monitor');
   await page.getByRole('link', { name: 'Calculator (opens Calculator)' }).click(); assert.equal(await monOf('Calculator'), 3, 'the calculator, in front of the right monitor');
   await page.locator('.desk-window').click({ position: { x: 600, y: 30 } }); await page.waitForFunction(() => location.hash === '#/updates/weather'); assert.equal(await monOf('Updates'), 2, 'the window: the middle monitor');

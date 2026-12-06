@@ -49,3 +49,26 @@ Requests the owner asked to keep for later. Nothing here is built until the owne
   - Confirm that any downloaded data on the device has actually been erased.
   - If any data couldn't be erased, say so.
   - While erasing is still going on, show it as pending until it finishes.
+
+## Saved 2026-12-05
+
+**Both items below were built in 3.89 (2026-12-05).**
+
+### Desk objects: bigger, more lifelike
+- **Calculator:** larger, and lying flat on the desk realistically (seen at an angle, with a shadow), not standing up.
+  It still opens the Calculator app.
+- **Keys on the hook (Garage):** larger.
+- **Phone on its stand (Sports):** larger and taller.
+- **Clock (Clock):** larger.
+- Each object keeps working as it does now and opens its app on the nearest monitor. Nothing may cover another
+  object or the Dock.
+
+### Parking (new app)
+- **On the phone:** a new app in Productivity.
+- **On the desk:** no icon of its own. Clicking the car keys on the hook asks **Garage** or **Parking**, and the chosen
+  app opens on the nearest monitor, like the other desk objects.
+- **What it does:** pick a place (an address, or a business such as a restaurant or an event venue) and it finds
+  parking near it. Show 5 options, each with its advertised rate when one is available.
+- **To check when building:** the app has no parking-data API (like Shopping, which opens map and search links).
+  Work out how to get the 5 options and their rates without a paid or keyed service, or say plainly where the app
+  can only link out to a map search. Keep the owner's searches on the device.

@@ -6,7 +6,7 @@ A personal, phone-first app. Its home screen is in three parts:
   any alert) and **Sports** (every game today, a line each, live ones in red; the card grows with them),
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
-- **Productivity**: **Notes**, **Files**, **Draw**, **Units** and **Laundry Timer**.
+- **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking** and **Laundry Timer**.
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
 
@@ -1947,10 +1947,11 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
     of rain, any alert, and the next few forecast periods. Tapping the window opens Weather. Fog shows whenever the
     forecast has it, even beside "Sunny" or when only the period's forecast opens with it ("Patchy Fog then Sunny"):
     a pale veil over the window with drifting banks, the sun dimmed behind it, and "patchy fog" on the label.
-- **On the wall:** car keys on a hook at the top left: **Garage**.
+- **On the wall:** car keys on a hook at the top left. Tap them and choose **Garage** or **Parking** (Parking isn't
+  on a monitor's apps on the desk; on the phone it's in Productivity).
 - **On the desk** (each opens its app on the monitor nearest it, and none of them is on a monitor's apps):
   - A clock: the time; tap it for **Clock** (world clock, timer, stopwatch).
-  - A calculator, in front of the right-hand monitor: **Calculator**.
+  - A calculator lying flat on the desk, between the middle and right-hand monitors' stands: **Calculator**.
   - A desk calendar (bottom right): today, and below the date the next few events from Calendar (none shown when
     nothing's coming up); tap it to open Calendar.
   - A phone on a stand, behind the clock and above it: Sports. Today's games of your teams (live ones first, with the
@@ -2015,6 +2016,20 @@ Settings → **Suggest Improvements** keeps ideas for future updates: written an
 the phone, and copied to your Google Drive when Saved Files is connected, as one plain file,
 `Command Center/Suggested improvements.md` (not encrypted, so it can be read when the app is next worked
 on; `CLAUDE.md` says to read it at the start of each session and to ask before acting on it).
+
+## Parking
+
+**Parking** (Productivity, 🅿️; `web/apps/parking/`; on the desk, from the car keys): type a place or a business (a
+restaurant, a stadium, a theatre, an address), pick the right match, or tap **📍 Near me**.
+- **The five nearest** parking places open to the public (private lots left out), nearest first: a garage, lot or
+  street parking, the walk to the place, who may park (customers only, permit holders), the hours and spaces when
+  known, and **the advertised rate** when it's posted on the map ("$4/hour", Free, or "Paid (rate not listed)").
+  Each has Directions (Google Maps, Apple Maps). Within about half a mile, widened to a mile if fewer than five.
+- **Live rates and booking:** SpotHero, ParkWhiz and a Google Maps parking search for the place.
+- Where it looks: OpenStreetMap's free place search (Nominatim) and its map data (Overpass), with no account or key.
+  Rates are what people have added to the map, so many lots show none; the rate sites have today's prices.
+  `parking-core.js` reads the map's tags (tested in `test/parking.test.js`).
+- Recent places, and the last results (there offline too), stay on this device.
 
 ## Shopping
 

@@ -26,6 +26,7 @@ export const APPS = [
   { id: 'clock', name: 'Clock', icon: '🕐', tint: 'blue', note: 'World clock · Timer · Stopwatch', href: '#/clock', cat: 'productivity', load: () => import('./clock/clock.js') },
   { id: 'calculator', name: 'Calculator', icon: '🧮', tint: 'amber', note: 'Standard', href: '#/calculator', cat: 'productivity', load: () => import('./calculator/calculator.js') },
   { id: 'garage', name: 'Garage', icon: '🚗', tint: 'gray', note: 'Vehicles · Maintenance · 3D parts', href: '#/garage', cat: 'productivity', load: () => import('./garage/garage.js') },
+  { id: 'parking', name: 'Parking', icon: '🅿️', tint: 'blue', note: 'Parking near a place · Rates', href: '#/parking', cat: 'productivity', load: () => import('./parking/parking.js') },
   { id: 'lawschool', name: 'Law School', icon: '⚖️', tint: 'blue', note: 'Applications on a map', href: '#/lawschool', cat: 'productivity', load: () => import('./lawschool/lawschool.js') },
   // Travel was World: its map, pins, photos and notes (it keeps the id and #/world, so your pins and home spot stay).
   { id: 'world', name: 'Travel', icon: '✈️', tint: 'teal', note: 'Map · Globe · Your places', href: '#/world', cat: 'productivity', load: () => import('./world/world.js') },

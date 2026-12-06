@@ -29,7 +29,7 @@ test('Admin on Home: Storage (the Vault) or Apps (Socials\' accounts), each aski
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('cc.updates.sports', JSON.stringify({ 'nba:den': { games: [{ id: 'g9', date: new Date(Date.now() + 60e3).toISOString(), state: 'pre', away: { abbr: 'LAL' }, home: { abbr: 'DEN' } }] } })); });
+    localStorage.setItem('cc.updates.sports', JSON.stringify({ 'nba:den': { games: [{ id: 'g9', date: new Date(Math.min(Date.now() + 60e3, new Date().setHours(23, 59, 0, 0))).toISOString(), state: 'pre', away: { abbr: 'LAL' }, home: { abbr: 'DEN' } }] } })); });
   await page.goto(`${origin}${BASE}index.html`);
   // The home card's game: its league's badge in the corner.
   assert.equal(await page.locator('.upd-game-line .league-badge').textContent(), 'NBA');

@@ -381,12 +381,30 @@ body.socials-vsco .scene-text span { color: var(--vs-soft); letter-spacing: .04e
 .vs-go { border: 0; border-left: 1px solid var(--vs-ink); border-radius: 0; background: var(--vs-ink); color: var(--vs-paper); font: inherit; font-size: .78rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; padding: 0 18px; cursor: pointer; }
 .vs-note { margin: -8px 0 0; font-size: .82rem; color: var(--vs-soft); min-height: 1em; } .vs-note.bad { color: #c92a2a; }
 .vs-h { margin: 0 0 4px; font-size: .72rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--vs-soft); }
-.vs-list { display: grid; }
-.vs-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--vs-line); }
-.vs-name { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 12px 2px; color: var(--vs-ink); text-decoration: none; letter-spacing: .06em; }
-.vs-dot { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1px solid var(--vs-ink); border-radius: 50%; font-size: .8rem; text-transform: uppercase; }
-.vs-x { border: 0; background: none; color: var(--vs-soft); min-width: 44px; min-height: 44px; cursor: pointer; }
-.vs-clear { justify-self: start; margin-top: 10px; border: 0; background: none; color: var(--vs-soft); font: inherit; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; padding: 8px 0; cursor: pointer; }
+.vs-main { display: grid; gap: 14px; }
+.vs-addrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: -8px; }
+.vs-addrow .vs-note { margin: 0; }
+.vs-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.vs-row { display: flex; align-items: center; border-bottom: 1px solid var(--vs-line); }
+.vs-person { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 10px 2px; border: 0; background: none; color: var(--vs-ink); font: inherit; text-align: left; cursor: pointer; }
+.vs-person-text { display: grid; min-width: 0; } .vs-person-text strong { font-weight: 500; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-sub { margin: 0; color: var(--vs-soft); font-size: .82rem; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-av { display: grid; place-items: center; flex: none; border: 1px solid var(--vs-ink); border-radius: 50%; text-transform: uppercase; background: var(--vs-paper) center / cover no-repeat; color: var(--vs-ink); }
+.vs-av.pic { border-color: var(--vs-line); }
+.vs-av-m { width: 44px; height: 44px; font-size: .9rem; } .vs-av-l { width: 104px; height: 104px; font-size: 2rem; font-weight: 300; }
+.vs-open { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--vs-ink); text-decoration: none; font-size: 1.1rem; }
+.vs-back { justify-self: start; border: 0; background: none; color: var(--vs-ink); font: inherit; letter-spacing: .08em; padding: 6px 0; cursor: pointer; }
+.vs-profile { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 6px 0 4px; }
+.vs-pname { margin: 6px 0 0; font-size: 1.2rem; font-weight: 400; letter-spacing: .12em; }
+.vs-pnote { margin: 4px 0 0; max-width: 32ch; line-height: 1.45; }
+.vs-acts, .vs-picacts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.vs-btn { display: inline-grid; place-items: center; min-height: 44px; padding: 0 18px; text-decoration: none; border-radius: 2px; }
+.vs-plain { border: 1px solid var(--vs-ink); background: none; color: var(--vs-ink); font: inherit; font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.vs-addrow .vs-plain { border: 0; padding: 6px 0; font-size: .72rem; color: var(--vs-soft); }
+.vs-danger { color: #c92a2a; border-color: #c92a2a; }
+.vs-field { width: 100%; border: 1px solid var(--vs-line); border-radius: 2px; background: transparent; color: var(--vs-ink); font: inherit; font-size: 16px; padding: 10px 12px; }
+.vs-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.vs-picacts label { position: relative; }
 .vs-empty { color: var(--vs-soft); font-size: .88rem; letter-spacing: .04em; }
 .vs-sheet .sp-sheet-card { border-radius: 4px 4px 0 0; }
 .sp-front .segmented { margin-top: 6px; }

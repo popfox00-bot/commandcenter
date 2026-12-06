@@ -24,28 +24,58 @@ after(async () => { await browser?.close(); server?.close(); });
 
 const F = (name, lat, lon, street, housenumber) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { osm_type: 'W', osm_id: Math.round(lat * 1e4), name, street, housenumber, city: 'Denver', state: 'Colorado' } });
 
-test('Socials: ⚙ Settings → Front: VSCO; a black-and-white front; a username opens its profile on VSCO in a new tab (nothing fetched), kept under Recent; back to Sports', async () => {
+test('Socials VSCO front: chosen in ⚙ Settings; each profile entered kept as an account for good (opened on VSCO, nothing fetched); its own page with a name, note and picture of yours; removed only when you say; back to Sports', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const fetched = []; await context.route('https://**', (r) => { fetched.push(r.request().url()); r.abort(); });
+  // (An older list, from before: kept as accounts.)
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('cc.socials.vsco', JSON.stringify([{ name: 'old.one', at: 1 }])); } });
   await page.goto(`${origin}${BASE}index.html#/socials`);
   await page.locator('.sp').waitFor();
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('radio', { name: '◯ VSCO' }).click();
   await page.locator('.vs').waitFor(); assert.equal(await page.locator('.sp-feed').count(), 0, 'the Sports feed is gone');
   assert.ok(await page.evaluate(() => document.body.classList.contains('socials-vsco')), 'the black-and-white look');
+  assert.deepEqual(await page.locator('.vs-person strong').allTextContents(), ['old.one'], 'the older list kept as accounts');
   // A bad name: said so, nothing opened.
-  await page.getByLabel('VSCO username').fill('two words'); await page.getByRole('button', { name: 'Open' }).click();
+  await page.getByLabel('VSCO username').fill('two words'); await page.getByRole('button', { name: 'Open', exact: true }).click();
   await page.getByText(/isn't a VSCO username/).waitFor();
-  // A link pasted: its profile opens on VSCO in a new tab.
+  // A link pasted: opened on VSCO in a new tab, and kept as an account.
   await page.evaluate(() => { window.__opened = []; window.open = (u, t, f) => { window.__opened.push([u, t, f]); return null; }; });
-  await page.getByLabel('VSCO username').fill('https://vsco.co/Studio_42/gallery'); await page.getByRole('button', { name: 'Open' }).click();
+  await page.getByLabel('VSCO username').fill('https://vsco.co/Studio_42/gallery'); await page.getByRole('button', { name: 'Open', exact: true }).click();
   assert.deepEqual(await page.evaluate(() => window.__opened), [['https://vsco.co/studio_42/gallery', '_blank', 'noopener,noreferrer']]);
-  assert.deepEqual(await page.locator('.vs-name').allTextContents(), ['sstudio_42']);
-  assert.equal(await page.locator('.vs-name').getAttribute('href'), 'https://vsco.co/studio_42/gallery');
-  // Kept after a reload: the front and the name.
-  await page.reload(); await page.locator('.vs').waitFor(); assert.equal(await page.locator('.vs-row').count(), 1);
-  await page.getByRole('button', { name: 'Remove studio_42' }).click(); assert.equal(await page.locator('.vs-row').count(), 0);
+  await page.getByText('Added @studio_42 to your accounts.').waitFor();
+  // One added without opening it.
+  await page.getByLabel('VSCO username').fill('@ex.photos'); await page.getByRole('button', { name: '＋ Add without opening' }).click();
+  assert.equal((await page.evaluate(() => window.__opened)).length, 1, 'not opened');
+  assert.deepEqual(await page.locator('.vs-person strong').allTextContents(), ['ex.photos', 'studio_42', 'old.one']);
+  assert.match(await page.locator('.vs-h').textContent(), /Accounts · 3/);
+  assert.equal(await page.getByRole('link', { name: 'Open @studio_42 on VSCO' }).getAttribute('href'), 'https://vsco.co/studio_42/gallery');
+  // Its page: Edit gives it a name and a note (and a picture of yours, cropped round).
+  await page.getByRole('button', { name: '@studio_42: its page' }).click();
+  await page.locator('.vs-profile').getByText('@studio_42').waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Open on VSCO ↗' }).getAttribute('href'), 'https://vsco.co/studio_42/gallery');
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Studio Forty-Two'); await page.getByLabel('Note', { exact: true }).fill('Film photos');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64');
+  await page.getByLabel('Choose a picture for @studio_42').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png });
+  const ed = page.getByRole('dialog', { name: '@studio_42' }); await ed.waitFor(); await ed.getByRole('button', { name: 'Done' }).click();
+  await page.getByText('Picture saved.').waitFor();
+  await page.getByLabel('Name', { exact: true }).fill('Studio Forty-Two'); await page.getByLabel('Note', { exact: true }).fill('Film photos');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.locator('.vs-pname', { hasText: 'Studio Forty-Two' }).waitFor(); await page.getByText('Film photos').waitFor();
+  assert.equal(await page.locator('.vs-profile .vs-av.pic').count(), 1, 'its picture');
+  // Kept after a reload, in the list with its name.
+  await page.reload(); await page.locator('.vs').waitFor();
+  assert.deepEqual(await page.locator('.vs-person strong').allTextContents(), ['ex.photos', 'Studio Forty-Two', 'old.one']);
+  // Removed only when you say so.
+  await page.getByRole('button', { name: '@old.one: its page' }).click(); await page.getByRole('button', { name: 'Edit' }).click();
+  page.once('dialog', (d) => d.dismiss()); await page.getByRole('button', { name: 'Remove account' }).click();
+  await page.getByRole('button', { name: '‹ Back' }).click(); await page.getByRole('button', { name: '‹ Accounts' }).click();
+  assert.equal(await page.locator('.vs-row').count(), 3, 'kept when not confirmed');
+  await page.getByRole('button', { name: '@old.one: its page' }).click(); await page.getByRole('button', { name: 'Edit' }).click();
+  page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Remove account' }).click();
+  await page.locator('.vs-h', { hasText: 'Accounts · 2' }).waitFor();
   // Back to Sports: the usual look.
   await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('radio', { name: '🏆 Sports' }).click();
   await page.locator('.sp').waitFor(); assert.equal(await page.evaluate(() => document.body.classList.contains('socials-vsco')), false);

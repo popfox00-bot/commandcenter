@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "08740fbab4c0",
+  "version": "b4b0783e924e",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -564,8 +564,8 @@ const PRECACHE = {
     "apps/socials/socials-videofit.js": "9c7ab58efe43",
     "apps/socials/socials-vision.js": "885d21b949cb",
     "apps/socials/socials-voicepicker.js": "f269232bd40f",
-    "apps/socials/socials-vsco.js": "9e97b23ba27f",
-    "apps/socials/socials.css": "2084c441555a",
+    "apps/socials/socials-vsco.js": "47f312dd0930",
+    "apps/socials/socials.css": "151efc54407e",
     "apps/socials/socials.js": "b0a65981b83d",
     "apps/socials/voices/af-alloy.m4a": "abee5eaad76f",
     "apps/socials/voices/af-aoede-af-river.m4a": "17c2f42392e4",
@@ -695,7 +695,7 @@ const PRECACHE = {
     "lib/dom.js": "0d94bceded40",
     "lib/drag-sort.js": "953b7cf66270",
     "lib/exif.js": "de43df5b466f",
-    "lib/extras-backup.js": "f14d31128e0d",
+    "lib/extras-backup.js": "cfca8c9fc4eb",
     "lib/face-core.js": "10758900d9be",
     "lib/face-mesh.js": "41f3ee4a98ff",
     "lib/face-parts.js": "5b6c7a582507",
@@ -876,8 +876,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "5be738f711f6",
-    "version.js": "4a9c82ad6ebd"
+    "version-now.js": "a0117cbe703e",
+    "version.js": "39682913473e"
   },
   "lazy": {
     "version": "a3513d30d414",

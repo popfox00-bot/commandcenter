@@ -99,6 +99,15 @@ for (const prf of [true, false]) {
       await page.waitForFunction(() => /^Synced/.test(document.querySelector('.so-sync-msg')?.textContent ?? ''), null, { timeout: 20000 });
       assert.ok(synced() > before, 'synced once the password was given');
     }
+    // Saved Files' character scanner: Face ID unlocks Socials there too (with prf, from a fresh start; without, once
+    // the data's been unlocked this session, else it says the password's needed).
+    // (Socials locked again, as a new session would be: its key and its open mark forgotten.)
+    await page.evaluate(async () => { (await import('./apps/socials/socials-store.js')).lockData(); sessionStorage.removeItem('cc.socials.open'); });
+    await page.goto(`${origin}${BASE}index.html#/files`); await page.reload(); await page.locator('#view-app').waitFor();
+    const r = await page.evaluate(async () => { const S = await import('./tools/saved/scanner.js'); const before = !!(await (await import('./apps/socials/socials-store.js')).dataKey()); const res = await S.unlockSocialsFaceId(); const after = !!(await (await import('./apps/socials/socials-store.js')).dataKey()); return { before, ok: res.ok, reason: res.reason ?? '', after }; });
+    assert.equal(r.before, false, 'locked again');
+    if (prf) assert.deepEqual([r.ok, r.after], [true, true], 'Face ID unlocked Socials for the scanner');
+    else { assert.equal(r.ok, false); assert.match(r.reason, /enter the password/); }
     await ctx.close();
   });
 }

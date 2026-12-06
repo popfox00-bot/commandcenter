@@ -34,7 +34,7 @@ export function mount(host) {
       el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: '🔒 Lock', onclick: () => { lock(); ask(); location.hash = '#/'; } })),
       faceIdSetting(),
       el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Background ' }), 'behind the Vault and its apps: a picture of yours, kept only on this phone.'), bgSetting('vault', 'Vault background', (b) => showBg(b))),
-      el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Picture ' }), 'in the open safe, round: one of yours, kept only on this phone.'), bgSetting(PROFILE, 'Vault picture', (b) => showProfile(b)))));
+      el('div', { class: 'hid-bg' }, el('p', { class: 'small' }, el('strong', { text: 'Picture ' }), 'in the open safe, round: one of yours, kept only on this phone.'), bgSetting(PROFILE, 'Vault picture', (b) => showProfile(b), { round: true }))));
   }
 
   // (Open: the door swung aside, and in the round doorway your picture (or a place for one).)

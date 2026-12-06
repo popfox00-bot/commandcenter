@@ -1193,6 +1193,7 @@ body.has-dock.dock-tucked .so-reels { height: calc(100dvh - 56px - env(safe-area
 body.has-bgimg .topbar { background: color-mix(in srgb, var(--bg) 60%, transparent); }
 .cc-bg-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cc-bg-thumb { width: 44px; height: 44px; border-radius: 10px; background: var(--surface) center / cover no-repeat; border: 1px solid var(--border); flex: none; }
+.cc-bg-thumb.round { border-radius: 50%; }
 .cc-bg-thumb.none { background-image: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--muted) 18%, transparent) 6px 8px); }
 .cc-bg-label { display: grid; flex: 1; min-width: 8rem; }
 .cc-bg-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }

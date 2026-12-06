@@ -49,6 +49,9 @@ test('Admin on Home: Storage (the Vault) or Apps (Socials\' accounts), each aski
   await page.evaluate(() => sessionStorage.setItem('cc.hidden.open', '1'));
   await page.goto(`${origin}${BASE}index.html#/hidden`); await page.locator('.vault-open .vault-hole-empty').waitFor();
   await page.getByLabel('Choose a picture for Vault picture').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
+  // (Cropped first: the photo editor, round.)
+  const ed = page.getByRole('dialog', { name: 'Vault picture' }); await ed.waitFor(); assert.equal(await ed.locator('.se-round').count(), 1, 'a round crop');
+  await ed.getByRole('button', { name: 'Done' }).click();
   await page.locator('.vault-hole.has-pic img').waitFor();
   await page.reload(); await page.locator('.vault-hole.has-pic img').waitFor();
   assert.deepEqual(errors, []);

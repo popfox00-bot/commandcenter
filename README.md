@@ -615,6 +615,12 @@ Each part is its own share sheet. Save all does the same for a file that's too b
 from it goes to Files → Photo Editor, a PDF to Files → PDF. The Vault can have a **background picture** of yours,
 set in it, kept only on this phone.)
 
+**Background pictures and the Vault's picture** (Socials, a profile page, a chat's wallpaper, the Vault's
+background, the Vault's round picture): a picked photo opens in the photo editor first. Crop it to the screen's
+shape (to start) or any other, or round for the Vault's picture. Drag it into view, pinch or slide to zoom, turn it,
+and add filters and adjustments. **✎ Edit** opens it again later from the original photo, which is kept too, so
+cropping again never loses any of it (`web/lib/bg-image.js`).
+
 - **★ Favorites.** ☆ on a file stars it (★ takes it off); **★ Favorites** shows the starred ones as cards in two
   columns, about four to six on a phone's screen (scroll for the rest): each its picture (a photo; a video's frame
   with a row of four stills from all through it under it; any other file its kind's icon), its title (the file's
@@ -641,8 +647,12 @@ set in it, kept only on this phone.)
   **👤 @amy, @bo**). Chips above the list (and in ★ Favorites) show only one person's files (a file with several
   people is under each). Photos and videos saved
   from the phone are scanned as they're saved (from the files picked, nothing downloaded again), with a note to
-  review any that might show your accounts. Socials' data is encrypted on the phone, so scanning asks for the
-  Socials password once a session if Socials hasn't been opened. Scanned files keep a small picture on the phone,
+  review any that might show your accounts. Socials' data is encrypted on the phone, so scanning asks to unlock
+  Socials once a session if Socials hasn't been opened: **🔓 Use Face ID** (when it's set up for Socials) or the
+  Socials password. When a suggestion's file has several people in it, **🔍 Rescan: pick the face** shows each of
+  their faces: tap the one meant, and it's matched again on its own ("94% likely (this face)", or that it looks more
+  like another of your accounts) before you say ✓ or ✕, which then use that face. **Not scanned yet (n)** ticks only
+  the files never scanned. Scanned files keep a small picture on the phone,
   shown in place of their icon. **⚙ Character matches** lists the confirmed ones by account, each removable
   (`web/tools/saved/scanner.js`).
   It learns from your answers: each ✓ adds that face to the account's known faces (from more angles, so it's found
@@ -652,8 +662,12 @@ set in it, kept only on this phone.)
   and grouped by person across files (the most files first, each with its clearest face and a few others).
   **＋ Make a Socials account** makes one from a group (a username, a name, Friend or Celebrity): its clearest face
   is the profile photo, its other faces are learned, its files are matched to it (and, if you tick it, put in its
-  drafts), and later scans know it. **Not someone** sets a group aside (its faces keep joining it, hidden; bring it
+  drafts), and later scans know it. **🏷 Identify** says who a group is supposed to be, one of your accounts already
+  in Socials: its faces are learned as that account and its files matched to it. **Not someone** sets a group aside (its faces keep joining it, hidden; bring it
   back any time).
+  **📊 Stats** (a tab in ⚙ Character matches): the folder's photos and videos scanned, not scanned yet and in all
+  (with a bar), the files scanned in all folders, the files identified as each character (most first), and the
+  unknown people not identified yet.
 
 **Files → Saved Files** keeps files in your own Google Drive folder: the folder that holds your
 "Saved Files" spreadsheet. A small Google Apps Script in that spreadsheet

@@ -88,3 +88,23 @@
 .sv-scan-note > .small { flex: 1; min-width: 10rem; }
 .sc-matches li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sc-mname { overflow-wrap: anywhere; }
+/* Scanner: single out a face, Face ID, Identify, Stats. */
+.sc-pickface { display: grid; gap: 6px; margin-top: 6px; padding: 8px; border: 1px dashed var(--border); border-radius: 10px; }
+.sc-pickface[hidden] { display: none; }
+.sc-faces { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-facepick { width: 64px; height: 64px; padding: 0; border: 2px solid var(--border); border-radius: 50%; overflow: hidden; background: var(--surface); cursor: pointer; }
+.sc-facepick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-facepick.on, .sc-facepick:hover { border-color: var(--primary); }
+.sc-faceid { justify-self: start; }
+.sc-identify select { min-height: 44px; }
+.sc-stats { display: grid; gap: 8px; margin-bottom: 14px; }
+.sc-stats h3 { margin: 0; font-size: 1rem; }
+.sc-statnums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc-stat { display: grid; justify-items: center; padding: 10px 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.sc-stat strong { font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sc-statbar { height: 10px; }
+.sc-statlist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sc-statlist li { display: grid; grid-template-columns: minmax(0, 8rem) 1fr auto; gap: 8px; align-items: center; }
+.sc-stat-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sc-stat-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden; }
+.sc-stat-bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }

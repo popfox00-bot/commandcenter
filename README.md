@@ -2026,7 +2026,13 @@ restaurant, a stadium, a theatre, an address), pick the right match, or tap **ðŸ
   known, and **the advertised rate** when it's posted on the map ("$4/hour", Free, or "Paid (rate not listed)").
   Each has Directions (Google Maps, Apple Maps). Within about half a mile, widened to a mile if fewer than five.
 - **Live rates and booking:** SpotHero, ParkWhiz and a Google Maps parking search for the place.
-- Where it looks: OpenStreetMap's free place search (Nominatim) and its map data (Overpass), with no account or key.
+- **Finding the place:** business names as people type them. "Hapa Sushi Grill & Sake Bar - Pearl St" is tried as
+  typed, then without words like Grill and Bar ("Hapa Pearl St"), then by its first word. The street or area after a
+  dash, comma, "on" or "near" picks the branch, and "Street" alone doesn't count. A business named next to a
+  landmark ("Snooze Union Station") ranks the one within a few hundred metres of it first. Matches are ranked by name,
+  then the street or area, then nearness to your Weather place, and a place listed twice shows once.
+- Where it looks: OpenStreetMap's free place searches (Photon first, which forgives names; Nominatim if Photon can't be
+  reached) and its map data (Overpass), with no account or key.
   Rates are what people have added to the map, so many lots show none; the rate sites have today's prices.
   `parking-core.js` reads the map's tags (tested in `test/parking.test.js`).
 - Recent places, and the last results (there offline too), stay on this device.

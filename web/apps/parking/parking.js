@@ -3,10 +3,29 @@
 // advertised rate when the map has one; links for live rates and booking (SpotHero, ParkWhiz, Google Maps) and
 // directions. Searches go to OpenStreetMap (free, no account); recent places and the last results stay on this device.
 import { css, el, fill, store } from '../../lib/dom.js';
-import { placeUrl, placesOf, parkingQuery, parkingOf, OVERPASS, spotLinks, rateLinks } from './parking-core.js';
+import { placeUrl, placesOf, photonUrl, photonPlaces, queryVariants, rankPlaces, parkingQuery, parkingOf, OVERPASS, spotLinks, rateLinks } from './parking-core.js';
 
 css(new URL('./parking.css', import.meta.url));
 const RECENT = 'cc.parking.recent'; const LAST = 'cc.parking.last';
+
+/**
+ * The places that match what was typed: Photon for each way of putting it (as typed, the name without its extra words,
+ * its first word; one after another), Nominatim if Photon can't be reached; the best first.
+ */
+async function search(q, near, signal) {
+  const lists = []; let reached = false;
+  for (const v of queryVariants(q)) {
+    try { const r = await fetch(photonUrl(v, near), { signal }); if (!r.ok) throw new Error(`search ${r.status}`); lists.push(photonPlaces(await r.json())); reached = true; } catch (e) { if (signal?.aborted) throw e; }
+  }
+  if (!reached) {
+    for (const v of queryVariants(q)) {
+      try { const r = await fetch(placeUrl(v, near), { signal, headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(`search ${r.status}`); lists.push(placesOf(await r.json())); reached = true; } catch (e) { if (signal?.aborted) throw e; }
+      if (lists.at(-1)?.length) break;
+    }
+  }
+  if (!reached) throw new Error('search');
+  return rankPlaces(lists, q, near);
+}
 
 /** The map's parking near `at`: widened once if fewer than five are close. */
 async function lookUp(at, signal) {
@@ -39,13 +58,12 @@ export function mount(host) {
     if (navigator.onLine === false) { say('Offline: searching needs a connection.', true); return; }
     ctl?.abort(); ctl = new AbortController(); const { signal } = ctl; fill(picks); fill(results); say('Looking it up…');
     try {
-      const r = await fetch(placeUrl(q, weatherPlace()), { signal, headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(`search ${r.status}`);
-      const found = placesOf(await r.json());
-      if (!found.length) { say(`Nothing found for "${q}". Try adding the city.`, true); return; }
+      const found = await search(q, weatherPlace(), signal);
+      if (!found.length) { say(`Nothing found for "${q}". Try fewer words, or add the street or city (Hapa - Pearl St, Boulder).`, true); return; }
       if (found.length === 1) { near(found[0]); return; }
       say('Which one?');
       fill(picks, found.map((p) => el('button', { type: 'button', class: 'park-pick', onclick: () => near(p) }, el('strong', { text: p.name }), el('span', { text: p.detail }))));
-    } catch (e) { if (!signal.aborted) say('Couldn\'t reach the place search. Try again in a moment.', true); }
+    } catch (e) { if (!signal.aborted) say('Couldn\'t reach the place search. Check the connection and try again.', true); }
   }
   function here() {
     if (!navigator.geolocation) { say('Location isn\'t available here.', true); return; }

@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "db864098b337",
+  "version": "8100fa156666",
   "files": [
     "app.js",
     "apps/calculator/calc-core.js",
@@ -127,6 +127,7 @@ const PRECACHE = {
     "apps/socials/socials-videofit.js",
     "apps/socials/socials-vision.js",
     "apps/socials/socials-voicepicker.js",
+    "apps/socials/socials-vsco.js",
     "apps/socials/socials.css",
     "apps/socials/socials.js",
     "apps/socials/voices/af-alloy.m4a",
@@ -553,7 +554,7 @@ const PRECACHE = {
     "apps/socials/socials-scene.js": "f2a7ee0fd97c",
     "apps/socials/socials-speech.js": "6323de106dfe",
     "apps/socials/socials-sports-core.js": "a89e61a5be14",
-    "apps/socials/socials-sports.js": "73d3b17436f2",
+    "apps/socials/socials-sports.js": "860c4bf7fcc9",
     "apps/socials/socials-store.js": "65ad4f3423a6",
     "apps/socials/socials-style.js": "81fe505b33f3",
     "apps/socials/socials-sync.js": "c602e3747f1b",
@@ -561,8 +562,9 @@ const PRECACHE = {
     "apps/socials/socials-videofit.js": "9c7ab58efe43",
     "apps/socials/socials-vision.js": "885d21b949cb",
     "apps/socials/socials-voicepicker.js": "f269232bd40f",
-    "apps/socials/socials.css": "70031923b481",
-    "apps/socials/socials.js": "d002d7484aa1",
+    "apps/socials/socials-vsco.js": "9e97b23ba27f",
+    "apps/socials/socials.css": "bcf91794aeb9",
+    "apps/socials/socials.js": "b0a65981b83d",
     "apps/socials/voices/af-alloy.m4a": "abee5eaad76f",
     "apps/socials/voices/af-aoede-af-river.m4a": "17c2f42392e4",
     "apps/socials/voices/af-aoede.m4a": "88dab24d5b45",
@@ -872,8 +874,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "08e6aa4ab6ff",
-    "version.js": "44f949bec46d"
+    "version-now.js": "1bbe6f22a394",
+    "version.js": "bda070b03473"
   },
   "lazy": {
     "version": "a3513d30d414",

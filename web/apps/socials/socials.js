@@ -39,6 +39,7 @@ import { speak, stopSpeaking, canSpeak, primeAudio, lastProblem, audioReport, NA
 setVoiceStore(voiceStore);
 import { readPhoto, readVideo } from './socials-vision.js';
 import { sportsFront } from './socials-sports.js';
+import { vscoFront } from './socials-vsco.js';
 import { createZip } from '../../lib/zip.js';
 import { loadBg, showBg, bgSetting } from '../../lib/bg-image.js';
 
@@ -100,13 +101,15 @@ const DEVICE_KEY = 'cc.socials.device';
 const deviceId = () => { let d = store.get(DEVICE_KEY); if (!d) { d = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; store.set(DEVICE_KEY, d); } return d; };
 // (Views counted this session, by account and post: a post seen again by the same account isn't counted twice.)
 const viewedNow = new Set();
+/** Socials' front: 'sports' (the default) or 'vsco'. */
+const FRONT_KEY = 'cc.socials.front';
 // (Home's order: ranked once per account while the app's open (popular and new likelier first), new posts first.)
 const feedOrder = new Map();
 /** Videos bigger than this aren't taken (a phone's storage; and only up to 24 MB go to Drive). */
 const MAX_VIDEO = 300 * 1024 * 1024;
 
 /**
- * Socials opens to its Sports front (socials-sports.js). Its accounts (everything below) are reached from the
+ * Socials opens to its front: Sports (socials-sports.js) or VSCO (socials-vsco.js), chosen in its ⚙ Settings. Its accounts (everything below) are reached from the
  * front's settings, Admin, behind Socials' own password or Face ID.
  */
 export function mount(host) {
@@ -116,7 +119,14 @@ export function mount(host) {
   if (sub === 'admin') return mountAdmin(host);
   // (From a home-screen shortcut: #/socials/new (a new post) or #/socials/inbox (messages), behind the password.)
   if (sub === 'new' || sub === 'inbox') { try { history.replaceState(null, '', '#/socials/admin'); } catch { /* fine */ } return mountAdmin(host, { open: sub }); }
-  let undo = sportsFront(host, { onAdmin: () => { undo?.(); host.replaceChildren(); undo = mountAdmin(host); } });
+  // (Its front, chosen in ⚙ Settings: Sports, or VSCO (a black-and-white look; profiles open on VSCO's site).)
+  let undo = null;
+  const front = () => {
+    undo?.(); host.replaceChildren();
+    const opts = { onAdmin: () => { undo?.(); host.replaceChildren(); undo = mountAdmin(host); }, onFront: (id) => { store.set(FRONT_KEY, id); front(); } };
+    undo = store.get(FRONT_KEY) === 'vsco' ? vscoFront(host, opts) : sportsFront(host, opts);
+  };
+  front();
   return () => undo?.();
 }
 

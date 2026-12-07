@@ -2,6 +2,7 @@
 // A new ladder each day, the same for everyone; the fewest steps it can be done in shown. 💡 Hint gives the next
 // word on a shortest way from where you are; ↩ takes back a step; Give up shows a way. 🎲 Practice: a new one.
 // The word list is the Rap app's (common English words). wordladder-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { readWords, dailyPuzzle, makePuzzle, shortestPath, stepProblem } from './wordladder-core.js';
 import { today, seedOf, streak } from '../dailygrid/dailygrid-core.js';
@@ -27,7 +28,7 @@ export function mount(host) {
     draw();
   }
   const finished = () => steps.at(-1) === p.end;
-  const save = () => { if (practice) return; if (finished()) { kept.solved[day] = { steps, hints }; delete kept.progress[day]; } else kept.progress = { [day]: { steps, hints } }; keep(); };
+  const save = () => { if (practice) return; if (finished()) { if (!kept.solved[day]) record('wordladder:solve'); kept.solved[day] = { steps, hints }; delete kept.progress[day]; } else kept.progress = { [day]: { steps, hints } }; keep(); };
   function play(raw) {
     const w = raw.trim().toLowerCase(); const last = steps.at(-1);
     const why = stepProblem(w, last, words.all); if (why) { msg = why; draw(); return false; }

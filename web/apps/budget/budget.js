@@ -2,6 +2,7 @@
 // two (an amount, a category, a note); see the month's total and each category's bar (red when it's over), the
 // entries by day, and the last six months as a chart. Garage's fill-ups and expenses count under Transport (on by
 // default). Kept on this phone (and your other devices, with your layout). budget-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { emptyBudget, monthOf, shiftMonth, monthName, money, monthSummary, monthsBack, newEntry } from './budget-core.js';
@@ -37,7 +38,7 @@ export function mount(host) {
     const add = () => {
       const e = newEntry({ amount: amount.value, cat, note: note.value, day: day.value });
       if (!e) { msg.textContent = 'Type an amount, like 12.50.'; msg.className = 'small warn-text'; amount.focus(); return; }
-      b.entries.push(e); save(); month = monthOf(e.at); draw(); root.querySelector('.bd-addmsg').textContent = `Added ${money(e.amount)} to ${b.cats.find((c) => c.id === e.cat)?.name ?? 'Other'}.`;
+      b.entries.push(e); save(); record('budget:entry'); month = monthOf(e.at); draw(); root.querySelector('.bd-addmsg').textContent = `Added ${money(e.amount)} to ${b.cats.find((c) => c.id === e.cat)?.name ?? 'Other'}.`;
     };
     amount.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }); note.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
     return el('section', { class: 'card bd-add', 'aria-label': 'Add a spend' },

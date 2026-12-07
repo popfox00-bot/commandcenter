@@ -3,6 +3,7 @@
 // exact brand, so whoever shops gets the right one. Everything stays on the phone (IndexedDB).
 // Routes: #/notes (notes), #/notes/grocery.
 
+import { record } from '../../lib/activity-mod.js';
 import { css, el, about } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
@@ -131,12 +132,12 @@ export function mount(host) {
       if (!t) return;
       const item = makeItem(t, data.catalog);
       const dup = data.items.find((i) => !i.done && normalizeName(i.name) === normalizeName(item.name));
-      if (dup) { if (item.qty) dup.qty = item.qty; } else data.items.push(item);
+      if (dup) { if (item.qty) dup.qty = item.qty; } else { data.items.push(item); record('notes:grocery'); }
       typed = '';
       save(); render(true);
     }
     function addFromCatalog(c) {
-      if (!data.items.some((i) => !i.done && i.catalogId === c.id)) data.items.push({ id: uid(), name: c.name, qty: '', done: false, category: c.category, catalogId: c.id, added: Date.now() });
+      if (!data.items.some((i) => !i.done && i.catalogId === c.id)) { data.items.push({ id: uid(), name: c.name, qty: '', done: false, category: c.category, catalogId: c.id, added: Date.now() }); record('notes:grocery'); }
       typed = '';
       save(); render(true);
     }

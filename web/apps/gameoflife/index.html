@@ -259,6 +259,28 @@
   .sheet-save{ flex:1; border:none; padding:14px 0; border-radius:11px; background:var(--accent-strong); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
   .sheet-cancel{ flex:1; border:none; padding:14px 0; border-radius:11px; background:transparent; box-shadow: inset 0 0 0 1px var(--rule); color:var(--ink-soft); font-weight:600; font-size:14px; cursor:pointer; }
 </style>
+<style>
+  /* Habits linked to other apps (Command Center's activity log). */
+  .link-habit-btn{ width:100%; margin-top:10px; border:none; background:var(--panel); box-shadow: inset 0 0 0 1px var(--rule); color:var(--accent-strong); font-weight:700; font-size:13.5px; padding:12px 0; border-radius:12px; cursor:pointer; }
+  #linkSheet{ position:fixed; inset:0; background:rgba(42,47,40,0.5); display:none; align-items:flex-end; justify-content:center; z-index:30; }
+  #linkSheet.show{ display:flex; }
+  .link-preview{ margin:14px 0 0; font-weight:700; font-size:14px; color:var(--ink); }
+  .link-row{ display:flex; gap:8px; align-items:center; } .link-row .field-input{ flex:1; } .link-unit{ font-size:13px; color:var(--ink-soft); min-width:64px; }
+  .linked-box{ margin-top:12px; display:grid; gap:6px; }
+  .linked-track{ height:10px; border-radius:999px; background:var(--dot-empty, #e5e1d6); overflow:hidden; }
+  .linked-fill{ height:100%; border-radius:inherit; background:var(--accent-strong); transition:width .3s; }
+  .linked-fill.full{ background:#2f9e44; }
+  .linked-line{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); }
+  .linked-open{ color:var(--accent-strong); font-weight:700; text-decoration:none; white-space:nowrap; }
+  .linked-tag{ display:inline-block; margin-top:3px; font-size:11px; font-weight:700; color:var(--accent-strong); }
+</style>
+<script src="../../lib/activity.js"></script>
+<script type="module">
+  // The apps a habit can link to (names, icons, where each opens), for the 🔗 sheet.
+  import { APPS } from '../index.js';
+  window.ccApps = APPS.filter(function (a) { return !a.locked && a.id !== 'gameoflife' && a.href; }).map(function (a) { return { id: a.id, name: a.name, icon: a.icon, href: a.href }; });
+  window.dispatchEvent(new Event('cc-apps-ready'));
+</script>
 <link rel="stylesheet" href="cc-frame.css">
 </head>
 <body>
@@ -311,6 +333,7 @@
     <button class="add-btn" id="addHabitBtn">Add</button>
   </div>
   <div id="suggestPanel" class="suggest-panel"></div>
+  <button class="link-habit-btn" id="linkHabitBtn">🔗 Add a goal from another app</button>
 
   <p class="footnote">Streaks count a day as unbroken until it's fully over — today doesn't break yesterday's run before you've had the chance to finish it.</p>
 </div>
@@ -425,6 +448,10 @@
       <div class="field-label">Subtitle (optional)</div>
       <input class="field-input" id="editSubtitle" type="text" maxlength="60">
     </div>
+    <div id="editLinkBlock" style="display:none;">
+      <div class="field-label" id="editLinkLabel">Each day</div>
+      <div class="link-row"><input class="field-input" id="editLinkTarget" type="number" min="1" max="10000" aria-label="How many each day"><span class="link-unit" id="editLinkUnit"></span></div>
+    </div>
     <div class="field-label">Max points per day</div>
     <input class="field-input" id="editMaxPoints" type="number" min="5" step="5">
     <div class="field-label">End date (optional)</div>
@@ -438,6 +465,28 @@
     <div class="sheet-actions">
       <button class="sheet-cancel" id="cancelEditBtn">Cancel</button>
       <button class="sheet-save" id="saveEditBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="linkSheet">
+  <div class="sheet-card" role="dialog" aria-label="Goal from another app">
+    <h2>🔗 A goal from another app</h2>
+    <p class="sheet-subtext">It checks itself off as you do it in that app (counted on this phone), with points for the part you've done.</p>
+    <div class="field-label">App</div>
+    <select class="field-input" id="linkApp" aria-label="App"></select>
+    <div class="field-label">Goal</div>
+    <select class="field-input" id="linkKind" aria-label="Goal"></select>
+    <div class="field-label">Each day</div>
+    <div class="link-row"><input class="field-input" id="linkTarget" type="number" min="1" max="10000" aria-label="How many each day"><span class="link-unit" id="linkUnit"></span></div>
+    <div class="field-label">Max points per day</div>
+    <input class="field-input" id="linkPoints" type="number" min="5" step="5" aria-label="Max points per day">
+    <div class="field-label">End date (optional)</div>
+    <input class="field-input" id="linkEndDate" type="date" aria-label="End date">
+    <p class="link-preview" id="linkPreview"></p>
+    <div class="sheet-actions">
+      <button class="sheet-cancel" id="cancelLink">Cancel</button>
+      <button class="sheet-save" id="confirmLink">Add goal</button>
     </div>
   </div>
 </div>
@@ -638,6 +687,20 @@
     state.completionLog[date][habit.id] = arr;
   }
 
+  // ---- habits linked to another app: done once that app's count for the day reaches the target ----
+  function linkedCount(habit, date){
+    try { return window.ccActivity ? window.ccActivity.count(habit.link.kind, date) : 0; } catch(e){ return 0; }
+  }
+  function linkedDone(habit, date){
+    // (Done by the app's count, or ticked by hand in Admin's Edit History.)
+    return linkedCount(habit, date) >= (habit.link.target || 1) || subIdsFor(habit, date).indexOf("done") !== -1;
+  }
+  function linkChoice(kind){
+    var list = window.ccActivity ? window.ccActivity.choices(window.ccApps || []) : [];
+    return list.filter(function(c){ return c.kind === kind; })[0] || null;
+  }
+  function appInfo(id){ return (window.ccApps || []).filter(function(a){ return a.id === id; })[0] || null; }
+
   function requiredSubCount(habit){
     if (habit.type === "duo") return (habit.subs || []).length;
     if (habit.type === "multi") return (habit.tasks || []).length;
@@ -651,9 +714,14 @@
     if (habit.type === "duo"){
       return (habit.subs || []).filter(function(s){ return ids.indexOf(s.id) !== -1; }).length;
     }
+    if (habit.type === "linked") return linkedDone(habit, date) ? 1 : 0;
     return ids.indexOf("done") !== -1 ? 1 : 0;
   }
   function pointsEarned(habit, date){
+    if (habit.type === "linked"){
+      if (linkedDone(habit, date)) return habit.maxPoints || 0;
+      return (habit.maxPoints || 0) * Math.min(1, linkedCount(habit, date) / (habit.link.target || 1));
+    }
     var req = requiredSubCount(habit) || 1;
     var per = (habit.maxPoints || 0) / req;
     return completedSubCount(habit, date) * per;
@@ -785,6 +853,8 @@
       if (h.type === "duo" && (!h.subs || h.subs.length === 0)){
         h.subs = [{ id:"morning", label:"Morning" }, { id:"evening", label:"Evening" }];
       }
+      if (h.type === "linked" && (!h.link || !h.link.kind)) h.type = "simple";
+      if (h.type === "linked" && !(h.link.target > 0)) h.link.target = 1;
       if (h.type === "multi" && (!h.tasks || h.tasks.length === 0)){
         h.tasks = [{ id:"t1", name:"Task 1" }];
       }
@@ -922,6 +992,9 @@
     document.getElementById("editTasksBlock").style.display = hasSubItems ? "block" : "none";
     document.getElementById("editTasksLabel").textContent = habit.type === "duo" ? "Check-ins" : "Tasks";
     document.getElementById("addTaskBtn").textContent = habit.type === "duo" ? "+ Add check-in" : "+ Add task";
+    var isLinked = habit.type === "linked";
+    document.getElementById("editLinkBlock").style.display = isLinked ? "block" : "none";
+    if (isLinked){ var lc2 = linkChoice(habit.link.kind); document.getElementById("editLinkTarget").value = habit.link.target || 1; document.getElementById("editLinkUnit").textContent = lc2 ? lc2.unit : ""; }
     sheetEl.classList.add("show");
   }
   function closeEditSheet(){
@@ -960,6 +1033,7 @@
       }
     }
     habit.name = title;
+    if (habit.type === "linked"){ var tv = parseInt(document.getElementById("editLinkTarget").value, 10); if (!isNaN(tv) && tv > 0) habit.link.target = Math.min(10000, tv); }
     var mp = parseInt(maxPointsInput.value, 10);
     habit.maxPoints = isNaN(mp) || mp <= 0 ? habit.maxPoints : mp;
     var endVal = document.getElementById("editEndDate").value;
@@ -968,6 +1042,72 @@
     closeEditSheet();
     render();
   });
+
+  // ---- 🔗 a goal from another app ----
+  var linkSheetEl = document.getElementById("linkSheet");
+  var linkAppSel = document.getElementById("linkApp"), linkKindSel = document.getElementById("linkKind");
+  var linkTargetIn = document.getElementById("linkTarget"), linkPointsIn = document.getElementById("linkPoints");
+  function linkChoicesFor(appId){
+    var list = window.ccActivity ? window.ccActivity.choices(window.ccApps || []) : [];
+    return list.filter(function(c){ return c.app === appId; });
+  }
+  function linkApps(){
+    // Apps with their own actions first (Language, Workouts…), then every other app (open it, or time in it).
+    var acts = window.ccActivity ? window.ccActivity.LIST.map(function(c){ return c.app; }) : [];
+    var apps = (window.ccApps || []).slice();
+    var withActs = apps.filter(function(a){ return acts.indexOf(a.id) !== -1; }).sort(function(x, y){ return acts.indexOf(x.id) - acts.indexOf(y.id); });
+    var rest = apps.filter(function(a){ return acts.indexOf(a.id) === -1; });
+    return { withActs: withActs, rest: rest };
+  }
+  function fillLinkKinds(){
+    linkKindSel.innerHTML = "";
+    linkChoicesFor(linkAppSel.value).forEach(function(c){ var o = document.createElement("option"); o.value = c.kind; o.textContent = c.name; linkKindSel.appendChild(o); });
+    onLinkKind();
+  }
+  function onLinkKind(){
+    var c = linkChoice(linkKindSel.value); if (!c) return;
+    linkTargetIn.value = c.target; linkPointsIn.value = c.points;
+    linkTargetIn.disabled = c.unit === "goal" || c.unit === "puzzle";
+    document.getElementById("linkUnit").textContent = c.unit;
+    updateLinkPreview();
+  }
+  function linkTarget(){ var n = parseInt(linkTargetIn.value, 10); return isNaN(n) || n < 1 ? 1 : Math.min(10000, n); }
+  function updateLinkPreview(){
+    var c = linkChoice(linkKindSel.value);
+    document.getElementById("linkPreview").textContent = c ? window.ccActivity.labelFor(c, linkTarget()) + " · up to " + (parseInt(linkPointsIn.value, 10) || c.points) + " pts" : "";
+  }
+  function openLinkSheet(){
+    linkAppSel.innerHTML = "";
+    var g = linkApps();
+    [["With goals of their own", g.withActs], ["Open it, or time in it", g.rest]].forEach(function(pair){
+      if (!pair[1].length) return;
+      var og = document.createElement("optgroup"); og.label = pair[0];
+      pair[1].forEach(function(a){ var o = document.createElement("option"); o.value = a.id; o.textContent = a.icon + " " + a.name; og.appendChild(o); });
+      linkAppSel.appendChild(og);
+    });
+    document.getElementById("linkEndDate").value = "";
+    fillLinkKinds();
+    linkSheetEl.classList.add("show");
+  }
+  function closeLinkSheet(){ linkSheetEl.classList.remove("show"); }
+  linkAppSel.addEventListener("change", fillLinkKinds);
+  linkKindSel.addEventListener("change", onLinkKind);
+  linkTargetIn.addEventListener("input", updateLinkPreview);
+  linkPointsIn.addEventListener("input", updateLinkPreview);
+  document.getElementById("linkHabitBtn").addEventListener("click", openLinkSheet);
+  document.getElementById("cancelLink").addEventListener("click", closeLinkSheet);
+  document.getElementById("confirmLink").addEventListener("click", function(){
+    var c = linkChoice(linkKindSel.value); if (!c) return;
+    var pts = parseInt(linkPointsIn.value, 10); var tgt = linkTarget();
+    state.habits.push({ id:"h" + Date.now(), type:"linked", name: window.ccActivity.labelFor(c, tgt), maxPoints: isNaN(pts) || pts <= 0 ? c.points : pts, link:{ kind:c.kind, target:tgt }, createdAt:todayStr(), endDate: document.getElementById("linkEndDate").value || null });
+    save(); closeLinkSheet(); render();
+  });
+  // (What you do in the other apps shows here as soon as you come back, or at once on another monitor of the desk.)
+  window.addEventListener("cc-apps-ready", function(){ render(); });
+  window.addEventListener("pageshow", function(){ render(); });
+  window.addEventListener("focus", function(){ render(); });
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") render(); });
+  window.addEventListener("storage", function(e){ if (!e.key || e.key === "cc.activity") render(); });
 
   // ---- type-choice sheet for brand-new custom habits ----
   var typeSheetEl = document.getElementById("typeSheet");
@@ -1056,6 +1196,7 @@
       titleWrap.appendChild(editBtn);
       left.appendChild(titleWrap);
       if (h.type === "multi" && h.subtitle) left.appendChild(el("div", "habit-subtitle", h.subtitle));
+      if (h.type === "linked"){ var lch = linkChoice(h.link.kind); var lapp = lch ? appInfo(lch.app) : null; left.appendChild(el("div", "linked-tag", "🔗 " + (lapp ? lapp.icon + " " + lapp.name : "Linked to an app"))); }
       if (h.endDate) left.appendChild(el("div", "habit-meta", "tracked through " + h.endDate));
       left.appendChild(el("div", "habit-meta", "longest streak: " + longest + (longest === 1 ? " day" : " days")));
       top.appendChild(left);
@@ -1083,13 +1224,27 @@
       for (var i = -(TRAIL_DAYS-1); i <= 0; i++){
         var ds = dateOffset(i);
         var full = isComplete(h, ds);
-        var some = completedSubCount(h, ds) > 0;
+        var some = h.type === "linked" ? linkedCount(h, ds) > 0 : completedSubCount(h, ds) > 0;
         var cls = "dot" + (full ? " filled" : (some ? " partial" : "")) + (i === 0 ? " today" : "");
         trail.appendChild(el("div", cls));
       }
       card.appendChild(trail);
 
-      if (h.type === "simple"){
+      if (h.type === "linked"){
+        var lc = linkedCount(h, today); var tgt = h.link.target || 1; var ch = linkChoice(h.link.kind); var app = ch ? appInfo(ch.app) : null;
+        var full = linkedDone(h, today);
+        var box = el("div", "linked-box");
+        var track = el("div", "linked-track"); track.setAttribute("role", "progressbar"); track.setAttribute("aria-label", h.name); track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", String(tgt)); track.setAttribute("aria-valuenow", String(Math.min(lc, tgt)));
+        var fill = el("div", "linked-fill" + (full ? " full" : "")); fill.style.width = (full ? 100 : Math.min(100, Math.round(lc / tgt * 100))) + "%";
+        track.appendChild(fill); box.appendChild(track);
+        var line = el("div", "linked-line");
+        line.appendChild(el("span", "", full ? "Done today ✓ (" + lc + " " + (ch ? ch.unit : "") + ")" : lc + " / " + tgt + " " + (ch ? ch.unit : "") + " today"));
+        if (app){ var a = document.createElement("a"); a.className = "linked-open"; a.href = app.href.charAt(0) === "#" ? "../../index.html" + app.href : "../../" + app.href; a.textContent = "Open " + app.name + " ›"; line.appendChild(a); }
+        box.appendChild(line);
+        card.appendChild(box);
+        // (Its longest streak, kept up to date as the app's counts come in.)
+        if (streak > (state.longest[h.id] || 0)){ state.longest[h.id] = streak; save(); }
+      } else if (h.type === "simple"){
         var doneToday = completedSubCount(h, today) > 0;
         var btn = el("button", "mark-btn" + (doneToday ? " done" : ""), doneToday ? "Done today ✓" : "Mark done today");
         btn.addEventListener("click", function(){ toggleSimple(h); });

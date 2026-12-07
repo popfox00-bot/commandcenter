@@ -4,6 +4,7 @@
 // 🧳 Trips: plan one with its dates, its stops in order (tapped on the map, or from your places: drawn on the map as a
 // route), a packing list to tick off and notes (trips-core.js); kept with your pins, on your other devices too.
 // (Trivia is its own app now, in Games: trivia.js.)
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { COUNTRIES, TOP50, CITIES } from './world-data.js';
@@ -100,7 +101,7 @@ export function mount(host) {
           const name = h.city?.name ?? (reg && map.view[2] >= 3.5 ? reg.properties?.name : null) ?? c?.name ?? 'Stop';
           t.stops.push(newStop({ name, lon: h.lon, lat: h.lat })); saveTrip(t); msg.textContent = `Added ${name} as stop ${t.stops.length} of ${t.name}.`; render(); return;
         }
-        if (adding) { const c = countryOf(h.country); const p = newPin({ name: h.city?.name ?? c?.name ?? '', lon: h.lon, lat: h.lat }); data.pins.push(p); adding = false; pinId = p.id; place = null; save(); msg.textContent = `Pinned ${p.name}. Add notes or photos below.`; render(); return; }
+        if (adding) { const c = countryOf(h.country); const p = newPin({ name: h.city?.name ?? c?.name ?? '', lon: h.lon, lat: h.lat }); data.pins.push(p); record('travel:pin'); adding = false; pinId = p.id; place = null; save(); msg.textContent = `Pinned ${p.name}. Add notes or photos below.`; render(); return; }
         if (h.pin) { pinId = h.pin.id; place = null; render(); return; }
         if (h.city) { const c = byIso.get(h.city.iso2); openPlace({ title: h.city.name, hint: c?.name, city: h.city, iso2: h.city.iso2 }); return; }
         const c = countryOf(h.country);
@@ -147,7 +148,7 @@ export function mount(host) {
       cities ? el('div', { class: 'world-cities' }, el('span', { class: 'small muted', text: 'Biggest cities' }), el('div', { class: 'chips' }, cities.map(([name, lon, lat, pop]) => el('button', { type: 'button', class: 'chip', text: name, onclick: () => { map.flyTo(lon, lat, Math.max(5, map.view[2])); openPlace({ title: name, hint: c?.name, city: { name, lon, lat, pop, iso2: pl.iso2 }, iso2: pl.iso2 }); } })))) : null,
       el('div', { class: 'row wrap' },
         pl.info?.url ? el('a', { class: 'btn small-btn ghost', href: pl.info.url, target: '_blank', rel: 'noopener noreferrer', text: 'Wikipedia' }) : null,
-        el('button', { type: 'button', class: 'btn small-btn ghost', text: '📍 Pin here', onclick: () => { const at = pl.at ? pl.at : pl.city ? [pl.city.lon, pl.city.lat] : c?.latlng ? [c.latlng[1], c.latlng[0]] : null; if (!at) return; const p = newPin({ name: pl.city?.name ?? pl.region?.name ?? c.name, lon: at[0], lat: at[1] }); data.pins.push(p); pinId = p.id; place = null; save(); render(); } })));
+        el('button', { type: 'button', class: 'btn small-btn ghost', text: '📍 Pin here', onclick: () => { const at = pl.at ? pl.at : pl.city ? [pl.city.lon, pl.city.lat] : c?.latlng ? [c.latlng[1], c.latlng[0]] : null; if (!at) return; const p = newPin({ name: pl.city?.name ?? pl.region?.name ?? c.name, lon: at[0], lat: at[1] }); data.pins.push(p); record('travel:pin'); pinId = p.id; place = null; save(); render(); } })));
   }
   function pinsList() {
     const list = [...data.pins].sort((a, b) => pinDate(b) - pinDate(a));

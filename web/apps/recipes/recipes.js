@@ -2,6 +2,7 @@
 // its servings (− + scales every quantity), ingredients to tick off, steps, and notes. 👩‍🍳 Cook shows one step at a
 // time in big type with the screen kept on. 📋 Paste a recipe reads one from text. 🛒 Shopping finds where to buy
 // its ingredients (Shopping, with them filled in). recipes-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { setIntent } from '../../lib/intents.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
@@ -100,7 +101,7 @@ export function mount(host) {
       el('p', { class: 'rc-bigstep', 'aria-live': 'polite', text: r.steps[i] }),
       el('div', { class: 'rc-cooknav' },
         el('button', { type: 'button', class: 'btn', text: '‹ Back', disabled: i === 0, onclick: () => { view.step = i - 1; draw(); } }),
-        i < r.steps.length - 1 ? el('button', { type: 'button', class: 'btn primary', text: 'Next ›', onclick: () => { view.step = i + 1; draw(); } }) : el('button', { type: 'button', class: 'btn primary', text: '✓ Finished', onclick: () => go({ name: 'view', id: r.id, serves: view.serves }) })),
+        i < r.steps.length - 1 ? el('button', { type: 'button', class: 'btn primary', text: 'Next ›', onclick: () => { view.step = i + 1; draw(); } }) : el('button', { type: 'button', class: 'btn primary', text: '✓ Finished', onclick: () => { record('recipes:cook'); go({ name: 'view', id: r.id, serves: view.serves }); } })),
       el('button', { type: 'button', class: 'linkish', 'aria-expanded': String(ingsOpen), text: ingsOpen ? '▾ Ingredients' : '▸ Ingredients', onclick: () => { view.ings = !ingsOpen; draw(); } }),
       ingsOpen ? el('ul', { class: 'rc-ings' }, r.ingredients.map((l) => el('li', { text: scaleLine(l, k) }))) : null));
   }

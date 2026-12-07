@@ -2126,6 +2126,17 @@ today's entries, a calendar, and its settings. It was copied into Command Center
 and changed only here.** Its habits stay under its own key (`habitLedger`). That key is in the same place as on
 its old site (both are served from popfox00-bot.github.io), so habits kept there show here.
 
+**🔗 Goals from other apps**: under Add a habit, *Add a goal from another app* picks an app, a goal and how many each
+day ("Earn 50 XP in Language", "Log 10 workout sets", "Water 1 plant", "Spend 20 minutes in Socials"), with its points.
+The habit fills in by itself from what you do in that app: a progress bar, points for the part done, ✓ and a streak day
+once the target is reached (Admin's Edit History can still tick a day by hand), and *Open <app> ›*. ✎ changes the
+target. Goals of their own: Language (XP, daily goal, practices, translations), Workouts (sets, new bests), Recipes
+(cook), Budget (spending), Plants (water, other care), Checklists (items, a whole list), Notes (grocery list),
+Calendar (events), Daily Grid and Word Ladder (today's puzzle), Quick Tap (games), Garage (fill-ups and expenses) and
+Travel (places). Every app also has *Open it* and *Spend time in it* (from the home screen's use counting, so only
+real use). What's counted is `web/lib/activity.js` (`cc.activity`: day → kind → amount, 400 days, this phone only); apps
+call `record(kind)` from `lib/activity-mod.js`.
+
 ## Language
 
 **Language** (Productivity, 🗣️; `web/apps/language/`): English, Spanish and Romanian, on the phone. Two tabs:
@@ -2148,6 +2159,13 @@ its old site (both are served from popfox00-bot.github.io), so habits kept there
   shows what's due. A word is learned at box 3. Also the day streak, ⭐ My words (saved from the translator, tap to
   flip), and 📖 notes on each language's basics. Progress is `cc.language`, synced with your layout. All of it works
   offline.
+- **Points and the daily tracker**: XP for each right answer (choosing 10, listening 12, typing 15, 12 with a missing
+  accent), +2 for each answer in a row right (up to +10), multiplied on a day streak (3+ days ×1.1, 7+ ×1.25, 30+ ×1.5);
+  a flawless practice +20, nine in ten +10, a review +5. Levels (each takes 50 XP more than the last). A daily goal
+  (Casual 20, Regular 50, Serious 100, Intense 200) with a ring on Learn, and a goal streak; each 7 days in a row of it
+  earns a 🧊 streak freeze (up to 2) that covers missed days. 📅 Daily tracker: six weeks of days shaded by XP (tap one
+  for its XP, practices and answers right), the last 7 days as a chart, totals (XP, best day, goals met, % right), the
+  goal choice and 12 🏅 badges. XP, practices, the goal and translations are recorded for Game of Life's linked goals.
 
 ## Daily Grid, Word Ladder and Quick Tap
 

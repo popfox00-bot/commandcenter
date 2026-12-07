@@ -2,6 +2,7 @@
 // (1:00, 1:30, 2:00, 3:00) between sets, with a buzz and a beep when it's up. Past workouts, your bests for each
 // exercise, and a chart of each exercise's best estimated one-rep max over time. Kept on this phone (and your other
 // devices, with your layout). workouts-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { emptyLog, e1rm, newSet, bestsFor, newBests, progressOf, volumeOf, exerciseOrder, clock } from './workouts-core.js';
@@ -47,7 +48,7 @@ export function mount(host) {
     const add = () => {
       const set = newSet(ex, reps.value, w.value); if (!set) { note = 'Type the reps (and the weight, or 0).'; draw(); return; }
       const before = bestsFor(log.sessions, ex); let sess = today(); if (!sess) { sess = { id: `w${Date.now().toString(36)}`, at: Date.now(), sets: [] }; log.sessions.push(sess); }
-      const won = newBests(set, before); sess.sets.push({ ...set, pr: won.length ? won : undefined }); save();
+      const won = newBests(set, before); sess.sets.push({ ...set, pr: won.length ? won : undefined }); save(); record('workouts:set'); if (won.length) record('workouts:best');
       note = won.length ? `🏆 New best: ${won.includes('heaviest') ? `heaviest ${ex} (${set.w} ${u()})` : set.w ? `${ex}, estimated max ${e1rm(set)} ${u()}` : `${set.reps} ${ex}`}!` : `Set added: ${set.reps} × ${set.w} ${u()}.`;
       draw();
     };

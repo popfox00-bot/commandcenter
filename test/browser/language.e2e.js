@@ -98,9 +98,23 @@ test('Learn (offline): pick languages, practise a topic (choose and type, accent
     await page.locator('.lg-feedback .btn.primary').click();
   }
   assert.match(await page.locator('.lg-result').textContent(), /10 of 10 right/);
+  // XP: every answer right (combo bonuses climbing) and a flawless +20: well past the 50 XP goal.
+  const res = await page.locator('.lg-result').textContent(); const xp = Number(res.match(/\+(\d+) XP/)[1]);
+  assert.ok(xp >= 180, res); assert.match(res, /including a \+20 bonus for a flawless practice/); assert.match(res, /Daily goal reached/); assert.match(res, /New badge: Flawless/);
   await page.getByRole('button', { name: 'Done' }).click();
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.language')));
   assert.equal(Object.keys(st.srs).filter((k) => k.startsWith('ro:greet:')).length, 10); assert.equal(st.days.length, 1);
+  assert.equal(st.xp, xp); assert.equal(st.log[Object.keys(st.log)[0]].answers, 10); assert.equal(st.perfect, 1); assert.ok(st.badges.includes('first') && st.badges.includes('perfect'));
+  const act = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cc.activity')))[0]);
+  assert.deepEqual([act['language:xp'], act['language:lesson'], act['language:goal']], [xp, 1, 1], 'recorded for Game of Life');
+  assert.match(await page.locator('.lg-today').textContent(), /Daily goal done/);
+  // The daily tracker: today ticked, the day's details, the goal choice, badges.
+  await page.getByRole('button', { name: '📅 Daily tracker' }).click();
+  assert.match(await page.locator('.lg-daydetail').textContent(), new RegExp(`${xp} XP · 🎯 goal met · 1 practice · 10/10 right`));
+  await page.getByRole('button', { name: 'Intense · 200 XP' }).click();
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('cc.language'))).goal, 200);
+  assert.deepEqual(await page.locator('.lg-badge.got strong').allTextContents(), ['First steps', 'Flawless', 'Big day']);
+  await page.getByRole('button', { name: '‹ Topics' }).click();
   assert.match(await page.locator('.lg-stats').textContent(), /🔥 1/);
   // Nothing due yet (right answers come back later); a wrong one is due now.
   assert.equal(await page.locator('.lg-review').count(), 0);

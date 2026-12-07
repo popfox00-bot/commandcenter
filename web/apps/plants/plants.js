@@ -2,6 +2,7 @@
 // (watered, fed, repotted, pruned, misted). The list shows the ones that need water first; 💧 in one tap. With
 // reminders on (Settings → 🔔 Reminders), you're told the morning one's due. Kept on this phone (and your other
 // devices, with your layout; photos stay on this phone). plants-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
@@ -33,7 +34,7 @@ export function mount(host) {
       el('section', { class: 'card', 'aria-label': 'Plants' },
         list.length ? el('ul', { class: 'pl-list' }, list.map((p) => { const d = dueText(p); return el('li', { class: `pl-row ${d.kind}` },
           el('button', { type: 'button', class: 'pl-open', 'aria-label': `${p.name}: its page`, onclick: () => go({ name: 'plant', id: p.id }) }, thumb(p), el('span', { class: 'pl-text' }, el('strong', { text: p.name }), el('span', { class: `small pl-due ${d.kind}`, text: `${d.text}${p.where ? ` · ${p.where}` : ''}` }))),
-          el('button', { type: 'button', class: `btn small-btn${['over', 'today'].includes(d.kind) ? ' primary' : ''}`, 'aria-label': `Watered ${p.name}`, text: '💧', onclick: () => { careFor(p, 'water'); save(p); msg = `Watered ${p.name}: next in ${p.every} day${p.every === 1 ? '' : 's'}.`; draw(); } })); }))
+          el('button', { type: 'button', class: `btn small-btn${['over', 'today'].includes(d.kind) ? ' primary' : ''}`, 'aria-label': `Watered ${p.name}`, text: '💧', onclick: () => { careFor(p, 'water'); save(p); record('plants:water'); msg = `Watered ${p.name}: next in ${p.every} day${p.every === 1 ? '' : 's'}.`; draw(); } })); }))
           : el('p', { class: 'small muted', text: 'Add a plant and how often it needs water.' }),
         el('div', { class: 'pl-add' }, name, el('label', { class: 'pl-every' }, 'every ', every, ' days'), el('button', { type: 'button', class: 'btn primary', text: 'Add', onclick: add }))));
   }
@@ -49,7 +50,7 @@ export function mount(host) {
     fill(root, el('section', { class: 'card pl-page', 'aria-label': 'Plant' },
       el('button', { type: 'button', class: 'linkish', text: '‹ Plants', onclick: () => go({ name: 'list' }) }),
       el('div', { class: 'pl-head' }, thumb(p, 'big'), el('div', {}, el('h2', { text: p.name }), el('p', { class: `pl-due ${d.kind}`, text: d.text }), el('label', { class: 'btn small-btn pl-photo-btn' }, '📷 Photo', file))),
-      el('div', { class: 'row wrap' }, Object.entries(CARE).map(([k, t]) => el('button', { type: 'button', class: `btn small-btn${k === 'water' ? ' primary' : ''}`, text: ACTIONS[k], 'aria-label': `${ACTIONS[k].split(' ').slice(1).join(' ')} ${p.name}`, onclick: () => { careFor(p, k); save(p); msg = `${t}.`; draw(); } }))),
+      el('div', { class: 'row wrap' }, Object.entries(CARE).map(([k, t]) => el('button', { type: 'button', class: `btn small-btn${k === 'water' ? ' primary' : ''}`, text: ACTIONS[k], 'aria-label': `${ACTIONS[k].split(' ').slice(1).join(' ')} ${p.name}`, onclick: () => { careFor(p, k); save(p); record(k === 'water' ? 'plants:water' : 'plants:care'); msg = `${t}.`; draw(); } }))),
       msg ? el('p', { class: 'small', role: 'status', text: msg }) : null,
       field('Name', el('input', { type: 'text', value: p.name, maxlength: '40', 'aria-label': 'Name', onchange: (e) => { p.name = e.target.value.trim() || p.name; save(p); draw(); } })),
       field('Where', el('input', { type: 'text', value: p.where, maxlength: '40', 'aria-label': 'Where it is', placeholder: 'Living room window', onchange: (e) => { p.where = e.target.value.trim(); save(p); } })),

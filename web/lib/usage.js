@@ -6,6 +6,7 @@
 // Settings → Edit Home Screen: Most used first or your own order; what's been counted; Reset.
 
 import { store } from './dom.js';
+import { record } from './activity-mod.js';
 
 export const KEY = 'cc.usage'; // { apps: { id: { opens, ms, last } } }
 export const SORT_KEY = 'cc.home.sort'; // 'used' (the default) or 'mine'
@@ -43,6 +44,8 @@ export const counting = (now = Date.now(), visible = globalThis.document?.visibi
 function add(id, { opens = 0, ms = 0 } = {}) {
   if (!opens && !ms) return; const d = readUsage(); const a = d.apps[id] ?? { opens: 0, ms: 0, last: 0 };
   a.opens += opens; a.ms = Math.round(a.ms + ms); a.last = Date.now(); d.apps[id] = a; store.set(KEY, JSON.stringify(d));
+  // (Day by day too, for Game of Life habits linked to an app: "Open Notes", "Spend 20 minutes in Notes".)
+  if (opens) record(`open:${id}`, opens); if (ms) record(`ms:${id}`, Math.round(ms));
 }
 // (A visit's time is kept only once it's counted as an open: a quick look in and out counts for nothing.)
 function flush() { if (cur?.counted && pending > 0) { add(cur.id, { ms: pending }); pending = 0; } else if (!cur) pending = 0; }

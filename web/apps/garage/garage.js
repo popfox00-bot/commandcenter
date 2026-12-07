@@ -3,6 +3,7 @@
 // part and it's shown), Parts (where each is, three DIY videos on YouTube, where to buy) and Details (built in for
 // the 2013 Volvo S60 T5, and looked up once from NHTSA's free vehicle database: the VIN decoded, recalls, crash
 // rating). Kept on this device (and on your others with Saved Files, as part of your layout).
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { KEY, loadGarage, newVehicle, newFill, newExpense, mpgOf, costsOf, readReceipt, EXPENSE_KINDS, nameOf, scheduleOf, markDone, intervalText, partsFor, searchParts, partLinks, videosFor, youTubeId, urls, vinSpecs, recallsOf, ratingOf } from './garage-core.js';
 import { carViewer, shapeFor } from './garage-3d.js';
@@ -174,14 +175,14 @@ export function mount(host) {
     if (costForm === 'fuel') {
       const miles = num('Odometer at fill-up', d.miles ?? (v.miles || ''), 'mi'); const gal = num('Gallons', d.gallons, 'e.g. 11.5'); const cost = num('Fuel cost', d.amount, '$');
       const full = el('input', { type: 'checkbox', checked: true, 'aria-label': 'Filled the tank' });
-      return el('form', { class: 'card gar-form', 'aria-label': 'Add fill-up', onsubmit: (e) => { e.preventDefault(); const f = newFill({ at: Date.parse(`${date.value || today}T12:00:00`), miles: miles.value, gallons: gal.value, cost: cost.value, full: full.checked }); (v.fuel ??= []).push(f); if (f.miles > v.miles) v.miles = f.miles; costForm = null; draft = null; save(); msg.textContent = 'Fill-up added.'; render(); } },
+      return el('form', { class: 'card gar-form', 'aria-label': 'Add fill-up', onsubmit: (e) => { e.preventDefault(); const f = newFill({ at: Date.parse(`${date.value || today}T12:00:00`), miles: miles.value, gallons: gal.value, cost: cost.value, full: full.checked }); (v.fuel ??= []).push(f); if (f.miles > v.miles) v.miles = f.miles; costForm = null; draft = null; save(); record('garage:log'); msg.textContent = 'Fill-up added.'; render(); } },
         el('h3', { class: 'gar-h3', text: '⛽ Fill-up' }), field('Date', date), field('Odometer (mi)', miles), field('Gallons', gal), field('Cost ($)', cost),
         el('label', { class: 'check' }, full, el('span', { class: 'small', text: 'Filled the tank (counts for miles per gallon)' })),
         el('div', { class: 'row' }, el('button', { type: 'submit', class: 'btn primary', text: 'Add' }), el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => { costForm = null; draft = null; render(); } })));
     }
     const kind = el('select', { 'aria-label': 'Kind' }, EXPENSE_KINDS.map((k) => el('option', { value: k, text: k, selected: k === (d.kind && d.kind !== 'fuel' ? d.kind : 'Service') ? true : null })));
     const amount = num('Amount', d.amount, '$'); const note = el('input', { type: 'text', value: d.vendor ?? '', placeholder: 'What, where (optional)', 'aria-label': 'Note' });
-    return el('form', { class: 'card gar-form', 'aria-label': 'Add expense', onsubmit: (e) => { e.preventDefault(); (v.expenses ??= []).push(newExpense({ at: Date.parse(`${date.value || today}T12:00:00`), kind: kind.value, amount: amount.value, note: note.value, receipt: d.receipt ?? null })); costForm = null; draft = null; save(); msg.textContent = 'Expense added.'; render(); } },
+    return el('form', { class: 'card gar-form', 'aria-label': 'Add expense', onsubmit: (e) => { e.preventDefault(); (v.expenses ??= []).push(newExpense({ at: Date.parse(`${date.value || today}T12:00:00`), kind: kind.value, amount: amount.value, note: note.value, receipt: d.receipt ?? null })); costForm = null; draft = null; save(); record('garage:log'); msg.textContent = 'Expense added.'; render(); } },
       el('h3', { class: 'gar-h3', text: d.receipt ? '🧾 Expense (from the receipt: check it)' : '🧾 Expense' }), field('Kind', kind), field('Amount ($)', amount), field('Date', date), field('Note', note),
       el('div', { class: 'row' }, el('button', { type: 'submit', class: 'btn primary', text: 'Add' }), el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: async () => { if (d.receipt) await idb.del(d.receipt); costForm = null; draft = null; render(); } })));
   }

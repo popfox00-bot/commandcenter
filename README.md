@@ -6,9 +6,11 @@ A personal, phone-first app. Its home screen is in three parts:
   any alert) and **Sports** (every game today, a line each, live ones in red; the card grows with them),
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
-- **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking** and **Laundry Timer**.
+- **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking**, **Laundry Timer**, **Recipes**, **Budget**,
+  **Workouts**, **Plants**, **Checklists** and **Game of Life**.
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
-- **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
+- **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
+  **Word Ladder**, **Quick Tap**, **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
 
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
 **Update to Latest Version**). The version is at the top right of every screen of the app's own (each app
@@ -2070,6 +2072,73 @@ restaurant, a stadium, a theatre, an address), pick the right match, or tap **�
   Rates are what people have added to the map, so many lots show none; the rate sites have today's prices.
   `parking-core.js` reads the map's tags (tested in `test/parking.test.js`).
 - Recent places, and the last results (there offline too), stay on this device.
+
+## Recipes
+
+**Recipes** (Productivity, 🍲; `web/apps/recipes/`): your recipes, each with its servings, ingredients, steps, notes
+and tags. **− +** beside the servings scales every quantity ("1 1/2 cups" for 2 → "3 cups" for 4; ranges and
+fractions like ½ too, said as a cook would). Tick ingredients off as you go. **👩‍🍳 Cook** shows one step at a time in
+big type, with the screen kept on, and the scaled ingredients a tap away. **📋 Paste a recipe** reads one from text
+(its title, "Serves 4", the Ingredients and Method headings) for you to check. **🛒 Where to buy** opens Shopping
+with the ingredients' plain names filled in ("2 cloves garlic, minced" → garlic). Search by name, ingredient or tag.
+`recipes-core.js` has the rules (tested in `test/new-apps.test.js`).
+
+## Budget
+
+**Budget** (Productivity, 💰; `web/apps/budget/`): what you spend each month by category (Groceries, Eating out,
+Transport, Bills, Fun, Shopping, Health, Other), against a monthly limit for each (**Limits** to change them). Add a
+spend: the amount, a category chip, what for, and the day. The month's total against all the limits; each
+category's bar, red when it's over; the spends by day (✕ removes one); the last six months as a chart; ‹ › for the
+months before. **Garage's fill-ups and expenses** count under Transport (marked Garage; off in Limits).
+
+## Workouts
+
+**Workouts** (Productivity, 🏋️; `web/apps/workouts/`): **💪 Today**: pick an exercise (or ＋ a new one), reps and a
+weight, **Add set**; **🏆** when one beats your best (heaviest, or the best estimated one-rep max, weight × (1 +
+reps/30); for sets without weight, the most reps). Today's sets by exercise with the weight lifted. **⏱ Rest**:
+1:00, 1:30, 2:00 or 3:00, with a buzz and a beep when it's up. **📈 Progress**: each exercise's best estimate
+workout by workout as a chart, and your bests. **🗓 History**: past workouts; weights in lb or kg.
+
+## Plants
+
+**Plants** (Productivity, 🪴; `web/apps/plants/`): each plant with how often it needs water (every N days), where it
+is, notes, a photo (kept on this phone) and its care log (💧 watered, 🧪 fed, 🪴 repotted, ✂️ pruned, 🌫 misted). The
+list shows the ones that need water first ("2 days overdue", "Water today", "In 3 days"), with 💧 to water in a tap.
+With reminders on (Settings → 🔔, 🪴 Plants to water), you're told the morning one's due.
+
+## Checklists
+
+**Checklists** (Productivity, ✅; `web/apps/checklists/`): lists you use again and again. Tick things off (a bar
+fills; ✓ All done), then **↺ Start over** unticks them all. Start one of your own, or a ready-made one (🏋️ Gym bag,
+🚪 Leaving the house, ✈️ Travel day, 🌙 Before bed). **Edit**: rename it, change its icon, move items ↑ ↓, remove
+them, or delete the list.
+
+Recipes, Budget, Workouts, Plants and Checklists are part of your layout, so they're on your other devices too
+(through Saved Files, when it's set up).
+
+## Game of Life
+
+**Game of Life** (Productivity, 🌱; `web/apps/gameoflife/`) is **Habit Ledger**: habits with streaks and points,
+today's entries, a calendar, and its settings. It was copied into Command Center from its own repository
+(`gameoflife`) on 2026-12-07, its page unchanged but for a **‹ Home** link (`cc-frame.css`). **From then on it's kept
+and changed only here.** Its habits stay under its own key (`habitLedger`). That key is in the same place as on
+its old site (both are served from popfox00-bot.github.io), so habits kept there show here.
+
+## Daily Grid, Word Ladder and Quick Tap
+
+Three original games in Games:
+- **Daily Grid** (🧩; `web/apps/dailygrid/`): a picture puzzle, a new one each day in 5×5, 8×8 and 10×10, the same for
+  everyone (seeded by the date). The numbers beside each row and above each column are its runs of filled
+  squares, in order. Tap to fill; with ✕ picked, tap to cross out. A line glows when it matches; solved when they
+  all do (any picture that does counts). The time, your streak and best; it remembers a puzzle half done. 🎲 Practice
+  gives a random one.
+- **Word Ladder** (🪜; `web/apps/wordladder/`): from one four-letter word to another, a letter at a time, each step a
+  real word. A new ladder each day (two common words 4 or 5 steps apart), with the fewest steps it takes. 💡 Hint
+  gives the next word on a shortest way from where you are; ↩ takes back a step; Give up shows a way. The words
+  (`words4.txt`) come from the Rap app's list (SCOWL, CMU; profanity left out).
+- **Quick Tap** (⚡; `web/apps/quicktap/`): your reaction time. Tap to start; tap the moment it turns green (1.2–3.6
+  seconds); too soon and that round starts again. Five rounds, then your average, how it rates, your best and your
+  last few.
 
 ## Shopping
 

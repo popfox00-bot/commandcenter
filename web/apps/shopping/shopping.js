@@ -3,6 +3,7 @@
 // (worked out here, offline), and where to buy each nearby (a grocery store, a hardware store, any store that has it). "Nearby" is your Weather place, or where you are (if you allow it; kept on this device). Nothing is
 // sent anywhere until you tap a search, which opens in a new tab. Recent searches are kept on this device.
 import { css, el, fill, store } from '../../lib/dom.js';
+import { takeIntent } from '../../lib/intents.js';
 import { itemsOf, kindOf, mealLinks, itemLinks, storesLink, byAisle } from './shopping-core.js';
 
 css(new URL('./shopping.css', import.meta.url));
@@ -60,6 +61,8 @@ export function mount(host) {
     el('section', { class: 'card shop-search' }, input, modes, el('div', { class: 'row' }, go), where, offline),
     results, recentBox));
   drawModes(); drawWhere(); drawRecent();
+  // (From Recipes: its ingredients, filled in and looked up.)
+  const intent = takeIntent('shopping'); if (intent?.q) { input.value = intent.q; if (intent.mode) mode = intent.mode; drawModes(); run(); }
   const on = () => { offline.hidden = navigator.onLine !== false; }; addEventListener('online', on); addEventListener('offline', on);
   return () => { removeEventListener('online', on); removeEventListener('offline', on); };
 }

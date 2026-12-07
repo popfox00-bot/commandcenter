@@ -102,7 +102,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.goto(`${origin}${BASE}`);
   const home = () => page.$$eval('.app-name', (els) => els.map((e) => e.textContent));
   await page.waitForSelector('.app-tile');
-  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft']);
+  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Minecraft']);
   await page.click('#home-settings');
   await page.waitForSelector('.st-home', { state: 'attached' });
   // Folded until tapped.
@@ -114,21 +114,21 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await dragRow(page, '.st-home', 'notes', 1);
   await page.getByRole('button', { name: /Reorder Trade Desk/ }).focus();
   await page.keyboard.press('ArrowUp');
-  assert.deepEqual(await page.$$eval('.st-home-name', (els) => els.map((e) => e.textContent)), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Trade Desk', 'Minecraft']);
+  assert.deepEqual(await page.$$eval('.st-home-name', (els) => els.map((e) => e.textContent)), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Trade Desk', 'Minecraft']);
   await page.click('#view-app .back');
   await page.waitForSelector('#view-home:not([hidden])');
-  assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft']);
+  assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Minecraft']);
   // Each in its category, in that order: Productivity, then Creativity.
-  assert.deepEqual(await page.$$eval('.home-cat', (cs) => cs.map((c) => `${c.querySelector('.home-cat-title').textContent}: ${[...c.querySelectorAll('.app-name')].map((n) => n.textContent).join(', ')}`)), ['Productivity: Draw, Notes, Files, Units, Clock, Calculator, Garage, Parking, Law School, Travel, Storage, Laundry Timer', 'Creativity: Rap, Socials, Shopping, Inkling, Trade Desk', 'Games: Games, Basketball Draft, Best Move, Checkers, That One Ad, Spelling Bee, Daily Word, Solitaire, Tile Match, Blackjack, World Trivia, GTA, Minecraft']);
+  assert.deepEqual(await page.$$eval('.home-cat', (cs) => cs.map((c) => `${c.querySelector('.home-cat-title').textContent}: ${[...c.querySelectorAll('.app-name')].map((n) => n.textContent).join(', ')}`)), ['Productivity: Draw, Notes, Files, Units, Clock, Calculator, Garage, Parking, Law School, Travel, Storage, Laundry Timer, Recipes, Budget, Workouts, Plants, Checklists, Game of Life', 'Creativity: Rap, Socials, Shopping, Inkling, Trade Desk', 'Games: Games, Basketball Draft, Best Move, Checkers, That One Ad, Spelling Bee, Daily Word, Solitaire, Tile Match, Blackjack, Daily Grid, Word Ladder, Quick Tap, World Trivia, GTA, Minecraft']);
   await page.reload();
   await page.waitForSelector('.app-tile');
-  assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft'], 'kept after a reload');
+  assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Minecraft'], 'kept after a reload');
   await page.click('#home-settings');
   await page.locator('summary', { hasText: 'Edit Home Screen' }).click();
   await page.getByRole('button', { name: 'Reset to default order' }).click();
   await page.click('#view-app .back');
   await page.waitForSelector('#view-home:not([hidden])');
-  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft']);
+  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Minecraft']);
   // Hidden with its switch: off the home screen, still in the list (dimmed) to show again; Show all.
   await page.click('#home-settings');
   await page.locator('summary', { hasText: 'Edit Home Screen' }).click();
@@ -138,7 +138,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   assert.match(await page.textContent('[data-id="rap"]'), /Hidden from the home screen/);
   await page.click('#view-app .back');
   await page.waitForSelector('#view-home:not([hidden])');
-  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft']);
+  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Minecraft']);
   await page.reload(); await page.waitForSelector('.app-tile');
   assert.equal((await home()).includes('Rap'), false, 'kept after a reload');
   await page.click('#home-settings');
@@ -147,7 +147,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.getByRole('button', { name: 'Show all' }).click();
   await page.click('#view-app .back');
   await page.waitForSelector('#view-home:not([hidden])');
-  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'World Trivia', 'GTA', 'Minecraft']);
+  assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Rap', 'Socials', 'Shopping', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Minecraft']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -383,18 +383,19 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
   const cat = async (id) => page.locator(`.home-cat[data-cat="${id}"] .app-name`).allTextContents();
   assert.ok((await cat('games')).includes('Games'));
   // A long press on Games (Fox Games): editing (Done; tiles don't open while editing).
-  await page.evaluate(() => window.scrollTo(0, 320)); // (Games and Productivity both in sight, clear of the Dock)
+  // (Games and Productivity's last row both in sight, clear of the Dock.)
+  await page.evaluate(() => { document.querySelector('.app-tile[data-app="gameoflife"]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); });
   const mc = page.locator('.app-tile[data-app="games"]'); const b = await mc.boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
   await page.getByRole('button', { name: 'Done' }).waitFor(); assert.match(page.url(), /index\.html$/);
-  // Dragged onto Productivity (before Notes): it's a Productivity app now.
-  const m2 = await page.locator('.app-tile[data-app="games"]').boundingBox(); const notes = await page.locator('.app-tile[data-app="notes"]').boundingBox();
+  // Dragged onto Productivity (before Game of Life): it's a Productivity app now.
+  const m2 = await page.locator('.app-tile[data-app="games"]').boundingBox(); const notes = await page.locator('.app-tile[data-app="gameoflife"]').boundingBox();
   await page.mouse.move(m2.x + m2.width / 2, m2.y + 20); await page.mouse.down();
   await page.mouse.move(notes.x + 10, notes.y + 20, { steps: 12 }); await page.mouse.move(notes.x + 6, notes.y + 22, { steps: 2 }); await page.mouse.up();
-  assert.deepEqual((await cat('productivity')).slice(0, 2), ['Games', 'Notes']); assert.ok(!(await cat('games')).includes('Games'));
+  assert.deepEqual((await cat('productivity')).slice(-2), ['Games', 'Game of Life']); assert.ok(!(await cat('games')).includes('Games'));
   await page.getByRole('button', { name: 'Done' }).click(); assert.equal(await page.getByRole('button', { name: 'Done' }).count(), 0);
   await page.reload(); await tiles.first().waitFor();
-  assert.deepEqual((await cat('productivity')).slice(0, 2), ['Games', 'Notes']);
+  assert.deepEqual((await cat('productivity')).slice(-2), ['Games', 'Game of Life']);
   // (Opening an app works again once done.)
   await page.locator('.app-tile[data-app="notes"]').click(); await page.waitForURL(/#\/notes/);
   // Settings → Edit Home Screen → Reset to default order: back in Games.
@@ -417,6 +418,7 @@ test('Home editing: ✕ hides an app (and + brings it back), ⭐ puts one in the
   const one = await device(); const p = one.page;
   await p.waitForFunction(() => /"hash"/.test(localStorage.getItem('cc.layout.sync') ?? ''), null, { timeout: 15000 }); // (its first round: sent, there being nothing in Saved Files)
   // Editing: ✕ on Rap hides it; it's listed to bring back; brought back; hidden again.
+  await p.locator('.app-tile[data-app="rap"]').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 0));
   const rap = await p.locator('.app-tile[data-app="rap"]').boundingBox();
   await p.mouse.move(rap.x + rap.width / 2, rap.y + 20); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();
   await p.getByRole('button', { name: 'Hide Rap' }).click();

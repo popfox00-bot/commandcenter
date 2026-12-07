@@ -32,6 +32,13 @@ export const APPS = [
   { id: 'world', name: 'Travel', icon: '✈️', tint: 'teal', note: 'Map · Globe · Your places', href: '#/world', cat: 'productivity', load: () => import('./world/world.js') },
   { id: 'storage', name: 'Storage', icon: '💾', tint: 'slate', note: 'This device · Google Drive', href: '#/storage', cat: 'productivity', load: () => import('./storage/storage.js') },
   { id: 'laundrytimer', name: 'Laundry Timer', icon: '🧺', tint: 'blue', note: 'Washer · Dryer', href: 'apps/laundrytimer/index.html', cat: 'productivity' },
+  { id: 'recipes', name: 'Recipes', icon: '🍲', tint: 'amber', note: 'Scale · Cook step by step', href: '#/recipes', cat: 'productivity', load: () => import('./recipes/recipes.js') },
+  { id: 'budget', name: 'Budget', icon: '💰', tint: 'green', note: 'Monthly spending by category', href: '#/budget', cat: 'productivity', load: () => import('./budget/budget.js') },
+  { id: 'workouts', name: 'Workouts', icon: '🏋️', tint: 'red', note: 'Sets · Rest timer · Bests', href: '#/workouts', cat: 'productivity', load: () => import('./workouts/workouts.js') },
+  { id: 'plants', name: 'Plants', icon: '🪴', tint: 'green', note: 'Watering · Care log', href: '#/plants', cat: 'productivity', load: () => import('./plants/plants.js') },
+  { id: 'checklists', name: 'Checklists', icon: '✅', tint: 'teal', note: 'Lists to use again', href: '#/checklists', cat: 'productivity', load: () => import('./checklists/checklists.js') },
+  // Game of Life (Habit Ledger): copied from the gameoflife repository (2026-12-07); kept and changed only here now.
+  { id: 'gameoflife', name: 'Game of Life', icon: '🌱', tint: 'green', note: 'Habits · Streaks · Points', href: 'apps/gameoflife/index.html', cat: 'productivity' },
   { id: 'rap', name: 'Rap', icon: '🎤', tint: 'purple', note: 'Write · Rhymes · Saved Songs', href: '#/rap', cat: 'creativity', load: () => import('./rap/rap.js') },
   { id: 'socials', name: 'Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Feed', href: '#/socials', cat: 'creativity', load: () => import('./socials/socials.js') },
   { id: 'shopping', name: 'Shopping', icon: '🛒', tint: 'teal', note: 'Where to buy anything · Where to eat', href: '#/shopping', cat: 'creativity', load: () => import('./shopping/shopping.js') },
@@ -48,6 +55,9 @@ export const APPS = [
   { id: 'fox-tilematch', name: 'Tile Match', icon: '🀄', tint: 'purple', note: 'Match the tiles', href: 'apps/games/fox/index.html#play=tilematch', cat: 'games' },
   { id: 'fox-blackjack', name: 'Blackjack', icon: '♠️', tint: 'ink', note: 'Beat the dealer', href: 'apps/games/fox/index.html#play=blackjack', cat: 'games' },
   // World's Trivia, an app of its own in Games.
+  { id: 'dailygrid', name: 'Daily Grid', icon: '🧩', tint: 'ink', note: 'A picture puzzle a day', href: '#/dailygrid', cat: 'games', load: () => import('./dailygrid/dailygrid.js') },
+  { id: 'wordladder', name: 'Word Ladder', icon: '🪜', tint: 'purple', note: 'One letter at a time', href: '#/wordladder', cat: 'games', load: () => import('./wordladder/wordladder.js') },
+  { id: 'quicktap', name: 'Quick Tap', icon: '⚡', tint: 'blue', note: 'Reaction time', href: '#/quicktap', cat: 'games', load: () => import('./quicktap/quicktap.js') },
   { id: 'worldtrivia', name: 'World Trivia', icon: '🏆', tint: 'amber', note: 'Countries · Capitals · Flags · States', href: '#/worldtrivia', cat: 'games', load: () => import('./world/trivia.js') },
   // A map of GTA VI's Leonida, like WorldAtlas for a Minecraft world.
   { id: 'gta', name: 'GTA', icon: '🌴', tint: 'pink', note: 'Leonida map · Places · Story / Free roam', href: '#/gta', cat: 'games', load: () => import('./gta/gta.js') },

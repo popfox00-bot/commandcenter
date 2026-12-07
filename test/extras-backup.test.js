@@ -7,7 +7,9 @@ test('extras backup: sealed with a password (nothing readable), opened with it (
   const pw = ['salt', 'marsh', '9'].join('-');
   const data = { v: 1, at: 1, idb: { 'cc.saved.matches': [{ handle: 'amy' }], 'cc.bg.vault': { buf: { $b: 'AQID' }, type: 'image/jpeg' } }, ls: { 'cc.dock.mode': '{"x":1}' } };
   const blob = await seal(data, pw, { rounds: 1000 });
-  assert.ok(!/amy|dock/.test(await blob.text()));
+  // (Nothing of it readable: its words as they'd be written plainly. Bare letters like "amy" can turn up by chance in the
+  // encrypted text's base64, which never has quotes or dots.)
+  const sealed = await blob.text(); assert.ok(!sealed.includes('"handle":"amy"') && !sealed.includes('cc.dock.mode') && !sealed.includes('cc.saved.matches'));
   assert.deepEqual(await open(blob, pw), data); assert.equal(countOf(data), 3);
   await assert.rejects(open(blob, 'nope-nope'), /doesn't open/);
   await assert.rejects(open(new Blob(['hello']), pw), /isn't a Command Center/);

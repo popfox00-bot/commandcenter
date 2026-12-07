@@ -10,7 +10,8 @@ A personal, phone-first app. Its home screen is in three parts:
   **Workouts**, **Plants**, **Checklists** and **Game of Life**.
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
-  **Word Ladder**, **Quick Tap**, **World Trivia**, **GTA** (a map of Leonida) and **Minecraft** (WorldAtlas, Farms and Design).
+  **Word Ladder**, **Quick Tap**, **World Trivia**, **GTA** (a map of Leonida), **Fortnite** (the island, weapons and
+  loadouts) and **Minecraft** (WorldAtlas, Farms and Design).
 
 **⚙ Settings** is at the top right, beside the version (tap the version for what changed in each, and
 **Update to Latest Version**). The version is at the top right of every screen of the app's own (each app
@@ -2335,6 +2336,34 @@ icons): the only changes are the Home link (`cc-frame.css`), its own manifest an
 out (Command Center's keeps it offline), and two lines the secret scanners mistook for keys (a storage
 key's name, a counter) marked as fine. To bring in a newer Trade Desk, copy its `index.html` again and
 make the same changes.
+
+## Fortnite
+
+**Fortnite** (Games, 🪂; `web/apps/fortnite/`): an unofficial companion for this season's Battle Royale (Chapter 7,
+**Fortnite Infinite**, v44.00, Dec 5 2026), in a dark look with rarity colours. Six tabs:
+- **🗺️ Map**: the island, with every place on it as a marker: **📍 named locations**, **🏷️ landmarks**, **🏛️ Infinite
+  Ruins** and **♾️ Infinity Vaults** (live from fortnite-api.com, so next season's places come by themselves; kept for
+  offline, with this season's list built in), the season's **👑 bosses**, **🦸 Marvel item** spots and **🔨 Mjolnir**'s
+  sealed crater, and markers of your own (**🧰 chest spots, 🐟 fishing, 🚗 vehicles, 🏪 vending and services, ⭐ notes**:
+  pick one, tap the map, name it). Each kind on or off, with counts; search by name or what's there ("dmr" finds Wall
+  Warden Peely). Drag, pinch, scroll or ＋ − to zoom (labels for everything close in), ⤢ the whole island; tap a marker
+  for its card (what's there, the named place it's near). The world positions go onto the map picture by a fit made
+  against the labelled map (`fortnite-pois.js`; when a new chapter changes the island, it may need fitting again).
+- **🔫 Weapons**: every gun and Marvel item in the pool (NEW and BACK marked), by class, searchable, sorted by DPS,
+  damage or name. Each one: what it does (from Epic's update notes), when to use it, its stats at launch (Uncommon:
+  damage, DPS, magazine, reload, how often it's in chests), at Legendary and ♾️ Infinite (from the game files), its
+  Infinite effect where one's confirmed, and how to get it (the boss that drops it, where it turns up).
+- **🎒 Items**: mobility, healing, shields, throwables, defense and gizmos, with what each does and when to use it
+  (Small Shield Potions and Bandages now fill to 100).
+- **👑 Bosses**: Wall Warden Peely, Wall Warden Brite Bomber and Joey Caliente: where, what they drop, how to fight them,
+  and Show on the map.
+- **🧰 Loadouts**: pick a style (Aggressive, Balanced, Long range, Squad support, Mobile) for the season's suggested five
+  slots and why; tick what you've picked up (or like to carry) for the best five from it (a shotgun, a rifle, close
+  backup, a way to move, heals; a second heal for a slot you've nothing for), each with its reason. Save loadouts.
+- **ℹ️ Season**: Infinite rarity and Runs, Mjolnir, the healing changes, Sprites, what's vaulted, and the sources.
+Data (`fortnite-data.js`): Epic's v44.00 update notes as reported by Aprasi (Dec 6 2026) and fndb.gg's read of the
+game files (2026-12-06); numbers not published are left out, not guessed, and hotfixes change them. The map picture is
+Epic's, served by fortnite-api.com and kept on the device (not in this repository). Not made or endorsed by Epic Games.
 
 ## GTA
 

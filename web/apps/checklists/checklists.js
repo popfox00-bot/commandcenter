@@ -2,6 +2,7 @@
 // Start one from scratch or from a ready-made one (Gym bag, Leaving the house, Travel day, Before bed). Items can be
 // added, moved and removed; a list renamed or deleted. Kept on this phone (and your other devices, with your
 // layout). checklists-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { TEMPLATES, newList, addItem, progress, resetList, moveItem } from './checklists-core.js';
@@ -44,7 +45,7 @@ export function mount(host) {
       p.total ? el('div', { class: 'cl-bar', role: 'progressbar', 'aria-label': 'Done', 'aria-valuemin': '0', 'aria-valuemax': String(p.total), 'aria-valuenow': String(p.done) }, el('span', { style: { width: `${Math.round((p.done / p.total) * 100)}%` } })) : null,
       p.total && p.done === p.total ? el('p', { class: 'cl-alldone', role: 'status', text: '✓ All done' }) : null,
       el('ul', { class: 'cl-items' }, l.items.map((x, i) => el('li', { class: x.done ? 'done' : '' },
-        el('label', {}, el('input', { type: 'checkbox', checked: x.done, onchange: (e) => { x.done = e.target.checked; save(l); draw(); } }), el('span', { text: x.text })),
+        el('label', {}, el('input', { type: 'checkbox', checked: x.done, onchange: (e) => { const was = progress(l); x.done = e.target.checked; if (x.done) { record('checklists:item'); const p2 = progress(l); if (p2.total && p2.done === p2.total && was.done < was.total) record('checklists:done'); } save(l); draw(); } }), el('span', { text: x.text })),
         editing ? el('span', { class: 'cl-acts' },
           el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${x.text} up`, text: '↑', disabled: i === 0, onclick: () => { l.items = moveItem(l.items, x.id, -1); save(l); draw(); } }),
           el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${x.text} down`, text: '↓', disabled: i === l.items.length - 1, onclick: () => { l.items = moveItem(l.items, x.id, 1); save(l); draw(); } }),

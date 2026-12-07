@@ -59,3 +59,56 @@ test('the course: every word in all three languages, unique, with notes for each
   assert.ok(CARDS.some((c) => /[ăâîșț]/.test(c.ro)) && CARDS.some((c) => /[áéíóúñ]/.test(c.es)));
   assert.ok(!CARDS.some((c) => /[şţ]/.test(c.ro)), 'Romanian uses comma-below ș ț');
 });
+
+import { xpFor, sessionBonus, levelOf, goalStreak, useFreezes, weeksOf, BADGES, streakMult } from '../web/apps/language/language-core.js';
+const dk = (now, n) => { const d = new Date(now); d.setHours(12); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
+
+test('XP: harder questions earn more, accents cost a little, answers in a row and day streaks add to it', () => {
+  assert.equal(xpFor({ kind: 'meaning', result: 'right' }), 10);
+  assert.equal(xpFor({ kind: 'type', result: 'right' }), 15);
+  assert.equal(xpFor({ kind: 'type', result: 'accent' }), 12);
+  assert.equal(xpFor({ kind: 'listen', result: 'wrong', combo: 9 }), 0);
+  assert.equal(xpFor({ kind: 'word', result: 'right', combo: 3 }), 16);
+  assert.equal(xpFor({ kind: 'word', result: 'right', combo: 40 }), 20, 'combo bonus tops out at +10');
+  assert.deepEqual([0, 3, 7, 30].map(streakMult), [1, 1.1, 1.25, 1.5]);
+  assert.equal(xpFor({ kind: 'type', result: 'right', combo: 5, streakDays: 30 }), 38);
+  assert.deepEqual([sessionBonus({ right: 10, total: 10 }), sessionBonus({ right: 9, total: 10 }), sessionBonus({ right: 5, total: 10, review: true }), sessionBonus({ right: 0, total: 0 })], [20, 10, 5, 0]);
+});
+
+test('levels: each takes 50 XP more than the last', () => {
+  assert.deepEqual(levelOf(0), { level: 1, into: 0, need: 50, pct: 0 });
+  assert.equal(levelOf(49).level, 1); assert.equal(levelOf(50).level, 2); assert.equal(levelOf(150).level, 3); assert.equal(levelOf(300).level, 4);
+  assert.deepEqual(levelOf(200), { level: 3, into: 50, need: 150, pct: 33 });
+});
+
+test('daily goal streak: days in a row met, today optional, frozen days bridge a gap', () => {
+  const now = new Date(2026, 11, 7, 15).getTime(); const log = {}; for (const n of [1, 2, 3, 5, 6]) log[dk(now, n)] = { xp: 60 };
+  log[dk(now, 4)] = { xp: 10 };
+  assert.equal(goalStreak(log, 50, [], now), 3);
+  log[dk(now, 0)] = { xp: 50 }; assert.equal(goalStreak(log, 50, [], now), 4);
+  assert.equal(goalStreak(log, 50, [dk(now, 4)], now), 6, 'the frozen day keeps it going without counting');
+  assert.equal(goalStreak(log, 100, [], now), 0);
+});
+
+test('streak freezes cover missed days only when there are enough for all of them', () => {
+  const now = new Date(2026, 11, 7, 15).getTime(); const log = { [dk(now, 3)]: { xp: 80 } };
+  const two = useFreezes({ log, goal: 50, freezes: 2, frozen: [] }, now);
+  assert.deepEqual([two.freezes, two.used.sort()], [0, [dk(now, 2), dk(now, 1)].sort()]);
+  assert.equal(goalStreak(log, 50, two.frozen, now), 1);
+  assert.deepEqual(useFreezes({ log, goal: 50, freezes: 1, frozen: [] }, now).used, [], 'one freeze can\'t cover two days');
+  assert.deepEqual(useFreezes({ log: { [dk(now, 1)]: { xp: 80 } }, goal: 50, freezes: 2, frozen: [] }, now).used, [], 'nothing missed');
+  assert.deepEqual(useFreezes({ log: {}, goal: 50, freezes: 2, frozen: [] }, now).used, [], 'no streak to keep');
+});
+
+test('tracker grid: weeks Monday first, ending with today', () => {
+  const now = new Date(2026, 11, 7, 15).getTime(); const g = weeksOf(now, 6);
+  assert.equal(g.length, 6); assert.ok(g.every((w) => w.length === 7));
+  assert.equal(g[5][0], '2026-12-07'); assert.equal(g[5][1], null); assert.equal(g[0][0], '2026-11-02');
+});
+
+test('badges: unique, each with a test', () => {
+  assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length);
+  const none = { total: 0, best: 0, goalStreak: 0, dayStreak: 0, learned: 0, perfect: 0, days: 0, words: 0 };
+  assert.deepEqual(BADGES.filter((b) => b.test(none)), []);
+  assert.deepEqual(BADGES.filter((b) => b.test({ ...none, days: 1, best: 120 })).map((b) => b.id), ['first', 'day100']);
+});

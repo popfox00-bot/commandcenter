@@ -1,6 +1,7 @@
 // Calendar app: your own events, in a week (default), day or month view with today highlighted.
 // Events are kept on this phone (IndexedDB) and work offline. Route: #/calendar.
 
+import { record } from '../../lib/activity-mod.js';
 import { css, el, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { calendarView, viewDays, byDay, dayKey } from '../../lib/calendar.js';
@@ -91,8 +92,8 @@ export function mount(host) {
       ev.preventDefault();
       const next = normalizeEvent({ ...e, title: titleIn.value, date: dateIn.value, allDay: allDay.checked, start: start.value, end: end.value, repeat: repeat.value, until: until.value, location: location.value, notes: notes.value, color });
       if (!next) { error.textContent = titleIn.value.trim() ? 'Pick a date.' : 'Give the event a title.'; return; }
-      events = [...events.filter((x) => x.id !== next.id), next];
-      await save();
+      const isNew = !events.some((x) => x.id === next.id); events = [...events.filter((x) => x.id !== next.id), next];
+      await save(); if (isNew) record('calendar:event');
       dlg.close();
       state = { ...state, anchor: next.date };
       render();

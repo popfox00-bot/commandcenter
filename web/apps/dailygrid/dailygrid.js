@@ -2,6 +2,7 @@
 // The numbers beside each row and above each column are its runs of filled squares, in order. Tap a square to fill
 // it; with ✕ picked, tap to cross out the ones you know are empty. A line glows when it matches. Solved: the time,
 // your streak of days. 🎲 Practice gives a new random one. dailygrid-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { daily, cluesOf, picture, matching, solved, streak, today, seedOf } from './dailygrid-core.js';
 
@@ -29,7 +30,7 @@ export function mount(host) {
     if (!practice) { kept.progress = { [puzzle.key]: { marks, ms: Date.now() - started } }; keep(); }
     if (solved(marks, puzzle.clues)) {
       done = true; clearInterval(timer); const ms = Date.now() - started;
-      if (!practice) { kept.solved[puzzle.key] = ms; kept.best[size] = Math.min(kept.best[size] ?? Infinity, ms); delete kept.progress[puzzle.key]; keep(); }
+      if (!practice) { if (!kept.solved[puzzle.key]) record('dailygrid:solve'); kept.solved[puzzle.key] = ms; kept.best[size] = Math.min(kept.best[size] ?? Infinity, ms); delete kept.progress[puzzle.key]; keep(); }
       puzzle.time = ms;
     }
     draw();

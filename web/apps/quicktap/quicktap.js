@@ -1,6 +1,7 @@
 // Quick Tap (Games): how quick are you? Tap to start; wait for green; tap the moment it turns. Five rounds, then your
 // average (and how it rates), your best average and your last few. Tap too soon and that round starts again.
 // quicktap-core.js has the rules.
+import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { ROUNDS, waitMs, rate, average, keepResult } from './quicktap-core.js';
 
@@ -21,7 +22,7 @@ export function mount(host) {
     if (phase === 'early') { arm(); return; }
     if (phase === 'go') {
       const ms = performance.now() - goAt; times.push(ms); last = ms;
-      if (times.length >= ROUNDS) { const avg = average(times); kept = keepResult(kept, avg); store.set(KEY, JSON.stringify(kept)); phase = 'done'; paint(); return; }
+      if (times.length >= ROUNDS) { const avg = average(times); kept = keepResult(kept, avg); store.set(KEY, JSON.stringify(kept)); record('quicktap:play'); phase = 'done'; paint(); return; }
       phase = 'between'; paint(); clearTimeout(timer); timer = setTimeout(arm, 700);
     }
   }

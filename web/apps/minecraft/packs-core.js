@@ -37,7 +37,7 @@ export const NETHERITE_COLORS = [['blue', 'Blue', 214], ['purple', 'Purple', 275
  * settings (Bedrock): see EXTRAS.
  */
 export const FEATURES = [
-  { id: 'netherite', name: 'Coloured netherite', what: 'Netherite blocks, ingots, scrap, tools and armour (worn too) in a colour of your choice: blue, purple, red…', editions: ['java', 'bedrock'] },
+  { id: 'netherite', name: 'Coloured netherite', what: 'Netherite blocks, ingots, scrap, tools and armour (worn too), and ancient debris (its ore), in a colour of your choice: blue, purple, red…', editions: ['java', 'bedrock'] },
   { id: 'vivid', name: 'Vivid ores', what: 'Every ore\'s specks brighter and more saturated, so they stand out in dark caves (deepslate and Nether ores too).', editions: ['java', 'bedrock'] },
   { id: 'outline', name: 'Ore outlines', what: 'A thin border in each ore\'s own colour: diamonds cyan, gold yellow, redstone red… seen from further off.', editions: ['java', 'bedrock'] },
   { id: 'lush', name: 'Lush nature colours', what: 'Grass and leaves in richer, more saturated colours in every biome (from the game\'s own colour maps).', editions: ['java', 'bedrock'] },
@@ -111,6 +111,9 @@ export const fade = (img, keep = 0.2) => { const d = img.data; for (let i = 3; i
 /** Colour maps (grass, foliage) richer: more saturated, a touch lighter. */
 export const lush = (img) => each(img, (r, g, b) => { const [h, s, l] = hsl(r, g, b); return rgb(h, clamp(s * 1.3 + 0.05), clamp(l * 1.04)); });
 
+/** A hue's bright colour, "#rrggbb" (a coloured netherite's outline). */
+export const hueColor = (hue) => `#${rgb(hue, 0.75, 0.55).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+
 // ---- packs ----
 export function uuid(rand = (n) => crypto.getRandomValues(new Uint8Array(n))) {
   const b = rand(16); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -124,9 +127,15 @@ export const bedrockManifest = (name, description, id = uuid) => JSON.stringify(
 
 /** The texture jobs for some features: [{ src (Bedrock texture under textures/), java: [paths], job: { kind, … } }]. */
 export function jobs(features, { netheriteHue = 214 } = {}) {
-  const out = []; const on = new Set(features);
+  const out = []; const on = new Set(features); const ores = on.has('vivid') || on.has('outline');
   if (on.has('netherite')) for (const [src, java] of NETHERITE) out.push({ src, java, job: { kind: 'recolor', hue: netheriteHue } });
-  if (on.has('vivid') || on.has('outline')) for (const [src, java, color] of ORES) out.push({ src, java, job: { kind: 'ore', vivid: on.has('vivid'), outline: on.has('outline') ? color : '', coal: /coal/.test(src) } });
+  for (const [src, java, color] of ORES) {
+    // (Ancient debris is netherite's ore: with coloured netherite it takes the same colour and shades as the rest of it
+    // (not brightened further, which would make it neon), its outline in that colour.)
+    const debris = /ancient_debris/.test(src) && on.has('netherite');
+    if (!ores && !debris) continue;
+    out.push({ src, java, job: { kind: 'ore', ...(debris ? { hue: netheriteHue } : {}), vivid: on.has('vivid') && !debris, outline: on.has('outline') ? (debris ? hueColor(netheriteHue) : color) : '', coal: /coal/.test(src) } });
+  }
   if (on.has('glass')) for (const [src, java] of GLASS) out.push({ src, java, job: { kind: 'glass' } });
   if (on.has('lush')) for (const [src, java] of COLORMAPS) out.push({ src, java, job: { kind: 'lush' } });
   if (on.has('pumpkin')) for (const [src, java] of PUMPKIN) out.push({ src, java, job: { kind: 'fade' } });
@@ -135,7 +144,7 @@ export function jobs(features, { netheriteHue = 214 } = {}) {
 /** One job's pixel work on a texture (in place). */
 export function apply(img, job) {
   if (job.kind === 'recolor') return recolor(img, job.hue);
-  if (job.kind === 'ore') { if (job.vivid) vivid(img, job.coal); if (job.outline) outline(img, job.outline); return img; }
+  if (job.kind === 'ore') { if (job.hue != null) recolor(img, job.hue); if (job.vivid) vivid(img, job.coal); if (job.outline) outline(img, job.outline); return img; }
   if (job.kind === 'glass') return clearGlass(img);
   if (job.kind === 'lush') return lush(img);
   if (job.kind === 'fade') return fade(img);

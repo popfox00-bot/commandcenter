@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "04640635c0e7",
+  "version": "f64a5e71ac25",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -621,7 +621,7 @@ const PRECACHE = {
     "apps/minecraft/mapcode.js": "af30cda3df32",
     "apps/minecraft/minecraft.js": "dd798967a236",
     "apps/minecraft/nbt.js": "468ad5d3fb84",
-    "apps/minecraft/packs-core.js": "362318d5808d",
+    "apps/minecraft/packs-core.js": "811a8d1ddd3d",
     "apps/minecraft/packs-io.js": "2e34e6e44bf2",
     "apps/minecraft/packs.css": "c760c839f747",
     "apps/minecraft/packs.js": "8d6ec5a536a6",
@@ -1012,8 +1012,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "064e2dbf8cd6",
-    "version.js": "1580faa1daaf"
+    "version-now.js": "42516931b099",
+    "version.js": "f761ef2f75e8"
   },
   "lazy": {
     "version": "a3513d30d414",

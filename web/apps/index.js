@@ -72,6 +72,7 @@ export const APPS = [
   { id: 'worldatlas', name: 'WorldAtlas', icon: '🗺️', tint: 'green', note: 'Your world\'s map', href: 'apps/worldatlas/index.html', parent: 'minecraft', home: false },
   { id: 'farms', name: 'Farms', icon: '🌾', tint: 'amber', note: 'Farm designs in 3D · Supply lists', href: 'apps/worldatlas/tutorials/index.html', parent: 'minecraft', home: false },
   { id: 'mcdesign', name: 'Design', icon: '🎨', tint: 'pink', note: 'A photo made into block art', href: '#/mcdesign', parent: 'minecraft', home: false, load: () => import('./minecraft/design.js') },
+  { id: 'mcpacks', name: 'Resource Packs', icon: '🎨', tint: 'green', note: 'Build packs · Popular packs', href: '#/mcpacks', parent: 'minecraft', home: false, load: () => import('./minecraft/packs.js') },
   { id: 'mapart', name: 'Map Art Builder', icon: '🧱', tint: 'blue', note: 'Block art into a Bedrock add-on', href: '#/mapart', parent: 'minecraft', home: false, load: () => import('./minecraft/mapart.js') },
   { id: 'tradedesk', name: 'Trade Desk', icon: '🏈', tint: 'blue', note: 'LHS fantasy trades', href: 'apps/tradedesk/index.html', cat: 'creativity' },
   // Settings: the ⚙ at the top right of the home screen, not a tile.

@@ -7,7 +7,7 @@ A personal, phone-first app. Its home screen is in three parts:
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking**, **Laundry Timer**, **Recipes**, **Budget**,
-  **Workouts**, **Plants**, **Checklists**, **Game of Life** and **Language** (translate offline, and learn English,
+  **Workouts**, **Plants**, **Checklists**, **Game of Life**, **Bills**, **Inventory** and **Language** (translate offline, and learn English,
   Spanish or Romanian).
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
@@ -2136,6 +2136,40 @@ Calendar (events), Daily Grid and Word Ladder (today's puzzle), Quick Tap (games
 Travel (places). Every app also has *Open it* and *Spend time in it* (from the home screen's use counting, so only
 real use). What's counted is `web/lib/activity.js` (`cc.activity`: day → kind → amount, 400 days, this phone only); apps
 call `record(kind)` from `lib/activity-mod.js`.
+
+## Bills
+
+**Bills** (Productivity, 🧾; `web/apps/bills/`): your bills and subscriptions. Each has an amount, how often it repeats
+(weekly, every 2 weeks, monthly, every 3 or 6 months, yearly, or once), its next due date (months keep their day: the
+31st falls on the 30th or 28th in shorter months, then goes back), a kind (bill or subscription), a Budget category,
+🔄 autopay, a reminder (1, 3 or 7 days ahead), an optional free-trial end date and a note. Start from your own or from
+a list (Rent, Electric, Internet, Phone, Car insurance, Netflix, Spotify, iCloud, Prime, Gym…; amounts are yours).
+
+- The top: what they come to a month and a year, the next 30 days, and bills vs subscriptions (a month and a year).
+- **Coming up**: the next 30 days, repeats included, late ones first, with ✓ Paid (the amount can differ: change it on
+  the bill's page) or 🔄 Auto. Autopay ones are marked paid by themselves on their due dates, even while the app was
+  closed. Free trials ending are listed.
+- **All**, by Bills, Subscriptions or Stopped; a month by category. A bill's page: a month, a year and what was paid in
+  the last 12 months; its payments; ✎ Edit, Skip this one, ⏹ Stop (or Cancelled it) and ▶ Start again, Delete.
+- **Budget** counts each payment under the bill's category (Budget's *Count Bills' payments* switch, on by default;
+  read-only there: `budget-core.js`'s `billsEntries`). **Reminders** (Settings → 🔔 → Bills): ahead and on the day (not
+  for autopay), and 2 days before a free trial ends. Game of Life goal: *Pay N bills*. Stored as `cc.bills`, synced with
+  your layout.
+
+## Inventory
+
+**Inventory** (Productivity, 📦; `web/apps/inventory/`): what you own, room by room. Each thing has a room (your own or
+a list), a kind (electronics, appliances, furniture, jewelry…), a value and how many, brand, model, serial number, when
+and where it was bought, warranty end (or 1, 2 or 3 years from purchase), a note, a photo and the receipt's photo. 🧾
+Scan receipt reads its price, date and store on this phone (as Garage does) to fill those in.
+
+- The top: what it's all worth, how many things, how many under warranty; warranties ending within 30 days.
+- Find anything by any word (name, brand, model, serial, room, kind, store, note), or by room; grouped by room with
+  each room's worth; worth by kind.
+- A thing's page: its photo, the warranty, its details, 🧾 Receipt, ✎ Edit, Remove.
+- 📄 Report: a list by room with totals to print or save as PDF; ⬇ CSV for a spreadsheet or an insurer.
+- **Reminders** (Settings → 🔔 → Warranties): a month and a week before a warranty ends. Game of Life goal: *Add N
+  things*. The list is `cc.inventory`, synced with your layout; photos stay on this phone (IndexedDB).
 
 ## Language
 

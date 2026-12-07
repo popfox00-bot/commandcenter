@@ -25,14 +25,17 @@ export function garageEntries(garage) {
   return out;
 }
 /** Every entry to count: yours, and Garage's when that's on. */
-export const allEntries = (b, garage = null) => [...b.entries, ...(b.garage ? garageEntries(garage) : [])];
+/** Bills' payments as entries (read-only), under each bill's category. */
+export const billsEntries = (bills) => (bills?.bills ?? []).flatMap((x) => (x.paid ?? []).filter((p) => p.amount > 0).map((p) => ({ id: `b:${x.id}:${p.at}`, at: p.at, amount: p.amount, cat: x.cat || 'bills', note: `${x.icon} ${x.name}${p.auto ? ' (autopay)' : ''}`, bills: true })));
+/** Every entry to count: yours, Garage's when that's on, and Bills' payments when that's on. */
+export const allEntries = (b, garage = null, bills = null) => [...b.entries, ...(b.garage ? garageEntries(garage) : []), ...(b.bills !== false ? billsEntries(bills) : [])];
 
 /**
  * A month: { spent, limit, left, byCat: [{ ...cat, spent, left, over, pct }], entries (newest first) }.
  * Entries in a category that's gone count under Other.
  */
-export function monthSummary(b, key, garage = null) {
-  const list = allEntries(b, garage).filter((e) => monthOf(e.at) === key).sort((x, y) => y.at - x.at);
+export function monthSummary(b, key, garage = null, bills = null) {
+  const list = allEntries(b, garage, bills).filter((e) => monthOf(e.at) === key).sort((x, y) => y.at - x.at);
   const known = new Set(b.cats.map((c) => c.id)); const sums = new Map();
   for (const e of list) { const c = known.has(e.cat) ? e.cat : 'other'; sums.set(c, (sums.get(c) ?? 0) + e.amount); }
   const byCat = b.cats.map((c) => { const spent = round(sums.get(c.id) ?? 0); return { ...c, spent, left: round(c.limit - spent), over: spent > c.limit && c.limit > 0, pct: c.limit ? Math.min(100, Math.round((spent / c.limit) * 100)) : spent ? 100 : 0 }; });
@@ -40,8 +43,8 @@ export function monthSummary(b, key, garage = null) {
   return { spent, limit, left: round(limit - spent), byCat, entries: list };
 }
 /** The last `n` months up to `key`: [{ key, label, spent }], oldest first. */
-export function monthsBack(b, key, n = 6, garage = null) {
-  const all = allEntries(b, garage); const out = [];
+export function monthsBack(b, key, n = 6, garage = null, bills = null) {
+  const all = allEntries(b, garage, bills); const out = [];
   for (let i = n - 1; i >= 0; i--) { const k = shiftMonth(key, -i); out.push({ key: k, label: monthName(k).slice(0, 3), spent: round(all.filter((e) => monthOf(e.at) === k).reduce((s, e) => s + e.amount, 0)) }); }
   return out;
 }

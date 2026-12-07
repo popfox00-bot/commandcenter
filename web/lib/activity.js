@@ -33,6 +33,8 @@
     ['plants:care', 'plants', 'Feed, repot, prune or mist', 'Care for plants {n} time{s}', 'times', 1, 10],
     ['checklists:item', 'checklists', 'Tick off items', 'Tick off {n} checklist item{s}', 'items', 5, 15],
     ['checklists:done', 'checklists', 'Finish a checklist', 'Finish {n} checklist{s}', 'checklists', 1, 20],
+    ['bills:paid', 'bills', 'Mark bills paid', 'Pay {n} bill{s}', 'bills', 1, 15],
+    ['inventory:add', 'inventory', 'Add things', 'Add {n} thing{s} to Inventory', 'things', 1, 10],
     ['notes:grocery', 'notes', 'Add to the grocery list', 'Add {n} thing{s} to the grocery list', 'items', 1, 10],
     ['calendar:event', 'calendar', 'Add events', 'Add {n} event{s} to Calendar', 'events', 1, 10],
     ['dailygrid:solve', 'dailygrid', 'Solve today\'s puzzle', 'Solve today\'s Daily Grid', 'puzzle', 1, 15],

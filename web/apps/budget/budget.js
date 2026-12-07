@@ -14,6 +14,7 @@ export function mount(host) {
   const b = { ...emptyBudget(), ...(store.json(KEY, null) ?? {}) };
   const save = () => { b.edited = Date.now(); store.set(KEY, JSON.stringify(b)); scheduleLayoutSync(); };
   const garage = () => store.json('cc.garage', null);
+  const bills = () => store.json('cc.bills', null);
   let month = monthOf(Date.now()); let cat = b.cats[0]?.id ?? 'other'; let editing = false;
   const root = el('div', { class: 'bd' }); host.append(root);
 
@@ -51,11 +52,12 @@ export function mount(host) {
     return el('section', { class: 'card', 'aria-label': 'Monthly limits' }, el('div', { class: 'card-head' }, el('h2', { text: 'Monthly limits' }), el('button', { type: 'button', class: 'btn small-btn', text: 'Done', onclick: () => { editing = false; draw(); } })),
       el('ul', { class: 'bd-limits' }, b.cats.map((c) => el('li', {}, el('span', { text: `${c.icon} ${c.name}` }),
         el('input', { type: 'number', min: '0', step: '10', inputmode: 'decimal', value: String(c.limit), 'aria-label': `${c.name} limit`, onchange: (e) => { c.limit = Math.max(0, Math.round(Number(e.target.value) || 0)); save(); } })))),
-      el('label', { class: 'bd-garage' }, el('input', { type: 'checkbox', checked: b.garage, onchange: (e) => { b.garage = e.target.checked; save(); } }), ' Count Garage\'s fill-ups and expenses under Transport'));
+      el('label', { class: 'bd-garage' }, el('input', { type: 'checkbox', checked: b.garage, onchange: (e) => { b.garage = e.target.checked; save(); } }), ' Count Garage\'s fill-ups and expenses under Transport'),
+      el('label', { class: 'bd-garage' }, el('input', { type: 'checkbox', checked: b.bills !== false, onchange: (e) => { b.bills = e.target.checked; save(); } }), ' Count Bills\' payments (each under its own category)'));
   }
 
   function draw() {
-    const s = monthSummary(b, month, garage()); const now = monthOf(Date.now());
+    const s = monthSummary(b, month, garage(), bills()); const now = monthOf(Date.now());
     const days = new Map(); for (const e of s.entries) { const k = new Date(e.at).toDateString(); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
     fill(root,
       el('section', { class: 'card bd-month', 'aria-label': 'This month' },
@@ -71,12 +73,12 @@ export function mount(host) {
         el('ul', { class: 'bd-catlist' }, s.byCat.map((c) => el('li', { class: c.over ? 'over' : '' },
           el('div', { class: 'bd-catline' }, el('span', { text: `${c.icon} ${c.name}` }), el('span', { class: 'bd-catnum', text: `${money(c.spent)}${c.limit ? ` / ${money(c.limit)}` : ''}` })),
           el('div', { class: `bd-bar${c.over ? ' over' : ''}`, 'aria-hidden': 'true' }, el('span', { style: { width: `${c.pct}%` } })))))),
-      el('section', { class: 'card', 'aria-label': 'Last six months' }, el('h2', { text: 'Last six months' }), chart(monthsBack(b, month, 6, garage()))),
+      el('section', { class: 'card', 'aria-label': 'Last six months' }, el('h2', { text: 'Last six months' }), chart(monthsBack(b, month, 6, garage(), bills()))),
       el('section', { class: 'card', 'aria-label': 'Spends' }, el('h2', { text: `Spends · ${s.entries.length}` }),
         s.entries.length ? [...days].map(([k, list]) => el('div', { class: 'bd-day' }, el('h3', { text: new Date(k).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }),
           el('ul', { class: 'bd-entries' }, list.map((e) => { const c = b.cats.find((x) => x.id === e.cat); return el('li', {}, el('span', { class: 'bd-eicon', 'aria-hidden': 'true', text: c?.icon ?? '📦' }),
             el('span', { class: 'bd-etext' }, el('strong', { text: money(e.amount) }), el('span', { class: 'small muted', text: e.note || c?.name || 'Other' })),
-            e.garage ? el('span', { class: 'small muted', text: 'Garage' }) : el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove ${money(e.amount)}${e.note ? ` ${e.note}` : ''}`, text: '✕', onclick: () => { b.entries = b.entries.filter((x) => x !== e); save(); draw(); } })); }))))
+            e.garage || e.bills ? el('span', { class: 'small muted', text: e.garage ? 'Garage' : 'Bills' }) : el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove ${money(e.amount)}${e.note ? ` ${e.note}` : ''}`, text: '✕', onclick: () => { b.entries = b.entries.filter((x) => x !== e); save(); draw(); } })); }))))
           : el('p', { class: 'small muted', text: 'Nothing spent this month yet.' })));
   }
   const onLayout = () => { const f = store.json(KEY, null); if (f) { Object.assign(b, f); draw(); } };

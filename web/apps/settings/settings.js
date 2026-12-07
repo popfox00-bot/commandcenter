@@ -5,8 +5,9 @@
 // phone, how much room it takes, and clearing what can go), Diagnostics, and the way into Jobs.
 // Route: #/settings (#/settings/saved and the like: that card opened).
 
-import { css, el, store } from '../../lib/dom.js';
+import { css, el, fill, store } from '../../lib/dom.js';
 import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, isHidden } from '../index.js';
+import { sortByUse, setSortByUse, usageList, resetUsage, timeText } from '../../lib/usage.js';
 import { scheduleLayoutSync, state as layoutState } from '../../lib/layout-sync.js';
 import { connected as connectedFiles } from '../../lib/saved-files.js';
 import { dockFavorites, dockChoices, setFavorite, dockIcon, dockTucked, setDockTucked } from '../../lib/dock.js';
@@ -80,7 +81,7 @@ export function mount(host) {
     homeNote.textContent = Array.isArray(hidden) && hidden.length ? `${hidden.length} hidden.` : '';
     sortable(homeList, (from, to) => {
       const ids = moved(homeApps(store.json(HOME_ORDER_KEY, null)).map((a) => a.id), from, to);
-      store.set(HOME_ORDER_KEY, JSON.stringify(ids));
+      store.set(HOME_ORDER_KEY, JSON.stringify(ids)); setSortByUse(false); drawUsage?.();
       drawHome();
     });
   }
@@ -197,7 +198,19 @@ export function mount(host) {
   // Every card after App version: folded until tapped, in the order you set (drag one by its ☰), kept on
   // this phone. App version stays first and open.
   const ORDER_KEY = 'cc.settings.order';
+  // (📊 Most used first, or your own order; what's been counted; Reset: lib/usage.js.)
+  const usageBox = el('div', { class: 'st-usage' });
+  const drawUsage = () => {
+    const on = sortByUse(); const list = usageList(); const name = (id) => APPS.find((a) => a.id === id);
+    fill(usageBox,
+      el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Home screen order' }, [[true, '📊 Most used first'], [false, '✋ My order']].map(([v, t]) => el('button', { type: 'button', role: 'radio', class: `seg${on === v ? ' active' : ''}`, 'aria-checked': String(on === v), text: t, onclick: () => { setSortByUse(v); drawUsage(); } }))),
+      el('p', { class: 'small muted', text: on ? 'Each category puts the apps you open most, and spend the most time in, first. An open counts after 5 seconds in the app; time counts only while it\'s on screen and you\'re using it (not idle for 90 seconds, not in the background). Counted on this phone only. Dragging an app into place switches to your own order.' : 'Your own order, as dragged below (or on the home screen).' }),
+      list.length ? el('ol', { class: 'st-usage-list', 'aria-label': 'Most used apps' }, list.slice(0, 10).map((u) => el('li', {}, el('span', { text: `${name(u.id)?.icon ?? ''} ${name(u.id)?.name ?? u.id}` }), el('span', { class: 'small muted', text: `${u.opens} open${u.opens === 1 ? '' : 's'}${u.ms ? ` · ${timeText(u.ms)}` : ''}` })))) : el('p', { class: 'small muted', text: 'Nothing counted yet.' }),
+      list.length ? el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Reset what\'s been counted', onclick: () => { if (!confirm('Forget how much each app has been used?')) return; resetUsage(); drawUsage(); } }) : null);
+  };
+  drawUsage();
   const homeBody = el('div', {},
+    usageBox,
     el('p', { class: 'small muted', text: 'The order of the apps on the home screen (drag ☰), and which show there (the switch). Saved on this phone only.' }),
     homeList, homeNote,
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); localStorage.removeItem(HOME_CATS_KEY); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })),

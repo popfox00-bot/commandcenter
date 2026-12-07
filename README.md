@@ -2447,6 +2447,15 @@ face-part maps, upscaling, fitting, each blend step), and any problem where the 
 something (a model that didn't load, the fit worker missing): the last 20 kept on the phone, with **Copy
 report** to share them and **Clear problems** (`web/lib/diag.js`).
 
+**📊 Most used first** (Settings → Edit Home Screen; on by default, `web/lib/usage.js`): each category on Home (and on
+the computer desk's monitors) puts the apps you open most, and spend the most time in, first: opens and time count the
+same (each against your most-used app's), and apps not used yet keep their order after them. Only real use counts:
+an open needs 5 seconds in the app (a quick look in and out counts for nothing), and time counts only while the app's
+on screen and you're using it (a touch, click, key or scroll in the last 90 seconds; idle time, the app in the
+background and the phone asleep don't count). Apps with a page of their own (Fox Games, Laundry Timer, Game of Life…)
+count their opens from Home. Kept on this phone only. Settings shows what's been counted (opens and time) with
+**Reset**; **✋ My order** turns it off, and dragging an app into place switches to your own order.
+
 **Edit Home Screen** puts the apps in the order you like (↑ ↓ next to each; **Reset to default order**:
 Calendar, Weather, Sports, Notes, Files, FM, Draw, QR, Rap, Games, Settings). **Jobs** (background runs, push
 notifications and their setup) opens from here too, and its **‹ Settings** leads back.

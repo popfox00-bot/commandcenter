@@ -27,6 +27,7 @@ before(async () => {
 
 /** A row of `list` (by its data-id) dragged by its ☰ handle `by` rows (− up, + down), as a finger would. */
 async function dragRow(page, list, id, by) {
+  await page.locator(`${list} > [data-id="${id}"] .drag-handle`).first().scrollIntoViewIfNeeded(); // (in sight first: there may be more above it)
   const rows = await page.$$eval(`${list} > [data-id]`, (n) => n.map((x) => { const b = x.getBoundingClientRect(); return { id: x.dataset.id, top: b.top }; }));
   const i = rows.findIndex((r) => r.id === id);
   const step = rows.length > 1 ? rows[1].top - rows[0].top : 60;

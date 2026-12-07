@@ -104,12 +104,12 @@ test('Make your own: a photo as a block and a painting, through the photo editor
   const dlg = page.getByRole('dialog', { name: 'Your Dirt' }); await dlg.waitFor();
   assert.ok(await dlg.getByRole('button', { name: 'Square' }).count(), 'square frame offered');
   await dlg.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor();
-  await page.getByLabel('Pixels per block').selectOption('16'); await page.getByRole('button', { name: 'Use it' }).click();
+  await page.getByLabel('Pixels per block').selectOption('16'); await page.getByRole('button', { name: 'Use it' }).click(); await page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
   await page.getByRole('tab', { name: 'Paintings' }).click(); await page.getByRole('button', { name: 'Skeleton', exact: true }).click();
   await page.locator('input[aria-label="Choose a photo"]').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: photo });
   const d2 = page.getByRole('dialog', { name: 'Your Skeleton' }); await d2.waitFor(); assert.ok(await d2.getByRole('button', { name: '4×3 painting' }).count());
   await d2.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor(); await page.getByRole('button', { name: 'Use it' }).click();
-  assert.match(await page.locator('.mk-pack h3').textContent(), /2 textures/);
+  await page.locator('.mk-pack h3', { hasText: '2 textures' }).waitFor();
   // (Kept on this phone: still there after a reload.)
   await page.reload(); await page.getByRole('tab', { name: 'Make your own' }).click(); await page.locator('.mk-pack').waitFor();
   assert.deepEqual(await page.locator('.mk-chip').allTextContents(), ['Dirt', 'Skeleton']);

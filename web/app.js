@@ -39,7 +39,8 @@ function renderHome() {
   $('#home-extras').replaceChildren(...[remindersCard(), card].filter(Boolean));
   // (Without the ones hidden in Settings → Edit Home Screen.)
   const hidden = store.json(HOME_HIDDEN_KEY, []); const moved = store.json(HOME_CATS_KEY, {});
-  const apps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, hidden));
+  // (The ones you use most first, unless you've chosen your own order: lib/usage.js.)
+  let apps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, hidden)); if (sortByUse()) apps = byUse(apps);
   const hiddenApps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => isHidden(a.id, hidden));
   const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name },
     el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }),
@@ -78,6 +79,7 @@ function dockPicker(app) {
 }
 /** The order and categories as the tiles now stand on the screen, kept. */
 function saveHomeFromScreen() {
+  setSortByUse(false); // (an app dragged into place: your own order from now on)
   const grid = $('#app-grid'); const shown = []; const moved = { ...store.json(HOME_CATS_KEY, {}) };
   for (const sec of grid.querySelectorAll('.home-cat')) for (const t of sec.querySelectorAll('.app-tile')) {
     const app = APPS.find((a) => a.id === t.dataset.app); if (!app) continue; shown.push(app.id);
@@ -121,6 +123,9 @@ function saveHomeFromScreen() {
   }
 })();
 
+import { startUsage, enterApp, notePageOpen, byUse, sortByUse, setSortByUse } from './lib/usage.js';
+startUsage();
+
 async function route() {
   const moved = redirect(location.hash);
   if (moved) { location.replace(moved); return; }
@@ -129,6 +134,8 @@ async function route() {
   // (An app of the Vault, opened while it's locked: its password first, then on to where it was going.)
   if (isLocked(app) && !hiddenOpen()) { try { sessionStorage.setItem('cc.hidden.next', location.hash); } catch { /* private mode */ } location.replace('#/hidden'); return; }
   const view = section === 'jobs' ? 'jobs' : app ? 'app' : 'home';
+  // (How long each app's used, for putting the ones you use most first: lib/usage.js.)
+  enterApp(view === 'app' ? app.id : null);
   // (On a computer: three screens, each app on its group's (lib/desk.js); Jobs as on the phone.)
   if (desk) {
     document.body.classList.toggle('desk-jobs', view === 'jobs');
@@ -247,12 +254,14 @@ $('#home-admin').addEventListener('click', () => {
 function scheduleLayoutSync(delay) { return import('./lib/layout-sync.js').then((m) => m.scheduleLayoutSync(delay)).catch(() => null); }
 // (The desk's code and styles are loaded only on a computer.)
 const deskWide = typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
-const desk = !deskWide ? null : (await import('./lib/desk.js')).startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))), mountInto, weather: () => weatherSummary(), ahead: () => weatherAhead(), games: () => ({ today: todayGames(), next: gameSummary() }),
+const desk = !deskWide ? null : (await import('./lib/desk.js')).startDesk({ apps: APPS, categories: CATEGORIES.filter((c) => c.id !== 'updates').map((c) => [c.id, c.name]), catOf: (id) => { const a = APPS.find((x) => x.id === id); const moved = store.json(HOME_CATS_KEY, {}) ?? {}; return a && (a.cat || moved[id]) ? catOf(a, moved) : null; }, homeApps: () => { const list = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, store.json(HOME_HIDDEN_KEY, []))); return sortByUse() ? byUse(list) : list; }, mountInto, weather: () => weatherSummary(), ahead: () => weatherAhead(), games: () => ({ today: todayGames(), next: gameSummary() }),
   // (The desk calendar's "next": Calendar's events of the next two weeks, from now on.)
   events: async () => { const { idb } = await import('./lib/idb.js'); const c = await import('./apps/calendar/calendar-core.js'); const { dayKey, addDays } = await import('./lib/calendar.js'); const list = ((await idb.get('calendar.events')) ?? []).map(c.normalizeEvent).filter(Boolean); const today = dayKey(); return c.occurrences(list, today, addDays(today, 14)).map(({ event, date }) => ({ title: event.title, when: `${date === today ? 'Today' : new Date(`${date}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}${event.allDay ? '' : ` ${c.clock(event.start)}`}`, at: Date.parse(`${date}T${event.allDay ? '23:59' : event.start || '00:00'}:00`) })); } });
 // (Grown from a phone-sized window to a computer's, or back: the layout that fits, after a reload.)
 if (typeof matchMedia === 'function') { const mq = matchMedia('(min-width: 1400px) and (pointer: fine)'); mq.addEventListener?.('change', () => { if (!!desk !== mq.matches) location.reload(); }); }
 renderHome();
+// (An app with a page of its own, opened from Home: its open counted; its time can't be seen from here.)
+$('#app-grid').addEventListener('click', (e) => { const t = e.target.closest?.('.app-tile'); if (!t || editing) return; const a = APPS.find((x) => x.id === t.dataset.app); if (a && !a.href.startsWith('#')) notePageOpen(a.id); });
 window.addEventListener('hashchange', route);
 route();
 // The assistant (🎙️ at the top, ⌘/Ctrl + K): say or type what to do; its code loaded the first time it's used.

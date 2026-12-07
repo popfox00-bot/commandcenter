@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "139ce4b759bb",
+  "version": "10f1bbba80e3",
   "files": [
     "app.js",
     "apps/budget/budget-core.js",
@@ -333,6 +333,7 @@ const PRECACHE = {
     "lib/suggestions.js",
     "lib/update.js",
     "lib/upscale.js",
+    "lib/usage.js",
     "lib/vault-ui.js",
     "lib/vault.js",
     "lib/voice-features.js",
@@ -484,7 +485,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "60462ea9fbe1",
+    "app.js": "85a218eaaefb",
     "apps/budget/budget-core.js": "a8203ff67059",
     "apps/budget/budget.css": "28864a8c00a1",
     "apps/budget/budget.js": "cacd06452cfe",
@@ -608,8 +609,8 @@ const PRECACHE = {
     "apps/refill/refill.js": "71260fbe4020",
     "apps/saved/saved-app.css": "af14c5339c06",
     "apps/saved/saved-app.js": "090b7288ed63",
-    "apps/settings/settings.css": "ce89257ea332",
-    "apps/settings/settings.js": "3a4e7c04f4bf",
+    "apps/settings/settings.css": "d510497ceb5e",
+    "apps/settings/settings.js": "dd666e3271cf",
     "apps/shopping/shopping-core.js": "15c815efe847",
     "apps/shopping/shopping.css": "3bdd9d07b7ce",
     "apps/shopping/shopping.js": "46524d046b5a",
@@ -807,6 +808,7 @@ const PRECACHE = {
     "lib/suggestions.js": "cf04181de1c2",
     "lib/update.js": "a8ed16caea15",
     "lib/upscale.js": "78c5eabdbabb",
+    "lib/usage.js": "085ef4e0b510",
     "lib/vault-ui.js": "b36fae65f88e",
     "lib/vault.js": "6a5ab363de2a",
     "lib/voice-features.js": "9b12fbd4b4f0",
@@ -954,8 +956,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "647528908ee4",
-    "version.js": "205d1b680174"
+    "version-now.js": "f3a02ce131c2",
+    "version.js": "b42dba77e7a3"
   },
   "lazy": {
     "version": "a3513d30d414",

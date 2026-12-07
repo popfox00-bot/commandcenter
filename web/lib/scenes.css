@@ -33,6 +33,7 @@ body[data-scene] { background: linear-gradient(var(--veil-c), var(--veil-c)), va
 [data-scene="workouts"] { --scene-tint: #c92a2a; --veil: 55%; --scene-bg: repeating-linear-gradient(135deg, rgb(201 42 42 / .07) 0 12px, transparent 12px 24px), linear-gradient(180deg, #fff5f5, #ffe3e3); }
 [data-scene="bills"] { --scene-tint: #e8590c; --veil: 55%; --scene-bg: repeating-linear-gradient(180deg, transparent 0 27px, rgb(232 89 12 / .07) 27px 28px), linear-gradient(180deg, #fff9f0, #fff0e0); }
 [data-scene="inventory"] { --scene-tint: #8d6e63; --veil: 55%; --scene-bg: linear-gradient(90deg, rgb(141 110 99 / .07) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(180deg, #faf5ef, #efe4d6); }
+[data-scene="events"] { --veil: 58%; --scene-bg: radial-gradient(circle at 15% 10%, rgb(190 24 93 / .12), transparent 45%), linear-gradient(180deg, #fdf2f8, #fce7f3); }
 [data-scene="mail"] { --veil: 60%; --scene-bg: linear-gradient(180deg, #eef2ff, #e0e7ff); }
 [data-scene="language"] { --scene-tint: #3b5bdb; --veil: 55%; --scene-bg: radial-gradient(circle at 80% 10%, rgb(250 176 5 / .14), transparent 45%), linear-gradient(180deg, #edf2ff, #dbe4ff); }
 [data-scene="plants"] { --scene-tint: #2f9e44; --veil: 55%; --scene-bg: radial-gradient(ellipse at 10% 100%, rgb(47 158 68 / .16), transparent 60%), linear-gradient(180deg, #f4fce3, #e9fac8); }

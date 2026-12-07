@@ -394,6 +394,8 @@ test('Saved Files ★ Favorites: starred files as two columns of cards (title, d
   await page.mouse.move(tb.x + 30, tb.y + 60, { steps: 8 }); await page.mouse.up();
   await page.waitForFunction(() => document.querySelector('.fv-title')?.textContent === 'The pill');
   assert.deepEqual((await titles())[0], 'The pill');
+  // (Saved once dropped, then it says so: the cards move on screen while dragging, before the order is saved.)
+  await page.getByText('Order kept.').waitFor();
   // Kept: after a reload, offline too (the cards come from the phone).
   await page.reload(); await page.waitForSelector('.sv-item'); await context.setOffline(true);
   await page.getByRole('button', { name: /★ Favorites \(3\)/ }).click(); await page.locator('.fv-card').nth(2).waitFor();

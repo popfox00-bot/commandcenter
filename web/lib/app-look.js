@@ -12,7 +12,7 @@ export const LOOK = {
   checklists: ['list-checks', '#0f766e'], gameoflife: ['sprout', '#65a30d'], bills: ['receipt', '#c2410c'], inventory: ['package', '#92400e'],
   language: ['languages', '#4f46e5'], mail: ['mail', '#1e40af'],
   // Creativity
-  rap: ['mic', '#7e22ce'], socials: ['camera', '#e11d48'], shopping: ['shopping-cart', '#0d9488'], inkling: ['brush', '#27272a'], tradedesk: ['handshake', '#1e40af'],
+  rap: ['mic', '#7e22ce'], socials: ['camera', '#e11d48'], shopping: ['shopping-cart', '#0d9488'], events: ['ticket', '#be185d'], inkling: ['brush', '#27272a'], tradedesk: ['handshake', '#1e40af'],
   // Games
   games: ['gamepad-2', '#c2410c'], bballdraft: ['clipboard-list', '#ea580c'], 'fox-chess': ['crown', '#3f3f46'], 'fox-checkers': ['circle-dot', '#b91c1c'],
   'fox-roadgame': ['tv', '#0f766e'], 'fox-spellingbee': ['hexagon', '#a16207'], 'fox-dailyfive': ['spell-check', '#047857'], 'fox-solitaire': ['spade', '#166534'],

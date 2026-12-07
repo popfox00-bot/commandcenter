@@ -2286,7 +2286,7 @@ in the app go into Fox Games; Minecraft is its own app.
 
 - **Build a pack**, on the phone, from Mojang's own vanilla textures (their public `bedrock-samples`, fetched the first
   time and kept in Cache Storage for building offline; nothing of Mojang's or anyone else's is stored in the app):
-  **Coloured netherite** (block, ingot, scrap, tools and armour, worn too: blue, purple, red, green, gold, pink or teal,
+  **Coloured netherite** (block, ingot, scrap, tools, armour (worn too) and ancient debris, its outline in the same colour: blue, purple, red, green, gold, pink or teal,
   its shades kept), **Vivid ores** (every ore's specks brighter and more saturated, deepslate and Nether ores too),
   **Ore outlines** (a border in each ore's colour), **Lush nature colours** (richer grass and foliage colour maps),
   **Clear glass** (frame kept, streaks gone; stained glass keeps one even tint), **Clear pumpkin view**, and on

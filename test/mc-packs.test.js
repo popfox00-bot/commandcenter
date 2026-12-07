@@ -2,7 +2,7 @@
 // Bedrock's no-Nether-fog files, and picking a Modrinth version.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FEATURES, FAVOURITES, NETHERITE, ORES, GLASS, NETHERITE_COLORS, POPULAR, jobs, apply, recolor, vivid, outline, clearGlass, fade, lush, javaMeta, bedrockManifest, noFogFiles, packName, fileName, pickVersion, uuid } from '../web/apps/minecraft/packs-core.js';
+import { FEATURES, FAVOURITES, NETHERITE, ORES, GLASS, NETHERITE_COLORS, POPULAR, hueColor, jobs, apply, recolor, vivid, outline, clearGlass, fade, lush, javaMeta, bedrockManifest, noFogFiles, packName, fileName, pickVersion, uuid } from '../web/apps/minecraft/packs-core.js';
 
 const img = (w, h, px) => ({ width: w, height: h, data: new Uint8ClampedArray(Array.from({ length: w * h }, (_, i) => px(i % w, Math.floor(i / w))).flat()) });
 const at = (m, x, y) => [...m.data.slice((y * m.width + x) * 4, (y * m.width + x) * 4 + 4)];
@@ -24,6 +24,15 @@ test('jobs: one per texture, with what to do', () => {
   assert.equal(j.find((x) => x.src === 'items/netherite_ingot').job.hue, 214);
   assert.equal(jobs(FAVOURITES).length, ORES.length + GLASS.length + 2 + 1);
   assert.deepEqual(jobs(['nofog']), [], 'no fog is files, not textures');
+  // (Ancient debris, netherite's ore, takes the netherite colour: alone, and with vivid ores and outlines, its outline in that colour too.)
+  const alone = jobs(['netherite'], { netheriteHue: 214 }).filter((x) => /ancient_debris/.test(x.src));
+  assert.deepEqual(alone.map((x) => x.job), [{ kind: 'ore', hue: 214, vivid: false, outline: '', coal: false }, { kind: 'ore', hue: 214, vivid: false, outline: '', coal: false }]);
+  const all = jobs(['netherite', 'vivid', 'outline'], { netheriteHue: 214 }); const debris = all.find((x) => x.src === 'blocks/ancient_debris_top').job;
+  assert.equal(debris.hue, 214); assert.equal(debris.vivid, false, 'not brightened past the rest of the netherite'); assert.equal(debris.outline, hueColor(214)); assert.equal(all.filter((x) => x.src === 'blocks/ancient_debris_top').length, 1, 'one job per texture');
+  assert.equal(all.find((x) => x.src === 'blocks/diamond_ore').job.outline, '#4aedd9', 'other ores keep their own colour');
+  assert.equal(jobs(['outline']).find((x) => x.src === 'blocks/ancient_debris_side').job.outline, '#a3664e', 'without coloured netherite, its own colour');
+  const d = apply({ width: 3, height: 3, data: new Uint8ClampedArray(Array(9).fill([110, 70, 60, 255]).flat()) }, debris);
+  assert.ok(Math.abs(hueOf([...d.data.slice(16, 19)]) - 214) <= 3, 'the middle recoloured blue'); assert.deepEqual([...d.data.slice(0, 3)], [1, 3, 5].map((i) => parseInt(hueColor(214).slice(i, i + 2), 16)));
 });
 
 test('pixels: netherite recoloured to its hue, shades kept; see-through pixels left alone', () => {

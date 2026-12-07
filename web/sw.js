@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "3f9a14255b63",
+  "version": "139ce4b759bb",
   "files": [
     "app.js",
     "apps/budget/budget-core.js",
@@ -41,6 +41,11 @@ const PRECACHE = {
     "apps/fashion/fashion.css",
     "apps/fashion/fashion.js",
     "apps/fm/fm.js",
+    "apps/fortnite/fortnite-core.js",
+    "apps/fortnite/fortnite-data.js",
+    "apps/fortnite/fortnite-pois.js",
+    "apps/fortnite/fortnite.css",
+    "apps/fortnite/fortnite.js",
     "apps/gameoflife/cc-frame.css",
     "apps/gameoflife/icon-120.png",
     "apps/gameoflife/icon-152.png",
@@ -511,6 +516,11 @@ const PRECACHE = {
     "apps/fashion/fashion.css": "3d4770dba762",
     "apps/fashion/fashion.js": "2801b3295329",
     "apps/fm/fm.js": "23f8357903ab",
+    "apps/fortnite/fortnite-core.js": "8e4ae4f0cd0f",
+    "apps/fortnite/fortnite-data.js": "8bb53ce1ce6a",
+    "apps/fortnite/fortnite-pois.js": "33cb03680313",
+    "apps/fortnite/fortnite.css": "d279bb34a486",
+    "apps/fortnite/fortnite.js": "554cc2909dc0",
     "apps/gameoflife/cc-frame.css": "f4f3aba8ac14",
     "apps/gameoflife/icon-120.png": "ec94979b8359",
     "apps/gameoflife/icon-152.png": "af89959c4970",
@@ -533,7 +543,7 @@ const PRECACHE = {
     "apps/hidden/hidden.css": "423314e15b95",
     "apps/hidden/hidden.js": "473a42cf539f",
     "apps/hub.js": "d7533dac6d10",
-    "apps/index.js": "2157908361df",
+    "apps/index.js": "7a82b5517d21",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -790,8 +800,8 @@ const PRECACHE = {
     "lib/reminders.js": "4a6f79ef7aa2",
     "lib/saved-files-setup.js": "f67b3e4f0bc3",
     "lib/saved-files.js": "d057b5b23075",
-    "lib/scenes.css": "7f23fcb9b0c9",
-    "lib/scenes.js": "3102167afa6a",
+    "lib/scenes.css": "437d390726de",
+    "lib/scenes.js": "a8e1256dac67",
     "lib/sha256.js": "a2a3e2196162",
     "lib/storage-usage.js": "de2f1f99257a",
     "lib/suggestions.js": "cf04181de1c2",
@@ -944,8 +954,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "e0271f941072",
-    "version.js": "54fcd3706542"
+    "version-now.js": "647528908ee4",
+    "version.js": "205d1b680174"
   },
   "lazy": {
     "version": "a3513d30d414",

@@ -61,6 +61,7 @@ export const APPS = [
   { id: 'worldtrivia', name: 'World Trivia', icon: '🏆', tint: 'amber', note: 'Countries · Capitals · Flags · States', href: '#/worldtrivia', cat: 'games', load: () => import('./world/trivia.js') },
   // A map of GTA VI's Leonida, like WorldAtlas for a Minecraft world.
   { id: 'gta', name: 'GTA', icon: '🌴', tint: 'pink', note: 'Leonida map · Places · Story / Free roam', href: '#/gta', cat: 'games', load: () => import('./gta/gta.js') },
+  { id: 'fortnite', name: 'Fortnite', icon: '🪂', tint: 'purple', note: 'Map · Weapons · Loadouts', href: '#/fortnite', cat: 'games', load: () => import('./fortnite/fortnite.js') },
   // Minecraft: an app of three. WorldAtlas (the world map, a page of its own: the minecraft repository's build), Farms
   // (farm designs: 3D layers, supply lists: a page of its own beside it) and Design (a photo made into block art).
   { id: 'minecraft', name: 'Minecraft', icon: '⛏️', tint: 'green', note: 'WorldAtlas · Farms · Design · Map Art', href: '#/minecraft', cat: 'games', load: () => import('./minecraft/minecraft.js') },

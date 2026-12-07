@@ -36,6 +36,7 @@ body[data-scene] { background: linear-gradient(var(--veil-c), var(--veil-c)), va
 [data-scene="dailygrid"] { --scene-tint: #343a40; --veil: 55%; --scene-bg: linear-gradient(rgb(0 0 0 / .06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgb(0 0 0 / .06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(180deg, #f8f9fa, #e9ecef); }
 [data-scene="wordladder"] { --scene-tint: #6741d9; --veil: 55%; --scene-bg: linear-gradient(180deg, #f3f0ff, #e5dbff); }
 [data-scene="quicktap"] { --scene-tint: #1971c2; --veil: 55%; --scene-bg: radial-gradient(circle at 50% 40%, rgb(25 113 194 / .12), transparent 60%), linear-gradient(180deg, #e7f5ff, #d0ebff); }
+[data-scene="fortnite"] { --scene-tint: #4c2bd9; --veil: 30%; --scene-bg: radial-gradient(120% 70% at 50% 0, #1a2a5e, #0b1020 70%); }
 [data-scene="parking"] { --scene-tint: #1d4ed8; --veil: 55%; --scene-bg: repeating-linear-gradient(90deg, rgb(29 78 216 / .08) 0 6px, transparent 6px 90px), linear-gradient(180deg, #eef2fb, #dde4f3); }
 [data-scene="shopping"] { --scene-tint: #2a9d8f; --veil: 55%; --scene-bg: repeating-linear-gradient(90deg, rgb(42 157 143 / .10) 0 40px, transparent 40px 80px), linear-gradient(180deg, #e9f5f2, #d8ece6); }
 [data-scene="minecraft"] { --scene-tint: #4f772d; --veil: 58%; --scene-bg: linear-gradient(#5d9c3c 0 70px, transparent 70px), conic-gradient(#8b5a2b 0 25%, #7a4e25 0 50%, #8b5a2b 0 75%, #95633a 0) 0 0 / 28px 28px; }

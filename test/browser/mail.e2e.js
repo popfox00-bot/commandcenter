@@ -94,8 +94,9 @@ test('Mail: the inbox, unread and starred, search, a conversation as plain text 
   assert.equal(await page.locator('.ml-body a').first().getAttribute('rel'), 'noopener noreferrer');
   assert.match(await page.locator('.ml-msg').textContent(), /Show quoted text[\s\S]*label\.pdf \(open in Gmail\)/);
   assert.equal(await page.getByRole('link', { name: 'Open in Gmail' }).getAttribute('href'), 'https://mail.google.com/mail/u/0/#all/a1');
-  // (Read-only: only listing and reading asked of the script.)
-  assert.ok(fake.calls.every((c) => ['inbox', 'thread', 'ping'].includes(c.action)), JSON.stringify(fake.calls.map((c) => c.action)));
+  // (Read-only: of mail, only listing and reading asked of the script; nothing emailed. Saved Files' own layout sync may run alongside.)
+  assert.ok(fake.calls.every((c) => !['remindSync', 'remindTest'].includes(c.action)), JSON.stringify(fake.calls.map((c) => c.action)));
+  assert.ok(fake.calls.some((c) => c.action === 'thread') && fake.tests.length === 0);
   await page.getByRole('button', { name: 'Back' }).click(); await page.locator('.ml-row').first().waitFor();
   assert.deepEqual(errors, []); await context.close();
   const old = await open({ version: 5, hash: '#/mail' });

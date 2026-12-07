@@ -7,7 +7,8 @@ A personal, phone-first app. Its home screen is in three parts:
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking**, **Laundry Timer**, **Recipes**, **Budget**,
-  **Workouts**, **Plants**, **Checklists** and **Game of Life**.
+  **Workouts**, **Plants**, **Checklists**, **Game of Life** and **Language** (translate offline, and learn English,
+  Spanish or Romanian).
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
   **Word Ladder**, **Quick Tap**, **World Trivia**, **GTA** (a map of Leonida), **Fortnite** (the island, weapons and
@@ -2124,6 +2125,29 @@ today's entries, a calendar, and its settings. It was copied into Command Center
 (`gameoflife`) on 2026-12-07, its page unchanged but for a **‹ Home** link (`cc-frame.css`). **From then on it's kept
 and changed only here.** Its habits stay under its own key (`habitLedger`). That key is in the same place as on
 its old site (both are served from popfox00-bot.github.io), so habits kept there show here.
+
+## Language
+
+**Language** (Productivity, 🗣️; `web/apps/language/`): English, Spanish and Romanian, on the phone. Two tabs:
+
+- **🔁 Translate**: pick From and To (⇅ swaps). Each direction uses an Opus-MT model (Helsinki-NLP), run in the
+  browser by Transformers.js (`vendor/transformers`) in `translate-worker.js`. A model is about 113 MB, downloaded once
+  from Hugging Face only after you tap ⬇ Download, then kept in the browser's cache: from then on that direction
+  works offline and nothing you type leaves the phone. Romanian → English uses the Romance-languages model; Spanish ↔
+  Romanian goes through English (both its models needed). The worker's network is fenced like Socials' AI
+  (`socials-ai-guard.js`): only the model's own files, and only while it downloads. Text is split into sentences
+  (each model translates one at a time). 🔊 Hear it (when the phone has a voice for the language), 📋 Copy, ⭐ Save to
+  learn (short phrases), the last 20 translations under Recent (this phone only, `cc.language.history`), and ⬇ Offline
+  languages to download or remove each model.
+- **📚 Learn**: choose I speak and I'm learning (any of the three either way). Eleven topics (greetings, getting by,
+  numbers, days and time, food, travel, family, shopping and colours, verbs, questions, feelings; 182 words and
+  phrases, `language-course.js`). ▶ Practise asks ten at a time: what a word means, how to say it (choices from the
+  same topic), type it (with buttons for á ñ ¿ or ă ș ț; case, punctuation, a leading article and the alternatives
+  are forgiven, and a missing accent counts as right with a note), and, when the phone has a voice, hear it. Spaced
+  review (Leitner boxes: right moves a word up a box, due after 1, 2, 4, 8 then 16 days; wrong sends it back): 🔁 Review
+  shows what's due. A word is learned at box 3. Also the day streak, ⭐ My words (saved from the translator, tap to
+  flip), and 📖 notes on each language's basics. Progress is `cc.language`, synced with your layout. All of it works
+  offline.
 
 ## Daily Grid, Word Ladder and Quick Tap
 

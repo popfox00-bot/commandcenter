@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "10f1bbba80e3",
+  "version": "cfadcd702fda",
   "files": [
     "app.js",
     "apps/budget/budget-core.js",
@@ -79,6 +79,11 @@ const PRECACHE = {
     "apps/inkling/public/search-core.js",
     "apps/inkling/public/styles.css",
     "apps/inkling/public/vendor/anthropic-sdk.js",
+    "apps/language/language-core.js",
+    "apps/language/language-course.js",
+    "apps/language/language.css",
+    "apps/language/language.js",
+    "apps/language/translate-worker.js",
     "apps/laundrytimer/cc-frame.css",
     "apps/laundrytimer/index.html",
     "apps/lawschool/aba509.js",
@@ -544,7 +549,7 @@ const PRECACHE = {
     "apps/hidden/hidden.css": "423314e15b95",
     "apps/hidden/hidden.js": "473a42cf539f",
     "apps/hub.js": "d7533dac6d10",
-    "apps/index.js": "7a82b5517d21",
+    "apps/index.js": "0a6dda3d96ba",
     "apps/inkling/api/status": "674c33bc0a24",
     "apps/inkling/cc-frame.css": "2fac205849fa",
     "apps/inkling/index.html": "b27c736298c7",
@@ -555,6 +560,11 @@ const PRECACHE = {
     "apps/inkling/public/search-core.js": "5508ddbb44f6",
     "apps/inkling/public/styles.css": "c496984ce998",
     "apps/inkling/public/vendor/anthropic-sdk.js": "ce58507bfd8f",
+    "apps/language/language-core.js": "45b6e3bf4eb9",
+    "apps/language/language-course.js": "db5bac0ae8eb",
+    "apps/language/language.css": "b558c26618cd",
+    "apps/language/language.js": "9d8b82bc420f",
+    "apps/language/translate-worker.js": "a9acb9989e99",
     "apps/laundrytimer/cc-frame.css": "33a784f13444",
     "apps/laundrytimer/index.html": "138f71b96ffc",
     "apps/lawschool/aba509.js": "e566ccb238c8",
@@ -787,7 +797,7 @@ const PRECACHE = {
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
-    "lib/layout-sync.js": "95294c17f681",
+    "lib/layout-sync.js": "f6258d1946b5",
     "lib/league.css": "951c2093a45e",
     "lib/league.js": "08ccaca90b52",
     "lib/loupe.js": "9f45ced6847e",
@@ -801,8 +811,8 @@ const PRECACHE = {
     "lib/reminders.js": "4a6f79ef7aa2",
     "lib/saved-files-setup.js": "f67b3e4f0bc3",
     "lib/saved-files.js": "d057b5b23075",
-    "lib/scenes.css": "437d390726de",
-    "lib/scenes.js": "a8e1256dac67",
+    "lib/scenes.css": "1193c160fb0f",
+    "lib/scenes.js": "69fccb4a6b0c",
     "lib/sha256.js": "a2a3e2196162",
     "lib/storage-usage.js": "de2f1f99257a",
     "lib/suggestions.js": "cf04181de1c2",
@@ -956,8 +966,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "f3a02ce131c2",
-    "version.js": "b42dba77e7a3"
+    "version-now.js": "4cab471a4160",
+    "version.js": "ad14123152b6"
   },
   "lazy": {
     "version": "a3513d30d414",

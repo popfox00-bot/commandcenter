@@ -28,6 +28,14 @@ body[data-scene] { background: linear-gradient(var(--veil-c), var(--veil-c)), va
 [data-scene="rap"] { --scene-tint: #7b2cbf; --veil: 62%; --scene-bg: conic-gradient(from 45deg, #2b2d42 0 25%, #3c3f58 0 50%, #2b2d42 0 75%, #3c3f58 0) 0 0 / 36px 36px; }
 [data-scene="worldtrivia"] { --scene-tint: #e09f3e; --veil: 40%; --scene-bg: radial-gradient(circle at 20% 30%, rgb(255 209 102 / .35) 0 6px, transparent 7px) 0 0 / 70px 70px, radial-gradient(circle at 70% 70%, rgb(78 168 222 / .3) 0 5px, transparent 6px) 0 0 / 90px 90px, linear-gradient(160deg, #fff4d6, #e6f2fb); }
 [data-scene="gta"] { --scene-tint: #d6336c; --veil: 45%; --scene-bg: linear-gradient(180deg, #ff9e7a 0, #ff7eb6 45%, #8e7dff 75%, #3a2f7a 100%); }
+[data-scene="recipes"] { --scene-tint: #e8590c; --veil: 55%; --scene-bg: radial-gradient(circle at 20% 20%, rgb(232 89 12 / .10) 0 18px, transparent 19px) 0 0 / 70px 70px, linear-gradient(180deg, #fff4e6, #ffe8cc); }
+[data-scene="budget"] { --scene-tint: #2b8a3e; --veil: 55%; --scene-bg: linear-gradient(rgb(43 138 62 / .08) 1px, transparent 1px) 0 0 / 100% 28px, linear-gradient(180deg, #ebfbee, #d3f9d8); }
+[data-scene="workouts"] { --scene-tint: #c92a2a; --veil: 55%; --scene-bg: repeating-linear-gradient(135deg, rgb(201 42 42 / .07) 0 12px, transparent 12px 24px), linear-gradient(180deg, #fff5f5, #ffe3e3); }
+[data-scene="plants"] { --scene-tint: #2f9e44; --veil: 55%; --scene-bg: radial-gradient(ellipse at 10% 100%, rgb(47 158 68 / .16), transparent 60%), linear-gradient(180deg, #f4fce3, #e9fac8); }
+[data-scene="checklists"] { --scene-tint: #0c8599; --veil: 55%; --scene-bg: repeating-linear-gradient(180deg, transparent 0 31px, rgb(12 133 153 / .12) 31px 32px), linear-gradient(180deg, #e3fafc, #c5f6fa); }
+[data-scene="dailygrid"] { --scene-tint: #343a40; --veil: 55%; --scene-bg: linear-gradient(rgb(0 0 0 / .06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgb(0 0 0 / .06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(180deg, #f8f9fa, #e9ecef); }
+[data-scene="wordladder"] { --scene-tint: #6741d9; --veil: 55%; --scene-bg: linear-gradient(180deg, #f3f0ff, #e5dbff); }
+[data-scene="quicktap"] { --scene-tint: #1971c2; --veil: 55%; --scene-bg: radial-gradient(circle at 50% 40%, rgb(25 113 194 / .12), transparent 60%), linear-gradient(180deg, #e7f5ff, #d0ebff); }
 [data-scene="parking"] { --scene-tint: #1d4ed8; --veil: 55%; --scene-bg: repeating-linear-gradient(90deg, rgb(29 78 216 / .08) 0 6px, transparent 6px 90px), linear-gradient(180deg, #eef2fb, #dde4f3); }
 [data-scene="shopping"] { --scene-tint: #2a9d8f; --veil: 55%; --scene-bg: repeating-linear-gradient(90deg, rgb(42 157 143 / .10) 0 40px, transparent 40px 80px), linear-gradient(180deg, #e9f5f2, #d8ece6); }
 [data-scene="minecraft"] { --scene-tint: #4f772d; --veil: 58%; --scene-bg: linear-gradient(#5d9c3c 0 70px, transparent 70px), conic-gradient(#8b5a2b 0 25%, #7a4e25 0 50%, #8b5a2b 0 75%, #95633a 0) 0 0 / 28px 28px; }

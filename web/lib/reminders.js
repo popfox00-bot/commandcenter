@@ -1,15 +1,15 @@
 // Reminders, from the apps themselves (no server): Garage maintenance coming due (and overdue), Law School deadlines
-// you add to a school, the Clock timer when it's done, and a parking meter (Parking → Where I parked) running out. Shown as notifications when allowed (Settings → 🔔
+// you add to a school, the Clock timer when it's done, a parking meter (Parking → Where I parked) running out, and plants due for water. Shown as notifications when allowed (Settings → 🔔
 // Reminders), else listed on the home screen. They're checked when Command Center opens or comes back, while it's
 // open (a timer the moment it ends), and, on Android with the app installed, now and then in the background.
 import { store } from './dom.js';
 import { idb } from './idb.js';
 
-export const KEY = 'cc.reminders'; // { on, garage, lawschool, clock, parking, ahead (days) }
+export const KEY = 'cc.reminders'; // { on, garage, lawschool, clock, parking, plants, ahead (days) }
 const SHOWN = 'cc.reminders.shown'; // { id: when shown }
 export const SCHEDULE = 'reminders.schedule'; // (in IndexedDB, for the service worker: [{ id, at, title, body, url }])
 export const SW_SHOWN = 'reminders.swshown'; // (in IndexedDB: the ones it showed, { id: when })
-export const DEFAULTS = { on: false, garage: true, lawschool: true, clock: true, parking: true, ahead: 7 };
+export const DEFAULTS = { on: false, garage: true, lawschool: true, clock: true, parking: true, plants: true, ahead: 7 };
 export const settings = () => ({ ...DEFAULTS, ...(store.json(KEY, {}) ?? {}) });
 export const setSettings = (s) => { store.set(KEY, JSON.stringify({ ...settings(), ...s })); refresh(); };
 const DAY = 86400000;
@@ -19,7 +19,7 @@ const dayOf = (ms) => new Date(ms).toLocaleDateString([], { weekday: 'short', mo
  * Every reminder from the apps' data, due or not: [{ id, at (ms: when to show it), title, body, url }]. `get`: reads a
  * key's JSON (localStorage). `garage`: garage-core's scheduleOf (passed in, so this file stays small for the home screen).
  */
-export function remindersFrom({ get, now = Date.now(), prefs = settings(), scheduleOf = null }) {
+export function remindersFrom({ get, now = Date.now(), prefs = settings(), scheduleOf = null, plantReminders = null }) {
   const out = []; const ahead = Math.max(0, Number(prefs.ahead) || 0) * DAY;
   if (prefs.garage && scheduleOf) {
     for (const v of get('cc.garage')?.vehicles ?? []) {
@@ -53,6 +53,8 @@ export function remindersFrom({ get, now = Date.now(), prefs = settings(), sched
       out.push({ id: `parking:${end}:end`, at: end, title: '🅿️ Your meter has run out', body: `Parking${where} ended at ${new Date(end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`, url: '#/parking' });
     }
   }
+  // (Plants: the morning each is due for water.)
+  if (prefs.plants && plantReminders) out.push(...plantReminders(get('cc.plants')));
   if (prefs.clock) { const t = get('cc.clock.timer'); if (t?.end) out.push({ id: `clock:${t.end}`, at: t.end, title: '⏲️ Time\'s up', body: 'Your timer is done.', url: '#/clock' }); }
   return out.sort((a, b) => a.at - b.at);
 }
@@ -80,7 +82,8 @@ export async function refresh(now = Date.now()) {
   const prefs = settings(); for (const t of timers) clearTimeout(t); timers = [];
   if (!prefs.on) { banner = []; await idb.set(SCHEDULE, []); globalThis.dispatchEvent?.(new Event('cc-reminders')); return []; }
   const { scheduleOf } = await import('../apps/garage/garage-core.js').catch(() => ({ scheduleOf: null }));
-  const list = remindersFrom({ get: json, now, prefs, scheduleOf });
+  const { plantReminders } = await import('../apps/plants/plants-core.js').catch(() => ({ plantReminders: null }));
+  const list = remindersFrom({ get: json, now, prefs, scheduleOf, plantReminders });
   const shown = store.json(SHOWN, {}) ?? {};
   // (Ones the service worker showed in the background: not again.)
   for (const [k, at] of Object.entries((await idb.get(SW_SHOWN)) ?? {})) shown[k] ??= at;

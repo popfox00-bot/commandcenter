@@ -28,3 +28,23 @@
 .mp-link { justify-self: end; color: var(--primary); }
 .mp-links { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .mp-links li { display: grid; }
 .mp-filebtns { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+/* Make your own (maker.js). */
+.mk { display: grid; gap: 10px; }
+.mk-search { width: 100%; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.mk-grid.paintings { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.mk-target { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.mk-target.done { border-color: #c2410c; box-shadow: 0 0 0 1px #c2410c inset; }
+.mk-tname { font-size: .78rem; font-weight: 600; text-align: center; line-height: 1.2; }
+.mk-thumb { --tex: none; width: 48px; height: 48px; border-radius: 6px; background: color-mix(in srgb, var(--muted) 12%, transparent) var(--tex) center / contain no-repeat; image-rendering: pixelated; }
+.mk-thumb.wide { width: 64px; height: 48px; background-color: #6b4f2a; }
+.mk-edit { display: grid; gap: 10px; justify-items: start; } .mk-edit > .field, .mk-edit > .mk-preview { justify-self: stretch; }
+.mk-head { display: flex; gap: 12px; align-items: center; } .mk-head h3 { margin: 0; } .mk-head p { margin: 2px 0 0; }
+.mk-edit .btn, .mk-pack > .btn { display: inline-flex; align-items: center; gap: 4px; }
+.mk-check { display: flex; gap: 8px; align-items: center; font-size: .92rem; } .mk-check input { width: 20px; height: 20px; flex: none; }
+.mk-preview { width: 100%; max-width: 420px; aspect-ratio: 340 / 230; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #3b4a5c, #141c26); }
+.mk-pack { display: grid; gap: 10px; } .mk-pack h3 { margin: 0; }
+.mk-made { display: flex; gap: 8px; flex-wrap: wrap; }
+.mk-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px 4px 4px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; cursor: pointer; }
+.mk-chip .mk-thumb { width: 26px; height: 26px; border-radius: 4px; } .mk-chip .mk-thumb.wide { width: 34px; height: 26px; }
+.mk-note { margin: 0 4px; }

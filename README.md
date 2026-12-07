@@ -2304,6 +2304,14 @@ in the app go into Fox Games; Minecraft is its own app.
   chosen game version (Modrinth's own release list) straight from Modrinth, "Not for <version>" when there isn't one,
   and any mod it needs; plus Modrinth search. Bedrock: links to Faithful for Bedrock, CurseForge and the Marketplace
   (Modrinth is Java only). The page allows images from `cdn.modrinth.com` (its CSP) for the packs' icons.
+- **Make your own** (`maker.js`, rules in `maker-core.js`): your photos as textures. Pick one of 42 blocks, 37 items
+  or 26 paintings (Mojang's own picture beside each; paintings cut from Bedrock's atlas), choose a photo, and it opens
+  in the photo editor (Socials' `editPhoto`) already in the target's shape (square, or the painting's 1×1 … 4×4) with
+  all its tools: drag, pinch, corner resize, turn, filters and adjustments. Then 16, 32, 64 or 128 pixels per block,
+  optional pixel-art colours, and for items the vanilla item's outline as the mask. A preview as an isometric 3D block,
+  the item, or the painting in its frame. Everything made is kept on the phone (IndexedDB `cc.mctex`) and built into
+  one pack: Java writes each texture (`painting/<name>.png` for paintings); Bedrock pastes paintings into Mojang's
+  `painting/kz.png` atlas, scaled up to the finest one made.
 
 ### WorldAtlas
 

@@ -7,36 +7,18 @@ import { css, el, fill, store } from '../../lib/dom.js';
 import { createZip } from '../../lib/zip.js';
 import { icon } from '../../lib/icon.js';
 import { downloadBlob, canShareFiles, shareFiles } from '../../lib/files.js';
-import { SAMPLES, JAVA_ROOT, JAVA_RANGE, FEATURES, FAVOURITES, EXTRAS, POPULAR, BEDROCK_LINKS, NETHERITE_COLORS, NETHER_BIOMES, jobs, apply, javaMeta, bedrockManifest, noFogFiles, packName, fileName, pickVersion } from './packs-core.js';
+import { sample, texture, png, bytes, enc, packIcon } from './packs-io.js';
+import { makerView } from './maker.js';
+import { JAVA_ROOT, JAVA_RANGE, FEATURES, FAVOURITES, EXTRAS, POPULAR, BEDROCK_LINKS, NETHERITE_COLORS, NETHER_BIOMES, jobs, apply, javaMeta, bedrockManifest, noFogFiles, packName, fileName, pickVersion } from './packs-core.js';
 
 css(new URL('./packs.css', import.meta.url));
-const KEY = 'cc.mcpacks'; const CACHE = 'cc-mc-textures'; const MR = 'https://api.modrinth.com/v2';
+const KEY = 'cc.mcpacks'; const MR = 'https://api.modrinth.com/v2';
 const FALLBACK_VERSIONS = ['26.3', '26.2', '26.1.2', '1.21.11', '1.21.10', '1.21.9', '1.21.8', '1.21.7', '1.21.6', '1.21.5', '1.21.4', '1.21.3', '1.21.2', '1.21.1', '1.21'];
-
-/** A file from Mojang's samples (kept on the phone after the first time, for building offline). */
-async function sample(path) {
-  const url = SAMPLES + path; let c = null; try { c = await caches.open(CACHE); const hit = await c.match(url); if (hit) return hit; } catch { /* no cache here */ }
-  const res = await fetch(url, { credentials: 'omit' }); if (!res.ok) throw new Error(`Mojang's ${path} (${res.status})`);
-  try { await c?.put(url, res.clone()); } catch { /* full */ } return res;
-}
-async function texture(path) { const blob = await (await sample(`textures/${path}.png`)).blob(); return createImageBitmap(blob); }
-const png = (canvas) => new Promise((ok) => canvas.toBlob((b) => ok(b), 'image/png'));
-const bytes = async (blob) => new Uint8Array(await blob.arrayBuffer());
-const enc = (t) => new TextEncoder().encode(t);
-
-/** The pack's icon: an isometric block in the pack's colour, on a dark tile. */
-async function packIcon(color) {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, 128, 128); bg.addColorStop(0, '#1f2937'); bg.addColorStop(1, '#0b1220'); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
-  const face = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); };
-  face([[64, 22], [104, 44], [64, 66], [24, 44]], color); face([[24, 44], [64, 66], [64, 110], [24, 88]], `color-mix(in srgb, ${color} 70%, #000)`); face([[104, 44], [64, 66], [64, 110], [104, 88]], `color-mix(in srgb, ${color} 50%, #000)`);
-  return bytes(await png(c));
-}
 
 export function mount(host) {
   const st = { edition: 'java', version: '', features: [...FAVOURITES], hue: 'blue', together: true, ...(store.json(KEY, null) ?? {}) };
   const save = () => store.set(KEY, JSON.stringify(st));
-  let tab = 'build'; let busy = ''; let err = ''; let built = []; let versions = store.json('cc.mcpacks.versions', null)?.list ?? FALLBACK_VERSIONS; let alive = true;
+  let tab = 'build'; let busy = ''; let err = ''; let built = []; let versions = store.json('cc.mcpacks.versions', null)?.list ?? FALLBACK_VERSIONS; let alive = true; let maker = null;
   const projects = new Map(); const asked = new Set(); const fits = new Map(); const icons = new Map(); let search = ''; let found = null;
   const root = el('div', { class: 'mp' }); host.append(root);
   if (!st.version) st.version = versions[0];
@@ -153,11 +135,11 @@ export function mount(host) {
   function draw() {
     fill(root,
       el('div', { class: 'mp-top' },
-        el('div', { class: 'segmented mp-ed', role: 'tablist', 'aria-label': 'Edition' }, [['java', 'Java'], ['bedrock', 'Bedrock']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `seg${st.edition === id ? ' active' : ''}`, 'aria-selected': String(st.edition === id), text: label, onclick: () => { st.edition = id; built = []; save(); draw(); } }))),
+        el('div', { class: 'segmented mp-ed', role: 'tablist', 'aria-label': 'Edition' }, [['java', 'Java'], ['bedrock', 'Bedrock']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `seg${st.edition === id ? ' active' : ''}`, 'aria-selected': String(st.edition === id), text: label, onclick: () => { st.edition = id; built = []; save(); draw(); maker?.redraw?.(); } }))),
         st.edition === 'java' ? el('label', { class: 'mp-ver' }, 'Version ', el('select', { 'aria-label': 'Game version', onchange: (e) => { st.version = e.target.value; save(); draw(); } }, versions.map((v) => el('option', { value: v, selected: v === st.version }, v)))) : null),
-      el('div', { class: 'segmented mp-tabs', role: 'tablist', 'aria-label': 'Packs' }, [['build', 'Build a pack'], ['popular', st.edition === 'java' ? 'Popular packs' : 'Find packs']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } }))),
-      ...(tab === 'build' ? buildTab() : popularTab()));
+      el('div', { class: 'segmented mp-tabs', role: 'tablist', 'aria-label': 'Packs' }, [['build', 'Build a pack'], ['make', 'Make your own'], ['popular', st.edition === 'java' ? 'Popular' : 'Find packs']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } }))),
+      ...(tab === 'build' ? buildTab() : tab === 'make' ? [maker ??= makerView({ edition: () => st.edition })] : popularTab()));
   }
   draw(); loadVersions();
-  return () => { alive = false; };
+  return () => { alive = false; maker?.cleanup?.(); };
 }

@@ -82,7 +82,7 @@ test('Resource Packs: ★ Favourites for Bedrock (no Nether fog included), and a
 
 test('Resource Packs: popular Java packs from Modrinth for the chosen version (or not yet), search; Bedrock links instead', async () => {
   const { context, page, errors } = await open();
-  await page.getByRole('tab', { name: 'Popular packs' }).click();
+  await page.getByRole('tab', { name: 'Popular', exact: true }).click();
   const faithful = page.locator('.mp-row', { hasText: 'Faithful 32x' }); await faithful.locator('a.btn').waitFor();
   assert.equal(await faithful.locator('a.btn').getAttribute('href'), 'https://cdn.modrinth.com/data/x/faithful-32x.zip'); assert.match(await faithful.textContent(), /5\.5M downloads.*3 MB/);
   await page.locator('.mp-row', { hasText: 'Bare Bones' }).getByText('Not for 26.3').waitFor();
@@ -92,5 +92,37 @@ test('Resource Packs: popular Java packs from Modrinth for the chosen version (o
   await page.getByRole('heading', { name: 'Found for 1.21.4' }).waitFor();
   await page.getByRole('tab', { name: 'Bedrock', exact: true }).click(); await page.getByRole('tab', { name: 'Find packs' }).click();
   assert.ok(await page.getByRole('link', { name: 'Faithful for Bedrock' }).count());
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Make your own: a photo as a block and a painting, through the photo editor (square / the painting\'s shape); kept; built for Bedrock (the atlas) and Java', async () => {
+  const { context, page, errors } = await open();
+  const photo = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#e03131'; g.fillRect(0, 0, 150, 200); g.fillStyle = '#1971c2'; g.fillRect(150, 0, 150, 200); return [...new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg'))).arrayBuffer())]; }));
+  await page.getByRole('tab', { name: 'Make your own' }).click();
+  await page.getByLabel('Find what to replace').fill('dirt'); await page.getByRole('button', { name: 'Dirt', exact: true }).click();
+  await page.locator('input[aria-label="Choose a photo"]').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: photo });
+  const dlg = page.getByRole('dialog', { name: 'Your Dirt' }); await dlg.waitFor();
+  assert.ok(await dlg.getByRole('button', { name: 'Square' }).count(), 'square frame offered');
+  await dlg.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor();
+  await page.getByLabel('Pixels per block').selectOption('16'); await page.getByRole('button', { name: 'Use it' }).click();
+  await page.getByRole('tab', { name: 'Paintings' }).click(); await page.getByRole('button', { name: 'Skeleton', exact: true }).click();
+  await page.locator('input[aria-label="Choose a photo"]').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: photo });
+  const d2 = page.getByRole('dialog', { name: 'Your Skeleton' }); await d2.waitFor(); assert.ok(await d2.getByRole('button', { name: '4×3 painting' }).count());
+  await d2.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor(); await page.getByRole('button', { name: 'Use it' }).click();
+  assert.match(await page.locator('.mk-pack h3').textContent(), /2 textures/);
+  // (Kept on this phone: still there after a reload.)
+  await page.reload(); await page.getByRole('tab', { name: 'Make your own' }).click(); await page.locator('.mk-pack').waitFor();
+  assert.deepEqual(await page.locator('.mk-chip').allTextContents(), ['Dirt', 'Skeleton']);
+  await page.getByRole('tab', { name: 'Bedrock', exact: true }).click(); await page.getByRole('button', { name: 'Build Bedrock pack' }).click();
+  await page.locator('.mk-pack .mp-file', { hasText: '.mcpack' }).waitFor();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
+  const b = await unzip(page, dl); assert.deepEqual(Object.keys(b).sort(), ['manifest.json', 'pack_icon.png', 'textures/blocks/dirt.png', 'textures/painting/kz.png']);
+  const size = (bytes) => [new DataView(bytes.buffer, bytes.byteOffset).getUint32(16), new DataView(bytes.buffer, bytes.byteOffset).getUint32(20)];
+  assert.deepEqual(size(b['textures/blocks/dirt.png']), [16, 16]); assert.deepEqual(size(b['textures/painting/kz.png']), [1024, 1024], 'the atlas scaled to the 64-pixel painting');
+  await page.getByRole('tab', { name: 'Java', exact: true }).click(); assert.equal(await page.locator('.mk-pack .mp-file').count(), 0, 'Bedrock\'s pack not offered for Java');
+  await page.getByRole('button', { name: 'Build Java pack' }).click(); await page.locator('.mk-pack .mp-file', { hasText: '.zip' }).waitFor();
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
+  const j = await unzip(page, dl2); assert.deepEqual(Object.keys(j).sort(), ['assets/minecraft/textures/block/dirt.png', 'assets/minecraft/textures/painting/skeleton.png', 'pack.mcmeta', 'pack.png']);
+  assert.deepEqual(size(j['assets/minecraft/textures/painting/skeleton.png']), [256, 192]);
   assert.deepEqual(errors, []); await context.close();
 });

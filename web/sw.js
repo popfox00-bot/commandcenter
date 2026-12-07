@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "5bc006906a6c",
+  "version": "04640635c0e7",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -104,6 +104,8 @@ const PRECACHE = {
     "apps/minecraft/design-core.js",
     "apps/minecraft/design.css",
     "apps/minecraft/design.js",
+    "apps/minecraft/maker-core.js",
+    "apps/minecraft/maker.js",
     "apps/minecraft/mapart-core.js",
     "apps/minecraft/mapart-handoff.js",
     "apps/minecraft/mapart-manual.js",
@@ -116,6 +118,7 @@ const PRECACHE = {
     "apps/minecraft/minecraft.js",
     "apps/minecraft/nbt.js",
     "apps/minecraft/packs-core.js",
+    "apps/minecraft/packs-io.js",
     "apps/minecraft/packs.css",
     "apps/minecraft/packs.js",
     "apps/notes/notes-core.js",
@@ -605,6 +608,8 @@ const PRECACHE = {
     "apps/minecraft/design-core.js": "9a0388815adc",
     "apps/minecraft/design.css": "758c7319c29c",
     "apps/minecraft/design.js": "ed8101caa9bf",
+    "apps/minecraft/maker-core.js": "76c49b84fc4c",
+    "apps/minecraft/maker.js": "e1c199a63cd8",
     "apps/minecraft/mapart-core.js": "cbf197d129ec",
     "apps/minecraft/mapart-handoff.js": "4ebf7dd3ce53",
     "apps/minecraft/mapart-manual.js": "4a2d54bff8c0",
@@ -617,8 +622,9 @@ const PRECACHE = {
     "apps/minecraft/minecraft.js": "dd798967a236",
     "apps/minecraft/nbt.js": "468ad5d3fb84",
     "apps/minecraft/packs-core.js": "362318d5808d",
-    "apps/minecraft/packs.css": "6af5eb604020",
-    "apps/minecraft/packs.js": "fbfc833f8518",
+    "apps/minecraft/packs-io.js": "2e34e6e44bf2",
+    "apps/minecraft/packs.css": "c760c839f747",
+    "apps/minecraft/packs.js": "8d6ec5a536a6",
     "apps/notes/notes-core.js": "daba1c31eba0",
     "apps/notes/notes.css": "1d44175996e8",
     "apps/notes/notes.js": "381db4013dd2",
@@ -1007,7 +1013,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "064e2dbf8cd6",
-    "version.js": "030ecc9e08a6"
+    "version.js": "1580faa1daaf"
   },
   "lazy": {
     "version": "a3513d30d414",

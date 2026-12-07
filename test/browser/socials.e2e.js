@@ -44,7 +44,8 @@ test('Socials on two devices: the same password opens the same Socials from Driv
   await B.page.getByLabel('Password or recovery key').fill('wrong!');
   await B.page.getByRole('button', { name: 'Open' }).click(); await B.page.getByText('That doesn\'t open it.').waitFor();
   await B.page.getByLabel('Password or recovery key').fill('heron42'); await B.page.getByRole('button', { name: 'Open' }).click();
-  await B.page.locator('.so-post', { hasText: 'From the first phone' }).waitFor({ timeout: 20000 });
+  // (The password's key made on this device (slow on purpose), then Drive's copy downloaded and opened: on a busy machine, a while.)
+  await B.page.locator('.so-post', { hasText: 'From the first phone' }).waitFor({ timeout: 60000 });
   assert.ok(await B.page.locator('.so-pic img').evaluate((i) => i.complete && i.naturalWidth > 0), 'the photo came too');
   // Device 2 comments; device 1, syncing, sees it.
   await B.page.getByRole('button', { name: 'Comments', exact: true }).click();

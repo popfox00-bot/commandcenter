@@ -1,12 +1,15 @@
 // Travel (was World): the whole world on a map you scroll round and zoom (far out, a globe; in on a country, its states
 // or provinces). Pin places of your own, each with notes and photos, dated the day you added it unless you give it a
 // date; tap a big city or a country for its picture and a short bio (from Wikipedia, kept here after the first look).
+// 🧳 Trips: plan one with its dates, its stops in order (tapped on the map, or from your places: drawn on the map as a
+// route), a packing list to tick off and notes (trips-core.js); kept with your pins, on your other devices too.
 // (Trivia is its own app now, in Games: trivia.js.)
 import { css, el, fill, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { COUNTRIES, TOP50, CITIES } from './world-data.js';
 import { KEY, newPin, pinDate, loadWorld, wiki, norm } from './world-core.js';
 import { worldMap } from './world-map.js';
+import { newTrip, newStop, addItems, BASICS, tripDays, tripStatus, sortTrips, packed, moveStop, routeOf, tripKm } from './trips-core.js';
 import { syncPhotos, canSync } from './world-photos.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { connectedSecure, knownHeader } from '../../lib/saved-files.js';
@@ -22,7 +25,7 @@ const day = (ms) => new Date(ms).toLocaleDateString(undefined, { year: 'numeric'
 const isoDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export function mount(host) {
-  const data = loadWorld(store.json(KEY, null));
+  const data = loadWorld(store.json(KEY, null)); data.trips ??= [];
   // (Kept here, and with your layout on your other devices; a pin changed is stamped, so the newer copy wins there.)
   const save = (pin) => { if (pin) pin.edited = Date.now(); store.set(KEY, JSON.stringify(data)); scheduleLayoutSync(); photosSoon(); };
   // ---- photos on all your devices: through Saved Files, encrypted ----
@@ -42,6 +45,8 @@ export function mount(host) {
     const n = data.pins.reduce((k, p) => k + p.photos.length, 0); const l = photoState.last;
     photoLine.textContent = !n ? '' : photoState.busy ? '☁️ Syncing photos…' : photoState.why === 'none' ? '📱 Photos on this device only (Saved Files isn\'t set up).' : photoState.why === 'plain' ? '📱 Photos on this device only: turn on Saved Files encryption (Files → Saved Files) to keep them on all your devices, encrypted.' : photoState.why === 'locked' ? '🔒 Unlock Saved Files (Files → Saved Files) to sync photos with your other devices.' : l?.failed ? '⚠️ Some photos didn\'t sync (offline?): tried again later.' : l ? `☁️ Photos on all your devices (encrypted in Saved Files) · ${new Date(l.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '';
   }
+  let tripId = null; let addingStop = false;
+  const saveTrip = (t) => { t.edited = Date.now(); save(); };
   let adding = false; let mapStage = null; let place = null; let pinId = null; let map = null;
   const urls = new Map(); const msg = el('p', { class: 'small', role: 'status' });
   const root = el('div', { class: 'world' }); host.append(root);
@@ -83,9 +88,18 @@ export function mount(host) {
     map = worldMap(canvas, {
       isoOf: (f) => countryOf(f)?.iso2,
       pins: () => data.pins.map((p) => ({ ...p, label: p.name, color: p.id === pinId ? '#0b74de' : '#e5484d' })),
+      // (The open trip: its stops numbered, joined by its route.)
+      routes: () => { const t = data.trips.find((x) => x.id === tripId); return t ? [{ coords: routeOf(t), color: '#7048e8' }] : []; },
+      dots: () => { const t = data.trips.find((x) => x.id === tripId); return t ? t.stops.filter((st) => Number.isFinite(st.lon)).map((st, i) => ({ at: [st.lon, st.lat], r: 6, color: '#7048e8', label: `${i + 1}. ${st.name}` })) : []; },
       cities: () => CITY_LIST,
       fill: (f, k) => { const c = countryOf(f); return c && place?.iso2 === c.iso2 && !place.city && !place.region ? k.mix(k.colors.primary, 0.25) : null; },
       onTap: (h) => {
+        if (addingStop) {
+          const t = data.trips.find((x) => x.id === tripId); addingStop = false; if (!t) { render(); return; }
+          const c = countryOf(h.country); const reg = h.region ?? (c?.iso2 === 'US' && h.state ? h.state : null);
+          const name = h.city?.name ?? (reg && map.view[2] >= 3.5 ? reg.properties?.name : null) ?? c?.name ?? 'Stop';
+          t.stops.push(newStop({ name, lon: h.lon, lat: h.lat })); saveTrip(t); msg.textContent = `Added ${name} as stop ${t.stops.length} of ${t.name}.`; render(); return;
+        }
         if (adding) { const c = countryOf(h.country); const p = newPin({ name: h.city?.name ?? c?.name ?? '', lon: h.lon, lat: h.lat }); data.pins.push(p); adding = false; pinId = p.id; place = null; save(); msg.textContent = `Pinned ${p.name}. Add notes or photos below.`; render(); return; }
         if (h.pin) { pinId = h.pin.id; place = null; render(); return; }
         if (h.city) { const c = byIso.get(h.city.iso2); openPlace({ title: h.city.name, hint: c?.name, city: h.city, iso2: h.city.iso2 }); return; }
@@ -145,18 +159,69 @@ export function mount(host) {
   }
 
 
+  // ---- 🧳 Trips ----
+  function tripsList() {
+    const list = sortTrips(data.trips);
+    return el('section', { class: 'card', 'aria-label': 'Trips' },
+      el('div', { class: 'card-head' }, el('h2', { text: '🧳 Trips' }), el('button', { type: 'button', class: 'btn small-btn primary', text: '＋ New trip', onclick: () => { const t = newTrip(); data.trips.push(t); tripId = t.id; pinId = null; place = null; saveTrip(t); render(); requestAnimationFrame(() => cardsSlot.querySelector('.world-trip input')?.select()); } })),
+      list.length ? el('ul', { class: 'law-list' }, list.map((t) => { const st = tripStatus(t); const pk = packed(t); return el('li', {}, el('button', { type: 'button', class: `law-row world-triprow ${st.kind}`, 'aria-label': `Trip: ${t.name}`, onclick: () => { tripId = t.id; pinId = null; place = null; render(); fitTrip(t); } },
+        el('span', { text: '🧳' }), el('span', { class: 'law-row-name', text: t.name }),
+        el('span', { class: 'small muted', text: [st.text, t.stops.length ? `${t.stops.length} stop${t.stops.length === 1 ? '' : 's'}` : '', pk.total ? `${pk.done}/${pk.total} packed` : ''].filter(Boolean).join(' · ') }))); }))
+        : el('p', { class: 'small muted', text: 'Plan a trip: its dates, its stops on the map, and what to pack.' }));
+  }
+  function fitTrip(t) { const r = routeOf(t); if (!r.length || !map) return; const lon = r.reduce((a, x) => a + x[0], 0) / r.length; const lat = r.reduce((a, x) => a + x[1], 0) / r.length; const span = Math.max(...r.map((x) => Math.max(Math.abs(x[0] - lon), Math.abs(x[1] - lat) * 1.6)), 0.5); map.flyTo(lon, lat, Math.max(1.2, Math.min(9, 60 / span))); }
+  function tripCard(t) {
+    const st = tripStatus(t); const days = tripDays(t); const km = tripKm(t); const pk = packed(t);
+    const field = (label, input) => el('label', { class: 'field' }, el('span', { text: label }), input);
+    const itemIn = el('input', { type: 'text', maxlength: '80', 'aria-label': 'Something to pack', placeholder: 'Something to pack…' });
+    const addItem = () => { if (!itemIn.value.trim()) return; t.packing = addItems(t.packing, [itemIn.value]); saveTrip(t); render(); requestAnimationFrame(() => cardsSlot.querySelector('[aria-label="Something to pack"]')?.focus()); };
+    itemIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
+    const fromPins = data.pins.length ? el('select', { 'aria-label': 'Add a stop from your places', onchange: (e) => { const p = data.pins.find((x) => x.id === e.target.value); if (p) { t.stops.push(newStop({ name: p.name, lon: p.lon, lat: p.lat })); saveTrip(t); render(); } } },
+      el('option', { value: '', text: '＋ From your places…' }), data.pins.map((p) => el('option', { value: p.id, text: p.name }))) : null;
+    return el('section', { class: 'card world-trip', 'aria-label': 'Trip' },
+      el('div', { class: 'card-head' }, el('h2', { text: `🧳 ${t.name}` }), el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close the trip', text: '✕', onclick: () => { tripId = null; addingStop = false; render(); map?.draw(); } })),
+      el('p', { class: `small world-trip-status ${st.kind}`, text: [st.text, days ? `${days} day${days === 1 ? '' : 's'}` : '', km ? `about ${km.toLocaleString()} km between stops` : ''].filter(Boolean).join(' · ') }),
+      field('Name', el('input', { type: 'text', value: t.name, maxlength: '60', 'aria-label': 'Trip name', onchange: (e) => { t.name = e.target.value.trim() || t.name; saveTrip(t); render(); } })),
+      el('div', { class: 'row wrap world-trip-dates' },
+        field('Starts', el('input', { type: 'date', value: t.start, 'aria-label': 'Starts', onchange: (e) => { t.start = e.target.value; if (t.end && t.end < t.start) t.end = t.start; saveTrip(t); render(); } })),
+        field('Ends', el('input', { type: 'date', value: t.end, min: t.start || null, 'aria-label': 'Ends', onchange: (e) => { t.end = e.target.value; saveTrip(t); render(); } }))),
+      el('h3', { text: 'Stops' }),
+      t.stops.length ? el('ol', { class: 'world-stops' }, t.stops.map((s, i) => el('li', { class: 'world-stop' },
+        el('span', { class: 'world-stop-n', 'aria-hidden': 'true', text: String(i + 1) }),
+        el('input', { type: 'text', class: 'world-stop-name', value: s.name, 'aria-label': `Stop ${i + 1} name`, onchange: (e) => { s.name = e.target.value.trim() || s.name; saveTrip(t); render(); } }),
+        el('input', { type: 'date', class: 'world-stop-date', value: s.date, min: t.start || null, max: t.end || null, 'aria-label': `Stop ${i + 1} day`, onchange: (e) => { s.date = e.target.value; saveTrip(t); } }),
+        el('span', { class: 'world-stop-acts' },
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${s.name} up`, text: '↑', disabled: i === 0, onclick: () => { t.stops = moveStop(t.stops, s.id, -1); saveTrip(t); render(); } }),
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Move ${s.name} down`, text: '↓', disabled: i === t.stops.length - 1, onclick: () => { t.stops = moveStop(t.stops, s.id, 1); saveTrip(t); render(); } }),
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove ${s.name}`, text: '✕', onclick: () => { t.stops = t.stops.filter((x) => x !== s); saveTrip(t); render(); } })))))
+        : el('p', { class: 'small muted', text: 'No stops yet.' }),
+      el('div', { class: 'row wrap' },
+        el('button', { type: 'button', class: `btn small-btn${addingStop ? ' primary' : ''}`, 'aria-pressed': String(addingStop), text: addingStop ? 'Tap the map for the stop…' : '📍 Add a stop on the map', onclick: () => { addingStop = !addingStop; adding = false; render(); if (addingStop) stageSlot.scrollIntoView({ block: 'center' }); } }),
+        fromPins, t.stops.length ? el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Show the route', onclick: () => fitTrip(t) }) : null),
+      el('h3', { text: `Packing${pk.total ? ` · ${pk.done}/${pk.total}` : ''}` }),
+      pk.total ? el('div', { class: 'world-packbar', role: 'progressbar', 'aria-label': 'Packed', 'aria-valuemin': '0', 'aria-valuemax': String(pk.total), 'aria-valuenow': String(pk.done) }, el('span', { style: { width: `${Math.round((pk.done / pk.total) * 100)}%` } })) : null,
+      t.packing.length ? el('ul', { class: 'world-pack' }, t.packing.map((it) => el('li', { class: it.done ? 'done' : '' },
+        el('label', {}, el('input', { type: 'checkbox', checked: it.done, onchange: (e) => { it.done = e.target.checked; saveTrip(t); render(); } }), ` ${it.text}`),
+        el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove ${it.text}`, text: '✕', onclick: () => { t.packing = t.packing.filter((x) => x !== it); saveTrip(t); render(); } })))) : null,
+      el('div', { class: 'row wrap' }, itemIn, el('button', { type: 'button', class: 'btn small-btn', text: 'Add', onclick: addItem }),
+        el('button', { type: 'button', class: 'btn small-btn ghost', text: '＋ The basics', onclick: () => { t.packing = addItems(t.packing, BASICS); saveTrip(t); render(); } }),
+        pk.done ? el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Uncheck all', onclick: () => { for (const x of t.packing) x.done = false; saveTrip(t); render(); } }) : null),
+      field('Notes', el('textarea', { rows: 3, 'aria-label': 'Trip notes', placeholder: 'Flights, hotels, ideas…', onchange: (e) => { t.notes = e.target.value; saveTrip(t); msg.textContent = 'Trip notes saved.'; } }, t.notes)),
+      el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Remove trip', onclick: () => { if (!confirm(`Remove the trip ${t.name}?`)) return; (data.removedTrips ??= []).push(t.id); data.trips = data.trips.filter((x) => x !== t); tripId = null; addingStop = false; save(); render(); map?.draw(); } }));
+  }
+
   function render() {
-    const pin = data.pins.find((p) => p.id === pinId);
+    const pin = data.pins.find((p) => p.id === pinId); const trip = data.trips.find((t) => t.id === tripId);
     if (!headSlot.firstChild) fill(headSlot,
       el('section', { class: 'card world-head' },
-        el('div', { class: 'card-head' }, el('div', {}, el('p', { class: 'small muted', text: 'Drag to move, pinch to zoom (far out, a globe). Tap a country or city for its bio; 📍 pin your places with notes and photos.' })),
+        el('div', { class: 'card-head' }, el('div', {}, el('p', { class: 'small muted', text: 'Drag to move, pinch to zoom (far out, a globe). Tap a country or city for its bio; 📍 pin your places with notes and photos; 🧳 plan trips below.' })),
           el('a', { class: 'btn small-btn ghost', href: '#/worldtrivia', text: '🏆 World Trivia' }))));
     const st = mapPane(); if (stageSlot.firstChild !== st) fill(stageSlot, st);
     const btn = st.addBtn; btn.classList.toggle('primary', adding); btn.setAttribute('aria-pressed', String(adding)); btn.textContent = adding ? 'Tap the map to pin…' : '📍 Add pin';
-    fill(cardsSlot, pin ? pinCard(pin) : null, place ? placeCard(place) : null, pinsList());
+    fill(cardsSlot, pin ? pinCard(pin) : null, place ? placeCard(place) : null, trip ? tripCard(trip) : null, tripsList(), pinsList());
   }
   // (Pins from your other devices, when your layout comes in: shown, and their photos fetched as they're needed.)
-  const onLayout = () => { const fresh = loadWorld(store.json(KEY, null)); data.pins = fresh.pins; data.removed = fresh.removed; data.removedPhotos = fresh.removedPhotos; if (pinId && !data.pins.some((x) => x.id === pinId)) pinId = null; render(); map?.draw(); };
+  const onLayout = () => { const fresh = loadWorld(store.json(KEY, null)); data.pins = fresh.pins; data.removed = fresh.removed; data.removedPhotos = fresh.removedPhotos; data.trips = fresh.trips ?? []; data.removedTrips = fresh.removedTrips; if (tripId && !data.trips.some((x) => x.id === tripId)) tripId = null; if (pinId && !data.pins.some((x) => x.id === pinId)) pinId = null; render(); map?.draw(); };
   window.addEventListener('cc-layout', onLayout);
   // (From the assistant: a place shown on the map.)
   const intent = takeIntent('world');

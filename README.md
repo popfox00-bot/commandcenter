@@ -1897,7 +1897,12 @@ you zoom in. **Map tab**: tap a country (any; the 50 most populous show their po
 picture and a short bio from Wikipedia, kept on this device after the first look (the country card lists its biggest
 cities). **📍 Add pin**, then tap the map: a pin named for the place, with notes, photos (made at most 1600 px and kept
 on this device, in IndexedDB) and a date: the day it was added, unless you give it one. Your places are listed below,
-newest first. **Trivia tab**: Countries of the world (197), US state capitals (50), and the capitals of Europe, Asia,
+newest first. **🧳 Trips** (`trips-core.js`): ＋ New trip gives it a name and its dates ("In 12 days · 7 days", "Day 3
+of 7", "Ended …"). Stops are added by tapping the map (named for the city, region or country) or from your places, each
+with a day, moved ↑ ↓ or removed. The open trip's stops show on the map numbered and joined by a dashed route, with
+the distance between them. A packing list: add items, ＋ The basics, tick them off (a bar), Uncheck all. Notes too.
+Trips are listed with what's going on now first, then coming up, then past. They're part of your layout like pins,
+merged across devices (each trip's newer copy wins, and one removed on either goes). **Trivia tab**: Countries of the world (197), US state capitals (50), and the capitals of Europe, Asia,
 Africa, North America, South America and Oceania. Start: 15 minutes, a text box and an empty map; each one you name
 fills in (a small green burst) and the count goes up. Names are matched whatever the case, accents or punctuation, with
 "St"/"Saint", "Rep of", "&"/"and", "The …" and the other names countries go by (UK, UAE, USA, DRC, Ivory Coast, Czech
@@ -2045,6 +2050,11 @@ on; `CLAUDE.md` says to read it at the start of each session and to ask before a
 
 **Parking** (Productivity, 🅿️; `web/apps/parking/`; on the desk, from the car keys): type a place or a business (a
 restaurant, a stadium, a theatre, an address), pick the right match, or tap **📍 Near me**.
+- **🚗 Where I parked** (`parking-spot.js`), at the top: **📍 I parked here** keeps the car's spot (from the phone's
+  location, with how close it is), a note (level, row, space) and a photo of the spot. **⏱ Meter**: 30 min, 1 h, 2 h,
+  3 h or any minutes; it counts down (amber in the last 10 minutes, red once out), and with reminders on (Settings →
+  🔔, 🅿️ Parking meter) you're told 10 minutes before it runs out and when it does. **🧭 Walk back** gives walking
+  directions to the car. **I've left** forgets it. All on the phone, offline too.
 - **The five nearest** parking places open to the public (private lots left out), nearest first: a garage, lot or
   street parking, the walk to the place, who may park (customers only, permit holders), the hours and spaces when
   known, and **the advertised rate** when it's posted on the map ("$4/hour", Free, or "Paid (rate not listed)").

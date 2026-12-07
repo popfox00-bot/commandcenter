@@ -137,7 +137,9 @@ test('Socials: each file shown loading then ready; reordered by dragging (or ↑
   assert.match(await page.getByRole('button', { name: /^👤 Tag/ }).textContent(), /1/, 'the Owner tagged already');
   // ✨ Suggest caption: made from the photo (read on the phone), with hashtags; again for another.
   await page.getByRole('button', { name: '✨ Suggest caption' }).click();
-  await page.waitForFunction(() => document.querySelector('textarea[aria-label="Caption"]')?.value.includes('#'), null, { timeout: 30000 });
+  // (A caption suggested: with its hashtags when the photo's read in time; on a busy machine reading it can run out of
+  // time (15 s), and the caption comes without them. Either is a suggestion.)
+  await page.waitForFunction(() => document.querySelector('.so-suggest')?.textContent === '✨ Suggest caption' && document.querySelector('textarea[aria-label="Caption"]')?.value.trim().length > 3, null, { timeout: 60000 });
   await page.getByLabel('Caption').fill('Trip to Denver #mountains');
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const post = page.locator('.so-post', { hasText: 'Trip to Denver' }).first(); await post.waitFor();

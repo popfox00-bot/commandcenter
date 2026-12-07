@@ -634,8 +634,9 @@ async function canInRefill() {
       assert.ok(p[1] > 110 && p[2] < 100, `the wall beside it stays (${p})`);
     }
     await page.getByRole('button', { name: 'Undo' }).click();
-    await page.waitForTimeout(150);
-    const back = await pixel(page, 0.6, 0.47);
+    // (Redrawn once undone: on a busy machine, a moment later; looked at until it is, for up to 8 seconds.)
+    let back = [];
+    for (let t = Date.now(); Date.now() - t < 8000; await page.waitForTimeout(100)) { back = await pixel(page, 0.6, 0.47); if (back[0] > 220 && back[2] > 220) break; }
     assert.ok(back[0] > 220 && back[2] > 220, `undo: the label again (${back})`);
   };
   return { context, page, errors, box, at, check };
@@ -755,11 +756,14 @@ test('Vault → 🎨 Reverse Fill: after a fill, ◑ Hold for before shows the p
   // (Worked out in the worker, off the page's thread.)
   assert.ok(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.endsWith('/cleanup-worker.js'))), 'the fill ran in its worker');
   const hold = page.getByRole('button', { name: 'Hold to see the photo before' });
-  await hold.hover(); await page.mouse.down(); await page.waitForTimeout(150);
-  const before = await pixel(page, 0.6, 0.47);
+  await hold.hover(); await page.mouse.down();
+  let before = [];
+  for (let t = Date.now(); Date.now() - t < 8000; await page.waitForTimeout(100)) { before = await pixel(page, 0.6, 0.47); if (before[0] > 220 && before[2] > 220) break; }
   assert.ok(before[0] > 220 && before[2] > 220, `held: the label again (${before})`);
-  await page.mouse.up(); await page.waitForTimeout(150);
-  assert.ok((await pixel(page, 0.6, 0.47))[2] > 150 && (await pixel(page, 0.6, 0.47))[0] < 120, 'let go: filled again');
+  await page.mouse.up();
+  let after = [];
+  for (let t = Date.now(); Date.now() - t < 8000; await page.waitForTimeout(100)) { after = await pixel(page, 0.6, 0.47); if (after[2] > 150 && after[0] < 120) break; }
+  assert.ok(after[2] > 150 && after[0] < 120, `let go: filled again (${after})`);
   await page.getByRole('button', { name: '👕 Use as a Fashion piece' }).click();
   await page.waitForFunction(() => location.hash === '#/fashion');
   await page.waitForSelector('img[alt="2 · Piece"]');

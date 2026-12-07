@@ -111,3 +111,51 @@ test('Travel (was World): a country tapped shows its bio; a pin with notes, a ph
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Travel → 🧳 Trips: a trip with its dates; stops from the map and from your places, reordered, drawn as a route; a packing list ticked off; kept after a reload; removed', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.route('https://**', (r) => r.abort());
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  // (One of your places, to add as a stop.)
+  await page.addInitScript(() => { if (!localStorage.getItem('cc.world')) localStorage.setItem('cc.world', JSON.stringify({ pins: [{ id: 'p1', name: 'Lisbon', lon: -9.14, lat: 38.72, notes: '', photos: [], addedAt: Date.now() }] })); });
+  await page.goto(`${origin}${BASE}index.html#/world`);
+  const map = page.locator('canvas.world-map[data-ready="1"]'); await map.waitFor();
+  const trips = page.getByRole('region', { name: 'Trips' });
+  await trips.getByText('Plan a trip: its dates, its stops on the map, and what to pack.').waitFor();
+  await trips.getByRole('button', { name: '＋ New trip' }).click();
+  const trip = page.getByRole('region', { name: 'Trip', exact: true }); await trip.waitFor();
+  await trip.getByLabel('Trip name').fill('Spring trip'); await trip.getByLabel('Trip name').press('Tab');
+  await trip.getByRole('heading', { name: '🧳 Spring trip' }).waitFor();
+  const ymd = (d) => new Date(Date.now() + d * 86400e3).toLocaleDateString('en-CA');
+  await trip.getByLabel('Starts').fill(ymd(12)); await trip.getByLabel('Starts').dispatchEvent('change');
+  await trip.getByLabel('Ends').fill(ymd(18)); await trip.getByLabel('Ends').dispatchEvent('change');
+  await trip.getByText(/^In 12 days · 7 days/).waitFor();
+  // A stop tapped on the map (the middle of the opening view: Niger), then one from your places.
+  await trip.getByRole('button', { name: '📍 Add a stop on the map' }).click(); await page.waitForTimeout(200);
+  const box = await map.boundingBox(); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.getByText('Added Niger as stop 1 of Spring trip.').waitFor();
+  await trip.getByLabel('Add a stop from your places').selectOption({ label: 'Lisbon' });
+  await trip.getByLabel('Stop 2 name').waitFor();
+  assert.deepEqual([await trip.getByLabel('Stop 1 name').inputValue(), await trip.getByLabel('Stop 2 name').inputValue()], ['Niger', 'Lisbon']);
+  assert.match(await trip.locator('.world-trip-status').textContent(), /about [\d,]+ km between stops/);
+  await trip.getByRole('button', { name: 'Move Lisbon up' }).click();
+  assert.equal(await trip.getByLabel('Stop 1 name').inputValue(), 'Lisbon');
+  // Packing: the basics, one more, one ticked off.
+  await trip.getByRole('button', { name: '＋ The basics' }).click();
+  await trip.getByLabel('Something to pack').fill('Camera'); await trip.getByLabel('Something to pack').press('Enter');
+  await trip.getByRole('heading', { name: 'Packing · 0/11' }).waitFor();
+  await trip.getByRole('checkbox', { name: 'Camera' }).check(); await trip.getByRole('heading', { name: 'Packing · 1/11' }).waitFor();
+  assert.equal(await trip.getByRole('progressbar', { name: 'Packed' }).getAttribute('aria-valuenow'), '1');
+  // In the list, and kept after a reload.
+  assert.match(await trips.getByRole('button', { name: 'Trip: Spring trip' }).textContent(), /In 12 days · 2 stops · 1\/11 packed/);
+  await page.reload(); await map.waitFor();
+  await page.getByRole('button', { name: 'Trip: Spring trip' }).click();
+  await trip.getByLabel('Stop 2 name').waitFor(); assert.equal(await trip.getByRole('checkbox', { name: 'Camera' }).isChecked(), true);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.world')).trips[0]); assert.deepEqual([kept.name, kept.stops.map((s) => s.name), kept.packing.length], ['Spring trip', ['Lisbon', 'Niger'], 11]);
+  // Removed (asked first).
+  page.once('dialog', (d) => d.accept()); await trip.getByRole('button', { name: 'Remove trip' }).click();
+  await trips.getByText('Plan a trip: its dates, its stops on the map, and what to pack.').waitFor();
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('cc.world')).removedTrips), [kept.id]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

@@ -8,6 +8,8 @@ export const NOW = Date.UTC(2026, 10, 18, 15, 0);
 
 export function fakeSavedFiles({ key = null, version = 4, apart = [], now = NOW } = {}) {
   const files = []; const kit = []; const folders = []; const calls = []; let n = 0;
+  // (Email, version 6: the reminders it was sent, test emails, and a small inbox.)
+  const reminders = []; const tests = []; const inbox = [];
   const pathOf = (id) => { const out = []; for (let d = folders.find((x) => x.id === id); d; d = folders.find((x) => x.id === d.parent)) out.unshift({ id: d.id, name: d.name }); return out; };
   const info = ({ data, parent, ...f }) => f;
   /** One request (the parsed body) → the script's answer. */
@@ -43,6 +45,17 @@ export function fakeSavedFiles({ key = null, version = 4, apart = [], now = NOW 
       }
       case 'download': { const f = files.find((x) => x.id === req.id); return f ? { ok: true, name: f.name, type: f.type, data: f.data } : { ok: false, error: 'No such file' }; }
       case 'delete': { const i = files.findIndex((x) => x.id === req.id); if (i >= 0) files.splice(i, 1); return { ok: true }; }
+      case 'remindSync': if (version < 6) return { ok: false, error: 'Unknown action' }; reminders.splice(0, reminders.length, ...req.reminders); return { ok: true, count: req.reminders.length, to: 'me@example.com' };
+      case 'remindTest': if (version < 6) return { ok: false, error: 'Unknown action' }; tests.push(Date.now()); return { ok: true, to: 'me@example.com' };
+      case 'inbox': {
+        if (version < 6) return { ok: false, error: 'Unknown action' };
+        const words = String(req.q || '').split(/\s+/).filter((w) => w && !w.includes(':')).map((w) => w.toLowerCase());
+        let list = inbox.filter((t) => words.every((w) => `${t.subject} ${t.from} ${t.snippet}`.toLowerCase().includes(w)));
+        if (/is:unread/.test(req.q)) list = list.filter((t) => t.unread); if (/is:starred/.test(req.q)) list = list.filter((t) => t.starred);
+        const start = Number(req.page || 0); const max = req.max || 25;
+        return { ok: true, threads: list.slice(start, start + max).map(({ messages, ...t }) => t), next: start + max < list.length ? String(start + max) : '', total: list.length };
+      }
+      case 'thread': { const t = inbox.find((x) => x.id === req.id); return t ? { ok: true, thread: { id: t.id, subject: t.subject, messages: t.messages } } : { ok: false, error: 'No such conversation' }; }
       default: return { ok: false, error: 'Unknown action' };
     }
   }
@@ -55,5 +68,5 @@ export function fakeSavedFiles({ key = null, version = 4, apart = [], now = NOW 
       return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
     });
   }
-  return { files, kit, folders, calls, handle, route };
+  return { files, kit, folders, calls, handle, route, reminders, tests, inbox };
 }

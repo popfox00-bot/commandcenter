@@ -1,54 +1,54 @@
-// Each app's look: a banner along its top (its own illustration, its name and what it's for) and a backdrop behind it
-// that belongs to it: Notes a legal pad, Units a blueprint, the Garage a workshop's pegboard, Law School a library,
-// World an old map, Sports a field that's part gridiron, part hardwood court, part ice rink, the Vault's apps their own
-// rooms… (scenes.css). Drawn here as SVG and CSS, nothing downloaded. Apps with a look of their own (Socials) keep it.
+// Each app's look: a banner along its top (the app's icon on its colour, its name and what it's for) and a backdrop
+// behind it that belongs to it: Notes a legal pad, Units a blueprint, the Garage a workshop's pegboard, Law School a
+// library… (scenes.css). Drawn in CSS, nothing downloaded. Apps with a look of their own (Socials) keep it.
 import { css } from './dom.js';
+import { icon } from './icon.js';
+import { LOOK, lookOf } from './app-look.js';
 
 css(new URL('./scenes.css', import.meta.url));
 
-const S = (body, vb = '0 0 120 80') => `<svg viewBox="${vb}" aria-hidden="true" focusable="false">${body}</svg>`;
-// (Small reusable pieces.)
-const lines = (n, x1, x2, y0, dy, stroke, w = 1) => Array.from({ length: n }, (_, i) => `<line x1="${x1}" x2="${x2}" y1="${y0 + i * dy}" y2="${y0 + i * dy}" stroke="${stroke}" stroke-width="${w}"/>`).join('');
-
-/** The scenes: { tag (what it's for), art (its banner's picture) }. */
+/** The scenes: { tag (what it's for) }. The banner shows the app's own icon and colour (lib/app-look.js). */
 export const SCENES = {
-  notes: { tag: 'Notes, checklists and the grocery list', art: S(`<rect x="22" y="6" width="76" height="70" rx="4" fill="#fff7c2"/><rect x="22" y="6" width="76" height="12" rx="4" fill="#e9c46a"/>${lines(6, 26, 94, 28, 8, '#9ec5e8')}<line x1="34" x2="34" y1="18" y2="76" stroke="#e76f51"/><path d="M78 60l18-34 6 3-18 34-7 4z" fill="#f4a261"/><path d="M77 67l1-7 6 3z" fill="#333"/>`) },
-  files: { tag: 'Photo Editor · Convert · PDF · Scan', art: S(`<rect x="10" y="20" width="100" height="44" rx="5" fill="#222"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${14 + i * 14}" y="23" width="8" height="5" rx="1" fill="#eee"/><rect x="${14 + i * 14}" y="56" width="8" height="5" rx="1" fill="#eee"/>`).join('')}<rect x="16" y="31" width="26" height="22" rx="2" fill="#7ab8ff"/><rect x="47" y="31" width="26" height="22" rx="2" fill="#ffb4a2"/><rect x="78" y="31" width="26" height="22" rx="2" fill="#95d5b2"/><circle cx="28" cy="40" r="4" fill="#ffe066"/>`) },
-  draw: { tag: 'Sketch, paint and design', art: S(`<path d="M30 74l14-50h32l14 50" fill="none" stroke="#8d6e63" stroke-width="4"/><rect x="34" y="10" width="52" height="40" rx="2" fill="#fffdf7" stroke="#8d6e63" stroke-width="3"/><path d="M40 42c8-14 14 2 22-10s14 6 20-6" stroke="#e63946" stroke-width="3" fill="none"/><circle cx="74" cy="20" r="5" fill="#ffb703"/><path d="M92 20l14-12 3 3-12 14z" fill="#457b9d"/><path d="M90 24l2-4 4 4z" fill="#e63946"/>`) },
-  units: { tag: 'Units · Currency · Time zones', art: S(`<rect x="8" y="10" width="104" height="60" rx="4" fill="#1d4e89"/>${lines(5, 8, 112, 20, 12, 'rgba(255,255,255,.25)')}<path d="M24 60V22h40" fill="none" stroke="#fff" stroke-width="2"/><path d="M24 22l10 10M24 60l40-38" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="70" y="40" width="34" height="10" rx="2" fill="#ffd166"/>${Array.from({ length: 7 }, (_, i) => `<line x1="${73 + i * 4.5}" x2="${73 + i * 4.5}" y1="40" y2="${i % 2 ? 44 : 46}" stroke="#333"/>`).join('')}`) },
-  clock: { tag: 'World clock · Timer · Stopwatch', art: S(`<circle cx="60" cy="40" r="30" fill="#fff" stroke="#2b2d42" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<line x1="${60 + Math.sin(a) * 24}" y1="${40 - Math.cos(a) * 24}" x2="${60 + Math.sin(a) * 27}" y2="${40 - Math.cos(a) * 27}" stroke="#2b2d42" stroke-width="2"/>`; }).join('')}<line x1="60" y1="40" x2="60" y2="22" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/><line x1="60" y1="40" x2="74" y2="46" stroke="#ef233c" stroke-width="2" stroke-linecap="round"/><circle cx="96" cy="16" r="8" fill="#ffd166"/><circle cx="18" cy="60" r="2" fill="#fff"/><circle cx="104" cy="56" r="1.5" fill="#fff"/>`) },
-  calculator: { tag: 'Standard calculator', art: S(`<rect x="36" y="4" width="48" height="72" rx="8" fill="#2b2d42"/><rect x="42" y="10" width="36" height="14" rx="3" fill="#a7c957"/>${[0, 1, 2, 3].flatMap((r) => [0, 1, 2].map((c) => `<circle cx="${49 + c * 11}" cy="${34 + r * 11}" r="4" fill="${c === 2 ? '#f59e0b' : '#8d99ae'}"/>`)).join('')}`) },
-  garage: { tag: 'Your vehicles · Maintenance · 3D parts', art: S(`<path d="M14 54l10-16h44l14 16h18v12H14z" fill="#457b9d"/><path d="M28 40h16v12H22zM48 40h18l10 12H48z" fill="#bde0fe"/><circle cx="32" cy="66" r="8" fill="#222"/><circle cx="32" cy="66" r="3" fill="#ccc"/><circle cx="86" cy="66" r="8" fill="#222"/><circle cx="86" cy="66" r="3" fill="#ccc"/><path d="M96 10l-8 8 4 4 8-8a6 6 0 1 0-4-4z" fill="#adb5bd"/><path d="M90 22l-14 14" stroke="#adb5bd" stroke-width="4"/>`) },
-  lawschool: { tag: 'Your applications, on the map', art: S(`<path d="M18 30L60 8l42 22z" fill="#d4a373"/><rect x="18" y="30" width="84" height="5" fill="#bc8a5f"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="${24 + i * 16}" y="36" width="7" height="30" fill="#e9edc9"/>`).join('')}<rect x="14" y="66" width="92" height="8" fill="#bc8a5f"/><path d="M60 14v12M52 20h16" stroke="#6b4423" stroke-width="2"/><circle cx="60" cy="13" r="2" fill="#6b4423"/>`) },
-  world: { tag: 'Map · Globe · Your places', art: S(`<path d="M70 16l26-6 4 3-20 10 8 10-3 2-11-7-8 4-2-2 6-6z" fill="#adb5bd"/><circle cx="44" cy="40" r="30" fill="#4ea8de"/><path d="M28 24c8 2 10 8 6 12s4 10-2 14M50 14c6 6 2 10 8 12s10 8 4 14-12 4-12 10" fill="#80b918" stroke="#2b9348" stroke-width="2"/><g transform="translate(92 40)"><circle r="16" fill="#fefae0" stroke="#bc6c25" stroke-width="2"/><path d="M0-14l4 14-4 14-4-14z" fill="#bc6c25"/><path d="M0-14l4 14h-8z" fill="#e63946"/></g>`) },
-  worldtrivia: { tag: 'Countries · Capitals · Flags · States', art: S(`<circle cx="34" cy="40" r="24" fill="#4ea8de"/><path d="M22 28c6 2 8 6 4 10s4 8-2 12M40 20c4 4 2 8 6 10s8 6 4 10" fill="#80b918" stroke="#2b9348" stroke-width="2"/><path d="M72 14h32v10a16 16 0 0 1-32 0z" fill="#ffd166" stroke="#e09f3e" stroke-width="2"/><path d="M72 18h-6a8 8 0 0 0 8 10M104 18h6a8 8 0 0 1-8 10" fill="none" stroke="#e09f3e" stroke-width="2"/><rect x="84" y="40" width="8" height="12" fill="#e09f3e"/><rect x="76" y="52" width="24" height="8" rx="2" fill="#9c6644"/>`) },
-  gta: { tag: 'Leonida map · Places · Story / Free roam', art: S(`<rect width="120" height="80" fill="#ff7eb6"/><rect y="0" width="120" height="40" fill="#ff9e7a"/><circle cx="60" cy="48" r="20" fill="#ffd166"/>${lines(4, 36, 84, 44, 5, '#ff9e7a', 2)}<rect y="58" width="120" height="22" fill="#5ec8d8"/>${lines(3, 0, 120, 64, 5, 'rgba(255,255,255,.5)')}<path d="M22 78c2-16 4-28 2-42" stroke="#5a3a1e" stroke-width="4" fill="none"/><path d="M24 36c-8-6-16-4-20 2 8-2 14-2 20 0-6 2-12 8-12 14 6-6 10-10 12-14 2 6 2 12 0 18 4-6 6-12 2-18 8-2 14 2 18 8 0-8-8-14-18-10 6-6 14-8 20-4-6-6-16-6-22 4z" fill="#2d6a4f"/><path d="M98 78c-2-12-2-22 2-34" stroke="#5a3a1e" stroke-width="3" fill="none"/><path d="M100 44c-6-4-12-2-14 2 5-1 10 0 14 1-4 2-8 6-8 10 4-4 7-7 8-10 6-2 10 2 12 6 0-6-6-10-12-9z" fill="#2d6a4f"/>`) },
-  recipes: { tag: 'Scale · Cook step by step', art: S(`<ellipse cx="60" cy="58" rx="40" ry="10" fill="#6c4f3d"/><path d="M22 40h76l-6 18H28z" fill="#e8590c"/><ellipse cx="60" cy="40" rx="38" ry="8" fill="#ffa94d"/><path d="M44 30c0-8 8-8 8-16M60 30c0-8 8-8 8-16M76 30c0-8 8-8 8-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`) },
-  budget: { tag: 'Monthly spending by category', art: S(`<rect x="14" y="44" width="16" height="24" rx="3" fill="#69db7c"/><rect x="36" y="30" width="16" height="38" rx="3" fill="#40c057"/><rect x="58" y="38" width="16" height="30" rx="3" fill="#69db7c"/><rect x="80" y="20" width="16" height="48" rx="3" fill="#e03131"/><circle cx="98" cy="16" r="12" fill="#fcc419"/><text x="98" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#7c5a00">$</text>`) },
-  workouts: { tag: 'Sets · Rest timer · Bests', art: S(`<rect x="10" y="32" width="10" height="16" rx="3" fill="#495057"/><rect x="20" y="24" width="12" height="32" rx="3" fill="#212529"/><rect x="32" y="37" width="56" height="6" rx="3" fill="#adb5bd"/><rect x="88" y="24" width="12" height="32" rx="3" fill="#212529"/><rect x="100" y="32" width="10" height="16" rx="3" fill="#495057"/>`) },
-  language: { tag: 'Translate offline · Learn', art: S(`<rect x="18" y="14" width="50" height="34" rx="8" fill="#3b5bdb"/><path d="M30 48l-4 12 14-12z" fill="#3b5bdb"/><text x="43" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">Aa</text><rect x="54" y="30" width="48" height="32" rx="8" fill="#fab005"/><path d="M90 62l4 10-14-10z" fill="#fab005"/><text x="78" y="52" font-size="16" font-weight="700" text-anchor="middle" fill="#1d1d1d" font-family="sans-serif">ñ ș</text>`) },
-  plants: { tag: 'Watering · Care log', art: S(`<path d="M42 50h36l-5 22H47z" fill="#c2702d"/><rect x="38" y="44" width="44" height="8" rx="3" fill="#a85d22"/><path d="M60 44V22" stroke="#2f9e44" stroke-width="4"/><path d="M60 30c-14 0-20-8-20-16 12 0 20 6 20 16zM60 24c12 0 18-8 18-16-12 0-18 6-18 16z" fill="#40c057"/><path d="M92 14l4 8a5 5 0 1 1-8 0z" fill="#4dabf7"/>`) },
-  checklists: { tag: 'Lists to use again', art: S(`<rect x="26" y="8" width="68" height="64" rx="8" fill="#fff"/><rect x="26" y="8" width="68" height="64" rx="8" fill="none" stroke="#ced4da" stroke-width="2"/><path d="M36 24l4 4 8-8M36 42l4 4 8-8" fill="none" stroke="#2f9e44" stroke-width="3" stroke-linecap="round"/><rect x="36" y="54" width="12" height="10" rx="2" fill="none" stroke="#adb5bd" stroke-width="2"/><path d="M56 24h28M56 42h28M56 59h22" stroke="#868e96" stroke-width="3" stroke-linecap="round"/>`) },
-  dailygrid: { tag: 'A picture puzzle a day', art: S(`<g transform="translate(30 6)">${[0, 1, 2, 3, 4].flatMap((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${c * 13}" y="${r * 13}" width="12" height="12" rx="2" fill="${[[0, 1, 1, 1, 0], [1, 1, 0, 1, 1], [1, 0, 0, 1, 1], [1, 1, 1, 1, 0], [0, 1, 0, 1, 0]][r][c] ? '#212529' : '#e9ecef'}"/>`)).join('')}</g>`) },
-  wordladder: { tag: 'One letter at a time', art: S(`<path d="M34 6v68M86 6v68" stroke="#8d6e63" stroke-width="5"/><path d="M34 18h52M34 34h52M34 50h52M34 66h52" stroke="#a1887f" stroke-width="4"/><text x="60" y="15" text-anchor="middle" font-size="9" font-weight="800" fill="#5f3dc4">COLD</text><text x="60" y="63" text-anchor="middle" font-size="9" font-weight="800" fill="#2f9e44">WARM</text>`) },
-  quicktap: { tag: 'Reaction time', art: S(`<circle cx="60" cy="40" r="30" fill="#2f9e44"/><circle cx="60" cy="40" r="30" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/><path d="M64 16L46 44h14l-4 20 18-28H60z" fill="#fff"/>`) },
-  fortnite: { tag: 'Map · Weapons · Loadouts', art: S(`<circle cx="60" cy="40" r="34" fill="#1d2b5a"/><path d="M34 44c6-14 18-20 28-18 12 2 22 12 24 22-6 8-18 14-30 12-10-2-18-8-22-16z" fill="#5fd068"/><path d="M60 8c-14 0-26 10-28 22h56C86 18 74 8 60 8z" fill="#3fa9ff"/><path d="M32 30l28 22 28-22" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><rect x="56" y="50" width="8" height="10" rx="2" fill="#ffd84a"/><circle cx="60" cy="40" r="34" fill="none" stroke="#c26bff" stroke-width="3"/>`) },
-  parking: { tag: 'Parking near a place · Rates', art: S(`<rect x="10" y="44" width="100" height="30" rx="3" fill="#6c757d"/><path d="M22 59h16M52 59h16M82 59h16" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/><rect x="40" y="6" width="34" height="34" rx="6" fill="#1d4ed8"/><path d="M51 33V13h8a6 6 0 0 1 0 12h-8" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M57 40v6" stroke="#adb5bd" stroke-width="3"/><path d="M24 50l6-8h20l6 8h4v8H20v-8z" fill="#e63946"/><circle cx="28" cy="60" r="4" fill="#222"/><circle cx="52" cy="60" r="4" fill="#222"/>`) },
-  shopping: { tag: 'Where to buy anything · Where to eat', art: S(`<path d="M14 18h12l10 38h50l10-28H32" fill="none" stroke="#2b2d42" stroke-width="4" stroke-linejoin="round"/><circle cx="44" cy="66" r="6" fill="#2b2d42"/><circle cx="80" cy="66" r="6" fill="#2b2d42"/><rect x="42" y="22" width="14" height="18" rx="2" fill="#80b918"/><rect x="58" y="16" width="12" height="24" rx="2" fill="#e63946"/><rect x="72" y="26" width="14" height="14" rx="2" fill="#ffd166"/><path d="M96 10a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8z" fill="#4ea8de"/><circle cx="96" cy="18" r="3" fill="#fff"/>`) },
-  storage: { tag: 'This device · Google Drive', art: S(`${[0, 1, 2].map((i) => `<rect x="24" y="${10 + i * 22}" width="72" height="18" rx="3" fill="#2b2d42"/><circle cx="34" cy="${19 + i * 22}" r="3" fill="${['#52b788', '#ffd166', '#52b788'][i]}"/>${lines(3, 50, 88, 14 + i * 22, 5, '#8d99ae')}`).join('')}`) },
-  settings: { tag: 'Home screen · Dock · Reminders · Voice', art: S(`<g transform="translate(46 40)"><circle r="18" fill="#8d99ae"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-4" y="-25" width="8" height="10" rx="2" fill="#8d99ae" transform="rotate(${i * 45})"/>`).join('')}<circle r="7" fill="#edf2f4"/></g><g transform="translate(84 26)"><circle r="11" fill="#2b2d42"/>${Array.from({ length: 6 }, (_, i) => `<rect x="-3" y="-16" width="6" height="7" rx="1.5" fill="#2b2d42" transform="rotate(${i * 60})"/>`).join('')}<circle r="4" fill="#edf2f4"/></g>`) },
-  rap: { tag: 'Write · Rhymes · Saved songs', art: S(`<rect x="50" y="6" width="20" height="34" rx="10" fill="#adb5bd" stroke="#495057" stroke-width="2"/>${lines(4, 52, 68, 14, 6, '#495057')}<path d="M44 30a16 16 0 0 0 32 0" fill="none" stroke="#495057" stroke-width="3"/><path d="M60 46v14M48 62h24" stroke="#495057" stroke-width="3"/>${[8, 18, 12, 24, 10, 20, 6].map((h, i) => `<rect x="${6 + i * 5}" y="${40 - h / 2}" width="3" height="${h}" rx="1.5" fill="#c77dff"/>`).join('')}${[10, 22, 14, 26, 12, 18, 8].map((h, i) => `<rect x="${82 + i * 5}" y="${40 - h / 2}" width="3" height="${h}" rx="1.5" fill="#c77dff"/>`).join('')}`) },
-  minecraft: { tag: 'Map art · Design · WorldAtlas', art: S(`<rect x="34" y="16" width="52" height="16" fill="#5d9c3c"/><rect x="34" y="32" width="52" height="36" fill="#8b5a2b"/>${[[38, 36], [58, 44], [72, 36], [44, 54], [66, 58]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="6" fill="#6b4420"/>`).join('')}${[[36, 18], [52, 22], [70, 18]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="6" fill="#7cc04a"/>`).join('')}`) },
-  calendar: { tag: 'Your days, weeks and months', art: S(`<rect x="24" y="12" width="72" height="62" rx="6" fill="#fff"/><rect x="24" y="12" width="72" height="16" rx="6" fill="#e63946"/><rect x="38" y="6" width="5" height="12" rx="2" fill="#555"/><rect x="77" y="6" width="5" height="12" rx="2" fill="#555"/>${[0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${30 + c * 12.5}" y="${34 + r * 12}" width="8" height="8" rx="1.5" fill="${r === 1 && c === 2 ? '#e63946' : '#dee2e6'}"/>`)).join('')}`) },
-  weather: { tag: 'Forecast · Radar · Alerts', art: S(`<circle cx="40" cy="30" r="14" fill="#ffd166"/>${Array.from({ length: 8 }, (_, i) => `<line x1="40" y1="30" x2="${40 + Math.cos((i / 8) * 6.283) * 22}" y2="${30 + Math.sin((i / 8) * 6.283) * 22}" stroke="#ffd166" stroke-width="2"/>`).join('')}<path d="M52 56a12 12 0 0 1 2-24 16 16 0 0 1 30 4 10 10 0 0 1 2 20z" fill="#f1f3f5"/><path d="M62 62l-3 8M72 62l-3 8M82 62l-3 8" stroke="#4ea8de" stroke-width="2.5" stroke-linecap="round"/>`) },
-  sports: { tag: 'Scores · Games today · Your teams', art: S(`<rect x="2" y="12" width="38" height="56" rx="3" fill="#2d6a4f"/>${lines(5, 2, 40, 20, 10, 'rgba(255,255,255,.7)')}<rect x="41" y="12" width="38" height="56" rx="3" fill="#c98a4b"/><circle cx="60" cy="40" r="9" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="41" x2="79" y1="40" y2="40" stroke="#fff" stroke-width="1.5"/><rect x="80" y="12" width="38" height="56" rx="3" fill="#e9f5fb"/><circle cx="99" cy="40" r="8" fill="none" stroke="#e63946" stroke-width="1.5"/><line x1="80" x2="118" y1="40" y2="40" stroke="#e63946" stroke-width="2"/><line x1="80" x2="118" y1="28" y2="28" stroke="#457b9d" stroke-width="2"/><line x1="80" x2="118" y1="52" y2="52" stroke="#457b9d" stroke-width="2"/>`) },
-  hidden: { tag: 'Locked away, opened with your password', art: '' },
-  downloads: { tag: 'Video links · Queue · History', art: S(`<circle cx="40" cy="40" r="26" fill="#212529"/>${Array.from({ length: 5 }, (_, i) => `<circle cx="${40 + Math.cos((i / 5) * 6.283) * 14}" cy="${40 + Math.sin((i / 5) * 6.283) * 14}" r="6" fill="#495057"/>`).join('')}<circle cx="40" cy="40" r="4" fill="#adb5bd"/><path d="M86 14v34M74 38l12 12 12-12" stroke="#4ea8de" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="70" y="60" width="32" height="6" rx="3" fill="#4ea8de"/>`) },
-  fm: { tag: 'FaceMask · Quick Swap · Characters', art: S(`<path d="M10 4h100v8H10z" fill="#7b2cbf"/><path d="M10 12c10 30 0 50 10 68H10zM110 12c-10 30 0 50-10 68h10z" fill="#9d4edd"/><path d="M38 24c10-4 20-4 28 0 0 18-6 28-14 28s-14-10-14-28z" fill="#fff"/><circle cx="46" cy="32" r="3" fill="#222"/><circle cx="58" cy="32" r="3" fill="#222"/><path d="M46 42q6 5 12 0" stroke="#222" fill="none" stroke-width="2"/><path d="M64 34c10-4 18-2 24 2-2 16-8 24-14 24s-11-10-10-26z" fill="#ffd166"/><circle cx="72" cy="42" r="2.5" fill="#222"/><circle cx="82" cy="42" r="2.5" fill="#222"/><path d="M72 52q5-4 10 0" stroke="#222" fill="none" stroke-width="2"/>`) },
-  refill: { tag: 'Take off a label, logo or stain', art: S(`<path d="M40 14c22-8 52 0 54 22 2 18-14 16-18 26-4 12-26 12-38 4S14 24 40 14z" fill="#f4e3c1" stroke="#bc8a5f" stroke-width="2"/>${[['#e63946', 44, 26], ['#ffd166', 60, 22], ['#52b788', 76, 28], ['#4ea8de', 80, 44]].map(([c, x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')}<circle cx="50" cy="52" r="6" fill="#fff" stroke="#bc8a5f"/><path d="M98 66l14-30 4 2-12 30z" fill="#6c584c"/>`) },
-  fashion: { tag: 'Put a top, pants, hat or shoes on', art: S(`<path d="M60 8v8M60 16l-26 16h52z" stroke="#6c757d" stroke-width="3" fill="none"/><path d="M40 34l20-8 20 8 10 14-8 4-6-8v32H44V44l-6 8-8-4z" fill="#f28482"/><path d="M52 30q8 6 16 0" stroke="#fff" stroke-width="2" fill="none"/>`) },
-  saved: { tag: 'Your Google Drive folder', art: S(`<path d="M30 58a14 14 0 0 1 2-28 20 20 0 0 1 38-6 14 14 0 0 1 20 16 10 10 0 0 1-4 18z" fill="#e7f5ff"/><path d="M60 36v18M52 46l8 8 8-8" stroke="#4ea8de" stroke-width="4" fill="none" stroke-linecap="round"/>`) },
-  reader: { tag: 'Encrypted files · Folders · Drives', art: S(`${Array.from({ length: 9 }, (_, i) => `<text x="${8 + i * 13}" y="${18 + (i % 3) * 18}" fill="#52b788" font-size="9" font-family="monospace">${['01', '1A', 'F3', '9C', '07', 'E2', '5B', 'D4', '80'][i]}</text>`).join('')}<rect x="44" y="34" width="32" height="26" rx="4" fill="#ffd166"/><path d="M50 34v-8a10 10 0 0 1 20 0v8" stroke="#ffd166" stroke-width="5" fill="none"/><circle cx="60" cy="46" r="4" fill="#5a4210"/>`) },
+  notes: { tag: 'Notes, checklists and the grocery list' },
+  files: { tag: 'Photo Editor · Convert · PDF · Scan' },
+  draw: { tag: 'Sketch, paint and design' },
+  units: { tag: 'Units · Currency · Time zones' },
+  clock: { tag: 'World clock · Timer · Stopwatch' },
+  calculator: { tag: 'Standard calculator' },
+  garage: { tag: 'Your vehicles · Maintenance · 3D parts' },
+  lawschool: { tag: 'Your applications, on the map' },
+  world: { tag: 'Map · Globe · Your places' },
+  worldtrivia: { tag: 'Countries · Capitals · Flags · States' },
+  gta: { tag: 'Leonida map · Places · Story / Free roam' },
+  recipes: { tag: 'Scale · Cook step by step' },
+  budget: { tag: 'Monthly spending by category' },
+  workouts: { tag: 'Sets · Rest timer · Bests' },
+  bills: { tag: 'Bills · Subscriptions · Due dates' },
+  inventory: { tag: 'What you own · Warranties' },
+  mail: { tag: 'Your Gmail · Read-only' },
+  language: { tag: 'Translate offline · Learn' },
+  plants: { tag: 'Watering · Care log' },
+  checklists: { tag: 'Lists to use again' },
+  dailygrid: { tag: 'A picture puzzle a day' },
+  wordladder: { tag: 'One letter at a time' },
+  quicktap: { tag: 'Reaction time' },
+  fortnite: { tag: 'Map · Weapons · Loadouts' },
+  parking: { tag: 'Parking near a place · Rates' },
+  shopping: { tag: 'Where to buy anything · Where to eat' },
+  storage: { tag: 'This device · Google Drive' },
+  settings: { tag: 'Home screen · Dock · Reminders · Voice' },
+  rap: { tag: 'Write · Rhymes · Saved songs' },
+  minecraft: { tag: 'Map art · Design · WorldAtlas' },
+  calendar: { tag: 'Your days, weeks and months' },
+  weather: { tag: 'Forecast · Radar · Alerts' },
+  sports: { tag: 'Scores · Games today · Your teams' },
+  hidden: { tag: 'Locked away, opened with your password' },
+  downloads: { tag: 'Video links · Queue · History' },
+  fm: { tag: 'FaceMask · Quick Swap · Characters' },
+  refill: { tag: 'Take off a label, logo or stain' },
+  fashion: { tag: 'Put a top, pants, hat or shoes on' },
+  saved: { tag: 'Your Google Drive folder' },
+  reader: { tag: 'Encrypted files · Folders · Drives' },
 };
 // (Apps inside others, and other names, sharing a scene.)
 const ALIAS = { mcdesign: 'minecraft', mapart: 'minecraft', updates: null };
@@ -58,11 +58,12 @@ export function sceneKey(id, hash = '') {
   if (id === 'updates') { const tab = String(hash).split('/')[2] || 'calendar'; return SCENES[tab] ? tab : 'calendar'; }
   const k = id in ALIAS ? ALIAS[id] : id; return k && SCENES[k] ? k : null;
 }
-/** The banner for a scene: its picture, the app's name and what it's for (an element, or null). */
-export function banner(key, name) {
-  const s = SCENES[key]; if (!s || !s.art) return null;
-  const b = document.createElement('div'); b.className = `scene-banner scene-banner-${key}`; b.setAttribute('aria-hidden', 'true');
-  b.innerHTML = `<span class="scene-art">${s.art}</span><span class="scene-text"><strong></strong><span></span></span>`;
+/** The banner for a scene: the app's icon on its colour (lib/app-look.js), its name and what it's for (an element, or null). */
+export function banner(key, name, id = key) {
+  const s = SCENES[key]; if (!s) return null; const { glyph, color } = lookOf(LOOK[id] ? id : key);
+  const b = document.createElement('div'); b.className = `scene-banner scene-banner-${key}`; b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--scene-tint', color);
+  b.innerHTML = '<span class="scene-art"></span><span class="scene-text"><strong></strong><span></span></span>';
+  b.querySelector('.scene-art').append(icon(glyph, { size: 30, stroke: 1.6 }));
   b.querySelector('strong').textContent = name; b.querySelector('.scene-text span').textContent = s.tag;
   return b;
 }

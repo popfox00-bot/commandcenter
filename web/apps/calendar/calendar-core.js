@@ -16,7 +16,7 @@ export function newEvent({ id, date, now = new Date() } = {}) {
   const today = dayKey(now) === date;
   const h = today ? Math.min(22, now.getHours() + 1) : 9;
   const hh = String(h).padStart(2, '0'); const he = String(h + 1).padStart(2, '0');
-  return { id, title: '', date, allDay: false, start: `${hh}:00`, end: `${he}:00`, location: '', notes: '', color: COLORS[0], repeat: 'none', until: '' };
+  return { id, title: '', date, allDay: false, start: `${hh}:00`, end: `${he}:00`, location: '', notes: '', color: COLORS[0], repeat: 'none', until: '', email: '' };
 }
 
 /** A stored or typed-in event, checked and tidied; null when it can't be an event (no title or date). */
@@ -32,6 +32,8 @@ export function normalizeEvent(e) {
     color: COLORS.includes(e.color) ? e.color : COLORS[0],
     repeat: REPEATS.some(([k]) => k === e.repeat) ? e.repeat : 'none',
     until: DAY.test(e.until ?? '') && e.until >= e.date ? e.until : '',
+    // (An email reminder, minutes before: lib/mail-core.js's LEADS; '' none.)
+    email: ['0', '15', '60', '1440', '10080'].includes(String(e.email ?? '')) ? String(e.email) : '',
   };
 }
 

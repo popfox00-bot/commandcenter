@@ -1333,3 +1333,17 @@ body.desk-on.desk-jobs .desk { display: none; }
 .st-voice { display: grid; gap: 10px; } .st-voice-done { display: grid; gap: 8px; }
 .st-voice-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .st-voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; } .st-voice-row .small { grid-column: 1; } .st-voice-row .btn { grid-row: 1 / span 2; grid-column: 2; }
+
+/* ---- App icons (lib/icon.js): each app's line icon in white on its own colour (lib/app-look.js) ---- */
+.app-icon.app-glyph { --app: #475569; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--app) 80%, #fff) 0%, var(--app) 52%, color-mix(in srgb, var(--app) 82%, #000) 100%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 6px 14px -6px color-mix(in srgb, var(--app) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .12); }
+.app-icon.app-glyph svg { width: 52%; height: 52%; stroke-width: 1.75; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .18)); }
+.dock-icon.app-glyph svg { width: 58%; height: 58%; stroke-width: 2; }
+.st-dock-name { display: inline-flex; align-items: center; gap: 8px; }
+.app-icon.st-mini-icon { width: 24px; height: 24px; border-radius: 7px; flex: none; box-shadow: none; }
+.app-icon.st-mini-icon svg { width: 62%; height: 62%; stroke-width: 2.1; filter: none; }
+.recent-icon.app-glyph svg { width: 46%; height: 46%; }
+.ic { display: inline-block; flex: none; vertical-align: -0.2em; }
+.upd-prev-icon .app-icon.upd-mini { width: 32px; height: 32px; border-radius: 9px; }
+.upd-prev-icon .app-icon.upd-mini svg { width: 56%; height: 56%; stroke-width: 2; filter: none; }
+.icon-btn .ic { width: 20px; height: 20px; }

@@ -84,6 +84,15 @@ export function savedFiles({ url, key }, { fetch: f = globalThis.fetch } = {}) {
     quota: async () => { const r = await call('quota'); return { used: Number(r.used) || 0, limit: Number(r.limit) || 0 }; },
     /** Move a folder (and all in it) into another folder ('' : the main folder). Script version 4. */
     moveFolder: async (id, to = '') => (await call('movedir', { id, to })).folder,
+    // ---- Email (script version 6) ----
+    /** The reminders to email you, as they are now: [{ id, at, subject, body }] → { count, to } (your address). */
+    remindSync: async (reminders) => { const r = await call('remindSync', { reminders }); return { count: r.count ?? 0, to: r.to ?? '' }; },
+    /** A test email to you now → your address. */
+    remindTest: async () => (await call('remindTest')).to ?? '',
+    /** Your Gmail conversations, read-only: { q, page, max } → { threads, next, total }. */
+    inbox: async ({ q = '', page = '', max = 25 } = {}) => { const r = await call('inbox', { q, page, max }); return { threads: r.threads ?? [], next: r.next ?? '', total: r.total ?? 0 }; },
+    /** One conversation, read-only → { id, subject, messages }. */
+    thread: async (id) => (await call('thread', { id })).thread,
   };
 }
 

@@ -7,6 +7,7 @@
 // a stand (Sports: today's games, live scores); each opens its app on the monitor nearest it.
 // What the phone's Updates card shows is on the desk itself: the weather in the window, events on the calendar, games
 // on the phone. The Dock along the bottom and every app work as on the phone.
+import { appIcon } from './icon.js';
 import { css, el, fill, store } from './dom.js';
 import { skyWindow } from './desk-sky.js';
 import { leagueBadge } from './league.js';
@@ -154,7 +155,7 @@ export function startDesk(o) {
   // ---- a monitor's apps (its category's; the desk's own apps are on the desk), each opened right there ----
   function launcher(s) {
     const apps = o.homeApps().filter((a) => o.catOf(a.id) === s.cat[0] && !DESK_APPS[a.id]);
-    const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: (e) => { e.preventDefault(); target = { id: a.id, i: s.i }; if (!a.href.startsWith('#/')) { target = null; page(s.i, a); } else if (location.hash === a.href) route(a, a.href); else location.hash = a.href; } }, el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }), el('span', { class: 'app-name', text: a.name }));
+    const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: (e) => { e.preventDefault(); target = { id: a.id, i: s.i }; if (!a.href.startsWith('#/')) { target = null; page(s.i, a); } else if (location.hash === a.href) route(a, a.href); else location.hash = a.href; } }, appIcon(a), el('span', { class: 'app-name', text: a.name }));
     s.host.replaceChildren(el('div', { class: 'dscreen-home' }, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
     s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app'); delete s.node.dataset.scene;
   }

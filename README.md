@@ -7,7 +7,7 @@ A personal, phone-first app. Its home screen is in three parts:
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking**, **Laundry Timer**, **Recipes**, **Budget**,
-  **Workouts**, **Plants**, **Checklists**, **Game of Life** and **Language** (translate offline, and learn English,
+  **Workouts**, **Plants**, **Checklists**, **Game of Life**, **Bills**, **Inventory** and **Language** (translate offline, and learn English,
   Spanish or Romanian).
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
@@ -1997,9 +1997,17 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
 
 ## Each app's look
 
-Every app has its own look (`web/lib/scenes.js`, `scenes.css`): a banner along its top with its own illustration
-(inline SVG), its name and what it's for, and a backdrop behind it, faint enough to read over (stronger in dark mode).
-On a computer the backdrops show inside the monitors.
+Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the
+desk's monitors, Settings and the Vault, and its banner. The icons are clean line icons (Lucide, ISC License; only
+the ones used are bundled, in `web/lib/icons.js`, made by `npm run ui-icons` from `lucide-static`), drawn in white on
+the app's colour (`lib/icon.js`: `icon(name)`, `appIcon(app)`; colours via a CSS custom property, so the strict CSP
+holds). One palette: deep, even-toned colours that white reads clearly on (at least 3:1, checked by a test), kept
+apart within each category. The top bar's buttons and the Updates card use the same icons. (The emojis inside the
+apps are next.)
+
+Every app also has its own look (`web/lib/scenes.js`, `scenes.css`): a banner along its top with its icon, its name
+and what it's for, in its colour, and a backdrop behind it, faint enough to read over (stronger in dark mode). On a
+computer the backdrops show inside the monitors.
 - **Productivity:** Notes a legal pad, Files a light table, Draw a canvas, Units a blueprint, Clock a night sky,
   Calculator brushed metal, Garage a workshop pegboard, Law School a wood-panelled library, World an old map, Storage a
   server rack, Settings a control panel.
@@ -2011,6 +2019,29 @@ On a computer the backdrops show inside the monitors.
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
 swung open once it's unlocked, and its apps (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
+
+## Email and Mail
+
+Off until you set it up; only what you choose leaves the phone, and only to your own address. Both go through your
+Saved Files script (`apps-script/saved-files.gs`, version 6), so there's no other server and no other sign-in.
+
+- **Email reminders.** Each Calendar event has *Email me a reminder* (when it starts, 15 minutes, 1 hour, 1 day or 1
+  week before; all-day events at 8 am). Settings → **Email** also emails the kinds of app reminders you tick (Bills,
+  warranties, Garage, Law School, Plants, Parking, the Clock timer). The phone sends the next 30 days' reminders (a
+  title, when and where; an event's notes stay on the phone) to the script when they change (and once a day), and
+  the script emails each to the address of the Google account it runs as, at its time, from a 5-minute timer it sets
+  up itself, so they arrive with the phone off. It never takes an address from the phone. They're listed in the
+  spreadsheet's "Email reminders" sheet. *Send a test email* checks it all (`lib/mail-core.js`, `lib/mail.js`).
+- **Mail** (Productivity; `web/apps/mail/`): your Gmail, read-only: Inbox, Unread, Starred, Sent and All mail,
+  Gmail's own search (from:, subject:, has:attachment…), and each conversation as plain text (links open in a new
+  tab; quoted replies folded; pictures and trackers never loaded; attachments named, opened in Gmail). Nothing is
+  sent, changed, marked read or deleted. Other inboxes show if Gmail collects them (Gmail → Settings → Accounts →
+  Check mail from other accounts). The last inbox loaded is kept on the phone to look at offline.
+- **Setting up the script (once):** paste the new `saved-files.gs` over the old; in Project Settings tick "Show
+  appsscript.json manifest file in editor" and replace `appsscript.json` with `apps-script/appsscript.json` (keep your
+  own `timeZone` line), which turns on Gmail with read-only access and lists exactly what the script may do (your
+  Drive folder, its spreadsheet, send email as you, run on a timer, read Gmail, know your address); run `setup` once
+  and allow it; then Deploy → Manage deployments → ✎ → New version. The URL and access key stay the same.
 
 ## Reminders
 
@@ -2136,6 +2167,40 @@ Calendar (events), Daily Grid and Word Ladder (today's puzzle), Quick Tap (games
 Travel (places). Every app also has *Open it* and *Spend time in it* (from the home screen's use counting, so only
 real use). What's counted is `web/lib/activity.js` (`cc.activity`: day → kind → amount, 400 days, this phone only); apps
 call `record(kind)` from `lib/activity-mod.js`.
+
+## Bills
+
+**Bills** (Productivity, 🧾; `web/apps/bills/`): your bills and subscriptions. Each has an amount, how often it repeats
+(weekly, every 2 weeks, monthly, every 3 or 6 months, yearly, or once), its next due date (months keep their day: the
+31st falls on the 30th or 28th in shorter months, then goes back), a kind (bill or subscription), a Budget category,
+🔄 autopay, a reminder (1, 3 or 7 days ahead), an optional free-trial end date and a note. Start from your own or from
+a list (Rent, Electric, Internet, Phone, Car insurance, Netflix, Spotify, iCloud, Prime, Gym…; amounts are yours).
+
+- The top: what they come to a month and a year, the next 30 days, and bills vs subscriptions (a month and a year).
+- **Coming up**: the next 30 days, repeats included, late ones first, with ✓ Paid (the amount can differ: change it on
+  the bill's page) or 🔄 Auto. Autopay ones are marked paid by themselves on their due dates, even while the app was
+  closed. Free trials ending are listed.
+- **All**, by Bills, Subscriptions or Stopped; a month by category. A bill's page: a month, a year and what was paid in
+  the last 12 months; its payments; ✎ Edit, Skip this one, ⏹ Stop (or Cancelled it) and ▶ Start again, Delete.
+- **Budget** counts each payment under the bill's category (Budget's *Count Bills' payments* switch, on by default;
+  read-only there: `budget-core.js`'s `billsEntries`). **Reminders** (Settings → 🔔 → Bills): ahead and on the day (not
+  for autopay), and 2 days before a free trial ends. Game of Life goal: *Pay N bills*. Stored as `cc.bills`, synced with
+  your layout.
+
+## Inventory
+
+**Inventory** (Productivity, 📦; `web/apps/inventory/`): what you own, room by room. Each thing has a room (your own or
+a list), a kind (electronics, appliances, furniture, jewelry…), a value and how many, brand, model, serial number, when
+and where it was bought, warranty end (or 1, 2 or 3 years from purchase), a note, a photo and the receipt's photo. 🧾
+Scan receipt reads its price, date and store on this phone (as Garage does) to fill those in.
+
+- The top: what it's all worth, how many things, how many under warranty; warranties ending within 30 days.
+- Find anything by any word (name, brand, model, serial, room, kind, store, note), or by room; grouped by room with
+  each room's worth; worth by kind.
+- A thing's page: its photo, the warranty, its details, 🧾 Receipt, ✎ Edit, Remove.
+- 📄 Report: a list by room with totals to print or save as PDF; ⬇ CSV for a spreadsheet or an insurer.
+- **Reminders** (Settings → 🔔 → Warranties): a month and a week before a warranty ends. Game of Life goal: *Add N
+  things*. The list is `cc.inventory`, synced with your layout; photos stay on this phone (IndexedDB).
 
 ## Language
 

@@ -1,6 +1,7 @@
 // Calendar app: your own events, in a week (default), day or month view with today highlighted.
 // Events are kept on this phone (IndexedDB) and work offline. Route: #/calendar.
 
+import { LEADS } from '../../lib/mail-core.js';
 import { record } from '../../lib/activity-mod.js';
 import { css, el, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
@@ -62,6 +63,7 @@ export function mount(host) {
     const untilRow = el('label', { class: 'field' }, 'Until (optional)', until);
     const syncRepeat = () => { untilRow.hidden = repeat.value === 'none'; };
     repeat.addEventListener('change', syncRepeat); syncRepeat();
+    const emailSel = el('select', { name: 'email', 'aria-label': 'Email reminder' }, ...LEADS.map(([k, label]) => el('option', { value: k, text: label, selected: k === (e.email || '') })));
     const location = f('location', { value: e.location, placeholder: 'Location', 'aria-label': 'Location', maxlength: '200' });
     const notes = el('textarea', { name: 'notes', rows: '3', placeholder: 'Notes', 'aria-label': 'Notes' }); notes.value = e.notes;
     let color = e.color;
@@ -78,22 +80,24 @@ export function mount(host) {
       times,
       el('label', { class: 'field' }, 'Repeat', repeat), untilRow,
       location, notes,
+      el('label', { class: 'field' }, 'Email me a reminder', emailSel),
+      el('p', { class: 'small muted cal-email-note', text: 'Sent to your own email by your Saved Files script (the title, when and where; notes stay here). Set up in Settings → Email.' }),
       el('strong', { class: 'small', text: 'Color' }), swatches,
       error,
       el('div', { class: 'row space' },
         existing ? el('button', { type: 'button', class: 'btn danger', text: 'Delete', onclick: async () => {
           if (!confirm(existing.repeat !== 'none' ? `Delete "${existing.title}" and all its repeats?` : `Delete "${existing.title}"?`)) return;
-          events = events.filter((x) => x.id !== existing.id); await save(); dlg.close(); render();
+          events = events.filter((x) => x.id !== existing.id); await save(); if (existing.email) import('../../lib/mail.js').then((m) => m.syncSoon()).catch(() => {}); dlg.close(); render();
         } }) : el('span'),
         el('div', { class: 'row' },
           el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => dlg.close() }),
           el('button', { type: 'submit', class: 'btn primary', text: 'Save' }))));
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      const next = normalizeEvent({ ...e, title: titleIn.value, date: dateIn.value, allDay: allDay.checked, start: start.value, end: end.value, repeat: repeat.value, until: until.value, location: location.value, notes: notes.value, color });
+      const next = normalizeEvent({ ...e, title: titleIn.value, date: dateIn.value, allDay: allDay.checked, start: start.value, end: end.value, repeat: repeat.value, until: until.value, location: location.value, notes: notes.value, color, email: emailSel.value });
       if (!next) { error.textContent = titleIn.value.trim() ? 'Pick a date.' : 'Give the event a title.'; return; }
       const isNew = !events.some((x) => x.id === next.id); events = [...events.filter((x) => x.id !== next.id), next];
-      await save(); if (isNew) record('calendar:event');
+      await save(); if (isNew) record('calendar:event'); if (next.email || existing?.email) { store.set('cc.mail.events', '1'); import('../../lib/mail.js').then((m) => m.syncSoon()).catch(() => {}); }
       dlg.close();
       state = { ...state, anchor: next.date };
       render();

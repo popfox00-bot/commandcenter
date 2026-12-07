@@ -10,7 +10,7 @@ import { extrasBackupSettings } from './extras-backup.js';
 import { newPhoneCard } from './new-phone.js';
 
 /** The newest apps-script/saved-files.gs (its VERSION). */
-const SCRIPT_VERSION = 5;
+const SCRIPT_VERSION = 6;
 
 export function savedFilesSettings() {
   const box = el('section', { class: 'card sv-setup', id: 'saved-files' });
@@ -37,7 +37,7 @@ export function savedFilesSettings() {
         const { folder, version } = await savedFiles({ url: u, key: key.value.trim() }).info();
         setConfig({ url: u, key: key.value.trim() });
         await connectedSecure().refresh().catch(() => {}); // is encryption already on (another device)?
-        render(`Connected to "${folder}". Files → Saved Files is ready.${version < SCRIPT_VERSION ? ` (Your script is version ${version}: paste the new apps-script/saved-files.gs and deploy a new version for the newest features, like moving folders and seeing your Drive's space in Settings → Storage.)` : ''}`);
+        render(`Connected to "${folder}". Files → Saved Files is ready.${version < SCRIPT_VERSION ? ` (Your script is version ${version}: paste the new apps-script/saved-files.gs and deploy a new version for the newest features, like email reminders and the Mail app (Settings → Email), moving folders and your Drive's space.)` : ''}`);
       } catch (err) { status.textContent = err.message; status.className = 'small bad-text'; }
     });
     fill(box,

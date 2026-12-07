@@ -3,6 +3,7 @@
 // its apps on the shelves of a steel safe (its round door swung open above them): Downloads, FM, Reverse Fill,
 // Fashion, Saved Files and Reader, each opened straight from here once it's unlocked; under them, recent edits.
 
+import { appIcon } from '../../lib/icon.js';
 import { css, el } from '../../lib/dom.js';
 import { childrenOf } from '../index.js';
 import { recentIn } from '../../lib/home-extras.js';
@@ -24,7 +25,7 @@ export function mount(host) {
     // (The safe: its door open above; its apps on steel shelves, each a case to open.)
     const list = childrenOf('hidden');
     const shelves = el('nav', { class: 'vault-shelves', 'aria-label': 'In the Vault' }, list.map((a) => el('a', { class: 'vault-case', href: a.href, 'data-app': a.id, 'aria-label': a.name },
-      el('span', { class: 'vault-case-lid', 'aria-hidden': 'true' }), el('span', { class: `app-icon tint-${a.tint} vault-case-icon`, 'aria-hidden': 'true', text: a.icon }),
+      el('span', { class: 'vault-case-lid', 'aria-hidden': 'true' }), appIcon(a, 'vault-case-icon'),
       el('span', { class: 'vault-case-name', text: a.name }), el('span', { class: 'vault-case-note', text: a.note }))));
     const scene = el('section', { class: 'vault', 'aria-label': 'Vault' },
       el('div', { class: 'vault-top' }, vaultOpen(), el('div', { class: 'vault-title' }, el('h2', { class: 'hid-welcome', text: 'Vault' }), el('p', { class: 'small', text: `${list.length} apps, opened only while it's unlocked` }))),

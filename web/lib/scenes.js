@@ -26,6 +26,7 @@ export const SCENES = {
   bills: { tag: 'Bills · Subscriptions · Due dates' },
   inventory: { tag: 'What you own · Warranties' },
   mcpacks: { tag: 'Build packs · Popular packs · Java and Bedrock' },
+  events: { tag: 'Tickets · Compare prices across sites' },
   mail: { tag: 'Your Gmail · Read-only' },
   language: { tag: 'Translate offline · Learn' },
   plants: { tag: 'Watering · Care log' },

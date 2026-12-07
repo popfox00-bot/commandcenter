@@ -9,7 +9,7 @@ A personal, phone-first app. Its home screen is in three parts:
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking**, **Laundry Timer**, **Recipes**, **Budget**,
   **Workouts**, **Plants**, **Checklists**, **Game of Life**, **Bills**, **Inventory** and **Language** (translate offline, and learn English,
   Spanish or Romanian).
-- **Creativity**: **Rap**, **Socials**, **Shopping**, **Inkling** and **Trade Desk**.
+- **Creativity**: **Rap**, **Socials**, **Shopping**, **Events**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
   **Word Ladder**, **Quick Tap**, **World Trivia**, **GTA** (a map of Leonida), **Fortnite** (the island, weapons and
   loadouts) and **Minecraft** (WorldAtlas, Farms and Design).
@@ -2262,6 +2262,24 @@ Three original games in Games:
   buy). "Nearby" is your Weather place, or where you are (📍 Use where I am; kept on this phone).
 - Nothing you type is sent anywhere until you tap a search (it opens in a new tab). Recent searches are kept on the
   phone (Clear recent).
+
+## Events
+
+**Events** (Creativity, 🎟️; `web/apps/events/`): tickets for concerts, games, shows and comedy, and the best deal.
+
+- **Search** by artist, team or event, a city, and a kind (Concerts, Sports, Theater, Comedy, Family). Live results
+  need your own free keys, kept on the phone (`cc.events.keys`: not in the code, not synced): a **Ticketmaster**
+  Discovery API key and a **SeatGeek** client ID (links to get each in the app). Both are searched at once and the
+  same event from both is put together (same day, alike name or same venue), each site's lowest listed price shown,
+  the cheapest first. Without keys, it links each site's own search for what you typed.
+- **An event**: its date, venue and on-sale time; ★ Save; Add to Calendar. **Best deal** compares every site
+  (Ticketmaster, SeatGeek, StubHub, Vivid Seats, TickPick, Gametime) all-in for the number of tickets: the sites' own
+  "from" prices plus an estimated fee (0–35%, 25% by default) where a site adds fees at checkout (TickPick and
+  Gametime show all-in prices), and the prices you check on each site (Open event / Check price) and type in, with
+  "incl. fees" when what you saw was all-in. The cheapest is marked, with how much less than the next.
+- **Saved** events keep the prices you checked (`cc.events`, synced with your layout). **Your teams' next games**
+  (from what Sports last loaded) are a tap away from their tickets.
+- The page allows images from `s1.ticketm.net` and `seatgeek.com` (its CSP) for event pictures.
 
 ## Laundry Timer and Inkling
 

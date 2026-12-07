@@ -3,6 +3,7 @@
 // edits (unfinished work, newest first, each opening its app, which offers to continue), shown in the
 // apps they belong to (Files, its Photo Editor, the Vault), not on the home screen.
 
+import { appIcon } from './icon.js';
 import { leagueBadge } from './league.js';
 import { el, store } from './dom.js';
 import { idb } from './idb.js';
@@ -85,7 +86,7 @@ export function todayGames(data = store.json(SPORTS_CACHE, {}), now = new Date()
 export function glanceCards() {
   const w = weatherSummary(); const g = gameSummary();
   const weather = el('a', { class: 'glance card', href: '#/weather', 'aria-label': 'Weather' },
-    el('span', { class: 'glance-head small muted' }, el('span', { text: '⛅ Weather' }), w ? el('span', { text: w.place }) : null),
+    el('span', { class: 'glance-head small muted' }, el('span', { text: 'Weather' }), w ? el('span', { text: w.place }) : null),
     w ? el('span', { class: 'glance-main' }, el('strong', { class: 'glance-big', text: w.now != null ? `${w.now}°` : '—' }), el('span', { class: 'small', text: w.sky })) : el('span', { class: 'small muted', text: 'Open Weather to see your forecast here.' }),
     w ? el('span', { class: 'small muted', text: [w.high != null ? `H ${w.high}°` : null, w.low != null ? `L ${w.low}°` : null, w.rain ? `${w.rain}% rain` : null].filter(Boolean).join(' · ') || ago(w.at) }) : null,
     w?.alerts ? el('span', { class: 'glance-alert small', text: `⚠️ ${w.alert ?? 'Alert'}${w.alerts > 1 ? ` +${w.alerts - 1}` : ''}` }) : null);
@@ -97,7 +98,7 @@ export function glanceCards() {
     sub = g.live ? `🔴 ${game.detail || 'Live'}${g.more ? ` · +${g.more} live` : ''}` : game.completed ? `Final · ${dayOf(game.date)}` : `${dayOf(game.date)} ${timeOf(game.date)}${game.tv ? ` · ${game.tv}` : ''}`;
   }
   const sports = el('a', { class: `glance card${g?.live ? ' live' : ''}`, href: '#/sports', 'aria-label': 'Sports' },
-    el('span', { class: 'glance-head small muted' }, el('span', { text: '🏆 Sports' }), g ? el('span', { text: g.live ? 'Live' : g.game.completed ? 'Latest' : 'Next' }) : null),
+    el('span', { class: 'glance-head small muted' }, el('span', { text: 'Sports' }), g ? el('span', { text: g.live ? 'Live' : g.game.completed ? 'Latest' : 'Next' }) : null),
     el('strong', { class: g ? 'glance-game' : 'small muted', text: line }),
     sub ? el('span', { class: 'small muted', text: sub }) : null);
   return el('div', { class: 'glance-row' }, weather, sports);
@@ -125,13 +126,13 @@ export function updatesCard() {
   const w = weatherSummary(); const g = gameSummary();
   const tabOf = { Calendar: 'calendar', Weather: 'weather', Sports: 'sports' };
   const row = (icon, name, main, sub, cls = '') => el('a', { class: `upd-prev ${cls}`, href: `#/updates/${tabOf[name.split(' ·')[0]] ?? ''}`, 'aria-label': `${name.split(' ·')[0]}: ${main}` },
-    el('span', { class: 'upd-prev-icon', 'aria-hidden': 'true', text: icon }),
+    el('span', { class: 'upd-prev-icon', 'aria-hidden': 'true' }, appIcon(icon, 'upd-mini')),
     el('span', { class: 'upd-prev-text' }, el('span', { class: 'small muted', text: name }), el('strong', { class: 'upd-prev-main', text: main }), sub ? el('span', { class: 'small muted', text: sub }) : null));
   // (The last event read, shown at once when the card's drawn again, so it doesn't flash "Nothing coming up" while
   // Calendar's events are read again.)
-  const calRow = (e) => (e ? row('📅', 'Calendar', e.title, `${e.day} · ${e.when}`) : row('📅', 'Calendar', 'Nothing coming up', 'Tap to add an event'));
+  const calRow = (e) => (e ? row('calendar', 'Calendar', e.title, `${e.day} · ${e.when}`) : row('calendar', 'Calendar', 'Nothing coming up', 'Tap to add an event'));
   let cal = calRow(lastEvent);
-  const weather = row('⛅', w ? `Weather · ${w.place}` : 'Weather',
+  const weather = row('weather', w ? `Weather · ${w.place}` : 'Weather',
     w ? `${w.now != null ? `${w.now}° ` : ''}${w.sky}`.trim() || '—' : 'Open to see your forecast',
     w ? [w.high != null ? `H ${w.high}°` : null, w.low != null ? `L ${w.low}°` : null, w.alerts ? `⚠️ ${w.alert ?? 'Alert'}` : null].filter(Boolean).join(' · ') : '', w?.alerts ? 'alert' : '');
   const side = (x) => (x ? `${x.abbr || x.short}${x.score != null ? ` ${x.score}` : ''}` : '');
@@ -142,7 +143,7 @@ export function updatesCard() {
   if (today.length) {
     const live = today.some((x) => x.live);
     sports = el('div', { class: `upd-prev upd-prev-games${live ? ' live' : ''}` },
-      el('a', { class: 'upd-prev-icon', href: '#/updates/sports', 'aria-label': 'Sports', text: '🏆' }),
+      el('a', { class: 'upd-prev-icon', href: '#/updates/sports', 'aria-label': 'Sports' }, appIcon('sports', 'upd-mini')),
       el('span', { class: 'upd-prev-text' },
         el('a', { class: 'small muted upd-prev-label', href: '#/updates/sports', text: `Sports · ${today.length === 1 ? 'today' : `${today.length} games today`}${live ? ' · Live' : ''}` }),
         el('span', { class: `upd-games${today.length > 4 ? ' many' : ''}` }, ...today.map(({ game, live: on, done }) => el('a', { class: `upd-game-line has-league${on ? ' live' : ''}`, href: `#/updates/sports/${encodeURIComponent(game.id)}`, 'aria-label': `${game.away?.abbr ?? ''} at ${game.home?.abbr ?? ''}: open this game` },
@@ -151,7 +152,7 @@ export function updatesCard() {
   } else {
     let line = 'Open to see your teams'; let sub = '';
     if (g) { const { game } = g; line = `${side(game.away)} @ ${side(game.home)}`; sub = (g.live ? `🔴 ${game.detail || 'Live'}` : game.completed ? `Final · ${dayOf(game.date)}` : `${dayOf(game.date)} ${timeOf(game.date)}`) + (game.tv && !game.completed ? ` · 📺 ${game.tv}` : ''); }
-    sports = row('🏆', g?.live ? 'Sports · Live' : 'Sports', line, sub, g?.live ? 'live' : '');
+    sports = row('sports', g?.live ? 'Sports · Live' : 'Sports', line, sub, g?.live ? 'live' : '');
     if (g?.game?.id) sports.href = `#/updates/sports/${encodeURIComponent(g.game.id)}`;
   }
   // (Each line opens its own tab of the Updates page; the heading, the page as it was left.)
@@ -206,8 +207,8 @@ export async function recentStrip(urls, only = null) {
       let src = r.thumb ?? null;
       if (!src && r.blob) { src = URL.createObjectURL(r.blob); urls.push(src); }
       return el('a', { class: 'recent-item', href: r.href, 'aria-label': `Continue in ${r.name}` },
-        src ? el('img', { class: 'recent-pic', src, alt: '' }) : el('span', { class: 'recent-pic recent-icon', 'aria-hidden': 'true', text: r.icon }),
-        el('span', { class: 'recent-name small', text: `${r.icon} ${r.name}` }),
+        src ? el('img', { class: 'recent-pic', src, alt: '' }) : appIcon(r.href.replace(/^#\//, '').split(/[/?]/)[0], 'recent-pic recent-icon'),
+        el('span', { class: 'recent-name small', text: r.name }),
         el('span', { class: 'recent-when small muted', text: ago(r.at) }));
     })));
 }

@@ -19,7 +19,8 @@
     "icons": "node scripts/make-icons.js",
     "precache": "node scripts/build-precache.js",
     "vendor": "node scripts/vendor-web.js && node scripts/build-precache.js",
-    "test:web": "node --test --test-reporter=spec \"test/browser/*.e2e.js\""
+    "test:web": "node --test --test-reporter=spec \"test/browser/*.e2e.js\"",
+    "ui-icons": "node scripts/build-ui-icons.mjs"
   },
   "engines": {
     "node": ">=22.13"
@@ -35,6 +36,7 @@
     "@tesseract.js-data/eng": "^1.0.0",
     "@vladmandic/face-api": "^1.7.15",
     "axe-core": "^4.10.3",
+    "lucide-static": "0.460.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.3.289",
     "tesseract.js": "^7.0.0",

@@ -1,6 +1,7 @@
 // Command Center PWA shell: home screen of apps, hash routing, service worker updates.
 // No build step; every module is plain ES modules served from this folder.
 
+import { appIcon } from './lib/icon.js';
 import { $, el, store, cssReady } from './lib/dom.js';
 import { APPS, FILES_APPS, CATEGORIES, redirect, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, catOf, isHidden, isLocked } from './apps/index.js';
 import { isOpen as hiddenOpen } from './lib/hidden-lock.js';
@@ -43,7 +44,7 @@ function renderHome() {
   let apps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => !isHidden(a.id, hidden)); if (sortByUse()) apps = byUse(apps);
   const hiddenApps = homeApps(store.json(HOME_ORDER_KEY, null)).filter((a) => isHidden(a.id, hidden));
   const tile = (a) => el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name },
-    el('span', { class: `app-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }),
+    appIcon(a),
     el('span', { class: 'app-name', text: a.name }),
     // (While editing: ✕ hides it from the home screen, ⭐ puts it in the Dock.)
     editing ? el('button', { type: 'button', class: 'tile-act tile-hide', 'aria-label': `Hide ${a.name}`, text: '✕', onclick: (e) => { e.preventDefault(); e.stopPropagation(); setHidden(a.id, true); } }) : null,
@@ -51,7 +52,7 @@ function renderHome() {
   const grid = $('#app-grid'); grid.classList.toggle('editing', editing);
   grid.replaceChildren(...[
     editing ? el('div', { class: 'home-edit-bar' }, el('span', { class: 'small muted', text: 'Drag apps to move them, into any category. ✕ hides one, ⭐ puts it in the Dock.' }), el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: () => setEditing(false) })) : null,
-    editing && hiddenApps.length ? el('div', { class: 'home-hidden', 'aria-label': 'Hidden apps' }, el('span', { class: 'small muted', text: 'Hidden:' }), ...hiddenApps.map((a) => el('button', { type: 'button', class: 'btn small', 'aria-label': `Show ${a.name}`, text: `+ ${a.icon} ${a.name}`, onclick: () => setHidden(a.id, false) }))) : null,
+    editing && hiddenApps.length ? el('div', { class: 'home-hidden', 'aria-label': 'Hidden apps' }, el('span', { class: 'small muted', text: 'Hidden:' }), ...hiddenApps.map((a) => el('button', { type: 'button', class: 'btn small', 'aria-label': `Show ${a.name}`, onclick: () => setHidden(a.id, false) }, '+ ', appIcon(a, 'st-mini-icon'), ` ${a.name}`))) : null,
     ...CATEGORIES.filter((c) => c.id !== 'updates').map((c) => {
       const mine = apps.filter((a) => catOf(a, moved) === c.id);
       // (While editing, empty categories show too, so an app can be put in one.)
@@ -72,7 +73,7 @@ function dockPicker(app) {
   const close = () => box.remove();
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
   box.append(el('div', { class: 'home-dock-pick-card card' },
-    el('strong', { text: `${app.icon} ${app.name} in the Dock: which place?` }),
+    el('strong', { text: `${app.name} in the Dock: which place?` }),
     el('div', { class: 'home-dock-pick-slots' }, fav.map((id, i) => { const was = APPS.find((a) => a.id === id); return el('button', { type: 'button', class: `btn${id === app.id ? ' primary' : ''}`, 'aria-label': `${names[i]} (now ${was?.name ?? 'empty'})`, text: `${names[i]} · ${was ? `${was.icon} ${was.name}` : 'empty'}`, onclick: () => { setFavorite(APPS, i, app.id); window.dispatchEvent(new Event('cc-dock')); close(); scheduleLayoutSync(); } }); })),
     el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: close })));
   document.body.append(box);
@@ -187,7 +188,7 @@ async function showScene(app) {
   const key = app ? (scenes ??= await import('./lib/scenes.js').catch(() => null))?.sceneKey(app.id, location.hash) ?? null : null;
   if (key) document.body.dataset.scene = key; else delete document.body.dataset.scene;
   document.querySelector('#view-app > .scene-banner')?.remove();
-  const b = key ? scenes.banner(key, app.id === 'updates' ? key.charAt(0).toUpperCase() + key.slice(1) : app.name) : null; if (b) $('#app-host').before(b);
+  const b = key ? scenes.banner(key, app.id === 'updates' ? key.charAt(0).toUpperCase() + key.slice(1) : app.name, app.id === 'updates' ? key : app.id) : null; if (b) $('#app-host').before(b);
 }
 /** Load a tool/app module and mount it; returns { id, unmount } (unmount may be null). */
 async function mountInto(host, entry, id) {
@@ -241,7 +242,7 @@ $('#versions').addEventListener('click', (e) => { if (e.target === e.currentTarg
 // (Admin, from Home: straight to Storage (the Vault) or Apps (Socials' accounts), each behind its own password.)
 $('#home-admin').addEventListener('click', () => {
   const dlg = el('dialog', { class: 'ed-dialog admin-pick', 'aria-label': 'Admin' }, el('form', { method: 'dialog', class: 'sheet' },
-    el('div', { class: 'card-head' }, el('h2', { text: '🔐 Admin' }), el('button', { class: 'icon-btn', 'aria-label': 'Close', text: '✕' })),
+    el('div', { class: 'card-head' }, el('h2', { text: 'Admin' }), el('button', { class: 'icon-btn', 'aria-label': 'Close', text: '✕' })),
     el('p', { class: 'small muted', text: 'Each asks for its own password (or Face ID).' }),
     el('div', { class: 'admin-choices' },
       el('a', { class: 'btn primary admin-choice', href: '#/hidden', onclick: () => dlg.close() }, el('strong', { text: '🗄️ Storage' }), el('span', { class: 'small', text: 'The Vault' })),

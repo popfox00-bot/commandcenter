@@ -1997,9 +1997,17 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
 
 ## Each app's look
 
-Every app has its own look (`web/lib/scenes.js`, `scenes.css`): a banner along its top with its own illustration
-(inline SVG), its name and what it's for, and a backdrop behind it, faint enough to read over (stronger in dark mode).
-On a computer the backdrops show inside the monitors.
+Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the
+desk's monitors, Settings and the Vault, and its banner. The icons are clean line icons (Lucide, ISC License; only
+the ones used are bundled, in `web/lib/icons.js`, made by `npm run ui-icons` from `lucide-static`), drawn in white on
+the app's colour (`lib/icon.js`: `icon(name)`, `appIcon(app)`; colours via a CSS custom property, so the strict CSP
+holds). One palette: deep, even-toned colours that white reads clearly on (at least 3:1, checked by a test), kept
+apart within each category. The top bar's buttons and the Updates card use the same icons. (The emojis inside the
+apps are next.)
+
+Every app also has its own look (`web/lib/scenes.js`, `scenes.css`): a banner along its top with its icon, its name
+and what it's for, in its colour, and a backdrop behind it, faint enough to read over (stronger in dark mode). On a
+computer the backdrops show inside the monitors.
 - **Productivity:** Notes a legal pad, Files a light table, Draw a canvas, Units a blueprint, Clock a night sky,
   Calculator brushed metal, Garage a workshop pegboard, Law School a wood-panelled library, World an old map, Storage a
   server rack, Settings a control panel.
@@ -2011,6 +2019,29 @@ On a computer the backdrops show inside the monitors.
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
 swung open once it's unlocked, and its apps (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
+
+## Email and Mail
+
+Off until you set it up; only what you choose leaves the phone, and only to your own address. Both go through your
+Saved Files script (`apps-script/saved-files.gs`, version 6), so there's no other server and no other sign-in.
+
+- **Email reminders.** Each Calendar event has *Email me a reminder* (when it starts, 15 minutes, 1 hour, 1 day or 1
+  week before; all-day events at 8 am). Settings → **Email** also emails the kinds of app reminders you tick (Bills,
+  warranties, Garage, Law School, Plants, Parking, the Clock timer). The phone sends the next 30 days' reminders (a
+  title, when and where; an event's notes stay on the phone) to the script when they change (and once a day), and
+  the script emails each to the address of the Google account it runs as, at its time, from a 5-minute timer it sets
+  up itself, so they arrive with the phone off. It never takes an address from the phone. They're listed in the
+  spreadsheet's "Email reminders" sheet. *Send a test email* checks it all (`lib/mail-core.js`, `lib/mail.js`).
+- **Mail** (Productivity; `web/apps/mail/`): your Gmail, read-only: Inbox, Unread, Starred, Sent and All mail,
+  Gmail's own search (from:, subject:, has:attachment…), and each conversation as plain text (links open in a new
+  tab; quoted replies folded; pictures and trackers never loaded; attachments named, opened in Gmail). Nothing is
+  sent, changed, marked read or deleted. Other inboxes show if Gmail collects them (Gmail → Settings → Accounts →
+  Check mail from other accounts). The last inbox loaded is kept on the phone to look at offline.
+- **Setting up the script (once):** paste the new `saved-files.gs` over the old; in Project Settings tick "Show
+  appsscript.json manifest file in editor" and replace `appsscript.json` with `apps-script/appsscript.json` (keep your
+  own `timeZone` line), which turns on Gmail with read-only access and lists exactly what the script may do (your
+  Drive folder, its spreadsheet, send email as you, run on a timer, read Gmail, know your address); run `setup` once
+  and allow it; then Deploy → Manage deployments → ✎ → New version. The URL and access key stay the same.
 
 ## Reminders
 

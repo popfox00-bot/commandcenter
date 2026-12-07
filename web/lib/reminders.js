@@ -82,6 +82,8 @@ async function show(r) {
 
 /** Check now: show what's due, keep the rest for later (timers here, and the list for the service worker). */
 export async function refresh(now = Date.now()) {
+  // (Email reminders, when any are set up: sent to the Saved Files script in the background (lib/mail.js).)
+  if (store.get('cc.mail') || store.get('cc.mail.events') || store.get('cc.mail.synced')) import('./mail.js').then((m) => m.syncSoon()).catch(() => {});
   const prefs = settings(); for (const t of timers) clearTimeout(t); timers = [];
   if (!prefs.on) { banner = []; await idb.set(SCHEDULE, []); globalThis.dispatchEvent?.(new Event('cc-reminders')); return []; }
   const { scheduleOf } = await import('../apps/garage/garage-core.js').catch(() => ({ scheduleOf: null }));

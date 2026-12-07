@@ -21,12 +21,26 @@
  *
  * Updating this script later: paste the new version over the old, save, then Deploy → Manage
  * deployments → ✎ (edit) → Version: New version → Deploy. The web app URL and the key stay the same.
+ *
+ * Email (version 6), optional:
+ *   - Reminders by email: the phone sends the reminders you chose to have emailed (their titles and times), and
+ *     this script emails them to YOUR OWN address (the Google account it runs as; it never sends to anyone else)
+ *     at their time, from a 5-minute timer it sets up itself, so they arrive even with the phone off. They're kept
+ *     in the spreadsheet's "Email reminders" sheet.
+ *   - Your inbox, read-only: the Mail app lists and opens your Gmail conversations. Nothing is sent, changed,
+ *     marked read or deleted. (Other accounts show too if Gmail already collects them: Gmail → Settings →
+ *     Accounts → Check mail from other accounts.)
+ *   To turn these on: Project Settings (⚙) → tick "Show appsscript.json manifest file in editor", open
+ *   appsscript.json and replace it with the one beside this file in the repository (keep your own "timeZone"
+ *   line), save, run `setup` once more and allow the new access (send email as you, read your Gmail, run on a
+ *   timer), then deploy a new version as above. The manifest turns on Gmail's read-only access.
  */
 
-const VERSION = 5; // 2: uploads can go into a subfolder (the Decryption kit). 3: folders (list, make, rename, delete, move files). 4: move folders. 5: Drive's space (quota)
+const VERSION = 6; // 2: uploads can go into a subfolder (the Decryption kit). 3: folders (list, make, rename, delete, move files). 4: move folders. 5: Drive's space (quota). 6: email reminders to yourself; your Gmail, read-only
 
 const KEY_PROPERTY = 'SAVED_FILES_KEY';
 const LOG_SHEET = 'Saved Files';
+const REMIND_SHEET = 'Email reminders';
 const MAX_BYTES = 25 * 1024 * 1024; // Apps Script handles requests up to ~50 MB; base64 adds a third
 
 /** Run once from the editor: makes the access key (and the log sheet). */
@@ -66,6 +80,11 @@ function doPost(e) {
       // (How much of your Drive is used and how much it holds, for the app's storage bar. A limit of -1 or 0:
       // unlimited, as some Workspace accounts are.)
       case 'quota': return json_({ ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit() });
+      // (Email, version 6: reminders emailed to you at their time; a test one now; your Gmail, read-only.)
+      case 'remindSync': return json_(Object.assign({ ok: true }, remindSync_(req.reminders)));
+      case 'remindTest': return json_({ ok: true, to: remindTest_() });
+      case 'inbox': return json_(Object.assign({ ok: true }, inbox_(req)));
+      case 'thread': return json_({ ok: true, thread: thread_(req.id) });
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -290,4 +309,126 @@ function same_(a, b) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ---- Email (version 6) ----
+
+/** Your own address: the account this script runs as. Reminders only ever go here. */
+function me_() { return Session.getEffectiveUser().getEmail(); }
+
+function remindSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(REMIND_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(REMIND_SHEET);
+    sheet.appendRow(['ID', 'Send at', 'Subject', 'Body', 'Sent']);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/** The 5-minute timer that sends reminders (made once). */
+function ensureTimer_() {
+  const has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'sendReminders'; });
+  if (!has) ScriptApp.newTrigger('sendReminders').timeBased().everyMinutes(5).create();
+}
+
+/**
+ * The reminders to email, as the phone has them now: [{ id, at (ms), subject, body }]. Ones not sent yet are
+ * replaced by these; ones already sent are kept (for 60 days) so they aren't sent again. → { count, to }.
+ */
+function remindSync_(list) {
+  if (!Array.isArray(list) || list.length > 500) throw new Error('Bad reminders');
+  const clean = list.map(function (r) {
+    const at = Number(r && r.at);
+    if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 200 || !isFinite(at)) throw new Error('Bad reminder');
+    return { id: r.id, at: at, subject: String(r.subject || 'Reminder').slice(0, 200), body: String(r.body || '').slice(0, 4000) };
+  });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sheet = remindSheet_(); const rows = sheet.getDataRange().getValues().slice(1);
+    const old = Date.now() - 60 * 86400000;
+    const sent = rows.filter(function (r) { return r[4] instanceof Date && r[4].getTime() > old; });
+    const sentIds = {}; sent.forEach(function (r) { sentIds[r[0] + '@' + new Date(r[1]).getTime()] = true; });
+    const fresh = clean.filter(function (r) { return r.at > Date.now() - 10 * 60000 && !sentIds[r.id + '@' + r.at]; })
+      .map(function (r) { return [r.id, new Date(r.at), r.subject, r.body, '']; });
+    const all = sent.concat(fresh);
+    if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).clearContent();
+    if (all.length) sheet.getRange(2, 1, all.length, 5).setValues(all);
+    if (fresh.length) ensureTimer_();
+    return { count: fresh.length, to: me_() };
+  } finally { lock.releaseLock(); }
+}
+
+/** Run by the timer every 5 minutes: each reminder whose time has come (in the last day) is emailed to you, once. */
+function sendReminders() {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try {
+    const sheet = remindSheet_(); const last = sheet.getLastRow(); if (last < 2) return;
+    const values = sheet.getRange(2, 1, last - 1, 5).getValues(); const now = Date.now(); const to = me_();
+    values.forEach(function (r, i) {
+      const at = r[1] instanceof Date ? r[1].getTime() : NaN;
+      if (r[4] || !isFinite(at) || at > now || at < now - 86400000) return;
+      MailApp.sendEmail({ to: to, subject: r[2], body: r[3] + '\n\n— Command Center', name: 'Command Center' });
+      sheet.getRange(i + 2, 5).setValue(new Date());
+    });
+  } finally { lock.releaseLock(); }
+}
+
+/** A test email to you now. → your address. */
+function remindTest_() {
+  const to = me_();
+  MailApp.sendEmail({ to: to, subject: 'Command Center: test email', body: 'Email reminders work. They come to this address only.\n\n— Command Center', name: 'Command Center' });
+  return to;
+}
+
+function gmail_() {
+  if (typeof Gmail === 'undefined') throw new Error('Gmail isn\'t turned on for this script yet: replace appsscript.json as the script\'s notes say, run setup, and deploy a new version.');
+  return Gmail;
+}
+function header_(headers, name) {
+  const h = (headers || []).filter(function (x) { return String(x.name).toLowerCase() === name.toLowerCase(); })[0];
+  return h ? String(h.value) : '';
+}
+
+/** Your conversations: { q (Gmail search, default the inbox), page (from `next`), max (≤ 50) } → { threads, next, total }. */
+function inbox_(req) {
+  const g = gmail_(); const q = String(req.q || 'in:inbox').slice(0, 300); const max = Math.max(1, Math.min(50, Number(req.max) || 25));
+  const opts = { q: q, maxResults: max }; if (req.page) opts.pageToken = String(req.page).slice(0, 200);
+  const res = g.Users.Threads.list('me', opts);
+  const threads = (res.threads || []).map(function (t) {
+    const full = g.Users.Threads.get('me', t.id, { format: 'metadata', metadataHeaders: ['From', 'Subject', 'Date'] });
+    const msgs = full.messages || []; const first = msgs[0] || {}; const lastMsg = msgs[msgs.length - 1] || {};
+    const labels = {}; msgs.forEach(function (m) { (m.labelIds || []).forEach(function (l) { labels[l] = true; }); });
+    return { id: t.id, subject: header_(first.payload && first.payload.headers, 'Subject'), from: header_(lastMsg.payload && lastMsg.payload.headers, 'From'),
+      date: Number(lastMsg.internalDate) || 0, snippet: String(t.snippet || lastMsg.snippet || ''), count: msgs.length, unread: !!labels.UNREAD, starred: !!labels.STARRED };
+  });
+  return { threads: threads, next: res.nextPageToken || '', total: Number(res.resultSizeEstimate) || threads.length };
+}
+
+function decode_(data) { return Utilities.newBlob(Utilities.base64DecodeWebSafe(String(data))).getDataAsString('UTF-8'); }
+function textOf_(html) {
+  return String(html).replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|li|h\d)>/gi, '\n')
+    .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '\'')
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+/** A message's words (its plain text, else its HTML as text) and its attachments' names. */
+function body_(part, out) {
+  if (!part) return out;
+  const type = String(part.mimeType || '');
+  if (part.filename) out.files.push(part.filename);
+  else if (type === 'text/plain' && part.body && part.body.data && !out.plain) out.plain = decode_(part.body.data);
+  else if (type === 'text/html' && part.body && part.body.data && !out.html) out.html = decode_(part.body.data);
+  (part.parts || []).forEach(function (p) { body_(p, out); });
+  return out;
+}
+/** One conversation, read-only (nothing is marked read): { id, subject, messages: [{ from, to, cc, date, text, files }] }. */
+function thread_(id) {
+  if (!/^[0-9a-f]{6,40}$/i.test(String(id || ''))) throw new Error('Bad conversation');
+  const t = gmail_().Users.Threads.get('me', String(id), { format: 'full' }); const msgs = t.messages || [];
+  return { id: t.id, subject: header_(msgs[0] && msgs[0].payload && msgs[0].payload.headers, 'Subject'), messages: msgs.map(function (m) {
+    const h = (m.payload && m.payload.headers) || []; const b = body_(m.payload, { plain: '', html: '', files: [] });
+    return { id: m.id, from: header_(h, 'From'), to: header_(h, 'To'), cc: header_(h, 'Cc'), date: Number(m.internalDate) || 0, text: (b.plain || textOf_(b.html)).slice(0, 100000), files: b.files };
+  }) };
 }

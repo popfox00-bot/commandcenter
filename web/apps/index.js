@@ -42,6 +42,7 @@ export const APPS = [
   { id: 'bills', name: 'Bills', icon: '🧾', tint: 'amber', note: 'Bills · Subscriptions · Due dates', href: '#/bills', cat: 'productivity', load: () => import('./bills/bills.js') },
   { id: 'inventory', name: 'Inventory', icon: '📦', tint: 'slate', note: 'What you own · Warranties', href: '#/inventory', cat: 'productivity', load: () => import('./inventory/inventory.js') },
   { id: 'language', name: 'Language', icon: '🗣️', tint: 'blue', note: 'Translate offline · Learn', href: '#/language', cat: 'productivity', load: () => import('./language/language.js') },
+  { id: 'mail', name: 'Mail', icon: '✉️', tint: 'blue', note: 'Your Gmail · Read-only', href: '#/mail', cat: 'productivity', load: () => import('./mail/mail.js') },
   { id: 'rap', name: 'Rap', icon: '🎤', tint: 'purple', note: 'Write · Rhymes · Saved Songs', href: '#/rap', cat: 'creativity', load: () => import('./rap/rap.js') },
   { id: 'socials', name: 'Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Feed', href: '#/socials', cat: 'creativity', load: () => import('./socials/socials.js') },
   { id: 'shopping', name: 'Shopping', icon: '🛒', tint: 'teal', note: 'Where to buy anything · Where to eat', href: '#/shopping', cat: 'creativity', load: () => import('./shopping/shopping.js') },

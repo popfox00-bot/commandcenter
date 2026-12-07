@@ -137,7 +137,7 @@ test('the decryption kit goes into a "Decryption" folder (saved again, it replac
   const G = google();
   const key = G.g.setup();
   const api = savedFiles({ url: 'https://script.google.com/macros/s/x/exec', key }, { fetch: G.fetch });
-  assert.deepEqual(await api.info(), { folder: 'Command Center', version: 5 });
+  assert.deepEqual(await api.info(), { folder: 'Command Center', version: 6 });
   // (Version 5: the Drive's space, for Settings → Storage.)
   assert.deepEqual(await api.quota(), { used: 6 * 2 ** 30, limit: 15 * 2 ** 30 });
   const kitFiles = { 'decrypt.html': '<!doctype html>', 'decrypt.py': 'print(1)', 'FORMAT.md': '# format' };

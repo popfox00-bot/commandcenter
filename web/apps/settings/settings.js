@@ -5,6 +5,7 @@
 // phone, how much room it takes, and clearing what can go), Diagnostics, and the way into Jobs.
 // Route: #/settings (#/settings/saved and the like: that card opened).
 
+import { appIcon } from '../../lib/icon.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, isHidden } from '../index.js';
 import { sortByUse, setSortByUse, usageList, resetUsage, timeText } from '../../lib/usage.js';
@@ -73,7 +74,7 @@ export function mount(host) {
     homeList.replaceChildren(...apps.map((a) => {
       const off = isHidden(a.id, hidden);
       return el('li', { class: `st-home-row${off ? ' st-home-hidden' : ''}`, 'data-id': a.id },
-        el('span', { class: `app-icon st-home-icon tint-${a.tint}`, 'aria-hidden': 'true', text: a.icon }),
+        appIcon(a, 'st-home-icon'),
         el('span', { class: 'st-home-text' }, el('strong', { class: 'st-home-name', text: a.name }), off ? el('span', { class: 'small muted', text: 'Hidden from the home screen' }) : null),
         el('button', { type: 'button', class: 'st-home-show', role: 'switch', 'aria-checked': String(!off), 'aria-label': `Show ${a.name} on the home screen`, onclick: () => setShown(a.id, off) }, el('span', { class: 'st-switch-knob', 'aria-hidden': 'true' })),
         dragHandle(a.name));
@@ -128,6 +129,30 @@ export function mount(host) {
   });
 
   // 🔔 Reminders: Garage maintenance coming due, Law School deadlines, the Clock timer (lib/reminders.js).
+  // ---- ✉ Email: reminders emailed to you by your Saved Files script (version 6), and which app reminders too ----
+  function emailBody() {
+    const box = el('div', { class: 'st-email' });
+    const draw = async () => {
+      const [{ getConfig, savedFiles }, mc, m] = await Promise.all([import('../../lib/saved-files.js'), import('../../lib/mail-core.js'), import('../../lib/mail.js')]);
+      const cfg = getConfig(); const p = m.prefs(); const status = el('p', { class: 'small', role: 'status', 'aria-live': 'polite' });
+      const last = store.json(mc.SYNCED, null);
+      const kinds = el('div', { class: 'st-email-kinds', role: 'group', 'aria-label': 'Also email these reminders' }, mc.KINDS.map(([k, label]) => {
+        const c = el('input', { type: 'checkbox', checked: p.kinds.includes(k) ? true : null, 'aria-label': label });
+        c.addEventListener('change', async () => { const now = m.prefs(); now.kinds = c.checked ? [...new Set([...now.kinds, k])] : now.kinds.filter((x) => x !== k); m.setPrefs(now); status.textContent = 'Saving…'; try { const r = await m.syncEmail({ force: true }); status.textContent = r.sent ? `Saved: ${r.count} coming up will be emailed to ${r.to}.` : r.skipped === 'Saved Files isn\'t connected' ? 'Connect Saved Files first.' : 'Saved.'; } catch (e) { status.textContent = `Couldn't reach your script: ${e.message}`; } });
+        return el('label', { class: 'st-check' }, c, ` ${label}`); }));
+      box.replaceChildren(...[
+        el('p', { class: 'small muted', text: 'Reminders by email, sent by your own Saved Files script to your own address, at their time, even with this phone off. Only what you choose leaves the phone: a reminder\'s title, when, and where. Each Calendar event has its own "Email me a reminder". Your inbox can be read in the Mail app.' }),
+        cfg ? null : el('p', { class: 'small warn-text', text: 'Connect Saved Files first (Settings → Saved Files): email goes through its script.' }),
+        el('p', { class: 'small', text: last ? `Last sent to your script ${new Date(last.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}: ${last.count} coming up${last.to ? `, to ${last.to}` : ''}.` : 'Nothing has been sent to your script yet.' }),
+        el('h4', { class: 'st-sub', text: 'Also email these reminders' }), kinds,
+        el('div', { class: 'row wrap' },
+          el('button', { type: 'button', class: 'btn small-btn', disabled: !cfg, text: 'Send a test email', onclick: async () => { status.textContent = 'Sending…'; try { const v = await savedFiles(cfg).info(); if (v.version < mc.NEEDS_VERSION) { status.textContent = `Your script is version ${v.version}: email needs version ${mc.NEEDS_VERSION}. Update it (apps-script/saved-files.gs and appsscript.json) and deploy a new version.`; return; } const to = await savedFiles(cfg).remindTest(); status.textContent = `Sent to ${to}. Check your inbox.`; } catch (e) { status.textContent = `Couldn't send: ${e.message}`; } } }),
+          el('button', { type: 'button', class: 'btn small-btn ghost', disabled: !cfg, text: 'Send reminders now', onclick: async () => { status.textContent = 'Sending…'; try { const r = await m.syncEmail({ force: true }); status.textContent = r.sent ? `${r.count} coming up will be emailed to ${r.to}.` : r.skipped; } catch (e) { status.textContent = `Couldn't reach your script: ${e.message}`; } } })),
+        status].filter(Boolean));
+    };
+    draw(); return box;
+  }
+
   function remindersBody() {
     const box = el('div', { class: 'st-rem' });
     const draw = async () => {
@@ -205,7 +230,7 @@ export function mount(host) {
     fill(usageBox,
       el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Home screen order' }, [[true, '📊 Most used first'], [false, '✋ My order']].map(([v, t]) => el('button', { type: 'button', role: 'radio', class: `seg${on === v ? ' active' : ''}`, 'aria-checked': String(on === v), text: t, onclick: () => { setSortByUse(v); drawUsage(); } }))),
       el('p', { class: 'small muted', text: on ? 'Each category puts the apps you open most, and spend the most time in, first. An open counts after 5 seconds in the app; time counts only while it\'s on screen and you\'re using it (not idle for 90 seconds, not in the background). Counted on this phone only. Dragging an app into place switches to your own order.' : 'Your own order, as dragged below (or on the home screen).' }),
-      list.length ? el('ol', { class: 'st-usage-list', 'aria-label': 'Most used apps' }, list.slice(0, 10).map((u) => el('li', {}, el('span', { text: `${name(u.id)?.icon ?? ''} ${name(u.id)?.name ?? u.id}` }), el('span', { class: 'small muted', text: `${u.opens} open${u.opens === 1 ? '' : 's'}${u.ms ? ` · ${timeText(u.ms)}` : ''}` })))) : el('p', { class: 'small muted', text: 'Nothing counted yet.' }),
+      list.length ? el('ol', { class: 'st-usage-list', 'aria-label': 'Most used apps' }, list.slice(0, 10).map((u) => el('li', {}, el('span', { class: 'st-dock-name' }, appIcon(u.id, 'st-mini-icon'), name(u.id)?.name ?? u.id), el('span', { class: 'small muted', text: `${u.opens} open${u.opens === 1 ? '' : 's'}${u.ms ? ` · ${timeText(u.ms)}` : ''}` })))) : el('p', { class: 'small muted', text: 'Nothing counted yet.' }),
       list.length ? el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Reset what\'s been counted', onclick: () => { if (!confirm('Forget how much each app has been used?')) return; resetUsage(); drawUsage(); } }) : null);
   };
   drawUsage();
@@ -269,7 +294,7 @@ export function mount(host) {
   function drawDock() {
     const fav = dockFavorites(APPS, undefined, 8); const choices = dockChoices(APPS);
     const slot = (i, label) => {
-      const sel = el('select', { class: 'st-dock-sel', 'aria-label': label }, choices.map((a) => el('option', { value: a.id, text: `${a.icon} ${a.name}` })));
+      const sel = el('select', { class: 'st-dock-sel', 'aria-label': label }, choices.map((a) => el('option', { value: a.id, text: a.name })));
       sel.value = fav[i] ?? '';
       sel.addEventListener('change', () => { setFavorite(APPS, i, sel.value); window.dispatchEvent(new Event('cc-dock')); drawDock(); });
       const a = APPS.find((x) => x.id === fav[i]);
@@ -286,7 +311,7 @@ export function mount(host) {
         const sel = el('select', { 'aria-label': `Dock in ${a.name}` }, el('option', { value: 'shown', text: 'Shown' }), el('option', { value: 'tucked', text: 'Tucked away' }));
         sel.value = dockTucked(a.id) ? 'tucked' : 'shown';
         sel.addEventListener('change', () => { setDockTucked(a.id, sel.value === 'tucked'); window.dispatchEvent(new Event('cc-dock')); });
-        return el('label', { class: 'st-dock-mode' }, el('span', { text: `${a.icon} ${a.name}` }), sel);
+        return el('label', { class: 'st-dock-mode' }, el('span', { class: 'st-dock-name' }, appIcon(a, 'st-mini-icon'), a.name), sel);
       })));
   }
   drawDock();
@@ -300,6 +325,7 @@ export function mount(host) {
     { id: 'saved', title: 'Saved Files', body: () => inner(savedFilesSettings()) },
     { id: 'storage', title: 'Storage', body: () => inner(storageSettings()) },
     { id: 'reminders', title: 'Reminders', body: () => remindersBody() },
+    { id: 'email', title: 'Email', body: () => emailBody() },
     { id: 'voice', title: 'Voice', body: () => voiceBody() },
     { id: 'diagnostics', title: 'Diagnostics', body: () => diagSection },
     { id: 'suggest', title: 'Suggest Improvements', body: () => sugBody },

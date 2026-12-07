@@ -12,7 +12,7 @@ test('every app has its scene (Socials keeps its own), with a backdrop in scenes
   const missing = APPS.filter((a) => a.load && !own.has(a.id) && !sceneKey(a.id, `#/${a.id}`)).map((a) => a.id);
   assert.deepEqual(missing, []);
   const css = readFileSync(new URL('../web/lib/scenes.css', import.meta.url), 'utf8');
-  for (const k of Object.keys(SCENES)) { assert.match(css, new RegExp(`\\[data-scene="${k}"\\]`), `${k}: a backdrop`); if (k !== 'hidden') assert.match(SCENES[k].art, /^<svg/, `${k}: a picture`); assert.ok(SCENES[k].tag.length > 5); }
+  for (const k of Object.keys(SCENES)) { assert.match(css, new RegExp(`\\[data-scene="${k}"\\]`), `${k}: a backdrop`); assert.ok(SCENES[k].tag.length > 5); }
   assert.equal(sceneKey('updates', '#/updates/sports'), 'sports'); assert.equal(sceneKey('updates', '#/updates/weather'), 'weather'); assert.equal(sceneKey('updates', '#/updates'), 'calendar');
   assert.equal(sceneKey('mapart'), 'minecraft'); assert.equal(sceneKey('socials'), null);
   assert.ok(!APPS.some((a) => a.id === 'magic'), 'no Magic'); assert.deepEqual(APPS.filter((a) => a.parent === 'hidden').map((a) => a.id).sort(), ['downloads', 'fashion', 'fm', 'reader', 'refill', 'saved']);

@@ -6,6 +6,7 @@
 // It can be tucked away: a small Command logo at the bottom left opens it, and closes it again. Each app keeps
 // its own choice (tap the logo in it, or Settings → Dock → Show the Dock in…); Socials starts tucked away.
 
+import { appIcon } from './icon.js';
 import { el, store } from './dom.js';
 
 export const DOCK_KEY = 'cc.dock';
@@ -57,7 +58,7 @@ export function setFavorite(apps, slot, id) {
 }
 
 /** A small rounded-square icon for an app (its tint and emoji). */
-export const dockIcon = (a, extra = '') => el('span', { class: `dock-icon app-icon tint-${a.tint}${extra}`, 'aria-hidden': 'true', text: a.icon });
+export const dockIcon = (a, extra = '') => appIcon(a, `dock-icon${extra}`);
 
 /**
  * The Dock, in `host` (the page's body): returns { draw(current app id) }. `apps`: the app list.

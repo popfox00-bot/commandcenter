@@ -83,8 +83,11 @@ test('Mail: the inbox, unread and starred, search, a conversation as plain text 
   assert.equal(await page.locator('.ml-row.unread').count(), 1);
   await page.getByRole('tab', { name: 'Starred' }).click(); await page.waitForFunction(() => document.querySelectorAll('.ml-row').length === 1);
   assert.deepEqual(await page.locator('.ml-subject').allTextContents(), ['Dinner Friday?']);
+  // (The folder's answer slowed down, a search sent meanwhile: the search's answer stays, whichever comes last.)
+  let slow = true; await context.route(URL_, async (r) => { const body = JSON.parse(r.request().postData()); if (slow && body.action === 'inbox' && !/order/.test(body.q)) { slow = false; await new Promise((ok) => setTimeout(ok, 800)); } return r.fallback(); });
   await page.getByRole('tab', { name: 'Inbox' }).click(); await page.getByLabel('Search mail').fill('order'); await page.getByLabel('Search mail').press('Enter');
-  await page.waitForFunction(() => document.querySelectorAll('.ml-row').length === 1);
+  await page.waitForFunction(() => document.querySelectorAll('.ml-row').length === 1); await page.waitForTimeout(1000);
+  assert.deepEqual(await page.locator('.ml-subject').allTextContents(), ['Your order shipped']);
   await page.locator('.ml-row').click(); await page.locator('.ml-msg').waitFor();
   assert.equal(await page.locator('.ml-h').textContent(), 'Your order shipped');
   assert.equal(await page.locator('.ml-body a').first().getAttribute('href'), 'https://shop.com/track/123');

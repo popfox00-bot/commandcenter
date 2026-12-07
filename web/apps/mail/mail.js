@@ -15,17 +15,21 @@ const CACHE = 'cc.mail.cache';
 
 export function mount(host) {
   const cfg = getConfig(); const api = cfg ? savedFiles(cfg) : null;
-  let filter = 'inbox'; let typed = ''; let threads = []; let next = ''; let busy = ''; let err = ''; let open = null; let offline = false; let alive = true;
+  let filter = 'inbox'; let typed = ''; let threads = []; let next = ''; let busy = ''; let err = ''; let open = null; let offline = false; let alive = true; let asked = 0;
   const root = el('div', { class: 'ml' }); host.append(root);
 
   const avatar = (from) => { const a = avatarOf(from); const n = el('span', { class: 'ml-av', 'aria-hidden': 'true', text: a.letter }); n.style.setProperty('--av', a.color); return n; };
   async function load(more = false) {
     if (!api) return; busy = more ? 'Loading more…' : 'Loading…'; err = ''; draw();
+    // (Only the newest request's answer counts: a folder tapped and then a search, the folder's answer coming last, isn't shown over the search's.)
+    const mine = ++asked;
     try {
       const r = await api.inbox({ q: queryFor(filter, typed), page: more ? next : '', max: 25 });
+      if (mine !== asked) return;
       threads = more ? [...threads, ...r.threads] : r.threads; next = r.next; offline = false;
       if (!more && filter === 'inbox' && !typed) idb.set(CACHE, { at: Date.now(), threads: threads.slice(0, 50) }).catch(() => {});
     } catch (e) {
+      if (mine !== asked) return;
       err = /Unknown action/.test(e.message) ? `Your Saved Files script needs updating to version ${NEEDS_VERSION} for Mail (see Settings → Email).` : e.message;
       if (!more && !threads.length) { const c = await idb.get(CACHE).catch(() => null); if (c?.threads?.length) { threads = c.threads; offline = true; } }
     }

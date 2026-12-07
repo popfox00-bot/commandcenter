@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "fdc60abcf05d",
+  "version": "e5cfce3736a4",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -597,7 +597,7 @@ const PRECACHE = {
     "apps/lawschool/us-states.js": "de468018b3cd",
     "apps/mail/mail-core.js": "f9706079121e",
     "apps/mail/mail.css": "562450828dfe",
-    "apps/mail/mail.js": "b155776d9dbb",
+    "apps/mail/mail.js": "26dc056772f2",
     "apps/minecraft/design-3d.js": "ddc547fc0aa5",
     "apps/minecraft/design-core.js": "9a0388815adc",
     "apps/minecraft/design.css": "758c7319c29c",

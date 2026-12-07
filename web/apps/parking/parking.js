@@ -1,8 +1,9 @@
 // Parking (Productivity): parking near a place you pick (an address or a business: a restaurant, a stadium, a
 // theatre) or near you. The five nearest open to the public, each with its kind, its walk to the place, and its
 // advertised rate when the map has one; links for live rates and booking (SpotHero, ParkWhiz, Google Maps) and
-// directions. Searches go to OpenStreetMap (free, no account); recent places and the last results stay on this device.
+// directions. 🚗 Where I parked (parking-spot.js) keeps the car's spot, a note, a photo and a meter reminder. Searches go to OpenStreetMap (free, no account); recent places and the last results stay on this device.
 import { css, el, fill, store } from '../../lib/dom.js';
+import { spotCard } from './parking-spot.js';
 import { placeUrl, placesOf, photonUrl, photonPlaces, queryVariants, rankPlaces, parkingQuery, parkingOf, OVERPASS, spotLinks, rateLinks } from './parking-core.js';
 
 css(new URL('./parking.css', import.meta.url));
@@ -102,7 +103,8 @@ export function mount(host) {
       el('button', { type: 'button', class: 'linkish small', text: 'Clear recent', onclick: () => { store.set(RECENT, '[]'); try { localStorage.removeItem(LAST); } catch { /* fine */ } drawRecent(); } })] : []);
   }
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); find(); } });
-  host.append(el('div', { class: 'park' },
+  const spot = spotCard();
+  host.append(el('div', { class: 'park' }, spot.node,
     el('section', { class: 'card park-search' }, input,
       el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn primary', text: '🔎 Find parking', onclick: find }), el('button', { type: 'button', class: 'btn', text: '📍 Near me', onclick: here })),
       status, picks),
@@ -110,5 +112,5 @@ export function mount(host) {
   drawRecent();
   // (The last search, still there offline.)
   const last = store.json(LAST, null); if (last?.place && Array.isArray(last.spots)) draw(last.place, last.spots, last.at);
-  return () => ctl?.abort();
+  return () => { ctl?.abort(); spot.stop(); };
 }

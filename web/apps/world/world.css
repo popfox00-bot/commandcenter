@@ -44,3 +44,26 @@
 .world-flag-name { font-size: .66rem; line-height: 1.15; color: var(--muted); overflow-wrap: anywhere; }
 .world-flag.got { background: color-mix(in srgb, #2fb344 22%, var(--surface)); } .world-flag.got .world-flag-name { color: var(--text); font-weight: 600; }
 .world-flag.miss { background: color-mix(in srgb, #e5484d 18%, var(--surface)); } .world-flag.miss .world-flag-name { color: var(--text); }
+/* 🧳 Trips. */
+.world-trip { display: grid; gap: 8px; }
+.world-trip h3 { margin: 6px 0 0; font-size: 1rem; }
+.world-trip-status { margin: 0; font-weight: 600; } .world-trip-status.now { color: #2f9e44; } .world-trip-status.upcoming { color: #7048e8; }
+.world-trip-dates .field { flex: 1 1 9rem; }
+.world-stops { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.world-stop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.world-stop-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #7048e8; color: #fff; font-weight: 700; font-size: .8rem; }
+.world-stop-name { min-width: 0; }
+.world-stop-date { grid-column: 2; }
+.world-stop-acts { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 2px; }
+.world-pack { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.world-pack li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px solid var(--border); }
+.world-pack li label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.world-pack li.done label { color: var(--muted); text-decoration: line-through; }
+.world-packbar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden; }
+.world-packbar span { display: block; height: 100%; border-radius: inherit; background: #2f9e44; }
+.world-triprow.now .small { color: #2f9e44; }
+.world-pack li input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; padding: 0; }
+.world-pack li label { justify-content: flex-start; text-align: left; }
+.world-triprow { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
+.world-triprow .law-row-name { white-space: normal; }
+.world-triprow .small { grid-column: 2; }

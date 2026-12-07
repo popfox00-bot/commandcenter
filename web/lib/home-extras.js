@@ -116,6 +116,7 @@ export async function nextEvent(now = new Date()) {
   return { title: next.event.title || 'Untitled', when: when(next.event), day: dayOf(`${next.date}T12:00:00`) };
 }
 
+let lastEvent = null;
 /**
  * The home screen's Updates card: one card with a line of each of Calendar, Weather and Sports (the next
  * event, the weather now, your next or live game), each opening its tab of the Updates page.
@@ -126,7 +127,10 @@ export function updatesCard() {
   const row = (icon, name, main, sub, cls = '') => el('a', { class: `upd-prev ${cls}`, href: `#/updates/${tabOf[name.split(' ·')[0]] ?? ''}`, 'aria-label': `${name.split(' ·')[0]}: ${main}` },
     el('span', { class: 'upd-prev-icon', 'aria-hidden': 'true', text: icon }),
     el('span', { class: 'upd-prev-text' }, el('span', { class: 'small muted', text: name }), el('strong', { class: 'upd-prev-main', text: main }), sub ? el('span', { class: 'small muted', text: sub }) : null));
-  const cal = row('📅', 'Calendar', 'Nothing coming up', 'Tap to add an event');
+  // (The last event read, shown at once when the card's drawn again, so it doesn't flash "Nothing coming up" while
+  // Calendar's events are read again.)
+  const calRow = (e) => (e ? row('📅', 'Calendar', e.title, `${e.day} · ${e.when}`) : row('📅', 'Calendar', 'Nothing coming up', 'Tap to add an event'));
+  let cal = calRow(lastEvent);
   const weather = row('⛅', w ? `Weather · ${w.place}` : 'Weather',
     w ? `${w.now != null ? `${w.now}° ` : ''}${w.sky}`.trim() || '—' : 'Open to see your forecast',
     w ? [w.high != null ? `H ${w.high}°` : null, w.low != null ? `L ${w.low}°` : null, w.alerts ? `⚠️ ${w.alert ?? 'Alert'}` : null].filter(Boolean).join(' · ') : '', w?.alerts ? 'alert' : '');
@@ -154,7 +158,7 @@ export function updatesCard() {
   const card = el('div', { class: 'card updates-card', role: 'group', 'aria-label': 'Updates' },
     el('a', { class: 'updates-head', href: '#/updates', 'aria-label': 'Open Updates' }, el('strong', { text: 'Updates' }), el('span', { class: 'chev', 'aria-hidden': 'true', text: '›' })),
     cal, weather, sports);
-  nextEvent().then((e) => { if (e) cal.replaceWith(row('📅', 'Calendar', e.title, `${e.day} · ${e.when}`)); }).catch(() => {});
+  nextEvent().then((e) => { const was = JSON.stringify(lastEvent); lastEvent = e ?? null; if (JSON.stringify(lastEvent) !== was) { const n = calRow(lastEvent); cal.replaceWith(n); cal = n; } }).catch(() => {});
   return card;
 }
 

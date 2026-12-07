@@ -1,15 +1,15 @@
 // Reminders, from the apps themselves (no server): Garage maintenance coming due (and overdue), Law School deadlines
-// you add to a school, and the Clock timer when it's done. Shown as notifications when allowed (Settings → 🔔
+// you add to a school, the Clock timer when it's done, and a parking meter (Parking → Where I parked) running out. Shown as notifications when allowed (Settings → 🔔
 // Reminders), else listed on the home screen. They're checked when Command Center opens or comes back, while it's
 // open (a timer the moment it ends), and, on Android with the app installed, now and then in the background.
 import { store } from './dom.js';
 import { idb } from './idb.js';
 
-export const KEY = 'cc.reminders'; // { on, garage, lawschool, clock, ahead (days) }
+export const KEY = 'cc.reminders'; // { on, garage, lawschool, clock, parking, ahead (days) }
 const SHOWN = 'cc.reminders.shown'; // { id: when shown }
 export const SCHEDULE = 'reminders.schedule'; // (in IndexedDB, for the service worker: [{ id, at, title, body, url }])
 export const SW_SHOWN = 'reminders.swshown'; // (in IndexedDB: the ones it showed, { id: when })
-export const DEFAULTS = { on: false, garage: true, lawschool: true, clock: true, ahead: 7 };
+export const DEFAULTS = { on: false, garage: true, lawschool: true, clock: true, parking: true, ahead: 7 };
 export const settings = () => ({ ...DEFAULTS, ...(store.json(KEY, {}) ?? {}) });
 export const setSettings = (s) => { store.set(KEY, JSON.stringify({ ...settings(), ...s })); refresh(); };
 const DAY = 86400000;
@@ -42,6 +42,15 @@ export function remindersFrom({ get, now = Date.now(), prefs = settings(), sched
         if (ahead) out.push({ id: `law:${s.id}:${d.id}:ahead`, at: at - ahead, title: `⚖️ ${d.label}: ${s.name}`, body: `Due ${dayOf(at)} (in ${Math.round(ahead / DAY)} days)`, url: '#/lawschool' });
         out.push({ id: `law:${s.id}:${d.id}:day`, at, title: `⚖️ ${d.label} today: ${s.name}`, body: `Due today, ${dayOf(at)}`, url: '#/lawschool' });
       }
+    }
+  }
+  // (Parking: the meter, 10 minutes before it runs out and when it does.)
+  if (prefs.parking) {
+    const p = get('cc.parking.spot'); const end = Number(p?.meterEnd);
+    if (end) {
+      const where = p.note ? ` (${String(p.note).slice(0, 40)})` : '';
+      if (end - 10 * 60000 > (p.meterSet ?? 0)) out.push({ id: `parking:${end}:soon`, at: end - 10 * 60000, title: '🅿️ Meter ends in 10 minutes', body: `Your parking${where} runs out at ${new Date(end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`, url: '#/parking' });
+      out.push({ id: `parking:${end}:end`, at: end, title: '🅿️ Your meter has run out', body: `Parking${where} ended at ${new Date(end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`, url: '#/parking' });
     }
   }
   if (prefs.clock) { const t = get('cc.clock.timer'); if (t?.end) out.push({ id: `clock:${t.end}`, at: t.end, title: '⏲️ Time\'s up', body: 'Your timer is done.', url: '#/clock' }); }

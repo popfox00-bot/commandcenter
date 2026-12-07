@@ -55,3 +55,37 @@ test('Parking (Productivity): a business searched, one picked; the five nearest 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Parking → 🚗 Where I parked: the spot kept (location, note, photo), a meter with its reminders, the walk back; kept after a reload; forgotten when you leave', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 39.7559, longitude: -104.9942, accuracy: 9 }, permissions: ['geolocation'] });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await context.route('https://**', (r) => r.abort());
+  await page.goto(`${origin}${BASE}index.html#/parking`);
+  const card = page.getByRole('region', { name: 'Where I parked' }); await card.waitFor();
+  await card.getByRole('button', { name: '📍 I parked here' }).click();
+  await card.getByText('Parked here: kept on this phone.').waitFor();
+  assert.match(await card.textContent(), /39\.75590, -104\.99420 · within about 30 ft/);
+  assert.match(await card.getByRole('link', { name: '🧭 Walk back' }).getAttribute('href'), /destination=39\.7559,-104\.9942&travelmode=walking/);
+  await card.getByLabel('Where exactly (level, row, space)').fill('Level 3, row F'); await card.getByLabel('Where exactly (level, row, space)').press('Tab');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64');
+  await card.getByLabel('A photo of the spot').setInputFiles({ name: 'spot.png', mimeType: 'image/png', buffer: png });
+  await card.getByRole('img', { name: 'Your photo of the spot' }).waitFor();
+  // A meter: an hour; its reminders scheduled (reminders on).
+  await page.evaluate(() => localStorage.setItem('cc.reminders', JSON.stringify({ on: true })));
+  await card.getByRole('button', { name: '1 h', exact: true }).click();
+  await card.getByText(/^(59 min|1 h) left · ends /).waitFor();
+  let titles = [];
+  for (let t = Date.now(); Date.now() - t < 10000 && titles.length < 2; await page.waitForTimeout(200)) titles = await page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); return ((await idb.get('reminders.schedule')) ?? []).filter((r) => r.id.startsWith('parking:')).map((r) => r.title); });
+  assert.deepEqual(titles, ['🅿️ Meter ends in 10 minutes', '🅿️ Your meter has run out']);
+  // Kept after a reload.
+  await page.reload(); await card.waitFor();
+  assert.equal(await card.getByLabel('Where exactly (level, row, space)').inputValue(), 'Level 3, row F');
+  await card.getByRole('img', { name: 'Your photo of the spot' }).waitFor();
+  await card.getByText(/ left · ends /).waitFor();
+  // Gone when you leave.
+  await card.getByRole('button', { name: 'I\'ve left: forget this spot' }).click();
+  await card.getByRole('button', { name: '📍 I parked here' }).waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem('cc.parking.spot')), null);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

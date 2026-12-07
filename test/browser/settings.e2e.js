@@ -374,8 +374,11 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
   const tiles = page.locator('#app-grid .app-tile'); await tiles.first().waitFor();
   // Four across, small.
   const prod = page.locator('.home-cat[data-cat="productivity"] .app-tile');
+  // (Measured once laid out: the home screen's styles in, on a busy machine a moment later.)
+  await page.waitForFunction(() => { const ts = [...document.querySelectorAll('.home-cat[data-cat="productivity"] .app-tile')]; return ts.length > 4 && ts[0].getBoundingClientRect().top > 0 && ts[4].getBoundingClientRect().top > ts[0].getBoundingClientRect().top; });
   const ys = await prod.evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().top)));
   assert.equal(ys.filter((y) => y === ys[0]).length, 4, `first row: ${ys}`);
+  await page.waitForFunction(() => document.querySelector('.home-cat .app-icon')?.getBoundingClientRect().width > 0); // (the home screen redrawn as it opens: measured once it's in place)
   assert.equal(await page.locator('.home-cat .app-icon').first().evaluate((e) => e.getBoundingClientRect().width), 58);
   const cat = async (id) => page.locator(`.home-cat[data-cat="${id}"] .app-name`).allTextContents();
   assert.ok((await cat('games')).includes('Games'));

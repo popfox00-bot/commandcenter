@@ -2,6 +2,7 @@
 // encrypted with your Saved Files encryption (the vault), never sent unencrypted. A photo added here goes up; one
 // added on another device (its pin came here with your layout) comes down the first time it's needed; one removed
 // is removed there too. The pins themselves (names, notes, dates) travel with your layout.
+import { mergeTrips } from './trips-core.js';
 import { idb } from '../../lib/idb.js';
 
 export const FOLDER = 'World photos';
@@ -52,7 +53,7 @@ export async function syncPhotos(api, data, { store = idb, want = null } = {}) {
   return out;
 }
 
-/** World's data from two devices made one: every pin from both (of one in both: the newer copy, with the photos of both), less the ones removed. */
+/** World's data from two devices made one (trips too: trips-core.js): every pin from both (of one in both: the newer copy, with the photos of both), less the ones removed. */
 export function mergeWorld(mine, theirs) {
   if (!theirs?.pins) return mine; if (!mine?.pins) return theirs;
   const removed = [...new Set([...(mine.removed ?? []), ...(theirs.removed ?? [])])];
@@ -66,5 +67,8 @@ export function mergeWorld(mine, theirs) {
     byId.set(p.id, { ...newer, photos });
   }
   const pins = [...byId.values()].filter((p) => !removed.includes(p.id)).map((p) => ({ ...p, photos: p.photos.filter((ph) => !removedPhotos.includes(ph.id)) }));
-  return { ...theirs, ...mine, pins, removed: removed.slice(-500), removedPhotos: removedPhotos.slice(-2000) };
+  // (Trips: each one's newer copy, less any removed on either.)
+  const removedTrips = [...new Set([...(mine.removedTrips ?? []), ...(theirs.removedTrips ?? [])])];
+  const trips = mergeTrips(mine.trips ?? [], theirs.trips ?? [], removedTrips);
+  return { ...theirs, ...mine, pins, removed: removed.slice(-500), removedPhotos: removedPhotos.slice(-2000), trips, removedTrips: removedTrips.slice(-200) };
 }

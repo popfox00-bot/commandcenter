@@ -72,3 +72,21 @@ test('ranked: the branch on the street asked for first ("Street" alone doesn\'t 
   const ranked = rankPlaces([photonPlaces({ features: [union, union] }), photonPlaces({ features: [F('Snooze', 39.80, -105.08, 'W 56th Ave', '7240', 'Arvada'), snooze] })], 'Snooze Union Station', near);
   assert.equal(ranked[0].name, 'Snooze'); assert.match(ranked[0].detail, /1701 Wynkoop/); assert.equal(ranked.filter((p) => p.name === 'Union Station').length, 1);
 });
+
+test('Where I parked: how long ago, the meter, the walk back, and its reminders', async () => {
+  const { agoText, meterState, walkLinks } = await import('../web/apps/parking/parking-spot.js');
+  const { remindersFrom } = await import('../web/lib/reminders.js');
+  assert.equal(agoText(20e3), 'just now'); assert.equal(agoText(25 * 60e3), '25 min'); assert.equal(agoText(125 * 60e3), '2 h 5 min'); assert.equal(agoText(26 * 3600e3), '1 day');
+  const now = 1_800_000_000_000;
+  assert.equal(meterState({ meterEnd: 0 }, now), null);
+  const m = meterState({ meterEnd: now + 42 * 60e3 }, now); assert.equal(m.out, false); assert.equal(m.soon, false); assert.match(m.text, /^42 min left · ends /);
+  assert.equal(meterState({ meterEnd: now + 5 * 60e3 }, now).soon, true); assert.equal(meterState({ meterEnd: now - 1 }, now).out, true);
+  assert.match(walkLinks({ lat: 1.5, lon: 2.5 })[0].url, /destination=1\.5,2\.5&travelmode=walking/);
+  const spot = { lat: 1, lon: 2, at: now - 60e3, note: 'Level 3', meterEnd: now + 60 * 60e3, meterSet: now };
+  const list = remindersFrom({ get: (k) => (k === 'cc.parking.spot' ? spot : null), now, prefs: { on: true, parking: true } });
+  assert.deepEqual(list.map((r) => [r.id, r.at - now, r.url]), [[`parking:${spot.meterEnd}:soon`, 50 * 60e3, '#/parking'], [`parking:${spot.meterEnd}:end`, 60 * 60e3, '#/parking']]);
+  assert.match(list[0].body, /Level 3/);
+  assert.equal(remindersFrom({ get: (k) => (k === 'cc.parking.spot' ? spot : null), now, prefs: { on: true, parking: false } }).length, 0, 'off in Settings');
+  // (A meter set for under 10 minutes: only the one when it runs out.)
+  assert.equal(remindersFrom({ get: () => ({ ...spot, meterEnd: now + 5 * 60e3 }), now, prefs: { parking: true } }).length, 1);
+});

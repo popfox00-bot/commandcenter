@@ -2276,9 +2276,34 @@ in the app go into Fox Games; Minecraft is its own app.
 
 ## Minecraft
 
-**Minecraft** (⛏️ on Home, under Games) holds four apps, each with a **‹ Minecraft** link back:
-**WorldAtlas** (the map), **Farms** (farm designs with 3D views), **Design** (a photo made into block art) and
-**Map Art Builder** (block art made into a Bedrock add-on that builds it in your world).
+**Minecraft** (⛏️ on Home, under Games) holds five apps, each with a **‹ Minecraft** link back:
+**WorldAtlas** (the map), **Farms** (farm designs with 3D views), **Design** (a photo made into block art),
+**Resource Packs** and **Map Art Builder** (block art made into a Bedrock add-on that builds it in your world).
+
+### Resource Packs
+
+**Resource Packs** (`web/apps/minecraft/packs.js`, rules in `packs-core.js`), for **Java** or **Bedrock**:
+
+- **Build a pack**, on the phone, from Mojang's own vanilla textures (their public `bedrock-samples`, fetched the first
+  time and kept in Cache Storage for building offline; nothing of Mojang's or anyone else's is stored in the app):
+  **Coloured netherite** (block, ingot, scrap, tools and armour, worn too: blue, purple, red, green, gold, pink or teal,
+  its shades kept), **Vivid ores** (every ore's specks brighter and more saturated, deepslate and Nether ores too),
+  **Ore outlines** (a border in each ore's colour), **Lush nature colours** (richer grass and foliage colour maps),
+  **Clear glass** (frame kept, streaks gone; stained glass keeps one even tint), **Clear pumpkin view**, and on
+  Bedrock **No Nether fog** (Mojang's own client biomes for the five Nether biomes with only their fog pointed at a fog
+  that starts at the edge of the render distance, plus `biomes_client.json` for older versions). ★ **Favourites**
+  builds the key ones in one pack. Alone or all in one pack; a Java `.zip` (`pack.mcmeta` declared for 1.21 → 26.3 as
+  current Modrinth packs do; armour written to both the old and the 1.21.2+ paths) or a Bedrock `.mcpack` (fresh ids;
+  **Open in Minecraft** where the phone can share it).
+- **Brightness and Java fog**: a resource pack can only do these by replacing the game's shaders, which change from
+  version to version (Java 1.21.5 moved brightness into `lightmap.fsh`), and Bedrock has no lightmap texture at all.
+  So on Java they come from their makers on Modrinth for your version (Fullbright UB, No Fog, and Low Fire), offered
+  beside a built pack; on Bedrock the app says to use Settings → Video → Brightness, with Vivid ores and outlines.
+- **Popular packs** (Java): Faithful, Bare Bones, Fresh Animations, Better Leaves, Default Dark Mode, Visible Ores,
+  Clear Glass and more, live from Modrinth's API (downloads, descriptions, icons), each with its download for the
+  chosen game version (Modrinth's own release list) straight from Modrinth, "Not for <version>" when there isn't one,
+  and any mod it needs; plus Modrinth search. Bedrock: links to Faithful for Bedrock, CurseForge and the Marketplace
+  (Modrinth is Java only). The page allows images from `cdn.modrinth.com` (its CSP) for the packs' icons.
 
 ### WorldAtlas
 

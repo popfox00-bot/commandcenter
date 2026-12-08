@@ -102,7 +102,7 @@ test('Garage → Costs: fill-ups (miles per gallon, cost per mile), an expense, 
     await f.getByRole('button', { name: 'Add' }).click(); await page.getByText('Fill-up added.').waitFor();
   };
   await fillUp('2026-10-01', 90000, 12, 42); await fillUp('2026-11-01', 90360, 12, 44);
-  const tiles = await page.locator('.gar-tiles').textContent();
+  const tiles = await page.locator('.gar-tiles').first().textContent();
   assert.match(tiles, /Miles per gallon30/); assert.match(tiles, /Cost per mile\$0\.24over 360 mi/);
   await page.getByRole('button', { name: '🧾 Add expense' }).click(); const ex = page.getByRole('form', { name: 'Add expense' });
   await ex.getByLabel('Kind').selectOption('Insurance'); await ex.getByLabel('Amount').fill('120'); await ex.getByLabel('Date').fill('2026-11-05'); await ex.getByRole('button', { name: 'Add' }).click();

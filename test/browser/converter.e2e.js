@@ -59,7 +59,7 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(context);
   await page.waitForSelector('.app-tile');
-  assert.deepEqual(await page.$$eval('.app-name', (els) => els.map((e) => e.textContent)), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Rap', 'Socials', 'Shopping', 'Events', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Minecraft']);
+  assert.deepEqual(await page.$$eval('.app-name', (els) => els.map((e) => e.textContent)), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Focus', 'Meal Planner', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Rap', 'Socials', 'Shopping', 'Events', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Minecraft']);
   assert.equal(await page.textContent('#title'), 'Command Center');
   // Files: a page of its apps; each opens with its own name, back to Files.
   await page.click('.app-tile >> text=Files');

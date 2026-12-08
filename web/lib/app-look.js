@@ -18,7 +18,7 @@ export const LOOK = {
   'fox-roadgame': ['tv', '#0f766e'], 'fox-spellingbee': ['hexagon', '#a16207'], 'fox-dailyfive': ['spell-check', '#047857'], 'fox-solitaire': ['spade', '#166534'],
   'fox-tilematch': ['layers', '#7c3aed'], 'fox-blackjack': ['club', '#111827'], dailygrid: ['grid-3x3', '#1f2937'], wordladder: ['arrow-up-down', '#6d28d9'],
   quicktap: ['zap', '#b45309'], worldtrivia: ['globe', '#0369a1'], gta: ['tree-palm', '#c026d3'], fortnite: ['crosshair', '#5b21b6'], minecraft: ['pickaxe', '#15803d'],
-  worldatlas: ['map', '#166534'], farms: ['wheat', '#a16207'], mcdesign: ['box', '#be185d'], mapart: ['brick-wall', '#1d4ed8'], mcpacks: ['swatch-book', '#4d7c0f'],
+  worldatlas: ['map', '#166534'], farms: ['wheat', '#a16207'], mcdesign: ['box', '#be185d'], mapart: ['brick-wall', '#1d4ed8'], mcpacks: ['swatch-book', '#4d7c0f'], mcbehavior: ['notebook-pen', '#9a3412'],
   // Settings, the Vault and its apps, Files' tools
   settings: ['settings', '#52525b'], hidden: ['vault', '#334155'], jobs: ['timer', '#475569'], downloads: ['download', '#2563eb'], fm: ['drama', '#7e22ce'],
   refill: ['paint-bucket', '#d97706'], fashion: ['shirt', '#db2777'], saved: ['cloud', '#475569'], reader: ['book-lock', '#1f2937'],

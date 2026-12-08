@@ -3,6 +3,7 @@
 // (square, or the painting's own) to drag, pinch, resize, turn and filter. Then pick how many pixels per block, with
 // pixel-art colours if you like and, for items, cut to the item's own outline. What you make is kept on this phone and
 // built into one pack (Java .zip or Bedrock .mcpack). maker-core.js has the rules.
+// Or Build from scratch: drawn a pixel at a time on a grid the size of the real thing (pixel-editor.js).
 import { el, fill } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { icon } from '../../lib/icon.js';
@@ -19,7 +20,8 @@ const KINDS = [['block', 'Blocks'], ['item', 'Items'], ['painting', 'Paintings']
 export async function render(m, t) {
   const { w, h } = sizeOf(t, m.res); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
   const bmp = await createImageBitmap(new Blob([m.photo.buf], { type: m.photo.type }));
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h); bmp.close?.();
+  // (A drawing keeps its pixels sharp; a photo is scaled down smoothly.)
+  g.imageSmoothingEnabled = !m.drawn; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h); bmp.close?.();
   const img = g.getImageData(0, 0, w, h);
   if (m.pixel) posterize(img, 6);
   if (t.kind === 'item' && m.mask) {
@@ -27,6 +29,12 @@ export async function render(m, t) {
     sg.imageSmoothingEnabled = false; sg.drawImage(v, 0, 0, w, h); maskBy(img, sg.getImageData(0, 0, w, h));
   }
   g.putImageData(img, 0, 0); return c;
+}
+
+/** Mojang's own picture for a target (a block's or item's, an animated strip's first frame; a painting cut from the atlas). → a canvas. */
+export async function vanilla(t) {
+  if (t.kind === 'painting') { const b = await texture(ATLAS); const r = atlasRect(t, b.width / 256); const c = document.createElement('canvas'); c.width = r.w; c.height = r.h; c.getContext('2d').drawImage(b, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); return c; }
+  const b = await texture(t.bedrock); const c = document.createElement('canvas'); c.width = b.width; c.height = Math.min(b.height, b.width); c.getContext('2d').drawImage(b, 0, 0); return c;
 }
 
 /** The pack of everything made, for an edition: { blob, file, count }. */
@@ -38,7 +46,7 @@ export async function buildMade(made, edition, name = 'My textures') {
     const scale = Math.max(1, ...atlas.map((a) => a.made.res / 16)); const kz = await texture(ATLAS);
     const c = document.createElement('canvas'); c.width = c.height = 256 * scale; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(kz, 0, 0, c.width, c.height);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    for (const a of atlas) { const r = atlasRect(a.target, scale); g.drawImage(await render(a.made, a.target), r.x, r.y, r.w, r.h); }
+    for (const a of atlas) { const r = atlasRect(a.target, scale); g.imageSmoothingEnabled = !a.made.drawn; g.drawImage(await render(a.made, a.target), r.x, r.y, r.w, r.h); } // (a drawing scaled up stays sharp)
     files.push({ name: `textures/${ATLAS}.png`, bytes: await bytes(await png(c)) });
   }
   const desc = `${made.length} texture${made.length === 1 ? '' : 's'} from my photos. Made with Command Center.`;
@@ -59,9 +67,7 @@ export function makerView({ edition }) {
     const set = (u) => { n.style.setProperty('--tex', `url("${u}")`); };
     if (mine) { if (!thumbs.has(`m:${mine.id}`)) thumbs.set(`m:${mine.id}`, render(mine, t).then((c) => png(c)).then(url)); thumbs.get(`m:${mine.id}`).then(set).catch(() => {}); }
     else if (!thumbs.has(t.key)) {
-      // (Mojang's own: a block's or item's picture (an animated strip's first frame), a painting cut from the atlas.)
-      thumbs.set(t.key, (t.kind === 'painting' ? texture(ATLAS).then((b) => { const r = atlasRect(t, b.width / 256); const c = document.createElement('canvas'); c.width = r.w; c.height = r.h; c.getContext('2d').drawImage(b, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); return png(c); })
-        : texture(t.bedrock).then((b) => { const c = document.createElement('canvas'); c.width = b.width; c.height = Math.min(b.height, b.width); c.getContext('2d').drawImage(b, 0, 0); return png(c); })).then(url));
+      thumbs.set(t.key, vanilla(t).then((c) => png(c)).then(url));
     }
     if (!mine) thumbs.get(t.key)?.then(set).catch(() => {});
     return n; };
@@ -74,6 +80,18 @@ export function makerView({ edition }) {
       if (out) draft = { id: `t${Date.now().toString(36)}`, key: pick.key, photo: { buf: await out.arrayBuffer(), type: out.type || 'image/jpeg' }, res: pick.kind === 'painting' ? 64 : 32, pixel: false, mask: pick.kind === 'item', at: Date.now() };
     } catch (e) { err = `Couldn't open it: ${e.message}`; }
     busy = ''; draw();
+  }
+  // Build from scratch: the grid (a block or item 16 × 16, or 32; a painting 16 a block), from the drawing so far if there is one.
+  async function build(from) {
+    if (!pick) return; err = ''; const t = pick;
+    try {
+      const { drawPixels } = await import('./pixel-editor.js'); const res = from?.drawn ? from.res : 16; const { w, h } = sizeOf(t, res);
+      const start = from?.drawn ? await createImageBitmap(new Blob([from.photo.buf], { type: from.photo.type })) : null;
+      const out = await drawPixels({ title: `Draw your ${t.name}`, width: w, height: h, start, base: () => vanilla(t), sizes: t.kind === 'painting' ? null : [16, 32], tiled: t.kind === 'block' });
+      start?.close?.();
+      if (out && pick === t) draft = { id: `t${Date.now().toString(36)}`, key: t.key, photo: { buf: await out.blob.arrayBuffer(), type: 'image/png' }, res: t.kind === 'painting' ? out.width / t.w : out.width, pixel: false, mask: false, drawn: true, at: Date.now() };
+    } catch (e) { err = `Couldn't open the grid: ${e.message}`; }
+    draw();
   }
   function pickerView() {
     const list = findTargets(q, kind);
@@ -110,19 +128,22 @@ export function makerView({ edition }) {
       el('button', { type: 'button', class: 'linkish', onclick: () => { pick = null; draft = null; draw(); } }, icon('chevron-left', { size: 16 }), ' Choose another'),
       el('div', { class: 'mk-head' }, thumb(t), el('div', {}, el('h3', { text: t.name }), el('p', { class: 'small muted', text: t.kind === 'painting' ? `A ${t.w} × ${t.h} painting${t.w * t.h > 1 ? ' (place it on a wall that size)' : ''}` : t.kind === 'item' ? 'An item: in your hand and inventory' : 'A block: every side' }))),
       file,
-      el('button', { type: 'button', class: 'btn primary', disabled: !!busy, onclick: () => file.click() }, icon('image', { size: 16 }), draft ? ' Choose a different photo' : mine ? ' Replace with a new photo' : ' Choose a photo'),
+      el('div', { class: 'row wrap mk-ways', role: 'group', 'aria-label': 'Make it from' },
+        el('button', { type: 'button', class: 'btn primary', disabled: !!busy, onclick: () => file.click() }, icon('image', { size: 16 }), draft && !draft.drawn ? ' Choose a different photo' : mine && !draft ? ' Replace with a new photo' : ' Choose a photo'),
+        el('button', { type: 'button', class: 'btn primary', disabled: !!busy, onclick: () => build(draft?.drawn ? draft : !draft && mine?.drawn ? mine : null) }, icon('grid-3x3', { size: 16 }), draft?.drawn || (!draft && mine?.drawn) ? ' Edit the drawing' : ' Build from scratch')),
+      draft || mine ? null : el('p', { class: 'small muted', text: `A photo goes through the photo editor; from scratch is a ${t.kind === 'painting' ? `${t.w * 16} × ${t.h * 16}` : '16 × 16'} grid to colour in, pixel by pixel.` }),
       busy ? el('p', { class: 'small', role: 'status', text: busy }) : null, err ? el('p', { class: 'small warn-text', role: 'alert', text: err }) : null,
       draft ? [
         shown,
-        el('label', { class: 'field' }, el('span', { text: 'Pixels per block' }), el('select', { 'aria-label': 'Pixels per block', onchange: (e) => { draft.res = Number(e.target.value); draw(); } }, RESOLUTIONS.map((r) => el('option', { value: String(r), selected: draft.res === r }, `${r} × ${r}${r === 16 ? ' (the game\'s own)' : r >= 64 ? ' (photo-like)' : ''}`)))),
-        el('label', { class: 'mk-check' }, el('input', { type: 'checkbox', checked: draft.pixel ? true : null, 'aria-label': 'Pixel-art colours', onchange: (e) => { draft.pixel = e.target.checked; draw(); } }), ' Pixel-art colours (fewer, flatter colours)'),
-        t.kind === 'item' ? el('label', { class: 'mk-check' }, el('input', { type: 'checkbox', checked: draft.mask ? true : null, 'aria-label': 'Cut to the item\'s shape', onchange: (e) => { draft.mask = e.target.checked; draw(); } }), ` Cut to the ${t.name.toLowerCase()}'s own shape`) : null,
+        draft.drawn ? el('p', { class: 'small muted', text: `Drawn ${draft.res} × ${draft.res} pixels per block.` }) : el('label', { class: 'field' }, el('span', { text: 'Pixels per block' }), el('select', { 'aria-label': 'Pixels per block', onchange: (e) => { draft.res = Number(e.target.value); draw(); } }, RESOLUTIONS.map((r) => el('option', { value: String(r), selected: draft.res === r }, `${r} × ${r}${r === 16 ? ' (the game\'s own)' : r >= 64 ? ' (photo-like)' : ''}`)))),
+        draft.drawn ? null : el('label', { class: 'mk-check' }, el('input', { type: 'checkbox', checked: draft.pixel ? true : null, 'aria-label': 'Pixel-art colours', onchange: (e) => { draft.pixel = e.target.checked; draw(); } }), ' Pixel-art colours (fewer, flatter colours)'),
+        t.kind === 'item' && !draft.drawn ? el('label', { class: 'mk-check' }, el('input', { type: 'checkbox', checked: draft.mask ? true : null, 'aria-label': 'Cut to the item\'s shape', onchange: (e) => { draft.mask = e.target.checked; draw(); } }), ` Cut to the ${t.name.toLowerCase()}'s own shape`) : null,
         el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn primary', onclick: async () => { made = [...made.filter((m) => m.key !== t.key), draft]; await keep(); built = null; thumbs.delete(t.key); pick = null; draft = null; draw(); } }, icon('check', { size: 16 }), ' Use it'),
           el('button', { type: 'button', class: 'btn ghost', onclick: () => { draft = null; draw(); } }, 'Cancel'))] : null,
       mine && !draft ? el('button', { type: 'button', class: 'btn ghost mk-remove', onclick: async () => { made = made.filter((m) => m !== mine); await keep(); built = null; draw(); } }, 'Use Mojang\'s again') : null)];
   }
   function packCard() {
-    if (!made.length) return el('p', { class: 'small muted mk-note', text: 'Pick a block, item or painting, then a photo. Everything you make stays on this phone and goes into one pack.' });
+    if (!made.length) return el('p', { class: 'small muted mk-note', text: 'Pick a block, item or painting, then a photo or draw it from scratch. Everything you make stays on this phone and goes into one pack.' });
     const java = edition() === 'java'; if (built && built.edition !== edition()) built = null; const nameIn = el('input', { type: 'text', value: name, maxlength: '40', 'aria-label': 'Pack name', oninput: (e) => { name = e.target.value; } });
     return el('section', { class: 'card mk-pack', 'aria-label': 'Your pack' },
       el('h3', { text: `Your pack: ${made.length} texture${made.length === 1 ? '' : 's'}` }),

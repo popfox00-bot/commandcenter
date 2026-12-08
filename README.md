@@ -2464,9 +2464,10 @@ in the app go into Fox Games; Minecraft is its own app.
 
 ## Minecraft
 
-**Minecraft** (⛏️ on Home, under Games) holds five apps, each with a **‹ Minecraft** link back:
+**Minecraft** (⛏️ on Home, under Games) holds six apps, each with a **‹ Minecraft** link back:
 **WorldAtlas** (the map), **Farms** (farm designs with 3D views), **Design** (a photo made into block art),
-**Resource Packs** and **Map Art Builder** (block art made into a Bedrock add-on that builds it in your world).
+**Resource Packs**, **Behavior Packs** (requests for a behavior pack) and **Map Art Builder** (block art made into a
+Bedrock add-on that builds it in your world).
 
 ### Resource Packs
 
@@ -2500,6 +2501,23 @@ in the app go into Fox Games; Minecraft is its own app.
   the item, or the painting in its frame. Everything made is kept on the phone (IndexedDB `cc.mctex`) and built into
   one pack: Java writes each texture (`painting/<name>.png` for paintings); Bedrock pastes paintings into Mojang's
   `painting/kz.png` atlas, scaled up to the finest one made.
+- **Build from scratch** (`pixel-editor.js`, rules in `pixel-core.js`), the other way to make one (beside **Choose a
+  photo**): a grid with a cell for each pixel, the size of the real texture (16 × 16 for a block or item, as the game's
+  own, or 32 × 32; a painting 16 a block, so Skeleton is 64 × 48). The photo editor's markup tools made for pixels:
+  Pen, Line, Box, Oval (outlined, or **Filled shapes**), Fill (a joined area of one colour), Eraser (see-through) and
+  Pick colour, Minecraft's sixteen dye colours plus earthy ones, the colours already in the drawing and any colour;
+  **Mirror** (left ↔ right), Undo and Redo (Ctrl/⌘ Z too), Clear, and **Start from Mojang's** (the vanilla texture onto
+  the grid to change). A block shows tiled 3 × 3 beside the grid. Done gives a PNG kept with the rest (`drawn: true`:
+  drawn sharp, its own size, no photo options); **Edit the drawing** opens it again.
+
+### Behavior Packs
+
+**Behavior Packs** (`web/apps/minecraft/behavior.js`, list in `behavior-core.js`) is a text box for what a behavior
+pack should add or change (mobs, items, recipes, commands, game rules). Each request is saved on the phone
+(`cc.mcbehavior`, offline too), newest first, deleted with ✕, and copied like Suggest Improvements (the same
+`notebook()` in `lib/suggestions.js`) to Drive with Saved Files as one plain file,
+**`Command Center/Minecraft behavior pack requests.md`** (`- [ ] date (id): request` a line, the whole file replaced each
+time), so they're read and built the next time the app is worked on (CLAUDE.md).
 
 ### WorldAtlas
 

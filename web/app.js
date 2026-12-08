@@ -11,6 +11,10 @@ import { updatesCard, weatherSummary, weatherAhead, todayGames, gameSummary } fr
 import { updateToLatest } from './lib/update.js';
 import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
 import { loadBg, showBg } from './lib/bg-image.js';
+import { startEmojiIcons } from './lib/emoji-icons.js';
+
+// (Line icons in place of the emojis in the app's own words: lib/emoji-icons.js.)
+startEmojiIcons();
 
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
 let mountedApp = null;

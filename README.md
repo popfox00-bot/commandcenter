@@ -2098,6 +2098,14 @@ Socials keeps its own look. The **Vault** is a steel safe: its round door shut o
 swung open once it's unlocked, and its apps (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
 
+**Inside the apps** (`lib/emoji-icons.js`, map in `lib/emoji-map.js`): a button, tab, heading, menu item, badge or
+message whose text starts with a mapped emoji (about 200: ✓ ＋ 📅 🔒 💾 ✂️ 📍 …), or a decorative emoji on its own
+(an `aria-hidden` span), shows the Lucide icon for it in the text's colour. The emoji stays in the text, visually
+hidden, so the element's words (screen readers, searches, tests) don't change; a MutationObserver swaps new ones in
+before they paint, and again when a button's text is set anew. Left alone: fields, Socials (`.so`), anything inside
+`[data-keep-emoji]`, unmapped emojis (flags, faces). Settings → Edit Home Screen → *Line icons instead of emojis*
+(`cc.ui.emoji`, synced) switches it off. `npm run ui-icons` bundles every icon the map names.
+
 ## Email and Mail
 
 Off until you set it up; only what you choose leaves the phone, and only to your own address. Both go through your

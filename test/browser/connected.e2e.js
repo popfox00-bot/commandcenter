@@ -155,3 +155,21 @@ test('Home widgets: bills due, plants to water, tonight\'s meal and focus today,
   assert.equal(await page.locator('.home-widget[href="#/bills"]').count(), 0); void box;
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Line icons in place of emojis: drawn on buttons and headings, the words (and the emoji, out of sight) unchanged; content and fields left alone; off in Settings', async () => {
+  const { context, page, errors } = await open({}, '#/bills');
+  const add = page.getByRole('button', { name: '＋ Add' }); await add.waitFor();
+  assert.equal(await add.locator('svg.emo-ic').count(), 1); assert.equal(await add.textContent(), '＋ Add');
+  assert.equal(await add.locator('.emo-sr').evaluate((n) => getComputedStyle(n).width), '1px');
+  // (Redrawn with new text: the icon comes back.)
+  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent === '＋ Add'); b.textContent = '✓ Done'; });
+  await page.locator('button', { hasText: '✓ Done' }).locator('svg.emo-ic').waitFor();
+  // Notes: what you type stays as typed.
+  await page.evaluate(() => { location.hash = '#/notes'; }); await page.getByRole('button', { name: '+ Note' }).click();
+  await page.getByLabel('Title').fill('📅 Plans'); assert.equal(await page.getByLabel('Title').inputValue(), '📅 Plans');
+  // Off: emojis again.
+  await page.evaluate(() => { location.hash = '#/settings/home'; }); await page.getByLabel('Line icons instead of emojis').uncheck();
+  await page.waitForLoadState('load'); await page.evaluate(() => { location.hash = '#/bills'; }); await page.getByRole('button', { name: '＋ Add' }).waitFor();
+  assert.equal(await page.locator('svg.emo-ic').count(), 0);
+  assert.deepEqual(errors, []); await context.close();
+});

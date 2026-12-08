@@ -736,7 +736,9 @@ function mountAdmin(host, { open = '' } = {}) {
       mine ? el('span', { class: 'muted small', text: 'You' }) : el('button', { type: 'button', class: `btn small${f ? '' : ' primary'}`, text: f ? 'Following' : 'Follow', onclick: () => { toggleFollow(state, state.me, a.id); save(); draw(); } }));
   }
 
-  const tile = (p, pick = null) => el('button', { type: 'button', class: 'so-tile', 'aria-label': `${p.draft ? 'Draft' : p.kind === 'video' ? 'Video' : 'Post'} by ${accountById(state, p.by)?.handle}${p.pinned ? ' (pinned)' : ''}${p.caption ? `: ${p.caption.slice(0, 60)}` : ''}`, onclick: pick ?? (() => go(p.draft ? { name: 'new', draft: p.id } : mediaOf(p).length > 1 ? { name: 'post', id: p.id } : p.kind === 'video' ? { name: 'reels', start: p.id, by: view.name === 'profile' ? p.by : null } : { name: 'post', id: p.id })) },
+  // (`pick`: a tap selects it instead of opening it. Not a second argument, as tiles are made with .map(tile).)
+  const tile = (p) => pickableTile(p, null);
+  const pickableTile = (p, pick) => el('button', { type: 'button', class: 'so-tile', 'aria-label': `${p.draft ? 'Draft' : p.kind === 'video' ? 'Video' : 'Post'} by ${accountById(state, p.by)?.handle}${p.pinned ? ' (pinned)' : ''}${p.caption ? `: ${p.caption.slice(0, 60)}` : ''}`, onclick: pick ?? (() => go(p.draft ? { name: 'new', draft: p.id } : mediaOf(p).length > 1 ? { name: 'post', id: p.id } : p.kind === 'video' ? { name: 'reels', start: p.id, by: view.name === 'profile' ? p.by : null } : { name: 'post', id: p.id })) },
     p.pinned && view.name === 'profile' ? el('span', { class: 'so-tile-pin', 'aria-hidden': 'true', text: '📌' }) : null,
     p.image ? el('img', { src: urlOf(p.image), alt: '', style: p.fit ? { objectPosition: fitPosition(p.fit) } : undefined }) : el('span', { class: 'so-tile-text', text: p.caption }),
     p.more?.length ? el('span', { class: 'so-tile-badge', 'aria-hidden': 'true', text: '❐' }) : p.kind === 'video' ? el('span', { class: 'so-tile-badge', 'aria-hidden': 'true', text: '▶︎' }) : null);
@@ -919,7 +921,7 @@ function mountAdmin(host, { open = '' } = {}) {
   }
   function pickTile(p) {
     const i = view.sel.indexOf(p.id); const on = i >= 0;
-    const t = tile(p, () => go({ ...view, sel: on ? view.sel.filter((x) => x !== p.id) : [...view.sel, p.id] })); t.classList.add('so-pick'); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
+    const t = pickableTile(p, () => go({ ...view, sel: on ? view.sel.filter((x) => x !== p.id) : [...view.sel, p.id] })); t.classList.add('so-pick'); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
     t.setAttribute('aria-label', `${on ? `Selected ${i + 1}: ` : 'Select '}draft${p.caption ? `: ${p.caption.slice(0, 40)}` : ''} (${mediaOf(p).length} ${mediaOf(p).length === 1 ? 'item' : 'items'})`);
     t.append(el('span', { class: 'so-pick-mark', 'aria-hidden': 'true', text: on ? String(i + 1) : '' }));
     return t;

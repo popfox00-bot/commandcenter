@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "aad6927587a9",
+  "version": "f5835c5d1315",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -770,7 +770,7 @@ const PRECACHE = {
     "apps/socials/socials-voicepicker.js": "f269232bd40f",
     "apps/socials/socials-vsco.js": "47f312dd0930",
     "apps/socials/socials.css": "416058af3c30",
-    "apps/socials/socials.js": "0426faa3f2b9",
+    "apps/socials/socials.js": "2ac2b93627e1",
     "apps/socials/voices/af-alloy.m4a": "abee5eaad76f",
     "apps/socials/voices/af-aoede-af-river.m4a": "17c2f42392e4",
     "apps/socials/voices/af-aoede.m4a": "88dab24d5b45",

@@ -292,6 +292,32 @@ test('overlay icons on the media (mute, tagged people) are filled in from the ba
   await context2.close();
 });
 
+test('Remove Pills on its own: the icons filled in and the photo not cropped, in the editor (one undo step) and in bulk (Auto-Crop off)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/files/photo`); await page.waitForSelector('#ed-file', { state: 'attached' });
+  await page.setInputFiles('#ed-file', { name: 'icons.png', mimeType: 'image/png', buffer: await feedShot(page, { theme: 'dark', media: 'slab', icons: true }) });
+  await page.waitForSelector('.ed-canvas');
+  await page.locator('.ed-quick').getByRole('button', { name: /Remove Pills/ }).click();
+  await page.waitForFunction(() => /Removed 3 icons \(not cropped\)/.test(document.querySelector('.ed-quick-note')?.textContent ?? ''));
+  assert.equal(await page.getAttribute('[aria-label=Undo]', 'disabled'), null, 'undo is available');
+  // Bulk: Auto-Crop off, Remove Pills on: the whole screenshot back, its icons gone.
+  const bulk = await context.newPage(); bulk.on('pageerror', (e) => errors.push(e.message));
+  await bulk.goto(`${origin}${BASE}#/files/photo`); await bulk.waitForSelector('#ed-file', { state: 'attached' });
+  await bulk.setInputFiles('#ed-file', [
+    { name: 'a.png', mimeType: 'image/png', buffer: await feedShot(page, { theme: 'dark', media: 'slab', icons: true }) },
+    { name: 'b.png', mimeType: 'image/png', buffer: await feedShot(page, { theme: 'dark', media: 'slab' }) },
+  ]);
+  await bulk.waitForSelector('.bt-tile');
+  await bulk.locator('#bt-autoCrop').click(); await bulk.locator('#bt-removePills').click();
+  assert.equal(await bulk.getAttribute('#bt-removePills', 'aria-pressed'), 'true');
+  await bulk.getByRole('button', { name: 'Apply to 2 photos' }).click();
+  await bulk.waitForSelector('.bt-result:nth-child(2)', { timeout: 60000 });
+  const notes = await bulk.$$eval('.bt-result-text', (els) => els.map((e) => e.textContent));
+  assert.match(notes[0], /393×852.*Removed 3 icons \(not cropped\)/); assert.match(notes[1], /393×852.*No pills or buttons found/);
+  assert.deepEqual(errors, []); await context.close();
+});
+
 test('Auto-Enhance plans with an exact copy of the renderer\'s color math: the GPU gives the same colors', async () => {
   const context = await browser.newContext();
   const page = await context.newPage();

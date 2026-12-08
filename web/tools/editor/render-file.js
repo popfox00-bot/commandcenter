@@ -7,7 +7,7 @@ import { Renderer } from './renderer.js';
 import { defaultState, autoAdjust } from './state.js';
 import { orientedSize, outputPixelSize, cropForRatio } from './geometry.js';
 import { viewTransform, drawMarkup } from './markup.js';
-import { detectAutoCrop } from './autocrop.js';
+import { detectAutoCrop, detectPills } from './autocrop.js';
 import { setPatchedSource } from './retouch.js';
 
 /**
@@ -16,7 +16,7 @@ import { setPatchedSource } from './retouch.js';
  * crop; `review` is a crop Auto-Crop wasn't sure of: not applied, offered for checking)
  * `ratio` (w/h) crops to that shape, centered inside the (auto-)cropped area.
  */
-export async function renderEdited(file, state, { maxEdge = 0, autoCrop = null, autoEnhance = false, ratio = null } = {}) {
+export async function renderEdited(file, state, { maxEdge = 0, autoCrop = null, removePills = false, autoEnhance = false, ratio = null } = {}) {
   const bitmap = await decodeImage(file, await sniffType(file));
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas);
@@ -24,7 +24,7 @@ export async function renderEdited(file, state, { maxEdge = 0, autoCrop = null, 
   try {
     const srcFit = fitSize(bitmap.width, bitmap.height, r.maxTexture);
     setPatchedSource(r, srcFit.scale < 1 ? drawToCanvas(bitmap, srcFit.width, srcFit.height, null) : bitmap, state.patches);
-    const prepared = prepareState(r, state, { autoCrop, autoEnhance, ratio });
+    const prepared = prepareState(r, state, { autoCrop, removePills, autoEnhance, ratio });
     const s = prepared.state;
     const { review } = prepared;
     notes.push(...prepared.notes);
@@ -57,7 +57,7 @@ export async function renderEdited(file, state, { maxEdge = 0, autoCrop = null, 
  * histogram. Returns { state, notes, review }: a crop Auto-Crop isn't sure of is not applied but
  * returned as `review` (a crop to check by hand).
  */
-export function prepareState(r, state, { autoCrop = null, autoEnhance = false, ratio = null } = {}) {
+export function prepareState(r, state, { autoCrop = null, removePills = false, autoEnhance = false, ratio = null } = {}) {
   const notes = [];
   let s = state;
   let review = null;
@@ -70,6 +70,14 @@ export function prepareState(r, state, { autoCrop = null, autoEnhance = false, r
     if (found.patches.length) setPatchedSource(r, base, found.patches);
     if (found.crop && found.sure) s = { ...s, crop: found.crop };
     else if (found.crop) review = found.crop;
+    notes.push(found.note);
+  } else if (removePills) {
+    // Remove Pills alone: the icons filled in, the photo not cropped.
+    const base = r.base ?? r.image;
+    if (r.image !== base) r.setSource(base);
+    const found = detectPills(r, s);
+    s = { ...s, patches: found.patches };
+    if (found.patches.length) setPatchedSource(r, base, found.patches);
     notes.push(found.note);
   }
   if (ratio) {

@@ -3,7 +3,7 @@ import { el, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, encodeCanvas } from '../../lib/image.js';
 import { renderEdited, loadFullRenderer } from './render-file.js';
-import { AUTO_CROP_DEFAULTS, detectAutoCrop } from './autocrop.js';
+import { AUTO_CROP_DEFAULTS, detectAutoCrop, detectPills } from './autocrop.js';
 import { mountBatch, barColorsPicker } from './batch.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes, renameExt } from '../../lib/files.js';
 import { Renderer } from './renderer.js';
@@ -212,6 +212,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     quick = el('div', { class: 'ed-quick' },
       el('button', { class: 'btn', text: '✨ Auto-Enhance', onclick: () => { autoEnhance(); quickNote.textContent = 'Light & color tuned. Fine-tune in Adjust.'; } }),
       el('button', { class: 'btn', text: '✂️ Auto-Crop', onclick: (e) => runAutoCrop(e.currentTarget, quickNote) }),
+      el('button', { class: 'btn', text: '🩹 Remove Pills', title: 'Take off the app\'s counter pill and tag/sound buttons, without cropping', onclick: (e) => runRemovePills(e.currentTarget, quickNote) }),
       // (Another image laid over this photo, in layers: Collage's Free / Superimpose, this photo at the bottom.)
       onOverlay ? el('button', { class: 'btn', text: '🖼 Overlay image', onclick: async () => { const f = await unmount.currentPhoto(); if (f) onOverlay(f); } }) : null,
       quickNote);
@@ -819,6 +820,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       ratios,
       el('div', { class: 'ed-row ed-autocrop' },
         el('button', { class: 'btn small-btn primary', text: '✂️ Auto-Crop', onclick: (e) => runAutoCrop(e.currentTarget, autoNote) }),
+        el('button', { class: 'btn small-btn', text: '🩹 Remove Pills', onclick: (e) => runRemovePills(e.currentTarget, autoNote) }),
         autoNote),
       barColorsPicker(prefs.autoCropColors, () => savePrefs()),
       // A new shape for the photo, the space filled from the photo.
@@ -1181,6 +1183,18 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       note.textContent = autoCropNote;
       renderPanel();
     } finally { r?.destroy(); btn.disabled = false; }
+  }
+
+  /** Remove Pills on its own: the counter pill and the tag/sound buttons filled in, no crop (one undo step). */
+  async function runRemovePills(btn, note) {
+    btn.disabled = true; note.textContent = 'Looking for pills and buttons…';
+    let r;
+    try {
+      r = await loadFullRenderer(file);
+      const found = detectPills(r, state());
+      note.textContent = found.note;
+      if (found.patches.length) commit({ ...state(), patches: found.patches }); else renderPanel();
+    } catch (err) { note.textContent = `Remove Pills failed: ${err.message}`; renderPanel(); } finally { r?.destroy(); btn.disabled = false; }
   }
 
   function markupPanel() {

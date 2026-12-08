@@ -27,6 +27,9 @@ export const ICON_DEFAULTS = Object.freeze({
   faint: 5,        // from the symbol out, the disc only needs to be this much darker than around it
   match: 0.72,     // a white symbol is the person or speaker when its shape correlates this well
   glyphRatio: 0.835, // the symbol is this share of the disc's radius across (measured on real buttons)
+  inset: 0.0305,   // the buttons and the counter pill sit this far in from the media's sides, top and bottom (36 px of 1179)
+  insetMin: 0.012, // found anywhere on a photo, one counts only this far...
+  insetMax: 0.06,  // ...to this far in from the photo's left or right side (the status bar's battery pill is farther)
 });
 
 // The white symbols, as 16×16 coverage grids (0-f), measured from real screenshots of the buttons.
@@ -1318,6 +1321,39 @@ export function applyPatches(image, patches) {
 /** Set a renderer's source to `base` with `patches` painted on (remembering the unpatched base). */
 export function setPatchedSource(r, base, patches) {
   r.setSource(applyPatches(base, patches), base);
+}
+
+/**
+ * The overlay icons anywhere on a photo (a whole screenshot, or the media already cut out), found at full size
+ * along its left and right sides: the counter pill and round buttons by their outline (findPills; a pill with no
+ * length is a round button), the person and sound buttons by their white symbol. Each must sit at the app's inset
+ * from the photo's side (ICON_DEFAULTS.insetMin..insetMax of the width), which leaves out look-alikes in the app
+ * around the media. `sample(x, y, w, h)` returns full-size RGBA. → [{ kind: 'pill' | 'button', side, x0, x1, top,
+ * bottom, cx, cy, r, shape }] in photo pixels (shape: the pill's { x1, x2, cy, rho } or the disc's { cx, cy, r }).
+ */
+export function findOverlays(sample, W, H, opts = {}) {
+  const cfg = { ...ICON_DEFAULTS, ...opts };
+  const rMin = Math.max(6, Math.round(W * cfg.rMin)); const rMax = Math.max(rMin, Math.round(W * cfg.rMax));
+  const z = Math.min(Math.round(W * cfg.zone), Math.floor(W / 2)); if (z < rMin * 3 || H < rMin * 3) return [];
+  const lo = W * cfg.insetMin; const hi = W * cfg.insetMax;
+  const out = [];
+  const add = (o) => { if (!out.some((q) => Math.abs(q.cx - o.cx) < Math.max(q.r, o.r) && Math.abs(q.cy - o.cy) < Math.max(q.r, o.r))) out.push(o); };
+  const strips = [['left', 0, sample(0, 0, z, H)], ['right', W - z, sample(W - z, 0, z, H)]];
+  for (const [side, x0, px] of strips) {
+    const inset = (a, b) => (side === 'left' ? a : W - b);
+    for (const p of findPills(px, z, H, { ...cfg, hMin: Math.round(W * cfg.pillMin), hMax: Math.round(W * cfg.pillMax) })) {
+      const a = x0 + p.x1 - p.rho; const b = x0 + p.x2 + p.rho; const g = inset(a, b); if (g < lo || g > hi) continue;
+      const round = p.x2 - p.x1 < p.rho * 0.3;
+      // (The counter pill is only ever at the top right; a round one is a button.)
+      if (!round && side !== 'right') continue;
+      add({ kind: round ? 'button' : 'pill', side, x0: a, x1: b, top: p.cy - p.rho, bottom: p.cy + p.rho, cx: x0 + (p.x1 + p.x2) / 2, cy: p.cy, r: p.rho, shape: { x1: x0 + p.x1, x2: x0 + p.x2, cy: p.cy, rho: p.rho } });
+    }
+    for (const c of findSymbols(px, z, H, { ...cfg, rMin, rMax, kinds: side === 'left' ? ['person', 'sound'] : ['sound', 'person'] })) {
+      const g = inset(x0 + c.cx - c.r, x0 + c.cx + c.r); if (g < lo || g > hi) continue;
+      add({ kind: 'button', symbol: c.kind, side, x0: x0 + c.cx - c.r, x1: x0 + c.cx + c.r, top: c.cy - c.r, bottom: c.cy + c.r, cx: x0 + c.cx, cy: c.cy, r: c.r, fitted: c.fitted, shape: { cx: x0 + c.cx, cy: c.cy, r: c.r } });
+    }
+  }
+  return out.sort((a, b) => a.top - b.top);
 }
 
 /**

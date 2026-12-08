@@ -4,6 +4,7 @@
 // Each event compares every site all-in (fees estimated where a site's prices leave them out): the sites' own
 // prices, and the ones you check on StubHub, Vivid Seats, TickPick or Gametime and type in. Save events to watch;
 // add one to Calendar. Your teams' next games (from Sports) are a tap away. events-core.js has the rules.
+import { takeIntent } from '../../lib/intents.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { icon } from '../../lib/icon.js';
@@ -18,7 +19,7 @@ export function mount(host) {
   const st = { q: '', city: '', cat: '', qty: 2, feePct: 25, saved: [], ...(store.json(KEY, null) ?? {}) };
   const keys = { tm: '', sg: '', ...(store.json(KEYS, null) ?? {}) };
   const save = () => store.set(KEY, JSON.stringify(st));
-  let tab = 'find'; let results = null; let busy = ''; let notes = []; let open = null; let alive = true; let showKeys = false;
+  let tab = takeIntent('events')?.action === 'saved' ? 'saved' : 'find'; let results = null; let busy = ''; let notes = []; let open = null; let alive = true; let showKeys = false;
   const root = el('div', { class: 'ev' }); host.append(root);
   const live = () => !!(keys.tm || keys.sg);
 

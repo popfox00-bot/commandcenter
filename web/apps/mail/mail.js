@@ -3,6 +3,7 @@
 // new tab; pictures and trackers aren't loaded). Nothing is sent, changed, marked read or deleted. Other accounts
 // show if Gmail collects them (Gmail → Settings → Accounts → Check mail from other accounts). The last list loaded
 // is kept on this phone to look at offline.
+import { takeIntent } from '../../lib/intents.js';
 import { css, el, fill } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { icon } from '../../lib/icon.js';
@@ -16,6 +17,7 @@ const CACHE = 'cc.mail.cache';
 export function mount(host) {
   const cfg = getConfig(); const api = cfg ? savedFiles(cfg) : null;
   let filter = 'inbox'; let typed = ''; let threads = []; let next = ''; let busy = ''; let err = ''; let open = null; let offline = false; let alive = true; let asked = 0;
+  if (takeIntent('mail')?.action === 'unread') filter = 'unread';
   const root = el('div', { class: 'ml' }); host.append(root);
 
   const avatar = (from) => { const a = avatarOf(from); const n = el('span', { class: 'ml-av', 'aria-hidden': 'true', text: a.letter }); n.style.setProperty('--av', a.color); return n; };

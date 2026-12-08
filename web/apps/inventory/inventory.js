@@ -3,6 +3,7 @@
 // receipt and its price, date and store are read on this phone to fill in. Find anything by any word; see what it's
 // all worth by room and kind; warranties ending soon (reminders in Settings → 🔔); a report to print or a CSV for your
 // insurer. The list is kept on this phone (and your other devices, with your layout); photos stay on this phone.
+import { takeIntent } from '../../lib/intents.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
@@ -26,6 +27,7 @@ export function mount(host) {
   const data = { items: [], removed: [], ...(store.json(KEY, null) ?? {}) };
   const save = (i) => { if (i) i.edited = Date.now(); store.set(KEY, JSON.stringify(data)); scheduleLayoutSync(); remindersChanged(); };
   let view = { name: 'home' }; let q = ''; let room = ''; let msg = ''; let reading = '';
+  { const it = takeIntent('inventory'); if (it?.action === 'add') view = { name: 'new', item: newItem() }; else if (it?.action === 'open' && data.items.some((i) => i.id === it.id)) view = { name: 'item', id: it.id }; }
   const urls = new Map(); const root = el('div', { class: 'inv' }); host.append(root);
   const go = (v) => { view = v; msg = ''; reading = ''; draw(); window.scrollTo?.(0, 0); };
   const photoUrl = async (what, id) => { const k = pkey(what, id); if (urls.has(k)) return urls.get(k); const v = await idb.get(k).catch(() => null); const u = v?.buf ? URL.createObjectURL(new Blob([v.buf], { type: v.type })) : ''; urls.set(k, u); return u; };

@@ -1,6 +1,7 @@
 // Calendar app: your own events, in a week (default), day or month view with today highlighted.
 // Events are kept on this phone (IndexedDB) and work offline. Route: #/calendar.
 
+import { takeIntent } from '../../lib/intents.js';
 import { LEADS } from '../../lib/mail-core.js';
 import { record } from '../../lib/activity-mod.js';
 import { css, el, store } from '../../lib/dom.js';
@@ -115,6 +116,8 @@ export function mount(host) {
   document.addEventListener('visibilitychange', onVisible);
 
   root.append(el('p', { class: 'muted center', text: 'Loading…' }));
-  idb.get(EVENTS_KEY).then((list) => { events = (list ?? []).map(normalizeEvent).filter(Boolean); render(); });
+  idb.get(EVENTS_KEY).then((list) => { events = (list ?? []).map(normalizeEvent).filter(Boolean); render();
+    // (From a home-screen shortcut: a new event, today.)
+    if (takeIntent('calendar')?.action === 'event') edit(null, today); });
   return () => document.removeEventListener('visibilitychange', onVisible);
 }

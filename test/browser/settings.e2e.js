@@ -387,7 +387,7 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
   // (Games and Productivity's last row both in sight, clear of the Dock.)
   await page.evaluate(() => { document.querySelector('.app-tile[data-app="mail"]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); });
   const mc = page.locator('.app-tile[data-app="games"]'); const b = await mc.boundingBox();
-  await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
+  await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(1300); await page.mouse.up();
   await page.getByRole('button', { name: 'Done' }).waitFor(); assert.match(page.url(), /index\.html$/);
   // Dragged onto Productivity (before Mail): it's a Productivity app now.
   const m2 = await page.locator('.app-tile[data-app="games"]').boundingBox(); const notes = await page.locator('.app-tile[data-app="mail"]').boundingBox();
@@ -421,7 +421,7 @@ test('Home editing: ✕ hides an app (and + brings it back), ⭐ puts one in the
   // Editing: ✕ on Rap hides it; it's listed to bring back; brought back; hidden again.
   await p.locator('.app-tile[data-app="rap"]').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 0));
   const rap = await p.locator('.app-tile[data-app="rap"]').boundingBox();
-  await p.mouse.move(rap.x + rap.width / 2, rap.y + 20); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();
+  await p.mouse.move(rap.x + rap.width / 2, rap.y + 20); await p.mouse.down(); await p.waitForTimeout(1300); await p.mouse.up();
   await p.getByRole('button', { name: 'Hide Rap' }).click();
   assert.equal(await p.locator('.app-tile[data-app="rap"]').count(), 0);
   await p.getByRole('button', { name: 'Show Rap' }).click(); await p.locator('.app-tile[data-app="rap"]').waitFor();

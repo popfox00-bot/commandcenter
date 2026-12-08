@@ -3,6 +3,7 @@
 // exact brand, so whoever shops gets the right one. Everything stays on the phone (IndexedDB).
 // Routes: #/notes (notes), #/notes/grocery.
 
+import { takeIntent } from '../../lib/intents.js';
 import { record } from '../../lib/activity-mod.js';
 import { css, el, about } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
@@ -513,7 +514,9 @@ export function mount(host) {
       await load();
       if (open) renderEditor(focus); else renderList();
     }
-    return { render, flush: () => { clearTimeout(saveTimer); if (loaded) saveNow(); } };
+    // (From a home-screen shortcut or Spotlight: a new note or checklist, or one opened.)
+    const fromIntent = async (it) => { await load(); if (it.action === 'open') { open = list.find((n) => n.id === it.id) ?? null; render(); } else newNote(it.action === 'checklist'); };
+    return { render, fromIntent, flush: () => { clearTimeout(saveTimer); if (loaded) saveNow(); } };
   })();
 
   const onHash = () => { if (location.hash.startsWith('#/notes')) show(); };
@@ -521,6 +524,7 @@ export function mount(host) {
   window.addEventListener('hashchange', onHash);
   document.addEventListener('visibilitychange', onHide);
   show();
+  { const it = takeIntent('notes'); if (it && current() === 'notes') notes.fromIntent(it); }
   return () => {
     notes.flush();
     window.removeEventListener('hashchange', onHash);

@@ -38,7 +38,8 @@ setTimeout(() => { import('./lib/reminders.js').then((m) => { reminders = m; m.s
 let editing = false;
 function renderHome() {
   let card = null; try { card = updatesCard(); } catch { card = null; }
-  $('#home-extras').replaceChildren(...[remindersCard(), card].filter(Boolean));
+  const searchPill = el('button', { type: 'button', class: 'home-search', 'aria-label': 'Search', onclick: () => spotlight() }, icon('search', { size: 16 }), 'Search');
+  $('#home-extras').replaceChildren(...[searchPill, remindersCard(), card].filter(Boolean));
   // (Without the ones hidden in Settings → Edit Home Screen.)
   const hidden = store.json(HOME_HIDDEN_KEY, []); const moved = store.json(HOME_CATS_KEY, {});
   // (The ones you use most first, unless you've chosen your own order: lib/usage.js.)
@@ -66,6 +67,23 @@ function renderHome() {
         el('h2', { class: 'home-cat-title', text: c.name }),
         el('div', { class: 'app-grid' }, ...planTiles(mine, folders).map((x) => (x.folder ? folderTile(x) : tile(x.app))), editing && !mine.length ? el('p', { class: 'home-drop-here small muted', text: 'Drop apps here' }) : null)) : null;
     })].filter(Boolean));
+  applyBadges();
+}
+/** Red badges on icons (lib/badges.js): counted after the tiles are drawn; a folder's adds up its apps'. */
+let badgeCounts = new Map();
+async function applyBadges() {
+  const b = await import('./lib/badges.js'); if (!b.badgesOn() || editing) { badgeCounts = new Map(); return; }
+  badgeCounts = await b.countBadges(); const folders = readFolders();
+  for (const t of document.querySelectorAll('#app-grid .app-tile')) {
+    t.querySelector('.app-badge')?.remove();
+    const n = t.dataset.folder ? (folders[t.dataset.folder]?.apps ?? []).reduce((s, id) => s + (badgeCounts.get(id) ?? 0), 0) : badgeCounts.get(t.dataset.app) ?? 0;
+    if (n) { t.append(el('span', { class: 'app-badge', 'aria-hidden': 'true', text: b.badgeText(n) })); t.setAttribute('aria-label', `${t.getAttribute('aria-label').replace(/, \d+\+? new$/, '')}, ${b.badgeText(n)} new`); }
+  }
+}
+/** Spotlight (lib/spotlight.js): every app you can open (not the Vault's while it's locked). */
+function spotlight() {
+  const apps = [...APPS, ...FILES_APPS].filter((a) => a.href && a.id !== 'updates' && (!isLocked(a) || hiddenOpen())).map((a) => ({ id: a.id, name: a.name, note: a.note, href: a.href }));
+  import('./lib/spotlight.js').then((m) => m.openSpotlight(apps));
 }
 function setEditing(on) { editing = on; renderHome(); if (!on) scheduleLayoutSync(); }
 function setHidden(id, hide) {
@@ -107,18 +125,20 @@ function saveHomeFromScreen() {
   const tileAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('#app-grid .app-tile, #app-grid .home-cat');
   grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.app-tile')) e.preventDefault(); });
   grid.addEventListener('click', (e) => {
+    if (document.querySelector('.qa')) { e.preventDefault(); return; }
     const f = e.target.closest('.folder-tile'); if (f) { e.preventDefault(); if (!editing) openFolder(f.dataset.folder, f); return; }
     if (editing && e.target.closest('.app-tile')) e.preventDefault();
   });
   grid.addEventListener('pointerdown', (e) => {
     const t = e.target.closest('.app-tile'); if (!t || e.button > 0 || e.target.closest('.tile-act')) return;
     if (editing) { startDrag(t, e); return; }
-    // (A long press: half a second without moving.)
-    press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { press = null; navigator.vibrate?.(15); setEditing(true); }, 500) };
+    // (A long press, half a second without moving: its menu of shortcuts (as the iPhone's). Held on longer, or moved
+    // with the menu up: editing, the tiles wiggle.)
+    press = { x: e.clientX, y: e.clientY, tile: t, timer: setTimeout(() => { navigator.vibrate?.(15); quickMenu(t); press.menu = true; press.timer = setTimeout(() => { press = null; closeQuick(); setEditing(true); }, 600); }, 500) };
   });
   const cancelPress = () => { if (press) { clearTimeout(press.timer); press = null; } };
   window.addEventListener('pointermove', (e) => {
-    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress();
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) { const wasMenu = press.menu; cancelPress(); if (wasMenu) { closeQuick(); setEditing(true); } }
     if (!drag) return;
     e.preventDefault();
     drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
@@ -138,6 +158,7 @@ function saveHomeFromScreen() {
   }, { passive: false });
   function clearHover() { if (!drag) return; if (drag.hover) clearTimeout(drag.hover.timer); drag.hover = null; drag.target?.classList.remove('folder-target'); drag.target = null; }
   const end = () => {
+    if (press?.menu) { clearTimeout(press.timer); press = null; return; }
     cancelPress(); if (!drag) return; const { tile, target } = drag; clearHover(); drag.ghost.remove(); tile.classList.remove('dragging'); drag = null;
     if (target && tile.dataset.app) {
       // (Into a folder: next to its target on the screen first, so the folder keeps the target's place.)
@@ -155,6 +176,26 @@ function saveHomeFromScreen() {
     t.classList.add('dragging'); drag = { tile: t, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, hover: null, target: null };
   }
 })();
+
+/** A tile's long-press menu: its app's shortcuts (lib/quick-actions.js), then Edit Home Screen and Hide (or a folder's Open and Rename). */
+function closeQuick() { const q = document.querySelector('.qa'); if (!q) return; q.classList.add('closing'); setTimeout(() => q.remove(), 140); }
+async function quickMenu(t) {
+  closeQuick(); const { quickFor } = await import('./lib/quick-actions.js');
+  const app = APPS.find((a) => a.id === t.dataset.app); const fid = t.dataset.folder; const f = fid ? readFolders()[fid] : null;
+  const go = (hash) => { closeQuick(); if (hash.startsWith('#')) location.hash = hash.slice(1); else location.href = hash; };
+  const item = (label, ic, fn, cls = '') => el('button', { type: 'button', class: `qa-item ${cls}`, role: 'menuitem', onclick: (e) => { e.stopPropagation(); fn(); } }, el('span', { text: label }), icon(ic, { size: 18 }));
+  const items = app ? [...quickFor(app.id).map(([label, ic, fn]) => item(label, ic, () => { closeQuick(); fn(go); }))] : [];
+  const r = t.getBoundingClientRect(); const box = el('div', { class: 'qa', role: 'menu', 'aria-label': `${app?.name ?? f?.name ?? ''} menu` });
+  const card = el('div', { class: 'qa-card' },
+    el('div', { class: 'qa-head' }, app ? appIcon(app) : t.querySelector('.app-icon')?.cloneNode(true), el('strong', { text: app?.name ?? f?.name ?? '' })),
+    ...items,
+    app ? null : item('Open', 'folder-open', () => { closeQuick(); openFolder(fid, t); }),
+    item('Edit Home Screen', 'layout-grid', () => { closeQuick(); setEditing(true); }, items.length || !app ? 'sep' : ''),
+    app ? item('Hide from Home', 'x', () => { closeQuick(); setHidden(app.id, true); }, 'danger') : null);
+  box.append(card); box.addEventListener('click', (e) => { if (e.target === box) closeQuick(); }); document.body.append(box);
+  const w = 240; const left = Math.min(Math.max(12, r.left), innerWidth - w - 12); const below = r.bottom + 8; const h = card.offsetHeight || 200;
+  card.style.setProperty('left', `${left}px`); card.style.setProperty('top', `${below + h > innerHeight - 20 ? Math.max(12, r.top - h - 8) : below}px`);
+}
 
 /**
  * A folder opened over the home screen: its name (tap to rename), its apps four at a time (swipe for more, with page
@@ -191,6 +232,11 @@ function openFolder(id, from) {
 
 import { startUsage, enterApp, notePageOpen, byUse, sortByUse, setSortByUse } from './lib/usage.js';
 startUsage();
+// (Spotlight: pull down at the top of the home screen, or "/" on a keyboard. The Live strip: what's running now.)
+import('./lib/spotlight.js').then((m) => m.pullToSearch($('#view-home'), () => { if (!$('#view-home').hidden && !editing) spotlight(); })).catch(() => {});
+addEventListener('keydown', (e) => { if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') && !document.activeElement?.isContentEditable && !document.querySelector('dialog[open], .spot')) { e.preventDefault(); spotlight(); } });
+setTimeout(() => { import('./lib/live.js').then((m) => m.startLive({ games: () => todayGames() })).catch(() => {}); }, 800);
+addEventListener('cc-activity', () => { if (!$('#view-home').hidden) applyBadges(); });
 
 async function route() {
   const moved = redirect(location.hash);

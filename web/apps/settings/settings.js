@@ -238,6 +238,7 @@ export function mount(host) {
     usageBox,
     el('p', { class: 'small muted', text: 'The order of the apps on the home screen (drag ☰), and which show there (the switch). Saved on this phone only.' }),
     homeList, homeNote,
+    el('label', { class: 'st-check' }, (() => { const c = el('input', { type: 'checkbox', checked: store.get('cc.home.badges.off') !== '1' ? true : null, 'aria-label': 'Badges on app icons' }); c.addEventListener('change', () => store.set('cc.home.badges.off', c.checked ? '0' : '1')); return c; })(), ' Badges on app icons (bills due, plants to water, unread mail…)'),
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); localStorage.removeItem(HOME_CATS_KEY); localStorage.removeItem('cc.home.folders'); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })),
     layoutSyncNote());
   const bgBody = el('div', {},

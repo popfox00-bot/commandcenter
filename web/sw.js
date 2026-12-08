@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "d0574e0e86b9",
+  "version": "3e846f1360be",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -331,6 +331,8 @@ const PRECACHE = {
     "lib/dock.js",
     "lib/dom.js",
     "lib/drag-sort.js",
+    "lib/emoji-icons.js",
+    "lib/emoji-map.js",
     "lib/exif.js",
     "lib/extras-backup.js",
     "lib/face-core.js",
@@ -531,7 +533,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "5b6a36253438",
+    "app.js": "8ead8c465a95",
     "apps/bills/bills-core.js": "190388d0da06",
     "apps/bills/bills.css": "8078d02a4d03",
     "apps/bills/bills.js": "0b379cddbdf0",
@@ -685,7 +687,7 @@ const PRECACHE = {
     "apps/saved/saved-app.css": "af14c5339c06",
     "apps/saved/saved-app.js": "090b7288ed63",
     "apps/settings/settings.css": "5232c6051b81",
-    "apps/settings/settings.js": "adeb7c4ad2a0",
+    "apps/settings/settings.js": "1e0b10aafe8c",
     "apps/shopping/shopping-core.js": "15c815efe847",
     "apps/shopping/shopping.css": "3bdd9d07b7ce",
     "apps/shopping/shopping.js": "46524d046b5a",
@@ -852,6 +854,8 @@ const PRECACHE = {
     "lib/dock.js": "da7343962cce",
     "lib/dom.js": "0d94bceded40",
     "lib/drag-sort.js": "953b7cf66270",
+    "lib/emoji-icons.js": "1f6207c3575f",
+    "lib/emoji-map.js": "5ae983a827f6",
     "lib/exif.js": "de43df5b466f",
     "lib/extras-backup.js": "cfca8c9fc4eb",
     "lib/face-core.js": "10758900d9be",
@@ -866,11 +870,11 @@ const PRECACHE = {
     "lib/home-folders.js": "ddd7241184eb",
     "lib/icon-names.json": "8a122fce7eac",
     "lib/icon.js": "fb41830f9be5",
-    "lib/icons.js": "02ba2302b1eb",
+    "lib/icons.js": "012de6e733c7",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
-    "lib/layout-sync.js": "8ce8e51f7f80",
+    "lib/layout-sync.js": "11a5f220aaf6",
     "lib/league.css": "951c2093a45e",
     "lib/league.js": "08ccaca90b52",
     "lib/links-core.js": "403ae2be42e9",
@@ -910,7 +914,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "21230a59193b",
+    "styles.css": "4f44f249e3b1",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1048,8 +1052,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "ae85066da1bf",
-    "version.js": "06d35344c6aa"
+    "version-now.js": "6485d10f822a",
+    "version.js": "e8f5589943a4"
   },
   "lazy": {
     "version": "a3513d30d414",

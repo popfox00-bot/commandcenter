@@ -408,3 +408,12 @@ body.socials-vsco .scene-text span { color: var(--vs-soft); letter-spacing: .04e
 .vs-empty { color: var(--vs-soft); font-size: .88rem; letter-spacing: .04em; }
 .vs-sheet .sp-sheet-card { border-radius: 4px 4px 0 0; }
 .sp-front .segmented { margin-top: 6px; }
+/* Drafts: upload many, select to combine. */
+.so-draftbar { display: grid; gap: 8px; padding-bottom: 8px; }
+.so-draftbar .so-row { flex-wrap: wrap; }
+.so-pick .so-pick-mark { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / .25); box-shadow: 0 1px 4px rgb(0 0 0 / .4); color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center; }
+.so-pick.on .so-pick-mark { background: #0a84ff; }
+.so-pick.on { outline: 3px solid #0a84ff; outline-offset: -3px; }
+.so-selecting .so-tile img, .so-selecting .so-tile video { transition: transform .12s; }
+.so-pick.on img, .so-pick.on video { transform: scale(.92); }
+.so-facenote .so-notthem { margin-left: 6px; font: inherit; font-size: .8rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }

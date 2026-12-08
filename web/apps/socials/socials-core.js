@@ -343,6 +343,30 @@ export function searchTags(state, q) {
   return [...n].filter(([t]) => !s2 || t.includes(s2)).sort((a, b) => (b[0].startsWith(s2) ? 1 : 0) - (a[0].startsWith(s2) ? 1 : 0) || b[1] - a[1]).map(([tag, count]) => ({ tag, count }));
 }
 
+/**
+ * Drafts combined into one draft post (`ids` in the order picked: their photos and videos in that order, 10 at most),
+ * on the same account. Its caption is the first one written, its tags and collaborators all of theirs. The photos and
+ * videos keep their ids, so ones already in Saved Files aren't uploaded again. The drafts it was made from are gone.
+ * → the new draft. Throws with fewer than two, more than `max` photos and videos, or drafts of different accounts.
+ */
+export function combineDrafts(state, ids, { max = 10 } = {}) {
+  const ps = [...new Set(ids ?? [])].map((id) => postById(state, id)).filter((p) => p && p.draft && !p.trashed);
+  if (ps.length < 2) throw new Error('Pick two or more drafts to combine.');
+  if (new Set(ps.map((p) => p.by)).size > 1) throw new Error('Drafts of one account only.');
+  const items = ps.flatMap(mediaOf).filter((m) => m.image || m.video || m.imageId || m.videoId);
+  if (!items.length) throw new Error('Those drafts have no photos or videos.');
+  if (items.length > max) throw new Error(`${max} photos or videos at most in one post (those have ${items.length}).`);
+  const [first, ...rest] = items;
+  const p = addPost(state, ps[0].by, { image: first.image ?? null, video: first.kind === 'video' ? first.video ?? null : null, fit: first.fit ?? null, caption: ps.map((q) => q.caption.trim()).find(Boolean) ?? '', tags: [...new Set(ps.flatMap((q) => q.tags ?? []))], more: [], draft: true, scene: ps[0].scene ?? null });
+  // (Every one in, as it was: its kind, its ids (already saved to Drive or not) and its framing.)
+  p.kind = first.kind === 'video' ? 'video' : 'photo';
+  if (first.imageId) p.imageId = first.imageId; if (first.videoId) p.videoId = first.videoId;
+  p.more = rest.map((m) => ({ kind: m.kind === 'video' ? 'video' : 'photo', image: m.image ?? null, imageId: m.imageId ?? (m.image ? newId() : null), video: m.video ?? null, videoId: m.videoId ?? (m.video ? newId() : null), ...(m.fit ? { fit: m.fit } : {}) }));
+  if (Array.isArray(ps[0].faces)) p.faces = ps[0].faces;
+  setCollabs(state, p.id, ps.flatMap((q) => (q.collab ?? []).map((c) => c.id)));
+  for (const q of ps) removePost(state, q.id);
+  return p;
+}
 export const removePost = (state, id) => { state.gone ??= {}; state.gone[id] = Date.now(); state.posts = state.posts.filter((p) => p.id !== id); };
 export const postById = (state, id) => state.posts.find((p) => p.id === id) ?? null;
 

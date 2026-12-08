@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "fe31acc34947",
+  "version": "f5835c5d1315",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -751,10 +751,10 @@ const PRECACHE = {
     "apps/socials/socials-ai-worker.js": "5d3f94f96bf8",
     "apps/socials/socials-ai.js": "bd6c23ee4085",
     "apps/socials/socials-chat.js": "7732cad342a4",
-    "apps/socials/socials-core.js": "1353a1ad9ff5",
+    "apps/socials/socials-core.js": "2a89654a8881",
     "apps/socials/socials-editor.css": "020c299f2a02",
     "apps/socials/socials-editor.js": "998cb81bbd1a",
-    "apps/socials/socials-faces.js": "20f2375948ec",
+    "apps/socials/socials-faces.js": "d038cb6a47fb",
     "apps/socials/socials-piper-worker.js": "fdddba1b1b7d",
     "apps/socials/socials-predict.js": "a5d2f887192a",
     "apps/socials/socials-scene.js": "f2a7ee0fd97c",
@@ -769,8 +769,8 @@ const PRECACHE = {
     "apps/socials/socials-vision.js": "885d21b949cb",
     "apps/socials/socials-voicepicker.js": "f269232bd40f",
     "apps/socials/socials-vsco.js": "47f312dd0930",
-    "apps/socials/socials.css": "151efc54407e",
-    "apps/socials/socials.js": "b0a65981b83d",
+    "apps/socials/socials.css": "416058af3c30",
+    "apps/socials/socials.js": "2ac2b93627e1",
     "apps/socials/voices/af-alloy.m4a": "abee5eaad76f",
     "apps/socials/voices/af-aoede-af-river.m4a": "17c2f42392e4",
     "apps/socials/voices/af-aoede.m4a": "88dab24d5b45",
@@ -1108,8 +1108,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "3c16eb572d31",
-    "version.js": "5652bb8621bb"
+    "version-now.js": "b348d24cea7d",
+    "version.js": "9bd2fc91425e"
   },
   "lazy": {
     "version": "a3513d30d414",

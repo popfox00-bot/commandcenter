@@ -25,6 +25,7 @@ export const SCENES = {
   workouts: { tag: 'Sets · Rest timer · Bests' },
   bills: { tag: 'Bills · Subscriptions · Due dates' },
   focus: { tag: 'One thing at a time' },
+  playlist: { tag: 'Songs in the order they flow' },
   meals: { tag: 'The week\'s meals · One grocery list' },
   inventory: { tag: 'What you own · Warranties' },
   mcpacks: { tag: 'Build packs · Popular packs · Java and Bedrock' },

@@ -99,11 +99,14 @@ test('Travel (was World): a country tapped shows its bio; a pin with notes, a ph
   const sea = await spot(-100, -50); for (let i = 0; i < 3; i++) { await page.mouse.click(sea[0], sea[1]); await page.waitForTimeout(80); }
   await page.getByText(/^✗ .* was there \(in red\)\.$/).waitFor();
   let right = false;
-  for (let i = 0; i < 8 && !right; i++) {
+  // (Tapped at its capital, which is inside it, unlike the rough centre of a small or oddly shaped country; one that's
+  // off the visible map or under the Dock is skipped rather than tapped.)
+  const dock = await page.locator('.dock').boundingBox().catch(() => null); const bottom = Math.min(b.y + b.height, dock ? dock.y : Infinity) - 8;
+  for (let i = 0; i < 30 && !right; i++) {
     const name = await page.locator('.world-ask strong').textContent();
-    const at = await page.evaluate(async (n) => { const { COUNTRIES } = await import('./apps/world/world-data.js'); const c = COUNTRIES.find((x) => x.name === n); return [c.latlng[1], c.latlng[0]]; }, name);
-    const [x, y] = await spot(at[0], at[1]); await page.mouse.click(x, y); await page.waitForTimeout(120);
-    right = /^✓ /.test(await page.locator('.world > p[role="status"]').textContent());
+    const at = await page.evaluate(async (n) => { const { COUNTRIES } = await import('./apps/world/world-data.js'); const c = COUNTRIES.find((x) => x.name === n); return c.cap ?? [c.latlng[1], c.latlng[0]]; }, name);
+    const [x, y] = await spot(at[0], at[1]);
+    if (x > b.x + 8 && x < b.x + b.width - 8 && y > b.y + 8 && y < bottom) { await page.mouse.click(x, y); await page.waitForTimeout(120); right = /^✓ /.test(await page.locator('.world > p[role="status"]').textContent()); }
     if (!right) await page.getByRole('button', { name: 'Skip' }).click();
   }
   assert.ok(right, 'a country found by tapping it'); assert.match(await page.getByLabel('Found').textContent(), /^1 \/ 197$/);

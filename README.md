@@ -2135,6 +2135,28 @@ states' nicknames and statehood order from a table. Swipe (pointer drag past a t
 the arrow buttons, or ← → and F on a keyboard; ♥ or a double tap for Favorites (newest first, with a list); Copy.
 Kept as `cc.funfacts` (synced with your layout).
 
+## Video Shorts
+
+`web/apps/shorts/`: a 10-second MP4 or GIF from photos. `shorts-anim.js` draws any moment (`drawFrame`) for the eight
+presets (Ken Burns, Slide, Beat Zoom, Flash Cuts, Spin In, Polaroids, Carousel, Dreamy; each photo an equal share of
+the time, beat-driven ones from the music's beat times) with an optional caption; the same drawing makes the preview,
+the MP4 and the GIF. Shapes 9:16 (720×1280), 1:1 (1080²), 16:9 (1280×720). `shorts-audio.js`: seven original tracks
+synthesised on the phone with an OfflineAudioContext (drums from swept sines and noise, detuned-oscillator chords,
+plucks, bass; their own chord progressions and tempos), so nothing is licensed or downloaded and every one is free to
+use; or your own audio, trimmed to the 10 seconds you pick, faded out. `shorts-make.js`: the MP4 frame by frame through
+Mediabunny's CanvasSource and AudioBufferSource (H.264 + AAC, the same set-up as Video Editor; faster than real time),
+or the GIF with gifenc (400 px wide, 12 fps, a palette a frame). Photos stay in memory; settings in `cc.shorts`.
+
+## Flash Cards
+
+`web/apps/flashcards/`: decks of cards (front, back, an optional picture on either side kept in IndexedDB).
+`flashcards-core.js` reads study material: tab-separated (Quizlet and Anki exports), CSV (quotes handled, a
+front/back or term/definition header skipped), lines split at " - ", ": " or "=", or alternating term and definition
+lines (for text read off a photo of notes with the on-phone reader); a deck file (JSON) or CSV goes back out. Study:
+due cards first, then new ones; tap to flip; Got it moves a card up a box (back in 1, 2, 4, 8, 16, 32 days), Again
+sends it back to the first and to the end of this session. Quiz: four choices from the deck's other answers. Either side
+first. Records `flashcards:review` for Game of Life. Kept as `cc.flashcards` (synced with your layout).
+
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the

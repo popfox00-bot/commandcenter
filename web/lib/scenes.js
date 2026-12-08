@@ -27,6 +27,8 @@ export const SCENES = {
   focus: { tag: 'One thing at a time' },
   playlist: { tag: 'Songs in the order they flow' },
   funfacts: { tag: 'Swipe for something new' },
+  shorts: { tag: 'Photos into a 10-second video' },
+  flashcards: { tag: 'Study smarter, a card at a time' },
   meals: { tag: 'The week\'s meals · One grocery list' },
   inventory: { tag: 'What you own · Warranties' },
   mcpacks: { tag: 'Build packs · Popular packs · Java and Bedrock' },

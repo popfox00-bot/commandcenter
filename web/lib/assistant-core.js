@@ -113,6 +113,22 @@ export function understand(text, ctx) {
     const gal = /(\d+(?:\.\d+)?) ?(?:gallons?|gal)\b/.exec(t); const cost = /\$ ?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?) ?(?:dollars|bucks)\b/.exec(t); const mi = /(\d{3,7}) ?(?:miles|mi)\b/.exec(t);
     push({ kind: 'fill', gallons: gal ? Number(gal[1]) : null, cost: cost ? Number(cost[1] ?? cost[2]) : null, miles: mi ? Number(mi[1]) : null }, `Garage: log a fill-up${gal ? ` · ${gal[1]} gal` : ''}${cost ? ` · $${cost[1] ?? cost[2]}` : ''}${mi ? ` · ${mi[1]} mi` : ''}`, 0.85);
   }
+  // ---- Bills: "add bill netflix 15.99 monthly", "add a subscription spotify $11.99 a month" ----
+  {
+    const m = /\badd (?:a |my )?(bill|subscription) (?:for )?(.+?) (?:for |of )?\$? ?(\d+(?:\.\d{1,2})?)(?: dollars)?(?: (?:a |per |every )?(week|weekly|month|monthly|year|yearly|annually|quarter|quarterly))?$/.exec(t);
+    if (m) { const f = { week: 'week', weekly: 'week', month: 'month', monthly: 'month', year: 'year', yearly: 'year', annually: 'year', quarter: 'quarter', quarterly: 'quarter' }[m[4] ?? 'month']; const name = m[2].replace(/\b\w/g, (c) => c.toUpperCase());
+      push({ kind: 'bill', name, amount: Number(m[3]), freq: f, sub: m[1] === 'subscription' }, `Bills: add ${name}, $${Number(m[3]).toFixed(2)} ${{ week: 'weekly', month: 'monthly', year: 'yearly', quarter: 'every 3 months' }[f]}`, 0.92); }
+  }
+  // ---- Focus: "focus 25 minutes on torts", "start a focus session", "focus on spanish" ----
+  {
+    const m = /^(?:start (?:a )?)?focus(?: session)?(?: for)?(?: (\d+) ?(?:minutes?|mins?|m))?(?: on (.+))?$/.exec(t);
+    if (m) push({ kind: 'focus', minutes: m[1] ? Math.min(180, Number(m[1])) : null, task: m[2] ?? '' }, `Focus: ${m[1] ? `${m[1]} min` : 'a session'}${m[2] ? ` on ${m[2]}` : ''}`, 0.9);
+  }
+  // ---- Meal Planner: "plan tacos for dinner tomorrow" ----
+  {
+    const m = /\bplan (.+?) for (breakfast|lunch|dinner)(?: (today|tonight|tomorrow))?$/.exec(t);
+    if (m) push({ kind: 'meal', text: m[1], meal: m[2], when: m[3] === 'tomorrow' ? 'tomorrow' : 'today' }, `Meal Planner: ${m[1]} for ${m[2]} ${m[3] === 'tomorrow' ? 'tomorrow' : 'today'}`, 0.9);
+  }
   // ---- reminders on / off ----
   if (has(t, /\breminders?\b/) && has(t, /\b(turn on|enable|switch on|start|on)\b/) && !has(t, /\bremind me to\b/)) push({ kind: 'reminders', on: !has(t, /\b(off|disable|stop)\b/) }, 'Turn on reminders', 0.85);
   // ---- World map: "show japan on the map", "where is kenya" ----
@@ -143,7 +159,7 @@ export function understand(text, ctx) {
     }
   }
   // (Each action's app; opening that app is no rival to doing the thing in it: "open reminders settings" opens the card.)
-  const APP = { trivia: 'worldtrivia', map: 'world', 'law-status': 'lawschool', 'law-add': 'lawschool', timer: 'clock', 'timer-cancel': 'clock', stopwatch: 'clock', calc: 'calculator', grocery: 'notes', note: 'notes', fill: 'garage', reminders: 'settings', settings: 'settings' };
+  const APP = { trivia: 'worldtrivia', map: 'world', 'law-status': 'lawschool', 'law-add': 'lawschool', timer: 'clock', 'timer-cancel': 'clock', stopwatch: 'clock', calc: 'calculator', grocery: 'notes', note: 'notes', fill: 'garage', reminders: 'settings', settings: 'settings', bill: 'bills', focus: 'focus', meal: 'meals' };
   for (const c of out) c.app = c.action.app ?? APP[c.action.kind] ?? null;
   for (const c of out) if (c.action.kind === 'open' && out.some((d) => d !== c && d.action.kind !== 'open' && d.app === c.action.app && d.score >= 0.8)) c.score = Math.min(c.score, 0.6);
   // (One per kind and target, best first.)

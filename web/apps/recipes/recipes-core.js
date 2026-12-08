@@ -69,3 +69,21 @@ export function findRecipes(list, q = '') {
   const t = String(q).trim().toLowerCase();
   return [...list].filter((r) => !t || [r.title, ...r.ingredients, ...(r.tags ?? [])].join(' ').toLowerCase().includes(t)).sort((a, b) => b.edited - a.edited);
 }
+
+// ---- what a recipe costs: a price for each ingredient line as written (what that much of it costs you), kept with
+// the recipe (`costs`, one per line) and remembered by ingredient in a price book (cc.prices) for your other recipes ----
+export const PRICES_KEY = 'cc.prices';
+/** The recipe's cost as written: { total, priced, lines } (null when no line has a price). */
+export function recipeCost(r) {
+  const c = (r.costs ?? []).slice(0, r.ingredients.length); const priced = c.filter((x) => Number(x) > 0).length;
+  if (!priced) return null;
+  return { total: Math.round(c.reduce((s, x) => s + (Number(x) > 0 ? Number(x) : 0), 0) * 100) / 100, priced, lines: r.ingredients.length };
+}
+/** A serving's cost, or null without prices. */
+export const costPerServing = (r) => { const c = recipeCost(r); return c ? Math.round((c.total / (r.servings || 1)) * 100) / 100 : null; };
+/** The price book with a recipe's prices learned: { [ingredient name]: { line, price, at } }. */
+export function learnPrices(book, r, now = Date.now()) {
+  const out = { ...book }; (r.costs ?? []).forEach((p, i) => { const line = r.ingredients[i]; const name = line && itemName(line); if (name && Number(p) > 0) out[name] = { line, price: Number(p), at: now }; }); return out;
+}
+/** A price suggested for a line from the book (the same ingredient priced in another recipe, for that recipe's amount). */
+export const suggestPrice = (book, line) => book?.[itemName(line)] ?? null;

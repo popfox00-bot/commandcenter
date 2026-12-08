@@ -59,6 +59,7 @@ export function remindersFrom({ get, now = Date.now(), prefs = settings(), sched
   if (prefs.bills && billReminders) out.push(...billReminders(get('cc.bills')));
   if (prefs.inventory && warrantyReminders) out.push(...warrantyReminders(get('cc.inventory')));
   if (prefs.clock) { const t = get('cc.clock.timer'); if (t?.end) out.push({ id: `clock:${t.end}`, at: t.end, title: '⏲️ Time\'s up', body: 'Your timer is done.', url: '#/clock' }); }
+  if (prefs.clock) { const f = get('cc.focus')?.run; if (f?.end) out.push({ id: `focus:${f.end}`, at: f.end, title: f.phase === 'focus' ? '🎯 Focus session done' : '🎯 Break over', body: f.phase === 'focus' ? 'Time for a break.' : 'Ready to focus again?', url: '#/focus' }); }
   return out.sort((a, b) => a.at - b.at);
 }
 

@@ -13,6 +13,9 @@ export const QUICK = {
   mail: [['Unread', 'mail', (go) => { setIntent('mail', { action: 'unread' }); go('#/mail'); }]],
   language: [['Translate', 'languages', (go) => go('#/language')], ['Practise', 'sprout', (go) => { setIntent('language', { action: 'learn' }); go('#/language'); }]],
   events: [['Find tickets', 'search', (go) => go('#/events')], ['Saved events', 'star', (go) => { setIntent('events', { action: 'saved' }); go('#/events'); }]],
+  focus: [['Start focusing', 'target', (go) => { setIntent('focus', { action: 'start' }); go('#/focus'); }]],
+  meals: [['Plan tonight', 'utensils', (go) => { setIntent('meals', { action: 'add', meal: 'dinner' }); go('#/meals'); }], ['Grocery list for the week', 'shopping-cart', (go) => { setIntent('meals', { action: 'grocery' }); go('#/meals'); }]],
+  recipes: [['Meal Planner', 'utensils', (go) => go('#/meals')]],
   weather: [['Forecast', 'cloud-sun', (go) => go('#/updates/weather')]],
 };
 export const quickFor = (id) => QUICK[id] ?? [];

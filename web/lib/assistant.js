@@ -200,6 +200,18 @@ async function act(a, row) {
       const { newFill } = await import('../apps/garage/garage-core.js'); const f = newFill({ miles: a.miles ?? v.miles, gallons: a.gallons ?? 0, cost: a.cost ?? 0 });
       (v.fuel ??= []).push(f); if (f.miles > v.miles) v.miles = f.miles; store.set('cc.garage', JSON.stringify(g)); setIntent('garage', { tab: 'costs' }); go('#/garage'); return 'Fill-up logged';
     }
+    case 'bill': {
+      const { newBill, dayKey } = await import('../apps/bills/bills-core.js'); const data = { bills: [], removed: [], ...(store.json('cc.bills', null) ?? {}) };
+      const b = newBill({ name: a.name, amount: a.amount, freq: a.freq, kind: a.sub ? 'sub' : 'bill', due: dayKey() }); data.bills.push(b);
+      store.set('cc.bills', JSON.stringify(data)); (await import('./layout-sync.js')).scheduleLayoutSync(); setIntent('bills', { action: 'open', id: b.id }); go('#/bills'); return `Added ${a.name} to Bills: set its due date there`;
+    }
+    case 'focus': setIntent('focus', { action: 'start', minutes: a.minutes, task: a.task }); go('#/focus'); return `Focus${a.minutes ? ` for ${a.minutes} minutes` : ''} started`;
+    case 'meal': {
+      const m = await import('../apps/meals/meals-core.js'); const s = m.loadMeals(store.json(m.KEY, null)); const day = a.when === 'tomorrow' ? m.addDays(m.dayKey(), 1) : m.dayKey();
+      const r = (store.json('cc.recipes', null)?.recipes ?? []).find((x) => x.title.toLowerCase() === a.text.toLowerCase()) ?? (store.json('cc.recipes', null)?.recipes ?? []).find((x) => x.title.toLowerCase().includes(a.text.toLowerCase()));
+      m.slotsOf(s, day, a.meal).push(m.newSlot({ recipe: r?.id ?? null, text: r ? '' : a.text.replace(/\b\w/, (c) => c.toUpperCase()), servings: s.people })); s.edited = Date.now();
+      store.set(m.KEY, JSON.stringify(s)); (await import('./layout-sync.js')).scheduleLayoutSync(); go('#/meals'); return `${r?.title ?? a.text} planned for ${a.meal}${a.when === 'tomorrow' ? ' tomorrow' : ''}`;
+    }
     case 'reminders': { const r = await import('./reminders.js'); if (a.on) await r.turnOn(); else await r.turnOff(); return a.on ? 'Reminders are on' : 'Reminders are off'; }
     case 'settings': go(`#/settings/${a.card}`); return null;
     default: throw new Error('I can\'t do that yet.');

@@ -24,6 +24,8 @@ export const SCENES = {
   budget: { tag: 'Monthly spending by category' },
   workouts: { tag: 'Sets · Rest timer · Bests' },
   bills: { tag: 'Bills · Subscriptions · Due dates' },
+  focus: { tag: 'One thing at a time' },
+  meals: { tag: 'The week\'s meals · One grocery list' },
   inventory: { tag: 'What you own · Warranties' },
   mcpacks: { tag: 'Build packs · Popular packs · Java and Bedrock' },
   events: { tag: 'Tickets · Compare prices across sites' },

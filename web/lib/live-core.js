@@ -14,6 +14,8 @@ export function activities(get, now = Date.now(), games = []) {
   if (t?.end && t.end > now) out.push({ id: 'timer', app: 'clock', icon: 'timer', label: 'Timer', value: clock(t.end - now), hash: '#/clock', urgent: t.end - now < 60000, tab: 'timer' });
   else if (t?.left > 0) out.push({ id: 'timer', app: 'clock', icon: 'timer', label: 'Timer paused', value: clock(t.left), hash: '#/clock', tab: 'timer' });
   const sw = get('cc.clock.stopwatch'); if (sw?.start) out.push({ id: 'stopwatch', app: 'clock', icon: 'clock', label: 'Stopwatch', value: clock((sw.before ?? 0) + now - sw.start), hash: '#/clock', tab: 'stopwatch' });
+  const f = get('cc.focus')?.run; const fl = f ? (f.end ? f.end - now : f.left ?? 0) : 0;
+  if (f && fl > 0) { const task = (get('cc.focus')?.tasks ?? []).find((x) => x.id === f.task)?.name; out.push({ id: 'focus', app: 'focus', icon: 'target', label: f.phase === 'focus' ? `${f.end ? '' : 'Paused · '}${task || 'Focus'}` : `${f.end ? '' : 'Paused · '}Break`, value: clock(fl), hash: '#/focus', urgent: false }); }
   const p = get('cc.parking.spot'); const end = Number(p?.meterEnd);
   if (end && end > now) out.push({ id: 'meter', app: 'parking', icon: 'square-parking', label: 'Meter', value: clock(end - now), hash: '#/parking', urgent: end - now < 10 * 60000 });
   for (const { game, live } of games) if (live) {

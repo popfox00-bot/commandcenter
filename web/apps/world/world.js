@@ -10,12 +10,13 @@ import { idb } from '../../lib/idb.js';
 import { COUNTRIES, TOP50, CITIES } from './world-data.js';
 import { KEY, newPin, pinDate, loadWorld, wiki, norm } from './world-core.js';
 import { worldMap } from './world-map.js';
-import { newTrip, newStop, addItems, BASICS, tripDays, tripStatus, sortTrips, packed, moveStop, routeOf, tripKm } from './trips-core.js';
+import { newTrip, newStop, addItems, BASICS, tripDays, tripStatus, sortTrips, packed, moveStop, routeOf, tripKm, tripEvent, tripChecklist, tripCatId, tripEventsQuery } from './trips-core.js';
 import { syncPhotos, canSync } from './world-photos.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { connectedSecure, knownHeader } from '../../lib/saved-files.js';
 import { unlocked } from '../../lib/vault.js';
-import { takeIntent } from '../../lib/intents.js';
+import { takeIntent, setIntent } from '../../lib/intents.js';
+import { emptyBudget } from '../budget/budget-core.js';
 
 css(new URL('./world.css', import.meta.url));
 
@@ -171,6 +172,37 @@ export function mount(host) {
         : el('p', { class: 'small muted', text: 'Plan a trip: its dates, its stops on the map, and what to pack.' }));
   }
   function fitTrip(t) { const r = routeOf(t); if (!r.length || !map) return; const lon = r.reduce((a, x) => a + x[0], 0) / r.length; const lat = r.reduce((a, x) => a + x[1], 0) / r.length; const span = Math.max(...r.map((x) => Math.max(Math.abs(x[0] - lon), Math.abs(x[1] - lat) * 1.6)), 0.5); map.flyTo(lon, lat, Math.max(1.2, Math.min(9, 60 / span))); }
+  // ---- the trip in the other apps: Calendar, a packing checklist, a Budget category, events there, fuel ----
+  function linksCard(t) {
+    const L = (t.links ??= {}); const say = (m) => { msg.textContent = m; };
+    const budget = store.json('cc.budget', null); const cat = budget?.cats?.find((c) => c.id === tripCatId(t));
+    const spent = cat ? (budget.entries ?? []).filter((e) => e.cat === cat.id).reduce((x, e) => x + e.amount, 0) : 0;
+    const car = (() => { const g = store.json('cc.garage', null); return g?.vehicles?.find((v) => v.id === g.current) ?? g?.vehicles?.[0] ?? null; })();
+    const km = tripKm(t); const fuel = el('span', { class: 'small' });
+    if (car && km) import('../garage/garage-core.js').then((gc) => { const f = gc.tripFuel(car, km * gc.KM_TO_MI); fuel.textContent = f.cost != null ? `⛽ ≈ $${f.cost.toFixed(2)} in fuel for ${f.miles.toLocaleString('en-US')} mi (${f.gallons} gal at ${f.mpg} mpg)` : `⛽ ${f.miles.toLocaleString('en-US')} mi: set miles per gallon in Garage → Costs for the fuel cost`; }).catch(() => {});
+    return el('section', { class: 'world-links', 'aria-label': 'This trip in your other apps' },
+      el('h3', { text: 'Bring it together' }),
+      el('div', { class: 'row wrap' },
+        el('button', { type: 'button', class: 'btn small-btn', disabled: !t.start ? true : null, title: t.start ? null : 'Give the trip dates first', text: L.calendar ? '📅 Update in Calendar' : '📅 Add to Calendar', onclick: async () => {
+          const list = (await idb.get('calendar.events')) ?? []; const id = L.calendar || `trip-${t.id}`; const ev = { ...tripEvent(t, id), color: '#5ac8fa' };
+          const i = list.findIndex((e) => e.id === id); if (i >= 0) list[i] = { ...list[i], ...ev }; else list.push(ev);
+          await idb.set('calendar.events', list); L.calendar = id; saveTrip(t); record('calendar:event'); render(); say(`${t.name} is in Calendar${tripDays(t) > 1 ? `, every day ${t.start} to ${t.end}` : ''}.`);
+        } }),
+        el('button', { type: 'button', class: 'btn small-btn', disabled: !t.packing.length ? true : null, title: t.packing.length ? null : 'Add things to pack first', text: L.checklist ? '✅ Update the checklist' : '✅ Packing → Checklists', onclick: () => {
+          const c = { lists: [], ...(store.json('cc.checklists', null) ?? {}) }; const had = c.lists.find((x) => x.id === L.checklist); const l = tripChecklist(t, had);
+          c.lists = had ? c.lists.map((x) => (x === had ? l : x)) : [...c.lists, l]; store.set('cc.checklists', JSON.stringify(c)); L.checklist = l.id; saveTrip(t); render(); say(`"${l.name}" is in Checklists.`);
+        } }),
+        L.checklist ? el('a', { class: 'btn small-btn ghost', href: '#/checklists', text: 'Open it' }) : null,
+        el('button', { type: 'button', class: 'btn small-btn', text: '🎟️ Events there', disabled: !t.stops.length ? true : null, title: t.stops.length ? null : 'Add a stop first', onclick: () => { setIntent('events', { action: 'trip', ...tripEventsQuery(t) }); location.hash = '#/events'; } })),
+      el('div', { class: 'row wrap world-trip-budget' }, cat ? el('span', { class: 'small' }, `💰 ${t.name}: $${spent.toFixed(2)} of $${Number(cat.limit).toFixed(0)} spent · `, el('a', { href: '#/budget', text: 'Budget' })) : (() => {
+        const lim = el('input', { type: 'number', min: '0', step: '50', inputmode: 'numeric', placeholder: 'Budget $', 'aria-label': 'Trip budget', class: 'world-trip-lim' });
+        return [lim, el('button', { type: 'button', class: 'btn small-btn', text: '💰 Give it a budget', onclick: () => {
+          const b = { ...emptyBudget(), ...(budget ?? {}) };
+          b.cats = [...b.cats, { id: tripCatId(t), name: t.name, icon: '✈️', limit: Math.max(0, Number(lim.value) || 0) }]; b.edited = Date.now(); store.set('cc.budget', JSON.stringify(b)); scheduleLayoutSync(); L.budget = tripCatId(t); saveTrip(t); render(); say(`${t.name} is a category in Budget: log what you spend there under it.`);
+        } })];
+      })()),
+      car && km ? fuel : null);
+  }
   function tripCard(t) {
     const st = tripStatus(t); const days = tripDays(t); const km = tripKm(t); const pk = packed(t);
     const field = (label, input) => el('label', { class: 'field' }, el('span', { text: label }), input);
@@ -207,6 +239,7 @@ export function mount(host) {
       el('div', { class: 'row wrap' }, itemIn, el('button', { type: 'button', class: 'btn small-btn', text: 'Add', onclick: addItem }),
         el('button', { type: 'button', class: 'btn small-btn ghost', text: '＋ The basics', onclick: () => { t.packing = addItems(t.packing, BASICS); saveTrip(t); render(); } }),
         pk.done ? el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Uncheck all', onclick: () => { for (const x of t.packing) x.done = false; saveTrip(t); render(); } }) : null),
+      linksCard(t),
       field('Notes', el('textarea', { rows: 3, 'aria-label': 'Trip notes', placeholder: 'Flights, hotels, ideas…', onchange: (e) => { t.notes = e.target.value; saveTrip(t); msg.textContent = 'Trip notes saved.'; } }, t.notes)),
       el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Remove trip', onclick: () => { if (!confirm(`Remove the trip ${t.name}?`)) return; (data.removedTrips ??= []).push(t.id); data.trips = data.trips.filter((x) => x !== t); tripId = null; addingStop = false; save(); render(); map?.draw(); } }));
   }

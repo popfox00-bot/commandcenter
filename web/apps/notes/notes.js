@@ -3,9 +3,10 @@
 // exact brand, so whoever shops gets the right one. Everything stays on the phone (IndexedDB).
 // Routes: #/notes (notes), #/notes/grocery.
 
-import { takeIntent } from '../../lib/intents.js';
+import { takeIntent, setIntent } from '../../lib/intents.js';
+import { linkables, noteLinks, backlinks, mentions } from '../../lib/links-core.js';
 import { record } from '../../lib/activity-mod.js';
-import { css, el, about } from '../../lib/dom.js';
+import { css, el, about, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
 import { shareFiles, canShareFiles } from '../../lib/files.js';
@@ -386,7 +387,25 @@ export function mount(host) {
       const body = el('textarea', { class: 'ed-textarea nt-body', placeholder: n.checklist ? 'Notes (optional)' : 'Write something…', 'aria-label': 'Note text' });
       body.value = n.body;
       const grow = () => { body.style.height = 'auto'; body.style.height = `${Math.max(140, body.scrollHeight + 4)}px`; };
-      body.addEventListener('input', () => { n.body = body.value; touch(); grow(); });
+      body.addEventListener('input', () => { n.body = body.value; touch(); grow(); drawLinksSoon(); });
+      title.addEventListener('input', () => drawLinksSoon());
+      // (Links: [[another note]], and things in the other apps named in the note; notes linking here.)
+      const linksBox = el('section', { class: 'nt-links', 'aria-label': 'Links' });
+      const items = linkables((k) => store.json(k, null)); let linkT = 0;
+      const drawLinksSoon = () => { clearTimeout(linkT); linkT = setTimeout(drawLinks, 300); };
+      function drawLinks() {
+        const { notes: to, missing } = noteLinks(n, list); const from = backlinks(n, list); const ms = mentions(n, items);
+        const chip = (text, onclick, cls = '') => el('button', { type: 'button', class: `nt-link ${cls}`, text, onclick });
+        const openNote = (x) => { open = x; render(); };
+        const pick = list.filter((x) => x !== n && x.title?.trim()).length ? el('select', { class: 'nt-linkpick', 'aria-label': 'Link a note' }, el('option', { value: '', text: '🔗 Link a note…' }), list.filter((x) => x !== n && x.title?.trim()).map((x) => el('option', { value: x.id, text: x.title }))) : null;
+        pick?.addEventListener('change', () => { const x = list.find((y) => y.id === pick.value); if (!x) return; const at = body.selectionStart ?? body.value.length; const ins = `[[${x.title.trim()}]]`; body.value = body.value.slice(0, at) + ins + body.value.slice(at); n.body = body.value; touch(); grow(); drawLinks(); });
+        linksBox.replaceChildren(...[
+          to.length || ms.length || from.length || missing.length ? el('h3', { text: 'Links' }) : null,
+          to.length || missing.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Notes:' }), ...to.map((x) => chip(`📝 ${x.title}`, () => openNote(x))), ...missing.map((t) => chip(`＋ ${t}`, () => { const m = { id: uid(), title: t, body: '', checklist: null, photos: [], memos: [], pinned: false, created: Date.now(), updated: Date.now() }; list.push(m); saveNow(); openNote(m); }, 'new'))) : null,
+          ms.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Mentions:' }), ...ms.map((it) => chip(`${it.name} · ${it.kind}`, () => { if (it.intent) setIntent(it.intent.app, it.intent.data); location.hash = `#/${it.app}`; }))) : null,
+          from.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Linked from:' }), ...from.map((x) => chip(`📝 ${x.title || 'Note'}`, () => openNote(x)))) : null,
+          el('div', { class: 'nt-linkrow' }, pick, el('span', { class: 'small muted', text: 'Put a note\'s title in [[double brackets]] to link it; bills, trips, recipes and other things named here link by themselves.' }))].filter(Boolean));
+      }
 
       const checklistBox = el('ul', { class: 'nt-checklist' });
       const drawChecklist = (focusId) => {
@@ -492,7 +511,7 @@ export function mount(host) {
             el('button', { class: `btn small-btn${n.pinned ? ' primary' : ' ghost'}`, text: n.pinned ? '📌 Pinned' : '📌 Pin', onclick: () => { n.pinned = !n.pinned; touch(); render(); } }),
             el('button', { class: 'btn small-btn ghost', text: n.checklist ? '¶ Text' : '☑ Checklist', onclick: toggleChecklist }),
             el('button', { class: 'btn small-btn ghost', text: 'Share', onclick: share }))),
-        title, checklistBox, body, el('h3', { text: 'Photos' }), photos, el('h3', { text: 'Voice memos' }), memos,
+        title, checklistBox, body, linksBox, el('h3', { text: 'Photos' }), photos, el('h3', { text: 'Voice memos' }), memos,
         el('div', { class: 'row space' },
           el('span', { class: 'muted small', text: `Edited ${new Date(n.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · saved on this phone` }),
           el('button', { class: 'btn small-btn ghost bad-text', text: 'Delete', onclick: () => {
@@ -503,6 +522,7 @@ export function mount(host) {
             list = list.filter((x) => x !== n); open = null; saveNow(); render();
           } })));
       drawChecklist(focus && n.checklist ? n.checklist[0]?.id : null);
+      drawLinks();
       drawPhotos();
       drawMemos();
       if (startMemo) { startMemo = false; recordMemo(); }

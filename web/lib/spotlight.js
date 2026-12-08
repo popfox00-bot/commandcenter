@@ -17,6 +17,9 @@ async function gather(apps) {
 export function openSpotlight(apps) {
   if (document.querySelector('.spot')) return;
   let data = { apps }; gather(apps).then((d) => { data = d; draw(); });
+  // (Typed actions run from here by the assistant: "timer 10 min", "add bill Netflix 15.99 monthly", "focus 25 minutes".)
+  let plan = null; import('./assistant-core.js').then((m) => { plan = m.plan; if (input.value.trim()) draw(); }).catch(() => {});
+  const doOf = (q) => { if (!plan) return null; try { const p = plan(q, { apps: [] }); const c = p.length === 1 && p[0].sure ? p[0].candidates[0] : null; return c && !['calc', 'open', 'go', 'settings'].includes(c.action.kind) ? c : null; } catch { return null; } };
   const input = el('input', { type: 'search', class: 'spot-in', placeholder: 'Search', 'aria-label': 'Search everything', enterkeyhint: 'go', autocomplete: 'off', spellcheck: false });
   const results = el('div', { class: 'spot-results', role: 'listbox', 'aria-label': 'Results' });
   const box = el('div', { class: 'spot', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Spotlight' },
@@ -27,13 +30,15 @@ export function openSpotlight(apps) {
   addEventListener('keydown', key);
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
   function draw() {
-    const q = input.value.trim(); if (!q) { results.replaceChildren(el('p', { class: 'spot-hint', text: 'Apps, settings, notes, events, bills, things you own, recipes, lists… and sums (12 × 4).' })); return; }
+    const q = input.value.trim(); if (!q) { results.replaceChildren(el('p', { class: 'spot-hint', text: 'Apps, settings, notes, events, bills, things you own, recipes, lists… sums (12 × 4), and things to do: "timer 10 min", "add bill Netflix 15.99 monthly", "focus 25 minutes", "plan tacos for dinner".' })); return; }
     const sum = calc(q); const found = search(q, data); const groups = new Map(); for (const r of found) { if (!groups.has(r.kind)) groups.set(r.kind, []); groups.get(r.kind).push(r); }
     const appOf = (id) => apps.find((a) => a.id === id) ?? { id };
+    const act = doOf(q);
     results.replaceChildren(...[
+      act ? el('button', { type: 'button', class: 'spot-row spot-do', role: 'option', 'aria-label': `Do it: ${act.label}`, onclick: () => { close(); import('./assistant.js').then((m) => m.openAssistant({ listen: false, text: q })); } }, el('span', { class: 'spot-doic', 'aria-hidden': 'true' }, icon('send', { size: 18 })), el('span', { class: 'spot-text' }, el('strong', { text: act.label }), el('span', { class: 'small muted', text: 'Do it · Return' }))) : null,
       sum != null ? el('button', { type: 'button', class: 'spot-sum', 'aria-label': `${q} = ${sum}`, onclick: () => { navigator.clipboard?.writeText(String(sum)).catch(() => {}); } }, el('span', { class: 'small muted', text: q }), el('strong', { text: `= ${sum.toLocaleString('en-US', { maximumFractionDigits: 10 })}` }), el('span', { class: 'small muted', text: 'Tap to copy' })) : null,
       ...[...groups].map(([kind, rows]) => el('section', { class: 'spot-group' }, el('h3', { text: kind }), rows.map((r) => el('button', { type: 'button', class: 'spot-row', role: 'option', onclick: () => go(r) }, appIcon(appOf(r.app), 'spot-icon'), el('span', { class: 'spot-text' }, el('strong', { text: r.title }), r.sub ? el('span', { class: 'small muted', text: r.sub }) : null))))),
-      !found.length && sum == null ? el('p', { class: 'spot-hint', text: `Nothing for "${q}".` }) : null].filter(Boolean));
+      !found.length && sum == null && !act ? el('p', { class: 'spot-hint', text: `Nothing for "${q}".` }) : null].filter(Boolean));
   }
   input.addEventListener('input', draw);
   document.body.append(box); draw(); requestAnimationFrame(() => input.focus());

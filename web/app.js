@@ -39,7 +39,9 @@ let editing = false;
 function renderHome() {
   let card = null; try { card = updatesCard(); } catch { card = null; }
   const searchPill = el('button', { type: 'button', class: 'home-search', 'aria-label': 'Search', onclick: () => spotlight() }, icon('search', { size: 16 }), 'Search');
-  $('#home-extras').replaceChildren(...[searchPill, remindersCard(), card].filter(Boolean));
+  const widgetsBox = el('div', { class: 'home-widgets', 'aria-label': 'Widgets', hidden: true });
+  $('#home-extras').replaceChildren(...[searchPill, widgetsBox, remindersCard(), card].filter(Boolean));
+  drawWidgets(widgetsBox);
   // (Without the ones hidden in Settings → Edit Home Screen.)
   const hidden = store.json(HOME_HIDDEN_KEY, []); const moved = store.json(HOME_CATS_KEY, {});
   // (The ones you use most first, unless you've chosen your own order: lib/usage.js.)
@@ -68,6 +70,18 @@ function renderHome() {
         el('div', { class: 'app-grid' }, ...planTiles(mine, folders).map((x) => (x.folder ? folderTile(x) : tile(x.app))), editing && !mine.length ? el('p', { class: 'home-drop-here small muted', text: 'Drop apps here' }) : null)) : null;
     })].filter(Boolean));
   applyBadges();
+}
+/** Widgets (lib/widgets-core.js): small cards from the apps under Search, only those with something to say. */
+async function drawWidgets(box) {
+  try {
+    const { widgets, KEY } = await import('./lib/widgets-core.js'); const off = store.json(KEY, null)?.off ?? [];
+    const list = widgets((k) => store.json(k, null), Date.now(), off);
+    box.replaceChildren(...list.map((w) => { const app = APPS.find((a) => a.id === w.app);
+      return el('a', { class: `home-widget${w.tone ? ` ${w.tone}` : ''}`, href: w.hash, 'aria-label': `${w.title}: ${w.value}${w.lines.length ? `. ${w.lines.join('. ')}` : ''}` },
+        el('span', { class: 'hw-head' }, app ? appIcon(app, 'hw-icon') : null, el('span', { class: 'hw-title', text: w.title })),
+        el('strong', { class: 'hw-value', text: w.value }), ...w.lines.map((l) => el('span', { class: 'hw-line', text: l }))); }));
+    box.hidden = !list.length; box.classList.toggle('one', list.length === 1);
+  } catch { box.hidden = true; }
 }
 /** Red badges on icons (lib/badges.js): counted after the tiles are drawn; a folder's adds up its apps'. */
 let badgeCounts = new Map();
@@ -236,7 +250,7 @@ startUsage();
 import('./lib/spotlight.js').then((m) => m.pullToSearch($('#view-home'), () => { if (!$('#view-home').hidden && !editing) spotlight(); })).catch(() => {});
 addEventListener('keydown', (e) => { if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') && !document.activeElement?.isContentEditable && !document.querySelector('dialog[open], .spot')) { e.preventDefault(); spotlight(); } });
 setTimeout(() => { import('./lib/live.js').then((m) => m.startLive({ games: () => todayGames() })).catch(() => {}); }, 800);
-addEventListener('cc-activity', () => { if (!$('#view-home').hidden) applyBadges(); });
+addEventListener('cc-activity', () => { if (!$('#view-home').hidden) { applyBadges(); const w = document.querySelector('.home-widgets'); if (w) drawWidgets(w); } });
 
 async function route() {
   const moved = redirect(location.hash);

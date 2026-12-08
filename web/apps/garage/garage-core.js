@@ -245,3 +245,26 @@ export function readReceipt(text = '') {
   const kind = fuel ? 'fuel' : /oil|lube|tire|brake|service|inspection|alignment|jiffy|valvoline|midas|firestone|pep\s*boys|dealer/i.test(text) ? 'Service' : /auto\s*zone|advance\s+auto|o'?reilly|napa|parts|fcp\s*euro|rockauto/i.test(text) ? 'Parts' : /insurance|geico|progressive|allstate|state\s+farm/i.test(text) ? 'Insurance' : /dmv|registration|title|license\s+plate/i.test(text) ? 'Registration' : /car\s*wash|\bwash\b/i.test(text) ? 'Wash' : /toll|parking/i.test(text) ? 'Tolls & parking' : 'Other';
   return { amount, date, gallons, vendor, kind };
 }
+
+// ---- what a drive costs in fuel: from the miles per gallon logged (or one you set), and the last price paid ----
+export const KM_TO_MI = 0.621371;
+/** The last price per gallon paid (a fill-up with gallons and a cost), or null. */
+export function lastPrice(v) {
+  const f = [...(v?.fuel ?? [])].filter((x) => x.gallons > 0 && x.cost > 0).sort((a, b) => b.at - a.at)[0];
+  return f ? Math.round((f.cost / f.gallons) * 1000) / 1000 : null;
+}
+/**
+ * A drive's fuel: `miles` (round trip doubles it) at `mpg` (the logged average, else the one set on the vehicle) and
+ * `price` a gallon (else the last paid, else the one set). → { miles, gallons, cost, mpg, price } (cost null without both).
+ */
+export function tripFuel(v, miles, { roundTrip = false, mpg = null, price = null } = {}) {
+  const mi = Math.max(0, Number(miles) || 0) * (roundTrip ? 2 : 1);
+  const m = Number(mpg) || mpgOf(v?.fuel ?? []).avg || Number(v?.mpg) || null; const p = Number(price) || lastPrice(v) || Number(v?.gasPrice) || null;
+  const gallons = m ? Math.round((mi / m) * 10) / 10 : null;
+  return { miles: Math.round(mi), gallons, cost: m && p ? Math.round((mi / m) * p * 100) / 100 : null, mpg: m, price: p };
+}
+/** A year of owning it: fuel and expenses logged over the last 12 months, plus its bills (insurance, loan…) a year. */
+export function yearCost(v, billsPerYear = 0, now = Date.now()) {
+  const c = costsOf(v, { now, months: 12 }); const logged = c.months.reduce((s, m) => s + m.fuel + m.other, 0);
+  return { logged: Math.round(logged * 100) / 100, bills: Math.round(billsPerYear * 100) / 100, total: Math.round((logged + billsPerYear) * 100) / 100 };
+}

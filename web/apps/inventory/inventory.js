@@ -37,6 +37,8 @@ export function mount(host) {
 
   function homeView() {
     const t = totals(data.items); const list = find(data.items, q).filter((i) => !room || i.room === room);
+    // (Vehicles with a value set in Garage count with what you own.)
+    const cars = (store.json('cc.garage', null)?.vehicles ?? []).filter((v) => v.value > 0); const carsWorth = cars.reduce((s, v) => s + v.value, 0);
     const ending = data.items.filter((i) => warrantyOf(i).kind === 'ending');
     const groups = new Map(); for (const i of [...list].sort((a, b) => a.name.localeCompare(b.name))) { const k = i.room || 'Other'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); }
     const search = el('input', { type: 'search', value: q, placeholder: 'Find anything (name, brand, serial, room…)', 'aria-label': 'Find', class: 'inv-search' });
@@ -44,7 +46,7 @@ export function mount(host) {
     return [
       el('section', { class: 'card inv-sum', 'aria-label': 'What it\'s worth' },
         el('div', { class: 'inv-tiles' },
-          el('div', { class: 'inv-tile' }, el('span', { class: 'small muted', text: 'Worth in all' }), el('strong', { text: money(t.total) })),
+          el('div', { class: 'inv-tile' }, el('span', { class: 'small muted', text: 'Worth in all' }), el('strong', { text: money(t.total + carsWorth) }), carsWorth ? el('span', { class: 'small muted', text: `with ${money(carsWorth)} in vehicles` }) : null),
           el('div', { class: 'inv-tile' }, el('span', { class: 'small muted', text: 'Things' }), el('strong', { text: String(t.count) })),
           el('div', { class: 'inv-tile' }, el('span', { class: 'small muted', text: 'Under warranty' }), el('strong', { text: String(data.items.filter((i) => ['on', 'ending'].includes(warrantyOf(i).kind)).length) }))),
         msg ? el('p', { class: 'small inv-msg', role: 'status', text: msg }) : null,
@@ -60,6 +62,8 @@ export function mount(host) {
           el('ul', { class: 'inv-list' }, items.map((i) => { const w = warrantyOf(i); return el('li', {}, el('button', { type: 'button', class: 'inv-open', 'aria-label': `${i.name}: its page`, onclick: () => go({ name: 'item', id: i.id }) }, thumb(i),
             el('span', { class: 'inv-text' }, el('strong', { text: i.qty > 1 ? `${i.name} ×${i.qty}` : i.name }), el('span', { class: 'small muted', text: [i.brand, i.model].filter(Boolean).join(' ') || kindOf(i.kind).name }), w.kind === 'ending' || w.kind === 'on' ? el('span', { class: `small inv-w ${w.kind}`, text: w.kind === 'ending' ? `⏳ ${w.text}` : '🛡️ Warranty' }) : null),
             el('span', { class: 'inv-val', text: worth(i) ? money(worth(i)) : '' }))); })))) : el('p', { class: 'small muted', text: 'Nothing matches.' })) : el('section', { class: 'card' }, el('p', { class: 'muted', text: 'List what you own, room by room: for insurance, warranties, and "where did I put…". Start with the things worth the most.' })),
+      cars.length ? el('section', { class: 'card', 'aria-label': 'Vehicles' }, el('h3', {}, el('span', { text: '🚗 Vehicles (from Garage)' }), el('span', { class: 'small muted', text: money(carsWorth) })),
+        el('ul', { class: 'inv-list' }, cars.map((v) => el('li', {}, el('a', { class: 'inv-open', href: '#/garage', 'aria-label': `${[v.year, v.make, v.model].join(' ')}: in Garage` }, el('span', { class: 'inv-text' }, el('strong', { text: [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ') }), el('span', { class: 'small muted', text: v.vin ? `VIN ${v.vin}` : 'Its value is set in Garage → Costs' })), el('span', { class: 'inv-val', text: money(v.value) })))))) : null,
       t.byKind.length > 1 ? el('section', { class: 'card', 'aria-label': 'By kind' }, el('h3', { text: 'Worth by kind' }),
         el('ul', { class: 'inv-kinds' }, t.byKind.filter(([, w]) => w > 0).map(([k, w, c]) => el('li', {}, el('span', { text: `${kindOf(k).icon} ${kindOf(k).name} (${c})` }), el('span', { class: 'inv-bar' }, el('span', { style: { width: `${Math.round((w / (t.total || 1)) * 100)}%` } })), el('strong', { text: money(w) }))))) : null,
     ];

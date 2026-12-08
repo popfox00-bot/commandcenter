@@ -59,3 +59,4 @@
 .st-email-kinds { display: grid; gap: 4px; } .st-check { display: flex; gap: 8px; align-items: center; font-size: .95rem; }
 .st-sub { margin: 6px 0 0; font-size: .9rem; }
 .st-check { justify-content: flex-start; text-align: left; } .st-check input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; }
+.st-widgets { border: 0; padding: 0; margin: 8px 0; display: grid; gap: 4px; } .st-widgets legend { padding: 0; margin-bottom: 4px; }

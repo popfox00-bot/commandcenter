@@ -2088,6 +2088,39 @@ Finished in Cook, Log $… to Budget adds an entry under Groceries. 📅 Plan it
   plants to water, the next meal today, focus today, the month's spending, car service due; each only when it has
   something to say, two to a row; Settings → Edit Home Screen → Widgets switches each off (`cc.home.widgets`, synced).
 
+## Playlist
+
+`web/apps/playlist/`: `playlist-core.js` (reading songs, keys, the hand-offs and the order), `playlist-dsp.js` (the
+listening), `playlist-net.js` (the lookups). Songs come in typed or pasted (`Song – Artist`, `Song by Artist`,
+`album: Name – Artist` for a whole album; numbering and times dropped), as Apple Music / iTunes song and album links
+(looked up by id), from a screenshot (read on the phone with the same reader as Rap and Garage, then checked before
+adding), from a Library.xml (Music / iTunes → File → Library → Export Library), or as audio files (named `Artist -
+Title`, kept in IndexedDB on this phone, and a song can get its file later). Spotify links and Apple Music playlists
+can't be read by a web app: the app says to screenshot or paste them.
+
+**Listen & order:** a file is decoded and resampled to 11 kHz mono on the phone and its first and last 20 seconds are
+heard. A song without one is looked up on iTunes Search (free, no key; it retries by artist when the full name finds
+nothing), and Apple's 30-second preview (from the middle of the song) is heard as a stand-in for both ends. With a
+GetSongBPM key (Sources; kept on this phone, never synced), its tempo, key, danceability and acousticness fill in
+what wasn't heard; their terms ask for the link back shown under the list. Only song names and artists are sent (to
+Apple and GetSongBPM), only on Listen & order, and Sources can switch that off.
+
+**Listening** (`analyze`): tempo from spectral flux with a comb over 1-4 beats (within about 1.5 BPM on test tones;
+double or half time counts as a match); key from spectral peaks 80-1000 Hz in a chromagram against Temperley's
+profiles (on 12 real previews, 6 exact and 5 more on the relative major/minor or a fifth away, which are neighbours
+on the Camelot wheel); loudness (RMS dB); fade in/out (the first or last 3 seconds against the rest); brightness
+(spectral centroid). Vocals (`vocalOf`) are estimated from the main pitch (100-800 Hz) gliding between frames as
+voices do, against holding steady as keys and plucked strings do: on real previews 6 of 8 singers and 6 of 7
+instrumentals came out right (a synth with pitch sweeps reads as a voice). An estimate, not a separation.
+
+**Ordering** (`transition`, `orderSongs`): the cost of one song's ending into the next one's beginning, made of the
+tempo gap (half and double time allowed), Camelot steps, the energy change (a big jump up costs more), vocals
+straight into vocals, tone, and the genre family and themes in the titles (love, night, summer, party…), plus a
+nudge to keep one artist's songs apart. The order is the cheapest path through all the songs, tried from every song
+as the opener (an energetic opener costs a little) and improved by reversing stretches (2-opt). Each pairing gets a
+line from what made it work, and what to know ("The same tempo (100→101 BPM), neighbouring keys (8A→8B), both pop.").
+Kept as `cc.playlist` (synced with your layout; the audio files stay on the phone they were added on).
+
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the

@@ -5,11 +5,13 @@
 // rating). Kept on this device (and on your others with Saved Files, as part of your layout).
 import { record } from '../../lib/activity-mod.js';
 import { css, el, fill, store } from '../../lib/dom.js';
-import { KEY, loadGarage, newVehicle, newFill, newExpense, mpgOf, costsOf, readReceipt, EXPENSE_KINDS, nameOf, scheduleOf, markDone, intervalText, partsFor, searchParts, partLinks, videosFor, youTubeId, urls, vinSpecs, recallsOf, ratingOf } from './garage-core.js';
+import { KEY, loadGarage, newVehicle, newFill, newExpense, mpgOf, costsOf, readReceipt, EXPENSE_KINDS, nameOf, scheduleOf, markDone, intervalText, partsFor, searchParts, partLinks, videosFor, youTubeId, urls, vinSpecs, recallsOf, ratingOf, tripFuel, lastPrice, yearCost, KM_TO_MI } from './garage-core.js';
 import { carViewer, shapeFor } from './garage-3d.js';
 import { remindersChanged } from '../../lib/reminders.js';
 import { idb } from '../../lib/idb.js';
 import { takeIntent } from '../../lib/intents.js';
+import { perYear, freqName } from '../bills/bills-core.js';
+import { tripKm } from '../world/trips-core.js';
 
 css(new URL('./garage.css', import.meta.url));
 
@@ -156,6 +158,7 @@ export function mount(host) {
           (() => { const f = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Receipt photo', onchange: () => f.files[0] && scanReceipt(v, f.files[0]) }); return [f, el('button', { type: 'button', class: 'btn small-btn', text: '📷 Scan a receipt', onclick: () => f.click() })]; })()),
         reading ? el('p', { class: 'small', role: 'status', text: reading }) : null),
       costForm ? costFormCard(v) : null,
+      tripCostCard(v), ownCard(v),
       el('section', { class: 'card', 'aria-label': 'Spending by month' }, el('h3', { class: 'gar-h3', text: 'Spending by month' }), spendChart(c.months)),
       m.points.length > 1 ? el('section', { class: 'card', 'aria-label': 'Miles per gallon' }, el('h3', { class: 'gar-h3', text: 'Miles per gallon' }), mpgChart(m.points)) : null,
       el('section', { class: 'card', 'aria-label': 'Cost log' }, el('h3', { class: 'gar-h3', text: 'Log' }),
@@ -166,6 +169,46 @@ export function mount(host) {
           el('span', { class: 'gar-log-amt', text: money(x.type === 'fuel' ? x.cost : x.amount) }),
           el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove', text: '✕', onclick: async () => { if (!confirm('Remove this entry?')) return; if (x.type === 'fuel') v.fuel = v.fuel.filter((y) => y.id !== x.id); else { v.expenses = v.expenses.filter((y) => y.id !== x.id); if (x.receipt) await idb.del(x.receipt); } save(); render(); } }))))
           : el('p', { class: 'small muted', text: 'Nothing logged yet. Add fill-ups for miles per gallon and cost per mile, and expenses (service, parts, insurance…), or scan a receipt.' })));
+  }
+  // ---- a drive's fuel cost: miles typed or a Travel trip's, at the miles per gallon logged and the last price paid ----
+  let trip = { miles: '', round: false, from: '' };
+  function tripCostCard(v) {
+    const trips = (store.json('cc.world', null)?.trips ?? []).filter((t) => tripKm(t) > 0);
+    const out = el('p', { class: 'gar-tripout', role: 'status' });
+    const miles = el('input', { type: 'number', min: '0', inputmode: 'decimal', value: trip.miles, placeholder: 'Miles', 'aria-label': 'Miles to drive' });
+    const round = el('input', { type: 'checkbox', checked: trip.round ? true : null, 'aria-label': 'Round trip' });
+    const mpg = el('input', { type: 'number', min: '1', step: '0.1', inputmode: 'decimal', value: v.mpg ? String(v.mpg) : '', placeholder: String(mpgOf(v.fuel ?? []).avg ?? 25), 'aria-label': 'Miles per gallon' });
+    const price = el('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', value: v.gasPrice ? String(v.gasPrice) : '', placeholder: String(lastPrice(v) ?? 3.5), 'aria-label': 'Price a gallon' });
+    const fromTrip = trips.length ? el('select', { 'aria-label': 'From a Travel trip' }, el('option', { value: '', text: 'Or a Travel trip…' }), trips.map((t) => el('option', { value: t.id, text: `${t.name} (${Math.round(tripKm(t) * KM_TO_MI)} mi)`, selected: trip.from === t.id }))) : null;
+    const calc = () => {
+      trip = { miles: miles.value, round: round.checked, from: fromTrip?.value ?? '' };
+      const f = tripFuel(v, miles.value, { roundTrip: round.checked, mpg: mpg.value || mpg.placeholder, price: price.value || price.placeholder });
+      out.textContent = f.miles ? `${f.miles.toLocaleString('en-US')} mi · about ${f.gallons} gal at ${f.mpg} mpg${f.cost != null ? ` · ≈ ${money(f.cost)} in fuel (at ${money(f.price)}/gal)` : ''}` : 'Type the miles, or pick a trip.';
+    };
+    fromTrip?.addEventListener('change', () => { const t = trips.find((x) => x.id === fromTrip.value); if (t) miles.value = String(Math.round(tripKm(t) * KM_TO_MI)); calc(); });
+    for (const i of [miles, round]) i.addEventListener('input', calc);
+    mpg.addEventListener('change', () => { v.mpg = Number(mpg.value) || null; save(); calc(); });
+    price.addEventListener('change', () => { v.gasPrice = Number(price.value) || null; save(); calc(); });
+    const field = (label, input) => el('label', { class: 'field' }, el('span', { text: label }), input);
+    const card = el('section', { class: 'card gar-trip', 'aria-label': 'Trip cost' }, el('h3', { class: 'gar-h3', text: '⛽ What a drive costs' }),
+      el('div', { class: 'gar-tripgrid' }, field('Miles', miles), fromTrip ? field('Trip', fromTrip) : null, field('Miles per gallon', mpg), field('$ a gallon', price)),
+      el('label', { class: 'row' }, round, ' Round trip'), out,
+      el('p', { class: 'small muted', text: 'Miles per gallon from your full-tank fill-ups and the last price you paid, unless you set your own.' }));
+    calc(); return card;
+  }
+  // ---- owning it: its value (counted in Inventory), its bills (insurance, loan… set in Bills) and a year's cost ----
+  function ownCard(v) {
+    const bills = (store.json('cc.bills', null)?.bills ?? []).filter((b) => b.vehicle === v.id && b.active);
+    const yc = yearCost(v, bills.reduce((t, b) => t + perYear(b), 0));
+    const value = el('input', { type: 'number', min: '0', step: '100', inputmode: 'numeric', value: v.value ? String(v.value) : '', placeholder: 'What it\'s worth', 'aria-label': 'Value' });
+    value.addEventListener('change', () => { v.value = Math.max(0, Math.round(Number(value.value) || 0)) || null; save(); render(); });
+    return el('section', { class: 'card gar-own', 'aria-label': 'Owning it' }, el('h3', { class: 'gar-h3', text: '🧾 Owning it' }),
+      el('div', { class: 'gar-tiles' },
+        el('div', { class: 'gar-tile' }, el('span', { class: 'small muted', text: 'A year, all in' }), el('strong', { text: money(yc.total) }), el('span', { class: 'small muted', text: `${money(yc.logged)} logged + ${money(yc.bills)} bills` })),
+        el('div', { class: 'gar-tile' }, el('span', { class: 'small muted', text: 'A month' }), el('strong', { text: money(Math.round((yc.total / 12) * 100) / 100) }))),
+      bills.length ? el('ul', { class: 'gar-bills' }, bills.map((b) => el('li', {}, el('a', { href: '#/bills', onclick: () => import('../../lib/intents.js').then((m) => m.setIntent('bills', { action: 'open', id: b.id })), text: `${b.icon} ${b.name}` }), el('span', { class: 'small muted', text: `${money(b.amount)} ${freqName(b.freq).toLowerCase()}` }))))
+        : el('p', { class: 'small muted' }, 'Insurance, a loan or registration? Add it in ', el('a', { href: '#/bills', text: 'Bills' }), ' and choose this vehicle, and it\'s counted here.'),
+      el('label', { class: 'field' }, el('span', { text: 'Value (shown in Inventory with what you own)' }), value));
   }
   function costFormCard(v) {
     const d = draft ?? {}; const today = new Date().toISOString().slice(0, 10);

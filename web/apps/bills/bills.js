@@ -81,9 +81,12 @@ export function mount(host) {
     const remind = el('select', { 'aria-label': 'Remind me' }, [[0, 'No reminder ahead'], [1, '1 day before'], [3, '3 days before'], [7, 'A week before']].map(([v, l]) => el('option', { value: String(v), selected: Number(b.remind) === v }, l)));
     const trial = el('input', { type: 'date', value: b.trial || '', 'aria-label': 'Free trial ends' });
     const note = el('textarea', { rows: 2, maxlength: '300', 'aria-label': 'Note', placeholder: 'Account number, how to cancel…' }, b.note || '');
+    // (A vehicle's bill (insurance, a loan, registration): counted in Garage's cost of owning it.)
+    const cars = store.json('cc.garage', null)?.vehicles ?? [];
+    const vehicle = cars.length ? el('select', { 'aria-label': 'For a vehicle' }, el('option', { value: '', text: 'No vehicle' }), cars.map((v) => el('option', { value: v.id, selected: b.vehicle === v.id, text: [v.year, v.make, v.model].filter(Boolean).join(' ') }))) : null;
     const keep = () => {
       const nm = name.value.trim(); if (!nm) { name.focus(); return; } if (!due.value) { due.focus(); return; }
-      Object.assign(b, { name: nm, icon: icon.value.trim() || '🧾', amount: round2(Math.max(0, Number(amount.value) || 0)), freq: freq.value, kind: kind.value, cat: cat.value, autopay: autopay.checked, remind: Number(remind.value), trial: trial.value, note: note.value.trim(), edited: Date.now() });
+      Object.assign(b, { name: nm, icon: icon.value.trim() || '🧾', amount: round2(Math.max(0, Number(amount.value) || 0)), freq: freq.value, kind: kind.value, cat: cat.value, autopay: autopay.checked, remind: Number(remind.value), trial: trial.value, note: note.value.trim(), vehicle: vehicle?.value || '', edited: Date.now() });
       if (b.due !== due.value) { b.due = due.value; b.day = new Date(`${due.value}T12:00`).getDate(); }
       if (fresh) data.bills.push(b); catchUp([b]); save(); msg = fresh ? `Added ${b.name}.` : 'Saved.'; view = fresh ? { name: 'home' } : { name: 'bill', id: b.id }; draw();
     };
@@ -92,6 +95,7 @@ export function mount(host) {
       el('div', { class: 'bl-two' }, field('Amount ($)', amount), field('How often', freq)),
       el('div', { class: 'bl-two' }, field(b.freq === 'once' ? 'Due' : 'Next due', due), field('Kind', kind)),
       field('Budget category', cat),
+      vehicle ? field('For a vehicle (counted in Garage)', vehicle) : null,
       el('label', { class: 'bl-check' }, autopay, ' 🔄 Autopay (marked paid by itself on the day)'),
       el('div', { class: 'bl-two' }, field('Remind me', remind), field('Free trial ends (optional)', trial)),
       field('Note', note),

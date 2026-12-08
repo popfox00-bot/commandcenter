@@ -60,3 +60,19 @@ export function mergeTrips(mine = [], theirs = [], removed = []) {
   for (const t of [...mine, ...theirs]) { const had = by.get(t.id); if (!had || (t.edited ?? 0) > (had.edited ?? 0)) by.set(t.id, t); }
   return [...by.values()].filter((t) => !removed.includes(t.id));
 }
+
+// ---- a trip brought into the other apps: Calendar, Checklists, Budget (each kept linked: `t.links`) ----
+/** The trip as a Calendar event: all day from its start, each day until its end; its stops in the notes. */
+export function tripEvent(t, id) {
+  const days = tripDays(t); const stops = t.stops.map((s, i) => `${i + 1}. ${s.name}${s.date ? ` (${s.date})` : ''}`);
+  return { id, title: `✈️ ${t.name}`, date: t.start, allDay: true, start: '', end: '', location: t.stops[0]?.name ?? '', notes: [`Trip from Travel${days ? `, ${days} day${days === 1 ? '' : 's'}` : ''}.`, ...stops].join('\n'), repeat: days > 1 ? 'daily' : 'none', until: days > 1 ? t.end : '', trip: t.id };
+}
+/** The trip's packing list as a checklist (ticks kept by item). */
+export function tripChecklist(t, had = null, now = Date.now()) {
+  const done = new Map((had?.items ?? []).map((x) => [x.text.toLowerCase(), x.done]));
+  return { id: had?.id ?? `l${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, icon: '🧳', name: `Packing: ${t.name}`, items: t.packing.map((x, i) => ({ id: had?.items?.[i]?.id ?? `i${now.toString(36)}${i}`, text: x.text, done: x.done || !!done.get(x.text.toLowerCase()) })), added: had?.added ?? now, edited: now, trip: t.id };
+}
+/** The trip's Budget category id. */
+export const tripCatId = (t) => `trip-${t.id}`;
+/** Where to look for events on the trip: its first stop's place, and its dates. */
+export const tripEventsQuery = (t) => ({ city: (t.stops[0]?.name ?? '').split(',')[0].trim(), from: t.start, to: t.end || t.start });

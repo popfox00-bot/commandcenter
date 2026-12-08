@@ -19,16 +19,18 @@ export function mount(host) {
   const st = { q: '', city: '', cat: '', qty: 2, feePct: 25, saved: [], ...(store.json(KEY, null) ?? {}) };
   const keys = { tm: '', sg: '', ...(store.json(KEYS, null) ?? {}) };
   const save = () => store.set(KEY, JSON.stringify(st));
-  let tab = takeIntent('events')?.action === 'saved' ? 'saved' : 'find'; let results = null; let busy = ''; let notes = []; let open = null; let alive = true; let showKeys = false;
+  const intent = takeIntent('events'); let tab = intent?.action === 'saved' ? 'saved' : 'find'; let within = null;
+  // (From a Travel trip: events in its first stop's city on its dates.)
+  if (intent?.action === 'trip' && intent.city) { st.q = ''; st.city = intent.city; within = { from: intent.from || '', to: intent.to || '' }; } let results = null; let busy = ''; let notes = []; let open = null; let alive = true; let showKeys = false;
   const root = el('div', { class: 'ev' }); host.append(root);
   const live = () => !!(keys.tm || keys.sg);
 
   async function search() {
     const q = st.q.trim(); if (!q && !st.city.trim() && !st.cat) return; busy = 'Searching…'; notes = []; results = null; open = null; draw();
-    const args = { q, city: st.city.trim(), category: st.cat, from: dayKey() }; const lists = [];
+    const args = { q, city: st.city.trim(), category: st.cat, from: within?.from && within.from > dayKey() ? within.from : dayKey() }; const lists = [];
     const get = async (name, url, parse) => { try { const r = await fetch(url, { credentials: 'omit' }); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'the key wasn\'t accepted' : `it answered ${r.status}`); lists.push(parse(await r.json())); } catch (e) { notes.push(`${name}: ${navigator.onLine === false ? 'you\'re offline' : e.message.includes('Failed to fetch') ? 'couldn\'t reach it' : e.message}`); } };
     await Promise.all([keys.tm ? get('Ticketmaster', tmUrl({ key: keys.tm, ...args }), tmEvents) : null, keys.sg ? get('SeatGeek', sgUrl({ key: keys.sg, ...args }), sgEvents) : null]);
-    results = merge(lists); busy = ''; save(); if (alive) draw();
+    results = merge(lists); if (within?.to) results = results.filter((g) => !g.date || g.date <= within.to); busy = ''; save(); if (alive) draw();
   }
   const savedOf = (g) => st.saved.find((s) => s.event.key === g.key);
   // (Saving keeps the prices you already checked for it.)
@@ -61,7 +63,7 @@ export function mount(host) {
   function findView() {
     const q = el('input', { type: 'search', class: 'ev-q', value: st.q, placeholder: 'Artist, team, show or event', 'aria-label': 'Search events', enterkeyhint: 'search' });
     const city = el('input', { type: 'text', class: 'ev-city', value: st.city, placeholder: 'City (optional)', 'aria-label': 'City' });
-    const go = () => { st.q = q.value; st.city = city.value; search(); };
+    const go = () => { if (st.city !== city.value || q.value) within = null; st.q = q.value; st.city = city.value; search(); };
     for (const n of [q, city]) n.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     const teams = teamGames(store.json('cc.updates.sports', {}));
     return [
@@ -120,5 +122,6 @@ export function mount(host) {
       ...(open ? eventView(savedOf(open)?.event ?? open) : tab === 'saved' ? savedView() : findView()));
   }
   draw();
+  if (within && live()) search();
   return () => { alive = false; };
 }

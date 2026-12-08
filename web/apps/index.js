@@ -36,6 +36,8 @@ export const APPS = [
   { id: 'budget', name: 'Budget', icon: '💰', tint: 'green', note: 'Monthly spending by category', href: '#/budget', cat: 'productivity', load: () => import('./budget/budget.js') },
   { id: 'workouts', name: 'Workouts', icon: '🏋️', tint: 'red', note: 'Sets · Rest timer · Bests', href: '#/workouts', cat: 'productivity', load: () => import('./workouts/workouts.js') },
   { id: 'plants', name: 'Plants', icon: '🪴', tint: 'green', note: 'Watering · Care log', href: '#/plants', cat: 'productivity', load: () => import('./plants/plants.js') },
+  { id: 'focus', name: 'Focus', icon: '🎯', tint: 'purple', note: 'Focus timer · Breaks · Streak', href: '#/focus', cat: 'productivity', load: () => import('./focus/focus.js') },
+  { id: 'meals', name: 'Meal Planner', icon: '🥗', tint: 'green', note: 'Week of meals · Grocery list · Leftovers', href: '#/meals', cat: 'productivity', load: () => import('./meals/meals.js') },
   { id: 'checklists', name: 'Checklists', icon: '✅', tint: 'teal', note: 'Lists to use again', href: '#/checklists', cat: 'productivity', load: () => import('./checklists/checklists.js') },
   // Game of Life (Habit Ledger): copied from the gameoflife repository (2026-12-07); kept and changed only here now.
   { id: 'gameoflife', name: 'Game of Life', icon: '🌱', tint: 'green', note: 'Habits · Streaks · Points', href: 'apps/gameoflife/index.html', cat: 'productivity' },

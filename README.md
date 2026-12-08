@@ -2029,6 +2029,50 @@ wired in `app.js`.
   black pill above the Dock, updated each second and hidden inside the app it's from; with more than one, a tap
   lists them.
 
+## Focus
+
+`web/apps/focus/` (rules in `focus-core.js`). A focus timer: sessions (25 min by default) and breaks (5 min, or 15
+after every fourth; all set in Timer settings), each session tied to a task of yours, and a task to an app (Law
+School, Language…) with Open › to go there. Pause and resume, Finish now (what ran counts, at least a minute), or Stop
+(not counted). Today's minutes and sessions, the last 7 days as bars, the day streak, minutes by task. A phase that
+ends with the app closed is counted when it's next opened. Records `focus:min` and `focus:session` for Game of Life;
+the Live strip shows a running session (`lib/live-core.js`); reminders (Settings → 🔔, with the Clock timer) tell you
+when it ends. Kept as `cc.focus` on this phone (not synced: a running timer is the phone's own).
+
+## Meal Planner
+
+`web/apps/meals/` (rules in `meals-core.js`). The week from Monday (‹ › for others), each day's breakfast, lunch and
+dinner: a recipe from Recipes (for the servings you choose), anything typed, or a leftover. ✓ Cooked records
+`meals:cook` (and `recipes:cook`); made for more servings than People, the rest becomes a leftover good for 3 days
+(Leftovers tab: Tonight, or Gone). Grocery list: the planned recipes from today to the end of the week, scaled and the
+same ingredient put together (by Recipes' `itemName`), added to Notes' grocery list (`grocery.v1`) in a tap. With
+prices in Recipes, the week's cost. Kept as `cc.meals`, synced with your layout.
+
+**Recipe prices** (`recipes-core.js`): each ingredient line's price for the amount written (`costs`), a recipe's
+cost and a serving's; remembered by ingredient in `cc.prices` (synced) and suggested in other recipes. After ✓
+Finished in Cook, Log $… to Budget adds an entry under Groceries. 📅 Plan it opens the Meal Planner with the recipe.
+
+## Connected apps
+
+- **Garage → Costs**: ⛽ *What a drive costs*: miles (or a Travel trip's, straight between stops), round trip, miles
+  per gallon (from full-tank fill-ups, or your own, `v.mpg`) and price a gallon (the last paid, or `v.gasPrice`);
+  `tripFuel` in `garage-core.js`. 🧾 *Owning it*: a year all in (fuel and expenses of the last 12 months plus bills
+  with this vehicle chosen in Bills, `b.vehicle`), a month, and the car's value (`v.value`), counted in Inventory's
+  total and listed there under Vehicles.
+- **Travel trips → Bring it together** (`trips-core.js`): 📅 into Calendar as an all-day event every day of the trip
+  (updated in place after), ✅ its packing list as a checklist (ticks from either kept), 💰 a Budget category for it,
+  🎟️ Events in its first stop's city on its dates (live search with your keys), and its fuel cost with your car.
+- **Notes links** (`lib/links-core.js`): `[[Title]]` links a note (a title with no note offers ＋ to make it); notes
+  linking to this one show as Linked from; bills, trips, things you own, recipes, checklists, plants, vehicles and
+  Focus tasks named in a note (whole words) show as Mentions that open them; 🔗 Link a note inserts one.
+- **Search actions**: Spotlight asks the assistant's understanding (`lib/assistant-core.js`) and, when it's sure,
+  shows *Do it* first (Return runs it): timers, the stopwatch, notes, the grocery list, fill-ups, and new ones: a bill
+  (`add bill Netflix 15.99 monthly`), a focus session (`focus 25 minutes on torts`), a meal (`plan tacos for dinner
+  tomorrow`).
+- **Home widgets** (`lib/widgets-core.js`, drawn in `app.js` after the home screen): bills due this week or late,
+  plants to water, the next meal today, focus today, the month's spending, car service due; each only when it has
+  something to say, two to a row; Settings → Edit Home Screen → Widgets switches each off (`cc.home.widgets`, synced).
+
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the

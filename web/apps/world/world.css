@@ -67,3 +67,6 @@
 .world-triprow { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
 .world-triprow .law-row-name { white-space: normal; }
 .world-triprow .small { grid-column: 2; }
+.world-links { display: grid; gap: 6px; margin: 10px 0; padding: 10px; border-radius: 12px; background: color-mix(in srgb, #0f766e 6%, var(--surface)); }
+.world-links h3 { margin: 0; }
+.world-trip-budget { align-items: center; } .world-trip-lim { width: 8em; }

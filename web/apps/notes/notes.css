@@ -57,3 +57,9 @@
 .nt-recording { background: #dc2626; color: #fff; border-color: #dc2626; }
 .nt-rec-time { font-variant-numeric: tabular-nums; color: #dc2626; font-weight: 700; }
 .nt-card-memos { color: var(--muted); }
+.nt-links { display: grid; gap: 6px; margin: 6px 0 10px; }
+.nt-links h3 { margin: 4px 0 0; }
+.nt-linkrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nt-link { border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; background: color-mix(in srgb, var(--primary) 8%, var(--surface)); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; }
+.nt-link.new { border-style: dashed; background: none; }
+.nt-linkpick { max-width: 100%; }

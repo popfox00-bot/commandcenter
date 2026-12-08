@@ -5,6 +5,7 @@
 // phone, how much room it takes, and clearing what can go), Diagnostics, and the way into Jobs.
 // Route: #/settings (#/settings/saved and the like: that card opened).
 
+import { WIDGETS, KEY as WIDGETS_KEY } from '../../lib/widgets-core.js';
 import { appIcon } from '../../lib/icon.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { APPS, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, isHidden } from '../index.js';
@@ -239,6 +240,7 @@ export function mount(host) {
     el('p', { class: 'small muted', text: 'The order of the apps on the home screen (drag ☰), and which show there (the switch). Saved on this phone only.' }),
     homeList, homeNote,
     el('label', { class: 'st-check' }, (() => { const c = el('input', { type: 'checkbox', checked: store.get('cc.home.badges.off') !== '1' ? true : null, 'aria-label': 'Badges on app icons' }); c.addEventListener('change', () => store.set('cc.home.badges.off', c.checked ? '0' : '1')); return c; })(), ' Badges on app icons (bills due, plants to water, unread mail…)'),
+    el('fieldset', { class: 'st-widgets' }, el('legend', { class: 'small', text: 'Widgets on Home (each shows only when it has something)' }), WIDGETS.map(([id, name]) => el('label', { class: 'st-check' }, (() => { const off = () => store.json(WIDGETS_KEY, null)?.off ?? []; const c = el('input', { type: 'checkbox', checked: off().includes(id) ? null : true, 'aria-label': `Widget: ${name}` }); c.addEventListener('change', () => { const now = off().filter((x) => x !== id); store.set(WIDGETS_KEY, JSON.stringify({ off: c.checked ? now : [...now, id] })); scheduleLayoutSync(); }); return c; })(), ` ${name}`))),
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn', text: 'Reset to default order', onclick: () => { try { localStorage.removeItem(HOME_ORDER_KEY); localStorage.removeItem(HOME_CATS_KEY); localStorage.removeItem('cc.home.folders'); } catch { /* private mode */ } drawHome(); } }), el('button', { type: 'button', class: 'btn', text: 'Show all', onclick: () => { try { localStorage.removeItem(HOME_HIDDEN_KEY); } catch { /* private mode */ } drawHome(); } })),
     layoutSyncNote());
   const bgBody = el('div', {},

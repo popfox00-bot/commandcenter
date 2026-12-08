@@ -1969,6 +1969,11 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
   - **Merging:** the small box at a monitor's top right. Tick one, then another: the two (and any between) merge into
     one, showing the first one's app. Untick it to separate them. With two merged, the third still changes category
     with ◀ ▶, and can be ticked and then the merged one to merge all three.
+  - **Wide apps across two by themselves:** an app that needs more than one monitor's width (its `NEED` in
+    `desk.js`: Files, Draw, Calendar, Sports, GTA and others, depending on your screen) opens merged with a neighbour
+    showing no app (the right one first), so it isn't cut off. It separates again when the app closes or a narrower
+    one takes its place. Monitors merged by hand are left as they are; with both neighbours busy it stays on one
+    (⛶ full screen stands out).
   - **‹ Apps** is big while the app fits its monitor; when it doesn't, **⛶** (full screen) is picked out. **Full screen**
     puts the app over the whole desk, a page of its own; **‹ Desk** (or Escape) goes back.
   - Nothing about how the monitors are used is kept (an earlier version's notes are erased).

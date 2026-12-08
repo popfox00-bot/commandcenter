@@ -9,7 +9,7 @@ export const LOOK = {
   clock: ['clock', '#4338ca'], calculator: ['calculator', '#52525b'], garage: ['car', '#475569'], parking: ['square-parking', '#1d4ed8'],
   lawschool: ['scale', '#9f1239'], world: ['plane', '#0369a1'], storage: ['hard-drive', '#334155'], laundrytimer: ['washing-machine', '#0e7490'],
   recipes: ['chef-hat', '#ea580c'], budget: ['wallet', '#047857'], workouts: ['dumbbell', '#dc2626'], plants: ['leaf', '#16a34a'],
-  checklists: ['list-checks', '#0f766e'], gameoflife: ['sprout', '#65a30d'], bills: ['receipt', '#c2410c'], focus: ['target', '#4f46e5'], playlist: ['list-music', '#9333ea'], meals: ['utensils', '#15803d'], inventory: ['package', '#92400e'],
+  checklists: ['list-checks', '#0f766e'], gameoflife: ['sprout', '#65a30d'], bills: ['receipt', '#c2410c'], focus: ['target', '#4f46e5'], playlist: ['list-music', '#9333ea'], funfacts: ['lightbulb', '#d97706'], meals: ['utensils', '#15803d'], inventory: ['package', '#92400e'],
   language: ['languages', '#4f46e5'], mail: ['mail', '#1e40af'],
   // Creativity
   rap: ['mic', '#7e22ce'], socials: ['camera', '#e11d48'], shopping: ['shopping-cart', '#0d9488'], events: ['ticket', '#be185d'], inkling: ['brush', '#27272a'], tradedesk: ['handshake', '#1e40af'],

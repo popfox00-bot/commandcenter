@@ -147,3 +147,22 @@ test('Desk: the monitors touch; ◀ ▶ change a monitor\'s category; ticking tw
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Desk: an app too wide for one monitor opens across two by itself (a free neighbour), and ‹ separates them again', async () => {
+  const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html`);
+  const scr = (n) => page.locator(`.dscreen[data-screen="${n}"]`); await scr(3).waitFor();
+  // Files needs more than a third of 1600 px: it takes monitor 1 and monitor 2 (showing no app).
+  await scr(1).locator('.app-tile[data-app="files"]').click(); await page.waitForURL(/#\/files/);
+  await page.locator('.dmon[data-monitor="2"][hidden]').waitFor({ state: 'attached' }); await page.waitForTimeout(400);
+  const w1 = await scr(1).evaluate((n) => n.getBoundingClientRect().width); const w3 = await scr(3).evaluate((n) => n.getBoundingClientRect().width);
+  assert.ok(w1 > w3 * 1.8, `${w1} vs ${w3}`); assert.equal(await scr(1).locator('.dscreen-app').textContent(), 'Files');
+  // ‹ back to its apps: three monitors again.
+  await scr(1).getByRole('link', { name: 'Productivity: its apps' }).click(); await page.waitForFunction(() => document.querySelectorAll('.dmon:not([hidden])').length === 3);
+  // A narrow app stays on one monitor.
+  await scr(1).locator('.app-tile[data-app="units"]').click(); await page.waitForURL(/#\/units/); await page.waitForTimeout(300);
+  assert.equal(await page.locator('.dmon:not([hidden])').count(), 3);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

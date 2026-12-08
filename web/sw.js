@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "274bea04c69b",
+  "version": "376f4541c011",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -833,7 +833,7 @@ const PRECACHE = {
     "lib/color-match.js": "ffc2fe957050",
     "lib/desk-sky.js": "b6d85d42de46",
     "lib/desk.css": "9ec43018e400",
-    "lib/desk.js": "276465c1b983",
+    "lib/desk.js": "bb8b4078de6a",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "da7343962cce",
     "lib/dom.js": "0d94bceded40",
@@ -1032,8 +1032,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "a01502713d86",
-    "version.js": "41647548dcee"
+    "version-now.js": "a11df4e37453",
+    "version.js": "8529fa5a0acf"
   },
   "lazy": {
     "version": "a3513d30d414",

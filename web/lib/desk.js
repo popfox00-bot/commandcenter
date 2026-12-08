@@ -104,8 +104,27 @@ export function startDesk(o) {
   // ---- merged monitors: the first ticked shows its app as wide as all of them; the others out of the way ----
   function onMerge(i) {
     const r = mergeStep({ span: st.span, owner: st.owner, pending }, i);
-    st.span = r.span; st.owner = r.owner; pending = r.pending; keep(st); applySpan();
+    st.span = r.span; st.owner = r.owner; st.auto = false; pending = r.pending; keep(st); applySpan();
   }
+  /**
+   * An app wider than one monitor (its NEED) opens across two by itself: merged with a neighbour showing no app (the
+   * right one first). Undone when it closes or a narrower app takes its place. Monitors merged by hand are left alone.
+   */
+  function autoFit(i, app) {
+    if (st.span && !st.auto) return;
+    const single = visibleScreens().reduce((t, x) => t + x.node.getBoundingClientRect().width, 0) / screens.length; if (!single) return;
+    const wide = needOf(app) > single + 8;
+    if (st.span) {
+      const inside = i >= st.span[0] && i <= st.span[1];
+      if (inside && wide) { if (st.owner !== i) { st.owner = i; keep(st); applySpan(); } return; }
+      if (!inside && !wide) return;
+      unAuto(); if (!wide) return;
+    }
+    if (!wide) return;
+    const n = [i + 1, i - 1].find((k) => k >= 0 && k < screens.length && !st.screens[k]); if (n == null) return;
+    st.span = [Math.min(i, n), Math.max(i, n)]; st.owner = i; st.auto = true; pending = null; keep(st); applySpan();
+  }
+  function unAuto() { if (!st.auto) return; st.span = null; st.owner = null; st.auto = false; keep(st); applySpan(); }
   function applySpan() {
     const sp = st.span; const owner = sp ? st.owner : -1;
     for (const x of screens) {
@@ -159,7 +178,7 @@ export function startDesk(o) {
     s.host.replaceChildren(el('div', { class: 'dscreen-home' }, el('div', { class: 'dscreen-grid' }, apps.map(tile))));
     s.title.textContent = ''; s.back.hidden = true; s.node.classList.remove('has-app'); delete s.node.dataset.scene;
   }
-  function close(i) { const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); fitMark(s); }
+  function close(i) { if (st.auto && st.span && i >= st.span[0] && i <= st.span[1]) unAuto(); const s = screens[i]; s.mounted?.unmount?.(); s.mounted = null; st.screens[i] = null; keep(st); launcher(s); fitMark(s); }
   const visibleScreens = () => screens.filter((x) => !x.mon.hidden);
   /** The monitor nearest a desk object (by where they are across the desk). */
   function nearestTo(obj) {
@@ -183,7 +202,7 @@ export function startDesk(o) {
     st.cats[i] = ci; keep(st); drawNames(); return i;
   }
   function page(i, app) {
-    const s = screens[i]; s.mounted?.unmount?.(); s.node.classList.add('has-app');
+    autoFit(i, app); const s = screens[i]; s.mounted?.unmount?.(); s.node.classList.add('has-app');
     s.host.replaceChildren(el('iframe', { class: 'dscreen-frame', src: app.href, title: app.name, allow: 'fullscreen; clipboard-write; autoplay' }));
     s.mounted = { id: app.id, unmount: null }; s.title.textContent = app.name; s.back.hidden = false; st.screens[i] = `page:${app.id}`; keep(st); fitMark(s); lastUsed = i;
   }
@@ -222,7 +241,7 @@ export function startDesk(o) {
     if (!app) { if (hash === '#/' || hash === '' || hash === '#') { exitFull(false); for (const s of screens) close(s.i); } return true; }
     if (!fullBox.hidden) { if (fullBox.dataset.app === app.id) return true; exitFull(false); }
     const i = target?.id === app.id ? target.i : screenOf(app, hash); target = null;
-    show(i); await open(i, app, hash); return true;
+    show(i); autoFit(i, app); await open(i, app, hash); return true;
   }
   return { screens, route };
 }

@@ -160,7 +160,7 @@ test('Line icons in place of emojis: drawn on buttons and headings, the words (a
   const { context, page, errors } = await open({}, '#/bills');
   const add = page.getByRole('button', { name: '＋ Add' }); await add.waitFor();
   assert.equal(await add.locator('svg.emo-ic').count(), 1); assert.equal(await add.textContent(), '＋ Add');
-  assert.equal(await add.locator('.emo-sr').evaluate((n) => getComputedStyle(n).width), '1px');
+  assert.equal(await add.locator('.emo-sr').evaluate((n) => n.getBoundingClientRect().width), 0);
   // (Redrawn with new text: the icon comes back.)
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent === '＋ Add'); b.textContent = '✓ Done'; });
   await page.locator('button', { hasText: '✓ Done' }).locator('svg.emo-ic').waitFor();

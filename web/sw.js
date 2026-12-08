@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "b2cbbd81c3e3",
+  "version": "3e846f1360be",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -914,7 +914,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "7b139fdba74c",
+    "styles.css": "4f44f249e3b1",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",

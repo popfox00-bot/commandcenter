@@ -2100,8 +2100,8 @@ gone, and its links open the Vault) as cases on lit steel shelves, with recent e
 
 **Inside the apps** (`lib/emoji-icons.js`, map in `lib/emoji-map.js`): a button, tab, heading, menu item, badge or
 message whose text starts with a mapped emoji (about 200: ✓ ＋ 📅 🔒 💾 ✂️ 📍 …), or a decorative emoji on its own
-(an `aria-hidden` span), shows the Lucide icon for it in the text's colour. The emoji stays in the text, visually
-hidden, so the element's words (screen readers, searches, tests) don't change; a MutationObserver swaps new ones in
+(an `aria-hidden` span), shows the Lucide icon for it in the text's colour. The emoji stays in the text, in a zero-size
+span, so the element's words (screen readers, searches, tests) don't change; a MutationObserver swaps new ones in
 before they paint, and again when a button's text is set anew. Left alone: fields, Socials (`.so`), anything inside
 `[data-keep-emoji]`, unmapped emojis (flags, faces). Settings → Edit Home Screen → *Line icons instead of emojis*
 (`cc.ui.emoji`, synced) switches it off. `npm run ui-icons` bundles every icon the map names.

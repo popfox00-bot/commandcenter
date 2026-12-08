@@ -1483,7 +1483,12 @@ Profile, ✈ for messages), where everything is made by you in the app.
   it is, its sound with 🔇/🔊), bars across the top; tap the right to go on, the left to go back, ✕ or a swipe
   down to close; then the next account's. What each account has seen is kept on the device.
 - **Drafts.** Save as draft instead of Share: the post waits in the ✎ Drafts tab of your profile (only you see
-  it), to be opened again, changed and shared, or deleted.
+  it), to be opened again, changed and shared, or deleted. **＋ Upload to drafts** (in that tab) takes many photos
+  and videos at once and makes each its own draft on that account (photos made ready without the editor, videos with
+  their still; progress in the bar at the top), saved to Saved Files like any post, not shared. **Select** them in the
+  order they go in, then **Combine into one post** (`combineDrafts`: their photos and videos in that order, 10 at most,
+  the first caption, every tag and collaborator, the files' ids kept so nothing is uploaded again; the drafts it was made
+  from are gone) opens the new draft in the post editor, or **Delete** the selected. Tap one draft to open it alone.
 - **Pinned posts.** ⋯ → Pin to profile keeps up to three of an account's posts first on its profile (📌).
 - **Comments on new posts.** When a post is shared, three of the other accounts (picked at random) each leave a
   kind word from a list (with an emoji). The Owner can turn it off in Sync and password.
@@ -1718,9 +1723,15 @@ Profile, ✈ for messages), where everything is made by you in the app.
 - **Faces: who's in a new post.** Sync and password → Recognize faces in new posts (on to start): when a post's first
   photo (or three frames of a video) is read, each face is described by face-api's face recognition model
   (`web/vendor/face`, `web/apps/socials/socials-faces.js`) and compared with each account's profile photo (its face
-  described once a photo and kept with the account). Anyone close enough (a distance under 0.5) other than the one
-  posting is added as a collaborator and tagged ("🤝 In the photo: @amy, added as collaborator"), up to three, for
-  you to change in 🤝 Collab before sharing. All on the phone.
+  described once a photo and kept with the account). Anyone clearly there other than the one posting is added as a
+  collaborator and tagged ("🤝 In the photo, added as collaborator: @amy ✕ Not them"), up to three. Clearly there
+  (`matchFaces`): a distance under 0.5; not a tiny face in the background (under 4% of the photo's width); not about
+  as close to someone else (the next account 0.06 further, unless under 0.36); for an account with several faces,
+  near at least two of them when not very close (one stray face can't tag them); not near a face you said isn't them.
+  **✕ Not them** takes them off as collaborator and tag and remembers that face as not them; taking one off in
+  🤝 Collab does the same when the post is saved, and one kept on is learnt as them. A solo post's face counts as its
+  account's only when near a face you've confirmed (its profile photo, ✓ It's them), so a photo of someone else on a
+  profile doesn't teach the wrong face. All on the phone.
 - **Download post (the Owner account).** ⋯ → Download post on any post saves its photos and videos: one
   straight away; several open a picker (all picked to start: tap to leave some out) with **Download all** and
   **Download selected**. On a phone they go to the share sheet (Save to Photos); elsewhere a download, or a zip.

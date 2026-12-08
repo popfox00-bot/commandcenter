@@ -24,7 +24,7 @@ import {
   followersOf, followingOf, postsBy, addPost, removePost, postById, feedFor, toggleLike, addComment,
   searchAccounts, timeAgo, countLabel, handleProblem, mergeStates, accountsInOrder, setOwner, editPost, setMedia,
   reelsOf, sendMessage, conversation, conversationsOf, markRead, unreadCount, chatKey, chatTheme, setChatTheme, createGroup, groupById, groupName, renameGroup, leaveGroup, sendGroupMessage, groupConversation, taggedIn, captionParts, mediaOf, shuffled,
-  cleanScene, toggleSave, isSaved, savedOf, addView, viewsOf, rankPosts, collabsOf, setCollabs, answerCollab, leaveCollab, pendingCollabsFor, acceptAllCollabs, setFace, MAX_COLLAB, live, draftsOf, savedDrafts, togglePin, trashPost, restorePost, trashOf, emptyOldTrash, storiesOf, autoComment, postsWithTag, searchTags, hashtagsIn, switcherOrder, TRASH_DAYS,
+  cleanScene, toggleSave, isSaved, savedOf, addView, viewsOf, rankPosts, collabsOf, setCollabs, answerCollab, leaveCollab, pendingCollabsFor, acceptAllCollabs, setFace, MAX_COLLAB, live, draftsOf, savedDrafts, combineDrafts, learnFace, togglePin, trashPost, restorePost, trashOf, emptyOldTrash, storiesOf, autoComment, postsWithTag, searchTags, hashtagsIn, switcherOrder, TRASH_DAYS,
 } from './socials-core.js';
 import { generateComments, suggestCaption, describeScene } from './socials-predict.js';
 import { chatReplyStyled, moodOf, commentReply } from './socials-chat.js';
@@ -174,12 +174,12 @@ function mountAdmin(host, { open = '' } = {}) {
       each(state, (o, k, idk) => { if (!o[k] && o[idk] && got.has(o[idk])) o[k] = got.get(o[idk]); });
       await saveState(state);
       sync.ok = true; sync.wrong = false; sync.msg = `Synced ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-      if (posting) { posting = false; showUp('Posted ✓ Saved to Saved Files', 1, true); hideUp(2600); }
+      if (posting) { showUp(posting === 'drafts' ? 'Drafts ✓ Saved to Saved Files' : 'Posted ✓ Saved to Saved Files', 1, true); posting = false; hideUp(2600); }
       if (r.recoveryKey) sync.pendingKey = r.recoveryKey;
       // (Shown again only where nothing's being typed or picked: a post being made, a comment, a form stay as they are.)
       if (['feed', 'profile', 'people', 'inbox'].includes(view.name) || (sync.pendingKey && ['settings', 'explore'].includes(view.name))) draw(); else { drawStatus(); drawBars(); }
     } catch (e) {
-      if (posting) { posting = false; showUp('Posted on this phone ✓ It uploads to Saved Files when it can.', 1, true); hideUp(4000); }
+      if (posting) { showUp(posting === 'drafts' ? 'Drafts kept on this phone ✓ They upload to Saved Files when they can.' : 'Posted on this phone ✓ It uploads to Saved Files when it can.', 1, true); posting = false; hideUp(4000); }
       sync.ok = false; sync.wrong = e instanceof WrongPassword;
       sync.msg = sync.wrong ? 'The copy in your Drive has a different password' : navigator.onLine === false ? 'Offline: syncs when back online' : `Couldn't sync: ${e.message}`;
     } finally { sync.busy = false; drawStatus(); if (sync.again) { sync.again = false; soon(); } }
@@ -736,7 +736,7 @@ function mountAdmin(host, { open = '' } = {}) {
       mine ? el('span', { class: 'muted small', text: 'You' }) : el('button', { type: 'button', class: `btn small${f ? '' : ' primary'}`, text: f ? 'Following' : 'Follow', onclick: () => { toggleFollow(state, state.me, a.id); save(); draw(); } }));
   }
 
-  const tile = (p) => el('button', { type: 'button', class: 'so-tile', 'aria-label': `${p.draft ? 'Draft' : p.kind === 'video' ? 'Video' : 'Post'} by ${accountById(state, p.by)?.handle}${p.pinned ? ' (pinned)' : ''}${p.caption ? `: ${p.caption.slice(0, 60)}` : ''}`, onclick: () => go(p.draft ? { name: 'new', draft: p.id } : mediaOf(p).length > 1 ? { name: 'post', id: p.id } : p.kind === 'video' ? { name: 'reels', start: p.id, by: view.name === 'profile' ? p.by : null } : { name: 'post', id: p.id }) },
+  const tile = (p, pick = null) => el('button', { type: 'button', class: 'so-tile', 'aria-label': `${p.draft ? 'Draft' : p.kind === 'video' ? 'Video' : 'Post'} by ${accountById(state, p.by)?.handle}${p.pinned ? ' (pinned)' : ''}${p.caption ? `: ${p.caption.slice(0, 60)}` : ''}`, onclick: pick ?? (() => go(p.draft ? { name: 'new', draft: p.id } : mediaOf(p).length > 1 ? { name: 'post', id: p.id } : p.kind === 'video' ? { name: 'reels', start: p.id, by: view.name === 'profile' ? p.by : null } : { name: 'post', id: p.id })) },
     p.pinned && view.name === 'profile' ? el('span', { class: 'so-tile-pin', 'aria-hidden': 'true', text: '📌' }) : null,
     p.image ? el('img', { src: urlOf(p.image), alt: '', style: p.fit ? { objectPosition: fitPosition(p.fit) } : undefined }) : el('span', { class: 'so-tile-text', text: p.caption }),
     p.more?.length ? el('span', { class: 'so-tile-badge', 'aria-hidden': 'true', text: '❐' }) : p.kind === 'video' ? el('span', { class: 'so-tile-badge', 'aria-hidden': 'true', text: '▶︎' }) : null);
@@ -889,8 +889,61 @@ function mountAdmin(host, { open = '' } = {}) {
           ? [el('button', { type: 'button', class: 'btn', text: 'Edit profile', onclick: () => go({ name: 'edit' }) }), el('button', { type: 'button', class: 'btn', text: 'Switch account', onclick: () => go({ name: 'accounts' }) }), el('button', { type: 'button', class: 'btn', 'aria-label': `Download @${a.handle}'s photos and videos`, text: '⬇', onclick: () => exportAccount(a) })]
           : [el('button', { type: 'button', class: `btn${f ? '' : ' primary'}`, text: f ? 'Following' : 'Follow', onclick: () => { toggleFollow(state, state.me, a.id); save(); draw(); } }), el('button', { type: 'button', class: 'btn', text: 'Message', onclick: () => go({ name: 'chat', id: a.id }) }), el('button', { type: 'button', class: 'btn', text: 'Use this account', onclick: () => { useAccount(a.id); save(); draw(); } }), el('button', { type: 'button', class: 'btn', 'aria-label': `Download @${a.handle}'s photos and videos`, text: '⬇', onclick: () => exportAccount(a) })])),
       el('div', { class: 'so-ptabs', role: 'tablist' },
-        [['posts', 'Posts', '▦'], ['reels', 'Reels', '▶︎'], ['tagged', 'Tagged', '👤'], ...(mine ? [['saved', 'Saved', '🔖'], ['drafts', `Drafts${draftsOf(state, a.id).length ? ` (${draftsOf(state, a.id).length})` : ''}`, '✎']] : [])].map(([g, label, icon]) => el('button', { type: 'button', role: 'tab', class: `so-ptab${grid === g ? ' on' : ''}`, 'aria-selected': String(grid === g), 'aria-label': label, text: icon, onclick: () => go({ ...view, grid: g }) }))),
-      posts.length ? el('div', { class: 'so-grid' }, posts.map(tile)) : el('div', { class: 'so-empty' }, el('p', { class: 'so-empty-big', text: showReels ? 'No reels yet' : grid === 'tagged' ? 'No tagged posts yet' : grid === 'drafts' ? 'No drafts' : grid === 'saved' ? 'Nothing saved yet: tap 🔖 on a post to save it here (only you see this)' : 'No posts yet' }), mine && !['tagged', 'drafts', 'saved'].includes(grid) ? el('button', { type: 'button', class: 'btn primary', text: 'Share your first post', onclick: () => go({ name: 'new' }) }) : null));
+        [['posts', 'Posts', '▦'], ['reels', 'Reels', '▶︎'], ['tagged', 'Tagged', '👤'], ...(mine ? [['saved', 'Saved', '🔖'], ['drafts', `Drafts${draftsOf(state, a.id).length ? ` (${draftsOf(state, a.id).length})` : ''}`, '✎']] : [])].map(([g, label, icon]) => el('button', { type: 'button', role: 'tab', class: `so-ptab${grid === g ? ' on' : ''}`, 'aria-selected': String(grid === g), 'aria-label': label, text: icon, onclick: () => go({ ...view, grid: g, sel: null }) }))),
+      grid === 'drafts' && mine ? draftsBar(a, posts) : null,
+      posts.length ? el('div', { class: `so-grid${grid === 'drafts' && view.sel ? ' so-selecting' : ''}` }, posts.map((p) => (grid === 'drafts' && mine && view.sel ? pickTile(p) : tile(p)))) : el('div', { class: 'so-empty' }, el('p', { class: 'so-empty-big', text: showReels ? 'No reels yet' : grid === 'tagged' ? 'No tagged posts yet' : grid === 'drafts' ? 'No drafts' : grid === 'saved' ? 'Nothing saved yet: tap 🔖 on a post to save it here (only you see this)' : 'No posts yet' }), mine && !['tagged', 'drafts', 'saved'].includes(grid) ? el('button', { type: 'button', class: 'btn primary', text: 'Share your first post', onclick: () => go({ name: 'new' }) }) : null));
+  }
+
+  // ---- Drafts: many photos and videos put in at once, each its own draft (on this account's profile, saved to
+  // Saved Files like any post, not shared); then any of them picked (in order) and combined into one post, or one
+  // tapped to open it in the post editor.
+  function draftsBar(a, drafts) {
+    const sel = view.sel;
+    if (sel) {
+      const picked = sel.map((id) => postById(state, id)).filter(Boolean); const n = picked.reduce((t, p) => t + mediaOf(p).length, 0);
+      return el('div', { class: 'so-pad so-draftbar', role: 'toolbar', 'aria-label': 'Selected drafts' },
+        el('span', { class: 'small so-draftbar-note', 'aria-live': 'polite', text: sel.length ? `${sel.length} selected · ${n} photo${n === 1 ? '' : 's'} or video${n === 1 ? '' : 's'}${n > MAX_ITEMS ? ` (${MAX_ITEMS} at most in a post)` : ''}` : 'Tap drafts in the order they go in the post.' }),
+        el('div', { class: 'so-row' },
+          el('button', { type: 'button', class: 'btn primary', text: `Combine into one post${sel.length > 1 ? ` (${sel.length})` : ''}`, disabled: sel.length < 2 || n > MAX_ITEMS, onclick: () => {
+            try { const p = combineDrafts(state, sel, { max: MAX_ITEMS }); save(); toast(`Combined: ${n} in one draft`); go({ name: 'new', draft: p.id }); } catch (e) { toast(e.message); }
+          } }),
+          el('button', { type: 'button', class: 'btn', text: `Delete${sel.length ? ` (${sel.length})` : ''}`, disabled: !sel.length, onclick: () => { if (!confirm(`Delete ${sel.length} draft${sel.length === 1 ? '' : 's'}?`)) return; for (const id of sel) removePost(state, id); save(); go({ ...view, sel: [] }); } }),
+          el('button', { type: 'button', class: 'btn ghost', text: 'Done', onclick: () => go({ ...view, sel: null }) })));
+    }
+    const input = el('input', { type: 'file', accept: 'image/*,video/*', multiple: true, class: 'so-file', 'aria-label': 'Upload photos and videos to drafts' });
+    input.addEventListener('change', () => { const l = [...(input.files ?? [])]; input.value = ''; if (l.length) bulkDrafts(a.id, l); });
+    return el('div', { class: 'so-pad so-draftbar' },
+      el('div', { class: 'so-row' }, el('label', { class: 'btn primary so-add-more' }, '＋ Upload to drafts', input),
+        drafts.length > 1 ? el('button', { type: 'button', class: 'btn', text: 'Select', onclick: () => go({ ...view, sel: [] }) }) : null),
+      el('span', { class: 'small muted', text: 'Pick many at once: each becomes its own draft here (saved to Saved Files, not shared). Select some to combine them into one post, or tap one to open it.' }));
+  }
+  function pickTile(p) {
+    const i = view.sel.indexOf(p.id); const on = i >= 0;
+    const t = tile(p, () => go({ ...view, sel: on ? view.sel.filter((x) => x !== p.id) : [...view.sel, p.id] })); t.classList.add('so-pick'); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
+    t.setAttribute('aria-label', `${on ? `Selected ${i + 1}: ` : 'Select '}draft${p.caption ? `: ${p.caption.slice(0, 40)}` : ''} (${mediaOf(p).length} ${mediaOf(p).length === 1 ? 'item' : 'items'})`);
+    t.append(el('span', { class: 'so-pick-mark', 'aria-hidden': 'true', text: on ? String(i + 1) : '' }));
+    return t;
+  }
+  /** Files put in as drafts on account `id`, one each: photos made ready (no editor: that's when one's opened), videos with their still. */
+  async function bulkDrafts(id, files) {
+    let done = 0; let failed = 0; const n = files.length;
+    showUp(`Adding to drafts… 0 of ${n}`, 0.02);
+    for (const f of files) {
+      try {
+        const file = await readFully(f, {});
+        if (isVideo(file)) {
+          if (file.size > MAX_VIDEO) throw new Error('too big');
+          const v = await prepareVideo(file); addPost(state, id, { image: v.still, video: v.video, draft: true });
+        } else addPost(state, id, { image: await prepare(file, 1440, false), draft: true });
+        done++;
+      } catch { failed++; }
+      showUp(`Adding to drafts… ${done + failed} of ${n}`, 0.05 + 0.3 * ((done + failed) / n));
+    }
+    await saveState(state); edits++; store.set(DIRTY_KEY, '1');
+    if (alive && view.name === 'profile') draw();
+    const msg = `${done} draft${done === 1 ? '' : 's'} added${failed ? ` · ${failed} couldn't be read` : ''}`;
+    if (done && connected() && sessionPw && navigator.onLine !== false) { posting = 'drafts'; showUp(`${msg} · Uploading to Saved Files…`, 0.4); runSync(); }
+    else { showUp(done && connected() ? `${msg} ✓ (they upload to Saved Files when they can)` : msg, 1, true); hideUp(3000); }
   }
 
   function people(id, kind) {
@@ -1034,7 +1087,8 @@ function mountAdmin(host, { open = '' } = {}) {
     const faces = []; for (const b of shots.length ? shots : [item.image]) { try { faces.push(...await facesIn(b)); } catch { /* that one */ } }
     // (A photo's faces kept for its post, once it's made: who's in it, for matching later.)
     if (item.kind === 'photo') item.faces = faces.slice(0, 8).map((f) => f.d);
-    return matchFaces(faces, known, 0.5, { not: notFacesFrom(state) });
+    // (Each with the face it matched, to learn from: kept on as a collaborator, it's them; taken off, it isn't.)
+    return matchFaces(faces, known, 0.5, { not: notFacesFrom(state) }).map((h) => ({ ...h, d: faces[h.face]?.d ?? null }));
   }
 
   // ---- The photos and videos of a post being made or edited. Each file picked is read in full straight away
@@ -1198,16 +1252,29 @@ function mountAdmin(host, { open = '' } = {}) {
     // (Who's in it: faces in the first photo (or a video's frames) matched to the accounts' profile photos; each
     // found (but the one posting) made a collaborator, and tagged; yours to take back off in 🤝 Collab.)
     const faceNote = el('p', { class: 'small so-facenote', hidden: true, 'aria-live': 'polite' });
-    let facesFor = null; let collabBox = null; const autoAdded = new Set();
+    let facesFor = null; let collabBox = null; const autoAdded = new Set(); const autoFace = new Map();
+    // (Who was added from the photo, each with ✕ Not them: taken off as collaborator and tag, and remembered, so that
+    // face isn't suggested as them again.)
+    const drawFaceNote = () => {
+      const on = [...autoAdded].filter((id) => collabs.has(id));
+      faceNote.hidden = !on.length;
+      fill(faceNote, on.length ? [`🤝 In the photo, added as collaborator${on.length === 1 ? '' : 's'}: `, ...on.flatMap((id, i) => [i ? ', ' : '', `@${accountById(state, id)?.handle}`,
+        el('button', { type: 'button', class: 'so-notthem', 'aria-label': `Not @${accountById(state, id)?.handle}`, text: '✕ Not them', onclick: () => notThem(id) })])] : []);
+    };
+    const notThem = (id) => {
+      collabs.delete(id); tags.delete(id); autoAdded.delete(id);
+      const d = autoFace.get(id); if (d && learnFace(state, id, d, { not: true })) save();
+      tagBox.redraw?.(); collabBox?.redraw?.(); drawFaceNote();
+    };
     const findPeople = async () => {
       const f = mx.first(); if (!f || facesFor === f || !faceOn() || mx.busy()) return; facesFor = f;
       try {
         const found = await peopleIn(f);
         if (mx.first() !== f) return;
-        const ids = found.filter((x) => x.id !== m.id).map((x) => x.id);
+        const ids = found.filter((x) => x.id !== m.id).map((x) => x.id); for (const x of found) if (x.d) autoFace.set(x.id, x.d);
         const room = MAX_COLLAB - collabs.size; const add = ids.filter((id) => !collabs.has(id)).slice(0, Math.max(0, room));
         for (const id of add) { collabs.add(id); tags.add(id); autoAdded.add(id); }
-        if (add.length) { tagBox.redraw?.(); collabBox?.redraw?.(); faceNote.hidden = false; faceNote.textContent = `🤝 In the photo: ${add.map((id) => `@${accountById(state, id)?.handle}`).join(', ')}, added as collaborator${add.length === 1 ? '' : 's'} (tap 🤝 Collab to change).`; }
+        if (add.length) { tagBox.redraw?.(); collabBox?.redraw?.(); drawFaceNote(); }
       } catch { /* no faces read */ }
     };
     // (Auto-caption: once the first photo or video is read, a caption from what it shows, the most specific thing
@@ -1223,6 +1290,9 @@ function mountAdmin(host, { open = '' } = {}) {
     };
     const make = (asDraft, scene = null) => {
       const [first, ...rest] = mx.ready();
+      // (What you did with the ones added from the photo, learnt: kept on, that face is them; taken off in 🤝 Collab,
+      // it isn't (and its tag goes with it).)
+      for (const id of autoAdded) { const d = autoFace.get(id); if (collabs.has(id)) { if (d) learnFace(state, id, d); } else { tags.delete(id); if (d) learnFace(state, id, d, { not: true }); } }
       const all = new Set([...tags, ...collabs]); if (owner && owner.id !== m.id) all.add(owner.id);
       const p = addPost(state, m.id, { image: first?.image ?? null, video: first?.kind === 'video' ? first.video : null, caption: caption.value, tags: [...all], more: rest.map((x) => ({ image: x.image, video: x.kind === 'video' ? x.video : null, fit: x.fit ?? null })), draft: asDraft, scene: scene ?? mx.first()?.scene ?? null, fit: first?.fit ?? null });
       if (draft?.draft) removePost(state, draft.id); // (the draft it was: replaced)

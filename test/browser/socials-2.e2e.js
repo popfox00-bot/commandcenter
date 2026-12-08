@@ -533,3 +533,49 @@ test('Socials group chats: 👥 New group with two accounts; the Owner\'s messag
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Socials drafts: many photos and a video uploaded at once, each its own draft on the profile (saved to Saved Files, not shared); some selected in order and combined into one post; one tapped opens the editor; selected ones deleted', async () => {
+  const script = fakeScript(); const URL_ = 'https://script.google.com/macros/s/test/exec';
+  const ctx = await kit.browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
+  await ctx.route(URL_, async (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(script.handle(JSON.parse(route.request().postData()))) }));
+  const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${kit.origin}${BASE}index.html#/socials/admin`);
+  await page.getByLabel('Password', { exact: true }).fill('heron42'); await page.getByLabel('Password again').fill('heron42');
+  await page.getByRole('button', { name: 'Set password' }).click();
+  await page.getByLabel('Username', { exact: true }).fill('owner.me'); await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByText('Welcome to your feed').waitFor();
+  // (The first sync with Drive: the recovery key, shown once.)
+  await page.getByRole('button', { name: 'I\'ve saved it' }).click({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: 'Drafts' }).click();
+  const p = await photo(page); const files = [{ ...p, name: 'a.png' }, { ...p, name: 'b.png' }, { ...p, name: 'c.png' }, await clip(page)];
+  await page.getByLabel('Upload photos and videos to drafts').setInputFiles(files);
+  await page.getByRole('tab', { name: 'Drafts (4)' }).waitFor({ timeout: 30000 });
+  assert.equal(await page.locator('.so-grid .so-tile').count(), 4);
+  assert.match(await page.locator('.so-grid .so-tile').first().getAttribute('aria-label'), /^Draft by owner\.me/);
+  // (Saved to Saved Files: every photo and the video, encrypted; nothing shared.)
+  await page.getByText('Drafts ✓ Saved to Saved Files').waitFor({ timeout: 60000 });
+  assert.ok(script.files.filter((f) => /^socials-m-.+\.ccs$/.test(f.name)).length >= 5, 'three photos, the video and its still');
+  await page.getByRole('button', { name: 'Home' }).click(); assert.equal(await page.locator('.so-post').count(), 0, 'drafts aren\'t in the feed');
+  // Select two (in the order they go in) and combine them: one draft, opened in the editor with both.
+  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: /Drafts/ }).click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByText('Tap drafts in the order they go in the post.').waitFor();
+  const tiles = page.locator('.so-grid .so-tile');
+  await tiles.nth(2).click(); await tiles.nth(0).click();
+  assert.match(await tiles.nth(2).getAttribute('aria-label'), /^Selected 1: draft/); assert.match(await tiles.nth(0).getAttribute('aria-label'), /^Selected 2: draft/);
+  await page.getByText('2 selected · 2 photos or videos').waitFor();
+  await page.getByRole('button', { name: 'Combine into one post (2)' }).click();
+  await page.getByText('Draft · @owner.me').waitFor();
+  await page.locator('.so-media-list .so-mrow').nth(1).waitFor(); assert.equal(await page.locator('.so-media-list .so-mrow').count(), 2, 'both in one post');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByRole('tab', { name: 'Drafts (3)' }).waitFor();
+  // One tapped: straight into the post editor.
+  await page.locator('.so-grid .so-tile').last().click(); await page.getByLabel('Caption').waitFor(); await page.getByText('Draft · @owner.me').waitFor();
+  await page.getByRole('button', { name: 'Save draft' }).click(); await page.getByRole('tab', { name: 'Drafts (3)' }).waitFor();
+  // Selected ones deleted.
+  await page.getByRole('button', { name: 'Select', exact: true }).click(); await page.locator('.so-grid .so-tile').first().click();
+  page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Delete (1)' }).click();
+  await page.getByRole('tab', { name: 'Drafts (2)' }).waitFor();
+  assert.deepEqual(errors, []); await ctx.close();
+});

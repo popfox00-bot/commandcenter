@@ -405,3 +405,58 @@ test('faces learned from what you said: ✓ more of an account\'s faces (matched
   const back = normalize(JSON.parse(JSON.stringify(s)));
   assert.equal(back.accounts.find((a) => a.id === bo.id).learned.length, LEARNED); assert.equal(back.accounts.find((a) => a.id === amy.id).learned.length, 2, 'kept');
 });
+
+test('faces, fewer false tags: a tiny face in the background, one about as close to two people, or one only a single stray face of theirs agrees with, tags no one; a solo post of someone else doesn\'t teach the wrong face', async () => {
+  const { matchFaces, faceSetsFrom, faceDistance } = await import('../web/apps/socials/socials-faces.js');
+  const { emptyState, addAccount, setFace, addPost, learnFace } = await import('../web/apps/socials/socials-core.js');
+  const vec = (k) => Array.from({ length: 128 }, (_, i) => Math.sin(i * k) * 0.1);
+  const near = (v, e) => v.map((x, i) => x + (i % 2 ? e : -e));
+  const mix = (a, b, t) => a.map((x, i) => x * (1 - t) + b[i] * t);
+  const A = vec(1); const B = vec(2); const C = vec(3);
+  const known = [{ id: 'amy', d: A }, { id: 'bo', d: B }];
+  assert.deepEqual(matchFaces([{ d: near(A, 0.01), size: 0.02 }], known), [], 'too small: someone in the background');
+  assert.deepEqual(matchFaces([{ d: near(A, 0.01), size: 0.2 }], known).map((x) => x.id), ['amy'], 'a proper face is matched');
+  // (Two lookalikes: a face about as close to each is neither.)
+  const A2 = near(A, 0.07); const between = mix(A, A2, 0.5).map((x, i) => x + ((i >> 1) % 2 ? 0.005 : -0.005)); // (halfway, a little off to the side)
+  assert.ok(faceDistance(between, A) < 0.5 && faceDistance(between, A2) < 0.5);
+  const twins = [{ id: 'amy', d: A }, { id: 'ann', d: A2 }];
+  assert.deepEqual(matchFaces([{ d: between }], twins), [], 'could be either');
+  assert.deepEqual(matchFaces([{ d: between }], [twins[0]]).map((x) => x.id), ['amy'], 'with no lookalike, the same face is her');
+  assert.deepEqual(matchFaces([{ d: near(A, 0.005) }], twins).map((x) => x.id), ['amy'], 'very close to one: that one');
+  // (Many faces of bo, one of them stray (really amy's): a borderline face near only that one isn't bo.)
+  const boSet = [B, near(B, 0.01), near(B, -0.01), near(A, 0.03)].map((d) => ({ id: 'bo', d }));
+  const look = near(near(A, 0.03), 0.034); // (about 0.39 from the stray, far from bo's own)
+  assert.ok(faceDistance(look, near(A, 0.03)) > 0.36 && faceDistance(look, near(A, 0.03)) < 0.5);
+  assert.deepEqual(matchFaces([{ d: look }], boSet), [], 'one stray face can\'t tag them');
+  // (A solo post of someone else on amy's profile: not learnt as amy, so that face isn't tagged as her.)
+  const s = emptyState(); const amy = addAccount(s, { handle: 'amy', avatar: new Blob(['a']) }); setFace(s, amy.id, A);
+  const friend = addPost(s, amy.id, { image: new Blob(['f']) }); friend.faces = [C];
+  const selfie = addPost(s, amy.id, { image: new Blob(['s']) }); selfie.faces = [near(A, 0.02)];
+  const sets = faceSetsFrom(s).filter((x) => x.id === amy.id);
+  assert.equal(sets.length, 2, 'her profile face and her own selfie, not the friend'); assert.deepEqual(matchFaces([{ d: near(C, 0.005) }], faceSetsFrom(s)), []);
+  // (Nor one you said isn't her.)
+  const other = addPost(s, amy.id, { image: new Blob(['o']) }); other.faces = [near(A, -0.04)]; learnFace(s, amy.id, near(A, -0.04), { not: true });
+  assert.equal(faceSetsFrom(s).filter((x) => x.id === amy.id).length, 2);
+});
+
+test('drafts combined: their photos and videos in the order picked, one draft on that account, the first caption, every tag and collaborator, ids kept (not uploaded again); the drafts gone', async () => {
+  const { emptyState, addAccount, addPost, setCollabs, combineDrafts, mediaOf, draftsOf, postById } = await import('../web/apps/socials/socials-core.js');
+  const s = emptyState(); const me = addAccount(s, { handle: 'me' }); const bo = addAccount(s, { handle: 'bo' }); const cy = addAccount(s, { handle: 'cy' });
+  const d1 = addPost(s, me.id, { image: new Blob(['1']), draft: true });
+  const d2 = addPost(s, me.id, { image: new Blob(['2s']), video: new Blob(['2v']), caption: 'Beach day', tags: [bo.id], draft: true });
+  const d3 = addPost(s, me.id, { image: new Blob(['3a']), more: [{ image: new Blob(['3b']) }], caption: 'later', draft: true }); setCollabs(s, d3.id, [cy.id]);
+  const shared = addPost(s, me.id, { image: new Blob(['x']) });
+  const ids = [d2, d1, d3].flatMap((p) => mediaOf(p).map((m) => m.videoId ?? m.imageId));
+  const p = combineDrafts(s, [d2.id, d1.id, d3.id]);
+  assert.equal(p.draft, true); assert.equal(p.by, me.id); assert.equal(p.kind, 'video', 'the first picked is a video');
+  assert.deepEqual(mediaOf(p).map((m) => m.kind), ['video', 'photo', 'photo', 'photo']);
+  assert.deepEqual(mediaOf(p).map((m) => m.videoId ?? m.imageId), ids, 'the same files, by id, in that order');
+  assert.equal(p.caption, 'Beach day'); assert.ok(p.tags.includes(bo.id)); assert.deepEqual(p.collab.map((c) => c.id), [cy.id]);
+  assert.deepEqual(draftsOf(s, me.id).map((x) => x.id), [p.id], 'the three drafts are now one'); assert.ok(postById(s, shared.id), 'a shared post isn\'t touched');
+  assert.throws(() => combineDrafts(s, [p.id]), /two or more/);
+  assert.throws(() => combineDrafts(s, [p.id, shared.id]), /two or more/, 'only drafts');
+  const o = addPost(s, bo.id, { image: new Blob(['b']), draft: true }); const q = addPost(s, me.id, { image: new Blob(['q']), draft: true });
+  assert.throws(() => combineDrafts(s, [o.id, q.id]), /one account/);
+  const many = Array.from({ length: 6 }, () => addPost(s, me.id, { image: new Blob(['m']), more: [{ image: new Blob(['n']) }], draft: true }));
+  assert.throws(() => combineDrafts(s, many.map((x) => x.id)), /10 photos or videos at most/);
+});

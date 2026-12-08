@@ -49,16 +49,29 @@ export function faceDistance(a, b) {
 }
 
 /**
- * The accounts in a photo: for each face its closest account (by `known`: [{ id, d }]) if close enough
- * (`limit`), each account once, the closest first: [{ id, distance, face (its index in `faces`) }].
+ * The accounts in a photo: for each face its closest account (by `known`: [{ id, d }]) if it's clearly them, each
+ * account once, the closest first: [{ id, distance, face (its index in `faces`) }]. Clearly them means:
+ * - close enough (`limit`);
+ * - not a tiny face in the background (`minSize` of the photo's width, when the face's size is known);
+ * - not about as close to someone else (the next account at least `margin` further away), unless very close;
+ * - for an account with several faces to go by, when it isn't very close, near at least two of them (one stray
+ *   face of theirs can't tag someone on its own);
+ * - not closer to a face you said isn't them (`not`: [{ id, d }], ✕ or taken off a post) than to them.
  */
-export function matchFaces(faces, known, limit = 0.5, { not = [] } = {}) {
+export function matchFaces(faces, known, limit = 0.5, { not = [], minSize = 0.04, margin = 0.06, sure = 0.36 } = {}) {
   const hits = new Map();
-  // (`not`: [{ id, d }], faces you said aren't that account: a face closer to one of those than to the account isn't it.)
   const notOf = (id, d) => not.reduce((m, x) => (x.id === id ? Math.min(m, faceDistance(d, x.d)) : m), Infinity);
+  const byId = new Map(); for (const k of known ?? []) { const l = byId.get(k.id) ?? []; l.push(k.d); byId.set(k.id, l); }
   for (const [i, f] of (faces ?? []).entries()) {
-    let best = null; for (const k of known ?? []) { const dist = faceDistance(f.d, k.d); if (dist < limit && (!best || dist < best.distance) && !(notOf(k.id, f.d) < Math.max(0.12, dist))) best = { id: k.id, distance: dist, face: i }; }
-    if (best && (!hits.has(best.id) || hits.get(best.id).distance > best.distance)) hits.set(best.id, best);
+    if (Number.isFinite(f.size) && f.size < minSize) continue;
+    const ranked = [...byId].map(([id, ds]) => { const dist = ds.map((d) => faceDistance(f.d, d)).sort((x, y) => x - y); return { id, distance: dist[0], near: dist.filter((x) => x < limit + 0.05).length, n: ds.length }; })
+      .filter((r) => !(notOf(r.id, f.d) < Math.max(0.12, r.distance))).sort((x, y) => x.distance - y.distance);
+    const [best, next] = ranked;
+    if (!best || best.distance >= limit) continue;
+    if (best.distance >= sure && next && next.distance - best.distance < margin) continue; // (could be either: no one)
+    if (best.distance >= sure && best.n >= 3 && best.near < 2) continue; // (only one of their faces agrees)
+    const hit = { id: best.id, distance: best.distance, face: i };
+    if (!hits.has(hit.id) || hits.get(hit.id).distance > hit.distance) hits.set(hit.id, hit);
   }
   return [...hits.values()].sort((a, b) => a.distance - b.distance);
 }
@@ -82,9 +95,15 @@ export function faceSetsFrom(state, { perAccount = 12 } = {}) {
   const add = (id, d) => { const s = sets.get(id) ?? []; s.push(d); sets.set(id, s); };
   const posts = [...(state.posts ?? [])].filter((p) => !p.trashed && Array.isArray(p.faces) && p.faces.length).sort((a, b) => b.at - a.at);
   // (Alone in it first: those are sure.)
+  // (But not one that isn't like them: a solo post can be of someone else (a friend, a view), so where an account has
+  // faces you've confirmed (its profile photo's, ✓ It's them), a post's face counts only when it's near one of those,
+  // and never one you said isn't them.)
+  const anchors = new Map([...sets].map(([id, s]) => [id, [...s]]));
+  const nots = new Map((state.accounts ?? []).map((a) => [a.id, a.notFaces ?? []]));
+  const fits = (id, d) => !(closest(d, nots.get(id) ?? []) < 0.25) && (!anchors.get(id)?.length || closest(d, anchors.get(id)) < 0.55);
   for (const p of posts) {
     const collab = (p.collab ?? []).some((c) => c.status === 'accepted');
-    if (p.faces.length === 1 && !collab) add(p.by, p.faces[0]);
+    if (p.faces.length === 1 && !collab && fits(p.by, p.faces[0])) add(p.by, p.faces[0]);
   }
   // (Then the posts with several in them: each face to who it's closest to, of who's in it, when it's clearly them.)
   for (const p of posts) {
@@ -94,7 +113,7 @@ export function faceSetsFrom(state, { perAccount = 12 } = {}) {
     const taken = new Set();
     for (const d of p.faces) {
       const ranked = who.filter((id) => !taken.has(id) && sets.get(id)?.length).map((id) => ({ id, dist: closest(d, sets.get(id)) })).sort((x, y) => x.dist - y.dist);
-      if (ranked[0] && ranked[0].dist < 0.45 && (!ranked[1] || ranked[1].dist - ranked[0].dist > 0.08)) { add(ranked[0].id, d); taken.add(ranked[0].id); }
+      if (ranked[0] && ranked[0].dist < 0.45 && (!ranked[1] || ranked[1].dist - ranked[0].dist > 0.08) && fits(ranked[0].id, d)) { add(ranked[0].id, d); taken.add(ranked[0].id); }
     }
   }
   const out = [];

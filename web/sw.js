@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "15b767b52a71",
+  "version": "a96f7e33efe5",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -672,8 +672,8 @@ const PRECACHE = {
     "apps/playlist/playlist-core.js": "704fa7a2c939",
     "apps/playlist/playlist-dsp.js": "2430a7101723",
     "apps/playlist/playlist-net.js": "2055f4510f20",
-    "apps/playlist/playlist.css": "f717c8006766",
-    "apps/playlist/playlist.js": "cbaf418f14ed",
+    "apps/playlist/playlist.css": "04c576ef5885",
+    "apps/playlist/playlist.js": "c954ec03acdd",
     "apps/quicktap/quicktap-core.js": "5a53cb23c98e",
     "apps/quicktap/quicktap.css": "c1c3fb0678fb",
     "apps/quicktap/quicktap.js": "08e2bd3980b9",

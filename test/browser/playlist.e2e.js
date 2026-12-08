@@ -55,7 +55,7 @@ test('Playlist: audio files heard on the phone (their first and last 20 s) and a
     { name: 'Other - Smooth Follow.wav', mimeType: 'audio/wav', buffer: wav({ bpm: 101, notes: [261.63, 329.63, 392] }) },
   ]);
   await page.getByText(/3 files added: they're heard on the phone/).waitFor();
-  assert.equal(await page.locator('.pl-list .pl-song').count(), 4);
+  assert.equal(await page.locator('.pl-list .pl-song').count(), 4); // (before ordering: shown as added)
   await page.getByRole('button', { name: /Listen & order/ }).click();
   const order = page.getByRole('region', { name: 'In order' }); await order.waitFor({ timeout: 60000 });
   await page.getByText(/Ordered 4 songs\. 1 couldn't be heard/).waitFor();

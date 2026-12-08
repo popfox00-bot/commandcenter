@@ -156,7 +156,7 @@ export function mount(host) {
         el('div', { class: 'card-head' }, el('h2', { text: `Songs · ${data.songs.length}` }),
           el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn primary', text: '🎚 Listen & order', disabled: busy || data.songs.length < 2 ? true : null, onclick: () => listen() }),
             el('button', { type: 'button', class: 'btn ghost small-btn', text: 'Clear', onclick: async () => { if (!confirm('Remove every song?')) return; for (const s of data.songs) if (s.file) await idb.del(s.file); data.songs = []; data.order = null; save(); say('Cleared.'); } }))),
-        el('ul', { class: 'pl-list' }, data.songs.map((s) => songRow(s)))) : null,
+        data.order ? el('details', { class: 'pl-all' }, el('summary', { class: 'small', text: 'As added' }), el('ul', { class: 'pl-list' }, data.songs.map((s) => songRow(s)))) : el('ul', { class: 'pl-list' }, data.songs.map((s) => songRow(s)))) : null,
       orderedCard(), settingsCard());
   }
   draw();

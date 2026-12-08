@@ -126,3 +126,65 @@ test('Make your own: a photo as a block and a painting, through the photo editor
   assert.deepEqual(size(j['assets/minecraft/textures/painting/skeleton.png']), [256, 192]);
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Make your own → Build from scratch: a 16 × 16 grid coloured in (fill, a box, the pen, mirrored, undo and redo, picking a colour), kept, edited again and built into the pack', async () => {
+  const { context, page, errors } = await open();
+  await page.getByRole('tab', { name: 'Make your own' }).click();
+  await page.getByLabel('Find what to replace').fill('dirt'); await page.getByRole('button', { name: 'Dirt', exact: true }).click();
+  assert.ok(await page.getByRole('button', { name: 'Choose a photo' }).count(), 'a photo is still one way');
+  await page.getByRole('button', { name: 'Build from scratch' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Draw your Dirt' }); await dlg.waitFor();
+  assert.equal(await dlg.getByRole('img', { name: 'The grid: 16 × 16 pixels' }).count(), 1);
+  assert.equal(await dlg.getByRole('img', { name: /Tiled/ }).count(), 1, 'a block shows tiled');
+  const g = await dlg.locator('.px-grid').boundingBox(); const c = g.width / 16; const at = (x, y) => [g.x + (x + 0.5) * c, g.y + (y + 0.5) * c];
+  const tap = async (x, y) => { const [px, py] = at(x, y); await page.mouse.click(px, py); };
+  const drag = async (a, b) => { await page.mouse.move(...at(...a)); await page.mouse.down(); await page.mouse.move(...at(...b), { steps: 6 }); await page.mouse.up(); };
+  // Fill all of it brown, a filled blue box, a red pen line mirrored to the other side.
+  await dlg.getByRole('button', { name: 'Colour #835432' }).click(); await dlg.getByRole('button', { name: 'Fill' }).click(); await tap(0, 0);
+  await dlg.getByRole('button', { name: 'Colour #3c44aa' }).click(); await dlg.getByRole('button', { name: 'Box' }).click(); await dlg.getByLabel('Filled shapes').check(); await drag([2, 2], [5, 5]);
+  await dlg.getByLabel('Mirror').check(); await dlg.getByRole('button', { name: 'Colour #b02e26' }).click(); await dlg.getByRole('button', { name: 'Pen' }).click(); await drag([0, 10], [3, 10]);
+  // A mistake taken back and put back again; Pick takes a colour off the grid.
+  await dlg.getByRole('button', { name: 'Eraser' }).click(); await tap(8, 0);
+  await dlg.getByRole('button', { name: 'Undo' }).click(); await dlg.getByRole('button', { name: 'Redo' }).click(); await dlg.getByRole('button', { name: 'Undo' }).click();
+  await dlg.getByRole('button', { name: 'Pick colour' }).click(); await tap(3, 3);
+  assert.match(await dlg.locator('.px-note').textContent(), /Picked #3c44aa/);
+  assert.equal(await dlg.getByRole('button', { name: 'Pen' }).getAttribute('aria-pressed'), 'true', 'back to the pen');
+  await dlg.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor();
+  assert.equal(await page.getByLabel('Pixels per block').count(), 0, 'a drawing keeps its own size'); await page.getByText('Drawn 16 × 16 pixels per block.').waitFor();
+  await page.getByRole('button', { name: 'Use it' }).click(); await page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
+  // (Edit it again: the drawing comes back; Mojang's to start from; cancelled leaves it as it was.)
+  await page.locator('.mk-chip', { hasText: 'Dirt' }).click(); await page.getByRole('button', { name: 'Edit the drawing' }).click();
+  const d2 = page.getByRole('dialog', { name: 'Draw your Dirt' }); await d2.waitFor();
+  await d2.getByRole('button', { name: 'Start from Mojang\'s' }).click(); await d2.getByText('Mojang\'s texture, to change as you like.').waitFor();
+  await d2.getByRole('button', { name: 'Cancel' }).click(); await d2.waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Build Java pack' }).click(); await page.locator('.mk-pack .mp-file', { hasText: '.zip' }).waitFor();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
+  const j = await unzip(page, dl); const bytes = j['assets/minecraft/textures/block/dirt.png']; assert.ok(bytes);
+  const px = await page.evaluate(async (b) => { const bmp = await createImageBitmap(new Blob([new Uint8Array(b)], { type: 'image/png' })); const cv = new OffscreenCanvas(bmp.width, bmp.height); const g2 = cv.getContext('2d'); g2.drawImage(bmp, 0, 0); const d = g2.getImageData(0, 0, bmp.width, bmp.height).data; const hex = (x, y) => { const i = (y * bmp.width + x) * 4; return `#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}/${d[i + 3]}`; }; return { w: bmp.width, h: bmp.height, bg: hex(0, 0), box: hex(4, 4), edge: hex(6, 6), pen: hex(1, 10), mirror: hex(14, 10), undone: hex(8, 0) }; }, [...bytes]);
+  assert.deepEqual(px, { w: 16, h: 16, bg: '#835432/255', box: '#3c44aa/255', edge: '#835432/255', pen: '#b02e26/255', mirror: '#b02e26/255', undone: '#835432/255' });
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Minecraft → Behavior Packs: requests written, kept on the phone, copied to Drive as their own file (not Suggested improvements), deleted', async () => {
+  const { fakeSavedFiles } = await import('./fake-saved-files.js');
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const fake = fakeSavedFiles({ key: 'k3y', apart: ['Layout.json'] }); await fake.route(context, 'https://script.google.com/macros/s/TEST/exec');
+  await context.addInitScript(() => { if (!sessionStorage.getItem('set')) { sessionStorage.setItem('set', '1'); localStorage.setItem('cc.savedFiles', JSON.stringify({ url: 'https://script.google.com/macros/s/TEST/exec', key: 'k3y' })); } });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/minecraft`); await page.getByRole('link', { name: /Behavior Packs/ }).click();
+  const box = page.getByLabel('Behavior pack request'); await box.waitFor();
+  await box.fill('Zombies don\'t burn in daylight'); await page.getByRole('button', { name: 'Save request' }).click();
+  await box.fill('Creepers drop a firework star\nas well as gunpowder'); await page.getByRole('button', { name: 'Save request' }).click();
+  await page.getByText('Copied to your Drive (Command Center/Minecraft behavior pack requests.md).').waitFor();
+  assert.deepEqual(await page.locator('.bp-row .bp-body > span:first-child').allTextContents(), ['Creepers drop a firework star\nas well as gunpowder', 'Zombies don\'t burn in daylight']);
+  const file = () => { const f = fake.kit.filter((k) => k.name === 'Minecraft behavior pack requests.md').at(-1); return f && { folder: f.folder, text: Buffer.from(f.data, 'base64').toString('utf8') }; };
+  assert.equal(file().folder, 'Command Center');
+  assert.match(file().text, /^# Command Center: Minecraft behavior pack requests[\s\S]*\): Zombies don't burn in daylight\n- \[ \] \d{4}-\d\d-\d\d \(b\w+\): Creepers drop a firework star \/ as well as gunpowder/);
+  assert.ok(!fake.kit.some((k) => k.name === 'Suggested improvements.md'));
+  await page.reload(); await page.locator('.bp-row').nth(1).waitFor(); assert.match(await page.locator('.bp-row').first().textContent(), /on your Drive/);
+  await page.getByRole('button', { name: /Delete request: Zombies/ }).click(); await page.waitForFunction(() => document.querySelectorAll('.bp-row').length === 1);
+  await page.waitForFunction(() => localStorage.getItem('cc.mcbehavior.dirty') !== '1');
+  assert.doesNotMatch(file().text, /Zombies/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('cc.suggestions')), null, 'Settings\' suggestions untouched');
+  assert.deepEqual(errors, []); await context.close();
+});

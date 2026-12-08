@@ -15,6 +15,14 @@ At the start of each session on this repository:
 3. **Always ask before writing anything** for them, every session: before changing code for any of them,
    and before changing that file. Never act on them without the owner's go-ahead in that session.
 
+## Minecraft behavior pack requests (check every session)
+
+Minecraft → **Behavior Packs** keeps the owner's requests for behavior pack changes, the same way: kept on the phone and
+copied to Drive as **`Command Center/Minecraft behavior pack requests.md`** (one line each: `- [ ] date (id): the request`;
+replaced whole each time). Read it with the Google Drive connector at the start of each session (search for "Minecraft
+behavior pack requests.md"; say so if it isn't there), list the requests for the owner apart from the suggested
+improvements, and, as with those, **always ask before writing anything** for them (code or that file).
+
 ## Shipping
 
 Deploys go out by merging to `main` (GitHub Pages). Each update: a new entry at the top of

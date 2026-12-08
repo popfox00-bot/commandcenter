@@ -75,11 +75,12 @@ export const APPS = [
   { id: 'fortnite', name: 'Fortnite', icon: '🪂', tint: 'purple', note: 'Map · Weapons · Loadouts', href: '#/fortnite', cat: 'games', load: () => import('./fortnite/fortnite.js') },
   // Minecraft: an app of three. WorldAtlas (the world map, a page of its own: the minecraft repository's build), Farms
   // (farm designs: 3D layers, supply lists: a page of its own beside it) and Design (a photo made into block art).
-  { id: 'minecraft', name: 'Minecraft', icon: '⛏️', tint: 'green', note: 'WorldAtlas · Farms · Design · Map Art', href: '#/minecraft', cat: 'games', load: () => import('./minecraft/minecraft.js') },
+  { id: 'minecraft', name: 'Minecraft', icon: '⛏️', tint: 'green', note: 'WorldAtlas · Farms · Design · Map Art · Packs', href: '#/minecraft', cat: 'games', load: () => import('./minecraft/minecraft.js') },
   { id: 'worldatlas', name: 'WorldAtlas', icon: '🗺️', tint: 'green', note: 'Your world\'s map', href: 'apps/worldatlas/index.html', parent: 'minecraft', home: false },
   { id: 'farms', name: 'Farms', icon: '🌾', tint: 'amber', note: 'Farm designs in 3D · Supply lists', href: 'apps/worldatlas/tutorials/index.html', parent: 'minecraft', home: false },
   { id: 'mcdesign', name: 'Design', icon: '🎨', tint: 'pink', note: 'A photo made into block art', href: '#/mcdesign', parent: 'minecraft', home: false, load: () => import('./minecraft/design.js') },
-  { id: 'mcpacks', name: 'Resource Packs', icon: '🎨', tint: 'green', note: 'Build packs · Popular packs', href: '#/mcpacks', parent: 'minecraft', home: false, load: () => import('./minecraft/packs.js') },
+  { id: 'mcpacks', name: 'Resource Packs', icon: '🎨', tint: 'green', note: 'Build packs · Draw your own · Popular packs', href: '#/mcpacks', parent: 'minecraft', home: false, load: () => import('./minecraft/packs.js') },
+  { id: 'mcbehavior', name: 'Behavior Packs', icon: '📜', tint: 'amber', note: 'Requests for behavior pack changes', href: '#/mcbehavior', parent: 'minecraft', home: false, load: () => import('./minecraft/behavior.js') },
   { id: 'mapart', name: 'Map Art Builder', icon: '🧱', tint: 'blue', note: 'Block art into a Bedrock add-on', href: '#/mapart', parent: 'minecraft', home: false, load: () => import('./minecraft/mapart.js') },
   { id: 'tradedesk', name: 'Trade Desk', icon: '🏈', tint: 'blue', note: 'LHS fantasy trades', href: 'apps/tradedesk/index.html', cat: 'creativity' },
   // Settings: the ⚙ at the top right of the home screen, not a tile.

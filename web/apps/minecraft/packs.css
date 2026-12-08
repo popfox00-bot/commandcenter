@@ -48,3 +48,4 @@
 .mk-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px 4px 4px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; cursor: pointer; }
 .mk-chip .mk-thumb { width: 26px; height: 26px; border-radius: 4px; } .mk-chip .mk-thumb.wide { width: 34px; height: 26px; }
 .mk-note { margin: 0 4px; }
+.mk-ways { gap: 8px; }

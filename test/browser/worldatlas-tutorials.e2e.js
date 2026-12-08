@@ -30,7 +30,7 @@ test('Farms: from the Minecraft app (WorldAtlas just the map, back to Minecraft)
   // Minecraft: WorldAtlas, Farms and Design. WorldAtlas is just the map now (no Tutorials), back to Minecraft.
   await page.goto(`${origin}${BASE}index.html#/minecraft`);
   await page.locator('.hub-grid .app-name').nth(3).waitFor(); // (the hub is drawn once its module loads)
-  assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design', 'Resource Packs', 'Map Art Builder']);
+  assert.deepEqual(await page.$$eval('.hub-grid .app-name', (els) => els.map((e) => e.textContent)), ['WorldAtlas', 'Farms', 'Design', 'Resource Packs', 'Behavior Packs', 'Map Art Builder']);
   await page.getByRole('link', { name: /WorldAtlas/ }).click();
   await page.waitForURL(/apps\/worldatlas\/index\.html/);
   assert.equal(await page.getByRole('link', { name: '📚 Tutorials' }).count(), 0);

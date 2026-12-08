@@ -1,7 +1,8 @@
 // Command Center PWA shell: home screen of apps, hash routing, service worker updates.
 // No build step; every module is plain ES modules served from this folder.
 
-import { appIcon } from './lib/icon.js';
+import { appIcon, icon } from './lib/icon.js';
+import { readFolders, writeFolders, folderOf, drop as dropInFolder, takeOut, rename as renameFolder, plan as planTiles, pages as folderPages, tidy as tidyFolders } from './lib/home-folders.js';
 import { $, el, store, cssReady } from './lib/dom.js';
 import { APPS, FILES_APPS, CATEGORIES, redirect, homeApps, HOME_ORDER_KEY, HOME_HIDDEN_KEY, HOME_CATS_KEY, catOf, isHidden, isLocked } from './apps/index.js';
 import { isOpen as hiddenOpen } from './lib/hidden-lock.js';
@@ -49,16 +50,21 @@ function renderHome() {
     // (While editing: ✕ hides it from the home screen, ⭐ puts it in the Dock.)
     editing ? el('button', { type: 'button', class: 'tile-act tile-hide', 'aria-label': `Hide ${a.name}`, text: '✕', onclick: (e) => { e.preventDefault(); e.stopPropagation(); setHidden(a.id, true); } }) : null,
     editing && dockChoices(APPS).some((d) => d.id === a.id) ? el('button', { type: 'button', class: 'tile-act tile-dock', 'aria-label': `Put ${a.name} in the Dock`, text: '⭐', onclick: (e) => { e.preventDefault(); e.stopPropagation(); dockPicker(a); } }) : null);
+  // (Folders: an app held over another while editing. lib/home-folders.js.)
+  const folders = tidyFolders(readFolders(), new Set(APPS.map((a) => a.id)));
+  const folderTile = (f) => el('a', { class: 'app-tile folder-tile', href: '#/', 'data-folder': f.folder, role: 'button', 'aria-label': `${f.name}: a folder of ${f.apps.length} apps` },
+    el('span', { class: 'app-icon folder-icon', 'aria-hidden': 'true' }, ...f.apps.slice(0, 4).map((a) => appIcon(a, 'folder-mini'))),
+    el('span', { class: 'app-name', text: f.name }));
   const grid = $('#app-grid'); grid.classList.toggle('editing', editing);
   grid.replaceChildren(...[
-    editing ? el('div', { class: 'home-edit-bar' }, el('span', { class: 'small muted', text: 'Drag apps to move them, into any category. ✕ hides one, ⭐ puts it in the Dock.' }), el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: () => setEditing(false) })) : null,
+    editing ? el('div', { class: 'home-edit-bar' }, el('span', { class: 'small muted', text: 'Drag apps to move them, into any category. Hold one over another to make a folder. ✕ hides one, ⭐ puts it in the Dock.' }), el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: () => setEditing(false) })) : null,
     editing && hiddenApps.length ? el('div', { class: 'home-hidden', 'aria-label': 'Hidden apps' }, el('span', { class: 'small muted', text: 'Hidden:' }), ...hiddenApps.map((a) => el('button', { type: 'button', class: 'btn small', 'aria-label': `Show ${a.name}`, onclick: () => setHidden(a.id, false) }, '+ ', appIcon(a, 'st-mini-icon'), ` ${a.name}`))) : null,
     ...CATEGORIES.filter((c) => c.id !== 'updates').map((c) => {
       const mine = apps.filter((a) => catOf(a, moved) === c.id);
       // (While editing, empty categories show too, so an app can be put in one.)
       return mine.length || editing ? el('section', { class: 'home-cat', 'aria-label': c.name, 'data-cat': c.id },
         el('h2', { class: 'home-cat-title', text: c.name }),
-        el('div', { class: 'app-grid' }, ...mine.map(tile), editing && !mine.length ? el('p', { class: 'home-drop-here small muted', text: 'Drop apps here' }) : null)) : null;
+        el('div', { class: 'app-grid' }, ...planTiles(mine, folders).map((x) => (x.folder ? folderTile(x) : tile(x.app))), editing && !mine.length ? el('p', { class: 'home-drop-here small muted', text: 'Drop apps here' }) : null)) : null;
     })].filter(Boolean));
 }
 function setEditing(on) { editing = on; renderHome(); if (!on) scheduleLayoutSync(); }
@@ -82,9 +88,14 @@ function dockPicker(app) {
 function saveHomeFromScreen() {
   setSortByUse(false); // (an app dragged into place: your own order from now on)
   const grid = $('#app-grid'); const shown = []; const moved = { ...store.json(HOME_CATS_KEY, {}) };
+  const folders = readFolders();
   for (const sec of grid.querySelectorAll('.home-cat')) for (const t of sec.querySelectorAll('.app-tile')) {
-    const app = APPS.find((a) => a.id === t.dataset.app); if (!app) continue; shown.push(app.id);
-    if ((app.cat ?? 'productivity') === sec.dataset.cat) delete moved[app.id]; else moved[app.id] = sec.dataset.cat;
+    // (A folder: its apps, in the folder's order, where it stands.)
+    const ids = t.dataset.folder ? folders[t.dataset.folder]?.apps ?? [] : [t.dataset.app];
+    for (const id of ids) {
+      const app = APPS.find((a) => a.id === id); if (!app) continue; shown.push(app.id);
+      if ((app.cat ?? 'productivity') === sec.dataset.cat) delete moved[app.id]; else moved[app.id] = sec.dataset.cat;
+    }
   }
   // (Hidden apps keep their places among the rest.)
   const all = homeApps(store.json(HOME_ORDER_KEY, null)).map((a) => a.id); const set = new Set(shown); let k = 0;
@@ -95,7 +106,10 @@ function saveHomeFromScreen() {
   const grid = $('#app-grid'); let press = null; let drag = null;
   const tileAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('#app-grid .app-tile, #app-grid .home-cat');
   grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.app-tile')) e.preventDefault(); });
-  grid.addEventListener('click', (e) => { if (editing && e.target.closest('.app-tile')) e.preventDefault(); });
+  grid.addEventListener('click', (e) => {
+    const f = e.target.closest('.folder-tile'); if (f) { e.preventDefault(); if (!editing) openFolder(f.dataset.folder, f); return; }
+    if (editing && e.target.closest('.app-tile')) e.preventDefault();
+  });
   grid.addEventListener('pointerdown', (e) => {
     const t = e.target.closest('.app-tile'); if (!t || e.button > 0 || e.target.closest('.tile-act')) return;
     if (editing) { startDrag(t, e); return; }
@@ -110,19 +124,70 @@ function saveHomeFromScreen() {
     drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
     const over = tileAt(e.clientX, e.clientY); if (!over || over === drag.tile) return;
     if (over.classList.contains('app-tile')) {
-      const r = over.getBoundingClientRect(); const after = e.clientX > r.left + r.width / 2;
+      const r = over.getBoundingClientRect(); const rx = (e.clientX - r.left) / r.width; const ry = (e.clientY - r.top) / r.height;
+      // (Held over the middle of another app's icon, an app makes a folder with it (or goes into the folder): the icon
+      // grows to say so after a moment. Near its edges, apps move aside as before.)
+      if (!drag.tile.dataset.folder && rx > 0.2 && rx < 0.8 && ry < 0.72) {
+        if (drag.hover?.tile !== over) { clearHover(); drag.hover = { tile: over, timer: setTimeout(() => { if (!drag) return; over.classList.add('folder-target'); drag.target = over; navigator.vibrate?.(10); }, 450) }; }
+        return;
+      }
+      clearHover();
+      const after = e.clientX > r.left + r.width / 2;
       over.parentNode.insertBefore(drag.tile, after ? over.nextSibling : over);
     } else { const g = over.querySelector('.app-grid'); if (g && !g.contains(drag.tile)) { g.querySelector('.home-drop-here')?.remove(); g.append(drag.tile); } }
   }, { passive: false });
-  const end = () => { cancelPress(); if (!drag) return; drag.ghost.remove(); drag.tile.classList.remove('dragging'); drag = null; saveHomeFromScreen(); renderHome(); scheduleLayoutSync(); };
+  function clearHover() { if (!drag) return; if (drag.hover) clearTimeout(drag.hover.timer); drag.hover = null; drag.target?.classList.remove('folder-target'); drag.target = null; }
+  const end = () => {
+    cancelPress(); if (!drag) return; const { tile, target } = drag; clearHover(); drag.ghost.remove(); tile.classList.remove('dragging'); drag = null;
+    if (target && tile.dataset.app) {
+      // (Into a folder: next to its target on the screen first, so the folder keeps the target's place.)
+      target.after(tile); const cat = target.closest('.home-cat')?.dataset.cat; const catName = CATEGORIES.find((c) => c.id === cat)?.name ?? 'Folder';
+      const tid = target.dataset.folder ?? target.dataset.app; const { folders } = dropInFolder(readFolders(), { target: tid, dragged: tile.dataset.app, name: catName });
+      writeFolders(folders); if (target.dataset.folder) tile.remove();
+    }
+    saveHomeFromScreen(); renderHome(); scheduleLayoutSync();
+  };
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) setEditing(false); });
   function startDrag(t, e) {
     e.preventDefault(); const r = t.getBoundingClientRect();
     const ghost = t.cloneNode(true); ghost.classList.add('home-ghost'); Object.assign(ghost.style, { width: `${r.width}px`, left: '0px', top: '0px', transform: `translate(${r.left}px, ${r.top}px)` }); document.body.append(ghost);
-    t.classList.add('dragging'); drag = { tile: t, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    t.classList.add('dragging'); drag = { tile: t, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, hover: null, target: null };
   }
 })();
+
+/**
+ * A folder opened over the home screen: its name (tap to rename), its apps four at a time (swipe for more, with page
+ * dots), a long press to take one out (back beside the folder); a tap outside, or Escape, closes it.
+ */
+function openFolder(id, from) {
+  document.querySelector('.home-folder')?.remove();
+  let edit = false; const box = el('div', { class: 'home-folder', role: 'dialog', 'aria-modal': 'true' });
+  const close = () => { box.classList.add('closing'); setTimeout(() => box.remove(), 160); removeEventListener('keydown', esc); renderHome(); scheduleLayoutSync(); };
+  const esc = (e) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  function draw() {
+    const f = readFolders()[id]; if (!f) { close(); return; }
+    const hidden = store.json(HOME_HIDDEN_KEY, []); const apps = f.apps.map((a) => APPS.find((x) => x.id === a)).filter((a) => a && !isHidden(a.id, hidden));
+    box.setAttribute('aria-label', `${f.name} folder`);
+    const name = edit ? el('input', { class: 'home-folder-name-in', value: f.name, maxlength: '30', 'aria-label': 'Folder name', onchange: (e) => { writeFolders(renameFolder(readFolders(), id, e.target.value)); } })
+      : el('button', { type: 'button', class: 'home-folder-name', 'aria-label': `Rename ${f.name}`, text: f.name, onclick: () => { edit = true; draw(); box.querySelector('.home-folder-name-in')?.focus(); } });
+    const pg = folderPages(apps);
+    const strip = el('div', { class: 'home-folder-pages' }, pg.map((page) => el('div', { class: 'home-folder-page' }, page.map((a) => {
+      const t = el('a', { class: 'app-tile', href: a.href, 'data-app': a.id, 'aria-label': a.name, onclick: (e) => { if (edit) { e.preventDefault(); return; } if (!a.href.startsWith('#')) notePageOpen(a.id); box.remove(); } }, appIcon(a), el('span', { class: 'app-name', text: a.name }),
+        edit ? el('button', { type: 'button', class: 'tile-act tile-out', 'aria-label': `Take ${a.name} out of ${f.name}`, text: '−', onclick: (e) => { e.preventDefault(); e.stopPropagation(); writeFolders(takeOut(readFolders(), a.id)); draw(); } }) : null);
+      let hold = null; t.addEventListener('pointerdown', () => { hold = setTimeout(() => { edit = true; navigator.vibrate?.(15); draw(); }, 500); });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) t.addEventListener(ev, () => clearTimeout(hold));
+      t.addEventListener('contextmenu', (e) => e.preventDefault());
+      return t; }))));
+    const dots = pg.length > 1 ? el('div', { class: 'home-folder-dots', 'aria-hidden': 'true' }, pg.map((_, i) => el('span', { class: `home-folder-dot${i ? '' : ' on'}` }))) : null;
+    strip.addEventListener('scroll', () => { const i = Math.round(strip.scrollLeft / strip.clientWidth); dots?.querySelectorAll('span').forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+    box.replaceChildren(el('div', { class: 'home-folder-card' }, name, el('div', { class: `home-folder-grid${edit ? ' editing' : ''}` }, strip, dots),
+      edit ? el('button', { type: 'button', class: 'btn primary home-folder-done', text: 'Done', onclick: () => { edit = false; draw(); } }) : el('p', { class: 'home-folder-hint small', text: 'Hold an app to take it out' })));
+  }
+  draw(); document.body.append(box);
+  if (from) { const r = from.getBoundingClientRect(); box.style.setProperty('--ox', `${r.left + r.width / 2}px`); box.style.setProperty('--oy', `${r.top + r.height / 3}px`); }
+}
 
 import { startUsage, enterApp, notePageOpen, byUse, sortByUse, setSortByUse } from './lib/usage.js';
 startUsage();

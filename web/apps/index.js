@@ -38,6 +38,7 @@ export const APPS = [
   { id: 'plants', name: 'Plants', icon: '🪴', tint: 'green', note: 'Watering · Care log', href: '#/plants', cat: 'productivity', load: () => import('./plants/plants.js') },
   { id: 'focus', name: 'Focus', icon: '🎯', tint: 'purple', note: 'Focus timer · Breaks · Streak', href: '#/focus', cat: 'productivity', load: () => import('./focus/focus.js') },
   { id: 'meals', name: 'Meal Planner', icon: '🥗', tint: 'green', note: 'Week of meals · Grocery list · Leftovers', href: '#/meals', cat: 'productivity', load: () => import('./meals/meals.js') },
+  { id: 'flashcards', name: 'Flash Cards', icon: '🗂️', tint: 'blue', note: 'Study decks · Import notes', href: '#/flashcards', cat: 'productivity', load: () => import('./flashcards/flashcards.js') },
   { id: 'checklists', name: 'Checklists', icon: '✅', tint: 'teal', note: 'Lists to use again', href: '#/checklists', cat: 'productivity', load: () => import('./checklists/checklists.js') },
   // Game of Life (Habit Ledger): copied from the gameoflife repository (2026-12-07); kept and changed only here now.
   { id: 'gameoflife', name: 'Game of Life', icon: '🌱', tint: 'green', note: 'Habits · Streaks · Points', href: 'apps/gameoflife/index.html', cat: 'productivity' },
@@ -51,6 +52,7 @@ export const APPS = [
   { id: 'events', name: 'Events', icon: '🎟️', tint: 'pink', note: 'Tickets · Compare prices', href: '#/events', cat: 'creativity', load: () => import('./events/events.js') },
   { id: 'playlist', name: 'Playlist', icon: '🎶', tint: 'purple', note: 'Order songs for listening', href: '#/playlist', cat: 'creativity', load: () => import('./playlist/playlist.js') },
   { id: 'funfacts', name: 'Fun Facts', icon: '💡', tint: 'amber', note: '2,000+ facts to swipe', href: '#/funfacts', cat: 'creativity', load: () => import('./funfacts/funfacts.js') },
+  { id: 'shorts', name: 'Video Shorts', icon: '🎬', tint: 'pink', note: '10 s videos and GIFs from photos', href: '#/shorts', cat: 'creativity', load: () => import('./shorts/shorts.js') },
   { id: 'inkling', name: 'Inkling', icon: '🖍️', tint: 'ink', note: 'Sketch it · Search it', href: 'apps/inkling/index.html', cat: 'creativity' },
   { id: 'games', name: 'Games', icon: '🦊', tint: 'fox', note: 'Fox Games', href: 'apps/games/fox/index.html', cat: 'games' },
   // Fox Games' games, each an app of its own too (they open straight into the game; Basketball Draft is only here).

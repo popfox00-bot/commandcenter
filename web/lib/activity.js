@@ -44,6 +44,7 @@
     ['travel:pin', 'world', 'Add places', 'Add {n} place{s} in Travel', 'places', 1, 10],
     ['focus:min', 'focus', 'Focus for minutes', 'Focus for {n} minute{s}', 'minutes', 50, 40],
     ['focus:session', 'focus', 'Finish focus sessions', 'Finish {n} focus session{s}', 'sessions', 2, 30],
+    ['flashcards:review', 'flashcards', 'Study flash cards', 'Study {n} flash card{s}', 'cards', 20, 30],
     ['meals:cook', 'meals', 'Cook a planned meal', 'Cook {n} planned meal{s}', 'meals', 1, 20],
   ].map(([kind, app, name, label, unit, target, points]) => ({ kind, app, name, label, unit, target, points }));
   /** Everything a habit can link to: the actions above, then opening and time in each app (`apps`: [{ id, name }]). */

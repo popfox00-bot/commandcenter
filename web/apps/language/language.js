@@ -3,6 +3,7 @@
 // of the three from either of the others: topics of words and phrases, practice (choose the meaning, choose the word,
 // type it, hear it), spaced review, your own saved words, grammar notes, and your progress. language-core.js has the
 // rules; language-course.js the words.
+import { takeIntent } from '../../lib/intents.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { LANGS, langName, voiceLang, MODELS, MODEL_MB, route, sentences, check, review, dueCards, learned, streak, choicesFor, xpFor, sessionBonus, levelOf, GOALS, goalStreak, useFreezes, weeksOf, BADGES } from './language-core.js';
 import { record } from '../../lib/activity-mod.js';
@@ -44,7 +45,7 @@ export function mount(host) {
     const s2 = stats(); for (const b of BADGES) if (!st.badges.includes(b.id) && b.test(s2)) { st.badges.push(b.id); notes.push(`${b.icon} New badge: ${b.name}`); }
     return notes;
   }
-  let tab = 'translate'; let view = { name: 'home' }; let session = null; let alive = true;
+  let tab = takeIntent('language')?.action === 'learn' ? 'learn' : 'translate'; let view = { name: 'home' }; let session = null; let alive = true;
   let input = ''; let output = ''; let modelsOpen = false; let busy = ''; let err = ''; const ready = new Map();
   const root = el('div', { class: 'lg' }); host.append(root);
   try { globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (alive) draw(); }); } catch { /* none */ }

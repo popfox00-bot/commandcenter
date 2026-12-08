@@ -2007,6 +2007,23 @@ folder); a folder left with one app is that app again. Stored as `cc.home.folder
 your layout); Settings → Edit Home Screen → Reset to default order clears them. (The computer desk's monitors list
 apps without folders.)
 
+## iPhone touches
+
+`web/lib/badges.js`, `quick-actions.js`, `spotlight.js` (+ `spotlight-core.js`) and `live.js` (+ `live-core.js`),
+wired in `app.js`.
+- **Badges**: a red count on an app's icon (folders show their apps' total) for bills late or due today (not
+  autopay), plants due, Garage service overdue, warranties ending, Law School deadlines within 7 days and unread
+  Mail (from the cached inbox). Worked out on the phone from each app's own data; off with Settings → Edit Home
+  Screen → Badges on app icons (`cc.home.badges.off`, synced with your layout).
+- **Quick actions**: a long press (½ s) opens the app's shortcut menu (New note, New event, Add a bill, Timer…, passed to the app as an intent), plus Edit Home Screen and Hide from Home. Holding on, or moving with the
+  menu open, closes it and starts editing as before.
+- **Search** (Spotlight): the Search pill on Home, a pull down at the top of Home, or `/`. Searches apps, Settings
+  pages, notes, events, bills, Inventory, recipes, checklists and more, and works out sums (a safe calculator, no
+  `eval`). Everything is read on the phone.
+- **Live strip**: a running or paused timer, the stopwatch, a parking meter and live games of your teams show in a
+  black pill above the Dock, updated each second and hidden inside the app it's from; with more than one, a tap
+  lists them.
+
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the

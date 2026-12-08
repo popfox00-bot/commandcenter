@@ -387,7 +387,7 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
   // (Games and Productivity's last row both in sight, clear of the Dock.)
   await page.evaluate(() => { document.querySelector('.app-tile[data-app="mail"]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); });
   const mc = page.locator('.app-tile[data-app="games"]'); const b = await mc.boundingBox();
-  await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
+  await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(1300); await page.mouse.up();
   await page.getByRole('button', { name: 'Done' }).waitFor(); assert.match(page.url(), /index\.html$/);
   // Dragged onto Productivity (before Mail): it's a Productivity app now.
   const m2 = await page.locator('.app-tile[data-app="games"]').boundingBox(); const notes = await page.locator('.app-tile[data-app="mail"]').boundingBox();

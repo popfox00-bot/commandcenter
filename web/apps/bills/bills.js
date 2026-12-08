@@ -3,6 +3,7 @@
 // subscriptions apart; free trials ending; each one's payment history. Payments count in Budget (under each one's
 // category) when Budget's switch is on. Reminders (Settings → 🔔): a few days ahead and on the day. Kept on this
 // phone (and your other devices, with your layout). bills-core.js has the rules.
+import { takeIntent } from '../../lib/intents.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { scheduleLayoutSync } from '../../lib/layout-sync.js';
 import { remindersChanged } from '../../lib/reminders.js';
@@ -23,6 +24,8 @@ export function mount(host) {
   // (Autopay ones whose day came while the app was closed: paid on their due date.)
   if (catchUp(data.bills)) save();
   let view = { name: 'home' }; let msg = ''; let filter = 'all';
+  // (From a home-screen shortcut or Spotlight: adding one, or one's page.)
+  { const it = takeIntent('bills'); if (it?.action === 'add') view = { name: 'add' }; else if (it?.action === 'open' && data.bills.some((b) => b.id === it.id)) view = { name: 'bill', id: it.id }; }
   const root = el('div', { class: 'bl' }); host.append(root);
   const go = (v) => { view = v; msg = ''; draw(); window.scrollTo?.(0, 0); };
   const paid = (b, amount) => { pay(b, { amount }); save(); record('bills:paid'); msg = `✓ ${b.name} paid${b.active ? `: next due ${shortDate(b.due)}` : ''}.`; draw(); };

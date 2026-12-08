@@ -40,7 +40,7 @@ async function holdOver(page, from, to, { hold = 700 } = {}) {
 test('Folders: an app held over another makes a 2×2 folder (named by its category); kept; another added; opened, renamed, emptied', async () => {
   const { context, page, errors } = await open();
   // (A long press starts editing.)
-  const n = await center(page.locator('.app-tile[data-app="draw"]')); await page.mouse.move(n.x, n.y); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
+  const n = await center(page.locator('.app-tile[data-app="draw"]')); await page.mouse.move(n.x, n.y); await page.mouse.down(); await page.waitForTimeout(1300); await page.mouse.up();
   await page.getByRole('button', { name: 'Done' }).waitFor();
   await holdOver(page, '.app-tile[data-app="files"]', '.app-tile[data-app="notes"]');
   const folder = page.locator('.folder-tile'); await folder.waitFor();

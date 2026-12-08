@@ -421,7 +421,7 @@ test('Home editing: ✕ hides an app (and + brings it back), ⭐ puts one in the
   // Editing: ✕ on Rap hides it; it's listed to bring back; brought back; hidden again.
   await p.locator('.app-tile[data-app="rap"]').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 0));
   const rap = await p.locator('.app-tile[data-app="rap"]').boundingBox();
-  await p.mouse.move(rap.x + rap.width / 2, rap.y + 20); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();
+  await p.mouse.move(rap.x + rap.width / 2, rap.y + 20); await p.mouse.down(); await p.waitForTimeout(1300); await p.mouse.up();
   await p.getByRole('button', { name: 'Hide Rap' }).click();
   assert.equal(await p.locator('.app-tile[data-app="rap"]').count(), 0);
   await p.getByRole('button', { name: 'Show Rap' }).click(); await p.locator('.app-tile[data-app="rap"]').waitFor();

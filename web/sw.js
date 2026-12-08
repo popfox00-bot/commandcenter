@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "10f898ab07eb",
+  "version": "ae34225fdf8c",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -335,6 +335,7 @@ const PRECACHE = {
     "lib/handoff.js",
     "lib/hidden-lock.js",
     "lib/home-extras.js",
+    "lib/home-folders.js",
     "lib/icon-names.json",
     "lib/icon.js",
     "lib/icons.js",
@@ -516,7 +517,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "739bc67921d1",
+    "app.js": "e20257782bd6",
     "apps/bills/bills-core.js": "190388d0da06",
     "apps/bills/bills.css": "8078d02a4d03",
     "apps/bills/bills.js": "9275d1857f20",
@@ -664,7 +665,7 @@ const PRECACHE = {
     "apps/saved/saved-app.css": "af14c5339c06",
     "apps/saved/saved-app.js": "090b7288ed63",
     "apps/settings/settings.css": "1113d39b3a83",
-    "apps/settings/settings.js": "1348d880e792",
+    "apps/settings/settings.js": "9753cc4eaa96",
     "apps/shopping/shopping-core.js": "15c815efe847",
     "apps/shopping/shopping.css": "3bdd9d07b7ce",
     "apps/shopping/shopping.js": "46524d046b5a",
@@ -841,13 +842,14 @@ const PRECACHE = {
     "lib/handoff.js": "2ab1c7e4f0e1",
     "lib/hidden-lock.js": "2283ac64ee33",
     "lib/home-extras.js": "01b402620371",
+    "lib/home-folders.js": "ddd7241184eb",
     "lib/icon-names.json": "8a122fce7eac",
     "lib/icon.js": "fb41830f9be5",
     "lib/icons.js": "718d04d89c23",
     "lib/idb.js": "fc2293d5f65c",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
-    "lib/layout-sync.js": "242f0c1c69c7",
+    "lib/layout-sync.js": "7e68f501e1f2",
     "lib/league.css": "951c2093a45e",
     "lib/league.js": "08ccaca90b52",
     "lib/loupe.js": "9f45ced6847e",
@@ -880,7 +882,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "bdd9d3b90b36",
-    "styles.css": "56ccd6bec2c1",
+    "styles.css": "4710e046efb8",
     "theme.js": "347b45d4c77f",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1018,8 +1020,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "805f8ea15d8c",
-    "version.js": "f49562c7837a"
+    "version-now.js": "d4dd4f9584ef",
+    "version.js": "60d17e428b3b"
   },
   "lazy": {
     "version": "a3513d30d414",

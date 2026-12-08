@@ -1995,6 +1995,18 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
   accounts, each asking its own password (or Face ID), without going through each app's own Admin.
 - The Dock and every app work as on the phone, and phones keep the phone layout.
 
+## Home folders
+
+**Folders** (`web/lib/home-folders.js`, wired in `app.js`), like the iPhone's. While editing the home screen (a long
+press), an app dragged and held over the middle of another app's icon for about half a second makes it grow; let go
+and the two become a folder (named after their category, first the one held over), or the app goes into the folder
+held over. Near an icon's edges apps still move aside as before. A folder sits where its first app is in your order,
+in that app's category, and shows its first four apps as a 2×2 icon; a tap opens it over a blur, four apps a page
+(swipe for more, with page dots); tap its name to rename it; hold an app to take it out (it goes back beside the
+folder); a folder left with one app is that app again. Stored as `cc.home.folders` ({ id: { name, apps } }, synced with
+your layout); Settings → Edit Home Screen → Reset to default order clears them. (The computer desk's monitors list
+apps without folders.)
+
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the

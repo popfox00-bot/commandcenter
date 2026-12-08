@@ -15,12 +15,19 @@
 //  5. Each edge snaps to the strongest color step near it on the full-size image.
 //  6. When the media's own background is the chrome color (white photo in light mode), the edges are
 //     invisible: fall back to the account header above and the action icons below.
+//  7. The app's overlay icons on the media (the counter pill top right, the person and sound buttons bottom
+//     left and right) sit a fixed inset inside its corners, so when they're there they say where its top and
+//     bottom are, whatever the colors: a dark photo in a dark app, the header or action bar scrolled off.
+//     They're found at full size by detectAutoCrop (retouch.js findOverlays) and passed in as opts.overlays;
+//     an edge they place wins over one found by color that disagrees.
+//  8. Still one edge known and the other unseen: the media is one of the app's shapes (4:5, square, 1.91:1),
+//     full width, so the other edge is that far away.
 // findMedia() is pure (RGBA pixels in, box out); detectAutoCrop() runs it on the editor's renderer so
 // rotation, flips and straightening are taken into account.
 
 import { FULL_CROP } from './geometry.js';
 import { defaultState } from './state.js';
-import { removeIcons } from './retouch.js';
+import { removeIcons, findOverlays, ICON_DEFAULTS } from './retouch.js';
 
 /** Every tunable threshold, in one place. Shares are of the image's width or height unless noted. */
 export const AUTO_CROP_DEFAULTS = Object.freeze({
@@ -54,6 +61,8 @@ export const AUTO_CROP_DEFAULTS = Object.freeze({
   actionGap: [0.018, 0.095], // its bottom this far over the action icons...
   actionAt: 0.08,            // ...0.078-0.082 measured (carousel dots sit in that gap)
   lineMin: 0.3,              // within those ranges, a line across less than 30% of the width isn't the edge
+  shapes: [1.25, 1, 1 / 1.91], // the media's height over its width, tallest first: 4:5, square, 1.91:1 (Instagram's)
+  overlayTol: 0.012,         // the edge is looked for this share of the width either side of where the overlay icons put it
 });
 
 export function hexToRgb(hex) {
@@ -459,12 +468,76 @@ const NONE = (W, H) => ({ x: 0, y: 0, width: W, height: H, confidence: 0, method
 /**
  * Find the media box. `A` is the analysis copy ({ px, w, h }, about 400 px wide) of a W×H image;
  * `sample(x, y, w, h)` returns full-size RGBA pixels of that rectangle (for edge refinement).
- * Returns { x, y, width, height, confidence (0-1), method: 'chrome-contrast' | 'ui-anchor-fallback' | 'none' }.
+ * Returns { x, y, width, height, confidence (0-1), method: 'chrome-contrast' | 'ui-anchor-fallback' | 'overlay-anchor' | 'shape-anchor' | 'none' }.
+ * opts.overlays: the overlay icons found on the full-size photo (retouch.js findOverlays), to anchor by.
  */
 export function detectMedia(A, sample, W, H, opts = {}) {
   const cfg = { ...AUTO_CROP_DEFAULTS, ...opts };
+  const { box, anchors } = byChrome(A, sample, W, H, opts, cfg);
+  return withShapes(withOverlays(box, anchors, opts.overlays, A, sample, W, H, cfg), anchors, opts.overlays, A, sample, W, H, cfg);
+}
+
+/**
+ * One edge known and the other not seen (a dark photo in a dark app with its header, or its action bar, off the
+ * screen): the media is one of the app's shapes, full width, so the other edge is that far away: the tallest shape
+ * that fits on the screenshot (sure when a clear line is at its edge, else a guess offered for checking).
+ */
+function withShapes(box, anchors, overlays, A, sample, W, H, cfg) {
+  if (box.method !== 'none' && box.confidence >= cfg.sure) return box;
+  const ov = overlayEdges(overlays, W, H, cfg); const sy = H / A.h;
+  const top = ov.top ?? (anchors?.header ? Math.round((anchors.header.bottom + cfg.headerAt * A.w) * sy) : null);
+  const bottom = ov.bottom ?? (anchors?.action ? Math.round((anchors.action.top - cfg.actionAt * A.w) * sy) : null);
+  if ((top == null) === (bottom == null)) return box;
+  const tol = Math.max(2, Math.round(W * cfg.overlayTol));
+  const options = cfg.shapes.map((r) => Math.round(r * W)).map((hgt) => (top != null ? top + hgt : bottom - hgt)).filter((e) => e >= 0 && e <= H);
+  if (!options.length) return box;
+  // (The tallest that fits, sure when a clear line is at its edge; a line only at a shorter one may be something in
+  // the photo, so that, or the tallest with no line, is a guess shown for checking.)
+  const lines = options.map((at) => snapRows(sample, W, H, 0, W, at, { ...cfg, refine: tol })); const clear = (e) => e.straight != null && e.straight >= 0.6;
+  const sure = clear(lines[0]); const other = sure ? lines[0].at : (lines.find(clear)?.at ?? options[0]);
+  const [y0, y1] = top != null ? [top, other] : [other, bottom];
+  return { x: 0, y: y0, width: W, height: y1 - y0, confidence: sure ? 0.7 : 0.5, method: 'shape-anchor' };
+}
+
+/**
+ * The media's top and bottom from the overlay icons: the counter pill's top is `inset` under the media's top, a
+ * button's bottom `inset` over its bottom. When there are several, the post across the middle: the pill nearest
+ * above the middle, the button nearest below it. → { top, bottom } (null where none).
+ */
+export function overlayEdges(overlays, W, H, cfg = AUTO_CROP_DEFAULTS) {
+  const inset = W * ICON_DEFAULTS.inset; const mid = H / 2;
+  const pills = (overlays ?? []).filter((o) => o.kind === 'pill'); const buttons = (overlays ?? []).filter((o) => o.kind === 'button');
+  const pill = pills.filter((o) => o.top <= mid).at(-1) ?? pills[0] ?? null;
+  const below = buttons.filter((o) => o.bottom >= mid && (!pill || o.bottom - pill.top >= H * cfg.minRun));
+  const button = below[0] ?? buttons.filter((o) => !pill || o.bottom - pill.top >= H * cfg.minRun).at(-1) ?? null;
+  return { top: pill ? Math.max(0, Math.round(pill.top - inset)) : null, bottom: button ? Math.min(H, Math.round(button.bottom + inset)) : null };
+}
+
+/** The box with the overlay icons' edges put in (see overlayEdges): the clearest line near where they say, over any color edge. */
+function withOverlays(box, anchors, overlays, A, sample, W, H, cfg) {
+  const ov = overlayEdges(overlays, W, H, cfg);
+  if (ov.top == null && ov.bottom == null) return box;
+  const tol = Math.max(2, Math.round(W * cfg.overlayTol)); const sy = H / A.h;
+  const found = box.method !== 'none';
+  // Near where the icons put it: the clearest line across, else exactly there (an edge too dark to see).
+  const near = (at) => { const e = snapRows(sample, W, H, 0, W, at, { ...cfg, refine: tol }); return e.straight != null && e.straight >= cfg.lineMin ? e.at : at; };
+  let top = found ? box.y : null; let bottom = found ? box.y + box.height : null;
+  if (ov.top != null) top = near(ov.top);
+  if (ov.bottom != null) bottom = near(ov.bottom);
+  // A side the icons don't tell: the header or action bar where they're on screen, else the photo's edge.
+  if (top == null) top = anchors?.header ? Math.round((anchors.header.bottom + cfg.headerAt * A.w) * sy) : 0;
+  if (bottom == null) bottom = anchors?.action ? Math.round((anchors.action.top - cfg.actionAt * A.w) * sy) : H;
+  if (bottom - top < H * cfg.minRun) return box;
+  const both = ov.top != null && ov.bottom != null;
+  // (One side from the icons and the other from a doubtful color edge: still doubtful, so the shapes get a say.)
+  const confidence = both ? Math.max(found ? box.confidence : 0, 0.9) : found && box.confidence >= cfg.sure ? Math.max(box.confidence, 0.8) : 0.55;
+  return { x: 0, y: top, width: W, height: bottom - top, confidence: Math.round(clamp(confidence, 0, 1) * 1000) / 1000, method: 'overlay-anchor' };
+}
+
+/** Strategies 1 and 2 (by the app's colors, its header and action bar): { box, anchors }. */
+function byChrome(A, sample, W, H, opts, cfg) {
   const chrome = estimateChrome(A, cfg, opts.color || opts.colors ? barColors(opts) : cfg.colors);
-  if (!chrome) return NONE(W, H);
+  if (!chrome) return { box: NONE(W, H), anchors: null };
   const mask = chromeMask(A, chrome);
   const stats = rowStats(A, mask, cfg);
   const sy = H / A.h;
@@ -539,9 +612,9 @@ export function detectMedia(A, sample, W, H, opts = {}) {
     if (y1 > y0) candidates.push({ x: 0, y: y0, width: W, height: y1 - y0, confidence: cfg.anchorConfidence, method: 'ui-anchor-fallback' });
   }
 
-  if (!candidates.length) return NONE(W, H);
+  if (!candidates.length) return { box: NONE(W, H), anchors };
   const best = candidates.reduce((a, b) => (b.confidence > a.confidence ? b : a));
-  return { ...best, confidence: Math.round(clamp(best.confidence, 0, 1) * 1000) / 1000 };
+  return { box: { ...best, confidence: Math.round(clamp(best.confidence, 0, 1) * 1000) / 1000 }, anchors };
 }
 
 /** findMedia on plain RGBA pixels (w×h, top row first): downscales, then refines on these pixels. */
@@ -604,7 +677,9 @@ export function detectAutoCrop(renderer, state, opts = {}) {
     renderer.render({ ...frame, crop: { x: x / W, y: y / H, w: w / W, h: h / H } }, w, h);
     return renderer.readPixels();
   };
-  const box = detectMedia(A, sample, W, H, opts);
+  // (The overlay icons, found once at full size: they anchor the crop and are what's filled in.)
+  const overlays = opts.overlays === false ? [] : findOverlays(sample, W, H);
+  const box = detectMedia(A, sample, W, H, { ...opts, overlays });
   const found = box.method !== 'none' && box.height < H;
   // Rows only: the crop always keeps the full width of the photo.
   const crop = found ? { x: 0, y: box.y / H, w: 1, h: box.height / H } : null;
@@ -614,5 +689,26 @@ export function detectAutoCrop(renderer, state, opts = {}) {
   const patches = opts.icons !== false && identity ? removeIcons(sample, W, H, media) : [];
   let note = found ? describeBars(box, W, H) : describeBars(null);
   if (patches.length) note += ` · removed ${patches.length} icon${patches.length === 1 ? '' : 's'}`;
+  if (found && box.method === 'overlay-anchor') note += ' · placed by the post\'s icons';
   return { crop, box, confidence: box.confidence, method: box.method, sure: found && box.confidence >= cfg.sure, note, bars, patches };
+}
+
+/**
+ * Remove Pills on its own: the app's overlay icons (counter pill, person and sound buttons) filled in, the photo
+ * not cropped. On a screenshot the media is found first (as Auto-Crop would, icons included) only to know where
+ * the icons can be and where to copy background from; on a photo that's already just the media, its corners.
+ * Only for an unrotated, unflipped, unstraightened photo (patches are in source pixels). → { patches, note }.
+ */
+export function detectPills(renderer, state, opts = {}) {
+  const identity = !state.rotate && !state.flipH && !state.flipV && !state.straighten;
+  if (!identity) return { patches: [], note: 'Remove Pills works on the photo as it was taken: undo rotating, flipping or straightening first' };
+  const W = renderer.srcW; const H = renderer.srcH; const frame = { ...defaultState(), crop: { ...FULL_CROP } };
+  const sample = (x, y, w, h) => { renderer.render({ ...frame, crop: { x: x / W, y: y / H, w: w / W, h: h / H } }, w, h); return renderer.readPixels(); };
+  const aw = Math.min(W, AUTO_CROP_DEFAULTS.analysisWidth); const ah = Math.max(1, Math.round((H * aw) / W));
+  renderer.render(frame, aw, ah); const A = { px: renderer.readPixels(), w: aw, h: ah };
+  const overlays = findOverlays(sample, W, H);
+  const box = detectMedia(A, sample, W, H, { ...opts, overlays });
+  const media = box.method !== 'none' && box.confidence >= AUTO_CROP_DEFAULTS.sure ? { x: 0, y: box.y, width: W, height: box.height } : { x: 0, y: 0, width: W, height: H };
+  const patches = removeIcons(sample, W, H, media);
+  return { patches, note: patches.length ? `Removed ${patches.length} icon${patches.length === 1 ? '' : 's'} (not cropped)` : 'No pills or buttons found on the photo' };
 }

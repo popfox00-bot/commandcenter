@@ -311,6 +311,21 @@ peeking in. It's deterministic (no ML), in `web/tools/editor/autocrop.js`:
 5. When the photo's own background is the app's color (a white photo in light mode), its edges can't
    be seen. Then it falls back to the account header above and the action icons below.
 
+**Anchored by the icons and the media's shape** (for a dark photo in a dark app, or a white one in light mode,
+whose edges can't be told from the app): the overlay icons are first looked for along the screenshot's left and
+right sides at full size (`findOverlays` in `retouch.js`), counted only at the app's inset from the side (3% of the
+width; the status bar's battery pill is farther in). The counter pill's top is that inset under the media's top,
+a button's bottom that inset over its bottom, so where they show they place those edges (the clearest line
+within 1.2% of the width, else exactly there), over any edge found by color. With one edge known and the other
+not seen (the header or the action bar off the screen, no icons), the media is taken to be one of Instagram's
+shapes, full width: the tallest of 4:5, square and 1.91:1 that fits, applied when a clear line is at its edge,
+else offered with the crop handles on it.
+
+**🩹 Remove Pills** (beside Auto-Crop in the editor; in bulk, a switch when Auto-Crop is off): the same icons
+filled in without cropping. On a screenshot the media is found first (as Auto-Crop would) only to know where the
+icons are and where to copy background from; on a photo that's already just the media, its corners are used.
+Auto-Crop still removes them as part of its crop.
+
 **Overlay icons:** the buttons apps draw on the media are removed, each looked for in its own corner:
 the **person** (tagged people) button bottom left, the **sound** button bottom right, and the carousel
 counter pill ("11/13") top right. The buttons are recognized by their white symbol's shape (compared

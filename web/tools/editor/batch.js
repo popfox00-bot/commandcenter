@@ -19,7 +19,7 @@ const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export function defaultRecipe() {
   return {
-    autoCrop: true, barColors: [...AUTO_CROP_DEFAULTS.colors], autoEnhance: false,
+    autoCrop: true, removePills: false, barColors: [...AUTO_CROP_DEFAULTS.colors], autoEnhance: false,
     filter: 'original', filterIntensity: 1, adjust: defaultState().adjust,
     turns: 0, flipH: false, ratio: 'free',
     type: 'same', quality: 0.92, maxEdge: 0,
@@ -168,7 +168,7 @@ export function mountBatch(host, files, { prefs, savePrefs, onExit, onEditOne })
       previewNote.textContent = `${it.name}: ${err.message}`;
     }
   }
-  const opts = () => ({ autoCrop: recipe.autoCrop ? { colors: [...recipe.barColors] } : null, autoEnhance: recipe.autoEnhance, ratio: ratioValue(recipe) });
+  const opts = () => ({ autoCrop: recipe.autoCrop ? { colors: [...recipe.barColors] } : null, removePills: !recipe.autoCrop && recipe.removePills, autoEnhance: recipe.autoEnhance, ratio: ratioValue(recipe) });
   const changed = () => { saveRecipe(); drawRecipe(); drawRun(); preview(); };
 
   // ---------- recipe ----------
@@ -204,9 +204,10 @@ export function mountBatch(host, files, { prefs, savePrefs, onExit, onEditOne })
     const sizeSel = el('select', { 'aria-label': 'Size' }, ...[[0, 'Full size'], [4096, '4096 px'], [2048, '2048 px'], [1080, '1080 px']].map(([v, l]) => el('option', { value: String(v), text: l, selected: recipe.maxEdge === v })));
     sizeSel.addEventListener('change', () => { recipe.maxEdge = Number(sizeSel.value); changed(); });
 
-    quickBox.replaceChildren(
-      quick('✂️', 'Auto-Crop', 'autoCrop', 'Just the post\'s photo, no app around it'),
-      quick('✨', 'Auto-Enhance', 'autoEnhance', 'Light & color per photo'));
+    quickBox.replaceChildren(...[
+      quick('✂️', 'Auto-Crop', 'autoCrop', 'Just the post\'s photo, no app around it (and its pills removed)'),
+      recipe.autoCrop ? null : quick('🩹', 'Remove Pills', 'removePills', 'The counter pill and tag/sound buttons, no crop'),
+      quick('✨', 'Auto-Enhance', 'autoEnhance', 'Light & color per photo')].filter(Boolean));
 
     const adjusted = ADJUSTMENTS.filter((a) => recipe.adjust[a.id]).map((a) => a.label);
     const filterName = FILTERS.find((f) => f.id === recipe.filter)?.label;

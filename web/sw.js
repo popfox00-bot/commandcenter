@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "3e846f1360be",
+  "version": "b7b3cea61021",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -931,11 +931,11 @@ const PRECACHE = {
     "tools/draw/draw-core.js": "48a56c551ec0",
     "tools/draw/draw.css": "973805525d8f",
     "tools/draw/draw.js": "e87c4906ffae",
-    "tools/editor/autocrop.js": "86d48bb5e7da",
-    "tools/editor/batch.js": "fb743d91f1c5",
+    "tools/editor/autocrop.js": "c71050db8e71",
+    "tools/editor/batch.js": "77b2f3b2e17c",
     "tools/editor/cleanup-worker.js": "df1245cf9c39",
     "tools/editor/cleanup.js": "e3e4b8c35a06",
-    "tools/editor/editor.js": "6969db0269a5",
+    "tools/editor/editor.js": "85730ca07fd1",
     "tools/editor/enhance.js": "fefb56d33ac5",
     "tools/editor/expand-ui.js": "bd11bb66934a",
     "tools/editor/expand-worker.js": "3422aff5ff75",
@@ -958,9 +958,9 @@ const PRECACHE = {
     "tools/editor/geometry.js": "b9c634780d97",
     "tools/editor/markup.js": "044a7368e90c",
     "tools/editor/place.js": "bf4f211e3435",
-    "tools/editor/render-file.js": "bff0bdd03fc5",
+    "tools/editor/render-file.js": "e5d11c9eb4e5",
     "tools/editor/renderer.js": "a451b0fb1ed2",
-    "tools/editor/retouch.js": "432dd587ed86",
+    "tools/editor/retouch.js": "92a074364524",
     "tools/editor/reverse-fill-ui.js": "90b679c8231a",
     "tools/editor/state.js": "3f8890951fbc",
     "tools/editor/swap-score.js": "d7ccd7a41d2c",
@@ -1052,8 +1052,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "6485d10f822a",
-    "version.js": "e8f5589943a4"
+    "version-now.js": "c3cbaefeb7ab",
+    "version.js": "4e218ab3318a"
   },
   "lazy": {
     "version": "a3513d30d414",

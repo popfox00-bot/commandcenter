@@ -36,6 +36,7 @@ body[data-scene] { background: linear-gradient(var(--veil-c), var(--veil-c)), va
 [data-scene="focus"] { --scene-tint: #4f46e5; --veil: 60%; --scene-bg: radial-gradient(circle at 50% 18%, rgb(79 70 229 / .12), transparent 55%), linear-gradient(180deg, #f5f3ff, #ede9fe); }
 [data-scene="meals"] { --scene-tint: #15803d; --veil: 56%; --scene-bg: linear-gradient(90deg, rgb(21 128 61 / .06) 50%, transparent 50%) 0 0 / 36px 36px, linear-gradient(0deg, rgb(21 128 61 / .06) 50%, transparent 50%) 0 0 / 36px 36px, linear-gradient(180deg, #f3faf4, #e6f4ea); }
 [data-scene="playlist"] { --scene-tint: #9333ea; --veil: 58%; --scene-bg: repeating-linear-gradient(90deg, rgb(147 51 234 / .06) 0 3px, transparent 3px 14px), radial-gradient(circle at 80% 0%, rgb(147 51 234 / .14), transparent 50%), linear-gradient(180deg, #faf5ff, #f3e8ff); }
+[data-scene="funfacts"] { --scene-tint: #d97706; --veil: 58%; --scene-bg: radial-gradient(circle at 20% 10%, rgb(245 158 11 / .16), transparent 45%), radial-gradient(circle at 85% 80%, rgb(245 158 11 / .1), transparent 40%), linear-gradient(180deg, #fffbeb, #fef3c7); }
 [data-scene="events"] { --veil: 58%; --scene-bg: radial-gradient(circle at 15% 10%, rgb(190 24 93 / .12), transparent 45%), linear-gradient(180deg, #fdf2f8, #fce7f3); }
 [data-scene="mail"] { --veil: 60%; --scene-bg: linear-gradient(180deg, #eef2ff, #e0e7ff); }
 [data-scene="language"] { --scene-tint: #3b5bdb; --veil: 55%; --scene-bg: radial-gradient(circle at 80% 10%, rgb(250 176 5 / .14), transparent 45%), linear-gradient(180deg, #edf2ff, #dbe4ff); }

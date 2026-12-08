@@ -2121,6 +2121,20 @@ as the opener (an energetic opener costs a little) and improved by reversing str
 line from what made it work, and what to know ("The same tempo (100→101 BPM), neighbouring keys (8A→8B), both pop.").
 Kept as `cc.playlist` (synced with your layout; the audio files stay on the phone they were added on).
 
+## Fun Facts
+
+`web/apps/funfacts/`: 2,057 cards, one short fact each, in 19 categories (`funfacts-core.js` builds the deck, gives each
+card a stable id from its words so favourites survive new cards, and keeps the view: categories or favourites, in
+order or shuffled by a seed kept until you shuffle again, and the card you were on). The cards in `data/`: hand-written
+facts (`facts-a.js` … `facts-e.js`, one a line; well-established facts only, each batch checked for accuracy and
+common myths, which are only ever mentioned as myths) and generated country cards (`countries.js`, from
+world-countries, ODbL, by `node scripts/build-funfacts.mjs <world-countries package>`: landlocked and doubly landlocked
+countries, single neighbours, island nations, the most neighbours, what people are called, each country's name in its
+own language, several capitals, official languages or currencies, the largest and smallest by area), plus the 50
+states' nicknames and statehood order from a table. Swipe (pointer drag past a third of the card, or a quick flick),
+the arrow buttons, or ← → and F on a keyboard; ♥ or a double tap for Favorites (newest first, with a list); Copy.
+Kept as `cc.funfacts` (synced with your layout).
+
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the

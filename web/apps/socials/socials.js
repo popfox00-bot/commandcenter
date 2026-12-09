@@ -14,10 +14,12 @@ import { loadState, saveState, unlockData, lockData, rewrapData, resetData, data
 import { makeLock } from '../../lib/hidden-lock.js';
 import { connected } from '../../lib/saved-files.js';
 import { passkeysSupported, deviceCanPasskey, hasPasskey, createPasskey, usePasskey, removePasskey, passkeyOf } from '../../lib/passkey.js';
-import { syncSocials, remoteHeader, opens, changeRemotePassword, isRecoveryKey, WrongPassword, pendingFiles } from './socials-sync.js';
+import { syncSocials, remoteHeader, opens, changeRemotePassword, isRecoveryKey, WrongPassword, pendingFiles, MAX_MEDIA } from './socials-sync.js';
 import { sniffType, decodeImage, fitSize, canvasToBlob } from '../../lib/image.js';
 import { editPhoto, prepareVideo, videoFrames } from './socials-editor.js';
 import { readFully, isVideo } from '../../lib/read-file.js';
+import { partsNeeded } from '../../lib/split-file.js';
+import { askSplit } from '../../lib/split-dialog.js';
 import { dragHandle, sortable } from '../../lib/drag-sort.js';
 import {
   emptyState, normalize, addAccount, editAccount, removeAccount, accountById, toggleFollow, isFollowing,
@@ -1156,7 +1158,13 @@ function mountAdmin(host, { open = '' } = {}) {
       try {
         if (x.kind === 'video') {
           const v = await prepareVideo(x.file); x.video = v.video; x.image = v.still; x.videoId = null; x.imageId = null;
-          if (x.file.size > 24 * 1048576 && connected()) err.textContent = 'A video over 24 MB stays on this device and won\'t play on your other devices.';
+          // (Too big for one file in Saved Files: kept on this device only, or saved as split files that your other
+          // devices join back into the video.)
+          if (v.video.size > MAX_MEDIA && connected()) {
+            const n = partsNeeded(v.video.size);
+            x.split = (await askSplit({ name: x.name || 'This video', size: v.video.size, parts: n, keepNote: 'It stays on this device and won\'t play on your other devices.' })) === 'split';
+            err.textContent = x.split ? `It'll be saved to Saved Files as ${n} parts, joined back into the video on your other devices.` : 'Kept on this device only: it won\'t play on your other devices.';
+          }
         } else {
           const b = (await photoFrom(x.file, false)) ?? (many ? await prepare(x.file, 1440, false) : null);
           if (!b) { const k = items.indexOf(x); if (k >= 0) items.splice(k, 1); cur = Math.min(cur, Math.max(0, items.length - 1)); changed(); return; }
@@ -1223,7 +1231,7 @@ function mountAdmin(host, { open = '' } = {}) {
       share.disabled = !n || busy; share.textContent = busy ? 'Loading files…' : 'Share';
       saveDraft.disabled = busy || (!n && !caption.value.trim());
     };
-    const mx = mediaEditor(mine ? mediaOf(draft).map((it) => ({ kind: it.kind, image: it.image, video: it.video, fit: it.fit ?? null })) : [], { onChange: () => { sync(); autoCaption(); findPeople(); } });
+    const mx = mediaEditor(mine ? mediaOf(draft).map((it) => ({ kind: it.kind, image: it.image, video: it.video, fit: it.fit ?? null, split: !!it.split })) : [], { onChange: () => { sync(); autoCaption(); findPeople(); } });
     caption.addEventListener('input', sync);
     // (✨ Suggest caption: from what the photo shows (and when and where); again for another.)
     let suggested = []; let lastSuggestion = ''; const rawSeen = [];
@@ -1296,7 +1304,7 @@ function mountAdmin(host, { open = '' } = {}) {
       // it isn't (and its tag goes with it).)
       for (const id of autoAdded) { const d = autoFace.get(id); if (collabs.has(id)) { if (d) learnFace(state, id, d); } else { tags.delete(id); if (d) learnFace(state, id, d, { not: true }); } }
       const all = new Set([...tags, ...collabs]); if (owner && owner.id !== m.id) all.add(owner.id);
-      const p = addPost(state, m.id, { image: first?.image ?? null, video: first?.kind === 'video' ? first.video : null, caption: caption.value, tags: [...all], more: rest.map((x) => ({ image: x.image, video: x.kind === 'video' ? x.video : null, fit: x.fit ?? null })), draft: asDraft, scene: scene ?? mx.first()?.scene ?? null, fit: first?.fit ?? null });
+      const p = addPost(state, m.id, { image: first?.image ?? null, video: first?.kind === 'video' ? first.video : null, caption: caption.value, tags: [...all], more: rest.map((x) => ({ image: x.image, video: x.kind === 'video' ? x.video : null, fit: x.fit ?? null, split: !!x.split })), draft: asDraft, scene: scene ?? mx.first()?.scene ?? null, fit: first?.fit ?? null, split: !!first?.split });
       if (draft?.draft) removePost(state, draft.id); // (the draft it was: replaced)
       // (Its collaborators: asked now if it's shared; when a draft is, they're asked when it's shared.)
       setCollabs(state, p.id, [...collabs]);
@@ -1341,11 +1349,11 @@ function mountAdmin(host, { open = '' } = {}) {
     const tagBox = tagPicker(tags, p.by);
     const saveBtn = el('button', { type: 'button', class: 'btn primary', text: 'Save' });
     const sync = () => { const busy = mx.busy(); saveBtn.disabled = busy || !mx.ready().length; saveBtn.textContent = busy ? 'Loading files…' : 'Save'; };
-    const mx = mediaEditor(mediaOf(p).map((it) => ({ kind: it.kind, image: it.image, imageId: it.imageId, video: it.video, videoId: it.videoId, fit: it.fit ?? null })), { onChange: () => sync() });
+    const mx = mediaEditor(mediaOf(p).map((it) => ({ kind: it.kind, image: it.image, imageId: it.imageId, video: it.video, videoId: it.videoId, fit: it.fit ?? null, split: !!it.split })), { onChange: () => sync() });
     saveBtn.addEventListener('click', async () => {
       if (mx.busy() || !mx.ready().length) return;
       try {
-        setMedia(state, id, mx.ready().map((x) => ({ kind: x.kind, image: x.image, imageId: x.imageId, video: x.kind === 'video' ? x.video : null, videoId: x.kind === 'video' ? x.videoId : null, fit: x.fit ?? null })));
+        setMedia(state, id, mx.ready().map((x) => ({ kind: x.kind, image: x.image, imageId: x.imageId, video: x.kind === 'video' ? x.video : null, videoId: x.kind === 'video' ? x.videoId : null, fit: x.fit ?? null, split: !!x.split })));
         editPost(state, id, { caption: caption.value, tags: [...new Set([...tags, ...collabs])] });
         // (A new first photo: what it shows.)
         const f1 = mx.first(); if (f1 && !f1.imageId && f1.scene !== undefined) p.scene = cleanScene(f1.scene);

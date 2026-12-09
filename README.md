@@ -697,7 +697,10 @@ cropping again never loses any of it (`web/lib/bg-image.js`).
 ([`apps-script/saved-files.gs`](apps-script/saved-files.gs)) does the Drive work, so the app needs no
 Google sign-in, API key or client secret, and nothing about your Drive is in this repository.
 
-- **Save files to Drive** (any kind, up to 25 MB each), see them listed newest first, **Open** them
+- **Save files to Drive** (any kind, up to 25 MB each; a bigger one asks: **don't save it**, or **save it as split
+  files** in a folder "<name> (parts)", each under 24 MB: a video as equal-length clips that each play on their own,
+  remade on the phone; anything else, or a video this phone can't read, as equal parts of its bytes, `name.part1of3`…,
+  in order; `lib/split-file.js`), see them listed newest first, **Open** them
   (photos and PDFs show right there), **Edit** a photo in the photo editor, **Write on** a PDF,
   **Save to phone**, or **Delete** (to Drive's trash, for 30 days). Each save is logged in the
   spreadsheet's "Saved Files" sheet (when, name, type, size, from which app, link; and when it was
@@ -1781,7 +1784,10 @@ in a **Socials** folder of your Saved Files folder, encrypted on the phone first
 Socials password (or a recovery key, shown once when the copy is first made) opens: AES-256-GCM, the key
 wrapped as Saved Files' own encryption does (`web/lib/vault.js`). In it: `socials-key.json` (the wrapped
 key), `socials-data.ccs` (accounts, posts and messages) and one `socials-m-<id>.ccs` per photo or video (sent
-once; a video over 24 MB stays on the device it was posted from, as Saved Files takes 25 MB a file).
+once). A video over 24 MB (Saved Files takes 25 MB a file) asks when it's added to a post: keep it on this device only
+(it won't play on your others), or save it as split files: equal parts, each encrypted, in its own folder
+`socials-m-<id>/` (`part-01-of-03.ccs`…), joined back into the one video on your other devices; a sync cut off part-way
+sends the missing parts next time.
 **Offline.** Socials works offline like the rest of the app: posting, editing, messages, everything is kept
 on the phone, and syncing simply waits (nothing is tried while offline) until the connection's back, then runs
 by itself. On the Owner account, Sync and password shows **⏳ N files waiting to be saved to Saved Files**
@@ -1815,7 +1821,8 @@ KB and MB, and in GB from 1,000 MB (1 GB = 1,024 MB):
   file goes through your own Saved Files script (Apps Script) as text (base64, a third bigger), and Google
   takes requests to a script up to about 50 MB (held in memory to turn back into the file); 25 MB (about 33
   MB on the way) stays safely under it, downloads too. Socials copies photos and videos up to 24 MB (a
-  bigger video stays on the phone it was posted from). One file at a time, each within Google's 6 minutes a
+  bigger video stays on the phone it was posted from, unless you choose to save it split). A bigger file saved in
+  Saved Files can be saved as a folder of split files instead. One file at a time, each within Google's 6 minutes a
   script run; everything counts against the Google account's space (15 GB free, shared with Gmail and
   Photos); Google's daily limits (750 GB of uploads a day) are far beyond normal use; nothing uploads
   offline (Socials copies it once back online).
@@ -1878,8 +1885,11 @@ for that model year, and the overall crash rating (↻ Look up again; built-in d
   short trunk; other vehicles a sedan, hatchback, SUV or pickup by NHTSA's body class or the model), its body lofted
   from rounded sections, with glass, grille, headlights, tail lights, mirrors and 5-spoke wheels, see-through so the
   parts inside show as yellow dots: drag to turn it, pinch (or the mouse wheel, or + −) to zoom, tap a dot for its part.
-  **Find a part** ("oil filter", "battery", "pollen filter"…, by name, other names or system) and the view turns to it
-  and marks it in red. Each part's card says where it is and gives **three DIY videos on YouTube**: the job for this
+  It's drawn on a studio backdrop that stands out from the car whatever the app's theme (light behind a dark car,
+  dark behind a light one). **Find a part** ("oil filter", "battery", "pollen filter"…, by name, other names or system)
+  and the view turns to it. A chosen part is drawn in the car as a shape of its own (`partShape`: a box, a cylinder, the
+  brake disc and caliper, all four tires, both headlights…) in magenta, at least about 30 px across with a ring around
+  it, and the other dots are hidden until it's let go (**Show all parts**, or a tap on the empty space). Each part's card says where it is and gives **three DIY videos on YouTube**: the job for this
   exact vehicle, where the part is and how to reach it, and the same platform's guides (Volvo's P3 cars: S60, V60, XC60,
   S80, XC70 of 2011–2018 share most parts) or common problems; paste a YouTube link to **keep** up to three videos of your
   own for a part; and the parts shops (FCP Euro, RockAuto).

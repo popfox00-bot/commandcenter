@@ -102,7 +102,8 @@ export function mount(host) {
   function threeDPane(v) {
     const parts = partsFor(v); const canvas = el('canvas', { class: 'gar-canvas', 'aria-label': `3D model of the ${nameOf(v)}: drag to turn, pinch to zoom, tap a dot for its part` });
     const card = el('div', { 'aria-live': 'polite' });
-    const show = (p) => { part = p; fill(card, p ? partCard(v, p) : el('p', { class: 'small muted center', text: 'Tap a yellow dot for its part, or search above.' })); };
+    // (A part chosen: shown in the car in its own colour, the other dots hidden; Show all parts (or a tap on the empty space) lets it go.)
+    const show = (p) => { part = p; fill(card, p ? [el('button', { type: 'button', class: 'btn small-btn g3d-all', text: 'Show all parts', onclick: () => { viewer?.select(null); show(null); } }), partCard(v, p)] : el('p', { class: 'small muted center', text: 'Tap a yellow dot for its part, or search above.' })); };
     const q = el('input', { type: 'search', placeholder: 'Find a part: oil filter, battery…', 'aria-label': 'Find a part', list: 'gar-part-list', autocomplete: 'off' });
     const go = () => { const hit = searchParts(q.value, parts)[0]; if (!hit) { msg.textContent = `No part matches "${q.value}".`; return; } msg.textContent = ''; viewer?.select(hit); show(hit); };
     q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); q.addEventListener('change', go);

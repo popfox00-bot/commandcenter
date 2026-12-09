@@ -51,11 +51,31 @@ export async function knownAccounts() {
   return { known: F.faceSetsFrom(state), not: F.notFacesFrom(state), accounts: (state.accounts ?? []).map((a) => ({ id: a.id, handle: a.handle, avatar: a.avatar })) };
 }
 
+/**
+ * The account a scan meant, in Socials as it is now: by its id; else by its handle (the id can change when two
+ * devices' Socials are merged, or an account is made again); else, with the face, the account that face matches now.
+ * Socials must be unlocked (throws 'Socials is locked.'). → the account, or null.
+ */
+export async function resolveAccount(state, { id, handle = '', d = null } = {}) {
+  const C = await import('../../apps/socials/socials-core.js');
+  const byId = id ? C.accountById(state, id) : null; if (byId) return byId;
+  const h = String(handle).replace(/^@/, '').toLowerCase();
+  const byHandle = h ? (state.accounts ?? []).find((a) => a.handle.toLowerCase() === h) : null; if (byHandle) return byHandle;
+  if (Array.isArray(d)) { const F = await import('../../apps/socials/socials-faces.js'); const hit = F.matchFaces([{ d }], F.faceSetsFrom(state), 0.5, { not: F.notFacesFrom(state) })[0]; if (hit) return C.accountById(state, hit.id); }
+  return null;
+}
+async function unlockedState() {
+  const S = await import('../../apps/socials/socials-store.js');
+  if (await S.dataEncrypted() && !(await S.dataKey())) throw Object.assign(new Error('Socials is locked.'), { locked: true });
+  return { S, state: (await S.loadState()).state };
+}
+
 /** What you said about a face, learned by that account in Socials (✓: it's them; ✕ `not`: it isn't). */
-export async function learn(accountId, d, { not = false } = {}) {
+export async function learn(accountId, d, { not = false, handle = '' } = {}) {
   if (!Array.isArray(d)) return false;
-  const S = await import('../../apps/socials/socials-store.js'); const C = await import('../../apps/socials/socials-core.js');
-  const { state } = await S.loadState(); const changed = C.learnFace(state, accountId, d, { not });
+  const C = await import('../../apps/socials/socials-core.js'); const { S, state } = await unlockedState();
+  const a = await resolveAccount(state, { id: accountId, handle, d: not ? null : d }); if (!a) return false;
+  const changed = C.learnFace(state, a.id, d, { not });
   if (changed) await S.saveState(state);
   return changed;
 }
@@ -144,9 +164,8 @@ export async function strangerToAccount(groupId, { handle, name = '', kind = 'fr
  */
 export async function strangerToExisting(groupId, accountId) {
   const g = (await listStrangers()).find((x) => x.id === groupId); if (!g) throw new Error('That group is gone.');
-  const S = await import('../../apps/socials/socials-store.js'); const C = await import('../../apps/socials/socials-core.js');
-  if (await S.dataEncrypted() && !(await S.dataKey())) throw new Error('Socials is locked.');
-  const { state } = await S.loadState(); const a = C.accountById(state, accountId); if (!a) throw new Error('That account isn\'t in Socials any more.');
+  const C = await import('../../apps/socials/socials-core.js'); const { S, state } = await unlockedState();
+  const a = await resolveAccount(state, { id: accountId }); if (!a) throw new Error('That account isn\'t in Socials any more.');
   for (const f of g.faces) C.learnFace(state, a.id, f.d);
   await S.saveState(state);
   const files = [...new Map(g.faces.map((f) => [f.fileId, f.name])).entries()];
@@ -278,10 +297,12 @@ export async function scanFiles(files, { download, local = null, known, not = []
  * session. `getFile()`: the file (only fetched when a new draft is made). Resolves to { draftId, owner (the
  * draft's account id), collab (true when added to one already there) }.
  */
-export async function sendToSocials(accountId, f, getFile) {
-  const S = await import('../../apps/socials/socials-store.js'); const C = await import('../../apps/socials/socials-core.js');
-  const { state } = await S.loadState();
-  if (!C.accountById(state, accountId)) throw new Error('That account isn\'t in Socials any more.');
+export async function sendToSocials(accountId, f, getFile, { handle = '', d = null } = {}) {
+  const C = await import('../../apps/socials/socials-core.js'); const { S, state } = await unlockedState();
+  // (By its id, else its handle, else the account the face matches now: a scan's id can be out of date.)
+  const acct = await resolveAccount(state, { id: accountId, handle, d });
+  if (!acct) throw new Error(handle ? `@${String(handle).replace(/^@/, '')} isn't in Socials any more (renamed or removed?): scan again to match the face to your accounts now.` : 'That account isn\'t in Socials any more.');
+  accountId = acct.id;
   const had = state.posts.find((p) => p.draft && !p.trashed && p.fromSaved?.fileId === f.id);
   if (had) {
     if (had.by !== accountId) {
@@ -289,7 +310,7 @@ export async function sendToSocials(accountId, f, getFile) {
       had.tags = [...new Set([...(had.tags ?? []), accountId])]; had.upd = Date.now();
       await S.saveState(state);
     }
-    return { draftId: had.id, owner: had.by, collab: had.by !== accountId };
+    return { draftId: had.id, owner: had.by, collab: had.by !== accountId, accountId };
   }
   const file = await getFile();
   let image = null; let video = null;
@@ -298,7 +319,7 @@ export async function sendToSocials(accountId, f, getFile) {
   const p = C.addPost(state, accountId, { image, video, draft: true });
   p.fromSaved = { fileId: f.id, name: f.name, at: Date.now() };
   await S.saveState(state);
-  return { draftId: p.id, owner: accountId, collab: false };
+  return { draftId: p.id, owner: accountId, collab: false, accountId };
 }
 
 /**
@@ -412,13 +433,19 @@ export function openScanner(files, { download, results: preset = null, onChange 
           const yes = el('button', { type: 'button', class: 'btn small-btn primary', text: '✓ It\'s them', hidden: !!was, 'aria-label': `It's @${h.handle} in ${r.f.name}`, onclick: async () => {
             yes.disabled = true; no.disabled = true; rescan.hidden = true; picker.hidden = true; note.textContent = `Putting it in @${h.handle}'s drafts…`;
             try {
-              const d = await sendToSocials(h.id, r.f, () => download(r.f.id));
-              learn(h.id, h.d).catch(() => false); // (more of their faces: matched better next time)
+              const d = await sendToSocials(h.id, r.f, () => download(r.f.id), { handle: h.handle, d: h.d });
+              if (d.accountId && d.accountId !== h.id) h.id = d.accountId; // (the account as it is now)
+              learn(h.id, h.d, { handle: h.handle }).catch(() => false); // (more of their faces: matched better next time)
               await keepMatch({ fileId: r.f.id, name: r.f.name, accountId: h.id, handle: h.handle, sure: h.sure, draftId: d.draftId });
               const ownerHandle = r.hits.find((x) => x.id === d.owner)?.handle;
               note.textContent = d.collab ? `✓ Matched · added as a collaborator on ${ownerHandle ? `@${ownerHandle}'s` : 'the'} draft (it's one post with them both)` : `✓ Matched · a draft on @${h.handle}, waiting for your OK in Socials`;
               yes.hidden = true; no.hidden = true; onChange();
-            } catch (e) { note.textContent = e.message === 'Socials is locked.' ? 'Socials is locked: open it (or scan again) to unlock.' : `Couldn't: ${e.message}`; yes.disabled = false; no.disabled = false; }
+            } catch (e) {
+              // (Locked: unlocked right here (Socials' password), then it's tried again.)
+              if (e.locked || e.message === 'Socials is locked.') { picker.hidden = false; fill(picker, unlockForm(() => { picker.hidden = true; yes.click(); }, { note: 'Unlock Socials to put it in the drafts.' })); note.textContent = ''; }
+              else note.textContent = `Couldn't: ${e.message}`;
+              yes.disabled = false; no.disabled = false;
+            }
           } });
           const no = el('button', { type: 'button', class: 'btn small-btn ghost', text: '✕ Not them', 'aria-label': `Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: () => { row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; rescan.hidden = true; picker.hidden = true; note.textContent = 'Not them (not suggested again)'; rejectMatch(r.f.id, h.id, h.d).catch(() => {}); } });
           row.append(el('span', { class: 'row sc-yesno' }, yes, no, rescan), picker); return row;

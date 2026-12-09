@@ -183,6 +183,32 @@ test('Vault → Saved Files: connect in Settings with the URL and key, save, lis
   await context.close();
 });
 
+test('Saved Files: a file too big for one file asks: don\'t save it, or save it as a folder of split files each under 24 MB (then they\'re there, in order)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const script = await fakeScript(context);
+  await context.addInitScript(() => localStorage.setItem('cc.savedFiles', JSON.stringify({ url: 'https://script.google.com/macros/s/TEST/exec', key: 'k3y' })));
+  const { page, errors } = await open(context, '#/files/saved');
+  await page.locator('.sv').waitFor();
+  const big = Buffer.alloc(27 * 1024 * 1024, 7);
+  const input = page.locator('.sv input[type=file]').first();
+  // 1. Don't save it: nothing saved, said so.
+  await input.setInputFiles({ name: 'archive.zip', mimeType: 'application/zip', buffer: big });
+  const dlg = page.getByRole('dialog', { name: 'Too big to save in one piece' }); await dlg.waitFor();
+  assert.match(await dlg.textContent(), /"archive\.zip" is 27\.0 MB.*24 MB a file at most/);
+  await dlg.getByRole('button', { name: /1\. Don't save it/ }).click();
+  await page.getByText('Not saved (too big): archive.zip.').waitFor();
+  assert.equal(script.files.length, 0);
+  // 2. Save as split files: a folder of two equal parts.
+  await input.setInputFiles({ name: 'archive.zip', mimeType: 'application/zip', buffer: big });
+  await page.getByRole('dialog', { name: 'Too big to save in one piece' }).getByRole('button', { name: /2\. Save as 2 split files/ }).click();
+  await page.getByText(/Saved "archive\.zip" as 2 parts in the folder "archive \(parts\)"/).waitFor({ timeout: 60000 });
+  const dir = script.folders.find((d) => d.name === 'archive (parts)'); assert.ok(dir, 'its folder');
+  const parts = script.files.filter((f) => f.parent === dir.id).sort((a, b) => a.name.localeCompare(b.name));
+  assert.deepEqual(parts.map((f) => f.name), ['archive.zip.part1of2', 'archive.zip.part2of2']);
+  const sizes = parts.map((f) => Buffer.from(f.data, 'base64').length); assert.ok(sizes.every((n) => n < 24 * 1024 * 1024)); assert.equal(sizes[0] + sizes[1], big.length);
+  assert.deepEqual(errors, []); await context.close();
+});
+
 test('Saved Files folders: make one, save into it, move a file in, rename, delete; an old script says to update', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const script = await fakeScript(context);
@@ -770,4 +796,27 @@ test('home-screen shortcuts into Saved Files: 🔎 Search, and the scanner over 
   await page.getByRole('dialog', { name: 'Scan for characters' }).getByText('icon_tags.png').waitFor();
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('Splitting a video: equal-length clips that each play on their own (MP4), each under the limit, the whole length kept', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const { page, errors } = await open(context, '');
+  const r = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 240; const x = c.getContext('2d');
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 2_000_000 }); const parts = []; rec.ondataavailable = (e) => parts.push(e.data);
+    let t = 0; const iv = setInterval(() => { for (let i = 0; i < 40; i++) { x.fillStyle = `hsl(${(t * 7 + i * 37) % 360} 80% 50%)`; x.fillRect(Math.random() * 300, Math.random() * 220, 40, 40); } t++; }, 33);
+    rec.start(); await new Promise((ok) => setTimeout(ok, 3000)); rec.stop(); await new Promise((ok) => { rec.onstop = ok; }); clearInterval(iv);
+    const file = new File(parts, 'drive.webm', { type: 'video/webm' });
+    const { splitFile } = await import('./lib/split-file.js'); const { openVideo } = await import('./tools/video/video-ops.js');
+    const max = Math.ceil(file.size / 2.5);
+    const sp = await splitFile(file, { max });
+    const durs = []; for (const p of sp.parts) { const o = await openVideo(p.blob); durs.push(o.info.duration); }
+    return { size: file.size, max, playable: sp.playable, names: sp.parts.map((p) => p.name), sizes: sp.parts.map((p) => p.blob.size), types: sp.parts.map((p) => p.blob.type), durs, total: (await openVideo(file)).info.duration };
+  });
+  assert.equal(r.playable, true, 'cut by time, not bytes'); assert.ok(r.names.length >= 3, `${r.names.length} clips`);
+  assert.match(r.names[0], /^drive \(part 1 of \d\)\.mp4$/); assert.ok(r.sizes.every((n) => n <= r.max), JSON.stringify(r));
+  assert.ok(r.types.every((t) => t === 'video/mp4'));
+  const sum = r.durs.reduce((a, b) => a + b, 0); assert.ok(Math.abs(sum - r.total) < 0.5, `clips ${sum.toFixed(2)} s of ${r.total.toFixed(2)} s`);
+  assert.ok(Math.max(...r.durs) - Math.min(...r.durs) < 0.6, `about equal: ${r.durs.map((d) => d.toFixed(2))}`);
+  assert.deepEqual(errors, []); await context.close();
 });

@@ -15,6 +15,8 @@ import { unlockForm } from '../../lib/vault-ui.js';
 import { shareFiles, canShareFiles, downloadBlob } from '../../lib/files.js';
 import { listFavs, addFav, removeFav, favoritesView } from './favorites.js';
 import { openScanner, openMatches, scannable, listMatches, thumbsOf, autoScan } from './scanner.js';
+import { tooBig, partsNeeded, splitFile } from '../../lib/split-file.js';
+import { askSplit } from '../../lib/split-dialog.js';
 import { noteFolder, forgetFile, searchView } from './search.js';
 
 /** A colour-coded tile: the kind's colour and emoji, with the extension under it. */
@@ -92,15 +94,25 @@ export function mount(host, { onEdit = null, onWrite = null, open: start = '' } 
   async function upload(list) {
     const picked = [...list];
     if (!picked.length) return;
-    let n = 0; const saved = []; const local = new Map();
+    let n = 0; const saved = []; const local = new Map(); const splits = []; const skipped = [];
     const ok = await act(`Saving ${picked.length === 1 ? `"${picked[0].name}"` : `${picked.length} files`}…`, async () => {
       for (const f of picked) {
+        // (Too big for one file: don't save it, or save it as a folder of parts that each fit.)
+        if (tooBig(f.size)) {
+          const choice = await askSplit({ name: f.name, size: f.size, parts: partsNeeded(f.size), keepNote: 'It stays on this phone only.' });
+          if (choice !== 'split') { skipped.push(f.name); continue; }
+          busy = `Splitting "${f.name}"…`; render();
+          const sp = await splitFile(f, { onProgress: (q) => { busy = `Splitting "${f.name}"… ${Math.round(q * 100)}%`; render(); } });
+          const dir = await api.mkdir(sp.folder, here);
+          for (const [i, part] of sp.parts.entries()) { busy = `Saving "${f.name}": part ${i + 1} of ${sp.parts.length}…`; render(); await api.upload(new File([part.blob], part.name, { type: part.blob.type || f.type }), 'Files', { id: dir.id }); }
+          splits.push(`"${f.name}" as ${sp.parts.length} ${sp.playable ? 'clips' : 'parts'} in the folder "${sp.folder}"`); continue;
+        }
         const out = await api.upload(f, 'Files', where()); n++;
         if (out?.id) { saved.push({ id: out.id, name: f.name, type: f.type, size: f.size }); local.set(out.id, f); }
       }
     });
     await reload();
-    const done = ok ? `Saved ${n} file${n === 1 ? '' : 's'} to ${here ? `"${path.at(-1)?.name}"` : 'your Drive'}.` : '';
+    const done = ok ? [n || !splits.length ? `Saved ${n} file${n === 1 ? '' : 's'} to ${here ? `"${path.at(-1)?.name}"` : 'your Drive'}.` : '', splits.length ? `Saved ${splits.join(', ')}.` : '', skipped.length ? `Not saved (too big): ${skipped.join(', ')}.` : ''].filter(Boolean).join(' ') : '';
     render(done);
     if (saved.some(scannable)) scanSaved(saved, local, done);
   }

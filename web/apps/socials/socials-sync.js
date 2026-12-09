@@ -10,7 +10,10 @@
 //   socials-data.ccs        the accounts and posts (no photos), encrypted.
 //   socials-m-<id>.ccs      each photo and video, encrypted, uploaded once (it never changes; a new one has a
 //                           new id). A video over MAX_MEDIA stays on the phone it was posted from (Saved
-//                           Files takes 25 MB a file at most); the others show it can't be played there.
+//                           Files takes 25 MB a file at most); the others show it can't be played there,
+//                           unless you chose to save it split (`split` on the post's video):
+//   socials-m-<id>/         that video's folder: part-01-of-03.ccs, … equal parts of it, each encrypted, joined
+//                           back into the one video on your other devices.
 // Each .ccs file is "CCS1" | IV (12 bytes) | AES-256-GCM(the content).
 
 import { createVault, unlock, changePassword, cleanRecoveryKey, ITERATIONS } from '../../lib/vault.js';
@@ -46,7 +49,19 @@ async function listFolder(api) {
   return new Map(files.map((x) => [x.name, x]));
 }
 
-const upload = (api, name, bytes, type = 'application/octet-stream') => api.upload(new File([bytes], name, { type }), 'Socials', FOLDER);
+const upload = (api, name, bytes, type = 'application/octet-stream', folder = FOLDER) => api.upload(new File([bytes], name, { type }), 'Socials', folder);
+/** A split video's parts: plain bytes in up to 22 MB pieces (each fits Saved Files once encrypted). */
+export const SPLIT_PART = 22 * 1024 * 1024;
+export const partFile = (i, n) => `part-${String(i + 1).padStart(2, '0')}-of-${String(n).padStart(2, '0')}.ccs`;
+/** Whether a part list is complete (every part-i-of-n for one n): → the names in order, or null. */
+export function completeParts(names) {
+  const m = names.map((x) => /^part-(\d+)-of-(\d+)\.ccs$/.exec(x)).filter(Boolean); if (!m.length) return null;
+  const n = Number(m[0][2]); const have = new Set(m.filter((x) => Number(x[2]) === n).map((x) => Number(x[1])));
+  for (let i = 1; i <= n; i++) if (!have.has(i)) return null;
+  return Array.from({ length: n }, (_, i) => partFile(i, n));
+}
+/** Whether a photo or video goes to Drive: everything that fits, and a bigger video you chose to save split. */
+export const goesToDrive = (o, k) => !!o[k] && (o[k].size <= MAX_MEDIA || (k === 'video' && o.split));
 const download = async (api, id) => new Uint8Array(await (await api.download(id)).arrayBuffer());
 
 /**
@@ -90,6 +105,9 @@ export async function syncSocials(api, local, password, { iterations = ITERATION
     await upload(api, KEY_FILE, new TextEncoder().encode(JSON.stringify(v.header)), 'application/json');
     files = await listFolder(api);
   }
+  // (Split videos' folders: Socials/socials-m-<id>.)
+  const allFolders = await api.folders().catch(() => []); const socialsDir = allFolders.find((x) => x.path === FOLDER || (x.name === FOLDER && !String(x.path ?? '').includes('/')));
+  const splitDirs = new Map(allFolders.filter((x) => /^socials-m-/.test(x.name) && String(x.path ?? '').startsWith(`${FOLDER}/`)).map((x) => [x.name.slice(10), x]));
   // What's in Drive, merged with this phone's.
   let remote = null;
   const df = files.get(DATA_FILE);
@@ -105,23 +123,43 @@ export async function syncSocials(api, local, password, { iterations = ITERATION
     const id = o[idk];
     if (blobs.has(id)) { o[k] = blobs.get(id); return; }
     const f = files.get(mediaName(id));
-    if (!f) { o[k] = null; return; } // (Not sent yet by the phone that has it: it comes next time.)
-    const bytes = await open(key, await download(api, f.id));
+    let bytes;
+    if (f) bytes = await open(key, await download(api, f.id));
+    else if (splitDirs.has(id)) {
+      // (A video saved split: its parts, in order, joined back into the one video.)
+      const inDir = new Map(((await api.browse(splitDirs.get(id).id)).files ?? []).map((x) => [x.name, x]));
+      const order = completeParts([...inDir.keys()]); if (!order) { o[k] = null; return; } // (not all there yet)
+      const parts = []; for (const nm of order) parts.push(await open(key, await download(api, inDir.get(nm).id)));
+      bytes = new Uint8Array(parts.reduce((t, p) => t + p.length, 0)); let at = 0; for (const p of parts) { bytes.set(p, at); at += p.length; }
+    } else { o[k] = null; return; } // (Not sent yet by the phone that has it: it comes next time.)
     const type = k === 'video' ? videoType(bytes) : bytes[0] === 0x89 ? 'image/png' : 'image/jpeg';
     o[k] = new Blob([bytes], { type }); blobs.set(id, o[k]); fetched++;
   });
   // (Each photo Drive doesn't have yet, sent once.)
-  const uniq = new Map(); for (const [o, k, idk] of needs) if (o[k] && o[k].size <= MAX_MEDIA && !files.has(mediaName(o[idk]))) uniq.set(o[idk], o[k]);
+  // (A split video's folder with parts missing, e.g. a sync cut off part-way: its missing parts sent this time.)
+  const partsIn = new Map();
+  for (const [o, k, idk] of needs) if (k === 'video' && goesToDrive(o, k) && o[k].size > MAX_MEDIA && splitDirs.has(o[idk]) && !partsIn.has(o[idk])) partsIn.set(o[idk], new Set(((await api.browse(splitDirs.get(o[idk]).id)).files ?? []).map((x) => x.name)));
+  const whole = (id) => { const have = partsIn.get(id); return !!have && !!completeParts([...have]); };
+  const uniq = new Map(); for (const [o, k, idk] of needs) if (goesToDrive(o, k) && !files.has(mediaName(o[idk])) && (!splitDirs.has(o[idk]) || (partsIn.has(o[idk]) && !whole(o[idk])))) uniq.set(o[idk], o[k]);
   // (How far along: each file sent, then the accounts and posts themselves.)
   const total = uniq.size + 1; const tell = () => { try { onProgress?.({ done: sent, total }); } catch { /* the caller's */ } };
   tell();
-  await pool([...uniq], 3, async ([id, blob]) => { await upload(api, mediaName(id), await seal(key, new Uint8Array(await blob.arrayBuffer()))); sent++; tell(); });
+  await pool([...uniq], 3, async ([id, blob]) => {
+    if (blob.size <= MAX_MEDIA) await upload(api, mediaName(id), await seal(key, new Uint8Array(await blob.arrayBuffer())));
+    else {
+      // (Too big for one file, saved split: equal parts in its own folder, each encrypted; the folder's made first.)
+      const dir = splitDirs.get(id) ?? await api.mkdir(`socials-m-${id}`, socialsDir?.id ?? ''); const n = Math.ceil(blob.size / SPLIT_PART); const each = Math.ceil(blob.size / n); const have = partsIn.get(id) ?? new Set();
+      for (let i = 0; i < n; i++) if (!have.has(partFile(i, n))) await upload(api, partFile(i, n), await seal(key, new Uint8Array(await blob.slice(i * each, Math.min(blob.size, (i + 1) * each)).arrayBuffer())), 'application/octet-stream', { id: dir.id });
+      splitDirs.set(id, dir);
+    }
+    sent++; tell();
+  });
   // The merged copy, without the photos themselves, back to Drive.
   const wire = { v: 1, at: Date.now(), gone: state.gone, accounts: state.accounts.map(({ avatar, ...a }) => a), posts: state.posts.map(({ image, video, ...p }) => ({ ...p, more: (p.more ?? []).map(({ image: i2, video: v2, ...m }) => m) })), messages: state.messages, groups: state.groups ?? [], looks: state.looks ?? {}, reads: state.reads };
   await upload(api, DATA_FILE, await seal(key, new TextEncoder().encode(JSON.stringify(wire))));
   try { onProgress?.({ done: total, total }); } catch { /* the caller's */ }
   // (Which photos and videos Drive has now: what's still to send, until the next sync, is the rest.)
-  const driveMedia = [...files.keys()].filter((n) => n.startsWith('socials-m-')).map((n) => n.slice(10, -4)).concat([...uniq.keys()]);
+  const driveMedia = [...files.keys()].filter((n) => n.startsWith('socials-m-')).map((n) => n.slice(10, -4)).concat([...splitDirs.keys()], [...uniq.keys()]);
   return { state, recoveryKey, sent, fetched, driveMedia };
 }
 
@@ -135,7 +173,7 @@ export function pendingFiles(state, driveMedia, dirty) {
   for (const a of state.accounts) if (a.avatar && a.avatarId && !have.has(a.avatarId)) ids.add(a.avatarId);
   for (const p of state.posts) for (const o of [p, ...(p.more ?? [])]) {
     if (o.image && o.imageId && !have.has(o.imageId)) ids.add(o.imageId);
-    if (o.video && o.videoId && o.video.size <= MAX_MEDIA && !have.has(o.videoId)) ids.add(o.videoId);
+    if (o.video && o.videoId && goesToDrive(o, 'video') && !have.has(o.videoId)) ids.add(o.videoId);
   }
   return ids.size + (dirty ? 1 : 0);
 }

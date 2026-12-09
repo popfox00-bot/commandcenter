@@ -1436,3 +1436,8 @@ body.desk-on .live { top: 80px; }
 .emo-ic { width: 1.05em; height: 1.05em; flex: none; vertical-align: -.16em; margin-right: .1em; }
 .emo-ic.alone { width: 1.15em; height: 1.15em; margin: 0; }
 h1 > .emo-ic, h2 > .emo-ic, h3 > .emo-ic { color: var(--primary); }
+/* Too big for Saved Files: don't save, or save as split files (lib/split-dialog.js). */
+.split-dialog .sheet { display: grid; gap: 12px; }
+.split-dialog h2 { margin: 0; }
+.split-choices { display: grid; gap: 10px; }
+.split-choices .btn { display: grid; justify-items: start; text-align: left; gap: 2px; padding: 12px 14px; min-height: 56px; white-space: normal; }

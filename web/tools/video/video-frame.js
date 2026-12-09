@@ -166,7 +166,7 @@ export async function frameVideo(opened, file, o, img, { trim = {}, onProgress =
 export async function toSocialsDraft(blob, name, accountId, caption = '') {
   const S = await import('../../apps/socials/socials-store.js'); const C = await import('../../apps/socials/socials-core.js');
   const { state } = await S.loadState();
-  if (!C.accountById(state, accountId)) throw new Error('That account isn\'t in Socials any more.');
+  const acct = C.accountById(state, accountId); if (!acct) throw new Error('That account isn\'t in Socials any more: pick it again (the list is as Socials is now).');
   const { prepareVideo } = await import('../../apps/socials/socials-editor.js');
   const v = await prepareVideo(new File([blob], name, { type: 'video/mp4' }));
   const p = C.addPost(state, accountId, { image: v.still, video: v.video, caption: String(caption ?? '').slice(0, 2200), draft: true });

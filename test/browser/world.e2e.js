@@ -106,7 +106,8 @@ test('Travel (was World): a country tapped shows its bio; a pin with notes, a ph
     const name = await page.locator('.world-ask strong').textContent();
     const at = await page.evaluate(async (n) => { const { COUNTRIES } = await import('./apps/world/world-data.js'); const c = COUNTRIES.find((x) => x.name === n); return c.cap ?? [c.latlng[1], c.latlng[0]]; }, name);
     const [x, y] = await spot(at[0], at[1]);
-    if (x > b.x + 8 && x < b.x + b.width - 8 && y > b.y + 8 && y < bottom) { await page.mouse.click(x, y); await page.waitForTimeout(120); right = /^✓ /.test(await page.locator('.world > p[role="status"]').textContent()); }
+    // (The answer waited for, not a fixed pause: a slow machine can take longer to say it.)
+    if (x > b.x + 8 && x < b.x + b.width - 8 && y > b.y + 8 && y < bottom) { const before = await page.locator('.world > p[role="status"]').textContent(); await page.mouse.click(x, y); await page.waitForFunction((t) => document.querySelector('.world > p[role="status"]')?.textContent !== t, before, { timeout: 2000 }).catch(() => {}); right = /^✓ /.test(await page.locator('.world > p[role="status"]').textContent()); }
     if (!right) await page.getByRole('button', { name: 'Skip' }).click();
   }
   assert.ok(right, 'a country found by tapping it'); assert.match(await page.getByLabel('Found').textContent(), /^1 \/ 197$/);

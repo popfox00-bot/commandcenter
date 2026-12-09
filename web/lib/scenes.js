@@ -16,7 +16,7 @@ export const SCENES = {
   clock: { tag: 'World clock · Timer · Stopwatch' },
   calculator: { tag: 'Standard calculator' },
   garage: { tag: 'Your vehicles · Maintenance · 3D parts' },
-  lawschool: { tag: 'Your applications, on the map' },
+  lawschool: { tag: 'Applications · 1L Study' },
   world: { tag: 'Map · Globe · Your places' },
   worldtrivia: { tag: 'Countries · Capitals · Flags · States' },
   gta: { tag: 'Leonida map · Places · Story / Free roam' },

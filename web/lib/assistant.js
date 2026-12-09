@@ -173,7 +173,7 @@ async function act(a, row) {
     case 'law-status': {
       const d = store.json('cc.lawschool', null); const s = d?.schools?.find((x) => x.id === a.school); if (!s) throw new Error('That school isn\'t in Law School.');
       s.status = a.status; store.set('cc.lawschool', JSON.stringify(d)); setIntent('lawschool', { pick: s.id }); go('#/lawschool');
-      return `${s.name}: ${{ accepted: 'accepted', denied: 'denied', waitlist: 'waitlisted', pending: 'pending' }[a.status]}`;
+      return `${s.name}: ${({ 'not-submitted': 'not submitted', review: 'under review', waitlist: 'waitlisted' })[a.status] ?? a.status}`;
     }
     case 'law-add': setIntent('lawschool', { add: { name: a.name, state: a.state } }); go('#/lawschool'); return `Adding ${a.name} in Law School: pick its state and tap Add`;
     case 'timer': store.set('cc.clock.timer', JSON.stringify({ end: Date.now() + a.seconds * 1000, total: a.seconds })); store.set('cc.clock.tab', 'timer'); (await import('./reminders.js')).remindersChanged(); go('#/clock'); return `Timer set for ${fmtDur(a.seconds)}`;

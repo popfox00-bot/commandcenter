@@ -38,8 +38,8 @@ test('Assistant: typed requests done across the apps; asked when unsure; the Vau
   // Law School: a result set, the school shown.
   await ask('change status in law school to accepted at Santa Clara');
   await page.waitForURL(/#\/lawschool$/); await page.getByRole('region', { name: 'Santa Clara University School of Law' }).waitFor();
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cc.lawschool')).schools[0].status), 'accepted');
-  assert.match(await page.locator('.law-badge').textContent(), /Accepted/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cc.lawschool')).schools[0].status), 'admitted');
+  assert.match(await page.locator('.law-badge').textContent(), /Admitted/);
   // A timer; a sum (answered in the panel); a grocery item.
   await ask('set a timer for 5 minutes'); await page.waitForURL(/#\/clock$/); await page.locator('.ck-left').waitFor(); assert.match(await page.locator('.ck-left').textContent(), /^[45]:\d\d$/);
   await ask('what is 18 percent of 64'); await page.locator('.asst-answer', { hasText: '11.52' }).waitFor();

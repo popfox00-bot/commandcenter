@@ -17,10 +17,10 @@ test('the states: 50 and DC, each a path with its box inside the map; a city ins
   const co = STATES.find((s) => s.code === 'CO'); const [x, y] = project(-104.99, 39.74); assert.ok(x > co.box[0] && x < co.box[2] && y > co.box[1] && y < co.box[3], 'Denver in Colorado');
 });
 
-test('schools: pending to start, results counted; Wikipedia and Wikidata read (a law school\'s article first, its picture, place and website)', () => {
-  const a = newSchool({ name: ' Yale Law School ', state: 'CT' }, 'a'); assert.equal(a.name, 'Yale Law School'); assert.equal(a.status, 'pending'); assert.equal(statusOf('nope')[0], 'pending');
-  const b = { ...newSchool({ name: 'B', state: 'CO' }), status: 'accepted' };
-  assert.deepEqual(tally([a, b]), { pending: 1, accepted: 1, waitlist: 0, denied: 0 });
+test('schools: submitted to start, results counted; Wikipedia and Wikidata read (a law school\'s article first, its picture, place and website)', () => {
+  const a = newSchool({ name: ' Yale Law School ', state: 'CT' }, 'a'); assert.equal(a.name, 'Yale Law School'); assert.equal(a.status, 'submitted'); assert.equal(statusOf('nope')[0], 'submitted');
+  const b = { ...newSchool({ name: 'B', state: 'CO' }), status: 'admitted' };
+  assert.deepEqual(tally([a, b]), { 'not-submitted': 0, submitted: 1, complete: 0, review: 0, interview: 0, waitlist: 0, admitted: 1, denied: 0, withdrawn: 0 });
   assert.equal(bestTitle({ query: { search: [{ title: 'Yale University' }, { title: 'Yale Law School' }] } }), 'Yale Law School'); assert.equal(bestTitle({}), null);
   const w = fromSummary({ title: 'Yale Law School', extract: 'The law school of Yale.', content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Yale_Law_School' } }, coordinates: { lat: 41.31, lon: -72.93 }, thumbnail: { source: 'https://upload.wikimedia.org/x.jpg' }, wikibase_item: 'Q1' });
   assert.deepEqual(w, { title: 'Yale Law School', extract: 'The law school of Yale.', url: 'https://en.wikipedia.org/wiki/Yale_Law_School', lon: -72.93, lat: 41.31, image: 'https://upload.wikimedia.org/x.jpg', qid: 'Q1' });

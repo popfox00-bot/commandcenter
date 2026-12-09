@@ -7,10 +7,11 @@
 import { store } from './dom.js';
 import { connected, filesIn } from './saved-files.js';
 import { mergeWorld } from '../apps/world/world-photos.js';
+import { mergeStudy, STUDY_KEY } from '../apps/lawschool/study/study-core.js';
 
 export const FOLDER = 'Command Center';
 export const FILE = 'Layout.json';
-export const KEYS = ['cc.home.order', 'cc.home.hidden', 'cc.home.cats', 'cc.home.folders', 'cc.home.badges.off', 'cc.dock', 'cc.dock.mode', 'cc.mapart.options', 'cc.mcdesign.options', 'cc.worldatlas.worlds', 'cc.garage', 'cc.lawschool', 'cc.world', 'cc.world.scores', 'cc.recipes', 'cc.budget', 'cc.workouts', 'cc.plants', 'cc.checklists', 'cc.language', 'cc.bills', 'cc.inventory', 'cc.events', 'cc.meals', 'cc.prices', 'cc.home.widgets', 'cc.ui.emoji', 'cc.playlist', 'cc.funfacts', 'cc.flashcards'];
+export const KEYS = ['cc.home.order', 'cc.home.hidden', 'cc.home.cats', 'cc.home.folders', 'cc.home.badges.off', 'cc.dock', 'cc.dock.mode', 'cc.mapart.options', 'cc.mcdesign.options', 'cc.worldatlas.worlds', 'cc.garage', 'cc.lawschool', 'cc.lawschool.study', 'cc.world', 'cc.world.scores', 'cc.recipes', 'cc.budget', 'cc.workouts', 'cc.plants', 'cc.checklists', 'cc.language', 'cc.bills', 'cc.inventory', 'cc.events', 'cc.meals', 'cc.prices', 'cc.home.widgets', 'cc.ui.emoji', 'cc.playlist', 'cc.funfacts', 'cc.flashcards'];
 const STATE = 'cc.layout.sync'; // { hash, at (ms, of what was last sent or taken), checked (ms) }
 const WORLDS = 'cc.worldatlas.worlds';
 const WORLD = 'cc.world';
@@ -30,6 +31,8 @@ export function apply(data) {
     let v = data[k];
     // (World's pins: those from both devices, less any removed on either.)
     if (k === WORLD) { const m = mergeWorld(parse(store.get(WORLD)), parse(v)); if (m) v = JSON.stringify(m); }
+    // (1L Study progress: both devices' kept, not the newest copy alone.)
+    if (k === STUDY_KEY && store.get(STUDY_KEY) != null) v = JSON.stringify(mergeStudy(parse(store.get(STUDY_KEY)), parse(v)));
     if (k === WORLDS) {
       try { const mine = JSON.parse(store.get(WORLDS) ?? '[]'); const theirs = JSON.parse(v); if (Array.isArray(mine) && Array.isArray(theirs)) v = JSON.stringify([...theirs, ...mine.filter((w) => !theirs.some((t) => t.id === w.id))]); } catch { /* theirs as they are */ }
     }
@@ -56,6 +59,7 @@ export async function syncLayout(api, now = Date.now()) {
   if (changedHere || !theirs?.data) {
     // (World's pins added on the other device meanwhile: kept, not overwritten by this one's.)
     if (theirs?.data?.[WORLD] && mine[WORLD]) { const m = mergeWorld(parse(mine[WORLD]), parse(theirs.data[WORLD])); if (m) { store.set(WORLD, JSON.stringify(m)); mine[WORLD] = store.get(WORLD); } }
+    if (theirs?.data?.[STUDY_KEY] && mine[STUDY_KEY]) { store.set(STUDY_KEY, JSON.stringify(mergeStudy(parse(mine[STUDY_KEY]), parse(theirs.data[STUDY_KEY])))); mine[STUDY_KEY] = store.get(STUDY_KEY); }
     const at = Math.max(now, (theirs?.at ?? 0) + 1);
     await api.upload(new File([JSON.stringify({ format: 'command-center-layout', version: 1, at, data: mine }, null, 1)], FILE, { type: 'application/json' }), 'Settings', FOLDER);
     keepState({ hash: hashOf(mine), at, checked: now }); return 'sent';

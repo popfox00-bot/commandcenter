@@ -44,15 +44,18 @@
     if (!c) return null;
     const white = [255, 255, 255]; const black = [0, 0, 0];
     const dark = contrast(white, c) >= contrast(black, c);
-    const surface = dark ? mix(c, white, 0.07) : mix(c, white, 0.7);
+    let surface = dark ? mix(c, white, 0.07) : mix(c, white, 0.7);
     // Soft white or near-black text, or pure white or black on mid tones where that's needed.
     let text = dark ? [232, 234, 238] : [20, 23, 28];
     if (Math.min(contrast(text, c), contrast(text, surface)) < 7) text = dark ? white : black;
+    // (On a mid tone the card, a shade lighter, can leave too little contrast for the text: brought back toward the
+    // background until the text reads at 4.5:1 on it too.)
+    for (let t = dark ? 0.07 : 0.7; contrast(text, parse(toHex(surface))) < 4.5 && t > 0; t -= dark ? 0.01 : 0.05) surface = mix(c, white, Math.max(0, t));
     const border = dark ? mix(c, white, 0.16) : mix(c, black, 0.1);
     // Muted text: as far toward the background as still reads easily (4.5:1 on cards and background).
     let muted = text;
     for (let t = 0.6; t >= 0; t -= 0.05) {
-      const m = mix(text, c, t);
+      const m = parse(toHex(mix(text, c, t))); // (checked as it will be written: rounded to #rrggbb)
       if (contrast(m, c) >= 4.5 && contrast(m, surface) >= 4.5) { muted = m; break; }
     }
     return {

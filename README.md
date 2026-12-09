@@ -1900,21 +1900,85 @@ Kept on this device, and on your others with Saved Files (it's part of your layo
   body's curves, highlights and smoothed edges; the canvas's own drawing where WebGL isn't there.
 ## Law School
 
-**Law School** (Productivity, ⚖️; `web/apps/lawschool/`, for now): the schools you applied to as pins on a map of the
-US, each coloured by its result (pending, accepted, waitlisted, denied), with a count of each. **＋** adds a school (its
-name and state); it's looked up on Wikipedia (and Wikidata) for its picture (made small and kept here), summary, place
-on the map and website, else pinned in the middle of its state. On the whole map, **tap a pin to set its result**;
-**tap a state to zoom in** on it (‹ All states to come back). Zoomed in, **tap a pin for the school**: its result, its
-picture and summary, its admission numbers (acceptance rate, LSAT and GPA 25th / median / 75th: entered from its ABA
-Standard 509 disclosure, which 📊 finds), its 🌐 website and Wikipedia. The zoomed-in card sets its result too, and its
-numbers are filled in from every ABA-approved school's 509 disclosure (2025 entering class: acceptance rate, LSAT and GPA
-percentiles, applications and offers, tuition, scholarships, first-time bar passage), kept in `aba509.js` (from
-OpenLawPrep's cleaned dataset of the ABA's files, MIT; `scripts/build-aba509.mjs`). The school is matched from its name,
-its Wikipedia title and its state ("DU", "CU Boulder", "UCLA"…); **ABA school** picks another, and anything typed over
-a number is kept. The list below the map does the same. The states
-are us-atlas's (public domain, US Census Bureau), drawn in Albers USA and simplified into `us-states.js` by
-`scripts/build-us-states.mjs`; pins use the same projection (`lawschool-core.js`, checked against d3-geo's). Kept on
-this device, and on your others with Saved Files (part of your layout).
+**Law School** (Productivity, ⚖️; `web/apps/lawschool/`) has three tabs at the top (sticky; each its own address:
+`#/lawschool`, `#/lawschool/study`, `#/lawschool/settings`): **Tracker**, **1L Study** and **Settings**.
+
+### Tracker
+
+- **Dashboard**: decisions in (admitted, waitlisted, denied), still waiting (submitted, complete, under review,
+  interview) and admitted; **Coming up**, soonest first: every school's deadlines (seat deposits and others; not a
+  denied or withdrawn school's) and your **key dates** (a FAFSA date to start, March 1, 2027, labelled as a typical
+  school priority date to check, not the federal deadline; add an LSAT retake or anything else, edit or remove them).
+- **Statuses** (nine, each with a colour that white text reads on at 4.5:1 and its own glyph, so status never rests on
+  colour alone): Not Submitted ○, Submitted ↗, Complete ✓, Under Review …, Interview ☎, Waitlisted ⏸, Admitted ★,
+  Denied ✕, Withdrawn ⊘. Setting a decision (admitted, waitlisted, denied) fills in today as its decision date.
+- **The map**: the schools as pins on a map of the US. **＋** adds a school (its name and state); it's looked up on
+  Wikipedia (and Wikidata) for its picture (made small and kept here), summary, place on the map and website, else
+  pinned in the middle of its state. On the whole map, **tap a pin to set its status**; **tap a state to zoom in** (‹ All
+  states to come back). Zoomed in, **tap a pin for the school**: its status; **Decision** (decision date, seat deposit
+  deadline, which is its "Seat deposit" deadline, so reminders keep working; scholarship a year; your net cost estimate;
+  IP and tech program notes); its picture and summary; its admission numbers, filled in from every ABA-approved school's
+  Standard 509 disclosure (2025 entering class: acceptance rate, LSAT and GPA percentiles, applications and offers,
+  tuition, scholarships, first-time bar passage) in `aba509.js` (from OpenLawPrep's cleaned dataset of the ABA's files,
+  MIT; `scripts/build-aba509.mjs`), matched from its name, Wikipedia title and state ("DU", "CU Boulder", "UCLA"…;
+  **ABA school** picks another; anything typed over a number is kept); its deadlines; 🌐 website, 📊 509 disclosure and
+  Wikipedia. The states are us-atlas's (public domain, US Census Bureau), drawn in Albers USA in `us-states.js`.
+- **Compare**: the admitted schools side by side, the biggest scholarship first: scholarship, your net cost, tuition
+  (ABA 509), seat deposit deadline, place, and IP/tech program notes, each editable there.
+- **Data**: `cc.lawschool` = `{ schemaVersion: 2, schools, keyDates }`. Data from the first version is upgraded in place
+  on load (`migrate` in `lawschool-core.js`: every field kept, `accepted` → admitted, `pending` → submitted, new fields
+  empty), with the first version's data kept once, untouched, under `cc.lawschool.v1-backup`. It runs on every load, so
+  data synced over from a device still on the old version reads right too. Kept on this device, and on your others with
+  Saved Files (part of your layout). The assistant's "I got into Yale" sets Admitted; reminders and the Home badge read
+  the deadlines and key dates.
+
+### 1L Study
+
+A daily study game for first year (`study/`): content in `content.js` (read-only), rules in `study-core.js`, progress
+kept apart from the tracker under `cc.lawschool.study` (versioned; migrated in place), so content updates never touch it.
+
+- **Home**: rank and XP (Pre-Law → 0L → Summer Associate → 1L → Law Review → Clerk → Partner, a bar to the next) and the
+  daily streak with freezes (❄: one for every 7 days studied in a row, 2 banked at most; a missed day uses one;
+  America/Denver days); **Daily Docket**, three quests a day, seeded by the date so they're the same all day, drawn with
+  the phase in mind (review flashcards, brief a case, score 80%+ on a subject's quiz, a drill, readiness items…), with a
+  bonus for clearing all three; flashcards due; Continue (the last module); the countdown to orientation (Aug 15, 2027
+  to start; editable in Settings) and this **phase** with its modules: Dec–Feb orientation (and LSAT retake prep),
+  Mar–May the core subjects and case briefing, Jun–Jul writing and exam technique, Aug readiness and rest.
+- **Modules** (each an overview, key concepts, flashcards, a quiz with explanations, practice tasks): How Law School
+  Works (case method, Socratic method, finals and the curve, why 1L grades matter, outlining, IRAC, 2L/3L), The IP Path
+  (patent, copyright, trademark, trade secrets, licensing; the patent bar for prosecution only), Contracts, Torts,
+  Property, Civil Procedure, Criminal Law, Constitutional Law, Legal Research & Writing, Case Briefing and Plain-English
+  Writing: introductory overviews of general, majority rules, not exhaustive doctrine or legal advice.
+- **Flashcards**: Leitner boxes (Flash Cards' `review`): a card you know comes back later and later, one you miss now.
+  **Quizzes**: one question at a time with why; a module is mastered at a 90%+ average over its last 3 quizzes.
+- **Briefs**: a guided template (Facts, Procedural History, Issue, Holding, Reasoning, Rule, Notes), saved and searched
+  across every field. **Cases to brief**: Alice Corp. v. CLS Bank (2014), Andy Warhol Foundation v. Goldsmith (2023),
+  eBay v. MercExchange (2006), then Diamond v. Chakrabarty, Feist v. Rural, KSR v. Teleflex, Campbell v. Acuff-Rose,
+  Marbury v. Madison, Erie v. Tompkins and International Shoe (marked VERIFY in the code): a short summary each and
+  free links to Justia, Cornell LII and Oyez, not the opinions themselves.
+- **Writing drills**: wordy sentences (written for the app) to rewrite at or under a target word count, a live count,
+  a hint each. **Prep books**: Getting to Maybe (Fischl and Paul), 1L of a Ride (McClurg), Legal Writing in Plain
+  English (Garner), with chapters you add as you read, checkboxes and notes. **Readiness**: checklists for money, deciding,
+  work and moving, the school (orientation, academic support, counseling…), and rest.
+- **XP** (one config, `XP` in `study-core.js`): a flashcard session 5, a quiz 10–20 by score, a brief 40, a drill 25, a
+  readiness item or a book chapter 10, a module read 5, the docket 30. **Badges**: first brief, ten briefs, 7/30/100-day
+  streaks, a module mastered, all core subjects mastered, every prep book finished, a docket cleared, 100 cards learned,
+  5 drills, every readiness item. **Stats**: XP each day for 30 days (an inline chart), quiz accuracy by subject, and a
+  12-week streak calendar.
+- **Sync**: part of your layout with Saved Files; two devices' progress is merged, not overwritten (`mergeStudy`: each
+  day's counts the higher, cards by their latest review, briefs by their latest edit, ticks and badges from both; a reset
+  on either wins over what came before it).
+
+### Settings
+
+**Appearance**: System, Light, Dark or Custom (any background colour), for all of Command Center (`theme.js`; text,
+muted text and cards worked out from the background so text reads at 4.5:1 on the background and on cards, rounded
+colours checked, for every colour). In Law School no text sits on the tint (`--idle-bg`), and nothing unavailable is
+faded: a dashed border, muted text and ⊘ instead. **Backup and restore**: Export everything, the tracker only or study
+only as one JSON file (`command-center-lawschool`); Import checks the file, says what's in it, and keeps what was there
+aside (`cc.lawschool.before-import`) before replacing it. **1L Study**: the orientation date and a daily reminder at an
+hour you pick, only on days you haven't studied (with Command Center's reminders on). **Reset study progress** (type
+RESET): clears study progress only, never the tracker.
 
 ## Travel and World Trivia
 
@@ -1963,7 +2027,7 @@ Center: your apps (and what people call them), your Law School schools, World's 
 cards. Actions:
 - open any app, Socials' new post or messages, a Settings card, Home;
 - start a World Trivia game, show a country on the World map;
-- set a Law School school's result ("I got into Yale", "mark CU Boulder as waitlisted"), add a school;
+- set a Law School school's status ("I got into Yale", "mark CU Boulder as waitlisted", "withdrew from …"), add a school;
 - start or cancel a timer, start or stop the stopwatch;
 - work out a sum ("18 percent of 64", "12 times 4 plus 3"; a small parser, no eval);
 - add a note or grocery items, log a Garage fill-up, turn reminders on or off.

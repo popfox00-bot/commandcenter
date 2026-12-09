@@ -33,7 +33,7 @@
 .law-deadlines { display: grid; gap: 6px; }
 .law-dl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .law-dl { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 40px; border-bottom: 1px solid var(--border); }
-.law-dl.past { opacity: .6; text-decoration: line-through; }
+.law-dl.past { color: var(--muted); text-decoration: line-through; } /* (past: muted text, struck through, never faded) */
 .law-dl-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .law-dl-add select, .law-dl-add input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; margin: 0; }
 .law-dl-add input[type=date] { -webkit-appearance: none; appearance: none; min-height: 44px; display: block; }
@@ -42,3 +42,39 @@
 .law-detail .law-status-btns { margin: 2px 0 4px; }
 .law-match { margin: 0; } .law-match select { width: 100%; min-width: 0; }
 .law-detail { min-width: 0; overflow-wrap: anywhere; }
+
+/* Tabs, dashboard, decision fields, comparison. */
+.law-tabs { position: sticky; top: 0; z-index: 5; display: flex; margin-bottom: 12px; background: var(--bg); box-shadow: 0 6px 6px -6px rgb(0 0 0 / .15); }
+.law-tabs .seg { flex: 1; text-align: center; text-decoration: none; color: inherit; }
+.law-body { display: grid; gap: 12px; }
+.law-dot { display: inline-grid; place-items: center; width: 16px; height: 16px; color: #fff; font-size: 10px; line-height: 1; font-weight: 700; }
+.law-dash { display: grid; gap: 8px; }
+.law-dash-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.law-big { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
+.law-big strong { font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.law-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.law-next li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 40px; border-bottom: 1px solid var(--border); }
+.law-next-date { font-weight: 700; font-variant-numeric: tabular-nums; }
+.law-next-what { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.law-keys { display: grid; gap: 8px; }
+.law-keys .law-dl input[type=date] { min-width: 0; max-width: 150px; }
+.law-views { display: flex; } .law-views .seg { flex: 1; }
+.law-status-btns { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.law-decision { display: grid; gap: 6px; }
+.law-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.law-two .field, .law-decision > .field { margin: 0; min-width: 0; }
+.law-two input { width: 100%; min-width: 0; box-sizing: border-box; }
+.law-decision textarea, .law-cmp textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; }
+.law-compare { display: grid; gap: 10px; } .law-compare h2 { margin: 0; }
+.law-cmp-list { display: grid; gap: 12px; }
+.law-cmp { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.law-cmp h3 { margin: 0; font-size: 1rem; }
+.law-cmp-edit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .law-cmp-edit .field { margin: 0; } .law-cmp-edit input { width: 100%; box-sizing: border-box; }
+/* Unavailable buttons in Law School: full-strength muted text with a dashed border and a ⊘ mark, never faded (the
+   app-wide style fades them with opacity). */
+.law-body button:disabled, .law-body .btn:disabled { opacity: 1; color: var(--muted); border-style: dashed; border-color: var(--border); background: transparent; cursor: not-allowed; box-shadow: none; }
+.law-body .btn.primary:disabled { color: var(--muted); border: 1.5px dashed var(--muted); }
+.law-body .btn:disabled::before { content: '⊘ '; }
+/* No text on the tint (--idle-bg) in Law School: the theme works text and muted colours out against the background
+   and cards, not the tint, which on some custom colours falls short. Panels with text use the card colour and a border. */
+.law-body .law-facts > div, .law-body .law-chip { background: var(--surface); border: 1px solid var(--border); }

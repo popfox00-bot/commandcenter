@@ -16,9 +16,9 @@ const top = (q) => { const p = plan(q, ctx); return p.map((x) => ({ sure: x.sure
 test('the examples asked for: trivia, an app, a Law School result', () => {
   assert.deepEqual(top('start world countries trivia'), [{ sure: true, action: { kind: 'trivia', game: 'countries', start: true } }]);
   assert.deepEqual(top('open socials'), [{ sure: true, action: { kind: 'open', app: 'socials', hash: '#/socials' } }]);
-  assert.deepEqual(top('change status in law school to accepted at Santa Clara'), [{ sure: true, action: { kind: 'law-status', school: 's1', status: 'accepted' } }]);
+  assert.deepEqual(top('change status in law school to accepted at Santa Clara'), [{ sure: true, action: { kind: 'law-status', school: 's1', status: 'admitted' } }]);
   assert.deepEqual(top('mark cu boulder as waitlisted')[0].action, { kind: 'law-status', school: 's4', status: 'waitlist' });
-  assert.deepEqual(top('I got into Yale')[0].action, { kind: 'law-status', school: 's3', status: 'accepted' });
+  assert.deepEqual(top('I got into Yale')[0].action, { kind: 'law-status', school: 's3', status: 'admitted' });
 });
 
 test('more actions: timer, stopwatch, sums, notes, groceries, fill-ups, reminders, the map, Settings, Socials', () => {

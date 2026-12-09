@@ -39,25 +39,25 @@ test('Law School: schools pinned from Wikipedia; a result set on the whole map; 
   await page.locator('.law-state').first().waitFor(); assert.equal(await page.locator('.law-state').count(), 51);
   const add = async (name, state) => { await page.getByRole('button', { name: 'Add a school' }).click(); await page.getByLabel('School name').fill(name); await page.getByLabel('State', { exact: true }).selectOption(state); await page.getByRole('button', { name: 'Add school' }).click(); await page.getByText(`Found ${name} on Wikipedia.`).waitFor(); };
   await add('University of Colorado Law School', 'CO'); await add('Yale Law School', 'CT');
-  // Pinned where Wikipedia says (Boulder: in Colorado's shape's box), both pending.
-  assert.match(await page.getByLabel('Results').textContent(), /2 pending.*0 accepted/);
+  // Pinned where Wikipedia says (Boulder: in Colorado's shape's box), both submitted.
+  assert.match(await page.getByLabel('Results').textContent(), /^\S*2 submitted$/);
   const pin = (name, status) => page.locator(`.law-pin[aria-label="${name}: ${status}"]`);
-  const co = await page.locator('path[data-state="CO"]').boundingBox(); const cu = await pin('University of Colorado Law School', 'Pending').boundingBox();
+  const co = await page.locator('path[data-state="CO"]').boundingBox(); const cu = await pin('University of Colorado Law School', 'Submitted').boundingBox();
   assert.ok(cu.x > co.x && cu.x < co.x + co.width && cu.y > co.y && cu.y < co.y + co.height, 'CU in Colorado');
   // On the whole map: a pin's result set.
-  await pin('Yale Law School', 'Pending').click();
-  await page.getByRole('group', { name: 'Result' }).getByRole('button', { name: 'Accepted' }).click();
-  await page.getByText('Yale Law School: Accepted.').waitFor(); await pin('Yale Law School', 'Accepted').waitFor();
-  assert.match(await page.getByLabel('Results').textContent(), /1 pending.*1 accepted/);
+  await pin('Yale Law School', 'Submitted').click();
+  await page.getByRole('group', { name: 'Result' }).getByRole('button', { name: 'Admitted' }).click();
+  await page.getByText('Yale Law School: Admitted.').waitFor(); await pin('Yale Law School', 'Admitted').waitFor();
+  assert.match(await page.getByLabel('Results').textContent(), /1 submitted.*1 admitted/);
   // A state tapped: zoomed in (its pins only); a pin there: the school (picture, summary, admissions, website).
   await page.locator('path[data-state="CO"]').click({ position: { x: 8, y: 8 } });
   await page.getByRole('heading', { name: 'Colorado', exact: true }).waitFor();
   assert.equal(await page.locator('.law-pin').count(), 1);
   const vb = (await page.locator('.law-map').getAttribute('viewBox')).split(' ').map(Number); assert.ok(vb[2] < 400, `zoomed: ${vb}`);
-  await pin('University of Colorado Law School', 'Pending').locator('circle').last().click(); // (the pin itself, not its name beside it)
+  await pin('University of Colorado Law School', 'Submitted').locator('circle').last().click(); // (the pin itself, not its name beside it)
   const card = page.getByRole('region', { name: 'University of Colorado Law School' }); await card.waitFor();
   assert.match(await card.locator('.law-img').getAttribute('src'), /^data:image\/jpeg/);
-  assert.match(await card.textContent(), /University of Colorado Law SchoolPending.*is a law school\..*Admissions/);
+  assert.match(await card.textContent(), /University of Colorado Law School↗ Submitted.*is a law school\..*Admissions/);
   assert.equal(await card.getByRole('link', { name: '🌐 Website' }).getAttribute('href'), 'https://www.colorado.edu/law');
   // Its ABA 509 numbers filled in (the University of Colorado's, 2025 entering class); its result set here too.
   assert.equal(await card.getByLabel('University of Colorado Law School accept').inputValue(), '27.56');
@@ -73,7 +73,7 @@ test('Law School: schools pinned from Wikipedia; a result set on the whole map; 
   await page.getByRole('button', { name: '‹ All states' }).click(); await page.getByRole('heading', { name: 'Your law schools' }).waitFor();
   // Kept after a reload.
   await page.reload(); await page.getByRole('heading', { name: 'Your law schools' }).waitFor();
-  await pin('Yale Law School', 'Accepted').waitFor();
+  await pin('Yale Law School', 'Admitted').waitFor();
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('cc.lawschool')).schools.find((s) => s.state === 'CO').stats); assert.equal(kept.accept, '22'); assert.equal(kept.lsat50, '165');
   assert.deepEqual(errors, []);
   await context.close();

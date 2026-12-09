@@ -3,8 +3,21 @@
 // with their status, and what Wikipedia says about a school (its summary, picture, place on the map and website).
 
 export const KEY = 'cc.lawschool';
-export const STATUSES = [['pending', 'Pending', '#8a8f98'], ['accepted', 'Accepted', '#16a34a'], ['waitlist', 'Waitlisted', '#d97706'], ['denied', 'Denied', '#dc2626']];
-export const statusOf = (id) => STATUSES.find((s) => s[0] === id) ?? STATUSES[0];
+export const BACKUP_KEY = 'cc.lawschool.v1-backup'; // (the data as it was before the first upgrade, kept untouched)
+export const SCHEMA = 2;
+// [id, label, colour (white text on it at 4.5:1 or more), glyph (so a status never rests on colour alone)]
+export const STATUSES = [
+  ['not-submitted', 'Not Submitted', '#57534e', '○'], ['submitted', 'Submitted', '#4b5563', '↗'], ['complete', 'Complete', '#0e7490', '✓'],
+  ['review', 'Under Review', '#1d4ed8', '…'], ['interview', 'Interview', '#6d28d9', '☎'], ['waitlist', 'Waitlisted', '#b45309', '⏸'],
+  ['admitted', 'Admitted', '#15803d', '★'], ['denied', 'Denied', '#b91c1c', '✕'], ['withdrawn', 'Withdrawn', '#44403c', '⊘'],
+];
+export const statusOf = (id) => STATUSES.find((s) => s[0] === id) ?? STATUSES[1];
+// (The first version's four: what each is now. Applied on every load, so data from a device still on the old version,
+// synced over, comes in right too.)
+const OLD_STATUS = { pending: 'submitted', accepted: 'admitted', waitlist: 'waitlist', denied: 'denied' };
+/** Decisions in (a result), still out (applied, waiting), or neither (not sent, withdrawn). */
+export const DECIDED = ['admitted', 'waitlist', 'denied'];
+export const WAITING = ['submitted', 'complete', 'review', 'interview'];
 
 // ---- Albers USA (d3-geo's geoAlbersUsa, scale 1300, translate [487.5, 305]) ----
 const RAD = Math.PI / 180;
@@ -29,11 +42,78 @@ export function project(lon, lat) {
 // ---- schools ----
 /** A school you add: { id, name, state, lon, lat, status, notes, wiki, website, image, stats }. */
 export function newSchool({ name, state }, id = `s${Date.now().toString(36)}`) {
-  return { id, name: String(name).trim(), state, lon: null, lat: null, status: 'pending', notes: '', wiki: null, website: '', image: '', stats: { accept: '', lsat25: '', lsat50: '', lsat75: '', gpa25: '', gpa50: '', gpa75: '' } };
+  return { id, name: String(name).trim(), state, lon: null, lat: null, status: 'submitted', notes: '', wiki: null, website: '', image: '', stats: { accept: '', lsat25: '', lsat50: '', lsat75: '', gpa25: '', gpa50: '', gpa75: '' }, deadlines: [], ...SCHOOL_FIELDS };
 }
-export const loadSchools = (raw) => (raw && Array.isArray(raw.schools) ? raw : { schools: [] });
-/** A count of each status: { pending, accepted, waitlist, denied }. */
-export const tally = (schools) => Object.fromEntries(STATUSES.map(([id]) => [id, schools.filter((s) => (s.status ?? 'pending') === id).length]));
+// (Added in schema 2: the decision's date, the scholarship (a year), what it would cost you, IP and tech programs.)
+const SCHOOL_FIELDS = { decisionDate: '', scholarship: '', netCost: '', programNotes: '' };
+// (Dates for the dashboard that aren't one school's: FAFSA, an LSAT retake once you log one.)
+// VERIFY: March 1 is a common school priority date for financial aid, not the federal FAFSA deadline: check each school.
+export const DEFAULT_KEY_DATES = [{ id: 'fafsa', label: 'FAFSA (typical school priority date: check each school)', date: '2027-03-01' }];
+
+/**
+ * The tracker's data, whatever version it was saved in, as the current one: { schemaVersion, schools, keyDates }.
+ * Nothing is dropped: every field a school had is kept; old statuses are renamed; new fields start empty. Safe to run
+ * on data that's already current (it changes nothing then).
+ */
+export function migrate(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const schools = (Array.isArray(src.schools) ? src.schools : []).filter((x) => x && typeof x === 'object').map((x) => {
+    const sc = { ...SCHOOL_FIELDS, ...x };
+    sc.status = OLD_STATUS[x.status] ?? (STATUSES.some((t) => t[0] === x.status) ? x.status : 'submitted');
+    sc.deadlines = Array.isArray(x.deadlines) ? x.deadlines : [];
+    return sc;
+  });
+  const keyDates = Array.isArray(src.keyDates) ? src.keyDates : (src.schemaVersion >= 2 ? [] : DEFAULT_KEY_DATES.map((d) => ({ ...d })));
+  return { ...src, schemaVersion: SCHEMA, schools, keyDates };
+}
+/** Whether stored data needs upgrading (and its first-version copy keeping). */
+export const needsMigration = (raw) => !!raw && typeof raw === 'object' && (raw.schemaVersion ?? 1) < SCHEMA;
+export const loadSchools = (raw) => migrate(raw);
+/**
+ * The tracker's data from `store` (lib/dom.js's), upgraded if it was saved by an older version: the old copy kept once,
+ * under BACKUP_KEY, before the upgrade is written back.
+ */
+export function loadTracker(store) {
+  const raw = store.json(KEY, null);
+  if (needsMigration(raw)) { if (store.get(BACKUP_KEY) == null) store.set(BACKUP_KEY, JSON.stringify(raw)); store.set(KEY, JSON.stringify(migrate(raw))); }
+  return migrate(raw);
+}
+/** A count of each status: { 'not-submitted': n, submitted: n, … }. */
+export const tally = (schools) => Object.fromEntries(STATUSES.map(([id]) => [id, schools.filter((s) => statusOf(s.status)[0] === id).length]));
+
+// ---- the dashboard ----
+/** Decisions received (admitted, waitlisted, denied) and still pending (applied, no decision yet). */
+export function decisions(schools) {
+  return { received: schools.filter((s) => DECIDED.includes(s.status)).length, pending: schools.filter((s) => WAITING.includes(s.status)).length };
+}
+/** A school's seat deposit deadline (its earliest "Seat deposit" deadline), or ''. */
+export const depositOf = (sc) => [...(sc.deadlines ?? [])].filter((d) => /deposit/i.test(d.label)).sort((a, b) => a.date.localeCompare(b.date))[0]?.date ?? '';
+/** Set (or clear, with '') a school's seat deposit deadline: its "Seat deposit" deadline changed, added or removed. */
+export function setDeposit(sc, date) {
+  const list = sc.deadlines ?? (sc.deadlines = []); const i = list.findIndex((d) => d.label === 'Seat deposit');
+  if (!date) { if (i >= 0) list.splice(i, 1); return sc; }
+  if (i >= 0) list[i] = { ...list[i], date }; else list.push({ id: `d${Date.now().toString(36)}`, label: 'Seat deposit', date });
+  return sc;
+}
+/**
+ * What's coming up, soonest first, from `today` ('YYYY-MM-DD') on: each school's deadlines (not a withdrawn or denied
+ * school's) and the key dates. → [{ date, label, school (its name, or '') , id }].
+ */
+export function upcoming(data, today) {
+  const out = [];
+  for (const sc of data.schools ?? []) { if (['withdrawn', 'denied'].includes(sc.status)) continue; for (const d of sc.deadlines ?? []) if (d.date >= today) out.push({ id: `${sc.id}:${d.id}`, date: d.date, label: d.label, school: sc.name }); }
+  for (const d of data.keyDates ?? []) if (d.date && d.date >= today) out.push({ id: `key:${d.id}`, date: d.date, label: d.label, school: '' });
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label));
+}
+const num = (v) => { const n = Number(String(v ?? '').replace(/[$,\s]/g, '')); return String(v ?? '').trim() && Number.isFinite(n) ? n : null; };
+/**
+ * The admitted schools side by side: [{ school, scholarship, netCost, tuition, place, programNotes }], the biggest
+ * scholarship first. Tuition from its ABA 509 numbers (`abaFor(school)`), the rest as you entered it.
+ */
+export function compare(schools, abaFor = () => null) {
+  return schools.filter((s) => s.status === 'admitted').map((s) => { const a = abaFor(s); return { school: s, scholarship: num(s.scholarship), netCost: num(s.netCost), tuition: a ? { in: a.tuition, out: a.tuitionOut } : null, place: a ? `${a.city}, ${s.state}` : s.state, programNotes: s.programNotes ?? '' }; })
+    .sort((x, y) => (y.scholarship ?? -1) - (x.scholarship ?? -1) || x.school.name.localeCompare(y.school.name));
+}
 /** Where to look up a school's official numbers (its ABA Standard 509 disclosure). */
 export const disclosureSearch = (name) => `https://www.google.com/search?q=${encodeURIComponent(`${name} ABA 509 required disclosure`)}`;
 

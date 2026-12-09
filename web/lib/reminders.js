@@ -43,6 +43,22 @@ export function remindersFrom({ get, now = Date.now(), prefs = settings(), sched
         out.push({ id: `law:${s.id}:${d.id}:day`, at, title: `⚖️ ${d.label} today: ${s.name}`, body: `Due today, ${dayOf(at)}`, url: '#/lawschool' });
       }
     }
+    // (Its key dates too: FAFSA, an LSAT retake.)
+    for (const d of get('cc.lawschool')?.keyDates ?? []) {
+      const at = Date.parse(`${d.date}T09:00:00`); if (!Number.isFinite(at)) continue;
+      if (ahead) out.push({ id: `law:key:${d.id}:${d.date}:ahead`, at: at - ahead, title: `⚖️ ${d.label}`, body: `${dayOf(at)} (in ${Math.round(ahead / DAY)} days)`, url: '#/lawschool' });
+      out.push({ id: `law:key:${d.id}:${d.date}:day`, at, title: `⚖️ ${d.label} today`, body: dayOf(at), url: '#/lawschool' });
+    }
+    // (1L Study: a nudge at the hour you chose, on a day nothing's been studied yet.)
+    const st = get('cc.lawschool.study'); const rem = st?.settings?.reminder;
+    if (rem?.on) {
+      const hour = Math.min(23, Math.max(0, Number(rem.hour) || 19));
+      for (let k = 0; k < 2; k++) {
+        const d = new Date(now); d.setDate(d.getDate() + k); d.setHours(hour, 0, 0, 0);
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (!st.days?.[day]?.xp) out.push({ id: `law:study:${day}`, at: d.getTime(), title: '⚖️ 1L Study', body: 'Today\'s docket is waiting: a few minutes keeps your streak going.', url: '#/lawschool/study' });
+      }
+    }
   }
   // (Parking: the meter, 10 minutes before it runs out and when it does.)
   if (prefs.parking) {

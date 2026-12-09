@@ -62,7 +62,9 @@ export function sum(text) {
   try { const v = expr(); if (i !== t.length || !Number.isFinite(v)) return null; return Math.round(v * 1e8) / 1e8; } catch { return null; }
 }
 
-const STATUS_WORDS = [['accepted', /\b(accepted|accept|admitted|got in|got into)\b/], ['denied', /\b(denied|deny|rejected|reject|declined|turned down)\b/], ['waitlist', /\b(waitlisted|wait listed|waitlist|wait list|waiting list|deferred)\b/], ['pending', /\b(pending|no decision|undecided)\b/]];
+// (Law School's statuses, as said. Order matters: "withdrew" before "submitted", "interview" before the rest.)
+const STATUS_WORDS = [['admitted', /\b(accepted|accept|admitted|admit|got in|got into)\b/], ['denied', /\b(denied|deny|rejected|reject|declined|turned down)\b/], ['waitlist', /\b(waitlisted|wait listed|waitlist|wait list|waiting list|deferred)\b/], ['withdrawn', /\b(withdrawn|withdrew|withdraw)\b/], ['interview', /\b(interview|interviewed|interviewing)\b/], ['review', /\b(under review|in review)\b/], ['complete', /\b(complete|completed)\b/], ['submitted', /\b(submitted|pending|no decision|undecided|applied)\b/], ['not-submitted', /\b(not submitted|unsubmitted|haven't applied)\b/]];
+export const STATUS_LABEL = { 'not-submitted': 'Not Submitted', submitted: 'Submitted', complete: 'Complete', review: 'Under Review', interview: 'Interview', waitlist: 'Waitlisted', admitted: 'Admitted', denied: 'Denied', withdrawn: 'Withdrawn' };
 const UNIT = { second: 1, sec: 1, minute: 60, min: 60, hour: 3600, hr: 3600 };
 
 /**
@@ -86,7 +88,7 @@ export function understand(text, ctx) {
   const status = STATUS_WORDS.find(([, re]) => re.test(t))?.[0];
   if (ctx.schools?.length && status) {
     const s = bestOf(t.replace(/\blaw school\b/g, ' '), ctx.schools.map((x) => ({ ...x, names: [x.name, x.name.replace(/\b(law school|school of law|college of law|law)\b/gi, '').trim()].filter(Boolean) })), 0.6);
-    if (s) push({ kind: 'law-status', school: s.item.id, status }, `Law School: ${s.item.name} → ${{ accepted: 'Accepted', denied: 'Denied', waitlist: 'Waitlisted', pending: 'Pending' }[status]}`, 0.55 + 0.35 * s.score + (has(t, /\b(status|law school|result|change|set|mark|update|got)\b/) ? 0.1 : 0));
+    if (s) push({ kind: 'law-status', school: s.item.id, status }, `Law School: ${s.item.name} → ${STATUS_LABEL[status]}`, 0.55 + 0.35 * s.score + (has(t, /\b(status|law school|result|change|set|mark|update|got)\b/) ? 0.1 : 0));
   }
   {
     const m = /\badd (?:a )?(?:law )?school (.+?)(?: in ([a-z ]+?))?(?: to law school)?$/.exec(t) ?? /\badd (.+?) to (?:my )?law schools?$/.exec(t);

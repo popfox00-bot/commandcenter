@@ -366,7 +366,11 @@ detail, then solves for settings using an exact copy of the renderer's color mat
 GPU in the tests):
 - a darker photo is brightened part of the way, without newly clipping highlights; a bright photo is
   never darkened for it;
-- large bright areas are recovered and large dark areas opened up;
+- large bright areas with detail are recovered and large dark areas opened up;
+- a white background (a product shot, a studio wall, a page, a screenshot: bright, colourless and even, no
+  more than 0.025 from the pixels around it) stays white: it isn't counted as highlights to recover or as
+  blown out, and the final settings are eased (highlights, a lower exposure, the black point) until it's no
+  more than 0.01 darker, and a white balance shift that would tint it is halved;
 - haze gets its black point back and a flat photo some contrast, except where a big even backdrop
   explains the flatness;
 - a color cast in gray areas is corrected about halfway, so a golden hour stays golden;

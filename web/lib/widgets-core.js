@@ -5,7 +5,7 @@
 import { status, upcoming } from '../apps/bills/bills-core.js';
 import { dueText } from '../apps/plants/plants-core.js';
 import { nextMeal, loadMeals } from '../apps/meals/meals-core.js';
-import { minutesOn, streak, loadFocus, fmtMin, leftOf } from '../apps/focus/focus-core.js';
+import { minutesOn, streak, loadFocus, fmtMin, leftOf, dayKey } from '../apps/focus/focus-core.js';
 import { scheduleOf, nameOf } from '../apps/garage/garage-core.js';
 import { monthSummary, monthOf, money, emptyBudget } from '../apps/budget/budget-core.js';
 
@@ -37,7 +37,7 @@ export function widgets(get, now = Date.now(), off = []) {
     return { id: 'meals', app: 'meals', title: m.meal === 'dinner' ? 'Tonight' : m.meal === 'lunch' ? 'Lunch' : 'Breakfast', value: m.name, lines: [], hash: '#/meals', tone: '' };
   });
   if (!skip.has('focus')) safe(() => {
-    const raw = get('cc.focus'); if (!raw) return null; const f = loadFocus(raw); const min = minutesOn(f.log); const run = f.run && leftOf(f.run, now) > 0;
+    const raw = get('cc.focus'); if (!raw) return null; const f = loadFocus(raw); const min = minutesOn(f.log, dayKey(now)); const run = f.run && leftOf(f.run, now) > 0;
     if (!min && !run) return null; const st = streak(f.log, now);
     return { id: 'focus', app: 'focus', title: 'Focus', value: run ? (f.run.phase === 'focus' ? 'Focusing now' : 'On a break') : fmtMin(min), lines: [run && min ? `${fmtMin(min)} today` : '', st > 1 ? `${st}-day streak` : ''].filter(Boolean), hash: '#/focus', tone: 'ok' };
   });

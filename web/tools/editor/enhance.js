@@ -4,6 +4,8 @@
 // is checked against what it will actually do: e.g. exposure is solved so the photo's middle tone
 // lands part of the way to a pleasant brightness, without clipping more highlights than before.
 // Everything is capped small: the photo keeps its own character (a night shot stays a night shot).
+// A white background (a product shot, a studio wall, a page, a screenshot: bright, colourless and even) stays
+// white: it has no detail to recover, so highlight recovery and lowering the exposure only turn it gray.
 
 /** Tunable targets and caps, in one place. Brightness values are 0..1 (display gamma). */
 export const ENHANCE = Object.freeze({
@@ -27,6 +29,10 @@ export const ENHANCE = Object.freeze({
   sharpness: 0.12,     // a little sharpening for every photo...
   sharpnessSoft: 0.2,  // ...more for a soft one
   definition: 0.07,    // local contrast, more (0.14) for a flat-looking one
+  whiteLuma: 0.85,     // white background: at least this bright...
+  whiteChroma: 0.08,   // ...this colourless...
+  whiteFlat: 0.025,    // ...and this even (most from its neighbours)
+  whiteKeep: 0.01,     // ...and with the settings it may get at most this much darker
 });
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -62,13 +68,30 @@ export function simulate(r, g, b, a) {
   return c.map((v) => clamp(v, 0, 1));
 }
 
-/** Up to `max` pixels of an RGBA buffer, evenly spread, as 0..1 triples. */
-function samplePixels(rgba, max = 5000) {
+/** Up to `max` pixels of an RGBA buffer, evenly spread, as 0..1 triples; `at` gets each one's pixel index. */
+function samplePixels(rgba, max = 5000, at = []) {
   const n = rgba.length / 4;
   const step = Math.max(1, Math.floor(n / max));
   const out = [];
-  for (let i = 0; i < n; i += step) out.push([rgba[i * 4] / 255, rgba[i * 4 + 1] / 255, rgba[i * 4 + 2] / 255]);
+  for (let i = 0; i < n; i += step) { out.push([rgba[i * 4] / 255, rgba[i * 4 + 1] / 255, rgba[i * 4 + 2] / 255]); at.push(i); }
   return out;
+}
+
+/**
+ * Which samples are white background: bright, colourless, and (with the image's size known) even, no more than
+ * `whiteFlat` from each pixel around it (one and two pixels away), so a white shirt's folds or a bright cloud's
+ * texture don't count.
+ */
+const NEAR = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 2], [-2, 2], [2, -2], [-2, -2], [2, 0], [-2, 0], [0, 2], [0, -2]];
+function whiteBackground(rgba, w, h, samples, at, cfg = ENHANCE) {
+  const Lp = (i) => luma(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]) / 255;
+  return samples.map(([r, g, b], k) => {
+    const l = luma(r, g, b); if (l < cfg.whiteLuma || Math.max(r, g, b) - Math.min(r, g, b) > cfg.whiteChroma) return false;
+    if (!w || !h) return true;
+    const i = at[k]; const x = i % w; const y = Math.floor(i / w);
+    for (const [dx, dy] of NEAR) { const nx = x + dx; const ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue; if (Math.abs(Lp(ny * w + nx) - l) > cfg.whiteFlat) return false; }
+    return true;
+  });
 }
 
 /** Brightness percentiles and shares of the samples after adjustments `a`. */
@@ -100,16 +123,19 @@ function localContrast(rgba, w, h) {
  * Returns every adjustment it manages (so running it again replaces, never stacks), rounded to 0.01.
  */
 export function autoAdjust(rgba, w = 0, h = 0) {
-  const samples = samplePixels(rgba);
+  const where = []; const samples = samplePixels(rgba, 5000, where);
   if (!samples.length) return {};
   const cfg = ENHANCE;
+  const white = whiteBackground(rgba, w, h, samples, where, cfg);
+  const whiteShare = white.filter(Boolean).length / samples.length;
   const a = { exposure: 0, brilliance: 0, highlights: 0, shadows: 0, contrast: 0, brightness: 0, blackPoint: 0, saturation: 0, vibrance: 0, warmth: 0, tint: 0, sharpness: 0, definition: 0, noise: 0, vignette: 0 };
   const base = measure(samples, a);
   const L0 = samples.map(([r, g, b]) => luma(r, g, b));
   const shareOf = (f) => L0.filter(f).length / L0.length;
 
   // Highlights and shadows: recover bright areas, open up dark ones, in proportion to how much there is.
-  const hiMass = shareOf((v) => v >= cfg.hiStart);
+  // (Bright areas with detail only: a white background has none to bring back.)
+  const hiMass = L0.filter((v, i) => v >= cfg.hiStart && !white[i]).length / L0.length;
   if (hiMass >= cfg.hiShare) a.highlights = -clamp(0.1 + hiMass * 1.2, 0.1, 0.4);
   const loMass = shareOf((v) => v <= cfg.loEnd);
   if (loMass >= cfg.loShare) a.shadows = clamp(0.08 + loMass * 0.7, 0.08, 0.35);
@@ -153,7 +179,11 @@ export function autoAdjust(rgba, w = 0, h = 0) {
     for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (at(mid).p50 < goal) lo = mid; else hi = mid; }
     e = (lo + hi) / 2;
     for (let i = 0; i < 10 && e > 0 && newlyClipped(e) > cfg.clipSlack; i++) e *= 0.7;
-  } else if (base.clip >= cfg.blown) e = -Math.min(0.15, base.clip * 2);
+  } else {
+    // (Blown out: what's clipped that isn't white background, a washed-out face or sky with its detail gone.)
+    const blown = samples.filter((c, i) => !white[i] && luma(...c) >= 0.995).length / samples.length;
+    if (blown >= cfg.blown) e = -Math.min(0.15, blown * 2);
+  }
   a.exposure = e;
   // A dark photo that exposure alone can't lift far enough (capped): a gentle midtone lift on top,
   // which never clips.
@@ -193,11 +223,26 @@ export function autoAdjust(rgba, w = 0, h = 0) {
   // Detail: a little sharpening and definition, a little more for a soft or flat-looking photo; a dark
   // photo being brightened gets light noise reduction instead of extra sharpening.
   const lc = localContrast(rgba, w, h);
-  const soft = lc != null && lc < 0.02;
+  const soft = lc != null && lc < 0.02 && whiteShare < 0.3; // (a white background is even, not soft)
   const lifting = a.exposure > 0.15 && base.p50 < 0.3;
   a.noise = lifting ? clamp((0.3 - base.p50) * 0.8, 0.05, 0.2) : 0;
   a.sharpness = lifting ? cfg.sharpness / 2 : soft ? cfg.sharpnessSoft : cfg.sharpness;
   a.definition = soft ? cfg.definition * 2 : cfg.definition;
+
+  // White background kept white: through the settings it mustn't get darker, nor take on a colour. What darkens it
+  // (highlights down, exposure down) is eased off until it doesn't; a white balance shift that tints it, halved.
+  if (whiteShare >= 0.05) {
+    const whites = samples.filter((c, i) => white[i]);
+    const drop = (adj) => whites.reduce((t, [r, g, b]) => t + luma(r, g, b) - luma(...simulate(r, g, b, adj)), 0) / whites.length;
+    const tinted = (adj) => whites.reduce((t, [r, g, b]) => { const c = simulate(r, g, b, adj); return t + Math.max(...c) - Math.min(...c) - (Math.max(r, g, b) - Math.min(r, g, b)); }, 0) / whites.length;
+    for (let i = 0; i < 8 && drop(a) > cfg.whiteKeep; i++) {
+      if (a.highlights < 0) a.highlights = a.highlights * 0.5 > -0.02 ? 0 : a.highlights * 0.5;
+      else if (a.exposure < 0) a.exposure = a.exposure * 0.5 > -0.02 ? 0 : a.exposure * 0.5;
+      else if (a.blackPoint > 0) a.blackPoint *= 0.5;
+      else break;
+    }
+    for (let i = 0; i < 4 && tinted(a) > 0.02; i++) { a.warmth *= 0.5; a.tint *= 0.5; }
+  }
 
   return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, r2(v)]));
 }

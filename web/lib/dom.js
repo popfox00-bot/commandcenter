@@ -28,7 +28,7 @@ export function css(url) {
 export const cssReady = () => Promise.all(sheets.values());
 
 export function fill(node, ...kids) {
-  node.replaceChildren(...kids.flat().filter((c) => c != null && c !== false));
+  node.replaceChildren(...kids.flat(Infinity).filter((c) => c != null && c !== false));
   return node;
 }
 
@@ -43,7 +43,8 @@ export function el(tag, attrs = {}, ...children) {
     else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
     else node.setAttribute(k, v === true ? '' : v);
   }
-  for (const c of children.flat()) if (c != null && c !== false) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  // (Lists inside lists, at any depth, are spread out: never shown as "[object HTMLElement]".)
+  for (const c of children.flat(Infinity)) if (c != null && c !== false) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return node;
 }
 

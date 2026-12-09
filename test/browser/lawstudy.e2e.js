@@ -78,6 +78,10 @@ test('1L Study: the docket (the same after a reload), a quiz all right (XP, the 
   await page.reload(); await page.getByRole('region', { name: 'Daily Docket' }).waitFor();
   assert.deepEqual(await page.getByRole('region', { name: 'Daily Docket' }).locator('.ls-quest-text > span:first-child').allTextContents(), quests, 'the same docket after a reload');
   assert.match(page.url(), /#\/lawschool\/study$/);
+  // A module's key concepts: each term and its explanation (not "[object HTMLElement]").
+  await page.getByRole('button', { name: /How Law School Works/ }).first().click();
+  await page.getByText('Key concepts').waitFor(); assert.equal(await page.locator('.ls-concepts dt').count(), 8); assert.doesNotMatch(await page.locator('.ls-concepts').textContent(), /\[object/);
+  await page.locator('.ls-back').click();
   // The docket's quiz: answered all right.
   await page.getByRole('region', { name: 'Daily Docket' }).getByRole('button', { name: /^Go: Score 80%/ }).click();
   const quiz = page.locator('.ls-quiz'); await quiz.waitFor();

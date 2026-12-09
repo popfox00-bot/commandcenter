@@ -44,7 +44,8 @@
 .law-detail { min-width: 0; overflow-wrap: anywhere; }
 
 /* Tabs, dashboard, decision fields, comparison. */
-.law-tabs { position: sticky; top: 0; z-index: 5; display: flex; margin-bottom: 12px; background: var(--bg); box-shadow: 0 6px 6px -6px rgb(0 0 0 / .15); }
+.law-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; margin-bottom: 12px; background: var(--bg); box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 var(--bg), 0 6px 6px -6px rgb(0 0 0 / .15); }
+/* (Stuck at the top, it sits below the phone's status bar (the clock, the battery), the strip behind that filled.) */
 .law-tabs .seg { flex: 1; text-align: center; text-decoration: none; color: inherit; }
 .law-body { display: grid; gap: 12px; }
 .law-dot { display: inline-grid; place-items: center; width: 16px; height: 16px; color: #fff; font-size: 10px; line-height: 1; font-weight: 700; }

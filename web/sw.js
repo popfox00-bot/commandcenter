@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "f5835c5d1315",
+  "version": "8c59b8f56f5c",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -965,7 +965,7 @@ const PRECACHE = {
     "lib/voice-features.js": "9b12fbd4b4f0",
     "lib/voice-profile.js": "c562de3b91df",
     "lib/webp.js": "dea5bee138b1",
-    "lib/widgets-core.js": "ec49ae772975",
+    "lib/widgets-core.js": "c9c0936f4939",
     "lib/worker-api.js": "a546bf07e5f1",
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
@@ -992,7 +992,7 @@ const PRECACHE = {
     "tools/editor/cleanup-worker.js": "df1245cf9c39",
     "tools/editor/cleanup.js": "e3e4b8c35a06",
     "tools/editor/editor.js": "85730ca07fd1",
-    "tools/editor/enhance.js": "fefb56d33ac5",
+    "tools/editor/enhance.js": "d847e8582616",
     "tools/editor/expand-ui.js": "bd11bb66934a",
     "tools/editor/expand-worker.js": "3422aff5ff75",
     "tools/editor/expand.js": "8bef923dc7b8",
@@ -1108,8 +1108,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "b348d24cea7d",
-    "version.js": "9bd2fc91425e"
+    "version-now.js": "a8a5b3f54d15",
+    "version.js": "19061c780d53"
   },
   "lazy": {
     "version": "a3513d30d414",

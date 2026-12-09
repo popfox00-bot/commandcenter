@@ -213,7 +213,7 @@ test('sports live stats: a scoreboard\'s live game (score, clock, situation, lea
   assert.deepEqual(S.statRows([{ abbr: 'A', home: false, stats: [{ label: 'Shots', value: '5' }] }, { abbr: 'B', home: true, stats: [] }], 'hockey'), [{ label: 'Shots', away: '5', home: '–' }]);
   assert.deepEqual(S.statRows([], 'football'), []);
   // Nothing there (a game ESPN has no box score for yet): empty, not an error.
-  assert.deepEqual(S.parseSummary({}), { situation: null, leaders: [], teams: [], winProb: null, at: S.parseSummary({}).at });
+  const empty = S.parseSummary({}); assert.deepEqual(empty, { situation: null, leaders: [], teams: [], winProb: null, at: empty.at }); // (read once: two calls can land a millisecond apart)
 });
 
 test('sports, a game\'s leaders side by side (Points, Rebounds, Assists: each team\'s), and its score by period', () => {

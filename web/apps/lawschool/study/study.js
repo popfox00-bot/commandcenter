@@ -100,7 +100,7 @@ export function mount(host) {
         el('h2', { text: `${m.icon} ${m.title}` }),
         el('p', { text: m.overview }),
         st.read[m.id] ? el('p', { class: 'small muted', text: '✓ Read' }) : el('button', { type: 'button', class: 'btn', text: `I've read this (+${XP.read} XP)`, onclick: () => { st.read[m.id] = Date.now(); earned('read', { xp: XP.read }); draw(); } })),
-      el('section', { class: 'card' }, el('h3', { class: 'ls-sub', text: 'Key concepts' }), el('dl', { class: 'ls-concepts' }, m.concepts.map(([t, d]) => [el('dt', { text: t }), el('dd', { text: d })]))),
+      el('section', { class: 'card' }, el('h3', { class: 'ls-sub', text: 'Key concepts' }), el('dl', { class: 'ls-concepts' }, m.concepts.flatMap(([t, d]) => [el('dt', { text: t }), el('dd', { text: d })]))),
       el('section', { class: 'card ls-mod-actions' },
         el('button', { type: 'button', class: 'btn primary', text: `Flashcards (${due.length} to review)`, disabled: !due.length, onclick: () => go({ name: 'cards', list: due.map((c) => c.id), from: { name: 'module', id: m.id } }) }),
         el('button', { type: 'button', class: 'btn primary', text: `Quiz (${m.quiz.length} questions)`, onclick: () => go({ name: 'quiz', id: m.id }) }),

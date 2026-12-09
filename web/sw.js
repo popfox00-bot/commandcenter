@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "75aae51b91b5",
+  "version": "d5f5281e202d",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -670,12 +670,12 @@ const PRECACHE = {
     "apps/lawschool/aba509.js": "e566ccb238c8",
     "apps/lawschool/law-settings.js": "759b05632233",
     "apps/lawschool/lawschool-core.js": "c2331ca3c424",
-    "apps/lawschool/lawschool.css": "d8a01517f088",
+    "apps/lawschool/lawschool.css": "c5fdc8a4805a",
     "apps/lawschool/lawschool.js": "dc851f330344",
     "apps/lawschool/study/content.js": "9a527c494e63",
     "apps/lawschool/study/study-core.js": "e7af86a11470",
     "apps/lawschool/study/study.css": "4acb06d7b2e0",
-    "apps/lawschool/study/study.js": "010982fc56a3",
+    "apps/lawschool/study/study.js": "0437d2987d8c",
     "apps/lawschool/us-states.js": "de468018b3cd",
     "apps/mail/mail-core.js": "f9706079121e",
     "apps/mail/mail.css": "562450828dfe",
@@ -918,7 +918,7 @@ const PRECACHE = {
     "lib/desk.js": "bb8b4078de6a",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "da7343962cce",
-    "lib/dom.js": "0d94bceded40",
+    "lib/dom.js": "8fd78b47adc1",
     "lib/drag-sort.js": "953b7cf66270",
     "lib/emoji-icons.js": "1f6207c3575f",
     "lib/emoji-map.js": "5ae983a827f6",
@@ -1118,8 +1118,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "a90e63a7f41c",
-    "version.js": "a12138b748f2"
+    "version-now.js": "d863ade89a7d",
+    "version.js": "344c616298d7"
   },
   "lazy": {
     "version": "a3513d30d414",

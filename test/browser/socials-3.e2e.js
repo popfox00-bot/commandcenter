@@ -429,3 +429,44 @@ test('Socials: an account\'s Voice and Into in its profile (kept); home-screen s
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('the phone\'s database connection cut mid-session (as iPhone Safari does under memory pressure): Socials and the scanner still see the accounts, no setup shown, no signing in again', async () => {
+  const page = await kit.browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${kit.origin}${BASE}index.html#/socials/admin`);
+  await page.getByLabel('Password', { exact: true }).fill('heron42'); await page.getByLabel('Password again').fill('heron42');
+  await page.getByRole('button', { name: 'Set password' }).click();
+  await page.getByLabel('Username', { exact: true }).fill('owner.me'); await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'New post' }).first().waitFor();
+  const cut = (how) => page.evaluate(async (h) => {
+    const { idbDebug } = await import('./lib/idb.js'); const db = await idbDebug.connection();
+    if (h === 'closed-by-browser') db.onclose?.(); // (Safari closing it: the close event)
+    db.close(); // (and the connection unusable: every request on it fails)
+    return idbDebug.opens();
+  }, how);
+  // Cut quietly (no close event): the next request fails, and a fresh connection is opened for it.
+  const before = await cut('quiet');
+  await page.evaluate(() => { location.hash = '#/notes'; }); await page.waitForURL(/#\/notes/);
+  await page.evaluate(() => { location.hash = '#/socials/admin'; });
+  await page.getByRole('button', { name: 'New post' }).first().waitFor();
+  assert.equal(await page.locator('.so-welcome').count(), 0, 'no setup screen');
+  assert.ok(await page.evaluate(async () => (await import('./lib/idb.js')).idbDebug.opens()) > before, 'a fresh connection opened');
+  // The scanner's view of Socials: the account, read through the new connection.
+  assert.deepEqual((await page.evaluate(async () => (await import('./tools/saved/scanner.js')).accountChoices())).map((a) => a.handle), ['owner.me']);
+  // Closed by the browser (its close event): the same.
+  await cut('closed-by-browser');
+  assert.deepEqual((await page.evaluate(async () => (await import('./tools/saved/scanner.js')).accountChoices())).map((a) => a.handle), ['owner.me']);
+  await page.evaluate(() => { location.hash = '#/notes'; }); await page.waitForURL(/#\/notes/);
+  await page.evaluate(() => { location.hash = '#/socials/admin'; });
+  await page.getByRole('button', { name: 'New post' }).first().waitFor();
+  assert.equal(await page.locator('.so-welcome').count(), 0, 'no setup screen');
+  // A read that can't be done at all (no database): an error, never "no accounts".
+  const err = await page.evaluate(async () => {
+    const open = IDBFactory.prototype.open; const { idbDebug } = await import('./lib/idb.js'); (await idbDebug.connection()).close();
+    IDBFactory.prototype.open = function () { throw Object.assign(new Error('gone'), { name: 'UnknownError' }); };
+    try { await (await import('./apps/socials/socials-store.js')).loadState(); return 'loaded'; } catch (e) { return e.message; } finally { IDBFactory.prototype.open = open; }
+  });
+  assert.match(err, /couldn't be read on this phone/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

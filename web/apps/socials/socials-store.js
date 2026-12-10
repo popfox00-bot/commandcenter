@@ -14,6 +14,9 @@
 // read without it. Unlocked once a session (the password, or Face ID where it gives the password back): the
 // key is then held for this tab only (session storage), for Socials and the parts of the app that use it (the
 // Saved Files scanner). What was kept before, unencrypted, is encrypted in place the first time it's unlocked.
+//
+// Read strictly (idb.read / idb.list): when the phone's database can't be read (iPhone Safari can cut the
+// connection under memory pressure, and lib/idb.js opens a fresh one), it's an error, never an empty Socials.
 
 import { idb } from '../../lib/idb.js';
 import { normalize } from './socials-core.js';
@@ -28,6 +31,10 @@ const ROUNDS = 210_000;
 const b64 = (u8) => { let s2 = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 8192) s2 += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s2); };
 const unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 let dk = null; // (the data key, a CryptoKey, while unlocked)
+/** Strict reads, their failure said plainly (lib/idb.js has already tried a fresh connection). */
+const unreadable = (e) => { throw Object.assign(new Error('Socials couldn\'t be read on this phone just now. Try again in a moment.'), { unreadable: true, cause: e }); };
+const read = (k) => idb.read(k).catch(unreadable);
+const list = () => idb.list().catch(unreadable);
 
 async function kek(password, salt, rounds = ROUNDS) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveKey']);
@@ -37,7 +44,7 @@ const importDk = (raw) => crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' 
 async function holdDk(key) { dk = key; try { sessionStorage.setItem(SESSION, b64(await crypto.subtle.exportKey('raw', key))); } catch { /* private mode */ } }
 
 /** Whether Socials' data is encrypted on this phone yet (its key made). */
-export const dataEncrypted = async () => !!(await idb.get(KEYREC));
+export const dataEncrypted = async () => !!(await read(KEYREC));
 /** The data key, if it's unlocked in this tab: a CryptoKey, or null. */
 export async function dataKey() {
   if (dk) return dk;
@@ -56,7 +63,9 @@ async function open(key, rec) { return crypto.subtle.decrypt({ name: 'AES-GCM', 
  * yet): a key made and wrapped by it, and anything kept unencrypted encrypted in place.
  */
 export async function unlockData(password) {
-  const rec = await idb.get(KEYREC);
+  // (Read strictly: a read that failed (the connection lost) must never look like "no key yet", which would
+  // make a new key and lock away everything kept with the old one.)
+  const rec = await read(KEYREC);
   if (rec) {
     try { const k = await kek(password, unb64(rec.salt), rec.rounds); const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, k, unb64(rec.wrapped)); await holdDk(await importDk(raw)); return true; } catch { return false; }
   }
@@ -96,13 +105,13 @@ async function encryptInPlace(key) {
 }
 /** The state as kept: decrypted (with the key) or as it was (from before). */
 async function readKept(key) {
-  const raw = await idb.get(KEY);
+  const raw = await read(KEY);
   if (raw?.enc) { if (!key) throw new Error('Socials is locked.'); return JSON.parse(new TextDecoder().decode(await open(key, raw))); }
   return raw;
 }
 /** A photo or video's bytes as kept: { type, buf } (decrypted), or null. */
 async function readMedia(key, id) {
-  const r = await idb.get(MEDIA + id); if (!r) return null;
+  const r = await read(MEDIA + id); if (!r) return null;
   if (r.enc) { if (!key) return null; try { return { type: r.type, buf: await open(key, r) }; } catch { return null; } }
   return r.buf ? r : null;
 }
@@ -121,7 +130,7 @@ async function bytesOf(b) {
 /** The ids whose bytes are kept already (so each is written once). */
 let keptIds = null;
 async function kept() {
-  if (!keptIds) keptIds = new Set((await idb.keys()).map(String).filter((k) => k.startsWith(MEDIA)).map((k) => k.slice(MEDIA.length)));
+  if (!keptIds) keptIds = new Set((await list()).map(String).filter((k) => k.startsWith(MEDIA)).map((k) => k.slice(MEDIA.length)));
   return keptIds;
 }
 
@@ -163,11 +172,11 @@ export function saveState(state) {
     for (const [o, k, idk] of slots(state)) {
       const id = o[idk]; if (!id || !o[k] || have.has(id)) continue;
       const buf = await bytesOf(o[k]); if (!buf) continue;
-      await idb.set(MEDIA + id, key ? { type: o[k].type || '', ...(await seal(key, buf)) } : { type: o[k].type || '', buf }); have.add(id);
+      await idb.write(MEDIA + id, key ? { type: o[k].type || '', ...(await seal(key, buf)) } : { type: o[k].type || '', buf }); have.add(id);
     }
     const strip = (x, ...ks) => { const c = { ...x }; for (const k of ks) delete c[k]; return c; };
     const plain = { ...state, accounts: state.accounts.map((a) => strip(a, 'avatar')), posts: state.posts.map((p) => ({ ...strip(p, 'image', 'video'), more: (p.more ?? []).map((m) => strip(m, 'image', 'video')) })) };
-    await idb.set(KEY, key ? await seal(key, new TextEncoder().encode(JSON.stringify(plain))) : plain);
+    await idb.write(KEY, key ? await seal(key, new TextEncoder().encode(JSON.stringify(plain))) : plain);
     // (Files nothing refers to any more (a deleted post's): let go.)
     const used = new Set(slots(state).map(([o, , idk]) => o[idk]).filter(Boolean));
     for (const id of [...have]) if (!used.has(id)) { await idb.del(MEDIA + id); have.delete(id); }

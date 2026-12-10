@@ -1762,6 +1762,14 @@ after the app is closed and opened again. What was kept as Blobs before 3.06 is 
 opened (each that still reads); a photo whose file can't be read says so on its post instead of showing a
 broken picture, and with Saved Files the copy in Drive brings it back at the next sync.
 
+**When the phone cuts the storage connection.** iPhone Safari can cut a web app's database connection under memory
+pressure (a big bulk upload with character matching, say), after which every read on it fails until the app is
+reopened. The app's store (`web/lib/idb.js`) now opens a fresh connection by itself and tries again, so Socials,
+the Saved Files scanner and the other apps carry on, still unlocked, with no reload or signing in. And what can't
+be read is never taken for "nothing there": Socials' accounts, its key and the scanner's lists (matches, files
+scanned, rejects, unknown people) are read strictly, so a failed read is an error (Socials says it couldn't be
+read just now) instead of an empty Socials, a setup screen, or a list written back over the real one.
+
 **Password.** Socials has its own password (separate from the Vault's, kept the same way: only a
 salted PBKDF2 hash on the phone), set the first time it's opened and asked each time the app starts; five
 wrong tries in a row wait 30 seconds. ☁ (top right) → Sync and password: change it, or 🔒 lock Socials now.

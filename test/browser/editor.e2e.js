@@ -104,7 +104,8 @@ test('crop to square, rotate and flip change the output geometry', async () => {
   await page.getByRole('button', { name: 'Square' }).click();
   await page.getByRole('button', { name: '⟳ Rotate' }).click();
   await page.getByRole('tab', { name: 'Adjust' }).click(); // leave crop mode to see the cropped result
-  await page.waitForTimeout(150);
+  // (Redrawn a moment after: waited for, not timed.)
+  await page.waitForFunction(() => { const c = document.querySelector('.ed-canvas'); return Math.abs(c.width - c.height) <= 2; }, null, { timeout: 5000 }).catch(() => {});
   const [w, h] = await size(page);
   assert.ok(Math.abs(w - h) <= 2, `square ${w}x${h}`);
   // Centered square of a red|blue image: after rotating 90° clockwise, red is on top.

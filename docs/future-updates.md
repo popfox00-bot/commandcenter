@@ -72,3 +72,26 @@ Requests the owner asked to keep for later. Nothing here is built until the owne
 - **To check when building:** the app has no parking-data API (like Shopping, which opens map and search links).
   Work out how to get the 5 options and their rates without a paid or keyed service, or say plainly where the app
   can only link out to a map search. Keep the owner's searches on the device.
+
+## Saved 2026-12-10 (found while making the separate Command app)
+
+Fixes found in Command Center's code. Not built yet: each waits for the owner's go-ahead.
+
+### Game of Life: its password is in the page's source
+- `web/apps/gameoflife/index.html` keeps the Admin Login password as plain text (`ADMIN_PASSWORD`), so anyone who
+  opens the page's source, or the repository on GitHub, can read it.
+- To decide: keep Edit History behind a login some other way, or open Edit History without one (as Command does:
+  Settings → Past days).
+
+### Calendar: the "new event" shortcut throws an error
+- `web/apps/calendar/calendar.js`: the home-screen shortcut for a new event calls `edit(null, today)`, but `today`
+  isn't defined there, so the shortcut throws instead of opening a new event.
+- Fix: `edit(null, dayKey())`. (Fixed in Command 1.0.)
+
+### Updates delete the Minecraft textures and Fortnite map caches
+- `web/sw.js` deletes every cache whose name starts with `cc-` except the current version's, and the Minecraft
+  textures (`cc-mc-textures`, `web/apps/minecraft/packs-io.js`) and the Fortnite map (`cc-fortnite-map`,
+  `web/apps/fortnite/fortnite.js`) use that prefix, so each update throws them away and they download again.
+- Fix: give those two caches names outside the `cc-` prefix (Command uses `cmd.mc-textures` and `cmd.fortnite-map`),
+  or keep them in the service worker's cleanup.
+

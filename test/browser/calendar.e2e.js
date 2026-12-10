@@ -120,6 +120,17 @@ async function fakeScript(context, key = 'k3y', { version = 4 } = {}) {
   return fake;
 }
 
+test('Calendar: Home\'s "New event" (an app\'s long-press menu) opens a new event for today, with no error', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Denver' });
+  const { page, errors } = await open(context);
+  await page.locator('.app-tile').first().waitFor();
+  await page.evaluate(async () => { const { setIntent } = await import('./lib/intents.js'); setIntent('calendar', { action: 'event' }); location.hash = '#/calendar'; });
+  await page.getByLabel('Title').waitFor();
+  assert.equal(await page.locator('dialog input[name="date"]').inputValue(), new Date(NOW).toLocaleDateString('en-CA', { timeZone: 'America/Denver' }));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Vault → Saved Files: connect in Settings with the URL and key, save, list, open, delete; Draw saves to it', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const script = await fakeScript(context);

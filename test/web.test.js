@@ -69,3 +69,14 @@ test('service worker precache list is up to date (run `npm run precache`)', () =
   const { files } = buildManifest();
   for (const must of ['index.html', 'app.js', 'tools/convert/convert.js', 'vendor/pdfjs/pdf.worker.min.mjs', 'vendor/webp/webp_enc.wasm']) assert.ok(files.includes(must), must);
 });
+
+test('the saved Minecraft textures and Fortnite map outlive an update: their caches aren\'t named "cc-…", which the service worker clears', async () => {
+  const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /k\.startsWith\('cc-'\) && k !== CACHE && k !== LAZY/, 'the cleanup clears "cc-…" caches');
+  const { CACHE } = await import('../web/apps/minecraft/packs-io.js');
+  assert.ok(!CACHE.startsWith('cc-'), CACHE);
+  const fortnite = readFileSync(new URL('../web/apps/fortnite/fortnite.js', import.meta.url), 'utf8');
+  const name = fortnite.match(/const CACHE = '([^']+)'/)[1];
+  assert.ok(!name.startsWith('cc-'), name);
+});
+

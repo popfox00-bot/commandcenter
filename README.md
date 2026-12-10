@@ -2435,6 +2435,12 @@ Travel (places). Every app also has *Open it* and *Spend time in it* (from the h
 real use). What's counted is `web/lib/activity.js` (`cc.activity`: day → kind → amount, 400 days, this phone only); apps
 call `record(kind)` from `lib/activity-mod.js`.
 
+**Admin** (Settings → Admin Login) opens Edit History, to correct past days by hand. Its password isn't in the app:
+the first Admin Login asks you to set one, on this phone, and only a salted hash of it is kept (`cc.gol.admin`,
+`web/lib/hidden-lock.js`, as the Vault's). Then it's asked for at each Admin Login (five wrong tries in a row: a
+30-second wait). Just after setting it, **Face ID** is offered (a passkey: `web/lib/passkey.js`), and Admin
+Controls can turn it on or off; with it on, **🔓 Use Face ID** signs in as well as the password.
+
 ## Bills
 
 **Bills** (Productivity, 🧾; `web/apps/bills/`): your bills and subscriptions. Each has an amount, how often it repeats

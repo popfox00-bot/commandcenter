@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "5c11dff25015",
+  "version": "052d7bd825f8",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -580,7 +580,7 @@ const PRECACHE = {
     "apps/calculator/calculator.js": "8119baa62578",
     "apps/calendar/calendar-core.js": "84093f5fc466",
     "apps/calendar/calendar.css": "e3ae10e633d0",
-    "apps/calendar/calendar.js": "520183eb749b",
+    "apps/calendar/calendar.js": "ac8dfc71a29a",
     "apps/checklists/checklists-core.js": "3d9eb140036f",
     "apps/checklists/checklists.css": "050529de75ae",
     "apps/checklists/checklists.js": "56b4f6633cba",
@@ -616,7 +616,7 @@ const PRECACHE = {
     "apps/fortnite/fortnite-data.js": "8bb53ce1ce6a",
     "apps/fortnite/fortnite-pois.js": "33cb03680313",
     "apps/fortnite/fortnite.css": "d279bb34a486",
-    "apps/fortnite/fortnite.js": "554cc2909dc0",
+    "apps/fortnite/fortnite.js": "8e0232e252a4",
     "apps/funfacts/data/countries.js": "ff333e39125c",
     "apps/funfacts/data/facts-a.js": "adff628f5f19",
     "apps/funfacts/data/facts-b.js": "f2df48b004f7",
@@ -632,7 +632,7 @@ const PRECACHE = {
     "apps/gameoflife/icon-180.png": "b51b11f2f2f1",
     "apps/gameoflife/icon-32.png": "f0512e6293d5",
     "apps/gameoflife/icon-512.png": "1e01f0eedbb3",
-    "apps/gameoflife/index.html": "259bdca5f182",
+    "apps/gameoflife/index.html": "0ef27d7d57ef",
     "apps/games/fox/cc-frame.css": "822b2614178f",
     "apps/games/fox/fox.css": "b9b8807a8d08",
     "apps/games/fox/fox.js": "350e41d160d2",
@@ -706,7 +706,7 @@ const PRECACHE = {
     "apps/minecraft/minecraft.js": "dd798967a236",
     "apps/minecraft/nbt.js": "468ad5d3fb84",
     "apps/minecraft/packs-core.js": "811a8d1ddd3d",
-    "apps/minecraft/packs-io.js": "2e34e6e44bf2",
+    "apps/minecraft/packs-io.js": "faf84b42a625",
     "apps/minecraft/packs.css": "9398f30e9782",
     "apps/minecraft/packs.js": "8d6ec5a536a6",
     "apps/minecraft/pixel-core.js": "887ceaa04740",
@@ -1122,8 +1122,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "42099d156a18",
-    "version.js": "3f40dabead03"
+    "version-now.js": "27d06ae13530",
+    "version.js": "dca09567a6ad"
   },
   "lazy": {
     "version": "a3513d30d414",

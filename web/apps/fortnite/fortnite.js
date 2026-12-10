@@ -12,7 +12,7 @@ import { KEY, KINDS, ONE, kindOf, MINE, loadState, placesFrom, seasonPlaces, ext
 
 css(new URL('./fortnite.css', import.meta.url));
 const API = 'https://fortnite-api.com';
-const MAP_IMG = `${API}/images/map.png`; const CACHE = 'cc-fortnite-map';
+const MAP_IMG = `${API}/images/map.png`; const CACHE = 'cc.fortnite-map'; // (Not "cc-…": the service worker clears those at each update.)
 const SIZE = 2048;
 /** `node` with its colour (--c) set: a custom property can't be set by assigning to style. */
 const tint = (node, c) => { node.style.setProperty('--c', c); return node; };

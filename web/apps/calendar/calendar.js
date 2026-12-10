@@ -118,6 +118,6 @@ export function mount(host) {
   root.append(el('p', { class: 'muted center', text: 'Loading…' }));
   idb.get(EVENTS_KEY).then((list) => { events = (list ?? []).map(normalizeEvent).filter(Boolean); render();
     // (From a home-screen shortcut: a new event, today.)
-    if (takeIntent('calendar')?.action === 'event') edit(null, today); });
+    if (takeIntent('calendar')?.action === 'event') edit(null, dayKey()); });
   return () => document.removeEventListener('visibilitychange', onVisible);
 }

@@ -127,3 +127,41 @@ test('Settings → Storage: a bar against this device\'s limit (what makes it up
   assert.match(await page.locator('.st-limits').textContent(), /25 MB a file/);
   await ctx.close();
 });
+
+test('Game of Life Admin: no password in the app; the first Admin Login sets one (only its hash kept), then it\'s asked for; Face ID offered after setting it, and it signs in', async () => {
+  const { ctx, page } = await faceIdPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const src = await (await fetch(`${origin}${BASE}apps/gameoflife/index.html`)).text();
+  assert.doesNotMatch(src, /ADMIN_PASSWORD|Cheese/i, 'no password in the page');
+  const go = async () => {
+    await page.goto(`${origin}${BASE}apps/gameoflife/index.html`); await page.locator('#settingsBtn').click();
+    await page.getByRole('button', { name: 'Admin Login' }).click();
+  };
+  const sheet = page.getByRole('dialog', { name: 'Admin' });
+  // First time: set it (two that don't match refused).
+  await go();
+  await sheet.getByRole('heading', { name: 'Set an Admin password' }).waitFor();
+  await sheet.getByLabel('New password', { exact: true }).fill('moss42'); await sheet.getByLabel('New password again').fill('moss43');
+  await sheet.getByRole('button', { name: 'Set password' }).click(); await sheet.getByText('The two don\'t match.').waitFor();
+  await sheet.getByLabel('New password again').fill('moss42'); await sheet.getByRole('button', { name: 'Set password' }).click();
+  // Signed in; Face ID offered: turned on.
+  await sheet.getByRole('heading', { name: 'Use Face ID for Admin?' }).waitFor();
+  await page.getByText('Admin Controls', { exact: true }).waitFor();
+  await sheet.getByRole('button', { name: 'Turn on Face ID' }).click();
+  await page.getByRole('button', { name: 'Turn off Face ID' }).waitFor();
+  const kept = await page.evaluate(() => localStorage.getItem('cc.gol.admin'));
+  assert.ok(kept && !kept.includes('moss42'), 'only a salted hash kept');
+  // Next time: the password asked (a wrong one refused, the right one in) …
+  await go();
+  await sheet.getByRole('heading', { name: 'Admin Login' }).waitFor();
+  await sheet.getByLabel('Password', { exact: true }).fill('nope'); await sheet.getByRole('button', { name: 'Login' }).click();
+  await sheet.getByText('Incorrect password.').waitFor();
+  await sheet.getByLabel('Password', { exact: true }).fill('moss42'); await sheet.getByRole('button', { name: 'Login' }).click();
+  await page.getByText('Admin Controls', { exact: true }).waitFor();
+  // … or Face ID.
+  await go();
+  await sheet.getByRole('button', { name: '🔓 Use Face ID' }).click();
+  await page.getByText('Admin Controls', { exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -2,7 +2,7 @@
 // and a pack's icon.
 import { SAMPLES } from './packs-core.js';
 
-export const CACHE = 'cc-mc-textures';
+export const CACHE = 'cc.mc-textures'; // (Not "cc-…": the service worker clears those, old versions' files, at each update.)
 /** A file from Mojang's samples (kept on the phone after the first time, for building offline). */
 export async function sample(path) {
   const url = SAMPLES + path; let c = null; try { c = await caches.open(CACHE); const hit = await c.match(url); if (hit) return hit; } catch { /* no cache here */ }

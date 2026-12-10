@@ -281,6 +281,13 @@
   window.ccApps = APPS.filter(function (a) { return !a.locked && a.id !== 'gameoflife' && a.href; }).map(function (a) { return { id: a.id, name: a.name, icon: a.icon, href: a.href }; });
   window.dispatchEvent(new Event('cc-apps-ready'));
 </script>
+<script type="module">
+  // Admin's password (only its salted hash kept on this phone: lib/hidden-lock.js) and Face ID (a passkey:
+  // lib/passkey.js), for the classic script below.
+  import { makeLock } from '../../lib/hidden-lock.js';
+  import { passkeysSupported, deviceCanPasskey, hasPasskey, createPasskey, usePasskey, removePasskey } from '../../lib/passkey.js';
+  window.golAdmin = { lock: makeLock('cc.gol.admin', 'cc.gol.admin.open'), area: 'gol-admin', passkeysSupported, deviceCanPasskey, hasPasskey, createPasskey, usePasskey, removePasskey };
+</script>
 <link rel="stylesheet" href="cc-frame.css">
 </head>
 <body>
@@ -425,17 +432,8 @@
 </div>
 </div>
 
-<div id="adminLoginSheet">
-  <div class="sheet-card">
-    <h2>Admin Login</h2>
-    <div class="field-label">Password</div>
-    <input class="field-input" id="adminPasswordInput" type="password" autocomplete="off">
-    <div class="field-error" id="adminLoginError" style="display:none;">Incorrect password.</div>
-    <div class="sheet-actions">
-      <button class="sheet-cancel" id="cancelAdminLogin">Cancel</button>
-      <button class="sheet-save" id="submitAdminLogin">Login</button>
-    </div>
-  </div>
+<div id="adminLoginSheet" role="dialog" aria-modal="true" aria-label="Admin">
+  <div class="sheet-card" id="adminSheetCard"></div>
 </div>
 
 
@@ -666,9 +664,9 @@
   };
   var manageMode = false;
   // Admin controls: adminMode persists (in memory only, not saved) for the rest of
-  // this browser session once logged in; adminEditingHistory is only true while the
+  // this browser session once logged in (with Admin's own password, set on this phone the first time and kept
+  // only as a salted hash, or Face ID: window.golAdmin, above); adminEditingHistory is only true while the
   // calendar page is specifically open in the "Edit History" admin flow.
-  var ADMIN_PASSWORD = "Cheese812";
   var adminMode = false;
   var adminEditingHistory = false;
   var editingHabitId = null;
@@ -1674,6 +1672,19 @@
       exitBtn.style.width = "100%";
       exitBtn.style.marginTop = "10px";
       exitBtn.addEventListener("click", exitAdminControl);
+      var ga = window.golAdmin;
+      if (ga && ga.passkeysSupported()){
+        var hasFace = ga.hasPasskey(ga.area);
+        var faceBtn = el("button", "sheet-cancel", hasFace ? "Turn off Face ID" : "Turn on Face ID");
+        faceBtn.style.width = "100%";
+        faceBtn.style.marginTop = "10px";
+        faceBtn.addEventListener("click", async function(){
+          if (hasFace){ ga.removePasskey(ga.area); renderSettings(); return; }
+          try { await ga.createPasskey(ga.area, "Game of Life Admin"); } catch (e) { /* cancelled */ }
+          renderSettings();
+        });
+        card.appendChild(faceBtn);
+      }
       card.appendChild(exitBtn);
     }
     body.appendChild(card);
@@ -1892,24 +1903,98 @@
     renderSettings();
   }
 
+  // ---- Admin sign-in: its password (set here the first time), or Face ID once it's turned on ----
+  function adminField(label, id, autocomplete){
+    var wrap = document.createElement("div");
+    wrap.appendChild(el("div", "field-label", label));
+    var inp = document.createElement("input");
+    inp.className = "field-input"; inp.id = id; inp.type = "password"; inp.autocomplete = autocomplete;
+    inp.setAttribute("aria-label", label);
+    wrap.appendChild(inp);
+    return { wrap: wrap, input: inp };
+  }
+  function adminSheetButtons(card, cancelText, okText, onOk){
+    var row = el("div", "sheet-actions");
+    var cancel = el("button", "sheet-cancel", cancelText); cancel.addEventListener("click", closeAdminLoginSheet);
+    row.appendChild(cancel);
+    var ok = null;
+    if (okText){ ok = el("button", "sheet-save", okText); ok.addEventListener("click", onOk); row.appendChild(ok); }
+    card.appendChild(row);
+    return ok;
+  }
   function openAdminLoginSheet(){
-    document.getElementById("adminPasswordInput").value = "";
-    document.getElementById("adminLoginError").style.display = "none";
+    var a = window.golAdmin;
+    var card = document.getElementById("adminSheetCard");
+    card.innerHTML = "";
     document.getElementById("adminLoginSheet").classList.add("show");
-    document.getElementById("adminPasswordInput").focus();
+    if (!a){ card.appendChild(el("p", "sheet-subtext", "Loading…")); setTimeout(openAdminLoginSheet, 300); return; }
+    var err = el("div", "field-error", ""); err.id = "adminLoginError"; err.style.display = "none";
+    var say = function(t){ err.textContent = t; err.style.display = t ? "block" : "none"; };
+    if (!a.lock.hasPassword()){
+      // First time: Admin's password set here (it isn't in the app's code).
+      card.appendChild(el("h2", null, "Set an Admin password"));
+      card.appendChild(el("p", "sheet-subtext", "Pick a password for Admin on this phone, at least 4 characters. Only a scrambled copy of it (a salted hash) is kept here, never the password itself, and it's never sent anywhere. After this you can turn on Face ID too."));
+      var p1 = adminField("New password", "adminPasswordInput", "new-password");
+      var p2 = adminField("New password again", "adminPasswordAgain", "new-password");
+      card.appendChild(p1.wrap); card.appendChild(p2.wrap); card.appendChild(err);
+      var setBtn = adminSheetButtons(card, "Cancel", "Set password", async function(){
+        say("");
+        if (p1.input.value.length < 4){ say("Use at least 4 characters."); return; }
+        if (p1.input.value !== p2.input.value){ say("The two don't match."); return; }
+        setBtn.disabled = true;
+        try { await a.lock.setPassword(p1.input.value); } catch (e) { say(e.message); setBtn.disabled = false; return; }
+        adminSignedIn(true);
+      });
+      p2.input.addEventListener("keydown", function(e){ if (e.key === "Enter") setBtn.click(); });
+      p1.input.focus();
+      return;
+    }
+    card.appendChild(el("h2", null, "Admin Login"));
+    var pw = adminField("Password", "adminPasswordInput", "current-password");
+    card.appendChild(pw.wrap); card.appendChild(err);
+    if (a.hasPasskey(a.area)){
+      var face = el("button", "sheet-cancel", "🔓 Use Face ID");
+      face.style.width = "100%"; face.style.marginTop = "10px";
+      face.addEventListener("click", async function(){
+        say("");
+        var r = await a.usePasskey(a.area);
+        if (r.ok){ a.lock.openWithPasskey(); adminSignedIn(false); } else say(r.reason);
+      });
+      card.appendChild(face);
+    }
+    var loginBtn = adminSheetButtons(card, "Cancel", "Login", async function(){
+      say("");
+      var wait = a.lock.waitLeft(); if (wait){ say("Too many tries: wait " + wait + " s."); return; }
+      loginBtn.disabled = true;
+      var ok = await a.lock.tryPassword(pw.input.value);
+      loginBtn.disabled = false;
+      if (ok){ adminSignedIn(false); return; }
+      var w = a.lock.waitLeft();
+      say(w ? "Too many tries: wait " + w + " s." : "Incorrect password.");
+      pw.input.select();
+    });
+    pw.input.addEventListener("keydown", function(e){ if (e.key === "Enter") loginBtn.click(); });
+    pw.input.focus();
   }
   function closeAdminLoginSheet(){
     document.getElementById("adminLoginSheet").classList.remove("show");
   }
-  function attemptAdminLogin(){
-    var val = document.getElementById("adminPasswordInput").value;
-    if (val === ADMIN_PASSWORD){
-      adminMode = true;
-      closeAdminLoginSheet();
-      renderSettings();
-    } else {
-      document.getElementById("adminLoginError").style.display = "block";
-    }
+  // Signed in. Just after the password was set: Face ID offered (where this phone has it).
+  async function adminSignedIn(justSet){
+    adminMode = true;
+    renderSettings();
+    var a = window.golAdmin;
+    if (!justSet || !a || a.hasPasskey(a.area) || !(await a.deviceCanPasskey())){ closeAdminLoginSheet(); return; }
+    var card = document.getElementById("adminSheetCard");
+    card.innerHTML = "";
+    card.appendChild(el("h2", null, "Use Face ID for Admin?"));
+    card.appendChild(el("p", "sheet-subtext", "Sign in to Admin with Face ID next time, as well as the password (which always works too). You can turn it off in Admin Controls."));
+    var err = el("div", "field-error", ""); err.style.display = "none"; card.appendChild(err);
+    var on = adminSheetButtons(card, "Not now", "Turn on Face ID", async function(){
+      on.disabled = true;
+      try { await a.createPasskey(a.area, "Game of Life Admin"); closeAdminLoginSheet(); renderSettings(); }
+      catch (e) { err.textContent = e && e.name === "NotAllowedError" ? "Cancelled." : ((e && e.message) || "Face ID couldn't be set up."); err.style.display = "block"; on.disabled = false; }
+    });
   }
   function exitAdminControl(){
     adminMode = false;
@@ -2116,11 +2201,6 @@
   document.getElementById("settingsBtn").addEventListener("click", openSettings);
   document.getElementById("backFromSettings").addEventListener("click", closeSettings);
   document.getElementById("submitAdminChangesBtn").addEventListener("click", submitAdminChanges);
-  document.getElementById("submitAdminLogin").addEventListener("click", attemptAdminLogin);
-  document.getElementById("cancelAdminLogin").addEventListener("click", closeAdminLoginSheet);
-  document.getElementById("adminPasswordInput").addEventListener("keydown", function(e){
-    if (e.key === "Enter") attemptAdminLogin();
-  });
   document.getElementById("calPrevBtn").addEventListener("click", function(){
     calendarState.viewMonth--;
     if (calendarState.viewMonth < 0){ calendarState.viewMonth = 11; calendarState.viewYear--; }

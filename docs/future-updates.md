@@ -75,7 +75,8 @@ Requests the owner asked to keep for later. Nothing here is built until the owne
 
 ## Saved 2026-12-10 (found while making the separate Command app)
 
-Fixes found in Command Center's code. Not built yet: each waits for the owner's go-ahead.
+Fixes found in Command Center's code. **All three were built in 4.21 (2026-12-10).** Game of Life's Admin password
+is now set by you on the phone (salted hash only) with Face ID as well.
 
 ### Game of Life: its password is in the page's source
 - `web/apps/gameoflife/index.html` keeps the Admin Login password as plain text (`ADMIN_PASSWORD`), so anyone who

@@ -7,6 +7,10 @@
 // downloaded from your Drive as when it's opened, and read here; nothing else leaves the phone.
 
 import { idb } from '../../lib/idb.js';
+
+// (Lists read to be changed and written back are read strictly (`{ strict: true }`): a read that failed (the
+// phone's database connection lost) throws, never an empty list that would be written over the real one.)
+const getList = (k, strict) => (strict ? idb.read(k) : idb.get(k));
 import { el, fill } from '../../lib/dom.js';
 
 const MATCHES = 'cc.saved.matches';
@@ -20,13 +24,13 @@ export const distanceTo = (d, id, known) => (known ?? []).reduce((m, k) => (k.id
 export const closestTo = (d, known) => (known ?? []).reduce((b, k) => { const x = near(d, k.d); return x < 0.5 && (!b || x < b.distance) ? { id: k.id, distance: x } : b; }, null);
 
 /** The kept matches: [{ fileId, name, accountId, handle, sure, at }], newest first. */
-export async function listMatches() { const v = await idb.get(MATCHES); return Array.isArray(v) ? v : []; }
+export async function listMatches({ strict = false } = {}) { const v = await getList(MATCHES, strict); return Array.isArray(v) ? v : []; }
 /** A match kept (once per file and account). */
 export async function keepMatch(m) {
-  const list = (await listMatches()).filter((x) => !(x.fileId === m.fileId && x.accountId === m.accountId));
+  const list = (await listMatches({ strict: true })).filter((x) => !(x.fileId === m.fileId && x.accountId === m.accountId));
   const next = [{ ...m, at: Date.now() }, ...list]; await idb.set(MATCHES, next); return next;
 }
-export async function dropMatch(fileId, accountId) { const next = (await listMatches()).filter((x) => !(x.fileId === fileId && x.accountId === accountId)); await idb.set(MATCHES, next); return next; }
+export async function dropMatch(fileId, accountId) { const next = (await listMatches({ strict: true })).filter((x) => !(x.fileId === fileId && x.accountId === accountId)); await idb.set(MATCHES, next); return next; }
 
 /** Whether a listed file can be scanned (a photo or a video). */
 export const scannable = (f) => !f.folder && !f.locked && (/^(image|video)\//.test(f.type ?? '') || /\.(jpe?g|png|heic|webp|gif|mov|mp4|m4v|webm)$/i.test(f.name ?? ''));
@@ -81,8 +85,8 @@ export async function learn(accountId, d, { not = false, handle = '' } = {}) {
 }
 /** The files scanned (by id → when), for the counts in ⚙ Character matches → Stats. */
 const SCANNED = 'cc.saved.scanned';
-export async function scannedIds() { const v = await idb.get(SCANNED); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
-async function markScanned(ids) { if (!ids.length) return; const m = await scannedIds(); for (const id of ids) m[id] = Date.now(); await idb.set(SCANNED, m); }
+export async function scannedIds({ strict = false } = {}) { const v = await getList(SCANNED, strict); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+async function markScanned(ids) { if (!ids.length) return; const m = await scannedIds({ strict: true }); for (const id of ids) m[id] = Date.now(); await idb.set(SCANNED, m); }
 /** Whether a file's been scanned (recorded, or scanned before records were kept: its small pictures were made then). */
 export async function wasScanned(id, rec = null) { return !!(rec ?? await scannedIds())[id] || !!(await idb.get(`cc.saved.thumb.${id}`)); }
 /**
@@ -99,9 +103,9 @@ export async function scanStats(files = []) {
 
 /** ✕ Not them: never suggested for that file again, and the face learned as not that account. */
 const REJECTS = 'cc.saved.rejects';
-export async function listRejects() { const v = await idb.get(REJECTS); return Array.isArray(v) ? v : []; }
+export async function listRejects({ strict = false } = {}) { const v = await getList(REJECTS, strict); return Array.isArray(v) ? v : []; }
 export async function rejectMatch(fileId, accountId, d = null) {
-  const list = (await listRejects()).filter((x) => !(x.fileId === fileId && x.accountId === accountId));
+  const list = (await listRejects({ strict: true })).filter((x) => !(x.fileId === fileId && x.accountId === accountId));
   await idb.set(REJECTS, [{ fileId, accountId, at: Date.now() }, ...list].slice(0, 2000));
   if (d) await learn(accountId, d, { not: true }).catch(() => false);
 }
@@ -114,10 +118,10 @@ export async function rejectMatch(fileId, accountId, d = null) {
 const STRANGERS = 'cc.saved.strangers';
 const near = (a, b) => { let t = 0; for (let i = 0; i < 128; i++) { const x = a[i] - b[i]; t += x * x; } return Math.sqrt(t); };
 /** The groups: [{ id, faces: [{ d, fileId, name, size, crop: { buf, type } }], hidden, at }], the most files first. */
-export async function listStrangers() { const v = await idb.get(STRANGERS); return (Array.isArray(v) ? v : []).sort((a, b) => b.faces.length - a.faces.length || b.at - a.at); }
+export async function listStrangers({ strict = false } = {}) { const v = await getList(STRANGERS, strict); return (Array.isArray(v) ? v : []).sort((a, b) => b.faces.length - a.faces.length || b.at - a.at); }
 /** Unknown faces (from scanFiles' results) added to the groups. */
 export async function addStrangers(results) {
-  const groups = await listStrangers(); let changed = false;
+  const groups = await listStrangers({ strict: true }); let changed = false;
   for (const r of results) for (const u of r.unknown ?? []) {
     let best = null; let bd = 0.45;
     for (const g of groups) for (const f of g.faces) { const x = near(u.d, f.d); if (x < bd) { bd = x; best = g; } }
@@ -134,7 +138,7 @@ export async function addStrangers(results) {
 }
 const keepStrangers = (groups) => idb.set(STRANGERS, groups);
 /** A group set aside (its faces keep joining it, not shown) or brought back. */
-export async function hideStranger(id, hidden = true) { await keepStrangers((await listStrangers()).map((g) => (g.id === id ? { ...g, hidden } : g))); }
+export async function hideStranger(id, hidden = true) { await keepStrangers((await listStrangers({ strict: true })).map((g) => (g.id === id ? { ...g, hidden } : g))); }
 /** The clearest face of a group (the biggest). */
 export const bestFace = (g) => g.faces.reduce((a, b) => ((b.size ?? 0) > (a.size ?? 0) && b.crop ? b : a), g.faces.find((f) => f.crop) ?? g.faces[0]);
 
@@ -154,7 +158,7 @@ export async function strangerToAccount(groupId, { handle, name = '', kind = 'fr
   await S.saveState(state);
   const files = [...new Map(g.faces.map((f) => [f.fileId, f.name])).entries()];
   for (const [fileId, fname] of files) await keepMatch({ fileId, name: fname, accountId: a.id, handle: a.handle, sure: 100 });
-  await keepStrangers((await listStrangers()).filter((x) => x.id !== groupId));
+  await keepStrangers((await listStrangers({ strict: true })).filter((x) => x.id !== groupId));
   return { id: a.id, handle: a.handle, files: files.map(([id, n]) => ({ id, name: n })) };
 }
 
@@ -170,7 +174,7 @@ export async function strangerToExisting(groupId, accountId) {
   await S.saveState(state);
   const files = [...new Map(g.faces.map((f) => [f.fileId, f.name])).entries()];
   for (const [fileId, fname] of files) await keepMatch({ fileId, name: fname, accountId: a.id, handle: a.handle, sure: 100 });
-  await keepStrangers((await listStrangers()).filter((x) => x.id !== groupId));
+  await keepStrangers((await listStrangers({ strict: true })).filter((x) => x.id !== groupId));
   return { id: a.id, handle: a.handle, files: files.map(([id, n]) => ({ id, name: n })) };
 }
 /** Your Socials accounts to identify someone as: [{ id, handle, name }] (Socials must be unlocked: throws 'locked'). */

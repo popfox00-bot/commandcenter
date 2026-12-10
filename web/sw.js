@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "4d993d14f536",
+  "version": "5c11dff25015",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -773,7 +773,7 @@ const PRECACHE = {
     "apps/socials/socials-speech.js": "6323de106dfe",
     "apps/socials/socials-sports-core.js": "a89e61a5be14",
     "apps/socials/socials-sports.js": "860c4bf7fcc9",
-    "apps/socials/socials-store.js": "65ad4f3423a6",
+    "apps/socials/socials-store.js": "ddb1f959d6a3",
     "apps/socials/socials-style.js": "81fe505b33f3",
     "apps/socials/socials-sync.js": "93f5c367d494",
     "apps/socials/socials-tts-worker.js": "2fc3f19391db",
@@ -782,7 +782,7 @@ const PRECACHE = {
     "apps/socials/socials-voicepicker.js": "f269232bd40f",
     "apps/socials/socials-vsco.js": "47f312dd0930",
     "apps/socials/socials.css": "416058af3c30",
-    "apps/socials/socials.js": "5ea7b5c84879",
+    "apps/socials/socials.js": "a67c04703c26",
     "apps/socials/voices/af-alloy.m4a": "abee5eaad76f",
     "apps/socials/voices/af-aoede-af-river.m4a": "17c2f42392e4",
     "apps/socials/voices/af-aoede.m4a": "88dab24d5b45",
@@ -939,7 +939,7 @@ const PRECACHE = {
     "lib/icon-names.json": "d251d71702d7",
     "lib/icon.js": "fb41830f9be5",
     "lib/icons.js": "ac1719c2a714",
-    "lib/idb.js": "fc2293d5f65c",
+    "lib/idb.js": "1f6ea492a9e3",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
     "lib/layout-sync.js": "6b28442af40d",
@@ -1046,7 +1046,7 @@ const PRECACHE = {
     "tools/qr/qr.js": "98457134df19",
     "tools/saved/favorites.js": "c5d1f43e47a3",
     "tools/saved/saved.js": "b78646ff775e",
-    "tools/saved/scanner.js": "fe4f64993453",
+    "tools/saved/scanner.js": "e8e2e27067a2",
     "tools/saved/search.js": "578d9a57fa98",
     "tools/scan/scan-core.js": "69a1fe917d80",
     "tools/scan/scan.js": "e8821bc79f02",
@@ -1122,8 +1122,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "4f34956cd42e",
-    "version.js": "e22f5827c9fc"
+    "version-now.js": "42099d156a18",
+    "version.js": "3f40dabead03"
   },
   "lazy": {
     "version": "a3513d30d414",

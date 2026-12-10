@@ -149,7 +149,7 @@ function mountAdmin(host, { open = '' } = {}) {
     showBg(pb || appBg);
   }
   let edits = 0;
-  const save = () => { saveState(state); edits++; store.set(DIRTY_KEY, '1'); soon(); };
+  const save = () => { saveState(state).catch(() => {}); edits++; store.set(DIRTY_KEY, '1'); soon(); };
   /** How many files are waiting to be saved to Drive (Saved Files). */
   const pending = () => (connected() ? pendingFiles(state, store.json(DRIVE_KEY, null)?.media ?? [], store.get(DIRTY_KEY) === '1') : 0);
   // ---- Sync with Drive: after each change (a few seconds later), when the app opens, when back online.
@@ -1608,7 +1608,7 @@ function mountAdmin(host, { open = '' } = {}) {
   function chat(otherId) {
     const m = me(); const o = accountById(state, otherId); if (!o || o.id === m.id) return inbox();
     const msgs = conversation(state, m.id, o.id);
-    if (msgs.length) { markRead(state, m.id, o.id, msgs[msgs.length - 1].at); saveState(state); }
+    if (msgs.length) { markRead(state, m.id, o.id, msgs[msgs.length - 1].at); saveState(state).catch(() => {}); }
     // (The newest message from them, made ready in its natural voice, so its 🔊 plays at once.)
     { const last = [...msgs].reverse().find((x) => x.from === o.id && x.text); if (last) prepareVoice(last.text, o); } // (only when the voices are loaded already: opening a chat never loads them)
     const list = el('div', { class: 'so-chat', role: 'log', 'aria-label': `Messages with @${o.handle}` });
@@ -1696,7 +1696,7 @@ function mountAdmin(host, { open = '' } = {}) {
     const m = me(); const g = groupById(state, gid);
     if (!g || !g.members.includes(m.id)) return inbox();
     const msgs = groupConversation(state, gid); const name = groupName(state, g, m.id);
-    if (msgs.length) { markRead(state, m.id, gid, msgs[msgs.length - 1].at); saveState(state); }
+    if (msgs.length) { markRead(state, m.id, gid, msgs[msgs.length - 1].at); saveState(state).catch(() => {}); }
     // (The newest message from someone else, made ready in its natural voice, so its 🔊 plays at once.)
     { const last = [...msgs].reverse().find((x) => x.from !== m.id && x.text); const la = last && accountById(state, last.from); if (la) prepareVoice(last.text, la); }
     const list = el('div', { class: 'so-chat', role: 'log', 'aria-label': `Group chat ${name}` });

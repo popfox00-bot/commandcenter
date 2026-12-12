@@ -74,7 +74,8 @@ its own tab bar.
   your ZIP, with live scores, TV, lines and results): two apps. Both work on the phone with no setup;
   the same rules drive push notifications from two jobs.
 - **[FM](#fm-facemask)** (FaceMask, in the Vault): face swaps, ⚡ Quick Swap and Characters, on the phone, offline.
-- **[Notes](#notes)**: notes and checklists with photos, and a grocery list that sorts itself by
+- **[Notes](#notes)**: notes and checklists with photos and files (pictures, GIFs and videos shown in
+  the note, anything else attached), Encrypted Notes (titles only until Unlock), and a grocery list that sorts itself by
   store section with an icon per food, remembering the exact brand (with a photo) of what you buy.
 - **[Games](#games)**: Fox Games (Best Move, Checkers, That One Ad, Spelling Bee, Daily Word,
   Solitaire, Tile Match, Blackjack, Basketball Draft).
@@ -1368,7 +1369,24 @@ Open **Notes** on the home screen. Everything is stored on the phone (IndexedDB)
 
 - **Notes**: a title and text, or a **checklist** (Enter adds the next item; switch between text and
   checklist any time), photos from the camera or library, **pin** to the top, search across titles,
-  text and checklist items, and **Share** (text plus photos). Empty notes are discarded.
+  text and checklist items, and **Share** (text, photos, memos and files). Empty notes are discarded.
+- **Files** in any note: **📎 Add files** takes any kind of file. Photos, GIFs (they animate), videos
+  and audio show in the note itself (videos and audio play there); everything else (PDFs, documents,
+  zips, …) is attached as a chip with its size. Tap a chip, or **⋯** on a picture or video, to
+  **Open** it (pictures, videos, audio and text open inside the app; other kinds in the browser's
+  viewer), **Export** it (the Share sheet, or a download), switch a picture or video between **Show in
+  the note** and **Show as an attachment**, or **Delete** it. Up to 250 MB per file. A picture the
+  browser can't show (HEIC outside Safari) appears as an attachment instead.
+- **Encrypted Notes**: the first time you open Notes after this update, a card offers to **Set
+  password** (or **Not now**; you're asked again the first time you encrypt a note). In any note,
+  **🔒 Encrypt** locks it: its text, checklist, photos, memos and files are encrypted on the phone
+  (AES-256-GCM, with a key made from your password by PBKDF2-SHA-256; only a salt and a check value
+  are kept, never the password or the key), and the list shows its **title only**, nothing else, and
+  search looks at its title only. One **🔒 Unlock** button opens every encrypted note until the app is
+  reloaded or closed, or **🔓 Lock** is tapped (the key is kept in memory only). Tapping a locked note
+  asks for the password too. Five wrong tries in a row: a 30-second wait. **🔒 Encrypted** again stops
+  encrypting that note (asked first). The password can't be recovered: without it, encrypted notes
+  can't be opened.
 - **Grocery**: type what you need ("2 lb ground beef", "milk x2", "a loaf of bread"); the quantity is
   split off, the item gets its own icon (🍌 🥛 🧀 🥩 🧻 …) and lands in its store section (Produce,
   Fruit, Bakery, Meat, Dairy & Eggs, … in walking order). Tap the circle to put it in the cart;

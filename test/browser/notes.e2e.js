@@ -1,4 +1,4 @@
-// Browser tests: Notes (text, checklist, photo, persistence), Grocery (sections with icons, a brand
+// Browser tests: Notes (text, checklist, photo, persistence; files; Encrypted Notes), Grocery (sections with icons, a brand
 // photo remembered in My items and offered next time, sharing text), and Games (Fox Games opens from
 // the home screen, runs under the CSP without errors, keeps its own storage, and links back Home).
 import { test, before, after } from 'node:test';
@@ -150,6 +150,80 @@ test('notes: text note, checklist, photo, pin, search; saved across reloads', as
   assert.equal(await page.locator('.nt-card').count(), 2);
   await page.click('.nt-card >> text=Garage measurements');
   assert.equal(await page.inputValue('.nt-body'), 'Door 16 ft wide\nCeiling 9 ft');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('notes: files (a GIF in the note, a text file attached: open, delete) and Encrypted Notes (password set once, titles only, Unlock opens them all, Lock)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const { page, errors } = await openApp(context, '#/notes');
+  page.on('dialog', (d) => d.accept());
+  // The first time: a card offers to set the password.
+  const setup = page.getByRole('region', { name: 'Encrypted Notes' });
+  await setup.getByRole('button', { name: 'Set password' }).click();
+  await page.getByLabel('Notes password', { exact: true }).fill('river42');
+  await page.getByLabel('Password again').fill('river42');
+  await page.getByRole('button', { name: 'Set password' }).last().click();
+  await setup.waitFor({ state: 'detached' });
+
+  await page.getByRole('button', { name: '+ Note' }).click();
+  await page.fill('.nt-title', 'Bank PINs');
+  await page.fill('.nt-body', 'Card 7319');
+  const gif = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
+  await page.setInputFiles('.nt-files input[type=file]', [
+    { name: 'wave.gif', mimeType: 'image/gif', buffer: gif },
+    { name: 'readme.txt', mimeType: 'text/plain', buffer: Buffer.from('hello from a file') },
+    { name: 'old.bin', mimeType: 'application/octet-stream', buffer: Buffer.from([1, 2, 3]) },
+  ]);
+  await page.waitForSelector('.nt-inline img[src^="blob:"]');
+  assert.equal(await page.locator('.nt-file').count(), 2, 'the text file and the other file are attached');
+  // Open the text file; delete the other one.
+  await page.locator('.nt-file', { hasText: 'readme.txt' }).click();
+  await page.getByRole('dialog', { name: 'readme.txt' }).getByRole('button', { name: 'Open' }).click();
+  assert.equal(await page.locator('.nt-viewer-text').textContent(), 'hello from a file');
+  await page.locator('.nt-viewer').getByRole('button', { name: 'Close' }).click();
+  await page.locator('.nt-file', { hasText: 'old.bin' }).click();
+  await page.getByRole('dialog', { name: 'old.bin' }).getByRole('button', { name: 'Delete' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.nt-file').length === 1);
+
+  // Encrypt it: the list shows its title only.
+  await page.getByRole('button', { name: '🔒 Encrypt' }).click();
+  await page.getByRole('button', { name: '🔒 Encrypted' }).waitFor();
+  await page.getByRole('button', { name: '‹ Notes' }).click();
+  assert.equal((await page.locator('.nt-card').textContent()).trim(), '🔓 Bank PINs');
+
+  // Nothing readable is kept: not the text, not the file names, not the files.
+  await page.waitForFunction(async () => {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('command-center'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const all = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').getAll(); r.onsuccess = () => res(r.result); });
+    const keys = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').getAllKeys(); r.onsuccess = () => res(r.result); });
+    db.close();
+    const notes = all[keys.indexOf('notes.v1')]?.notes ?? [];
+    const files = keys.filter((k) => String(k).startsWith('notes.file.')).map((k) => all[keys.indexOf(k)]);
+    const text = JSON.stringify(notes);
+    return notes[0]?.sealed && !('body' in notes[0]) && !/7319|readme|wave/.test(text) && files.length === 2 && files.every((f) => f.sealed && !(f.blob instanceof Blob));
+  });
+
+  // After a reload: locked. The title only; a wrong password is refused, the right one opens every encrypted note.
+  await page.reload();
+  await page.waitForSelector('.nt-card');
+  assert.equal((await page.locator('.nt-card').textContent()).trim(), '🔒 Bank PINs');
+  await page.fill('.nt-search', '7319');
+  assert.equal(await page.locator('.nt-card').count(), 0, 'locked text isn\'t searched');
+  await page.fill('.nt-search', '');
+  await page.getByRole('button', { name: 'Unlock encrypted notes' }).click();
+  await page.getByLabel('Notes password', { exact: true }).fill('wrong');
+  await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+  await page.getByText('Wrong password.').waitFor();
+  await page.getByLabel('Notes password', { exact: true }).fill('river42');
+  await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+  await page.locator('.nt-card', { hasText: '🔓 Bank PINs' }).click();
+  assert.equal(await page.inputValue('.nt-body'), 'Card 7319');
+  await page.waitForSelector('.nt-inline img[src^="blob:"]');
+  await page.getByRole('button', { name: '‹ Notes' }).click();
+  await page.getByRole('button', { name: 'Lock encrypted notes' }).click();
+  await page.locator('.nt-card', { hasText: '🔒 Bank PINs' }).click();
+  await page.getByRole('dialog', { name: 'Unlock notes' }).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });

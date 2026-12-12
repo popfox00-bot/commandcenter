@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "7d8b639247b1",
+  "version": "e8ae522b966a",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -154,6 +154,7 @@ const PRECACHE = {
     "apps/minecraft/pixel-editor.css",
     "apps/minecraft/pixel-editor.js",
     "apps/notes/notes-core.js",
+    "apps/notes/notes-lock.js",
     "apps/notes/notes.css",
     "apps/notes/notes.js",
     "apps/parking/parking-core.js",
@@ -713,9 +714,10 @@ const PRECACHE = {
     "apps/minecraft/pixel-core.js": "887ceaa04740",
     "apps/minecraft/pixel-editor.css": "6f86ad29b44f",
     "apps/minecraft/pixel-editor.js": "3d3661561734",
-    "apps/notes/notes-core.js": "daba1c31eba0",
-    "apps/notes/notes.css": "9488429bb2f1",
-    "apps/notes/notes.js": "511e6cc14524",
+    "apps/notes/notes-core.js": "d98144e3ee89",
+    "apps/notes/notes-lock.js": "4b62bcb0d56a",
+    "apps/notes/notes.css": "2ce672fa6b72",
+    "apps/notes/notes.js": "3f249566b830",
     "apps/parking/parking-core.js": "98eaa23291c5",
     "apps/parking/parking-spot.js": "755a8532768a",
     "apps/parking/parking.css": "d55b3823a91a",
@@ -1124,8 +1126,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "513417d0ed22",
-    "version.js": "a8a6ac891b77"
+    "version-now.js": "7542869672ae",
+    "version.js": "528f02137949"
   },
   "lazy": {
     "version": "a3513d30d414",

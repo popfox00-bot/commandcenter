@@ -26,7 +26,7 @@ test('pie slices: biggest first, fractions of the circle, tiny ones together as 
   assert.equal(pct(0.42), '42%'); assert.equal(pct(0.004), '0.4%'); assert.equal(pct(0.0001), '<0.1%'); assert.equal(pct(0.998), '99.8%');
 });
 
-test('Saved Files\' Drive folder: your files, Socials\' copy, the keys and kit', () => {
+test('Saved Files\' Drive folder: your files, Socials\' copy, the keys and kit', async () => {
   assert.equal(driveKind({ name: 'ccv.abc' }, ''), 'files');
   assert.equal(driveKind({ name: 'socials-m-1.ccs' }, 'Socials'), 'socials');
   assert.equal(driveKind({ name: 'socials-key.json' }, 'Socials'), 'keys');
@@ -36,4 +36,12 @@ test('Saved Files\' Drive folder: your files, Socials\' copy, the keys and kit',
   assert.deepEqual([t.files.bytes, t.files.n, t.socials.bytes, t.keys.bytes, t.encrypted, t.socialsEncrypted], [105, 2, 40, 2, 1, 1]);
   assert.equal(itemName('cc.socials.m.x1'), 'Socials photo or video');
   assert.equal(itemName('draw.sketch'), 'Drawing (sketch)');
+  assert.equal(itemName('notes.file.ab12'), 'Notes: a file you added');
+  assert.equal(itemName('notes.memo.ab12'), 'Notes: a voice memo');
+  assert.equal(itemName('garage.receipt.k1'), 'Garage: a receipt photo');
+  assert.equal(itemName('cc.reader.f.x'), 'Reader: a book or document');
+  // Files you added, across the apps: only the upload groups count.
+  const { uploads } = await import('../web/lib/storage-usage.js');
+  const u = uploads([{ name: 'Notes: files you added', upload: true, bytes: 300, keys: [{}, {}] }, { name: 'Travel: pin photos', upload: true, bytes: 50, keys: [{}] }, { name: 'Calendar', upload: false, bytes: 999, keys: [{}] }]);
+  assert.deepEqual([u.bytes, u.n, u.rows.length], [350, 3, 2]);
 });

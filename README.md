@@ -1384,7 +1384,12 @@ Open **Notes** on the home screen. Everything is stored on the phone (IndexedDB)
   are kept, never the password or the key), and the list shows its **title only**, nothing else, and
   search looks at its title only. One **🔒 Unlock** button opens every encrypted note until the app is
   reloaded or closed, or **🔓 Lock** is tapped (the key is kept in memory only). Tapping a locked note
-  asks for the password too. Five wrong tries in a row: a 30-second wait. **🔒 Encrypted** again stops
+  asks for the password too. Five wrong tries in a row: a 30-second wait. **Face ID**: right after you set
+  or type the password, Notes offers **Turn on Face ID** (a passkey that keeps the password encrypted with
+  its own secret, the same as Socials'; it needs iOS 18 or later with iCloud Keychain). Then **🔒 Unlock**
+  asks for Face ID first; if it fails or is cancelled, the password is asked for, with **🙂 Use Face ID**
+  to try again. While unlocked, Notes shows **Turn off Face ID** (or **Turn on**, which asks for the
+  password once). **🔒 Encrypted** again stops
   encrypting that note (asked first). The password can't be recovered: without it, encrypted notes
   can't be opened.
 - **Grocery**: type what you need ("2 lb ground beef", "milk x2", "a loaf of bread"); the quantity is
@@ -1842,6 +1847,11 @@ KB and MB, and in GB from 1,000 MB (1 GB = 1,024 MB):
   share), each with its size and share; the total in the middle. Against the most this browser allows (a
   bar), and the small-settings store against its own ~5 MB. Whether the phone may clear the app's data, with
   **Protect it**. Each kind opens to its largest items; what can safely go has **Clear** (asked first).
+- **📎 Files you added:** everything you uploaded or took in any app, each app its own slice and line:
+  Notes' files (and its photos and voice memos), Socials' photos, videos and voices, Reader's books,
+  Playlist's songs, Travel's pin photos, Garage and Inventory receipts, Plants and Parking photos, Flash
+  Cards pictures and your backgrounds; the total in the middle (and in Settings → Storage). Encrypted
+  Notes' files are counted without their names.
 - **Google Drive** (with Saved Files set up): the whole Drive's space (a bar), and a pie of what's in it:
   Saved Files' own files, Socials' copy, the encryption keys and Decryption kit (counted folder by folder
   through the Saved Files script), and the rest of the Drive (Gmail, Photos, other files); how much of the

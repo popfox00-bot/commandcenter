@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "e8ae522b966a",
+  "version": "6c79f9e0a0b4",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -716,8 +716,8 @@ const PRECACHE = {
     "apps/minecraft/pixel-editor.js": "3d3661561734",
     "apps/notes/notes-core.js": "d98144e3ee89",
     "apps/notes/notes-lock.js": "4b62bcb0d56a",
-    "apps/notes/notes.css": "2ce672fa6b72",
-    "apps/notes/notes.js": "3f249566b830",
+    "apps/notes/notes.css": "14ecfb32140c",
+    "apps/notes/notes.js": "77a76355bb08",
     "apps/parking/parking-core.js": "98eaa23291c5",
     "apps/parking/parking-spot.js": "755a8532768a",
     "apps/parking/parking.css": "d55b3823a91a",
@@ -844,9 +844,9 @@ const PRECACHE = {
     "apps/socials/voices/p880.m4a": "78073040e97b",
     "apps/socials/voices/p96.m4a": "c1480fdcac8b",
     "apps/sports/sports.js": "a884a2054d7f",
-    "apps/storage/storage-core.js": "24984296ee2d",
+    "apps/storage/storage-core.js": "de4d69cea9d0",
     "apps/storage/storage.css": "b3d2ff8d432f",
-    "apps/storage/storage.js": "a2ceb2d4fc90",
+    "apps/storage/storage.js": "e34e9f2daf13",
     "apps/tradedesk/apple-touch-icon.png": "fbb5ee8f1b7a",
     "apps/tradedesk/cc-frame.css": "aba1ee793c01",
     "apps/tradedesk/favicon-16.png": "aee96c01c66c",
@@ -973,7 +973,7 @@ const PRECACHE = {
     "lib/split-file.js": "c4b6d46456bb",
     "lib/spotlight-core.js": "4ad858e3453e",
     "lib/spotlight.js": "a15a22467056",
-    "lib/storage-usage.js": "de2f1f99257a",
+    "lib/storage-usage.js": "fc9cb8d51178",
     "lib/suggestions.js": "31ba1e182cd5",
     "lib/update.js": "a8ed16caea15",
     "lib/upscale.js": "78c5eabdbabb",
@@ -1126,8 +1126,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "7542869672ae",
-    "version.js": "528f02137949"
+    "version-now.js": "987a1eb31bd5",
+    "version.js": "c9ce94137fcf"
   },
   "lazy": {
     "version": "a3513d30d414",

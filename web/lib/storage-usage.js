@@ -1,5 +1,6 @@
 // Settings → Storage: what the app keeps on this phone and how much room it takes, grouped by what it is
-// (your notes and drawings, Characters, Fashion's pieces, work in progress, caches), each with its size;
+// (your notes and drawings, files you added in each app (Notes, Socials, Reader, Travel, Garage…),
+// Characters, Fashion's pieces, work in progress, caches), each with its size;
 // what can safely go has a Clear button (asked first). Your own work (notes, drawings, the calendar) can
 // only be deleted from its own app.
 
@@ -34,13 +35,26 @@ export function human(n) {
 }
 
 /**
- * The groups: [name, test on a key, can be cleared?, what clearing does]. The first that matches a key
- * takes it.
+ * The groups: [name, test on a key, can be cleared?, what clearing does, files you added?]. The first that
+ * matches a key takes it. Files you added (photos, videos, documents and anything else uploaded into an app)
+ * have their own group per app, marked `upload`, so their total shows apart from the rest.
  */
 const GROUPS = [
-  ['Notes, grocery list and voice memos', (k) => /^(notes\.|grocery\.)/.test(k), false],
+  ['Notes: files you added', (k) => k.startsWith('notes.file.'), false, '', true],
+  ['Notes: photos and voice memos', (k) => /^notes\.(photo|memo)\./.test(k), false, '', true],
+  ['Notes and grocery list', (k) => /^(notes\.|grocery\.)/.test(k), false],
   ['Drawings', (k) => k.startsWith('draw.'), false],
-  ['Socials (accounts, posts, photos, videos)', (k) => k === 'cc.socials' || k.startsWith('cc.socials.m.'), false],
+  ['Socials: photos, videos and voices', (k) => /^cc\.socials\.(m|v|vsco\.av)\./.test(k), false, '', true],
+  ['Socials (accounts, posts, messages)', (k) => k.startsWith('cc.socials'), false],
+  ['Reader: your books and documents', (k) => k.startsWith('cc.reader.f.'), false, '', true],
+  ['Playlist: your songs', (k) => k.startsWith('playlist.file.'), false, '', true],
+  ['Travel: pin photos', (k) => k.startsWith('world.photo.'), false, '', true],
+  ['Garage: receipt photos', (k) => k.startsWith('garage.receipt.'), false, '', true],
+  ['Inventory: photos and receipts', (k) => /^cc\.inventory\.(photo|receipt)\./.test(k), false, '', true],
+  ['Plants: photos', (k) => k.startsWith('cc.plants.photo.'), false, '', true],
+  ['Parking: spot photo', (k) => k === 'cc.parking.photo', false, '', true],
+  ['Flash Cards: pictures', (k) => k.startsWith('flash.img.'), false, '', true],
+  ['Backgrounds you picked', (k) => k.startsWith('cc.bg.'), false, '', true],
   ['Calendar', (k) => k.startsWith('calendar.'), false],
   ['Characters (FM)', (k) => k.startsWith('characters.'), true, 'Your saved Characters are deleted from this phone.'],
   ['Fashion: your pieces', (k) => /^fashion\.piece/.test(k), true, 'The pieces you kept in Fashion are deleted from this phone.'],
@@ -50,13 +64,19 @@ const GROUPS = [
   ['Settings and small data', () => true, false],
 ];
 
-/** What's stored, grouped: [{ name, bytes, keys: [{ key, where, bytes }], clear, what }]. */
+/** What's stored, grouped: [{ name, bytes, keys: [{ key, where, bytes }], clear, what, upload }]. */
 export async function usage() {
-  const rows = GROUPS.map(([name, test, clear, what]) => ({ name, test, clear, what, bytes: 0, keys: [] }));
+  const rows = GROUPS.map(([name, test, clear, what, upload = false]) => ({ name, test, clear, what, upload, bytes: 0, keys: [] }));
   const put = (key, where, bytes) => { const r = rows.find((g) => g.test(key)); r.bytes += bytes; r.keys.push({ key, where, bytes }); };
   for (const key of await idb.keys()) put(String(key), 'idb', sizeOf(await idb.get(key)) + String(key).length * 2);
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); put(k, 'ls', (k.length + (localStorage.getItem(k) ?? '').length) * 2); } } catch { /* private mode */ }
   return rows.filter((r) => r.keys.length);
+}
+
+/** Files you added, in every app: { bytes, n, rows } (the groups marked `upload`). */
+export function uploads(rows) {
+  const up = rows.filter((r) => r.upload);
+  return { bytes: up.reduce((a, r) => a + r.bytes, 0), n: up.reduce((a, r) => a + r.keys.length, 0), rows: up };
 }
 
 /** Every key of a group deleted. */
@@ -84,6 +104,7 @@ export const APP_LIMITS = [
   ['Saved Files (Google Drive)', '25 MB a file'],
   ['Socials', 'videos up to 300 MB (up to 24 MB sync to Drive); up to 10 photos or videos a post; photos kept at up to 1440 px'],
   ['Socials, Recently deleted', 'kept 7 days'],
+  ['Notes', 'files up to 250 MB each (any kind); photos taken in a note kept at up to 1600 px'],
   ['WorldAtlas Tutorials', 'designs up to 64 × 64 × 64 blocks; photos kept at up to 1600 px'],
   ['Fashion, Photo Editor', 'photos worked on at up to 16 megapixels'],
 ];
@@ -117,6 +138,7 @@ export function storageSettings() {
       est?.quota ? bar(used, est.quota, 'On this device', { segments: segs }) : el('p', { class: 'small muted', text: `${human(used)} kept on this device (this browser doesn't say its limit).` }),
       est?.quota ? el('p', { class: 'small muted', text: `The most this browser lets the app keep here is ${human(est.quota)} (it depends on the phone's free space).` }) : null,
       // (Kept for good: so the phone doesn't clear it when it's low on space.)
+      (() => { const u = uploads(rows); return u.n ? el('p', { class: 'small st-uploads' }, el('strong', { text: `Files you added: ${human(u.bytes)}` }), ` (${u.n} in ${u.rows.length} app${u.rows.length === 1 ? '' : 's'}: ${u.rows.map((r) => r.name.replace(/:.*$/, '')).filter((x, i, a) => a.indexOf(x) === i).join(', ')})`) : null; })(),
       persisted != null ? el('p', { class: 'small' }, persisted ? '🛡️ Protected: the phone won\'t clear this app\'s data to free space.' : el('span', {}, 'The phone may clear this app\'s data when it\'s low on space. ', el('button', { type: 'button', class: 'btn small', text: 'Protect it', onclick: async () => { let ok = false; try { ok = await navigator.storage.persist(); } catch { ok = false; } if (!ok) alert('The browser didn\'t allow it. On iPhone, adding the app to the Home Screen and using it often keeps its data.'); draw(); } }))) : null,
       el('ul', { class: 'st-storage-list' },
         ...segs.map((sg, i) => { const r = rows.find((x) => x.name === sg.name); return el('li', { class: 'st-storage-row' },

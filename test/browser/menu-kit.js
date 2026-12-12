@@ -3,10 +3,9 @@
 export async function pickTab(page, opts) {
   const any = page.getByRole('tab', { ...opts, includeHidden: true }).first();
   await any.waitFor({ state: 'attached' });
-  // (Asked of the page each time, so a row the app has just redrawn is seen as it is now.)
-  const isSection = async () => page.evaluate(() => !!document.querySelector('#app-host [data-sections]'))
-    && any.evaluate((n) => !!n.closest('[data-sections]')).catch(() => true);
-  if (!(await isSection())) { await page.getByRole('tab', opts).first().click(); return; }
+  // (Read from the tab as it is now: one in a section row, or one out of sight (only a section's is), goes by ☰.)
+  const viaMenu = await any.evaluate((n) => !!n.closest('#app-host [data-sections]') || !n.checkVisibility()).catch(() => true);
+  if (!viaMenu) { await page.getByRole('tab', opts).first().click(); return; }
   await page.locator('#app-menu-btn').click();
   await page.getByRole('menu', { name: 'Menu' }).getByRole('menuitemradio', opts).first().click();
 }

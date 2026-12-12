@@ -169,8 +169,10 @@ test('Line icons in place of emojis: drawn on buttons and headings, the words (a
   await page.evaluate(() => { location.hash = '#/notes'; }); await page.getByRole('button', { name: '+ Note' }).click();
   await page.getByLabel('Title').fill('📅 Plans'); assert.equal(await page.getByLabel('Title').inputValue(), '📅 Plans');
   // Off: emojis again.
-  await page.evaluate(() => { location.hash = '#/settings/home'; }); await page.getByLabel('Line icons instead of emojis').uncheck();
-  await page.waitForLoadState('load'); await page.evaluate(() => { location.hash = '#/bills'; }); await page.getByRole('button', { name: '＋ Add' }).waitFor();
+  // (Turning it off reloads the app: wait for the new page before going on.)
+  await page.evaluate(() => { location.hash = '#/settings/home'; });
+  await Promise.all([page.waitForEvent('load'), page.getByLabel('Line icons instead of emojis').uncheck()]);
+  await page.evaluate(() => { location.hash = '#/bills'; }); await page.getByRole('button', { name: '＋ Add' }).waitFor();
   assert.equal(await page.locator('svg.emo-ic').count(), 0);
   assert.deepEqual(errors, []); await context.close();
 });

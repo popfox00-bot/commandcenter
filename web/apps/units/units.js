@@ -30,7 +30,7 @@ export function mount(host) {
   const toSel = el('select', { class: 'un-select', 'aria-label': 'To' });
   const result = el('div', { class: 'un-result', 'aria-live': 'polite' });
   const all = el('ul', { class: 'un-all' });
-  const chips = el('div', { class: 'chips un-kinds', role: 'tablist', 'aria-label': 'Kind' });
+  const chips = el('div', { class: 'chips un-kinds', role: 'tablist', 'data-sections': true, 'aria-label': 'Kind' });
   const note = el('p', { class: 'small muted un-note' });
 
   function value(from, to) {

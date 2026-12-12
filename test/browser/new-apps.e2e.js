@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -104,9 +105,9 @@ test('Workouts: sets logged; a heavier one is a new best 🏆; the rest timer ru
   assert.match(await page.getByRole('region', { name: "Today's workout" }).textContent(), /Today · 2 sets · 1,140 lb lifted.*Squat5 × 135 lb✕3 × 155 lb 🏆/);
   await page.getByRole('region', { name: 'Rest timer' }).getByRole('button', { name: '1:00' }).click();
   await page.waitForFunction(() => /^0:5\d$/.test(document.querySelector('.wo-resttime')?.textContent ?? ''));
-  await page.getByRole('tab', { name: '📈 Progress' }).click();
+  await pickTab(page, { name: '📈 Progress' });
   assert.match(await page.getByRole('region', { name: 'Bests' }).textContent(), /Squat155 lb · ~170\.5/);
-  await page.getByRole('tab', { name: '🗓 History' }).click(); await page.getByText(/Squat · 2 sets/).waitFor();
+  await pickTab(page, { name: '🗓 History' }); await page.getByText(/Squat · 2 sets/).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });

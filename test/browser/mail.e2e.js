@@ -23,6 +23,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 import { fakeSavedFiles } from './fake-saved-files.js';
+import { pickTab } from './menu-kit.js';
 
 const URL_ = 'https://script.google.com/macros/s/TEST/exec';
 async function open({ version = 6, hash = '#/' } = {}) {
@@ -44,9 +45,10 @@ test('App icons: every tile, the Dock and banners are line icons on the app\'s c
   assert.equal(await page.locator('.app-tile[data-app="notes"] .app-icon').evaluate((e) => e.style.getPropertyValue('--app')), '#d97706');
   assert.ok(await page.locator('.dock .app-icon svg, .cc-dock .app-icon svg').count() > 0);
   assert.equal(await page.locator('#assist svg.ic').count(), 1);
-  await page.locator('.app-tile[data-app="bills"]').click(); await page.locator('.scene-banner').waitFor();
-  assert.equal(await page.locator('.scene-banner .scene-art svg.ic').count(), 1);
-  assert.equal(await page.locator('.scene-banner').evaluate((b) => b.style.getPropertyValue('--scene-tint')), '#c2410c');
+  // In an app: its backdrop, and no banner across its top (the top bar is all there is: ‹ Home, its name, ☰).
+  await page.locator('.app-tile[data-app="bills"]').click(); await page.waitForFunction(() => document.body.classList.contains('in-app') && document.body.dataset.scene);
+  assert.equal(await page.locator('.scene-banner').count(), 0);
+  assert.equal(await page.textContent('#app-exit'), '‹ Home'); assert.ok(await page.locator('#app-exit').isVisible() && await page.locator('#app-menu-btn').isVisible());
   assert.deepEqual(errors, []); await context.close();
 });
 
@@ -81,11 +83,11 @@ test('Mail: the inbox, unread and starred, search, a conversation as plain text 
   await page.locator('.ml-row').first().waitFor();
   assert.deepEqual(await page.locator('.ml-from').allTextContents(), ['Shop', 'Ruiz, Ana (3)']);
   assert.equal(await page.locator('.ml-row.unread').count(), 1);
-  await page.getByRole('tab', { name: 'Starred' }).click(); await page.waitForFunction(() => document.querySelectorAll('.ml-row').length === 1);
+  await pickTab(page, { name: 'Starred' }); await page.waitForFunction(() => document.querySelectorAll('.ml-row').length === 1);
   assert.deepEqual(await page.locator('.ml-subject').allTextContents(), ['Dinner Friday?']);
   // (The folder's answer slowed down, a search sent meanwhile: the search's answer stays, whichever comes last.)
   let slow = true; await context.route(URL_, async (r) => { const body = JSON.parse(r.request().postData()); if (slow && body.action === 'inbox' && !/order/.test(body.q)) { slow = false; await new Promise((ok) => setTimeout(ok, 800)); } return r.fallback(); });
-  await page.getByRole('tab', { name: 'Inbox' }).click(); await page.getByLabel('Search mail').fill('order'); await page.getByLabel('Search mail').press('Enter');
+  await pickTab(page, { name: 'Inbox' }); await page.getByLabel('Search mail').fill('order'); await page.getByLabel('Search mail').press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('.ml-row').length === 1); await page.waitForTimeout(1000);
   assert.deepEqual(await page.locator('.ml-subject').allTextContents(), ['Your order shipped']);
   await page.locator('.ml-row').click(); await page.locator('.ml-msg').waitFor();

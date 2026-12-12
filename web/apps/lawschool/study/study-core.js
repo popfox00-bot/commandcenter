@@ -19,6 +19,7 @@ export const XP = Object.freeze({
   checklist: 10,     // a readiness item ticked (the first time)
   chapter: 10,       // a prep book chapter finished (the first time)
   read: 5,           // a module's overview read (once a module)
+  task: 5,           // a module's practice task done (the first time)
   docket: 30,        // all three of the day's quests cleared
 });
 /** Ranks, from the XP each starts at. */
@@ -37,18 +38,18 @@ const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).s
  * Your progress, empty: days ({ 'YYYY-MM-DD': { xp, cards, quizzes, quiz80: [subject], brief, drill, check, chapter,
  * read, docket } }), cards ({ id: Leitner state }), quizzes ({ module: [{ at, s, n }] }), briefs, drills ({ id: { at,
  * words } }), checks ({ id: at }), books ({ id: { chapters: [{ id, title, done, at }], notes, upd } }), read ({ module:
- * at }), badges ({ id: at }), last ({ module, at }), settings ({ orientation, reminder: { on, hour }, upd }), resetAt.
+ * at }), tasks ({ 'module:index': at }: practice tasks done), badges ({ id: at }), last ({ module, at }), settings ({ orientation, reminder: { on, hour }, upd }), resetAt.
  */
-export const blankStudy = (settings = null) => ({ schemaVersion: STUDY_SCHEMA, days: {}, cards: {}, quizzes: {}, briefs: [], drills: {}, checks: {}, books: {}, read: {}, badges: {}, last: null, settings: settings ?? { orientation: DEFAULT_ORIENTATION, reminder: { on: false, hour: 19 }, upd: 0 }, resetAt: 0 });
+export const blankStudy = (settings = null) => ({ schemaVersion: STUDY_SCHEMA, days: {}, cards: {}, quizzes: {}, briefs: [], drills: {}, checks: {}, books: {}, read: {}, tasks: {}, badges: {}, last: null, settings: settings ?? { orientation: DEFAULT_ORIENTATION, reminder: { on: false, hour: 19 }, upd: 0 }, resetAt: 0 });
 /** Stored progress, as the current version (nothing kept is dropped; what's missing filled in). */
 export function migrateStudy(raw) {
   const b = blankStudy(); if (!raw || typeof raw !== 'object') return b;
   const obj = (v, d) => (v && typeof v === 'object' && !Array.isArray(v) ? v : d);
-  return { ...b, ...raw, schemaVersion: STUDY_SCHEMA, days: obj(raw.days, {}), cards: obj(raw.cards, {}), quizzes: obj(raw.quizzes, {}), briefs: Array.isArray(raw.briefs) ? raw.briefs : [], drills: obj(raw.drills, {}), checks: obj(raw.checks, {}), books: obj(raw.books, {}), read: obj(raw.read, {}), badges: obj(raw.badges, {}), settings: { ...b.settings, ...obj(raw.settings, {}), reminder: { ...b.settings.reminder, ...obj(raw.settings?.reminder, {}) } } };
+  return { ...b, ...raw, schemaVersion: STUDY_SCHEMA, days: obj(raw.days, {}), cards: obj(raw.cards, {}), quizzes: obj(raw.quizzes, {}), briefs: Array.isArray(raw.briefs) ? raw.briefs : [], drills: obj(raw.drills, {}), checks: obj(raw.checks, {}), books: obj(raw.books, {}), read: obj(raw.read, {}), tasks: obj(raw.tasks, {}), badges: obj(raw.badges, {}), settings: { ...b.settings, ...obj(raw.settings, {}), reminder: { ...b.settings.reminder, ...obj(raw.settings?.reminder, {}) } } };
 }
 
 // ---- XP, levels ----
-const dayRec = (st, day) => (st.days[day] ??= { xp: 0, cards: 0, quizzes: 0, quiz80: [], brief: 0, drill: 0, check: 0, chapter: 0, read: 0, docket: false });
+const dayRec = (st, day) => (st.days[day] ??= { xp: 0, cards: 0, quizzes: 0, quiz80: [], brief: 0, drill: 0, check: 0, chapter: 0, read: 0, task: 0, docket: false });
 /** Something done today: its counter up and its XP added. → the XP given. */
 export function earn(st, kind, { xp = 0, n = 1, subject = null, now = Date.now() } = {}) {
   const d = dayRec(st, dayIn(now));
@@ -150,6 +151,55 @@ export const mastered = (st, module) => { const q = quizAverage(st, module); ret
 /** Quiz accuracy by subject: [{ module, right, total, pct }] for every module quizzed, all attempts. */
 export const accuracy = (st) => Object.entries(st.quizzes).map(([module, l]) => { const right = l.reduce((t, x) => t + x.s, 0); const total = l.reduce((t, x) => t + x.n, 0); return { module, right, total, pct: total ? right / total : 0 }; }).filter((x) => x.total);
 
+// ---- the course: each module's steps, done or not ----
+/** Passed a module's quiz: 80% or more, once at least. */
+export const PASS = 0.8;
+export const quizPassed = (st, module) => (st.quizzes[module] ?? []).some((r) => r.n && r.s / r.n >= PASS);
+const bestQuiz = (st, module) => Math.max(0, ...(st.quizzes[module] ?? []).map((r) => (r.n ? r.s / r.n : 0)));
+/**
+ * A module's steps to complete it, in order: read it (its overview and concepts), study every flashcard once, pass the
+ * quiz (80%+), and each practice task. `cards`: the module's cards ([{ id }]). → [{ id, kind, label, done, detail, task }].
+ */
+export function moduleSteps(st, m, cards = []) {
+  const steps = [{ id: 'read', kind: 'read', label: 'Read the overview and concepts', done: !!st.read[m.id], detail: st.read[m.id] ? 'Read' : '' }];
+  if (cards.length) { const seen = cards.filter((c) => st.cards[c.id]?.seen).length; steps.push({ id: 'cards', kind: 'cards', label: `Study all ${cards.length} flashcards`, done: seen >= cards.length, detail: `${seen} of ${cards.length} studied` }); }
+  if (m.quiz?.length) { const tries = (st.quizzes[m.id] ?? []).length; steps.push({ id: 'quiz', kind: 'quiz', label: `Pass the quiz (${Math.round(PASS * 100)}%+)`, done: quizPassed(st, m.id), detail: tries ? `Best ${Math.round(bestQuiz(st, m.id) * 100)}%` : 'Not taken yet' }); }
+  (m.tasks ?? []).forEach((t, i) => { const key = `${m.id}:${i}`; steps.push({ id: `task${i}`, kind: 'task', task: key, label: t, done: !!st.tasks?.[key], detail: '' }); });
+  return steps;
+}
+/**
+ * Where a module stands: { steps, done, total, pct, complete, started, next (the first step not done, or null), state
+ * ('done' | 'doing' | 'todo') }.
+ */
+export function moduleProgress(st, m, cards = []) {
+  const steps = moduleSteps(st, m, cards); const done = steps.filter((x) => x.done).length; const total = steps.length;
+  const started = done > 0 || (st.quizzes[m.id] ?? []).length > 0 || cards.some((c) => st.cards[c.id]?.seen);
+  const complete = total > 0 && done === total;
+  return { steps, done, total, pct: total ? done / total : 0, complete, started, next: steps.find((x) => !x.done) ?? null, state: complete ? 'done' : started ? 'doing' : 'todo' };
+}
+/**
+ * The whole course: { modules (complete), of (modules), steps, stepsOf, pct (steps done, 0..1), groups: { group: {
+ * modules, of } } }. `cardsOf(m)`: a module's cards.
+ */
+export function courseProgress(st, modules, cardsOf) {
+  const out = { modules: 0, of: modules.length, steps: 0, stepsOf: 0, pct: 0, groups: {} };
+  for (const m of modules) {
+    const p = moduleProgress(st, m, cardsOf(m)); const g = (out.groups[m.group] ??= { modules: 0, of: 0 });
+    g.of++; if (p.complete) { g.modules++; out.modules++; }
+    out.steps += p.done; out.stepsOf += p.total;
+  }
+  out.pct = out.stepsOf ? out.steps / out.stepsOf : 0;
+  return out;
+}
+/** The module after `id` in the course's order (null after the last). */
+export const nextModuleOf = (modules, id) => { const i = modules.findIndex((m) => m.id === id); return i >= 0 ? modules[i + 1] ?? null : null; };
+/** Where to pick the course up: the last module opened if not complete, else the first module not complete. */
+export function courseNext(st, modules, cardsOf) {
+  const last = st.last && modules.find((m) => m.id === st.last.module);
+  if (last && !moduleProgress(st, last, cardsOf(last)).complete) return last;
+  return modules.find((m) => !moduleProgress(st, m, cardsOf(m)).complete) ?? null;
+}
+
 // ---- briefs ----
 export const BRIEF_FIELDS = [['facts', 'Facts'], ['procedure', 'Procedural History'], ['issue', 'Issue'], ['holding', 'Holding'], ['reasoning', 'Reasoning'], ['rule', 'Rule'], ['notes', 'Notes']];
 export const newBrief = (title = '', caseId = null) => ({ id: uid('b'), title: String(title).trim().slice(0, 200), caseId, ...Object.fromEntries(BRIEF_FIELDS.map(([k]) => [k, ''])), at: Date.now(), upd: Date.now() });
@@ -220,14 +270,14 @@ export function mergeStudy(a, b) {
   const out = blankStudy(); out.resetAt = x.resetAt;
   for (const day of new Set([...Object.keys(x.days), ...Object.keys(y.days)])) {
     const p = x.days[day] ?? {}; const q = y.days[day] ?? {}; const d = dayRec(out, day);
-    for (const k of ['xp', 'cards', 'quizzes', 'brief', 'drill', 'check', 'chapter', 'read']) d[k] = Math.max(p[k] ?? 0, q[k] ?? 0);
+    for (const k of ['xp', 'cards', 'quizzes', 'brief', 'drill', 'check', 'chapter', 'read', 'task']) d[k] = Math.max(p[k] ?? 0, q[k] ?? 0);
     d.quiz80 = [...new Set([...(p.quiz80 ?? []), ...(q.quiz80 ?? [])])]; d.docket = !!(p.docket || q.docket);
   }
   for (const id of new Set([...Object.keys(x.cards), ...Object.keys(y.cards)])) { const p = x.cards[id]; const q = y.cards[id]; out.cards[id] = !p ? q : !q ? p : (q.last ?? 0) > (p.last ?? 0) ? q : p; }
   for (const m of new Set([...Object.keys(x.quizzes), ...Object.keys(y.quizzes)])) { const seen = new Map(); for (const r of [...(x.quizzes[m] ?? []), ...(y.quizzes[m] ?? [])]) seen.set(`${r.at}:${r.s}:${r.n}`, r); out.quizzes[m] = [...seen.values()].sort((p, q) => p.at - q.at).slice(-20); }
   const briefs = new Map(); for (const br of [...x.briefs, ...y.briefs]) { const o = briefs.get(br.id); if (!o || br.upd > o.upd) briefs.set(br.id, br); } out.briefs = [...briefs.values()];
-  out.drills = { ...y.drills, ...x.drills }; out.checks = { ...y.checks, ...x.checks }; out.read = { ...y.read, ...x.read }; out.badges = { ...y.badges, ...x.badges };
-  for (const k of ['drills', 'checks', 'read', 'badges']) for (const id of Object.keys(out[k])) { const p = x[k][id]; const q = y[k][id]; if (typeof p === 'number' && typeof q === 'number') out[k][id] = Math.min(p, q); }
+  out.drills = { ...y.drills, ...x.drills }; out.checks = { ...y.checks, ...x.checks }; out.read = { ...y.read, ...x.read }; out.tasks = { ...y.tasks, ...x.tasks }; out.badges = { ...y.badges, ...x.badges };
+  for (const k of ['drills', 'checks', 'read', 'tasks', 'badges']) for (const id of Object.keys(out[k])) { const p = x[k][id]; const q = y[k][id]; if (typeof p === 'number' && typeof q === 'number') out[k][id] = Math.min(p, q); }
   for (const id of new Set([...Object.keys(x.books), ...Object.keys(y.books)])) {
     const p = x.books[id] ?? { chapters: [], notes: '', upd: 0 }; const q = y.books[id] ?? { chapters: [], notes: '', upd: 0 };
     const ch = new Map(); for (const c of [...p.chapters, ...q.chapters]) { const o = ch.get(c.id); if (!o || (c.at ?? 0) > (o.at ?? 0)) ch.set(c.id, c); }

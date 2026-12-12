@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { fakeSavedFiles } from './fake-saved-files.js';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -98,7 +99,7 @@ test('Minecraft → Design: a picture made into blocks, Standard and Large; mate
   const rows = page.locator('.mcd-rows li'); assert.equal(await rows.count(), 16);
   assert.match(await rows.first().textContent(), /^Row 21: .*16 Red/);
   // Large: twice the detail.
-  await page.getByRole('tab', { name: 'Large · 128×72' }).click();
+  await pickTab(page, { name: 'Large · 128×72' });
   assert.match(await stats(), /^128×72 blocks wide × high 9,216 blocks \d+ kinds 5\.3 shulker boxes$/);
   // Saved: the materials list.
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '📋 Save the materials list' }).click()]);
@@ -115,7 +116,7 @@ test('Minecraft → Design → 🧊 3D model: a checked .mapart3d.json, the same
   // (A square picture with detail: stripes of colour and light, 512 × 512, so Large is 128 × 128.)
   const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); for (let i = 0; i < 16; i++) { x.fillStyle = `hsl(${i * 23}, 70%, ${20 + (i % 5) * 15}%)`; x.fillRect(0, i * 32, 512, 32); } x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
   await page.locator('#mcd-photo').setInputFiles({ name: 'stripes.png', mimeType: 'image/png', buffer: Buffer.from(png) });
-  await page.getByRole('tab', { name: 'Large · 128×128' }).click();
+  await pickTab(page, { name: 'Large · 128×128' });
   // The 2D design is as it was; the 3D model is below it, with its size.
   assert.match((await page.locator('.mcd-stats').innerText()).replace(/\s+/g, ' '), /^128×128 blocks wide × high 16,384 blocks/);
   await page.getByRole('heading', { name: '🧊 3D model' }).waitFor();
@@ -189,7 +190,7 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   assert.equal(dl.suggestedFilename(), 'MapArt_codes.mcaddon');
   let f = await unzip(dl); assert.ok(f['MapArt_codes/scripts/main.js'] && f['MapArt_codes/scripts/mapcode.js'] && f['MapArt_codes/manifest.json'] && f['MapArt_codes/structures/mapart_manual.mcstructure']);
   // 📦 Add-on file.
-  await page.getByRole('tab', { name: '📦 Add-on file' }).click();
+  await pickTab(page, { name: '📦 Add-on file' });
   assert.match(await page.getByLabel('The add-on').textContent(), /^1,024 blocks · 1 command$/);
   [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '⬇️ Make the add-on' }).click()]);
   assert.equal(dl.suggestedFilename(), 'MapArt_sunset.mcaddon'); f = await unzip(dl); assert.ok(f['MapArt_sunset/manifest.json'] && f['MapArt_sunset/functions/manual.mcfunction']);
@@ -201,13 +202,13 @@ test('Minecraft → Map Art Builder: 🔑 a code for the permanent add-on (and t
   await design(); await page.getByRole('button', { name: '🧱 Add-on (flat)' }).click(); await page.waitForURL(/#\/mapart$/);
   await page.getByText('From Design · standard').waitFor();
   assert.match(await page.getByLabel('The art', { exact: true }).textContent(), /^64 × 32 · 2,048 blocks/);
-  await page.getByRole('tab', { name: '🔑 Code' }).click(); await page.getByLabel('Placement').selectOption('flat');
+  await pickTab(page, { name: '🔑 Code' }); await page.getByLabel('Placement').selectOption('flat');
   const flag = codeToArt((await page.locator('.mab-code .mab-cmd').textContent()).slice(14)); assert.deepEqual([flag.w, flag.h], [64, 32]);
   assert.ok(flag.blocks.some((b) => /red/.test(b)) && flag.blocks.some((b) => /white/.test(b)));
   await design(); await page.getByRole('button', { name: '🧱 Add-on (3D)' }).click(); await page.waitForURL(/#\/mapart$/);
   await page.getByRole('group', { name: '3D view' }).waitFor();
   await page.getByText('Codes are for flat pictures and walls').waitFor();
-  await page.getByRole('tab', { name: '📦 Add-on file' }).click();
+  await pickTab(page, { name: '📦 Add-on file' });
   assert.equal(await page.getByLabel('Art name').inputValue(), 'flag-standard-3d');
   [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '⬇️ Make the add-on' }).click()]);
   assert.equal(dl.suggestedFilename(), 'MapArt_flag_standard_3d.mcaddon');

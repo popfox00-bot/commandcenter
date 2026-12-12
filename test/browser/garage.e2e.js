@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -46,7 +47,7 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
   assert.match(await page.getByLabel('Maintenance', { exact: true }).textContent(), /overdue/);
   assert.match(await page.locator('.gar-job', { hasText: 'Timing belt' }).textContent(), /Every 120,000 mi or 10 years/);
   // 🚗 3D: the model drawn; a part found: turned to, marked, its card with how-to and shops.
-  await page.getByRole('tab', { name: '3D' }).click();
+  await pickTab(page, { name: '3D' });
   const canvas = page.locator('.gar-canvas'); await canvas.waitFor();
   await page.waitForFunction(() => { const c = document.querySelector('.gar-canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > 20000; });
   await page.getByLabel('Find a part').fill('battery'); await page.getByRole('button', { name: 'Find', exact: true }).click();
@@ -68,11 +69,11 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
   assert.notEqual(await shot(), before); assert.match(await page.locator('.gar-part').textContent(), /^Battery/);
   await page.getByLabel('Find a part').fill('nothing like this'); await page.getByRole('button', { name: 'Find', exact: true }).click(); await page.getByText('No part matches "nothing like this".').waitFor();
   // 🔩 Parts: searched; shown in 3D.
-  await page.getByRole('tab', { name: 'Parts' }).click(); await page.getByLabel('Search parts').fill('pollen');
+  await pickTab(page, { name: 'Parts' }); await page.getByLabel('Search parts').fill('pollen');
   assert.deepEqual(await page.locator('.gar-part-row strong').allTextContents(), ['Cabin air filter']);
   await page.getByRole('button', { name: 'Show Cabin air filter in 3D' }).click(); await page.locator('.gar-part', { hasText: 'Cabin air filter' }).waitFor();
   // ℹ️ Details: built-in specs, and NHTSA's recall and rating (looked up the first time).
-  await page.getByRole('tab', { name: 'Details' }).click();
+  await pickTab(page, { name: 'Details' });
   await page.locator('.gar-recalls li').first().waitFor();
   assert.match(await page.getByLabel('Specifications').textContent(), /Engine2\.5 L turbocharged inline-5/);
   assert.match(await page.locator('.gar-recalls').textContent(), /FUEL SYSTEM · 13V999000.*A fuel line may crack\..*Remedy: Dealers will replace it\./);
@@ -84,7 +85,7 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
   await page.getByRole('heading', { name: 'Recalls' }).waitFor(); await page.getByText('No recalls listed for this model year.').waitFor();
   assert.match(await page.getByLabel('Specifications').textContent(), /BodySedan\/Saloon.*Horsepower203/);
   assert.ok(asked.some((u) => u.includes('DecodeVinValues/4T1B11HK5JU123456')));
-  await page.getByRole('tab', { name: 'Schedule' }).click(); assert.match(await page.locator('.gar-job', { hasText: 'Engine oil and filter' }).textContent(), /Every 7,500 mi or 12 months/);
+  await pickTab(page, { name: 'Schedule' }); assert.match(await page.locator('.gar-job', { hasText: 'Engine oil and filter' }).textContent(), /Every 7,500 mi or 12 months/);
   // Kept after a reload.
   await page.reload(); await page.getByLabel('Vehicle', { exact: true }).waitFor();
   assert.deepEqual(await page.getByLabel('Vehicle', { exact: true }).locator('option').allTextContents(), ['2013 Volvo S60 T5', '2018 Toyota Camry SE']);
@@ -95,7 +96,7 @@ test('Garage: the S60 to start with; its schedule marked done; a part found in 3
 test('Garage → Costs: fill-ups (miles per gallon, cost per mile), an expense, spending by month; a receipt photo read on the phone fills in the form', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}index.html#/garage`); await page.getByRole('tab', { name: 'Costs' }).click();
+  await page.goto(`${origin}${BASE}index.html#/garage`); await pickTab(page, { name: 'Costs' });
   const fillUp = async (date, miles, gal, cost) => {
     await page.getByRole('button', { name: '⛽ Add fill-up' }).click(); const f = page.getByRole('form', { name: 'Add fill-up' });
     await f.getByLabel('Date').fill(date); await f.getByLabel('Odometer at fill-up').fill(String(miles)); await f.getByLabel('Gallons').fill(String(gal)); await f.getByLabel('Fuel cost').fill(String(cost));
@@ -118,7 +119,7 @@ test('Garage → Costs: fill-ups (miles per gallon, cost per mile), an expense, 
   const form = page.getByRole('form', { name: 'Add expense' }); await form.waitFor({ timeout: 90000 });
   assert.equal(await form.getByLabel('Amount').inputValue(), '75.6'); assert.equal(await form.getByLabel('Kind').inputValue(), 'Service'); assert.equal(await form.getByLabel('Date').inputValue(), '2026-11-20');
   await form.getByRole('button', { name: 'Add' }).click(); await page.getByRole('button', { name: 'Open the receipt' }).waitFor();
-  await page.reload(); await page.getByRole('tab', { name: 'Costs' }).click(); assert.equal(await page.locator('.gar-log-row').count(), 4);
+  await page.reload(); await pickTab(page, { name: 'Costs' }); assert.equal(await page.locator('.gar-log-row').count(), 4);
   assert.deepEqual(errors, []);
   await context.close();
 });

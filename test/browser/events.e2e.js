@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -74,7 +75,7 @@ test('Events with keys: one event from both sites, the best price first; compare
   await page.getByRole('status').filter({ hasText: 'Added to Calendar' }).waitFor();
   const cal = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('command-center'); r.onsuccess = () => { try { const t = r.result.transaction(r.result.objectStoreNames[0]).objectStore(r.result.objectStoreNames[0]).get('calendar.events'); t.onsuccess = () => ok(t.result); t.onerror = () => ok(null); } catch { ok(null); } }; r.onerror = () => ok(null); }));
   if (cal) assert.ok(cal.some((e) => e.title === 'Taylor Swift | The Eras Tour' && e.date === '2027-06-03' && e.start === '19:00'));
-  await page.getByRole('tab', { name: /Saved/ }).click();
+  await pickTab(page, { name: /Saved/ });
   assert.match(await page.locator('.ev-card').textContent(), /best\$99TickPick/);
   assert.deepEqual(errors, []); await context.close();
 });

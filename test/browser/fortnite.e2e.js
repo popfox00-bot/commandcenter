@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -83,15 +84,15 @@ test('Fortnite offline: this season\'s places anyway; weapons with what they do 
   await page.getByRole('button', { name: "Peely's Point (Named locations)" }).waitFor();
   await page.getByText('The map picture downloads the first time you\'re online; the places show anyway.').waitFor();
   assert.match(await page.locator('.fn-small', { hasText: 'places' }).last().textContent(), /42 places from this season's list/);
-  await page.getByRole('tab', { name: /Weapons/ }).click();
+  await pickTab(page, { name: /Weapons/ });
   assert.equal(await page.locator('.fn-weapon').count(), 14);
   await page.getByRole('button', { name: /^💥 Shotguns/ }).click(); assert.deepEqual(await page.locator('.fn-wname strong').allTextContents(), ['Knock Tally Shotgun', 'Shatterpoint Shotgun', 'Thunder Pump Shotgun']);
   await page.locator('.fn-wtop', { hasText: 'Shatterpoint' }).click();
   const w = page.locator('.fn-weapon.open'); await w.getByText('When to use it').waitFor();
   assert.match(await w.textContent(), /Lever-action slug shotgun.*Uncommon \(launch\).*Legendary.*Infinite.*cluster grenades.*Wall Warden Brite Bomber/);
-  await page.getByRole('tab', { name: /Items/ }).click(); await page.getByText('Mechanical arms climb walls').waitFor();
-  await page.getByRole('tab', { name: /Bosses/ }).click(); await page.getByRole('heading', { name: '👑 Joey Caliente' }).waitFor();
-  await page.getByRole('tab', { name: /Season/ }).click(); await page.getByRole('heading', { name: '♾️ Fortnite Infinite' }).waitFor();
+  await pickTab(page, { name: /Items/ }); await page.getByText('Mechanical arms climb walls').waitFor();
+  await pickTab(page, { name: /Bosses/ }); await page.getByRole('heading', { name: '👑 Joey Caliente' }).waitFor();
+  await pickTab(page, { name: /Season/ }); await page.getByRole('heading', { name: '♾️ Fortnite Infinite' }).waitFor();
   assert.match(await page.locator('.fn-sources').textContent(), /fndb\.gg.*fortnite-api\.com/s);
   assert.deepEqual(errors, []);
   await context.close();
@@ -100,7 +101,7 @@ test('Fortnite offline: this season\'s places anyway; weapons with what they do 
 test('Fortnite loadouts: a style\'s suggestion; the best five from what you tick, with why; saved and removed', async () => {
   const { context, page, errors } = await phone({ online: false });
   await page.goto(`${origin}${BASE}index.html#/fortnite`);
-  await page.getByRole('tab', { name: /Loadouts/ }).click();
+  await pickTab(page, { name: /Loadouts/ });
   await page.getByRole('button', { name: '🎯 Long range' }).click();
   assert.deepEqual(await page.getByRole('region', { name: 'Suggested loadout' }).locator('.fn-slot strong').allTextContents(), ['Crown Holder AR', 'Wall Warden DMR', 'Shatterpoint Shotgun', 'Crash Pad Jr.', 'Slurp Juice']);
   await page.getByRole('button', { name: '⚖️ Balanced' }).click();
@@ -111,7 +112,7 @@ test('Fortnite loadouts: a style\'s suggestion; the best five from what you tick
   page.once('dialog', (d) => d.accept('Tuesday squad'));
   await page.getByRole('button', { name: '💾 Save this loadout' }).click();
   await page.getByRole('region', { name: 'Saved loadouts' }).getByText('Tuesday squad').waitFor();
-  await page.reload(); await page.getByRole('tab', { name: /Loadouts/ }).click(); await page.getByText('Tuesday squad').waitFor();
+  await page.reload(); await pickTab(page, { name: /Loadouts/ }); await page.getByText('Tuesday squad').waitFor();
   await page.getByRole('button', { name: 'Remove Tuesday squad' }).click(); assert.equal(await page.getByRole('region', { name: 'Saved loadouts' }).count(), 0);
   assert.deepEqual(errors, []);
   await context.close();

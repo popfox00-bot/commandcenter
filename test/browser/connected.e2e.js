@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -70,13 +71,13 @@ test('Meal Planner with Recipes: prices give a serving\'s cost; Plan it; the wee
   await page.getByLabel('Servings', { exact: true }).fill('6'); await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.locator('.ml-day.today .ml-name', { hasText: 'Chili' }).waitFor(); await page.getByText('≈ $15 for the week').waitFor();
   // The grocery list: into Notes'.
-  await page.getByRole('tab', { name: 'Grocery list' }).click(); await page.locator('.ml-glist li', { hasText: '3 cups beans' }).waitFor();
+  await pickTab(page, { name: 'Grocery list' }); await page.locator('.ml-glist li', { hasText: '3 cups beans' }).waitFor();
   await page.getByRole('button', { name: 'Add 3 to the grocery list' }).click(); await page.getByText('✓ Added 3 to your grocery list (Notes).').waitFor();
   const g = await page.evaluate(async () => (await (await import('./lib/idb.js')).idb.get('grocery.v1')).items.map((i) => i.name.toLowerCase()).sort());
   assert.deepEqual(g, ['beans', 'beef', 'onion']);
   // Cooked: 4 servings left over.
-  await page.getByRole('tab', { name: 'Week' }).click(); await page.getByRole('button', { name: 'Cooked Chili' }).click();
-  await page.locator('.ml-msg', { hasText: /4 servings left over/ }).waitFor(); await page.getByRole('tab', { name: 'Leftovers (1)' }).click();
+  await pickTab(page, { name: 'Week' }); await page.getByRole('button', { name: 'Cooked Chili' }).click();
+  await page.locator('.ml-msg', { hasText: /4 servings left over/ }).waitFor(); await pickTab(page, { name: 'Leftovers (1)' });
   await page.getByRole('button', { name: 'Have Chili tonight' }).waitFor();
   assert.equal(Object.values(await store(page, 'cc.activity'))[0]['meals:cook'], 1);
   assert.deepEqual(errors, []); await context.close();
@@ -98,7 +99,7 @@ test('A trip into Calendar (every day), Checklists and Budget; Garage works out 
   await links.getByText(/Moab: \$0\.00 of \$800 spent/).waitFor(); assert.ok((await store(page, 'cc.budget')).cats.some((c) => c.id === 'trip-tx' && c.limit === 800));
   await links.locator('span', { hasText: /⛽ ≈ \$\d+\.\d\d in fuel for \d+ mi \(\d+(\.\d)? gal at 25 mpg\)/ }).waitFor();
   // Garage: the trip's miles, the cost; its bill and a year all in; the value.
-  await page.evaluate(() => { location.hash = '#/garage'; }); await page.getByRole('tab', { name: 'Costs' }).click();
+  await page.evaluate(() => { location.hash = '#/garage'; }); await pickTab(page, { name: 'Costs' });
   const tc = page.getByRole('region', { name: 'Trip cost' }); await tc.getByLabel('Miles to drive').fill('100'); await tc.locator('.gar-tripout', { hasText: '100 mi · about 4 gal at 25 mpg · ≈ $16.00 in fuel (at $4.00/gal)' }).waitFor();
   await tc.getByLabel('Round trip').check(); await tc.locator('.gar-tripout', { hasText: '200 mi' }).waitFor();
   const own = page.getByRole('region', { name: 'Owning it' }); await own.getByRole('link', { name: '🚗 Car insurance' }).waitFor();
@@ -168,8 +169,10 @@ test('Line icons in place of emojis: drawn on buttons and headings, the words (a
   await page.evaluate(() => { location.hash = '#/notes'; }); await page.getByRole('button', { name: '+ Note' }).click();
   await page.getByLabel('Title').fill('📅 Plans'); assert.equal(await page.getByLabel('Title').inputValue(), '📅 Plans');
   // Off: emojis again.
-  await page.evaluate(() => { location.hash = '#/settings/home'; }); await page.getByLabel('Line icons instead of emojis').uncheck();
-  await page.waitForLoadState('load'); await page.evaluate(() => { location.hash = '#/bills'; }); await page.getByRole('button', { name: '＋ Add' }).waitFor();
+  // (Turning it off reloads the app: wait for the new page before going on.)
+  await page.evaluate(() => { location.hash = '#/settings/home'; });
+  await Promise.all([page.waitForEvent('load'), page.getByLabel('Line icons instead of emojis').uncheck()]);
+  await page.evaluate(() => { location.hash = '#/bills'; }); await page.getByRole('button', { name: '＋ Add' }).waitFor();
   assert.equal(await page.locator('svg.emo-ic').count(), 0);
   assert.deepEqual(errors, []); await context.close();
 });

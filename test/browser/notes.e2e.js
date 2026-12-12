@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -58,7 +59,7 @@ test('grocery: items sort into sections with icons; a brand photo is remembered 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(context);
   await page.click('.app-tile >> text=Notes');
-  await page.getByRole('tab', { name: /Grocery/ }).click();
+  await pickTab(page, { name: /Grocery/ });
   const add = async (t) => {
     const before = await page.locator('.nt-item').count();
     await page.fill('.nt-add-input', t); await page.press('.nt-add-input', 'Enter');

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { BASE, kit, photo, clip, fakeScript } from './socials-kit.js';
+import { pickTab } from './menu-kit.js';
 
 test('Socials: accounts, a post, following, the feed, likes and comments, kept after a reload, all local', async () => {
   const page = await kit.browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -98,7 +99,7 @@ test('Socials: stories (new posts, on their circle), drafts, pinning, Recently d
   await page.getByRole('tab', { name: /Drafts \(1\)/ }).waitFor();
   await page.getByRole('button', { name: 'Home' }).click();
   assert.equal(await page.locator('.so-post').count(), 0, 'a draft isn\'t in the feed');
-  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: /Drafts/ }).click();
+  await page.getByRole('button', { name: 'Profile' }).click(); await pickTab(page, { name: /Drafts/ });
   await page.getByRole('button', { name: /^Draft by owner\.me/ }).click();
   assert.equal(await page.getByLabel('Caption').inputValue(), 'Sunset at the #beach');
   await page.getByRole('button', { name: 'Share', exact: true }).click();
@@ -161,7 +162,7 @@ test('Socials: 🔖 saved posts (in your own Saved tab), and views counted (feed
   // Saved: in the Saved tab.
   await post.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByText('Saved (your profile → 🔖)').waitFor();
-  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: 'Saved' }).click();
+  await page.getByRole('button', { name: 'Profile' }).click(); await pickTab(page, { name: 'Saved' });
   assert.equal(await page.locator('.so-grid .so-tile').count(), 1);
   // Opened again by the same account: not counted again; by another account: counted.
   await page.locator('.so-grid .so-tile').first().click();
@@ -170,7 +171,7 @@ test('Socials: 🔖 saved posts (in your own Saved tab), and views counted (feed
   await page.getByRole('button', { name: 'Search' }).click(); await page.locator('.so-grid .so-tile').first().click();
   assert.match(await page.locator('.so-views').textContent(), /2 views$/, 'another account: counted');
   // (pal's Saved: their own, empty.)
-  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: 'Saved' }).click();
+  await page.getByRole('button', { name: 'Profile' }).click(); await pickTab(page, { name: 'Saved' });
   assert.equal(await page.locator('.so-grid .so-tile').count(), 0);
   await page.close();
 });
@@ -275,16 +276,16 @@ test('Socials is the sports news: games as posts in team colors (final, live), f
   assert.match(bg, /rgb\(85, 37, 131\).*rgb\(14, 34, 64\)/, 'the two teams\' colors');
   assert.ok(await page.locator('.sp-post[data-id^="nhl:"]').count() >= 1, 'yesterday\'s NHL final');
   // Only the NHL.
-  await page.getByRole('tab', { name: /NHL/ }).click();
+  await pickTab(page, { name: /NHL/ });
   assert.equal(await page.locator('.sp-post[data-id^="nba:"]').count(), 0);
-  await page.getByRole('tab', { name: /All/ }).click();
+  await pickTab(page, { name: /All/ });
   // 📍 Area: Denver has both games (Nuggets, Avalanche); Dallas only the hockey; Los Angeles only the Lakers.
   const area = page.getByLabel('Area'); const ids = async () => (await page.locator('.sp-post').evaluateAll((a) => a.map((x) => x.dataset.id))).sort();
   await area.selectOption({ label: '📍 Denver' }); assert.deepEqual(await ids(), ['nba:1', 'nhl:2']);
   await area.selectOption({ label: '📍 Dallas–Fort Worth' }); assert.deepEqual(await ids(), ['nhl:2']);
   await area.selectOption({ label: '📍 Los Angeles' }); assert.deepEqual(await ids(), ['nba:1']);
   await area.selectOption({ label: '📍 Toronto' }); assert.match(await page.locator('.sp-empty').textContent(), /No Toronto games right now/);
-  await page.getByRole('tab', { name: /All/ }).click(); assert.deepEqual(await ids(), ['nba:1', 'nhl:2']);
+  await pickTab(page, { name: /All/ }); assert.deepEqual(await ids(), ['nba:1', 'nhl:2']);
   // The game ends; on the next update its post is the final, with the stat leaders.
   nbaState = 'post';
   await page.getByRole('button', { name: 'Refresh' }).click();
@@ -544,7 +545,7 @@ test('Socials drafts: many photos and a video uploaded at once, each its own dra
   await page.getByText('Welcome to your feed').waitFor();
   // (The first sync with Drive: the recovery key, shown once.)
   await page.getByRole('button', { name: 'I\'ve saved it' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: 'Drafts' }).click();
+  await page.getByRole('button', { name: 'Profile' }).click(); await pickTab(page, { name: 'Drafts' });
   const p = await photo(page); const files = [{ ...p, name: 'a.png' }, { ...p, name: 'b.png' }, { ...p, name: 'c.png' }, await clip(page)];
   await page.getByLabel('Upload photos and videos to drafts').setInputFiles(files);
   await page.getByRole('tab', { name: 'Drafts (4)' }).waitFor({ timeout: 30000 });
@@ -555,7 +556,7 @@ test('Socials drafts: many photos and a video uploaded at once, each its own dra
   assert.ok(script.files.filter((f) => /^socials-m-.+\.ccs$/.test(f.name)).length >= 5, 'three photos, the video and its still');
   await page.getByRole('button', { name: 'Home' }).click(); assert.equal(await page.locator('.so-post').count(), 0, 'drafts aren\'t in the feed');
   // Select two (in the order they go in) and combine them: one draft, opened in the editor with both.
-  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: /Drafts/ }).click();
+  await page.getByRole('button', { name: 'Profile' }).click(); await pickTab(page, { name: /Drafts/ });
   await page.getByRole('button', { name: 'Select', exact: true }).click();
   await page.getByText('Tap drafts in the order they go in the post.').waitFor();
   const tiles = page.locator('.so-grid .so-tile');

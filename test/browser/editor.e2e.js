@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -89,7 +90,7 @@ test('exposure brightens, undo restores, Mono filter removes color', async () =>
   await page.waitForTimeout(120);
   assert.deepEqual(await pixel(page, 0.25, 0.5), base);
   await page.getByRole('button', { name: 'Redo' }).click();
-  await page.getByRole('tab', { name: 'Filters' }).click();
+  await pickTab(page, { name: 'Filters' });
   await page.getByRole('button', { name: 'Mono', exact: true }).click();
   // Drawn on the next frame: wait for it (a busy machine can take a while), then check.
   let r; let g; let b;
@@ -100,10 +101,10 @@ test('exposure brightens, undo restores, Mono filter removes color', async () =>
 
 test('crop to square, rotate and flip change the output geometry', async () => {
   const { context, page } = await openEditor();
-  await page.getByRole('tab', { name: 'Crop' }).click();
+  await pickTab(page, { name: 'Crop' });
   await page.getByRole('button', { name: 'Square' }).click();
   await page.getByRole('button', { name: '⟳ Rotate' }).click();
-  await page.getByRole('tab', { name: 'Adjust' }).click(); // leave crop mode to see the cropped result
+  await pickTab(page, { name: 'Adjust' }); // leave crop mode to see the cropped result
   // (Redrawn a moment after: waited for, not timed.)
   await page.waitForFunction(() => { const c = document.querySelector('.ed-canvas'); return Math.abs(c.width - c.height) <= 2; }, null, { timeout: 5000 }).catch(() => {});
   const [w, h] = await size(page);
@@ -112,9 +113,9 @@ test('crop to square, rotate and flip change the output geometry', async () => {
   const top = await pixel(page, 0.5, 0.2);
   const bottom = await pixel(page, 0.5, 0.8);
   assert.ok(top[0] > 150 && bottom[2] > 150, `top ${top} bottom ${bottom}`);
-  await page.getByRole('tab', { name: 'Crop' }).click();
+  await pickTab(page, { name: 'Crop' });
   await page.getByRole('button', { name: '⇋ Flip' }).click();
-  await page.getByRole('tab', { name: 'Adjust' }).click();
+  await pickTab(page, { name: 'Adjust' });
   await page.waitForTimeout(150);
   assert.ok((await pixel(page, 0.5, 0.2))[0] > 150, 'horizontal flip keeps red on top');
   await context.close();
@@ -122,7 +123,7 @@ test('crop to square, rotate and flip change the output geometry', async () => {
 
 test('markup: draw a box, erase it, export a JPEG with the edits', async () => {
   const { context, page } = await openEditor();
-  await page.getByRole('tab', { name: 'Markup' }).click();
+  await pickTab(page, { name: 'Markup' });
   await page.getByRole('button', { name: /Box/ }).click();
   const box = await page.$eval('.ed-overlay', (o) => { const r = o.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   await page.mouse.move(box.x + box.w * 0.1, box.y + box.h * 0.2);
@@ -180,7 +181,7 @@ test('clean up: tap a speck away, copy from another area over a spot; then Colla
   await page.setInputFiles('#ed-file', { name: 'speck.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
   assert.deepEqual(await page.$$eval('.ed-modes [role=tab]', (els) => els.map((e) => e.textContent)), ['Adjust', 'Filters', 'Crop', 'Markup', 'Clean Up']);
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   await page.waitForSelector('text=draw a circle around it');
   const white = await pixel(page, 0.245, 0.49);
   assert.ok(white[0] > 230 && white[2] > 230, `the speck: ${white}`);
@@ -210,18 +211,18 @@ test('clean up: tap a speck away, copy from another area over a spot; then Colla
   assert.ok(undone[0] > 150 && undone[2] < 90, `undo: red again (${undone})`);
 
   // Collage: the photo goes into a frame.
-  await page.getByRole('tab', { name: '🧩 Collage' }).click();
+  await pickTab(page, { name: '🧩 Collage' });
   await page.waitForSelector('.cl-canvas');
   await page.waitForSelector('.ed-panel >> text=Replace');
   // Cutout: asked what to do with it; tracing opens it in Cutout.
-  await page.getByRole('tab', { name: '✏️ Edit' }).click();
-  await page.getByRole('tab', { name: '✂️ Cutout' }).click();
+  await pickTab(page, { name: '✏️ Edit' });
+  await pickTab(page, { name: '✂️ Cutout' });
   await page.waitForSelector('dialog[open] >> text=Cutout with this photo');
   await page.locator('dialog[open]').getByRole('button', { name: '✂️ Trace a cutout' }).click();
   await page.waitForSelector('.co-canvas');
   // Back and forth with no new edits: not asked again.
-  await page.getByRole('tab', { name: '✏️ Edit' }).click();
-  await page.getByRole('tab', { name: '✂️ Cutout' }).click();
+  await pickTab(page, { name: '✏️ Edit' });
+  await pickTab(page, { name: '✂️ Cutout' });
   await page.waitForTimeout(300);
   assert.equal(await page.isVisible('dialog[open]'), false);
   assert.deepEqual(errors, []);
@@ -236,7 +237,7 @@ test('clean up: Reverse Fill isn\'t in the Photo Editor (it\'s its own app in Ma
   const png = await page.evaluate(async () => { const c = new OffscreenCanvas(60, 40); const x = c.getContext('2d'); x.fillStyle = '#4a6'; x.fillRect(0, 0, 60, 40); return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())); });
   await page.setInputFiles('#ed-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   await page.waitForSelector('text=📋 Copy From Area');
   assert.equal(await page.getByRole('button', { name: '🎨 Reverse Fill' }).count(), 0);
   await context.close();
@@ -264,7 +265,7 @@ test('crop → 🪄 Generative Expand: a new shape, the photo to one side, the b
   });
   await page.setInputFiles('#ed-file', { name: 'field.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
-  await page.getByRole('tab', { name: 'Crop' }).click();
+  await pickTab(page, { name: 'Crop' });
   await page.getByRole('button', { name: '🪄 Generative Expand' }).click();
   const dlg = page.locator('dialog[open].ed-expand');
   await dlg.waitFor();
@@ -326,7 +327,7 @@ test('zoom within the photo: two fingers zoom (no stroke drawn), one finger then
   });
   await page.setInputFiles('#ed-file', { name: 'speck.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
-  await page.getByRole('tab', { name: 'Markup' }).click();
+  await pickTab(page, { name: 'Markup' });
   /** A two-finger pinch on `sel`: fingers start `d0` apart around (fx, fy) of it and end `d1` apart. */
   const pinch = (sel, fx, fy, d0, d1) => page.$eval(sel, (target, [fx2, fy2, a, b]) => {
     const r = target.getBoundingClientRect(); const cx = r.left + fx2 * r.width; const cy = r.top + fy2 * r.height;
@@ -344,7 +345,7 @@ test('zoom within the photo: two fingers zoom (no stroke drawn), one finger then
   assert.equal(await page.isVisible('text=⤢ Fit'), true);
   assert.equal(await page.isVisible('text=Remove all markup'), false, 'the pinch drew nothing');
   // The speck under the fingers is still there, now big: Clean Up taps it on the zoomed photo.
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   const spot = await page.$eval('.ed-canvas', (c) => { const r = c.getBoundingClientRect(); return [r.left + 0.35 * r.width, r.top + 0.3 * r.height, r.width]; });
   assert.ok(spot[2] > 1000, 'the photo shows big');
   const shownWhite = await page.$eval('.ed-canvas', (c) => { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const x = t.getContext('2d'); x.drawImage(c, 0, 0); return [...x.getImageData(Math.round(0.35 * c.width), Math.round(0.3 * c.height), 1, 1).data]; });
@@ -363,7 +364,7 @@ test('zoom within the photo: two fingers zoom (no stroke drawn), one finger then
   assert.match(await page.$eval('.ed-zoom', (e) => e.style.transform), /scale\((?!1\))/);
 
   // Cutout: the same pinch zooms there, and leaves no trace.
-  await page.getByRole('tab', { name: '✂️ Cutout' }).click();
+  await pickTab(page, { name: '✂️ Cutout' });
   await page.locator('dialog[open]').getByRole('button', { name: '✂️ Trace a cutout' }).click();
   await page.waitForSelector('.co-canvas');
   await pinch('.co-canvas', 0.5, 0.5, 40, 120);
@@ -387,7 +388,7 @@ test('phones: a thin scroll bar on the right scrolls the page past the photo (wh
   });
   await page.setInputFiles('#ed-file', { name: 'tall.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   await page.waitForSelector('.scroll-rail:not([hidden])');
   // Nothing wider than the phone: the editor's tabs on one line, the page not scrolling sideways.
   assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, new Set([...document.querySelectorAll('.ed-modes .seg')].map((t) => Math.round(t.getBoundingClientRect().top))).size]), [true, 1]);

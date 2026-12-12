@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -50,13 +51,13 @@ test('Clock: Colorado big, the others in two columns; + Add New; Edit to remove;
   await page.reload(); await page.locator('.ck-big').waitFor();
   assert.equal(await page.locator('.ck-grid .ck-name').count(), 6, 'kept after a reload');
   // Timer: 1 min, counting down.
-  await page.getByRole('tab', { name: /Timer/ }).click();
+  await pickTab(page, { name: /Timer/ });
   await page.getByRole('button', { name: '1 min' }).click();
   await page.waitForTimeout(1300);
   assert.match(await page.locator('.ck-left').textContent(), /^0:5\d$/);
   await page.getByRole('button', { name: 'Cancel' }).click();
   // Stopwatch.
-  await page.getByRole('tab', { name: /Stopwatch/ }).click();
+  await pickTab(page, { name: /Stopwatch/ });
   await page.getByRole('button', { name: 'Start' }).click(); await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Lap' }).click(); await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Stop' }).click();
@@ -69,7 +70,7 @@ test('Units: Time Zone converts a time between places; Calculator: precedence an
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: 'America/Denver' });
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}index.html#/units`);
-  await page.getByRole('tab', { name: 'Time Zone' }).click();
+  await pickTab(page, { name: 'Time Zone' });
   await page.getByLabel('Time to convert').fill('15:00'); await page.getByLabel('Date', { exact: true }).fill('2026-11-24');
   await page.getByLabel('From place').fill('Colorado'); await page.getByLabel('To place').fill('Romania');
   assert.match(await page.locator('.un-tz .un-result').textContent(), /12:00 AM in Romania.*the next day.*\+9h/);

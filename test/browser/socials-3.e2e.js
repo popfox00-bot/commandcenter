@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE, kit, photo, clip, fakeScript } from './socials-kit.js';
+import { pickTab } from './menu-kit.js';
 
 test('Socials extras: a photo fitted square and filtered Mono in the editor (nothing kept in the Photo Editor); a video with sound in Reels; DMs between accounts; the Owner listed first', async () => {
   const page = await kit.browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -181,7 +182,7 @@ test('Socials: tag accounts in a post (and @mention them), share it in a DM, and
   await page.getByText('Sent to @owner.me').waitFor();
   // The Owner: the post in their Tagged grid, the shared post in their messages, opening it.
   await page.locator('.so-switch').click(); await page.getByRole('button', { name: 'Use @owner.me (Owner)' }).click();
-  await page.getByRole('button', { name: 'Profile' }).click(); await page.getByRole('tab', { name: 'Tagged' }).click();
+  await page.getByRole('button', { name: 'Profile' }).click(); await pickTab(page, { name: 'Tagged' });
   assert.equal(await page.locator('.so-grid .so-tile').count(), 1, 'in their Tagged posts');
   await page.getByRole('button', { name: 'Messages, 1 unread' }).click();
   assert.match(await page.locator('.so-person').first().textContent(), /Shared a post/);

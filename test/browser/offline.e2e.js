@@ -9,6 +9,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -62,7 +63,7 @@ test('offline: every app and tool works with no connection after the first visit
   });
   await page.setInputFiles('#ed-file', { name: 'offline.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   await page.evaluate(() => window.scrollTo(0, 0));
   const b = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
   await page.mouse.click(b[0] + b[2] * 0.495, b[1] + b[3] * 0.49);

@@ -9,7 +9,7 @@
 import { css, el, fill, store } from '../../lib/dom.js';
 import { WIDTH, HEIGHT, STATES } from './us-states.js';
 import { SCHOOLS as ABA, YEAR as ABA_YEAR } from './aba509.js';
-import { KEY, loadTracker as loadCore, abaMatch, statsFor, STATUSES, statusOf, project, newSchool, tally, decisions, upcoming, depositOf, setDeposit, compare, disclosureSearch, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
+import { KEY, loadTracker as loadCore, abaMatch, statsFor, STATUSES, statusOf, project, newSchool, tally, decisions, upcoming, depositOf, setDeposit, compare, disclosureSearch, zillowRentals, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
 import { remindersChanged } from '../../lib/reminders.js';
 import { takeIntent } from '../../lib/intents.js';
 
@@ -26,7 +26,7 @@ const money = (v) => { const n = Number(String(v ?? '').replace(/[$,\s]/g, ''));
 
 export function mount(host) {
   const tabOf = () => TABS.find((t) => t[2] && t[2] === (location.hash || '').split('/')[2])?.[0] ?? 'tracker';
-  const switcher = el('nav', { class: 'segmented law-tabs', role: 'tablist', 'aria-label': 'Law School' });
+  const switcher = el('nav', { class: 'segmented law-tabs', role: 'tablist', 'data-sections': true, 'aria-label': 'Law School' });
   const body = el('div', { class: 'law-body' }); host.append(switcher, body);
   // (A tab: its address (#/lawschool, #/lawschool/study, #/lawschool/settings), so Back and links work; shown here.)
   let tab = null; let stop = null; let n = 0;
@@ -230,6 +230,8 @@ function tracker(host) {
       el('div', { class: 'row wrap' },
         sc.website ? el('a', { class: 'btn small-btn primary', href: sc.website, target: '_blank', rel: 'noopener noreferrer', text: '🌐 Website' }) : null,
         el('a', { class: 'btn small-btn', href: disclosureSearch(sc.name), target: '_blank', rel: 'noopener noreferrer', text: '📊 509 disclosure' }),
+        // (Rentals near campus on Zillow: its app on a phone, its website on a computer.)
+        el('a', { class: 'btn small-btn', href: zillowRentals(sc, aba), target: '_blank', rel: 'noopener noreferrer', text: '🏠 Rentals under $2,000 within 2 mi', 'aria-label': `Zillow: homes for rent under $2,000 within 2 miles of ${sc.name}` }),
         sc.wiki?.url ? el('a', { class: 'btn small-btn ghost', href: sc.wiki.url, target: '_blank', rel: 'noopener noreferrer', text: 'Wikipedia' }) : null,
         el('button', { type: 'button', class: 'btn small-btn ghost', text: '↻', 'aria-label': `Look up ${sc.name} again`, onclick: () => { msg.textContent = `Looking up ${sc.name}…`; lookUp(sc); } }),
         el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Remove', onclick: () => { if (!confirm(`Remove ${sc.name}?`)) return; data.schools = data.schools.filter((x) => x.id !== sc.id); picked = null; save(); render(); } })));

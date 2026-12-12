@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE_PATH = '/commandcenter/web/';
@@ -118,7 +119,7 @@ test('Reader 💽 Drive: connect a drive (its STORAGE folder made), lock a whole
   });
   await page.getByLabel('Reader password', { exact: true }).fill('maple river candle orbit'); await page.getByLabel('Reader password again').fill('maple river candle orbit');
   await page.getByRole('button', { name: 'Set up Reader' }).click(); await page.getByRole('button', { name: 'I\'ve saved it' }).click({ timeout: 20000 });
-  await page.getByRole('tab', { name: /Drive · STORAGE/ }).click();
+  await pickTab(page, { name: /Drive · STORAGE/ });
   await page.getByRole('button', { name: '💽 Choose the drive…' }).click();
   await page.getByText(/No packages in STORAGE yet/).waitFor();
   assert.ok(await page.evaluate(async () => { const r = await navigator.storage.getDirectory(); const d = await r.getDirectoryHandle('E-drive'); await d.getDirectoryHandle('STORAGE'); return true; }), 'STORAGE made on the drive');
@@ -153,7 +154,7 @@ test('Reader 💽 Drive: connect a drive (its STORAGE folder made), lock a whole
   await pkg.getByRole('button', { name: '📚 Add to the library' }).click();
   await pkg.getByText('✓ Added 2 to the library.').waitFor({ timeout: 60000 });
   await pkg.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('tab', { name: '📚 Library' }).click();
+  await pickTab(page, { name: '📚 Library' });
   assert.match((await page.locator('.rd-stats').innerText()).replace(/\s+/g, ' '), /^2 files .+ 3 folders$/);
   assert.deepEqual(errors, []);
   await context.close();

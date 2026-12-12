@@ -171,7 +171,7 @@ export function mount(host) {
 
   function draw() {
     fill(root,
-      el('nav', { class: 'fn-tabs', role: 'tablist' }, [['map', '🗺️', 'Map'], ['weapons', '🔫', 'Weapons'], ['items', '🎒', 'Items'], ['bosses', '👑', 'Bosses'], ['loadouts', '🧰', 'Loadouts'], ['season', 'ℹ️', 'Season']].map(([id, ic, t]) => el('button', { type: 'button', role: 'tab', class: `fn-tab${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), onclick: () => { tab = id; draw(); } }, el('span', { 'aria-hidden': 'true', text: ic }), el('span', { text: t })))),
+      el('nav', { class: 'fn-tabs', role: 'tablist', 'data-sections': true }, [['map', '🗺️', 'Map'], ['weapons', '🔫', 'Weapons'], ['items', '🎒', 'Items'], ['bosses', '👑', 'Bosses'], ['loadouts', '🧰', 'Loadouts'], ['season', 'ℹ️', 'Season']].map(([id, ic, t]) => el('button', { type: 'button', role: 'tab', class: `fn-tab${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), onclick: () => { tab = id; draw(); } }, el('span', { 'aria-hidden': 'true', text: ic }), el('span', { text: t })))),
       ...(tab === 'weapons' ? weaponsTab() : tab === 'items' ? itemsTab() : tab === 'bosses' ? bossesTab() : tab === 'loadouts' ? loadoutsTab() : tab === 'season' ? seasonTab() : mapTab()));
     if (tab === 'map') requestAnimationFrame(place);
   }

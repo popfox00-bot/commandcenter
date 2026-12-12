@@ -130,7 +130,7 @@ export function mountPrivate(host) {
   const open = sub === 'new' || sub === 'inbox' ? sub : '';
   if (open) { try { history.replaceState(null, '', '#/privatesocials'); } catch { /* fine */ } }
   let view = open || store.get(PRIVATE_VIEW_KEY) !== 'vsco' ? 'socials' : 'vsco';
-  const bar = el('div', { class: 'segmented ps-switch', role: 'tablist', 'aria-label': 'Private Socials' });
+  const bar = el('div', { class: 'segmented ps-switch', role: 'tablist', 'data-sections': true, 'aria-label': 'Private Socials' });
   const body = el('div', { class: 'ps-body' });
   host.append(bar, body);
   let undo = null;

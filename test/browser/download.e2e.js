@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { planPart } from '../../web/tools/download/mp4.js';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE_PATH = '/commandcenter/web/';
@@ -78,7 +79,7 @@ async function openApp(context, hash = '#/downloads') {
 /** A link typed in and Enter (as checked when typing stops or it's pasted). */
 const enter = async (page, url) => { await page.fill('.dl-url', url); await page.press('.dl-url', 'Enter'); };
 const sha = (b) => createHash('sha256').update(b).digest('hex');
-const tab = (page, name) => page.click(`.dl-tabs >> text=${name}`);
+const tab = (page, name) => pickTab(page, { name: new RegExp(`^${name}`) });
 
 test('downloads: its own app; checked as soon as it\'s in; stills and a closer look; Save above the stills; History with fingerprint, kept after a reload, saved, removed', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', acceptDownloads: true });
@@ -240,7 +241,7 @@ test('downloads: the queue — add links while one checks, each with its view an
   await page.click('text=‹ Queue');
   assert.equal(await page.$$eval('.dl-qrow .progress:not([hidden])', (els) => els.length), 2);
   // Leaving the app and coming back while it downloads: it carries on, not started again.
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.waitForFunction(() => location.hash === '#/hidden');
   await page.click('#app-host .vault-case >> text=Downloads');
   await tab(page, 'Queue');
@@ -524,7 +525,7 @@ test('downloads: 🔎 Find videos on a page (a switch): your Worker lists a page
   await page.waitForSelector('.dl-found');
   await page.click('text=+ Queue all 2');
   await page.waitForSelector('.dl-flash >> text=Queued 2');
-  await page.click('.dl-tabs >> text=Queue');
+  await tab(page, 'Queue');
   await page.waitForFunction(() => document.querySelectorAll('.dl-qrow:not(.dl-now)').length === 2);
   assert.deepEqual(errors, []);
   await context.close();

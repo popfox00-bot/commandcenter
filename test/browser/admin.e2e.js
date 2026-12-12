@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -51,8 +52,8 @@ test('Admin on Home: only the Vault\'s password asked, then the Vault; Private S
   // In the Vault: Private Socials, asking Socials' own password; VSCO switched to at its top.
   await page.locator('.vault-case[data-app="privatesocials"]').click(); await page.waitForURL(/#\/privatesocials$/);
   await page.locator('.so-input[type="password"]').first().waitFor();
-  await page.getByRole('tab', { name: '◯ VSCO' }).click(); await page.getByLabel('VSCO username').waitFor();
-  await page.getByRole('tab', { name: '📸 Socials' }).click(); await page.locator('.so-input[type="password"]').first().waitFor();
+  await pickTab(page, { name: '◯ VSCO' }); await page.getByLabel('VSCO username').waitFor();
+  await pickTab(page, { name: '📸 Socials' }); await page.locator('.so-input[type="password"]').first().waitFor();
   // Socials, from Home: the sports news only (no Admin, no VSCO in its settings).
   await page.goto(`${origin}${BASE}index.html#/socials`); await page.locator('.sp-top').waitFor();
   await page.getByRole('button', { name: 'Settings' }).click();

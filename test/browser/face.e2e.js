@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { readZip } from '../../web/lib/zip.js';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -104,7 +105,7 @@ test('faces: FM is an app of its own (the Photo Editor has no face tools); 🙂 
   // Collage (Free / Superimpose): no face swap there now; a layer still matches the colors behind it.
   await page.goto(`${origin}${BASE}#/files/collage`);
   await page.waitForSelector('.cl-canvas');
-  await page.getByRole('tab', { name: 'Free / Superimpose' }).click();
+  await pickTab(page, { name: 'Free / Superimpose' });
   await page.getByRole('button', { name: 'Background photo' }).click();
   await page.setInputFiles('#cl-file', { name: 'portrait.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForTimeout(200);
@@ -213,7 +214,7 @@ test('faces: FM → ➕ Character goes on the face and matches the colors behind
   await page.evaluate(async (base) => { const m = await import(`${base}lib/characters.js`); for (const c of await m.listCharacters()) await m.removeCharacter(c.id); }, BASE);
   // A fresh start screen (as on another phone): no Characters.
   await page.reload();
-  await page.getByRole('tab', { name: '✂️ Cutout' }).click();
+  await pickTab(page, { name: '✂️ Cutout' });
   await page.waitForSelector('text=None yet');
   await page.setInputFiles('#co-chars-in', path);
   await page.waitForSelector('text=Installed 1 Character');
@@ -290,7 +291,7 @@ test('faces: ➕ Character lined up by its own eyes and mouth; with two faces, p
   const red = (p) => p[0] > 200 && p[1] < 70 && p[2] < 70;
 
   // Clean Up: holding a finger down shows the magnifier above it (its yellow crosshair); lifting cleans up.
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   await page.evaluate(() => window.scrollTo(0, 0));
   const ov = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, e.width / r.width]; });
   const sx = ov[0] + ov[2] * 0.5; const sy = ov[1] + ov[3] * 0.85;
@@ -344,7 +345,7 @@ test('faces: ➕ Character lined up by its own eyes and mouth; with two faces, p
   await page.goto(`${origin}${BASE}#/files/photo`);
   await page.getByRole('button', { name: 'Continue' }).click(); // (Files' own photo, kept)
   await page.waitForSelector('.ed-canvas');
-  await page.getByRole('tab', { name: '✂️ Cutout' }).click();
+  await pickTab(page, { name: '✂️ Cutout' });
   await page.locator('dialog[open]').getByRole('button', { name: '✂️ Trace a cutout' }).click();
   await page.waitForSelector('.co-canvas');
   { // A rough trace around the middle of the photo.

@@ -31,7 +31,7 @@ const TABS = [['download', 'Download'], ['queue', 'Queue'], ['history', 'History
 
 export function mount(host) {
   const jobs = getJobs();
-  const bar = el('div', { class: 'chips studio-tabs dl-tabs', role: 'tablist', 'aria-label': 'Downloads' });
+  const bar = el('div', { class: 'chips studio-tabs dl-tabs', role: 'tablist', 'data-sections': true, 'aria-label': 'Downloads' });
   const panes = { download: el('section', { class: 'dl-pane' }), queue: el('section', { class: 'dl-pane', hidden: true }), history: el('section', { class: 'dl-pane', hidden: true }) };
   host.append(bar, panes.download, panes.queue, panes.history);
   const offs = [];

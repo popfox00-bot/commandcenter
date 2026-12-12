@@ -94,7 +94,7 @@ test('Travel (was World): a country tapped shows its bio; a pin with notes, a ph
   await page.getByRole('button', { name: 'Give up' }).click();
   // Find the country: tap where it is (worked out from the map's view); three wrong taps (the sea) show it.
   await page.getByRole('listitem').filter({ hasText: 'Find the country' }).click(); await page.getByRole('button', { name: 'Start' }).click();
-  const fm = page.locator('canvas.world-map[data-ready="1"]'); await fm.waitFor(); const b = await fm.boundingBox();
+  const fm = page.locator('canvas.world-map[data-ready="1"]'); await fm.waitFor(); await fm.evaluate((n) => n.scrollIntoView({ block: 'center' })); const b = await fm.boundingBox();
   const spot = async (lon, lat) => { const [lon0, lat0, z] = (await fm.getAttribute('data-view')).split(' ').map(Number); const k = (b.width / (2 * Math.PI)) * z; return [b.x + b.width / 2 + ((lon - lon0) * Math.PI / 180) * k, b.y + b.height / 2 + ((lat0 - lat) * Math.PI / 180) * k]; };
   const sea = await spot(-100, -50); for (let i = 0; i < 3; i++) { await page.mouse.click(sea[0], sea[1]); await page.waitForTimeout(80); }
   await page.getByText(/^✗ .* was there \(in red\)\.$/).waitFor();

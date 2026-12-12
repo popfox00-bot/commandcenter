@@ -118,7 +118,7 @@ export function mount(host) {
   }
   function draw() {
     fill(root,
-      el('div', { class: 'segmented ev-tabs', role: 'tablist' }, [['find', 'Find'], ['saved', `Saved${st.saved.length ? ` (${st.saved.length})` : ''}`]].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; open = null; draw(); } }))),
+      el('div', { class: 'segmented ev-tabs', role: 'tablist', 'data-sections': true }, [['find', 'Find'], ['saved', `Saved${st.saved.length ? ` (${st.saved.length})` : ''}`]].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; open = null; draw(); } }))),
       ...(open ? eventView(savedOf(open)?.event ?? open) : tab === 'saved' ? savedView() : findView()));
   }
   draw();

@@ -12,6 +12,7 @@ import { updateToLatest } from './lib/update.js';
 import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.js';
 import { loadBg, showBg } from './lib/bg-image.js';
 import { startEmojiIcons } from './lib/emoji-icons.js';
+import { setupAppBar, showAppBar } from './lib/app-bar.js';
 
 // (Line icons in place of the emojis in the app's own words: lib/emoji-icons.js.)
 startEmojiIcons();
@@ -251,6 +252,7 @@ function openFolder(id, from) {
 import { startUsage, enterApp, notePageOpen, byUse, sortByUse, setSortByUse } from './lib/usage.js';
 startUsage();
 // (Spotlight: pull down at the top of the home screen, or "/" on a keyboard. The Live strip: what's running now.)
+setupAppBar();
 import('./lib/spotlight.js').then((m) => m.pullToSearch($('#view-home'), () => { if (!$('#view-home').hidden && !editing) spotlight(); })).catch(() => {});
 addEventListener('keydown', (e) => { if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') && !document.activeElement?.isContentEditable && !document.querySelector('dialog[open], .spot')) { e.preventDefault(); spotlight(); } });
 setTimeout(() => { import('./lib/live.js').then((m) => m.startLive({ games: () => todayGames() })).catch(() => {}); }, 800);
@@ -273,6 +275,7 @@ async function route() {
       for (const node of Object.values(views)) node.hidden = true;
       $('#title').textContent = 'Command Center'; $('#jobs-actions').hidden = true; $('#version').hidden = false; $('#home-settings').hidden = false; $('#home-admin').hidden = false;
       setJobsActive(false); dock.draw(app?.id ?? '');
+      showAppBar(null);
       if (!(view === 'app' && ['socials', 'privatesocials'].includes(app.id))) showBg(null);
       await desk.route(app, location.hash || '#/');
       return;
@@ -286,7 +289,7 @@ async function route() {
   const tab = (location.hash || '').split('/')[2] ?? '';
   const inFiles = app?.id === 'files' ? FILES_APPS.find((f) => f.tabs.includes(tab)) : null;
   const parent = app?.parent ? APPS.find((a) => a.id === app.parent) : null;
-  const back = $('#view-app .back');
+  const back = $('#app-exit');
   if (inFiles) { back.href = '#/files'; back.textContent = '‹ Files'; } else if (parent) { back.href = parent.href; back.textContent = `‹ ${parent.name}`; } else { back.href = '#/'; back.textContent = '‹ Home'; }
   $('#title').textContent = { home: 'Command Center', jobs: 'Jobs', app: inFiles?.name ?? app?.name }[view];
   $('#jobs-actions').hidden = view !== 'jobs';
@@ -297,6 +300,7 @@ async function route() {
   setJobsActive(view === 'jobs');
   dock.draw(view === 'app' ? app.id : view === 'jobs' ? 'jobs' : '');
 
+  if (view !== 'app') showAppBar(null);
   if (mountedApp && (view !== 'app' || mountedApp.id !== app.id)) {
     mountedApp.unmount?.();
     mountedApp = null;
@@ -306,6 +310,8 @@ async function route() {
   if (!(view === 'app' && ['socials', 'privatesocials'].includes(app.id))) showBg(null);
   if (inVault && hiddenOpen()) { const here = location.hash; loadBg('vault').then((b) => { if (location.hash === here && hiddenOpen()) showBg(b); }); }
   if (view === 'app' && !mountedApp) { const m = await mountInto($('#app-host'), app, app.id); if (m.stale) return; mountedApp = m; }
+  // (In an app: the top bar is its bar, ‹ Home and ☰ with its sections: lib/app-bar.js.)
+  if (view === 'app') showAppBar($('#app-host'));
   // (Its look: a banner along its top and a backdrop behind it (lib/scenes.js); none on Home or Jobs.)
   await showScene(view === 'app' ? app : null);
   if (view !== 'app') document.title = view === 'home' ? 'Command Center' : `${$('#title').textContent} · Command Center`;
@@ -316,8 +322,7 @@ let scenes = null;
 async function showScene(app) {
   const key = app ? (scenes ??= await import('./lib/scenes.js').catch(() => null))?.sceneKey(app.id, location.hash) ?? null : null;
   if (key) document.body.dataset.scene = key; else delete document.body.dataset.scene;
-  document.querySelector('#view-app > .scene-banner')?.remove();
-  const b = key ? scenes.banner(key, app.id === 'updates' ? key.charAt(0).toUpperCase() + key.slice(1) : app.name, app.id === 'updates' ? key : app.id) : null; if (b) $('#app-host').before(b);
+  // (No banner across an app's top any more: the top bar (lib/app-bar.js) shows its name; the backdrop stays.)
 }
 /** Load a tool/app module and mount it; returns { id, unmount } (unmount may be null). */
 async function mountInto(host, entry, id) {

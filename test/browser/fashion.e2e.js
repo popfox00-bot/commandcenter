@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -102,7 +103,7 @@ test('Fashion: pick a striped tee by tapping its colors, tap the shirt it replac
   await more();
   await page.getByRole('button', { name: '↺ Reset' }).click();
   // 🧥 Overlay, not fitted (Fit to body at 0): the tee as it is (not bent onto the shirt): the shirt's sleeve tips show past it.
-  await page.getByRole('tab', { name: '🧥 Overlay' }).click();
+  await pickTab(page, { name: '🧥 Overlay' });
   await more();
   await page.getByRole('slider', { name: 'Fit to body' }).fill('0');
   let shown = 0;
@@ -414,7 +415,7 @@ test('Photo Editor → Clean Up → 👤 Remove a person: a tap on one of two pe
     return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()));
   });
   await page.setInputFiles('#ed-file', { name: 'two.png', mimeType: 'image/png', buffer: Buffer.from(png) });
-  await page.getByRole('tab', { name: 'Clean Up' }).click();
+  await pickTab(page, { name: 'Clean Up' });
   await page.getByRole('button', { name: '👤 Remove a person' }).click();
   const pixel = (fx, fy) => page.$eval('.ed-canvas', (c, [u, v]) => { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const x = t.getContext('2d'); x.drawImage(c, 0, 0); return [...x.getImageData(Math.round(u * c.width), Math.round(v * c.height), 1, 1).data].slice(0, 3); }, [fx, fy]);
   await page.evaluate(() => window.scrollTo(0, 0));

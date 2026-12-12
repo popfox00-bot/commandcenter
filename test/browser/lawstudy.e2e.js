@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -62,7 +63,7 @@ test('Law School tracker: the first version\'s data upgraded in place (backed up
   await card2.getByLabel('University of Colorado Law School IP and tech program notes').fill('Silicon Flatirons'); await card2.getByLabel('University of Colorado Law School IP and tech program notes').press('Tab');
   // Compared: the biggest scholarship first.
   await page.getByRole('button', { name: '‹ All states' }).click();
-  await page.getByRole('tab', { name: 'Compare (2)' }).click();
+  await pickTab(page, { name: 'Compare (2)' });
   const cmp = page.getByRole('region', { name: 'Admitted schools compared' }); await cmp.waitFor();
   assert.deepEqual(await cmp.locator('.law-cmp h3').allTextContents(), ['University of Colorado Law School', 'Yale Law School']);
   assert.match(await cmp.locator('.law-cmp').first().textContent(), /Scholarship \(a year\)\$45,000.*Seat deposit by.*2099/);
@@ -72,7 +73,7 @@ test('Law School tracker: the first version\'s data upgraded in place (backed up
 
 test('1L Study: the docket (the same after a reload), a quiz all right (XP, the docket\'s quiz quest), flashcards, a case brief (saved, searched), a writing drill, a readiness tick, stats and badges', async () => {
   const { context, page, errors } = await open();
-  await page.goto(`${origin}${BASE}index.html#/lawschool`); await page.getByRole('tab', { name: '1L Study' }).click();
+  await page.goto(`${origin}${BASE}index.html#/lawschool`); await pickTab(page, { name: '1L Study' });
   const docket = page.getByRole('region', { name: 'Daily Docket' }); await docket.waitFor();
   const quests = await docket.locator('.ls-quest-text > span:first-child').allTextContents(); assert.equal(quests.length, 3);
   await page.reload(); await page.getByRole('region', { name: 'Daily Docket' }).waitFor();
@@ -100,7 +101,7 @@ test('1L Study: the docket (the same after a reload), a quiz all right (XP, the 
   await page.getByRole('button', { name: /^Flashcards \(/ }).click();
   for (let i = 0; i < 3; i++) { await page.getByRole('button', { name: 'Show answer' }).click(); await page.getByRole('button', { name: i === 1 ? '✕ Didn\'t know' : '✓ Knew it' }).click(); }
   // A case brief, from the case list: saved (+40 XP), found by search.
-  await page.getByRole('tab', { name: '1L Study' }).click(); await page.getByRole('tab', { name: 'Tracker' }).click(); await page.getByRole('tab', { name: '1L Study' }).click();
+  await pickTab(page, { name: '1L Study' }); await pickTab(page, { name: 'Tracker' }); await pickTab(page, { name: '1L Study' });
   await page.getByRole('button', { name: /Cases to brief/ }).click();
   const alice = page.locator('.ls-case', { hasText: 'Alice Corp. v. CLS Bank International' });
   assert.equal(await alice.getByRole('link', { name: 'Justia' }).getAttribute('href'), 'https://supreme.justia.com/cases/federal/us/573/208/');
@@ -156,5 +157,48 @@ test('Law School settings: export a backup, reset study progress (typed RESET; t
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cc.lawschool.study')).briefs[0].title), 'Erie');
   await page.getByLabel('Backup file to import').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"nope"}') });
   await page.getByText('That isn\'t a Law School backup (made with Export in this tab).').waitFor();
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('1L Study course: a module\'s steps checked off as they\'re done, complete, then on to the next; each section\'s modules complete or not; a quiz part way resumed from Continue; the progress legend hidden and shown', async () => {
+  const { context, page, errors } = await open();
+  // How Law School Works: read, every flashcard studied and the quiz passed already; only its practice tasks left.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('cc.lawschool.study')) return;
+    const cards = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`orientation:${i}`, { box: 1, due: Date.now() + 864e5, seen: 1, right: 1, wrong: 0, last: 1 }]));
+    localStorage.setItem('cc.lawschool.study', JSON.stringify({ schemaVersion: 1, days: {}, cards, read: { orientation: 1 }, quizzes: { orientation: [{ at: 1, s: 6, n: 6 }] } }));
+  });
+  page.on('dialog', (d) => d.accept());
+  await page.goto(`${origin}${BASE}index.html#/lawschool/study`);
+  const legend = page.getByRole('complementary', { name: 'Your progress' }); await legend.waitFor();
+  assert.match(await legend.textContent(), /Course: 0 of \d+ modules/);
+  const section = page.getByRole('region', { name: 'How law school works' });
+  assert.match(await section.textContent(), /0 of 2 complete/);
+  await section.locator('.ls-row', { hasText: 'How Law School Works' }).click();
+  const steps = page.getByRole('region', { name: 'Steps to complete' });
+  assert.equal(await steps.locator('.ls-step.done').count(), 3, 'read, flashcards, quiz: done');
+  assert.match(await legend.textContent(), /How Law School Works: 3 of 5 steps/);
+  assert.match(await page.getByRole('region', { name: 'Next module' }).textContent(), /Finish the 2 steps above/);
+  for (const box of await steps.getByRole('checkbox').all()) await box.check();
+  await page.locator('.ls-toast', { hasText: '+5 XP' }).waitFor();
+  await page.getByRole('region', { name: 'How Law School Works: progress' }).getByText('✓ Complete').waitFor();
+  await page.getByRole('button', { name: 'Next module: 💡 The IP Path ›' }).click();
+  await page.getByRole('heading', { name: '💡 The IP Path' }).waitFor();
+  await page.locator('.ls-back').click();
+  assert.match(await page.getByRole('region', { name: 'How law school works' }).textContent(), /1 of 2 complete/);
+  assert.match(await legend.textContent(), /Course: 1 of \d+ modules/);
+  // A quiz left part way: Continue resumes it at the next question.
+  await page.getByRole('region', { name: '1L core subjects' }).locator('.ls-row', { hasText: 'Contracts' }).click();
+  await page.getByRole('button', { name: /^Quiz \(/ }).click();
+  await page.locator('.ls-choice').first().click();
+  await page.locator('.ls-back').click(); await page.locator('.ls-back').click();
+  const resume = page.getByRole('region', { name: 'Continue' }).getByRole('button', { name: /^▶ Resume: Contracts quiz · question 2 of \d+$/ });
+  await resume.click();
+  await page.locator('.ls-quiz').getByText(/^2 of \d+$/).waitFor();
+  // The legend: hidden (kept hidden after a reload), then shown again.
+  await legend.getByRole('button', { name: 'Hide' }).click();
+  await page.getByRole('button', { name: '📊 Show progress' }).waitFor();
+  await page.reload(); await page.getByRole('button', { name: '📊 Show progress' }).click();
+  await page.getByRole('complementary', { name: 'Your progress' }).getByText('Your progress').waitFor();
   assert.deepEqual(errors, []); await context.close();
 });

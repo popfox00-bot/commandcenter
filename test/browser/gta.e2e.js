@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -38,7 +39,7 @@ test('GTA: the map of Leonida (in Games); search a place, its card, ✓ done in 
   assert.ok(Number(await map.getAttribute('data-zoom')) >= 8);
   // ✓ Done in Story mode; not in Free roam.
   await card.getByRole('button', { name: 'Mark done' }).click(); await card.getByRole('button', { name: '✓ Done in Story' }).waitFor();
-  await page.getByRole('tab', { name: 'Free roam' }).click(); await page.getByLabel('Search places').fill('electric fang'); await page.locator('.gta-result').first().click();
+  await pickTab(page, { name: 'Free roam' }); await page.getByLabel('Search places').fill('electric fang'); await page.locator('.gta-result').first().click();
   await card.getByRole('button', { name: 'Mark done' }).waitFor();
   // Filters: only places you go into; then only one kind.
   await page.locator('.gta-filters summary').click(); await page.getByRole('button', { name: 'Whole map' }).click(); await page.waitForTimeout(150);

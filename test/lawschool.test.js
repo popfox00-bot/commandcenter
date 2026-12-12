@@ -2,7 +2,7 @@
 // schools and their results, Wikipedia's and Wikidata's answers read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { project, newSchool, tally, statusOf, bestTitle, fromSummary, fromEntity, wikiUrls, disclosureSearch } from '../web/apps/lawschool/lawschool-core.js';
+import { project, newSchool, tally, statusOf, bestTitle, fromSummary, fromEntity, wikiUrls, disclosureSearch, zillowRentals } from '../web/apps/lawschool/lawschool-core.js';
 import { STATES, WIDTH, HEIGHT } from '../web/apps/lawschool/us-states.js';
 
 test('the projection: the same places as d3-geo\'s geoAlbersUsa (scale 1300), Alaska and Hawaii in their insets', () => {
@@ -42,4 +42,18 @@ test('ABA 509 numbers: the school found from its name, Wikipedia title and state
   const du = SCHOOLS.find((s) => s.id === 'denver');
   assert.deepEqual(statsFor({ stats: { lsat50: '161' } }, du), { accept: '41.33', lsat25: '156', lsat50: '161', lsat75: '162', gpa25: '3.36', gpa50: '3.66', gpa75: '3.8' });
   assert.deepEqual(statsFor({}, null), { accept: '', lsat25: '', lsat50: '', lsat75: '', gpa25: '', gpa50: '', gpa75: '' });
+});
+
+test('Zillow: homes for rent under $2,000 within 2 miles of the school (its pin), or in its city without one', () => {
+  const state = (u) => JSON.parse(decodeURIComponent(new URL(u).searchParams.get('searchQueryState')));
+  const u = zillowRentals({ name: 'University of Colorado Law School', state: 'CO', lat: 40.0, lon: -105.27 }, { city: 'Boulder', state: 'CO' });
+  assert.match(u, /^https:\/\/www\.zillow\.com\/homes\/for_rent\//);
+  const q = state(u);
+  assert.equal(q.filterState.fr.value, true, 'rentals'); assert.equal(q.filterState.mp.max, 2000, 'under $2,000 a month');
+  assert.equal(q.usersSearchTerm, 'Boulder, CO');
+  const mi = (a, b) => Math.abs(a - b) * 69;
+  assert.ok(Math.abs(mi(q.mapBounds.north, 40.0) - 2) < 0.01 && Math.abs(mi(q.mapBounds.south, 40.0) - 2) < 0.01, '2 miles north and south');
+  assert.ok(Math.abs(Math.abs(q.mapBounds.east - -105.27) * 69 * Math.cos(40 * Math.PI / 180) - 2) < 0.01, '2 miles east');
+  const noPin = state(zillowRentals({ name: 'Some Law', state: 'TX' }));
+  assert.equal(noPin.mapBounds, undefined); assert.equal(noPin.usersSearchTerm, 'Some Law, TX');
 });

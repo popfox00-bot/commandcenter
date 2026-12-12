@@ -1444,3 +1444,29 @@ h1 > .emo-ic, h2 > .emo-ic, h3 > .emo-ic { color: var(--primary); }
 
 /* Private Socials (the Vault): its switch, Socials or VSCO, at the top. */
 .ps-switch { max-width: 520px; margin: 0 auto 8px; }
+
+/* Inside an app (lib/app-bar.js): one slim bar at the top, nothing else above the app. ‹ Home at the left,
+   always; the app's name and the section you're in; the assistant; ☰, its menu. */
+.app-exit, .app-menu-btn, .app-section { display: none; }
+.title-wrap { display: grid; min-width: 0; }
+body.in-app .topbar { gap: 8px; padding: 6px 10px; z-index: 20; }
+body.in-app .app-exit { display: inline-flex; flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; font-size: .95rem; box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+body.in-app .app-exit:hover, body.in-app .app-exit:focus-visible { filter: brightness(1.08); }
+body.in-app .title-wrap { flex: 1; }
+body.in-app .topbar h1 { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.in-app .app-section { display: block; font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.in-app .app-section:empty { display: none; }
+body.in-app #version { display: none; }
+body.in-app .assist-btn { margin-left: 0; }
+body.in-app .app-menu-btn { display: inline-grid; place-items: center; flex: none; }
+body.in-app .icon-btn { min-width: 40px; min-height: 40px; }
+.app-menu-btn.has-sections { border-color: var(--primary); color: var(--primary); }
+.app-menu { position: absolute; top: calc(100% + 4px); right: 8px; z-index: 30; display: grid; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / .22); }
+.app-menu-head { margin: 4px 10px 2px; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.app-menu-item { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.app-menu-item:hover, .app-menu-item:focus-visible { background: color-mix(in srgb, var(--primary) 10%, transparent); outline: none; }
+.app-menu-item[aria-checked="true"] { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); font-weight: 700; }
+.app-menu-item[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
+.app-menu-sep { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid var(--border); }
+/* An app's main tab row lives in ☰ (its tabs stay, out of sight, and the menu clicks them). */
+.cc-in-menu { display: none !important; }

@@ -263,7 +263,7 @@ export function mount(host) {
 
   function draw() {
     const learnBody = view.name === 'session' && session ? sessionView() : view.name === 'topic' ? topicView(view.id) : view.name === 'mine' ? mineView() : view.name === 'notes' ? notesView() : view.name === 'result' ? resultView() : view.name === 'tracker' ? trackerView() : learnHome();
-    fill(root, el('div', { class: 'segmented lg-tabs', role: 'tablist' }, [['translate', '🔁 Translate'], ['learn', '📚 Learn']].map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; draw(); } }))),
+    fill(root, el('div', { class: 'segmented lg-tabs', role: 'tablist', 'data-sections': true }, [['translate', '🔁 Translate'], ['learn', '📚 Learn']].map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; draw(); } }))),
       ...(tab === 'learn' ? learnBody : translateTab()));
   }
   draw(); refreshReady();

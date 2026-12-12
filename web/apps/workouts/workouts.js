@@ -99,7 +99,7 @@ export function mount(host) {
         el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Weight unit' }, ['lb', 'kg'].map((x) => el('button', { type: 'button', role: 'radio', class: `seg${log.unit === x ? ' active' : ''}`, 'aria-checked': String(log.unit === x), text: x, onclick: () => { log.unit = x; save(); draw(); } })))))];
   }
   function draw() {
-    fill(root, el('div', { class: 'segmented wo-tabs', role: 'tablist' }, [['today', '💪 Today'], ['progress', '📈 Progress'], ['history', '🗓 History']].map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; note = ''; draw(); } }))),
+    fill(root, el('div', { class: 'segmented wo-tabs', role: 'tablist', 'data-sections': true }, [['today', '💪 Today'], ['progress', '📈 Progress'], ['history', '🗓 History']].map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; note = ''; draw(); } }))),
       ...(tab === 'progress' ? progressTab() : tab === 'history' ? historyTab() : todayTab()));
   }
   const onLayout = () => { const f = store.json(KEY, null); if (f) { Object.assign(log, f); draw(); } };

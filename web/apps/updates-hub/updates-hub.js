@@ -10,7 +10,7 @@ css(new URL('./updates-hub.css', import.meta.url));
 const TABS = [['calendar', '📅 Calendar'], ['weather', '⛅ Weather'], ['sports', '🏆 Sports']];
 
 export function mount(host) {
-  const bar = el('nav', { class: 'segmented upd-hub-tabs', role: 'tablist', 'aria-label': 'Updates' });
+  const bar = el('nav', { class: 'segmented upd-hub-tabs', role: 'tablist', 'data-sections': true, 'aria-label': 'Updates' });
   const body = el('div', { class: 'upd-hub-body' });
   host.append(bar, body);
   let shown = null; let shownSub = ''; let unmount = null; let run = 0;

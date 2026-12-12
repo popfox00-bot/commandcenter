@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -44,10 +45,10 @@ test('Units: lengths and temperatures, ⇅ swaps, every other unit listed; curre
   await page.getByRole('button', { name: 'Swap From and To' }).click();
   assert.match(await page.textContent('.un-big'), /^32\.8084 feet$/);
   assert.match(await page.textContent('.un-all'), /Inches\s*393\.701/);
-  await page.getByRole('tab', { name: 'Temperature' }).click();
+  await pickTab(page, { name: 'Temperature' });
   await page.fill('.un-amount', '212');
   assert.match(await page.textContent('.un-big'), /^100 celsius$/);
-  await page.getByRole('tab', { name: 'Currency' }).click();
+  await pickTab(page, { name: 'Currency' });
   await page.fill('.un-amount', '100');
   await page.waitForFunction(() => /90\.00 EUR/.test(document.querySelector('.un-big')?.textContent ?? ''));
   assert.match(await page.textContent('.un-note'), /2026-11-18/);
@@ -85,7 +86,7 @@ test('Home: each line of the Updates card opens its tab; a game today opens that
   // The Weather line opens the Weather tab.
   await page.click('.upd-prev[href="#/updates/weather"]');
   await page.waitForFunction(() => location.hash === '#/updates/weather');
-  await page.waitForSelector('.upd-hub-tabs [aria-selected=true] >> text=Weather');
+  await page.waitForFunction(() => /Weather/.test(document.querySelector('#app-section')?.textContent ?? ''));
   // A game opens Sports on it.
   await page.goto(`${origin}${BASE}#/`);
   await page.click('.upd-game-line >> text=UTA @ DEN');

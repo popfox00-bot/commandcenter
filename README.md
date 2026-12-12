@@ -1949,8 +1949,9 @@ Kept on this device, and on your others with Saved Files (it's part of your layo
   body's curves, highlights and smoothed edges; the canvas's own drawing where WebGL isn't there.
 ## Law School
 
-**Law School** (Productivity, ⚖️; `web/apps/lawschool/`) has three tabs at the top (sticky; each its own address:
-`#/lawschool`, `#/lawschool/study`, `#/lawschool/settings`): **Tracker**, **1L Study** and **Settings**.
+**Law School** (Productivity, ⚖️; `web/apps/lawschool/`) has three sections, picked from **☰** in the top bar (the bar
+shows the one you're in; each its own address: `#/lawschool`, `#/lawschool/study`, `#/lawschool/settings`):
+**Tracker**, **1L Study** and **Settings**.
 
 ### Tracker
 
@@ -1981,6 +1982,11 @@ Kept on this device, and on your others with Saved Files (it's part of your layo
   Saved Files (part of your layout). The assistant's "I got into Yale" sets Admitted; reminders and the Home badge read
   the deadlines and key dates.
 
+- **🏠 Rentals under $2,000 within 2 mi** (each school's details): Zillow's homes for rent under $2,000 a month in a map
+  box 2 miles each way around the school's pin (`zillowRentals` in `lawschool-core.js`; without a pin, its city). It's
+  an ordinary https link: on a phone with the Zillow app, tapping it opens the app (Zillow's universal link); on a
+  computer, Zillow's website in a new tab.
+
 ### 1L Study
 
 A daily study game for first year (`study/`): content in `content.js` (read-only), rules in `study-core.js`, progress
@@ -1990,9 +1996,23 @@ kept apart from the tracker under `cc.lawschool.study` (versioned; migrated in p
   daily streak with freezes (❄: one for every 7 days studied in a row, 2 banked at most; a missed day uses one;
   America/Denver days); **Daily Docket**, three quests a day, seeded by the date so they're the same all day, drawn with
   the phase in mind (review flashcards, brief a case, score 80%+ on a subject's quiz, a drill, readiness items…), with a
-  bonus for clearing all three; flashcards due; Continue (the last module); the countdown to orientation (Aug 15, 2027
+  bonus for clearing all three; flashcards due; the countdown to orientation (Aug 15, 2027
   to start; editable in Settings) and this **phase** with its modules: Dec–Feb orientation (and LSAT retake prep),
   Mar–May the core subjects and case briefing, Jun–Jul writing and exam technique, Aug readiness and rest.
+- **Continue** (at the top of Home): **▶ Resume** a quiz or a flashcard session left part way (on this device, for 14
+  days; `cc.lawschool.study.resume`), at the question or card where you stopped; and the course's next module (the last
+  one opened if it isn't complete, else the first that isn't), with its next step and a bar of its steps.
+- **The course, at a glance**: each section (How law school works, 1L core subjects, Skills) shows "n of m complete" (✓
+  Section complete when all are) and a bar; each module in it ✓ Complete, ◐ In progress (its steps done of all, and
+  what's next) or ○ Not started (🏅 when mastered).
+- **A module's steps** (`moduleSteps` in `study-core.js`), checked off as they're done, with a button for each: read
+  the overview and concepts, study all its flashcards once, pass its quiz (80%+, once), and each **practice task** (a
+  checkbox, +5 XP the first time; kept in `tasks`, merged across devices). All done: **✓ Complete**, and **Next module:
+  … ›** takes you on (before that it's there too, as "Skip ahead to", for when you want to).
+- **Your progress** (a legend beside the coursework, shown at first): the course (modules complete, steps done), the
+  module you're in (its steps), your rank and XP, the streak, today's XP, the docket, cards learned, briefs and the quiz
+  average. On a phone it's a small strip that stays under the top bar (the course, the module, three numbers); on a
+  wide screen, a column on the right with every step. **Hide** folds it to **📊 Show progress** (remembered).
 - **Modules** (each an overview, key concepts, flashcards, a quiz with explanations, practice tasks): How Law School
   Works (case method, Socratic method, finals and the curve, why 1L grades matter, outlining, IRAC, 2L/3L), The IP Path
   (patent, copyright, trademark, trade secrets, licensing; the patent bar for prosecution only), Contracts, Torts,
@@ -2289,16 +2309,24 @@ first. Records `flashcards:review` for Game of Life. Kept as `cc.flashcards` (sy
 ## Each app's look
 
 Every app has its own icon and colour (`web/lib/app-look.js`), the same everywhere: its tile on Home, the Dock, the
-desk's monitors, Settings and the Vault, and its banner. The icons are clean line icons (Lucide, ISC License; only
+desk's monitors, Settings and the Vault. The icons are clean line icons (Lucide, ISC License; only
 the ones used are bundled, in `web/lib/icons.js`, made by `npm run ui-icons` from `lucide-static`), drawn in white on
 the app's colour (`lib/icon.js`: `icon(name)`, `appIcon(app)`; colours via a CSS custom property, so the strict CSP
 holds). One palette: deep, even-toned colours that white reads clearly on (at least 3:1, checked by a test), kept
 apart within each category. The top bar's buttons and the Updates card use the same icons. (The emojis inside the
 apps are next.)
 
-Every app also has its own look (`web/lib/scenes.js`, `scenes.css`): a banner along its top with its icon, its name
-and what it's for, in its colour, and a backdrop behind it, faint enough to read over (stronger in dark mode). On a
-computer the backdrops show inside the monitors.
+Inside an app, the top bar is all there is above it (`web/lib/app-bar.js`), so the app has the screen: **‹ Home** (or
+‹ Files, ‹ Vault… for an app inside another) always at the left, in the app's accent colour so leaving is never hard to
+find; the app's name with the section you're in under it; the assistant; and **☰**, its menu. An app's sections (its
+main tab row, marked `data-sections`: Notes/Grocery, Law School's Tracker/1L Study/Settings, Clock, Units, Workouts,
+Meal Planner, Garage, Language, Rap, Events, Fun Facts, Fortnite, Updates, Downloads, Private Socials) are in ☰ instead of
+across the top (☰ is outlined when it has them), with Back to Home, Settings, and What's new with the version. The
+tab row stays in the app, out of sight, and the menu clicks it, so nothing about the app changes.
+
+Every app also has its own look (`web/lib/scenes.js`, `scenes.css`): a backdrop behind it in its colour, faint enough to
+read over (stronger in dark mode). (The banner that ran along an app's top, with its icon, name and what it was for, is
+gone: the top bar shows its name.) On a computer the backdrops show inside the monitors.
 - **Productivity:** Notes a legal pad, Files a light table, Draw a canvas, Units a blueprint, Clock a night sky,
   Calculator brushed metal, Garage a workshop pegboard, Law School a wood-panelled library, World an old map, Storage a
   server rack, Settings a control panel.
@@ -2470,8 +2498,10 @@ call `record(kind)` from `lib/activity-mod.js`.
 **Admin** (Settings → Admin Login) opens Edit History, to correct past days by hand. Its password isn't in the app:
 the first Admin Login asks you to set one, on this phone, and only a salted hash of it is kept (`cc.gol.admin`,
 `web/lib/hidden-lock.js`, as the Vault's). Then it's asked for at each Admin Login (five wrong tries in a row: a
-30-second wait). Just after setting it, **Face ID** is offered (a passkey: `web/lib/passkey.js`), and Admin
-Controls can turn it on or off; with it on, **🔓 Use Face ID** signs in as well as the password.
+30-second wait). **Face ID** (a passkey: `web/lib/passkey.js`): offered after the password is set, and again after
+each sign-in with the password until it's on or you tap Not now (`cc.gol.faceid.later`); Admin Controls turn it on or
+off any time. With it on, tapping **Admin Login** asks for Face ID straight away and signs in; if it fails or is
+cancelled, the password is there, with **🔓 Use Face ID** to try again.
 
 ## Bills
 

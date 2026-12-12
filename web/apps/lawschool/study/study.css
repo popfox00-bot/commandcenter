@@ -79,3 +79,61 @@
 .ls-badge.got { border: 2px solid var(--text); }
 .ls-badge-ico { font-size: 1.4rem; text-align: center; }
 .ls-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--surface); font-weight: 600; text-align: center; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+/* The course: where each module stands, its steps, Continue, and on to the next module. */
+.ls-continue { gap: 10px; }
+.ls-next-up { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ls-next-up.primary { border: 2px solid var(--primary); }
+.ls-next-up .ls-row-text { gap: 4px; }
+.ls-next-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ls-resume { font-weight: 700; }
+.ls-state { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: var(--text); }
+.ls-state.doing { border-color: var(--text); }
+.ls-state.done { background: var(--text); border-color: var(--text); color: var(--surface); }
+.ls-mod-row .ls-row-text { gap: 3px; }
+.ls-mod-row .ls-bar { height: 6px; }
+.ls-pill.ls-done { background: var(--text); color: var(--surface); }
+.ls-mod.done { border: 2px solid var(--text); }
+.ls-step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ls-step { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 48px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); }
+.ls-step.done { border: 2px solid var(--text); }
+.ls-step-mark { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text); display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.ls-step.done .ls-step-mark { background: var(--text); color: var(--surface); }
+.ls-step-text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.ls-step-check { grid-column: 1 / -1; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: center; cursor: pointer; }
+.ls-step-check input { width: 22px; height: 22px; margin: 0; }
+.ls-step.done .ls-step-check input + .ls-step-text > span:last-child { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ls-advance.ready { border: 2px solid var(--primary); }
+
+/* The legend: your progress and stats beside the coursework (Hide / Show progress). Phones: a strip that stays at
+   the top under the bar; wide screens: a column on the right. */
+.ls-shell { display: grid; gap: 12px; }
+.ls-side { position: sticky; top: calc(env(safe-area-inset-top) + 58px); z-index: 3; display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.ls-side.collapsed { justify-self: end; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ls-side-show { font: inherit; font-size: .85rem; font-weight: 700; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--text); background: var(--surface); color: var(--text); cursor: pointer; }
+.ls-side-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ls-side-block { display: grid; gap: 4px; }
+.ls-side .ls-bar { height: 8px; }
+.ls-side-steps { list-style: none; margin: 0; padding: 0; display: none; gap: 2px; font-size: .82rem; }
+.ls-side-steps li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; }
+.ls-side-steps li.done { font-weight: 700; }
+.ls-side-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; }
+.ls-side-stat { display: grid; }
+.ls-side-stat dt { font-size: .72rem; color: var(--muted); }
+.ls-side-stat dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9rem; }
+@media (min-width: 900px) {
+  .ls-shell { grid-template-columns: minmax(0, 1fr) 250px; align-items: start; }
+  .ls-shell > .ls { grid-column: 1; grid-row: 1; }
+  .ls-side { grid-column: 2; grid-row: 1; top: calc(env(safe-area-inset-top) + 64px); }
+  .ls-side-steps { display: grid; }
+  .ls-side-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Phones: the legend kept small (the course, this module, three numbers), and a step's button on its own line. */
+@media (max-width: 899px) {
+  .ls-side { gap: 6px; padding: 8px 10px; }
+  .ls-side-rank, .ls-side-stat.extra { display: none; }
+  .ls-side-head strong { font-size: .9rem; }
+}
+@media (max-width: 599px) {
+  .ls-step { grid-template-columns: 26px minmax(0, 1fr); }
+  .ls-step > .btn { grid-column: 2; justify-self: start; }
+}

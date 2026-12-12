@@ -1952,14 +1952,16 @@
     card.appendChild(el("h2", null, "Admin Login"));
     var pw = adminField("Password", "adminPasswordInput", "current-password");
     card.appendChild(pw.wrap); card.appendChild(err);
+    var tryFace = null;
     if (a.hasPasskey(a.area)){
       var face = el("button", "sheet-cancel", "🔓 Use Face ID");
       face.style.width = "100%"; face.style.marginTop = "10px";
-      face.addEventListener("click", async function(){
+      tryFace = async function(){
         say("");
         var r = await a.usePasskey(a.area);
-        if (r.ok){ a.lock.openWithPasskey(); adminSignedIn(false); } else say(r.reason);
-      });
+        if (r.ok){ a.lock.openWithPasskey(); adminSignedIn(false); } else say(r.reason === "Cancelled." ? "" : r.reason);
+      };
+      face.addEventListener("click", tryFace);
       card.appendChild(face);
     }
     var loginBtn = adminSheetButtons(card, "Cancel", "Login", async function(){
@@ -1968,33 +1970,37 @@
       loginBtn.disabled = true;
       var ok = await a.lock.tryPassword(pw.input.value);
       loginBtn.disabled = false;
-      if (ok){ adminSignedIn(false); return; }
+      if (ok){ adminSignedIn(true); return; }
       var w = a.lock.waitLeft();
       say(w ? "Too many tries: wait " + w + " s." : "Incorrect password.");
       pw.input.select();
     });
     pw.input.addEventListener("keydown", function(e){ if (e.key === "Enter") loginBtn.click(); });
-    pw.input.focus();
+    // (Face ID on: asked for straight away, from the same tap on Admin Login; the password stays below.)
+    if (tryFace) tryFace(); else pw.input.focus();
   }
   function closeAdminLoginSheet(){
     document.getElementById("adminLoginSheet").classList.remove("show");
   }
-  // Signed in. Just after the password was set: Face ID offered (where this phone has it).
-  async function adminSignedIn(justSet){
+  // Signed in. After the password was set or typed: Face ID offered (where this phone has it, until it's on
+  // or "Not now" was tapped; it can still be turned on in Admin Controls).
+  var GOL_FACE_LATER = "cc.gol.faceid.later";
+  async function adminSignedIn(typed){
     adminMode = true;
     renderSettings();
     var a = window.golAdmin;
-    if (!justSet || !a || a.hasPasskey(a.area) || !(await a.deviceCanPasskey())){ closeAdminLoginSheet(); return; }
+    var later = false; try { later = localStorage.getItem(GOL_FACE_LATER) === "1"; } catch (e) { later = false; }
+    if (!typed || later || !a || a.hasPasskey(a.area) || !(await a.deviceCanPasskey())){ closeAdminLoginSheet(); return; }
     var card = document.getElementById("adminSheetCard");
     card.innerHTML = "";
     card.appendChild(el("h2", null, "Use Face ID for Admin?"));
-    card.appendChild(el("p", "sheet-subtext", "Sign in to Admin with Face ID next time, as well as the password (which always works too). You can turn it off in Admin Controls."));
+    card.appendChild(el("p", "sheet-subtext", "Sign in to Admin with Face ID next time, as well as the password (which always works too). Tapping Admin Login will ask for Face ID straight away. You can turn it on or off in Admin Controls any time."));
     var err = el("div", "field-error", ""); err.style.display = "none"; card.appendChild(err);
     var on = adminSheetButtons(card, "Not now", "Turn on Face ID", async function(){
       on.disabled = true;
       try { await a.createPasskey(a.area, "Game of Life Admin"); closeAdminLoginSheet(); renderSettings(); }
       catch (e) { err.textContent = e && e.name === "NotAllowedError" ? "Cancelled." : ((e && e.message) || "Face ID couldn't be set up."); err.style.display = "block"; on.disabled = false; }
-    });
+    });    card.querySelector(".sheet-actions .sheet-cancel").addEventListener("click", function(){ try { localStorage.setItem(GOL_FACE_LATER, "1"); } catch (e) { /* private mode */ } });
   }
   function exitAdminControl(){
     adminMode = false;

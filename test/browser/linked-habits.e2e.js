@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -58,7 +59,7 @@ test('Game of Life: 🔗 a goal from another app checks itself off from what you
   await page.getByRole('button', { name: '🔗 Add a goal from another app' }).click();
   await page.locator('#linkKind').selectOption({ label: 'Finish practices' }); await page.getByRole('button', { name: 'Add goal' }).click();
   await page.locator('.habit-card', { hasText: 'Finish 1 Language practice' }).getByRole('link', { name: 'Open Language ›' }).click();
-  await page.getByRole('tab', { name: '📚 Learn' }).click(); await page.getByRole('button', { name: /Numbers/ }).click(); await page.getByRole('button', { name: '▶ Practise' }).click();
+  await pickTab(page, { name: '📚 Learn' }); await page.getByRole('button', { name: /Numbers/ }).click(); await page.getByRole('button', { name: '▶ Practise' }).click();
   for (let i = 0; i < 10; i++) { const t = page.locator('.lg-type'); if (await t.count()) { await t.fill('x'); await page.getByRole('button', { name: 'Check' }).click(); } else await page.locator('.lg-choice').first().click(); await page.locator('.lg-feedback .btn.primary').click(); }
   await page.getByRole('button', { name: 'Done' }).click(); await page.goBack(); await page.waitForURL(/gameoflife/); await page.locator('#habitList .habit-card').first().waitFor();
   assert.match(await page.locator('.habit-card', { hasText: 'Finish 1 Language practice' }).textContent(), /Done today ✓/);

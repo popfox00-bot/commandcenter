@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { fakeSavedFiles } from './fake-saved-files.js';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -79,7 +80,7 @@ test('Calendar: week view with today highlighted; add, repeat, month and day vie
   assert.doesNotMatch(await page.textContent('.cal-list'), /Dentist/);
 
   // Month view: today's cell is highlighted; tapping a day opens it.
-  await page.getByRole('tab', { name: 'Month' }).click();
+  await pickTab(page, { name: 'Month' });
   assert.equal(await page.textContent('.cal-title'), 'November 2026');
   await page.getByRole('button', { name: 'Today' }).click();
   assert.equal(await page.textContent('.cal-title'), 'October 2026');

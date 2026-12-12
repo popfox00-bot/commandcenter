@@ -115,6 +115,22 @@ export function compare(schools, abaFor = () => null) {
     .sort((x, y) => (y.scholarship ?? -1) - (x.scholarship ?? -1) || x.school.name.localeCompare(y.school.name));
 }
 /** Where to look up a school's official numbers (its ABA Standard 509 disclosure). */
+/**
+ * Zillow: homes for rent under $2,000 a month within 2 miles of the school (its map pin, a box 2 miles each way;
+ * without a pin, its city). An ordinary https link: on a phone with the Zillow app, tapping it opens the app (Zillow's
+ * universal link); otherwise (a computer) Zillow's website.
+ */
+export function zillowRentals(sc, aba = null, { maxRent = 2000, miles = 2 } = {}) {
+  const where = aba?.city ? `${aba.city}, ${aba.state}` : sc.state ? `${sc.name}, ${sc.state}` : sc.name;
+  const filterState = { fr: { value: true }, fsba: { value: false }, fsbo: { value: false }, nc: { value: false }, cmsn: { value: false }, auc: { value: false }, fore: { value: false }, mp: { max: maxRent } };
+  const q = { usersSearchTerm: where, isMapVisible: true, isListVisible: true, filterState };
+  if (sc.lat != null && sc.lon != null) {
+    const dLat = miles / 69; const dLon = miles / (69 * Math.max(0.2, Math.cos((sc.lat * Math.PI) / 180)));
+    const r = (n) => Math.round(n * 1e5) / 1e5;
+    q.mapBounds = { north: r(sc.lat + dLat), south: r(sc.lat - dLat), east: r(sc.lon + dLon), west: r(sc.lon - dLon) };
+  }
+  return `https://www.zillow.com/homes/for_rent/?searchQueryState=${encodeURIComponent(JSON.stringify(q))}`;
+}
 export const disclosureSearch = (name) => `https://www.google.com/search?q=${encodeURIComponent(`${name} ABA 509 required disclosure`)}`;
 
 // ---- Wikipedia and Wikidata (free, no key, CORS with origin=*) ----

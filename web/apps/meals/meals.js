@@ -98,7 +98,7 @@ export function mount(host) {
   }
 
   function draw() {
-    fill(root, el('div', { class: 'segmented', role: 'tablist', 'aria-label': 'Meal Planner' }, [['week', 'Week'], ['grocery', 'Grocery list'], ['left', `Leftovers${goodLeftovers(s).length ? ` (${goodLeftovers(s).length})` : ''}`]].map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; msg = ''; draw(); } }))),
+    fill(root, el('div', { class: 'segmented', role: 'tablist', 'data-sections': true, 'aria-label': 'Meal Planner' }, [['week', 'Week'], ['grocery', 'Grocery list'], ['left', `Leftovers${goodLeftovers(s).length ? ` (${goodLeftovers(s).length})` : ''}`]].map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; msg = ''; draw(); } }))),
       ...(tab === 'grocery' ? groceryView() : tab === 'left' ? leftoversView() : weekView()));
   }
   const onLayout = () => { const f = loadMeals(store.json(KEY, null)); if (f.edited > s.edited) { Object.assign(s, f); draw(); } };

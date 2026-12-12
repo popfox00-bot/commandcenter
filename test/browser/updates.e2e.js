@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { NOW, iso, ev, pointJson, alertsJson, hourlyJson, dailyJson, gridJson, airJson, scheduleJson, scoreboardJson, summaryJson, DEN } from '../fixtures/updates.js';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -56,7 +57,7 @@ test('Weather (its own app): alerts, heads-ups (freeze, wind, air quality), hour
   const { page, errors } = await openApp(context);
   // The Updates card on the home screen, then its Weather tab.
   await page.click('.updates-head');
-  await page.click('.upd-hub-tabs >> text=Weather');
+  await pickTab(page, { name: /Weather/ });
   await page.waitForSelector('.upd-now');
   assert.equal(await page.textContent('#title'), 'Updates');
   assert.equal(await page.locator('.upd-tabs').count(), 0, 'no tabs: Sports is an app of its own');
@@ -110,11 +111,11 @@ test('Sports (its own app): Denver teams by default with next game, line, last r
 
   // Sports still opens on its own (#/sports, back to Updates), and as the Updates page's tab.
   assert.equal(await page.textContent('#title'), 'Sports');
-  assert.equal(await page.getAttribute('#view-app .back', 'href'), '#/updates');
+  assert.equal(await page.getAttribute('#app-exit', 'href'), '#/updates');
   await page.goto(`${origin}${BASE}#/updates/sports`);
-  await page.waitForSelector('.upd-hub-tabs [aria-selected=true] >> text=Sports');
+  await page.waitForFunction(() => /Sports/.test(document.querySelector('#app-section')?.textContent ?? ''));
   await page.waitForSelector('.upd-team');
-  await page.click('.upd-hub-tabs >> text=Weather');
+  await pickTab(page, { name: /Weather/ });
   await page.waitForFunction(() => location.hash === '#/updates/weather');
   await page.waitForSelector('.upd-now');
   assert.deepEqual(errors, []);
@@ -170,7 +171,7 @@ test('Sports (its own app): a calendar of the games, week by default with today 
   assert.equal(await page.textContent('.cal-title'), 'This week');
 
   // Month: today's cell highlighted; a day opens in Day view with the details.
-  await page.getByRole('tab', { name: 'Month' }).click();
+  await pickTab(page, { name: 'Month' });
   assert.equal(await page.textContent('.cal-title'), 'October 2026');
   assert.equal(await page.locator('.cal-cell').count(), 35);
   assert.match(await page.getAttribute('.cal-cell.cal-today', 'aria-label'), /Saturday, October 17, today, 2 items/);
@@ -251,7 +252,7 @@ test('Sports (its own app): 📊 Update stats pulls live scores and stats on req
   await card.getByRole('button', { name: 'Stats: DEN vs KC' }).click();
   await page.waitForSelector('.upd-game.upd-live .upd-stats >> text=Win chance');
   // Month view: the live game's chip in red.
-  await page.getByRole('tab', { name: 'Month' }).click();
+  await pickTab(page, { name: 'Month' });
   assert.match(await page.textContent('.cal-chip.upd-live-chip'), /● DEN vs KC/);
   assert.deepEqual(errors, []);
   await context.close();

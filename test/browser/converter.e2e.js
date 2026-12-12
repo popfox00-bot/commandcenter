@@ -70,8 +70,8 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   await page.waitForSelector('.studio-sub:not([hidden]) [role=tab]');
   assert.equal(await page.textContent('#title'), 'Photo Editor');
   assert.deepEqual(await page.$$eval('.studio-sub [role=tab]', (els) => els.map((e) => e.textContent)), ['✏️ Edit', '🧩 Collage', '✂️ Cutout']);
-  assert.equal(await page.textContent('#view-app .back'), '‹ Files');
-  await page.click('#view-app .back');
+  assert.equal(await page.textContent('#app-exit'), '‹ Files');
+  await page.click('#app-exit');
   await page.waitForFunction(() => location.hash === '#/files');
   // Scan has documents and QR codes.
   await page.click('.studio-hub .app-tile >> text=Scan');
@@ -80,8 +80,8 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   await page.click('.studio-sub >> text=▦ QR codes');
   await page.waitForSelector('#view-app:not([hidden]) >> text=QR & Barcode');
   assert.equal(await page.textContent('#title'), 'Scan');
-  await page.click('#view-app .back');
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
+  await page.click('#app-exit');
   await page.waitForSelector('#view-home:not([hidden])');
   // The Vault's apps: a link to one asks for its password first, then goes on.
   await page.evaluate(() => { location.hash = '#/downloads'; });
@@ -92,8 +92,8 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   await page.click('button:has-text("Set password")');
   await page.waitForSelector('.dl-url');
   assert.equal(await page.textContent('#title'), 'Downloads');
-  assert.equal(await page.textContent('#view-app .back'), '‹ Vault');
-  await page.click('#view-app .back');
+  assert.equal(await page.textContent('#app-exit'), '‹ Vault');
+  await page.click('#app-exit');
   await page.waitForFunction(() => location.hash === '#/hidden');
   await page.waitForSelector('#app-host .vault-case');
   assert.deepEqual(await page.$$eval('#app-host .vault-case-name', (els) => els.map((e) => e.textContent)), ['Downloads', 'FM', 'Reverse Fill', 'Fashion', 'Saved Files', 'Private Socials', 'Reader']);
@@ -115,7 +115,7 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   assert.equal(await page.isVisible('#jobs-actions'), true);
   await page.click('#view-jobs .back');
   await page.waitForFunction(() => location.hash === '#/settings');
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.click('.app-tile >> text=Draw');
   await page.waitForSelector('text=New drawing');
   assert.equal(await page.isVisible('#settings[open]'), false);
@@ -207,7 +207,7 @@ test('Files app: old converter link redirects, and Edit sends a converted image 
   await page.waitForSelector('.ed-canvas');
   assert.equal(await page.getAttribute('[role=tab][aria-selected=true]', 'href'), '#/files/photo');
   // Back to Convert: its results are kept (each stays alive).
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.click('.studio-hub .app-tile >> text=Convert');
   await page.waitForSelector('.result');
   assert.deepEqual(errors, []);

@@ -44,7 +44,7 @@ export function mount(host) {
   let tab = store.get(TAB_KEY) || 'world';
   let places = loadPlaces();
   let editing = false; let picking = null; // null | { replace: index } | { add: true }
-  const tabs = el('div', { class: 'ck-tabs', role: 'tablist', 'aria-label': 'Clock' });
+  const tabs = el('div', { class: 'ck-tabs', role: 'tablist', 'data-sections': true, 'aria-label': 'Clock' });
   const body = el('div', { class: 'ck-body' });
   let tick = 0;
 

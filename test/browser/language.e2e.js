@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -79,7 +80,7 @@ test('Translate: asks before downloading a direction, then translates sentence b
 
 test('Learn (offline): pick languages, practise a topic (choose and type, accents forgiven), spaced review, my words, notes', async () => {
   const { context, page, errors } = await open(); await context.setOffline(true);
-  await page.getByRole('tab', { name: '📚 Learn' }).click();
+  await pickTab(page, { name: '📚 Learn' });
   await page.locator('.lg-pairsel .lg-pillrow').nth(1).getByRole('button', { name: /Romanian/ }).click();
   assert.match(await page.locator('.lg-pairsel').textContent(), /I speak.*English.*I'm learning/);
   assert.match(await page.locator('.lg-stats').textContent(), /0\/18\d/);
@@ -119,7 +120,7 @@ test('Learn (offline): pick languages, practise a topic (choose and type, accent
   // Nothing due yet (right answers come back later); a wrong one is due now.
   assert.equal(await page.locator('.lg-review').count(), 0);
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('cc.language')); const k = Object.keys(s.srs)[0]; s.srs[k].due = 0; localStorage.setItem('cc.language', JSON.stringify(s)); });
-  await context.setOffline(false); await page.reload(); await page.locator('.lg').waitFor(); await context.setOffline(true); await page.getByRole('tab', { name: '📚 Learn' }).click();
+  await context.setOffline(false); await page.reload(); await page.locator('.lg').waitFor(); await context.setOffline(true); await pickTab(page, { name: '📚 Learn' });
   await page.getByRole('button', { name: '🔁 Review 1' }).click(); await page.locator('.lg-session').waitFor();
   await page.getByRole('button', { name: 'Stop' }).click();
   // Grammar notes and my words.

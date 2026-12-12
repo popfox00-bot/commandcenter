@@ -27,7 +27,8 @@ before(async () => {
 
 /** A row of `list` (by its data-id) dragged by its ☰ handle `by` rows (− up, + down), as a finger would. */
 async function dragRow(page, list, id, by) {
-  await page.locator(`${list} > [data-id="${id}"] .drag-handle`).first().scrollIntoViewIfNeeded(); // (in sight first: there may be more above it)
+  // (In the middle of the screen first: clear of the top bar and the Dock, with room to move either way.)
+  await page.locator(`${list} > [data-id="${id}"] .drag-handle`).first().evaluate((n) => n.scrollIntoView({ block: 'center' }));
   const rows = await page.$$eval(`${list} > [data-id]`, (n) => n.map((x) => { const b = x.getBoundingClientRect(); return { id: x.dataset.id, top: b.top }; }));
   const i = rows.findIndex((r) => r.id === id);
   const step = rows.length > 1 ? rows[1].top - rows[0].top : 60;
@@ -116,7 +117,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.getByRole('button', { name: /Reorder Trade Desk/ }).focus();
   await page.keyboard.press('ArrowUp');
   assert.deepEqual(await page.$$eval('.st-home-name', (els) => els.map((e) => e.textContent)), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Focus', 'Meal Planner', 'Flash Cards', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Rap', 'Socials', 'Shopping', 'Events', 'Playlist', 'Fun Facts', 'Video Shorts', 'Inkling', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Trade Desk', 'Minecraft']);
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.waitForSelector('#view-home:not([hidden])');
   assert.deepEqual(await home(), ['Draw', 'Notes', 'Files', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Focus', 'Meal Planner', 'Flash Cards', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Rap', 'Socials', 'Shopping', 'Events', 'Playlist', 'Fun Facts', 'Video Shorts', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Minecraft']);
   // Each in its category, in that order: Productivity, then Creativity.
@@ -127,7 +128,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.click('#home-settings');
   await page.locator('summary', { hasText: 'Edit Home Screen' }).click();
   await page.getByRole('button', { name: 'Reset to default order' }).click();
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.waitForSelector('#view-home:not([hidden])');
   assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Focus', 'Meal Planner', 'Flash Cards', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Rap', 'Socials', 'Shopping', 'Events', 'Playlist', 'Fun Facts', 'Video Shorts', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Minecraft']);
   // Hidden with its switch: off the home screen, still in the list (dimmed) to show again; Show all.
@@ -137,7 +138,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.getByRole('switch', { name: 'Show Units on the home screen' }).click();
   assert.equal(await page.getAttribute('[data-id="rap"] .st-home-show', 'aria-checked'), 'false');
   assert.match(await page.textContent('[data-id="rap"]'), /Hidden from the home screen/);
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.waitForSelector('#view-home:not([hidden])');
   assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Focus', 'Meal Planner', 'Flash Cards', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Socials', 'Shopping', 'Events', 'Playlist', 'Fun Facts', 'Video Shorts', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Minecraft']);
   await page.reload(); await page.waitForSelector('.app-tile');
@@ -146,7 +147,7 @@ test('Settings → Edit Home Screen: apps dragged into order and hidden with the
   await page.locator('summary', { hasText: 'Edit Home Screen' }).click();
   await page.getByRole('switch', { name: 'Show Rap on the home screen' }).click();
   await page.getByRole('button', { name: 'Show all' }).click();
-  await page.click('#view-app .back');
+  await page.click('#app-exit');
   await page.waitForSelector('#view-home:not([hidden])');
   assert.deepEqual(await home(), ['Notes', 'Files', 'Draw', 'Units', 'Clock', 'Calculator', 'Garage', 'Parking', 'Law School', 'Travel', 'Storage', 'Laundry Timer', 'Recipes', 'Budget', 'Workouts', 'Plants', 'Focus', 'Meal Planner', 'Flash Cards', 'Checklists', 'Game of Life', 'Bills', 'Inventory', 'Language', 'Mail', 'Rap', 'Socials', 'Shopping', 'Events', 'Playlist', 'Fun Facts', 'Video Shorts', 'Inkling', 'Trade Desk', 'Games', 'Basketball Draft', 'Best Move', 'Checkers', 'That One Ad', 'Spelling Bee', 'Daily Word', 'Solitaire', 'Tile Match', 'Blackjack', 'Daily Grid', 'Word Ladder', 'Quick Tap', 'World Trivia', 'GTA', 'Fortnite', 'Minecraft']);
   assert.deepEqual(errors, []);
@@ -265,14 +266,14 @@ test('the version small at the top right, on Home and in every app; tapped, the 
   assert.ok(await dialog.getByRole('button', { name: 'Update to Latest Version' }).isVisible());
   await dialog.getByRole('button', { name: 'Close' }).click();
   assert.equal(await dialog.isVisible(), false);
-  // Inside an app too (its ⚙ only on Home), and inside the Vault.
+  // Inside an app (its ⚙ only on Home), and inside the Vault: in the ☰ menu (What's new · the version), which opens it.
+  const inMenu = async () => { await page.locator('#app-menu-btn').click(); const it = page.getByRole('menuitem', { name: `✨ What's new · v${VERSION}` }); await it.waitFor(); return it; };
   await page.goto(`${origin}${BASE}#/notes`); await page.waitForSelector('#view-app:not([hidden])');
-  assert.equal(await tag.isVisible(), true);
-  assert.equal(await tag.textContent(), `v${VERSION}`);
   assert.equal(await page.locator('#home-settings').isHidden(), true);
+  await (await inMenu()).click(); await dialog.waitFor(); await dialog.getByRole('button', { name: 'Close' }).click();
   await page.evaluate(() => sessionStorage.setItem('cc.hidden.open', '1'));
   await page.goto(`${origin}${BASE}#/hidden`); await page.waitForSelector('#app-host .vault-case');
-  assert.equal(await tag.isVisible(), true);
+  await inMenu();
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -330,7 +331,7 @@ test('Home: the Updates card (the next event, today\'s weather, a live game: fro
   assert.match(rows[2], /LAL 98 @ DEN 102/, 'the live game, not the one tomorrow'); assert.match(rows[2], /Q4 2:31/);
   // The card opens the Updates page (Calendar, Weather, Sports).
   await page.click('.updates-head');
-  await page.waitForSelector('.upd-hub-tabs');
+  await page.waitForSelector('.upd-hub-tabs', { state: 'attached' });
   assert.deepEqual(await page.$$eval('.upd-hub-tabs .seg', (t) => t.map((x) => x.textContent)), ['📅 Calendar', '⛅ Weather', '🏆 Sports']);
   await page.goto(`${origin}${BASE}#/`); await page.waitForSelector('.updates-card');
   // Not on Home.

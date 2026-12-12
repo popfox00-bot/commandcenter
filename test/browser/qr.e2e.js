@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { encode } from '../../web/vendor/uqr/uqr.mjs';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -80,7 +81,7 @@ test('create a styled Wi-Fi code with a logo, save the PNG, scan it back from th
 
   await page.getByRole('button', { name: '☆ Keep in Saved' }).click().catch(() => {});
   // Scan the saved PNG back in the Scan tab.
-  await page.getByRole('tab', { name: 'Scan' }).click();
+  await pickTab(page, { name: 'Scan' });
   await page.setInputFiles('#qr-photo', { name: 'wifi.png', mimeType: 'image/png', buffer: png });
   await page.waitForSelector('.qr-card');
   const card = page.locator('.qr-card');
@@ -91,7 +92,7 @@ test('create a styled Wi-Fi code with a logo, save the PNG, scan it back from th
   assert.match(await card.locator('dd').nth(2).textContent(), /^p@ss:word;1/);
 
   // History lists it, with the password masked.
-  await page.getByRole('tab', { name: 'Saved' }).click();
+  await pickTab(page, { name: 'Saved' });
   await page.waitForSelector('.qr-item');
   const hist = await page.locator('.qr-item').first().textContent();
   assert.match(hist, /Wi-Fi network/);

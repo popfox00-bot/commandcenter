@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -41,9 +42,9 @@ test('Rap: write line by line (Enter for the next), suggestions and rhymes as yo
   await page.keyboard.type('I been working all night ');
   // The rhyme bank (its own tab on a phone) follows the last word written.
   await page.waitForFunction(() => document.querySelector('.rap-bank-word')?.value === 'night');
-  await page.getByRole('tab', { name: /Rhymes · night/ }).click();
+  await pickTab(page, { name: /Rhymes · night/ });
   assert.match(await page.textContent('.rap-bank-list'), /light/);
-  await page.getByRole('tab', { name: /Suggestions/ }).click();
+  await pickTab(page, { name: /Suggestions/ });
   assert.equal(await page.textContent('.rap-syl'), '6');
   await page.keyboard.press('Enter');
   // A new line, in focus; the one before above it, smaller.
@@ -103,7 +104,7 @@ test('Rap: write line by line (Enter for the next), suggestions and rhymes as yo
 
   // Saved Songs: it's there; it opens again after a reload.
   await page.waitForTimeout(400);
-  await page.getByRole('tab', { name: '💾 Saved Songs' }).click();
+  await pickTab(page, { name: '💾 Saved Songs' });
   await page.waitForSelector('.rap-song');
   assert.match(await page.textContent('.rap-song'), /Night Shift[\s\S]*I been working all night[\s\S]*5 lines/);
   await page.reload();
@@ -149,7 +150,7 @@ test('Rap: an untitled song gets a smart title; New ▸ Import reads a text file
   assert.match(await page.textContent('.rap-stage'), /I been working all night/);
   assert.equal(await page.inputValue('.rap-current'), 'chasing every light');
   await page.waitForTimeout(400);
-  await page.getByRole('tab', { name: '💾 Saved Songs' }).click();
+  await pickTab(page, { name: '💾 Saved Songs' });
   await page.waitForSelector('.rap-song');
   assert.deepEqual(await page.$$eval('.rap-song strong', (s) => s.map((x) => x.textContent)), ['Night Shift', 'Paved Road']);
   assert.deepEqual(errors, []);

@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE, kit, photo, clip, fakeScript } from './socials-kit.js';
+import { pickTab } from './menu-kit.js';
 
 test('Socials on two devices: the same password opens the same Socials from Drive, encrypted there; a post on one reaches the other', async () => {
   const script = fakeScript(); const URL_ = 'https://script.google.com/macros/s/test/exec';
@@ -238,9 +239,9 @@ test('Socials\' Sports front: a nationally televised NFL game coming up (📺 Pr
   const into = (sel) => page.evaluate((q) => document.querySelector(q)?.scrollIntoView({ block: 'center' }), sel);
   await into('.sp-post[data-id="nfl:501"]'); await prime.locator('.sp-out').first().waitFor({ timeout: 8000 });
   assert.match(await prime.locator('.sp-out-box').textContent(), /Injury report.*Packers.*🚫 OUT: Jordan Love \(QB\)/);
-  await page.getByRole('tab', { name: /Primetime/ }).click();
+  await pickTab(page, { name: /Primetime/ });
   assert.deepEqual(await page.locator('.sp-post').evaluateAll((l) => l.map((x) => x.dataset.id)), ['nfl:501']);
-  await page.getByRole('tab', { name: /All/ }).click();
+  await pickTab(page, { name: /All/ });
   // The final: each team's players over the minimums.
   const fin = page.locator('.sp-post[data-id="nfl:500"]'); await into('.sp-post[data-id="nfl:500"]');
   await fin.locator('.sp-pl-team').first().waitFor({ timeout: 8000 });

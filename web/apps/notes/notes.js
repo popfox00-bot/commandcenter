@@ -144,7 +144,7 @@ export function mount(host) {
     return el('div', { class: 'row wrap nt-photo-btns' }, ...mk(true), ...mk(false));
   }
 
-  const seg = el('div', { class: 'segmented nt-tabs', role: 'tablist' });
+  const seg = el('div', { class: 'segmented nt-tabs', role: 'tablist', 'data-sections': true });
   const panes = { notes: el('section', { class: 'nt-pane' }), grocery: el('section', { class: 'nt-pane' }) };
   host.append(seg, ...Object.values(panes));
   const current = () => (location.hash.split('/')[2] === 'grocery' ? 'grocery' : 'notes');

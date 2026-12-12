@@ -53,7 +53,7 @@ export function mount(host) {
           el('label', { class: 'gar-odo' }, el('span', { class: 'small muted', text: 'Odometer' }), (() => { const i = el('input', { type: 'number', inputmode: 'numeric', min: '0', value: String(v.miles || ''), placeholder: '0', 'aria-label': 'Odometer' }); i.addEventListener('change', () => { v.miles = Math.max(0, Math.round(Number(i.value) || 0)); save(); render(); }); return i; })(), el('span', { class: 'small muted', text: 'mi' })),
           el('div', { class: 'gar-badges', 'aria-label': 'Maintenance' }, over ? el('span', { class: 'badge gar-b-over', text: `${over} overdue` }) : null, soon ? el('span', { class: 'badge gar-b-soon', text: `${soon} due soon` }) : null, !over && !soon ? el('span', { class: 'badge gar-b-ok', text: 'Nothing due' }) : null))),
       adding ? addForm() : null,
-      el('div', { class: 'segmented', role: 'tablist', 'aria-label': 'Garage' }, TABS.map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; render(); } }))),
+      el('div', { class: 'segmented', role: 'tablist', 'data-sections': true, 'aria-label': 'Garage' }, TABS.map(([id, t]) => el('button', { type: 'button', role: 'tab', class: `seg${tab === id ? ' active' : ''}`, 'aria-selected': String(tab === id), text: t, onclick: () => { tab = id; render(); } }))),
       tab === 'schedule' ? schedulePane(v, rows) : tab === 'costs' ? costsPane(v) : tab === '3d' ? threeDPane(v) : tab === 'parts' ? partsPane(v) : detailsPane(v),
       msg);
     if (tab === 'details' && !v.info) lookUp(v);

@@ -129,8 +129,8 @@ test('Settings → Storage: a bar against this device\'s limit (what makes it up
   await ctx.close();
 });
 
-test('Game of Life Admin: no password in the app; the first Admin Login sets one (only its hash kept), then it\'s asked for; Face ID offered after setting it, and it signs in', async () => {
-  const { ctx, page } = await faceIdPage();
+test('Game of Life Admin: no password in the app; the first Admin Login sets one (only its hash kept); Face ID offered, then asked for straight away at Admin Login; the password when it fails', async () => {
+  const { ctx, page, cdp, authenticatorId } = await faceIdPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const src = await (await fetch(`${origin}${BASE}apps/gameoflife/index.html`)).text();
   assert.doesNotMatch(src, /ADMIN_PASSWORD|Cheese/i, 'no password in the page');
@@ -152,17 +152,30 @@ test('Game of Life Admin: no password in the app; the first Admin Login sets one
   await page.getByRole('button', { name: 'Turn off Face ID' }).waitFor();
   const kept = await page.evaluate(() => localStorage.getItem('cc.gol.admin'));
   assert.ok(kept && !kept.includes('moss42'), 'only a salted hash kept');
-  // Next time: the password asked (a wrong one refused, the right one in) …
+  // Next time: Admin Login asks for Face ID straight away, which signs in.
+  await go();
+  await page.getByText('Admin Controls', { exact: true }).waitFor();
+  // Face ID failing: the password (a wrong one refused, the right one in), with Face ID there to try again.
+  await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
   await go();
   await sheet.getByRole('heading', { name: 'Admin Login' }).waitFor();
+  await sheet.getByRole('button', { name: '🔓 Use Face ID' }).waitFor();
   await sheet.getByLabel('Password', { exact: true }).fill('nope'); await sheet.getByRole('button', { name: 'Login' }).click();
   await sheet.getByText('Incorrect password.').waitFor();
   await sheet.getByLabel('Password', { exact: true }).fill('moss42'); await sheet.getByRole('button', { name: 'Login' }).click();
   await page.getByText('Admin Controls', { exact: true }).waitFor();
-  // … or Face ID.
+  // Face ID turned off: the next password sign-in offers it again; Not now stops asking.
+  await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true });
+  await page.getByRole('button', { name: 'Turn off Face ID' }).click();
   await go();
-  await sheet.getByRole('button', { name: '🔓 Use Face ID' }).click();
+  await sheet.getByLabel('Password', { exact: true }).fill('moss42'); await sheet.getByRole('button', { name: 'Login' }).click();
+  await sheet.getByRole('heading', { name: 'Use Face ID for Admin?' }).waitFor();
+  await sheet.getByRole('button', { name: 'Not now' }).click();
+  await go();
+  await sheet.getByLabel('Password', { exact: true }).fill('moss42'); await sheet.getByRole('button', { name: 'Login' }).click();
   await page.getByText('Admin Controls', { exact: true }).waitFor();
+  await page.waitForTimeout(400);
+  assert.equal(await sheet.getByRole('heading', { name: 'Use Face ID for Admin?' }).count(), 0);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

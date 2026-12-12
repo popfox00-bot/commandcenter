@@ -83,7 +83,7 @@ export function mount(host) {
 
   const view = () => (location.hash.split('/')[2] === 'songs' ? 'songs' : 'create');
   function show() {
-    const tabs = el('div', { class: 'segmented rap-tabs', role: 'tablist' },
+    const tabs = el('div', { class: 'segmented rap-tabs', role: 'tablist', 'data-sections': true },
       ...[['create', '✍️ Create', '#/rap'], ['songs', '💾 Saved Songs', '#/rap/songs']].map(([id, label, href]) => el('a', {
         class: `seg${view() === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(view() === id), text: label, href,
       })));

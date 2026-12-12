@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -45,10 +46,10 @@ test('Fun Facts: a card at a time, swiped or tapped on; ♥ keeps one in Favorit
   await page.keyboard.press('ArrowLeft'); await page.locator('.ff-card:not(.back) .ff-count', { hasText: /^2 of / }).waitFor();
   // ♥: in Favorites.
   await card.getByRole('button', { name: 'Add to favorites' }).click(); await card.getByRole('button', { name: 'Remove from favorites' }).waitFor();
-  await page.getByRole('tab', { name: 'Favorites · 1' }).click(); await page.locator('.ff-card:not(.back) .ff-text', { hasText: second }).waitFor();
+  await pickTab(page, { name: 'Favorites · 1' }); await page.locator('.ff-card:not(.back) .ff-text', { hasText: second }).waitFor();
   assert.match(await card.locator('.ff-count').textContent(), /^1 of 1$/);
   // Categories: just Space.
-  await page.getByRole('tab', { name: /All facts/ }).click(); await page.getByRole('button', { name: /^Categories/ }).click();
+  await pickTab(page, { name: /All facts/ }); await page.getByRole('button', { name: /^Categories/ }).click();
   await page.getByRole('button', { name: /Space · \d+/ }).click(); await page.locator('.ff-card:not(.back) .ff-cat', { hasText: 'Space' }).waitFor();
   const spaceN = Number((await card.locator('.ff-count').textContent()).match(/of ([\d,]+)/)[1].replace(/,/g, '')); assert.ok(spaceN >= 80 && spaceN < 200, `${spaceN}`);
   for (let k = 0; k < 5; k++) { await page.getByRole('button', { name: 'Next fact' }).click(); assert.equal((await card.locator('.ff-cat').textContent()).trim(), 'Space'); }
@@ -59,7 +60,7 @@ test('Fun Facts: a card at a time, swiped or tapped on; ♥ keeps one in Favorit
   const shuffled = await card.locator('.ff-text').textContent();
   // Kept after a reload: the category, the shuffle, the card, the favourite.
   await page.reload(); await card.waitFor();
-  assert.equal(await card.locator('.ff-text').textContent(), shuffled); assert.equal(await page.getByRole('tab', { name: 'Favorites · 1' }).count(), 1);
+  assert.equal(await card.locator('.ff-text').textContent(), shuffled); assert.equal(await page.getByRole('tab', { name: 'Favorites · 1', includeHidden: true }).count(), 1);
   await page.getByRole('button', { name: 'In order' }).click(); assert.equal(await page.getByRole('button', { name: /Shuffle/ }).getAttribute('aria-pressed'), 'false');
   assert.deepEqual(errors, []); await context.close();
 });

@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
+import { pickTab } from './menu-kit.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -32,7 +33,7 @@ test('Private Socials → VSCO (the switch at its top, in the Vault): each profi
   await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('cc.socials.vsco', JSON.stringify([{ name: 'old.one', at: 1 }])); } });
   await context.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); // (in the Vault: open here)
   await page.goto(`${origin}${BASE}index.html#/privatesocials`);
-  await page.getByRole('tab', { name: '◯ VSCO' }).click();
+  await pickTab(page, { name: '◯ VSCO' });
   await page.locator('.vs').waitFor();
   assert.ok(await page.evaluate(() => document.body.classList.contains('socials-vsco')), 'the black-and-white look');
   assert.deepEqual(await page.locator('.vs-person strong').allTextContents(), ['old.one'], 'the older list kept as accounts');
@@ -76,7 +77,7 @@ test('Private Socials → VSCO (the switch at its top, in the Vault): each profi
   page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Remove account' }).click();
   await page.locator('.vs-h', { hasText: 'Accounts · 2' }).waitFor();
   // Back to Socials (its password first): the usual look; VSCO remembered as where it was left otherwise.
-  await page.getByRole('tab', { name: '📸 Socials' }).click();
+  await pickTab(page, { name: '📸 Socials' });
   await page.locator('.so-input[type="password"]').first().waitFor(); assert.equal(await page.evaluate(() => document.body.classList.contains('socials-vsco')), false);
   assert.equal(await page.locator('.vs').count(), 0);
   assert.ok(!fetched.some((u) => /vsco/.test(u)), 'nothing fetched from VSCO');

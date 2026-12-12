@@ -481,9 +481,8 @@ test('Scan review: the file\'s picture and the face beside the account\'s photo;
   // (Socials' recovery key comes with its first sync to Drive, whenever that is: put aside as it shows.)
   await page.addLocatorHandler(page.getByRole('button', { name: 'I\'ve saved it' }), (b) => b.click());
   // Socials, with its password and two accounts.
-  await page.locator('.app-name', { hasText: 'Socials' }).click();
-  await page.locator('.sp-feed').waitFor();
-  await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('button', { name: 'Admin' }).click();
+  // (Socials' accounts: Private Socials, in the Vault, open in these tests.)
+  await page.evaluate(() => { location.hash = '#/privatesocials'; });
   const pw = ['her', 'on42'].join('');
   await page.getByLabel('Password', { exact: true }).fill(pw); await page.getByLabel('Password again').fill(pw);
   await page.getByRole('button', { name: 'Set password' }).click();
@@ -531,10 +530,11 @@ test('Scan review: the file\'s picture and the face beside the account\'s photo;
   const raw = await page.evaluate(async () => (await import('./lib/idb.js')).idb.get('cc.socials'));
   assert.ok(raw?.enc === 1 && !JSON.stringify(raw).includes('icon_tags'), 'Socials\' data stays encrypted');
   await page.goto(`${origin}${BASE}index.html`);
-  await page.locator('.app-name', { hasText: 'Socials' }).click(); await page.locator('.sp-feed').waitFor();
-  await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('button', { name: 'Admin' }).click();
-  const pass = page.getByLabel('Password', { exact: true }); if (await pass.count()) { await pass.fill(pw); await page.getByRole('button', { name: /Unlock|Open/ }).first().click(); }
-  await page.getByRole('button', { name: /📥 1 draft from Saved Files waiting for your OK/ }).click();
+  await page.evaluate(() => { location.hash = '#/privatesocials'; }); // (Socials' accounts: Private Socials, in the Vault)
+  const pass = page.getByLabel('Password', { exact: true }); const drafts = page.getByRole('button', { name: /📥 1 draft from Saved Files waiting for your OK/ });
+  await pass.or(drafts).first().waitFor();
+  if (await pass.count()) { await pass.fill(pw); await page.getByRole('button', { name: /Unlock|Open/ }).first().click(); }
+  await drafts.click();
   assert.match(await page.locator('.so-fs-item').textContent(), /@jordan.*icon_tags\.png/);
   await page.getByRole('button', { name: 'Open the draft on @jordan: icon_tags.png' }).click();
   assert.match(await page.locator('.so-switch').textContent(), /jordan/, 'switched to that account');

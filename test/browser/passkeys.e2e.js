@@ -1,4 +1,4 @@
-// Face ID (passkeys) as well as the passwords: the hidden area and Socials, on a virtual authenticator (a
+// Face ID (passkeys) as well as the passwords: the hidden area, Socials and Encrypted Notes, on a virtual authenticator (a
 // phone's Face ID stand-in). With the passkey's own secret (prf), Face ID alone opens Socials and it can sync;
 // without it, Socials opens and its password is asked for only to sync. The passwords keep working. And
 // Settings → Storage: bars against this device's limit and your Drive's.
@@ -179,6 +179,46 @@ test('Admin on Home with Face ID set up for the Vault: 🔓 Use Face ID opens th
   const dlg = page.getByRole('dialog', { name: 'Admin' });
   await dlg.getByRole('button', { name: '🔓 Use Face ID' }).click();
   await page.waitForURL(/#\/hidden$/); await page.locator('.vault-open').waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Face ID unlocks Encrypted Notes (offered after the password is set); a failed Face ID falls back to the password', async () => {
+  const { ctx, page, cdp, authenticatorId } = await faceIdPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html#/notes`);
+  await page.getByRole('region', { name: 'Encrypted Notes' }).getByRole('button', { name: 'Set password' }).click();
+  await page.getByLabel('Notes password', { exact: true }).fill('river42'); await page.getByLabel('Password again').fill('river42');
+  await page.getByRole('button', { name: 'Set password' }).last().click();
+  await page.getByRole('dialog', { name: 'Face ID for Encrypted Notes' }).getByRole('button', { name: 'Turn on Face ID' }).click();
+  await page.getByRole('button', { name: 'Turn off Face ID' }).waitFor();
+  await page.getByRole('button', { name: '+ Note' }).click();
+  await page.fill('.nt-title', 'Safe code'); await page.fill('.nt-body', '4417');
+  await page.getByRole('button', { name: '🔒 Encrypt' }).click(); await page.getByRole('button', { name: '🔒 Encrypted' }).waitFor();
+  await page.getByRole('button', { name: '‹ Notes' }).click();
+  await page.waitForTimeout(600);
+  // After a reload: Unlock asks Face ID, which opens them.
+  await page.reload(); await page.locator('.nt-card', { hasText: '🔒 Safe code' }).waitFor();
+  await page.getByRole('button', { name: 'Unlock encrypted notes' }).click();
+  await page.locator('.nt-card', { hasText: '🔓 Safe code' }).click();
+  assert.equal(await page.inputValue('.nt-body'), '4417');
+  await page.getByRole('button', { name: '‹ Notes' }).click();
+  // A failed Face ID: the password is asked for (with Face ID offered again), and works.
+  await page.getByRole('button', { name: 'Lock encrypted notes' }).click();
+  await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+  await page.getByRole('button', { name: 'Unlock encrypted notes' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Unlock notes' });
+  await dlg.getByRole('button', { name: '🙂 Use Face ID' }).waitFor();
+  await dlg.getByLabel('Notes password', { exact: true }).fill('river42');
+  await dlg.getByRole('button', { name: 'Unlock', exact: true }).click();
+  await page.locator('.nt-card', { hasText: '🔓 Safe code' }).waitFor();
+  // Turned off: Unlock asks for the password only.
+  await page.getByRole('button', { name: 'Turn off Face ID' }).click();
+  await page.getByRole('button', { name: '🙂 Turn on Face ID for encrypted notes' }).waitFor();
+  await page.getByRole('button', { name: 'Lock encrypted notes' }).click();
+  await page.getByRole('button', { name: 'Unlock encrypted notes' }).click();
+  await page.getByRole('dialog', { name: 'Unlock notes' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: '🙂 Use Face ID' }).count(), 0);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

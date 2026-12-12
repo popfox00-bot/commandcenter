@@ -23,6 +23,11 @@ const photoKey = (id) => `notes.photo.${id}`;
 const memoKey = (id) => `notes.memo.${id}`;
 const fileKey = (id) => `notes.file.${id}`;
 const LATER_KEY = 'cc.notes.lock.later'; // "Not now" on the Encrypted Notes set-up card
+const FACE_LATER_KEY = 'cc.notes.faceid.later'; // "Not now" on the Face ID offer
+const PASSKEY_AREA = 'notes';
+const passkeys = () => import('../../lib/passkey.js');
+const flag = (k) => { try { return localStorage.getItem(k) === '1'; } catch { return false; } };
+const setFlag = (k) => { try { localStorage.setItem(k, '1'); } catch { /* private mode */ } };
 
 // One lock for this app's lifetime: unlocked, every encrypted note stays open until a reload or Lock.
 const lock = makeNotesLock();
@@ -390,19 +395,61 @@ export function mount(host) {
     const saveNow = () => (writing = writing.then(async () => idb.set(NOTES_KEY, { notes: await Promise.all(list.map(stored)) })).catch((err) => console.warn('Notes not saved', err)));
     const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); };
 
-    /** Ask for the Notes password: to set it (the first time) or to unlock. True once unlocked. */
-    function askPassword({ setup = !lock.hasPassword() } = {}) {
+    /**
+     * Face ID (the Notes passkey): its secret gives the password back, which unlocks. Resolves to
+     * { ok } or { ok: false, reason }.
+     */
+    async function faceUnlock() {
+      const pk = await passkeys();
+      const r = await pk.usePasskey(PASSKEY_AREA);
+      if (!r.ok) return r;
+      if (!r.secret) return { ok: false, reason: 'Face ID on this phone can\'t unlock encrypted notes: use the password.' };
+      if (await lock.unlock(r.secret)) return { ok: true };
+      // (The password it kept no longer works: turned off, so it isn't offered again.)
+      pk.removePasskey(PASSKEY_AREA);
+      return { ok: false, reason: 'Face ID needs setting up again: use the password.' };
+    }
+    /** Turn Face ID on for Encrypted Notes (asks for Face ID); `pw` is the Notes password. */
+    async function turnOnFaceId(pw) {
+      const pk = await passkeys();
+      try {
+        const r = await pk.createPasskey(PASSKEY_AREA, 'Encrypted Notes', { secret: pw });
+        if (!r.prf) { pk.removePasskey(PASSKEY_AREA); alert('This phone\'s Face ID can\'t keep what unlocks encrypted notes (it needs iOS 18 or later with iCloud Keychain). Use the password.'); return false; }
+        return true;
+      } catch (e) { if (e?.name !== 'NotAllowedError') alert(e.message); return false; }
+    }
+    /** After the password was typed: offer Face ID once (where the phone has it and it isn't on yet). */
+    async function offerFaceId(pw) {
+      const pk = await passkeys();
+      if (pk.hasPasskey(PASSKEY_AREA) || flag(FACE_LATER_KEY) || !(await pk.deviceCanPasskey())) return;
+      await new Promise((resolve) => {
+        const dlg = el('dialog', { class: 'ed-dialog', 'aria-label': 'Face ID for Encrypted Notes' });
+        dlg.append(el('div', { class: 'sheet nt-lock-form' },
+          el('h2', { text: '🙂 Unlock with Face ID?' }),
+          el('p', { class: 'small muted', text: 'Face ID can unlock your encrypted notes instead of typing the password. The password still works, and you can turn Face ID off in Notes any time.' }),
+          el('div', { class: 'row' },
+            el('button', { type: 'button', class: 'btn ghost', text: 'Not now', onclick: () => { setFlag(FACE_LATER_KEY); dlg.close(); } }),
+            el('button', { type: 'button', class: 'btn primary', text: 'Turn on Face ID', onclick: async () => { await turnOnFaceId(pw); dlg.close(); } }))));
+        dlg.addEventListener('close', () => { dlg.remove(); resolve(); });
+        document.body.append(dlg); dlg.showModal();
+      });
+    }
+
+    /** Ask for the Notes password: to set it (the first time) or to unlock. The password once unlocked (null if not). */
+    function askPassword({ setup = !lock.hasPassword(), faceId = false } = {}) {
       return new Promise((resolve) => {
         const pw = el('input', { type: 'password', class: 'nt-pw', placeholder: 'Password', autocomplete: setup ? 'new-password' : 'current-password', 'aria-label': 'Notes password' });
         const pw2 = setup ? el('input', { type: 'password', class: 'nt-pw', placeholder: 'Password again', autocomplete: 'new-password', 'aria-label': 'Password again' }) : null;
         const err = el('p', { class: 'small bad-text nt-pw-err', role: 'alert' });
-        let ok = false;
+        let ok = null;
         const dlg = el('dialog', { class: 'ed-dialog', 'aria-label': setup ? 'Set a Notes password' : 'Unlock notes' });
         const form = el('form', { class: 'sheet nt-lock-form' },
           el('h2', { text: setup ? '🔒 Set a Notes password' : '🔒 Unlock notes' }),
           setup ? el('p', { class: 'small muted', text: 'It encrypts the notes you choose: only their titles show until you tap Unlock, which opens them all until the app is closed. It can\'t be recovered, so keep it somewhere safe.' }) : null,
           pw, pw2, err,
-          el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => dlg.close() }), el('button', { class: 'btn primary', text: setup ? 'Set password' : 'Unlock' })));
+          el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => dlg.close() }),
+            faceId ? el('button', { type: 'button', class: 'btn', text: '🙂 Use Face ID', onclick: async () => { err.textContent = ''; const r = await faceUnlock(); if (r.ok) { ok = ''; dlg.close(); } else err.textContent = r.reason; } }) : null,
+            el('button', { class: 'btn primary', text: setup ? 'Set password' : 'Unlock' })));
         form.addEventListener('submit', async (e) => {
           e.preventDefault(); err.textContent = '';
           try {
@@ -413,7 +460,7 @@ export function mount(host) {
               if (lock.waitLeft()) { err.textContent = `Wait ${lock.waitLeft()} s.`; return; }
               if (!(await lock.unlock(pw.value))) { err.textContent = lock.waitLeft() ? `Wait ${lock.waitLeft()} s.` : 'Wrong password.'; pw.select(); return; }
             }
-            ok = true; dlg.close();
+            ok = pw.value; dlg.close();
           } catch (x) { err.textContent = x.message; }
         });
         dlg.append(form);
@@ -421,10 +468,19 @@ export function mount(host) {
         document.body.append(dlg); dlg.showModal(); pw.focus();
       });
     }
-    /** Unlocked (asking for the password, or setting it the first time)? */
+    /**
+     * Unlocked? Face ID first where it's on, else (or when it fails) the password, or setting it the first
+     * time. Typed, Face ID is offered once after.
+     */
     async function ensureUnlocked() {
       if (lock.isUnlocked()) return true;
-      if (!(await askPassword())) return false;
+      const pk = await passkeys();
+      const face = lock.hasPassword() && pk.hasPasskey(PASSKEY_AREA);
+      if (!(face && (await faceUnlock()).ok)) {
+        const pw = await askPassword({ faceId: face });
+        if (pw == null) return false;
+        if (pw) await offerFaceId(pw);
+      }
       await unsealAll();
       return true;
     }
@@ -467,11 +523,18 @@ export function mount(host) {
         el('strong', { text: '🔒 Encrypted Notes' }),
         el('p', { class: 'small muted', text: 'Set a password to encrypt the notes you choose. Only their titles show until you tap Unlock.' }),
         el('div', { class: 'row' },
-          el('button', { class: 'btn small-btn primary', text: 'Set password', onclick: async () => { if (await askPassword({ setup: true })) render(); } }),
+          el('button', { class: 'btn small-btn primary', text: 'Set password', onclick: async () => { const pw = await askPassword({ setup: true }); if (pw) { await offerFaceId(pw); render(); } } }),
           el('button', { class: 'btn small-btn ghost', text: 'Not now', onclick: () => { try { localStorage.setItem(LATER_KEY, '1'); } catch { /* private mode */ } render(); } }))) : null;
       const lockBtn = lock.hasPassword() ? (lock.isUnlocked()
         ? el('button', { class: 'btn', text: '🔓 Lock', 'aria-label': 'Lock encrypted notes', onclick: relock })
         : el('button', { class: 'btn', text: '🔒 Unlock', 'aria-label': 'Unlock encrypted notes', onclick: async () => { if (await ensureUnlocked()) render(); } })) : null;
+      // (Unlocked: Face ID for Encrypted Notes, on or off.)
+      const faceRow = lock.isUnlocked() ? el('p', { class: 'small muted nt-faceid' }) : null;
+      if (faceRow) passkeys().then(async (pk) => {
+        if (pk.hasPasskey(PASSKEY_AREA)) faceRow.replaceChildren('🙂 Face ID unlocks encrypted notes. ', el('button', { class: 'btn small-btn ghost', text: 'Turn off Face ID', onclick: () => { pk.removePasskey(PASSKEY_AREA); render(); } }));
+        else if (await pk.deviceCanPasskey()) faceRow.replaceChildren(el('button', { class: 'btn small-btn ghost', text: '🙂 Turn on Face ID for encrypted notes', onclick: async () => { const pw = await askPassword({ setup: false }); if (pw && await turnOnFaceId(pw)) render(); } }));
+        else faceRow.remove();
+      });
       pane.replaceChildren(...[
         setupCard,
         el('div', { class: 'row nt-head' }, search,
@@ -479,6 +542,7 @@ export function mount(host) {
           el('button', { class: 'btn', text: '☑ List', 'aria-label': 'New checklist', onclick: () => newNote(true) }),
           el('button', { class: 'btn', text: '🎙 Memo', 'aria-label': 'New voice memo', onclick: () => newNote(false, { record: true }) }),
           lockBtn),
+        faceRow,
         grid].filter(Boolean));
     }
 

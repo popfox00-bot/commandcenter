@@ -1,5 +1,6 @@
 // Storage (Productivity): all of the app's storage in one place, with pie charts.
-// - On this device: everything the app keeps (your notes, drawings, Socials, Characters…, its files for
+// - On this device: everything the app keeps (your notes, drawings, Socials, Characters…, the files you
+//   added in each app (Notes, Socials, Reader, Travel, Garage…) with their own pie, its files for
 //   offline use, the browser's own share), as a pie and a list (each with its items, the largest first, and
 //   Clear where it can safely go), against the most this browser allows; the small-settings store against its
 //   own ~5 MB; whether the phone may clear it.
@@ -9,7 +10,7 @@
 // Sizes over 1,000 MB are shown in GB.
 
 import { css, el } from '../../lib/dom.js';
-import { usage, clearGroup, bar, human, APP_LIMITS } from '../../lib/storage-usage.js';
+import { usage, uploads, clearGroup, bar, human, APP_LIMITS } from '../../lib/storage-usage.js';
 import { connected } from '../../lib/saved-files.js';
 import { slices, pct, tallyDrive, itemName, VAULT_OVERHEAD, SOCIALS_OVERHEAD, DRIVE_FILE_MAX } from './storage-core.js';
 
@@ -96,6 +97,13 @@ export function mount(host) {
       bar(lsBytes, LS_LIMIT, 'Small settings store (about 5 MB at most)'),
       el('p', { class: 'small muted', text: 'Settings, lists and small things are kept apart, in a store most browsers limit to about 5 MB; photos, videos and drawings go in the big one above.' }),
       persisted != null ? el('p', { class: 'small' }, persisted ? '🛡️ Protected: the phone won\'t clear the app\'s data to free space.' : el('span', {}, '⚠️ The phone may clear the app\'s data when it\'s low on space. ', el('button', { type: 'button', class: 'btn small', text: 'Protect it', onclick: async () => { let ok = false; try { ok = await navigator.storage.persist(); } catch { ok = false; } if (!ok) alert('The browser didn\'t allow it. On iPhone, adding the app to the Home Screen and using it often keeps its data.'); drawDevice(); } }))) : null,
+      ...(() => {
+        // (Files you added, in every app: photos, videos, documents, songs, receipts…)
+        const u = uploads(rows); if (!u.n) return [];
+        return [el('h3', { class: 'stg-h', text: '📎 Files you added' }),
+          el('p', { class: 'small muted', text: `${human(u.bytes)} in ${u.n} file${u.n === 1 ? '' : 's'}: what you uploaded or took in the apps (Notes' files, photos and memos included). Encrypted Notes' files are counted too, without their names.` }),
+          pie(u.rows.map((r) => ({ name: r.name, bytes: r.bytes })), { title: 'Files you added', centerLabel: 'files you added', min: 0 })];
+      })(),
       el('h3', { class: 'stg-h', text: 'What\'s in it' }),
       el('p', { class: 'small muted', text: 'Tap one for its largest items.' }),
       list);
@@ -154,7 +162,7 @@ export function mount(host) {
       el('li', {}, el('strong', { text: 'It can\'t be compressed, but nothing is lost. ' }), 'Encrypted data looks random, so it can\'t be squeezed smaller. Drive doesn\'t compress files anyway, and photos, videos and PDFs are already compressed, so they take the same room encrypted or not.'),
       el('li', {}, el('strong', { text: 'A few small extra files. ' }), 'The keys file (a few KB) and the Decryption kit (a page, a Python script and a description of the format, about 15 KB together) are kept in Drive so your files can always be opened, even without this app.'),
       el('li', {}, el('strong', { text: 'On the way: a third more, not kept. ' }), 'Sending a file to your script as text adds a third to what goes over the connection (and counts toward the 25 MB limit), but Drive keeps it as the file itself.'),
-      el('li', {}, el('strong', { text: 'On this device: no difference. ' }), 'Encryption is for what goes to Drive. On the phone the app keeps things as they are (Socials\' photos and videos too: its password locks the app, and its copy in Drive is what\'s encrypted), so encryption takes no room here.'),
+      el('li', {}, el('strong', { text: 'On this device: almost no difference. ' }), 'Encryption is mostly for what goes to Drive: on the phone the app keeps things as they are (Socials\' photos and videos too: its password locks the app, and its copy in Drive is what\'s encrypted). Encrypted Notes are the exception: their text and files are encrypted on the phone, which adds 28 bytes a file (its nonce and check), nothing you\'d notice.'),
       el('li', {}, el('strong', { text: 'Speed, not space. ' }), 'Encrypting and decrypting happens on the phone, quickly for photos; the password\'s 600,000-round check takes a moment once when you unlock, then it\'s remembered until the app is closed.')));
 
   const appLimits = el('section', { class: 'card stg-card' },

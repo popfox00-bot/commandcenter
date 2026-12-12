@@ -42,13 +42,17 @@ test('Storage: a pie of what\'s on this device, its items, and Google Drive\'s s
   await page.evaluate(async () => {
     const { idb } = await import('./lib/idb.js');
     await idb.set('draw.sketch1', new Uint8Array(3e6)); await idb.set('cc.socials.m.p1', { type: 'image/jpeg', buf: new Uint8Array(1.5e6) });
+    await idb.set('notes.file.f1', { blob: new Blob([new Uint8Array(2e6)], { type: 'application/pdf' }), at: 1 }); await idb.set('garage.receipt.r1', new Blob([new Uint8Array(4e5)], { type: 'image/jpeg' }));
     localStorage.setItem('cc.savedFiles', JSON.stringify({ url: 'https://script.google.com/macros/s/X/exec', key: 'k' }));
   });
   await page.goto(`${origin}${BASE}index.html#/storage`);
   const device = page.locator('.stg-card').first();
-  await device.locator('.stg-pie').waitFor();
-  assert.ok(await device.locator('.stg-pie-slice').count() >= 2, 'slices drawn');
-  assert.match(await device.locator('.stg-legend').innerText(), /Drawings[\s\S]*MB/);
+  await device.locator('.stg-pie').first().waitFor();
+  assert.ok(await device.locator('.stg-pie').first().locator('.stg-pie-slice').count() >= 2, 'slices drawn');
+  assert.match(await device.locator('.stg-legend').first().innerText(), /Drawings[\s\S]*MB/);
+  // Files you added, in every app (Notes' files too): their own pie and total.
+  assert.match(await device.innerText(), /📎 Files you added\s+3\.7 MB in 3 files/);
+  assert.match(await device.locator('.stg-legend').nth(1).innerText(), /Notes: files you added[\s\S]*Socials: photos, videos and voices[\s\S]*Garage: receipt photos/);
   await device.getByText('Drawings', { exact: true }).last().click();
   assert.match(await device.locator('.stg-items').first().innerText(), /Drawing \(sketch1\)/);
   const drive = page.locator('.stg-card').nth(1);

@@ -82,3 +82,5 @@
 .nt-file-sheet h2, .nt-file-sheet p { margin: 0; }
 .nt-viewer-text { max-width: min(92vw, 720px); max-height: 70vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 10px; border-radius: 10px; background: var(--bg); color: var(--text); font-size: .85rem; }
 .nt-head > .row { flex-wrap: wrap; gap: 6px; }
+.nt-faceid { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nt-faceid:empty { display: none; }

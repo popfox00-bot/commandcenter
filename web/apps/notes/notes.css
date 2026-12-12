@@ -63,3 +63,22 @@
 .nt-link { border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; background: color-mix(in srgb, var(--primary) 8%, var(--surface)); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; }
 .nt-link.new { border-style: dashed; background: none; }
 .nt-linkpick { max-width: 100%; }
+/* Encrypted Notes */
+.nt-lock-setup { display: grid; gap: 6px; padding: 12px; }
+.nt-lock-setup p { margin: 0; }
+.nt-locked { min-height: 0; align-content: center; }
+.nt-lock-form { display: grid; gap: 10px; }
+.nt-lock-form .nt-pw { margin: 0; }
+.nt-pw-err:empty { display: none; }
+/* Files in a note */
+.nt-files { display: grid; gap: 8px; }
+.nt-inline { margin: 0; display: grid; gap: 4px; }
+.nt-inline-media { width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: #000; display: block; }
+.nt-inline figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.nt-file-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.nt-file { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.nt-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: anywhere; }
+.nt-file-sheet { display: grid; gap: 8px; }
+.nt-file-sheet h2, .nt-file-sheet p { margin: 0; }
+.nt-viewer-text { max-width: min(92vw, 720px); max-height: 70vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 10px; border-radius: 10px; background: var(--bg); color: var(--text); font-size: .85rem; }
+.nt-head > .row { flex-wrap: wrap; gap: 6px; }

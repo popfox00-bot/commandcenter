@@ -183,10 +183,10 @@ export function listToText(items, catalog = [], title = 'Grocery list') {
   return lines.join('\n');
 }
 
-/** Notes: newest first, pinned on top; search matches title, text and checklist items. */
+/** Notes: newest first, pinned on top; search matches title, text and checklist items (an encrypted note still locked: its title). */
 export function sortNotes(notes, query = '') {
   const q = normalizeName(query);
-  const hit = (n) => !q || normalizeName(`${n.title} ${n.body} ${(n.checklist ?? []).map((c) => c.text).join(' ')}`).includes(q);
+  const hit = (n) => !q || normalizeName(`${n.title ?? ''} ${n.body ?? ''} ${(n.checklist ?? []).map((c) => c.text).join(' ')}`).includes(q);
   return notes.filter(hit).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
 }
 

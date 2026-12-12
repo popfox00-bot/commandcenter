@@ -1,6 +1,8 @@
-// Notes app: notes (text or checklists, with photos and voice memos) and a grocery list that sorts itself by store
-// section with an icon per food type. "My items" remembers what you buy, including a photo of the
-// exact brand, so whoever shops gets the right one. Everything stays on the phone (IndexedDB).
+// Notes app: notes (text or checklists, with photos, voice memos and files of any kind) and a grocery list
+// that sorts itself by store section with an icon per food type. "My items" remembers what you buy,
+// including a photo of the exact brand, so whoever shops gets the right one. Everything stays on the
+// phone (IndexedDB). A note can be encrypted (notes-lock.js): then only its title shows until Unlock,
+// and its text, checklist, photos, memos and files are kept encrypted.
 // Routes: #/notes (notes), #/notes/grocery.
 
 import { takeIntent, setIntent } from '../../lib/intents.js';
@@ -9,7 +11,8 @@ import { record } from '../../lib/activity-mod.js';
 import { css, el, about, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
-import { shareFiles, canShareFiles } from '../../lib/files.js';
+import { shareFiles, canShareFiles, downloadBlob, formatBytes } from '../../lib/files.js';
+import { makeNotesLock, sealJSON, openJSON, sealBlob, openBlob } from './notes-lock.js';
 import { CATEGORIES, CATEGORY, categorize, itemIcon, makeItem, findInCatalog, suggest, groupItems, listToText, sortNotes, notePreview, normalizeName } from './notes-core.js';
 
 css(new URL('./notes.css', import.meta.url));
@@ -18,6 +21,40 @@ const NOTES_KEY = 'notes.v1';
 const GROCERY_KEY = 'grocery.v1';
 const photoKey = (id) => `notes.photo.${id}`;
 const memoKey = (id) => `notes.memo.${id}`;
+const fileKey = (id) => `notes.file.${id}`;
+const LATER_KEY = 'cc.notes.lock.later'; // "Not now" on the Encrypted Notes set-up card
+
+// One lock for this app's lifetime: unlocked, every encrypted note stays open until a reload or Lock.
+const lock = makeNotesLock();
+const isMedia = (t) => /^(image|video|audio)\//.test(t ?? '');
+const EXT_TYPES = { gif: 'image/gif', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', svg: 'image/svg+xml', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', aac: 'audio/aac', ogg: 'audio/ogg', pdf: 'application/pdf', txt: 'text/plain', md: 'text/markdown', csv: 'text/csv', json: 'application/json', zip: 'application/zip' };
+const typeOf = (file) => file.type || EXT_TYPES[(/\.([a-z0-9]+)$/i.exec(file.name ?? '')?.[1] ?? '').toLowerCase()] || 'application/octet-stream';
+const isText = (t) => /^text\/|\/json$/.test(t ?? '');
+const fileIcon = (t) => (t.startsWith('image/') ? '🖼️' : t.startsWith('video/') ? '🎬' : t.startsWith('audio/') ? '🎵' : t === 'application/pdf' ? '📕' : isText(t) ? '📄' : /zip/.test(t) ? '🗜️' : '📎');
+const MAX_FILE = 250 * 1024 * 1024;
+
+/** Keep a photo/memo/file record; an encrypted note's blobs are encrypted first. */
+async function putRec(k, rec, locked) {
+  if (!locked) return idb.set(k, rec);
+  const key = lock.key(); if (!key) throw new Error('Unlock Notes first.');
+  const out = { sealed: true };
+  for (const [f, v] of Object.entries(rec)) out[f] = v instanceof Blob ? await sealBlob(key, v) : v;
+  return idb.set(k, out);
+}
+/** A record back, decrypted when it was encrypted (null while Notes is locked). */
+async function getRec(k) {
+  const rec = await idb.get(k);
+  if (!rec?.sealed) return rec;
+  const key = lock.key(); if (!key) return null;
+  const out = {};
+  for (const [f, v] of Object.entries(rec)) if (f !== 'sealed') out[f] = v?.iv && v?.data ? await openBlob(key, v) : v;
+  return out;
+}
+const recKeys = (n) => [...(n.photos ?? []).map(photoKey), ...(n.memos ?? []).map((m) => memoKey(m.id)), ...(n.files ?? []).map((f) => fileKey(f.id))];
+/** Encrypt (or decrypt) a note's photos, memos and files where they're kept. */
+async function reseal(n, locked) {
+  for (const k of recKeys(n)) { const rec = await getRec(k); if (rec) await putRec(k, rec, locked); }
+}
 
 // ---------- voice memos ----------
 
@@ -53,7 +90,7 @@ const uid = () => crypto.randomUUID();
 // ---------- photos ----------
 
 /** Store a photo (downscaled JPEG + thumbnail). Returns its id. */
-async function savePhoto(file) {
+async function savePhoto(file, locked = false) {
   const bitmap = await decodeImage(file, await sniffType(file));
   const big = fitSize(bitmap.width, bitmap.height, 1600);
   const small = fitSize(bitmap.width, bitmap.height, 360);
@@ -61,7 +98,7 @@ async function savePhoto(file) {
   const thumb = await canvasToBlob(drawToCanvas(bitmap, small.width, small.height, '#ffffff'), 'image/jpeg', 0.8);
   bitmap.close?.();
   const id = uid();
-  await idb.set(photoKey(id), { full, thumb, at: Date.now() });
+  await putRec(photoKey(id), { full, thumb, at: Date.now() }, locked);
   return id;
 }
 
@@ -70,7 +107,7 @@ export function mount(host) {
   const photoUrl = async (id, size = 'thumb') => {
     const k = `${id}:${size}`;
     if (urls.has(k)) return urls.get(k);
-    const rec = await idb.get(photoKey(id));
+    const rec = await getRec(photoKey(id));
     if (!rec?.[size]) return null;
     const u = URL.createObjectURL(rec[size]);
     urls.set(k, u);
@@ -332,34 +369,121 @@ export function mount(host) {
     let query = '';
     let open = null; // note being edited
     let saveTimer = 0;
-    const load = async () => { if (!loaded) { list = (await idb.get(NOTES_KEY))?.notes ?? []; loaded = true; } };
-    const saveNow = () => idb.set(NOTES_KEY, { notes: list });
+    // An encrypted note is kept as { id, title, locked, pinned, created, updated, sealed }: its text,
+    // checklist, photos, memos and files only inside `sealed`. Unlocked, they're opened into the note
+    // in memory (so `body` is there); still sealed, it has no body.
+    const isSealed = (n) => n.locked && n.body === undefined;
+    const PRIVATE = ['body', 'checklist', 'photos', 'memos', 'files'];
+    async function unsealAll() {
+      const key = lock.key(); if (!key) return;
+      for (const n of list) if (isSealed(n)) { try { Object.assign(n, await openJSON(key, n.sealed)); n.files ??= []; n.memos ??= []; } catch { /* kept sealed */ } }
+    }
+    const load = async () => { if (!loaded) { list = (await idb.get(NOTES_KEY))?.notes ?? []; loaded = true; await unsealAll(); } };
+    async function stored(n) {
+      if (!n.locked) return n;
+      const { id, title, pinned, created, updated } = n;
+      const key = lock.key();
+      const sealed = isSealed(n) || !key ? n.sealed : await sealJSON(key, Object.fromEntries(PRIVATE.map((f) => [f, n[f]])));
+      return { id, title, locked: true, pinned, created, updated, sealed };
+    }
+    let writing = Promise.resolve();
+    const saveNow = () => (writing = writing.then(async () => idb.set(NOTES_KEY, { notes: await Promise.all(list.map(stored)) })).catch((err) => console.warn('Notes not saved', err)));
     const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); };
+
+    /** Ask for the Notes password: to set it (the first time) or to unlock. True once unlocked. */
+    function askPassword({ setup = !lock.hasPassword() } = {}) {
+      return new Promise((resolve) => {
+        const pw = el('input', { type: 'password', class: 'nt-pw', placeholder: 'Password', autocomplete: setup ? 'new-password' : 'current-password', 'aria-label': 'Notes password' });
+        const pw2 = setup ? el('input', { type: 'password', class: 'nt-pw', placeholder: 'Password again', autocomplete: 'new-password', 'aria-label': 'Password again' }) : null;
+        const err = el('p', { class: 'small bad-text nt-pw-err', role: 'alert' });
+        let ok = false;
+        const dlg = el('dialog', { class: 'ed-dialog', 'aria-label': setup ? 'Set a Notes password' : 'Unlock notes' });
+        const form = el('form', { class: 'sheet nt-lock-form' },
+          el('h2', { text: setup ? '🔒 Set a Notes password' : '🔒 Unlock notes' }),
+          setup ? el('p', { class: 'small muted', text: 'It encrypts the notes you choose: only their titles show until you tap Unlock, which opens them all until the app is closed. It can\'t be recovered, so keep it somewhere safe.' }) : null,
+          pw, pw2, err,
+          el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => dlg.close() }), el('button', { class: 'btn primary', text: setup ? 'Set password' : 'Unlock' })));
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault(); err.textContent = '';
+          try {
+            if (setup) {
+              if (pw.value !== pw2.value) { err.textContent = 'The passwords don\'t match.'; return; }
+              await lock.setPassword(pw.value);
+            } else {
+              if (lock.waitLeft()) { err.textContent = `Wait ${lock.waitLeft()} s.`; return; }
+              if (!(await lock.unlock(pw.value))) { err.textContent = lock.waitLeft() ? `Wait ${lock.waitLeft()} s.` : 'Wrong password.'; pw.select(); return; }
+            }
+            ok = true; dlg.close();
+          } catch (x) { err.textContent = x.message; }
+        });
+        dlg.append(form);
+        dlg.addEventListener('close', () => { dlg.remove(); resolve(ok); });
+        document.body.append(dlg); dlg.showModal(); pw.focus();
+      });
+    }
+    /** Unlocked (asking for the password, or setting it the first time)? */
+    async function ensureUnlocked() {
+      if (lock.isUnlocked()) return true;
+      if (!(await askPassword())) return false;
+      await unsealAll();
+      return true;
+    }
+    /** Lock again: encrypted notes go back to titles only. */
+    async function relock() {
+      clearTimeout(saveTimer); await saveNow();
+      lock.lock();
+      for (const u of urls.values()) URL.revokeObjectURL(u);
+      urls.clear();
+      if (open?.locked) open = null;
+      loaded = false; render();
+    }
+    async function openNote(n) {
+      if (isSealed(n) && !(await ensureUnlocked())) return;
+      if (isSealed(n)) { alert('This note couldn\'t be opened.'); return; }
+      open = n; render();
+    }
 
     function renderList() {
       const search = el('input', { type: 'search', placeholder: 'Search notes', value: query, 'aria-label': 'Search notes', class: 'nt-search' });
       const grid = el('div', { class: 'nt-grid' });
       const draw = () => {
         const shown = sortNotes(list, query);
-        grid.replaceChildren(...(shown.length ? shown.map((n) => el('button', { class: `nt-card${n.pinned ? ' pinned' : ''}`, onclick: () => { open = n; render(); } },
+        grid.replaceChildren(...(shown.length ? shown.map((n) => (n.locked
+          // An encrypted note shows its title only, locked or not.
+          ? el('button', { class: `nt-card nt-locked${n.pinned ? ' pinned' : ''}`, onclick: () => openNote(n) }, el('strong', { text: `${n.pinned ? '📌 ' : ''}${isSealed(n) ? '🔒' : '🔓'} ${n.title || 'Encrypted note'}` }))
+          : el('button', { class: `nt-card${n.pinned ? ' pinned' : ''}`, onclick: () => openNote(n) },
           n.photos?.length ? photoImg(n.photos[0], 'nt-card-img') : null,
           el('strong', { text: `${n.pinned ? '📌 ' : ''}${n.title || (n.checklist ? 'Checklist' : 'Note')}` }),
           el('span', { class: 'small muted nt-card-text', text: notePreview(n) || (n.memos?.length ? 'Voice memo' : '') }),
           n.memos?.length ? el('span', { class: 'small nt-card-memos', text: `🎙 ${n.memos.length} · ${clock(n.memos.reduce((t, m) => t + (m.seconds || 0), 0))}` }) : null,
-          el('span', { class: 'small muted', text: new Date(n.updated).toLocaleDateString([], { month: 'short', day: 'numeric' }) }))) : [el('p', { class: 'muted small', text: query ? 'No notes match.' : 'No notes yet. Tap New note.' })]));
+          n.files?.length ? el('span', { class: 'small nt-card-memos', text: `📎 ${n.files.length} file${n.files.length === 1 ? '' : 's'}` }) : null,
+          el('span', { class: 'small muted', text: new Date(n.updated).toLocaleDateString([], { month: 'short', day: 'numeric' }) })))) : [el('p', { class: 'muted small', text: query ? 'No notes match.' : 'No notes yet. Tap New note.' })]));
       };
       search.addEventListener('input', () => { query = search.value; draw(); });
       draw();
-      pane.replaceChildren(
+      // The first time after this update: offer to set the Encrypted Notes password.
+      let later = false; try { later = localStorage.getItem(LATER_KEY) === '1'; } catch { /* private mode */ }
+      const setupCard = !lock.hasPassword() && !later ? el('div', { class: 'card nt-lock-setup', role: 'region', 'aria-label': 'Encrypted Notes' },
+        el('strong', { text: '🔒 Encrypted Notes' }),
+        el('p', { class: 'small muted', text: 'Set a password to encrypt the notes you choose. Only their titles show until you tap Unlock.' }),
+        el('div', { class: 'row' },
+          el('button', { class: 'btn small-btn primary', text: 'Set password', onclick: async () => { if (await askPassword({ setup: true })) render(); } }),
+          el('button', { class: 'btn small-btn ghost', text: 'Not now', onclick: () => { try { localStorage.setItem(LATER_KEY, '1'); } catch { /* private mode */ } render(); } }))) : null;
+      const lockBtn = lock.hasPassword() ? (lock.isUnlocked()
+        ? el('button', { class: 'btn', text: '🔓 Lock', 'aria-label': 'Lock encrypted notes', onclick: relock })
+        : el('button', { class: 'btn', text: '🔒 Unlock', 'aria-label': 'Unlock encrypted notes', onclick: async () => { if (await ensureUnlocked()) render(); } })) : null;
+      pane.replaceChildren(...[
+        setupCard,
         el('div', { class: 'row nt-head' }, search,
           el('button', { class: 'btn primary', text: '+ Note', onclick: () => newNote(false) }),
           el('button', { class: 'btn', text: '☑ List', 'aria-label': 'New checklist', onclick: () => newNote(true) }),
-          el('button', { class: 'btn', text: '🎙 Memo', 'aria-label': 'New voice memo', onclick: () => newNote(false, { record: true }) })),
-        grid);
+          el('button', { class: 'btn', text: '🎙 Memo', 'aria-label': 'New voice memo', onclick: () => newNote(false, { record: true }) }),
+          lockBtn),
+        grid].filter(Boolean));
     }
 
     function newNote(checklist, { record = false } = {}) {
-      const n = { id: uid(), title: '', body: '', checklist: checklist ? [{ id: uid(), text: '', done: false }] : null, photos: [], memos: [], pinned: false, created: Date.now(), updated: Date.now() };
+      const n = { id: uid(), title: '', body: '', checklist: checklist ? [{ id: uid(), text: '', done: false }] : null, photos: [], memos: [], files: [], pinned: false, created: Date.now(), updated: Date.now() };
       list.push(n);
       open = n;
       saveNow();
@@ -374,13 +498,15 @@ export function mount(host) {
       recording?.rec.cancel(); recording = null;
       open = null;
       // Throw away untouched empty notes.
-      if (n && !n.title.trim() && !n.body.trim() && !(n.checklist ?? []).some((c) => c.text.trim()) && !n.photos.length && !n.memos?.length) list = list.filter((x) => x !== n);
+      if (n && !n.title.trim() && !n.body.trim() && !(n.checklist ?? []).some((c) => c.text.trim()) && !n.photos.length && !n.memos?.length && !n.files?.length) list = list.filter((x) => x !== n);
       saveNow();
       render();
     }
 
     function renderEditor(focus) {
       const n = open;
+      if (isSealed(n)) { open = null; renderList(); return; }
+      n.files ??= [];
       const touch = () => { n.updated = Date.now(); saveSoon(); };
       const title = el('input', { class: 'nt-title', placeholder: 'Title', value: n.title, autocapitalize: 'sentences', 'aria-label': 'Title' });
       title.addEventListener('input', () => { n.title = title.value; touch(); });
@@ -396,12 +522,11 @@ export function mount(host) {
       function drawLinks() {
         const { notes: to, missing } = noteLinks(n, list); const from = backlinks(n, list); const ms = mentions(n, items);
         const chip = (text, onclick, cls = '') => el('button', { type: 'button', class: `nt-link ${cls}`, text, onclick });
-        const openNote = (x) => { open = x; render(); };
         const pick = list.filter((x) => x !== n && x.title?.trim()).length ? el('select', { class: 'nt-linkpick', 'aria-label': 'Link a note' }, el('option', { value: '', text: '🔗 Link a note…' }), list.filter((x) => x !== n && x.title?.trim()).map((x) => el('option', { value: x.id, text: x.title }))) : null;
         pick?.addEventListener('change', () => { const x = list.find((y) => y.id === pick.value); if (!x) return; const at = body.selectionStart ?? body.value.length; const ins = `[[${x.title.trim()}]]`; body.value = body.value.slice(0, at) + ins + body.value.slice(at); n.body = body.value; touch(); grow(); drawLinks(); });
         linksBox.replaceChildren(...[
           to.length || ms.length || from.length || missing.length ? el('h3', { text: 'Links' }) : null,
-          to.length || missing.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Notes:' }), ...to.map((x) => chip(`📝 ${x.title}`, () => openNote(x))), ...missing.map((t) => chip(`＋ ${t}`, () => { const m = { id: uid(), title: t, body: '', checklist: null, photos: [], memos: [], pinned: false, created: Date.now(), updated: Date.now() }; list.push(m); saveNow(); openNote(m); }, 'new'))) : null,
+          to.length || missing.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Notes:' }), ...to.map((x) => chip(`📝 ${x.title}`, () => openNote(x))), ...missing.map((t) => chip(`＋ ${t}`, () => { const m = { id: uid(), title: t, body: '', checklist: null, photos: [], memos: [], files: [], pinned: false, created: Date.now(), updated: Date.now() }; list.push(m); saveNow(); openNote(m); }, 'new'))) : null,
           ms.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Mentions:' }), ...ms.map((it) => chip(`${it.name} · ${it.kind}`, () => { if (it.intent) setIntent(it.intent.app, it.intent.data); location.hash = `#/${it.app}`; }))) : null,
           from.length ? el('div', { class: 'nt-linkrow' }, el('span', { class: 'small muted', text: 'Linked from:' }), ...from.map((x) => chip(`📝 ${x.title || 'Note'}`, () => openNote(x)))) : null,
           el('div', { class: 'nt-linkrow' }, pick, el('span', { class: 'small muted', text: 'Put a note\'s title in [[double brackets]] to link it; bills, trips, recipes and other things named here link by themselves.' }))].filter(Boolean));
@@ -431,7 +556,83 @@ export function mount(host) {
         ...n.photos.map((pid) => el('div', { class: 'nt-photo' },
           el('button', { class: 'nt-photo-open', 'aria-label': 'Open photo', onclick: () => viewPhoto(pid) }, photoImg(pid, '')),
           el('button', { class: 'nt-photo-x', 'aria-label': 'Remove photo', text: '✕', onclick: () => { if (!confirm('Remove this photo?')) return; n.photos = n.photos.filter((x) => x !== pid); idb.del(photoKey(pid)); touch(); drawPhotos(); } }))),
-        photoButtons(async (f) => { n.photos.push(await savePhoto(f)); touch(); drawPhotos(); }));
+        photoButtons(async (f) => { n.photos.push(await savePhoto(f, n.locked)); touch(); drawPhotos(); }));
+
+      // Files: photos, GIFs, videos and audio show in the note; anything else is attached. Tap one
+      // (or ⋯) to open, export or delete it.
+      const filesBox = el('div', { class: 'nt-files' });
+      const fileUrls = [];
+      const exportFile = async (f, blob) => {
+        const file = new File([blob], f.name, { type: f.type });
+        try { if (canShareFiles([file])) { await shareFiles([file], f.name); return; } } catch { /* fall back to a download */ }
+        downloadBlob(blob, f.name);
+      };
+      const viewFile = async (f, blob, url) => {
+        let view;
+        if (f.type.startsWith('image/')) view = el('img', { src: url, alt: f.name, class: 'nt-viewer-img' });
+        else if (f.type.startsWith('video/')) view = el('video', { src: url, controls: true, autoplay: true, playsinline: true, class: 'nt-viewer-img' });
+        else if (f.type.startsWith('audio/')) view = el('audio', { src: url, controls: true, autoplay: true, class: 'nt-audio' });
+        else if (isText(f.type) && blob.size < 2_000_000) view = el('pre', { class: 'nt-viewer-text', text: await blob.text() });
+        else { if (!window.open(url, '_blank')) downloadBlob(blob, f.name); return; }
+        const dlg = el('dialog', { class: 'nt-viewer', 'aria-label': f.name },
+          el('div', { class: 'nt-viewer-body' }, view, el('p', { text: f.name }),
+            el('div', { class: 'row' }, el('button', { class: 'btn', text: 'Export', onclick: () => exportFile(f, blob) }), el('button', { class: 'btn', text: 'Close', onclick: () => dlg.close() }))));
+        dlg.addEventListener('close', () => { view.pause?.(); dlg.remove(); });
+        document.body.append(dlg); dlg.showModal();
+      };
+      const fileMenu = (f, blob, url) => {
+        const dlg = el('dialog', { class: 'ed-dialog', 'aria-label': f.name });
+        const act = (text, fn, cls = '') => el('button', { type: 'button', class: `btn ${cls}`, text, onclick: () => { dlg.close(); fn(); } });
+        dlg.append(el('div', { class: 'sheet nt-file-sheet' },
+          el('h2', { class: 'nt-file-name', text: `${fileIcon(f.type)} ${f.name}` }),
+          el('p', { class: 'small muted', text: `${f.type} · ${formatBytes(f.size)}` }),
+          blob ? act('Open', () => viewFile(f, blob, url), 'primary') : el('p', { class: 'small bad-text', text: 'This file couldn\'t be found.' }),
+          blob ? act('Export', () => exportFile(f, blob)) : null,
+          blob && isMedia(f.type) ? act(f.inline ? 'Show as an attachment' : 'Show in the note', () => { f.inline = !f.inline; touch(); drawFiles(); }) : null,
+          act('Delete', () => { if (!confirm(`Delete ${f.name}?`)) return; n.files = n.files.filter((x) => x !== f); idb.del(fileKey(f.id)); touch(); drawFiles(); }, 'ghost bad-text'),
+          el('button', { type: 'button', class: 'btn ghost', text: 'Close', onclick: () => dlg.close() })));
+        dlg.addEventListener('close', () => dlg.remove());
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        document.body.append(dlg); dlg.showModal();
+      };
+      const addFiles = async (picked) => {
+        for (const file of picked) {
+          if (file.size > MAX_FILE) { alert(`${file.name} is over ${formatBytes(MAX_FILE)}.`); continue; }
+          const type = typeOf(file);
+          const f = { id: uid(), name: file.name || 'file', type, size: file.size, inline: isMedia(type), at: Date.now() };
+          try { await putRec(fileKey(f.id), { blob: new Blob([file], { type }), at: f.at }, n.locked); } catch (err) { alert(`${f.name} wasn't added: ${err.message}`); continue; }
+          n.files.push(f);
+        }
+        touch(); drawFiles();
+      };
+      async function drawFiles() {
+        const inline = []; const attached = []; const urlsNow = [];
+        for (const f of n.files) {
+          const rec = await getRec(fileKey(f.id));
+          const blob = rec?.blob ?? null;
+          const url = blob ? URL.createObjectURL(blob) : null; if (url) urlsNow.push(url);
+          const menu = () => fileMenu(f, blob, url);
+          const chip = () => el('button', { type: 'button', class: 'nt-file', onclick: menu },
+            el('span', { 'aria-hidden': 'true', text: fileIcon(f.type) }), el('span', { class: 'nt-file-name', text: f.name }), el('span', { class: 'small muted', text: blob ? formatBytes(f.size) : 'missing' }));
+          if (f.inline && url && isMedia(f.type)) {
+            const media = f.type.startsWith('image/') ? el('img', { src: url, alt: f.name, class: 'nt-inline-media' })
+              : f.type.startsWith('video/') ? el('video', { src: url, controls: true, playsinline: true, preload: 'metadata', class: 'nt-inline-media' })
+                : el('audio', { src: url, controls: true, preload: 'metadata', class: 'nt-audio' });
+            const fig = el('figure', { class: 'nt-inline' }, media,
+              el('figcaption', {}, el('span', { class: 'small muted nt-file-name', text: f.name }), el('button', { type: 'button', class: 'btn small-btn ghost', 'aria-label': `Options for ${f.name}`, text: '⋯', onclick: menu })));
+            // (A type this browser can't show, like HEIC outside Safari: shown as an attachment instead.)
+            media.addEventListener('error', () => fig.replaceWith(chip()), { once: true });
+            inline.push(fig);
+          } else attached.push(chip());
+        }
+        fileUrls.splice(0).forEach((u) => URL.revokeObjectURL(u)); fileUrls.push(...urlsNow);
+        const id = `nt-files-${uid().slice(0, 8)}`;
+        const input = el('input', { type: 'file', multiple: true, class: 'visually-hidden', id });
+        input.addEventListener('change', () => { const picked = [...input.files]; input.value = ''; if (picked.length) addFiles(picked); });
+        filesBox.replaceChildren(...inline, attached.length ? el('div', { class: 'nt-file-list' }, ...attached) : '',
+          el('div', { class: 'row wrap' }, el('label', { class: 'btn small-btn', for: id, text: '📎 Add files' }), input,
+            n.files.length ? '' : el('span', { class: 'small muted', text: 'Photos, GIFs and videos show in the note; other files are attached.' })));
+      }
 
       // Voice memos: record, play back, delete. Kept on this phone (IndexedDB).
       n.memos ??= [];
@@ -441,7 +642,7 @@ export function mount(host) {
         memoUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
         const rows = [];
         for (const [k, m] of n.memos.entries()) {
-          const rec = await idb.get(memoKey(m.id));
+          const rec = await getRec(memoKey(m.id));
           const u = rec?.blob ? URL.createObjectURL(rec.blob) : null; if (u) memoUrls.push(u);
           rows.push(el('div', { class: 'card nt-memo' },
             el('div', { class: 'row space' },
@@ -471,7 +672,7 @@ export function mount(host) {
         const { blob, seconds } = await holder.rec.stop();
         if (blob.size) {
           const m = { id: uid(), at: Date.now(), seconds, type: blob.type };
-          await idb.set(memoKey(m.id), { blob, at: m.at });
+          await putRec(memoKey(m.id), { blob, at: m.at }, holder.note.locked);
           holder.note.memos.push(m);
           holder.note.updated = Date.now(); saveNow();
         }
@@ -495,8 +696,9 @@ export function mount(host) {
       const share = async () => {
         const text = [n.title, n.checklist ? n.checklist.map((c) => `${c.done ? '☑' : '☐'} ${c.text}`).join('\n') : '', n.body].filter(Boolean).join('\n\n');
         const files = [];
-        for (const pid of n.photos) { const rec = await idb.get(photoKey(pid)); if (rec?.full) files.push(new File([rec.full], `photo-${files.length + 1}.jpg`, { type: 'image/jpeg' })); }
-        for (const [k, m] of (n.memos ?? []).entries()) { const rec = await idb.get(memoKey(m.id)); if (rec?.blob) files.push(new File([rec.blob], `memo-${k + 1}.${/mp4|aac/.test(rec.blob.type) ? 'm4a' : 'webm'}`, { type: rec.blob.type })); }
+        for (const pid of n.photos) { const rec = await getRec(photoKey(pid)); if (rec?.full) files.push(new File([rec.full], `photo-${files.length + 1}.jpg`, { type: 'image/jpeg' })); }
+        for (const [k, m] of (n.memos ?? []).entries()) { const rec = await getRec(memoKey(m.id)); if (rec?.blob) files.push(new File([rec.blob], `memo-${k + 1}.${/mp4|aac/.test(rec.blob.type) ? 'm4a' : 'webm'}`, { type: rec.blob.type })); }
+        for (const f of n.files) { const rec = await getRec(fileKey(f.id)); if (rec?.blob) files.push(new File([rec.blob], f.name, { type: f.type })); }
         try {
           if (files.length && canShareFiles(files)) { await shareFiles(files, n.title || 'Note'); return; }
           if (navigator.share) { await navigator.share({ title: n.title || 'Note', text }); return; }
@@ -504,26 +706,40 @@ export function mount(host) {
         } catch (err) { if (err?.name !== 'AbortError') alert(text); }
       };
 
+      const toggleLock = async () => {
+        if (n.locked) {
+          if (!confirm('Stop encrypting this note? Its text and files will be kept unencrypted on this phone.')) return;
+          await reseal(n, false); n.locked = false; delete n.sealed;
+        } else {
+          if (!(await ensureUnlocked())) return;
+          n.locked = true; await reseal(n, true);
+        }
+        touch(); saveNow(); render();
+      };
+
       pane.replaceChildren(
         el('div', { class: 'row space nt-head' },
           el('button', { class: 'btn small-btn ghost', text: '‹ Notes', onclick: closeNote }),
           el('div', { class: 'row' },
+            el('button', { class: `btn small-btn${n.locked ? ' primary' : ' ghost'}`, 'aria-pressed': String(!!n.locked), text: n.locked ? '🔒 Encrypted' : '🔒 Encrypt', onclick: toggleLock }),
             el('button', { class: `btn small-btn${n.pinned ? ' primary' : ' ghost'}`, text: n.pinned ? '📌 Pinned' : '📌 Pin', onclick: () => { n.pinned = !n.pinned; touch(); render(); } }),
             el('button', { class: 'btn small-btn ghost', text: n.checklist ? '¶ Text' : '☑ Checklist', onclick: toggleChecklist }),
             el('button', { class: 'btn small-btn ghost', text: 'Share', onclick: share }))),
-        title, checklistBox, body, linksBox, el('h3', { text: 'Photos' }), photos, el('h3', { text: 'Voice memos' }), memos,
+        title, checklistBox, body, el('h3', { text: 'Files' }), filesBox, linksBox, el('h3', { text: 'Photos' }), photos, el('h3', { text: 'Voice memos' }), memos,
         el('div', { class: 'row space' },
-          el('span', { class: 'muted small', text: `Edited ${new Date(n.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · saved on this phone` }),
+          el('span', { class: 'muted small', text: `Edited ${new Date(n.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · saved on this phone${n.locked ? ', encrypted' : ''}` }),
           el('button', { class: 'btn small-btn ghost bad-text', text: 'Delete', onclick: () => {
             if (!confirm('Delete this note?')) return;
             for (const pid of n.photos) idb.del(photoKey(pid));
             for (const m of n.memos ?? []) idb.del(memoKey(m.id));
+            for (const f of n.files ?? []) idb.del(fileKey(f.id));
             recording?.rec?.cancel(); recording = null;
             list = list.filter((x) => x !== n); open = null; saveNow(); render();
           } })));
       drawChecklist(focus && n.checklist ? n.checklist[0]?.id : null);
       drawLinks();
       drawPhotos();
+      drawFiles();
       drawMemos();
       if (startMemo) { startMemo = false; recordMemo(); }
       requestAnimationFrame(grow);
@@ -535,7 +751,7 @@ export function mount(host) {
       if (open) renderEditor(focus); else renderList();
     }
     // (From a home-screen shortcut or Spotlight: a new note or checklist, or one opened.)
-    const fromIntent = async (it) => { await load(); if (it.action === 'open') { open = list.find((n) => n.id === it.id) ?? null; render(); } else newNote(it.action === 'checklist'); };
+    const fromIntent = async (it) => { await load(); if (it.action === 'open') { const n = list.find((x) => x.id === it.id); if (n) openNote(n); else render(); } else newNote(it.action === 'checklist'); };
     return { render, fromIntent, flush: () => { clearTimeout(saveTimer); if (loaded) saveNow(); } };
   })();
 

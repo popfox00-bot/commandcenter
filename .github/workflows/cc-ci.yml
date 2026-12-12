@@ -1,17 +1,44 @@
 name: cc-ci
 
+# Pushes to main, and pull requests (a branch with a PR is tested once, by its PR, not twice). A newer push to the
+# same branch or PR cancels the run still going for the older one.
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: cc-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm run check
+      - run: npm run typecheck
+      - run: npm run validate
+      - run: npm test
+      - name: Secret scan (repo script)
+        run: npm run secret-scan
+
+  # The browser tests, in four parts side by side (node --test --test-shard), so they take a quarter of the time.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: browser (${{ matrix.shard }}/4)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,14 +46,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browser: "true"
-      - run: npm run check
-      - run: npm run typecheck
-      - run: npm run validate
-      - run: npm test
-      - name: Browser tests (PWA tools)
-        run: npm run test:web
-      - name: Secret scan (repo script)
-        run: npm run secret-scan
+      - name: Browser tests (part ${{ matrix.shard }} of 4)
+        run: node --test --test-reporter=spec --test-shard=${{ matrix.shard }}/4 "test/browser/*.e2e.js"
 
   gitleaks:
     runs-on: ubuntu-latest

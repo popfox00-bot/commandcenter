@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "63f4bba13f71",
+  "version": "a808db5eb438",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1128,8 +1128,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "f98a9ac650c1",
-    "version.js": "db05d07ebf28"
+    "version-now.js": "e59aed1162a5",
+    "version.js": "6d56f5faec84"
   },
   "lazy": {
     "version": "a3513d30d414",

@@ -24,17 +24,16 @@ after(async () => { await browser?.close(); server?.close(); });
 
 const F = (name, lat, lon, street, housenumber) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { osm_type: 'W', osm_id: Math.round(lat * 1e4), name, street, housenumber, city: 'Denver', state: 'Colorado' } });
 
-test('Socials VSCO front: chosen in ⚙ Settings; each profile entered kept as an account for good (opened on VSCO, nothing fetched); its own page with a name, note and picture of yours; removed only when you say; back to Sports', async () => {
+test('Private Socials → VSCO (the switch at its top, in the Vault): each profile entered kept as an account for good (opened on VSCO, nothing fetched); its own page with a name, note and picture of yours; removed only when you say; back to Socials', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const fetched = []; await context.route('https://**', (r) => { fetched.push(r.request().url()); r.abort(); });
   // (An older list, from before: kept as accounts.)
   await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('cc.socials.vsco', JSON.stringify([{ name: 'old.one', at: 1 }])); } });
-  await page.goto(`${origin}${BASE}index.html#/socials`);
-  await page.locator('.sp').waitFor();
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('radio', { name: '◯ VSCO' }).click();
-  await page.locator('.vs').waitFor(); assert.equal(await page.locator('.sp-feed').count(), 0, 'the Sports feed is gone');
+  await context.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); // (in the Vault: open here)
+  await page.goto(`${origin}${BASE}index.html#/privatesocials`);
+  await page.getByRole('tab', { name: '◯ VSCO' }).click();
+  await page.locator('.vs').waitFor();
   assert.ok(await page.evaluate(() => document.body.classList.contains('socials-vsco')), 'the black-and-white look');
   assert.deepEqual(await page.locator('.vs-person strong').allTextContents(), ['old.one'], 'the older list kept as accounts');
   // A bad name: said so, nothing opened.
@@ -76,9 +75,10 @@ test('Socials VSCO front: chosen in ⚙ Settings; each profile entered kept as a
   await page.getByRole('button', { name: '@old.one: its page' }).click(); await page.getByRole('button', { name: 'Edit' }).click();
   page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Remove account' }).click();
   await page.locator('.vs-h', { hasText: 'Accounts · 2' }).waitFor();
-  // Back to Sports: the usual look.
-  await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('radio', { name: '🏆 Sports' }).click();
-  await page.locator('.sp').waitFor(); assert.equal(await page.evaluate(() => document.body.classList.contains('socials-vsco')), false);
+  // Back to Socials (its password first): the usual look; VSCO remembered as where it was left otherwise.
+  await page.getByRole('tab', { name: '📸 Socials' }).click();
+  await page.locator('.so-input[type="password"]').first().waitFor(); assert.equal(await page.evaluate(() => document.body.classList.contains('socials-vsco')), false);
+  assert.equal(await page.locator('.vs').count(), 0);
   assert.ok(!fetched.some((u) => /vsco/.test(u)), 'nothing fetched from VSCO');
   assert.deepEqual(errors, []);
   await context.close();

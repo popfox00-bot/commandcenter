@@ -64,7 +64,7 @@ its own tab bar.
   under the shelves, like its background; kept only on this phone). It holds **[Downloads](#downloads)** (a video from a link, with a queue and a history; it needs
   a connection), **[FM](#fm-facemask)** (face swaps), **[Reverse Fill](#reverse-fill)** (take a label, logo or
   stain off a surface), **[Fashion](#fashion)** (put a top, pants, a hat or shoes from one photo onto the person in
-  another), **[Saved Files](#saved-files)** (your own Google Drive folder) and Reader, each opened straight from it.
+  another), **[Saved Files](#saved-files)** (your own Google Drive folder), **[Private Socials](#socials)** (your Socials accounts, posts and messages, and VSCO) and Reader, each opened straight from it.
   It's behind its own password (set on the phone; only a salted hash of it kept) and not on the home screen; a link
   to one of its apps asks for the password first. Each app inside Files or the Vault shows its own name at the top,
   and **‹** goes back to Files or the Vault.
@@ -1426,17 +1426,21 @@ Write lyrics on the phone, offline, with rhymes and suggestions as you go.
 
 ## Socials
 
-**Front: Sports or VSCO.** Socials' ⚙ Settings has a Front switch. **Sports** is the sports feed (below). **VSCO**
-(`web/apps/socials/socials-vsco.js`) changes Socials' look to black and white, with thin lines, quiet spaced-out type,
-and a plain background and banner. Type a VSCO username, or paste a vsco.co link: **Open** shows that profile on
-VSCO's own site in a new tab, and **＋ Add without opening** only keeps it. Either way it's kept for good as one of
-your **accounts**, a list like Socials' own (newest first, each with a round picture and its name). Tap one for its
+**Socials and Private Socials.** **Socials** (Creativity, `#/socials`) is the sports news (below), nothing else.
+Your accounts, posts and messages are **Private Socials** (`#/privatesocials`, `web/apps/socials/socials-private.js`),
+an app of the **Vault**'s: opened from the Vault, so only once the Vault's open (from Home's 🔐 Admin, say), and
+then behind Socials' own password or Face ID as before. Old links (`#/socials/admin`, `/new`, `/inbox`, the home-screen
+shortcuts) go there. A switch at its top: **📸 Socials** (your accounts) or **◯ VSCO**, remembered.
+
+**VSCO** (`web/apps/socials/socials-vsco.js`, in Private Socials) is a black-and-white look, with thin lines, quiet
+spaced-out type, and a plain background and banner. Type a VSCO username, or paste a vsco.co link: **Open** shows that
+profile on VSCO's own site in a new tab, and **＋ Add without opening** only keeps it. Either way it's kept for good as
+one of your **accounts**, a list like Socials' own (newest first, each with a round picture and its name). Tap one for its
 page: a big picture, its name, @username and your note, **Open on VSCO ↗** and **Edit**. Edit gives it a name and a
 note of yours, a picture of yours (cropped round in the photo editor), or **Remove account** (asked first). Nothing
-is fetched or downloaded from VSCO; the accounts stay on this device and go in the extras backup. ⚙ there holds the
-Front switch and Admin. The choice is kept.
+is fetched or downloaded from VSCO; the accounts stay on this device and go in the extras backup.
 
-**Sports front.** Socials opens to a sports feed (`web/apps/socials/socials-sports.js`, `socials-sports-core.js`):
+**Sports news.** Socials is a sports feed (`web/apps/socials/socials-sports.js`, `socials-sports-core.js`):
 each NBA, NFL, MLB, NHL and college football game that's on or over is a post from its league's account, a card
 in the two teams' colors (a diagonal split, each team's color dark enough for white text on it (its other color,
 or darkened, when it's light) under a shade, each team's badge in its colors and record, the score, the loser
@@ -1462,8 +1466,7 @@ offense only (passing, rushing and receiving yards; points, rebounds, assists, s
 is set in ⚙: at least 100 passing, 25 rushing and 25 receiving yards; 10 points, 8 rebounds, 5 assists, 3 stocks
 or 3 threes, to start. **🚫 OUT**: under each team, who's out (the injury report: listed Out or on injured
 reserve, not questionable or doubtful); before a primetime game starts, its post shows that report. Your own
-Socials (below) is reached from **🔐 Admin**, at the top of its settings, behind Socials' password or Face ID;
-leaving Socials goes back to the front.
+Socials (below) is Private Socials, in the Vault.
 
 **Your Socials.** A photo and video feed laid out the way phone photo apps are (a row of accounts across the top, posts with
 the photo or video, ♥ and 💬, likes, caption and comments, a tab bar of Home, Search, New post, Reels and
@@ -2108,8 +2111,9 @@ In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated 
     score and the TV channel), or else the next or latest game; tap a game to open it.
 - No Updates card on the monitors: its weather, calendar and sports are on the window (Weather, the middle monitor),
   the calendar (Calendar, the right) and the phone (Sports, the left).
-- **🔐 Admin** (at the top, on the phone's home screen too): **Storage** opens the Vault and **Apps** opens Socials'
-  accounts, each asking its own password (or Face ID), without going through each app's own Admin.
+- **🔐 Admin** (at the top, on the phone's home screen too): asks only for the Vault's password (or **🔓 Use Face ID**,
+  when it's set up for the Vault), nothing else said; right, the Vault opens (already open in this tab: straight in;
+  no password yet: the Vault sets one up). Private Socials is in the Vault, behind Socials' own password.
 - The Dock and every app work as on the phone, and phones keep the phone layout.
 
 ## Home folders

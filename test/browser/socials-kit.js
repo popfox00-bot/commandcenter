@@ -24,6 +24,10 @@ before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   kit.origin = `http://127.0.0.1:${server.address().port}`;
   kit.browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
+  // (Socials' accounts are Private Socials, in the Vault: opened here as if the Vault's been unlocked in this tab.)
+  const vaultOpen = async (ctx) => { await ctx.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); return ctx; };
+  const newContext = kit.browser.newContext.bind(kit.browser); kit.browser.newContext = async (...o) => vaultOpen(await newContext(...o));
+  const newPage = kit.browser.newPage.bind(kit.browser); kit.browser.newPage = async (...o) => { const p = await newPage(...o); await vaultOpen(p.context()); return p; };
 });
 after(async () => { await kit.browser?.close(); server?.close(); });
 

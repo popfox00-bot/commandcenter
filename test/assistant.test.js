@@ -32,7 +32,7 @@ test('more actions: timer, stopwatch, sums, notes, groceries, fill-ups, reminder
   assert.deepEqual(top('turn on reminders')[0].action, { kind: 'reminders', on: true });
   assert.equal(top('show japan on the map')[0].action.place, 'Japan');
   assert.deepEqual(top('open reminders settings'), [{ sure: true, action: { kind: 'settings', card: 'reminders' } }]);
-  assert.equal(top('new post')[0].action.hash, '#/socials/new');
+  assert.equal(top('new post')[0].action.hash, '#/privatesocials/new');
 });
 
 test('several at once; misheard words; not sure → asked', () => {

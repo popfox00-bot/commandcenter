@@ -273,7 +273,7 @@ async function route() {
       for (const node of Object.values(views)) node.hidden = true;
       $('#title').textContent = 'Command Center'; $('#jobs-actions').hidden = true; $('#version').hidden = false; $('#home-settings').hidden = false; $('#home-admin').hidden = false;
       setJobsActive(false); dock.draw(app?.id ?? '');
-      if (!(view === 'app' && app.id === 'socials')) showBg(null);
+      if (!(view === 'app' && ['socials', 'privatesocials'].includes(app.id))) showBg(null);
       await desk.route(app, location.hash || '#/');
       return;
     }
@@ -301,9 +301,9 @@ async function route() {
     mountedApp.unmount?.();
     mountedApp = null;
   }
-  // (Background pictures: the Vault's behind it and its apps; Socials puts up its own; elsewhere none.)
-  const inVault = view === 'app' && (app.id === 'hidden' || isLocked(app));
-  if (!(view === 'app' && app.id === 'socials')) showBg(null);
+  // (Background pictures: the Vault's behind it and its apps; Socials and Private Socials put up their own; elsewhere none.)
+  const inVault = view === 'app' && (app.id === 'hidden' || isLocked(app)) && app.id !== 'privatesocials'; // (Private Socials puts up its own)
+  if (!(view === 'app' && ['socials', 'privatesocials'].includes(app.id))) showBg(null);
   if (inVault && hiddenOpen()) { const here = location.hash; loadBg('vault').then((b) => { if (location.hash === here && hiddenOpen()) showBg(b); }); }
   if (view === 'app' && !mountedApp) { const m = await mountInto($('#app-host'), app, app.id); if (m.stale) return; mountedApp = m; }
   // (Its look: a banner along its top and a backdrop behind it (lib/scenes.js); none on Home or Jobs.)
@@ -368,15 +368,26 @@ $('#versions').addEventListener('click', (e) => { if (e.target === e.currentTarg
   const show = () => { note.hidden = navigator.onLine !== false; };
   addEventListener('online', show); addEventListener('offline', show); show();
 }
-// (Admin, from Home: straight to Storage (the Vault) or Apps (Socials' accounts), each behind its own password.)
-$('#home-admin').addEventListener('click', () => {
-  const dlg = el('dialog', { class: 'ed-dialog admin-pick', 'aria-label': 'Admin' }, el('form', { method: 'dialog', class: 'sheet' },
-    el('div', { class: 'card-head' }, el('h2', { text: 'Admin' }), el('button', { class: 'icon-btn', 'aria-label': 'Close', text: '✕' })),
-    el('p', { class: 'small muted', text: 'Each asks for its own password (or Face ID).' }),
-    el('div', { class: 'admin-choices' },
-      el('a', { class: 'btn primary admin-choice', href: '#/hidden', onclick: () => dlg.close() }, el('strong', { text: '🗄️ Storage' }), el('span', { class: 'small', text: 'The Vault' })),
-      el('a', { class: 'btn primary admin-choice', href: '#/socials/admin', onclick: () => dlg.close() }, el('strong', { text: '📸 Apps' }), el('span', { class: 'small', text: 'Socials\' accounts' })))));
-  dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
+// (Admin, from Home: the Vault's password (or Face ID), nothing else asked or said; right, the Vault opens.
+// Already open in this tab: straight in. No password set yet: the Vault itself sets one up.)
+$('#home-admin').addEventListener('click', async () => {
+  const lock = await import('./lib/hidden-lock.js');
+  if (lock.isOpen() || !lock.hasPassword()) { location.hash = '#/hidden'; return; }
+  const pk = await import('./lib/passkey.js');
+  const pw = el('input', { type: 'password', class: 'admin-pw', autocomplete: 'current-password', 'aria-label': 'Admin password', placeholder: 'Admin password' });
+  const err = el('p', { class: 'small bad-text admin-err', 'aria-live': 'polite' });
+  const into = () => { dlg.close(); location.hash = '#/hidden'; };
+  const dlg = el('dialog', { class: 'ed-dialog admin-pick', 'aria-label': 'Admin' }, el('form', { class: 'sheet admin-form', onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const wait = lock.waitLeft(); if (wait) { err.textContent = `Wait ${wait} s.`; return; }
+    if (await lock.tryPassword(pw.value)) { into(); return; }
+    err.textContent = lock.waitLeft() ? `Wait ${lock.waitLeft()} s.` : 'Wrong password.'; pw.select();
+  } },
+    el('div', { class: 'admin-row' }, pw, el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', text: '✕', onclick: () => dlg.close() })),
+    err,
+    el('div', { class: 'row wrap' }, el('button', { type: 'submit', class: 'btn primary', text: 'Open' }),
+      pk.hasPasskey('hidden') ? el('button', { type: 'button', class: 'btn', text: '🔓 Use Face ID', onclick: async () => { err.textContent = ''; const r = await pk.usePasskey('hidden'); if (r.ok) { lock.openWithPasskey(); into(); } else err.textContent = r.reason; } }) : null)));
+  dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal(); pw.focus();
 });
 
 // (A computer: the three screens, set up before the first route.)

@@ -27,9 +27,9 @@ test('picking a Favorite already in the Dock swaps the two', () => {
   } finally { delete globalThis.localStorage; }
 });
 
-test('tucked away or shown, per app: Socials tucked to start, the rest shown; each kept', () => {
-  assert.equal(dockTucked('socials', {}), true); assert.equal(dockTucked('clock', {}), false); assert.equal(dockTucked('', {}), false);
-  assert.equal(dockTucked('socials', { socials: 'shown' }), false); assert.equal(dockTucked('', { home: 'tucked' }), true);
+test('tucked away or shown, per app: Private Socials tucked to start, the rest shown; each kept', () => {
+  assert.equal(dockTucked('privatesocials', {}), true); assert.equal(dockTucked('socials', {}), false); assert.equal(dockTucked('clock', {}), false); assert.equal(dockTucked('', {}), false);
+  assert.equal(dockTucked('privatesocials', { privatesocials: 'shown' }), false); assert.equal(dockTucked('', { home: 'tucked' }), true);
   const mem = new Map(); globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
   try { setDockTucked('clock', true); setDockTucked('', true); assert.deepEqual(JSON.parse(mem.get(DOCK_MODE_KEY)), { clock: 'tucked', home: 'tucked' }); assert.equal(dockTucked('clock'), true); } finally { delete globalThis.localStorage; }
 });

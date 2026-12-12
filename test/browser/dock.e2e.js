@@ -64,16 +64,17 @@ test('the Dock: Home in the middle, four Favorites; open an app, go Home, change
   await page.close();
 });
 
-test('the Dock in Socials: tucked away behind the logo at the bottom left (above its tab bar); the logo opens it and closes it, remembered per app; Settings chooses for each app', async () => {
+test('the Dock in Private Socials: tucked away behind the logo at the bottom left (above its tab bar); the logo opens it and closes it, remembered per app; Settings chooses for each app (not the Vault\'s)', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.context().addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); // (Private Socials: in the Vault, open here)
   await page.route('https://**', (r) => r.abort());
-  await page.goto(`${origin}${BASE}index.html#/socials/admin`);
+  await page.goto(`${origin}${BASE}index.html#/privatesocials`);
   await page.getByLabel('Password', { exact: true }).fill('heron42'); await page.getByLabel('Password again').fill('heron42');
   await page.getByRole('button', { name: 'Set password' }).click();
   await page.getByLabel('Username', { exact: true }).fill('owner.me'); await page.getByRole('button', { name: 'Create account' }).click();
   const dock = page.locator('#dock'); const logo = page.locator('.dock-toggle');
   await page.waitForTimeout(300);
-  assert.equal(await dock.isVisible(), false, 'tucked away in Socials');
+  assert.equal(await dock.isVisible(), false, 'tucked away in Private Socials');
   assert.equal(await logo.getAttribute('aria-label'), 'Show the Dock');
   const tabs = await page.locator('.so-tabs').boundingBox(); const lb = await logo.boundingBox();
   assert.ok(Math.abs(tabs.y + tabs.height - 844) < 1.5, 'its tab bar at the bottom');
@@ -91,11 +92,16 @@ test('the Dock in Socials: tucked away behind the logo at the bottom left (above
   await logo.click(); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), false);
   await page.goto(`${origin}${BASE}index.html#/calculator`); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), true, 'still shown in the Calculator');
   await page.goto(`${origin}${BASE}index.html#/clock`); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), false, 'the Clock remembers');
-  // Settings → Dock: Socials shown.
+  // Settings → Dock: each app's choice (the Vault's apps not listed); Socials (the sports news) tucked from there.
   await page.goto(`${origin}${BASE}index.html#/settings/dock`);
   assert.equal(await page.getByLabel('Dock in Clock').inputValue(), 'tucked');
-  await page.getByLabel('Dock in Socials').selectOption('shown');
-  await page.goto(`${origin}${BASE}index.html#/socials/admin`); await page.waitForTimeout(500);
-  assert.equal(await dock.isVisible(), true, 'shown in Socials now');
+  assert.equal(await page.getByLabel('Dock in Private Socials').count(), 0, 'the Vault\'s apps not listed');
+  assert.equal(await page.getByLabel('Dock in Socials').inputValue(), 'shown');
+  await page.getByLabel('Dock in Socials').selectOption('tucked');
+  await page.goto(`${origin}${BASE}index.html#/socials`); await page.waitForTimeout(500);
+  assert.equal(await dock.isVisible(), false, 'tucked in Socials now');
+  // (Private Socials: still tucked, as it was left.)
+  await page.goto(`${origin}${BASE}index.html#/privatesocials`); await page.waitForTimeout(500);
+  assert.equal(await dock.isVisible(), false, 'still tucked in Private Socials');
   await page.close();
 });

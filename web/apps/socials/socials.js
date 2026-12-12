@@ -103,32 +103,46 @@ const DEVICE_KEY = 'cc.socials.device';
 const deviceId = () => { let d = store.get(DEVICE_KEY); if (!d) { d = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; store.set(DEVICE_KEY, d); } return d; };
 // (Views counted this session, by account and post: a post seen again by the same account isn't counted twice.)
 const viewedNow = new Set();
-/** Socials' front: 'sports' (the default) or 'vsco'. */
-const FRONT_KEY = 'cc.socials.front';
 // (Home's order: ranked once per account while the app's open (popular and new likelier first), new posts first.)
 const feedOrder = new Map();
 /** Videos bigger than this aren't taken (a phone's storage; and only up to 24 MB go to Drive). */
 const MAX_VIDEO = 300 * 1024 * 1024;
 
 /**
- * Socials opens to its front: Sports (socials-sports.js) or VSCO (socials-vsco.js), chosen in its ⚙ Settings. Its accounts (everything below) are reached from the
- * front's settings, Admin, behind Socials' own password or Face ID.
+ * Socials (#/socials): the sports news (socials-sports.js), nothing else. Its accounts, posts and messages are
+ * Private Socials (#/privatesocials), an app of the Vault's: mountPrivate below.
  */
 export function mount(host) {
-  // (Socials' own background picture, if one's set: behind the Sports front too.)
+  // (Socials' own background picture, if one's set.)
   loadBg('socials').then((b) => { if (host.isConnected) showBg(b); });
+  return sportsFront(host);
+}
+
+/** What Private Socials shows: 'socials' (your accounts) or 'vsco'. */
+const PRIVATE_VIEW_KEY = 'cc.socials.private.view';
+/**
+ * Private Socials (#/privatesocials, in the Vault, so opened only once the Vault is): a switch at its top, Socials
+ * (your accounts, posts and messages, behind Socials' own password or Face ID, as before) or VSCO
+ * (socials-vsco.js). #/privatesocials/new and /inbox (shortcuts): a new post, or messages, behind the password.
+ */
+export function mountPrivate(host) {
   const sub = location.hash.split('/')[2] ?? '';
-  if (sub === 'admin') return mountAdmin(host);
-  // (From a home-screen shortcut: #/socials/new (a new post) or #/socials/inbox (messages), behind the password.)
-  if (sub === 'new' || sub === 'inbox') { try { history.replaceState(null, '', '#/socials/admin'); } catch { /* fine */ } return mountAdmin(host, { open: sub }); }
-  // (Its front, chosen in ⚙ Settings: Sports, or VSCO (a black-and-white look; profiles open on VSCO's site).)
+  const open = sub === 'new' || sub === 'inbox' ? sub : '';
+  if (open) { try { history.replaceState(null, '', '#/privatesocials'); } catch { /* fine */ } }
+  let view = open || store.get(PRIVATE_VIEW_KEY) !== 'vsco' ? 'socials' : 'vsco';
+  const bar = el('div', { class: 'segmented ps-switch', role: 'tablist', 'aria-label': 'Private Socials' });
+  const body = el('div', { class: 'ps-body' });
+  host.append(bar, body);
   let undo = null;
-  const front = () => {
-    undo?.(); host.replaceChildren();
-    const opts = { onAdmin: () => { undo?.(); host.replaceChildren(); undo = mountAdmin(host); }, onFront: (id) => { store.set(FRONT_KEY, id); front(); } };
-    undo = store.get(FRONT_KEY) === 'vsco' ? vscoFront(host, opts) : sportsFront(host, opts);
+  const show = (first = false) => {
+    undo?.(); body.replaceChildren(); showBg(null);
+    bar.replaceChildren(...[['socials', '📸 Socials'], ['vsco', '◯ VSCO']].map(([id, label]) => el('button', {
+      type: 'button', role: 'tab', class: `seg${view === id ? ' active' : ''}`, 'aria-selected': String(view === id), text: label,
+      onclick: () => { if (view === id) return; view = id; store.set(PRIVATE_VIEW_KEY, id); show(); },
+    })));
+    undo = view === 'vsco' ? vscoFront(body) : mountAdmin(body, first && open ? { open } : {});
   };
-  front();
+  show(true);
   return () => undo?.();
 }
 

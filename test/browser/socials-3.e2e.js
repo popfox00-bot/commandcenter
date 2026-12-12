@@ -421,7 +421,7 @@ test('Socials: an account\'s Voice and Into in its profile (kept); home-screen s
   const pass = page.getByLabel('Password', { exact: true }); await pass.or(page.getByText(/New post as @/)).first().waitFor();
   if (await pass.count()) { await pass.fill('heron42'); await page.getByRole('button', { name: /^(Open|Unlock)$/ }).first().click(); }
   await page.getByText(/New post as @kai/).waitFor();
-  assert.equal(await page.evaluate(() => location.hash), '#/socials/admin', 'the shortcut not left in the address');
+  assert.equal(await page.evaluate(() => location.hash), '#/privatesocials', 'the shortcut not left in the address');
   await page.goto(`${kit.origin}${BASE}index.html#/socials/inbox`); await page.reload();
   const pass2 = page.getByLabel('Password', { exact: true }); const inbox = page.getByText(/Messages · @kai/); await pass2.or(inbox).first().waitFor();
   if (await pass2.count()) { await pass2.fill('heron42'); await page.getByRole('button', { name: /^(Open|Unlock)$/ }).first().click(); }

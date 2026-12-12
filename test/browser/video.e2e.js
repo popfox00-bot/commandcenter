@@ -29,9 +29,11 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(hash, { testMode = false } = {}) {
+async function open(hash, { testMode = false, vault = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (testMode) await context.addInitScript(() => localStorage.setItem('cc.video3d.test', '1'));
+  // (Private Socials, in the Vault: opened as if the Vault's been unlocked in this tab.)
+  if (vault) await context.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } });
   const page = await context.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -188,7 +190,7 @@ test('📱 Socials Frame: a preview, then a video call frame made at 1080 × 192
 });
 
 test('📱 Socials Frame → 📤 Make a Socials post: a draft on the account chosen, with its caption (Socials unlocked first)', async (t) => {
-  const { context, page, errors } = await open('#/socials/admin');
+  const { context, page, errors } = await open('#/privatesocials', { vault: true });
   if (!(await canEncode(page))) { t.skip('no H.264 encoder in this browser'); await context.close(); return; }
   await page.getByLabel('Password', { exact: true }).fill('heron42'); await page.getByLabel('Password again').fill('heron42');
   await page.getByRole('button', { name: 'Set password' }).click();

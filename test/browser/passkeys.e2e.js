@@ -69,6 +69,7 @@ test('Face ID opens the hidden area as well as its password; turned off, only th
 for (const prf of [true, false]) {
   test(`Face ID opens Socials (${prf ? 'with prf: it can sync with no password' : 'without prf: the password asked for only to sync'})`, async () => {
     const { ctx, page } = await faceIdPage({ prf });
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); // (Socials' accounts: in the Vault, open here)
     const URL_ = 'https://script.google.com/macros/s/test/exec';
     await ctx.addInitScript(([u]) => { localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k'.repeat(24) })); }, [URL_]);
     // (Saved Files' script: the tests' shared stand-in; Socials' uploads counted, not Command Center's own layout file.)
@@ -162,6 +163,22 @@ test('Game of Life Admin: no password in the app; the first Admin Login sets one
   await go();
   await sheet.getByRole('button', { name: '🔓 Use Face ID' }).click();
   await page.getByText('Admin Controls', { exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Admin on Home with Face ID set up for the Vault: 🔓 Use Face ID opens the Vault, no password typed', async () => {
+  const { ctx, page } = await faceIdPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}index.html`); await page.locator('.app-tile').first().waitFor();
+  await page.evaluate(async () => {
+    const l = await import('./lib/hidden-lock.js'); await l.setPassword('vault42');
+    await (await import('./lib/passkey.js')).createPasskey('hidden', 'Vault'); l.lock();
+  });
+  await page.getByRole('button', { name: 'Admin' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Admin' });
+  await dlg.getByRole('button', { name: '🔓 Use Face ID' }).click();
+  await page.waitForURL(/#\/hidden$/); await page.locator('.vault-open').waitFor();
   assert.deepEqual(errors, []);
   await ctx.close();
 });

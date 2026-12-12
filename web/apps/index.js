@@ -5,7 +5,7 @@
 //   all on this phone, offline.
 // - The Vault (behind its password): Downloads (a video from a link: needs a connection),
 //   FM (FaceMask), Reverse Fill and Fashion. Saved Files (your own Google Drive folder) is in the hidden
-//   area too, an app of its own.
+//   area too, an app of its own, and Private Socials (Socials' accounts, posts and messages, and VSCO).
 // Games is Fox Games, a self-contained page of its own (web/apps/games/fox/). Trade Desk is the LHS
 // fantasy football trade analyzer, likewise a page of its own (web/apps/tradedesk/, copied from the
 // tradedesk repository with a ‹ Home link added and its own service worker left out). WorldAtlas (the
@@ -13,7 +13,7 @@
 // and Laundry Timer (web/apps/laundrytimer/) and Inkling (web/apps/inkling/, its browser version: your own
 // Anthropic key in its settings), copied from their repositories with a ‹ Home link. Games played in the
 // app go into Fox Games; WorldAtlas stays its own app (a Minecraft companion, not a game played here).
-// Socials (Creativity) is a photo feed of accounts you make yourself, all kept on this phone. Storage
+// Socials (Creativity) is the sports news; its accounts are Private Socials, in the Vault. Storage
 // (Productivity) shows all of the app's storage, on this device and in Google Drive, with pie charts.
 export const APPS = [
   { id: 'calendar', name: 'Calendar', icon: '📅', tint: 'red', note: 'Your events', href: '#/calendar', cat: 'updates', home: false, parent: 'updates', load: () => import('./calendar/calendar.js') },
@@ -47,7 +47,7 @@ export const APPS = [
   { id: 'language', name: 'Language', icon: '🗣️', tint: 'blue', note: 'Translate offline · Learn', href: '#/language', cat: 'productivity', load: () => import('./language/language.js') },
   { id: 'mail', name: 'Mail', icon: '✉️', tint: 'blue', note: 'Your Gmail · Read-only', href: '#/mail', cat: 'productivity', load: () => import('./mail/mail.js') },
   { id: 'rap', name: 'Rap', icon: '🎤', tint: 'purple', note: 'Write · Rhymes · Saved Songs', href: '#/rap', cat: 'creativity', load: () => import('./rap/rap.js') },
-  { id: 'socials', name: 'Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Feed', href: '#/socials', cat: 'creativity', load: () => import('./socials/socials.js') },
+  { id: 'socials', name: 'Socials', icon: '📸', tint: 'pink', note: 'Sports news · Scores · Stats', href: '#/socials', cat: 'creativity', load: () => import('./socials/socials.js') },
   { id: 'shopping', name: 'Shopping', icon: '🛒', tint: 'teal', note: 'Where to buy anything · Where to eat', href: '#/shopping', cat: 'creativity', load: () => import('./shopping/shopping.js') },
   { id: 'events', name: 'Events', icon: '🎟️', tint: 'pink', note: 'Tickets · Compare prices', href: '#/events', cat: 'creativity', load: () => import('./events/events.js') },
   { id: 'playlist', name: 'Playlist', icon: '🎶', tint: 'purple', note: 'Order songs for listening', href: '#/playlist', cat: 'creativity', load: () => import('./playlist/playlist.js') },
@@ -93,6 +93,7 @@ export const APPS = [
   { id: 'refill', name: 'Reverse Fill', icon: '🎨', tint: 'amber', note: 'Take off a label, logo or stain', href: '#/refill', parent: 'hidden', home: false, locked: true, load: () => import('./refill/refill.js') },
   { id: 'fashion', name: 'Fashion', icon: '👕', tint: 'pink', note: 'Put a top, pants, hat or shoes on', href: '#/fashion', parent: 'hidden', home: false, locked: true, load: () => import('./fashion/fashion.js') },
   { id: 'saved', name: 'Saved Files', icon: '☁️', tint: 'slate', note: 'Your Google Drive folder', href: '#/saved', parent: 'hidden', home: false, locked: true, load: () => import('./saved/saved-app.js') },
+  { id: 'privatesocials', name: 'Private Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Messages · VSCO', href: '#/privatesocials', parent: 'hidden', home: false, locked: true, load: () => import('./socials/socials-private.js') },
   { id: 'reader', name: 'Reader', icon: '🔐', tint: 'ink', note: 'Encrypted files · Folders · Drives', href: '#/reader', parent: 'hidden', home: false, locked: true, load: () => import('./reader/reader.js') },
   // The Vault: not on the home screen; Files' ⚙ settings → Admin, behind its own password (web/lib/hidden-lock.js).
   { id: 'hidden', name: 'Vault', icon: '🔐', tint: 'slate', note: '', href: '#/hidden', home: false, load: () => import('./hidden/hidden.js') },
@@ -122,7 +123,7 @@ export const FILES_APPS = [
 
 /** The apps inside an app (the Vault's), for its page of them. */
 export const childrenOf = (id) => APPS.filter((a) => a.parent === id);
-/** Whether an app is in the Vault (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader): opened only once it's unlocked. */
+/** Whether an app is in the Vault (Downloads, FM, Reverse Fill, Fashion, Saved Files, Private Socials, Reader): opened only once it's unlocked. */
 export const isLocked = (app) => !!app?.locked;
 
 export const HOME_ORDER_KEY = 'cc.home.order';
@@ -151,6 +152,8 @@ export function homeApps(order = null) {
  * hub became separate apps, the Editor became Files.
  */
 export function redirect(hash) {
+  // Socials' accounts (its Admin) moved into the Vault as Private Socials: old links (and shortcuts) go there.
+  { const sm = /^#\/socials\/(admin|new|inbox)\/?$/.exec(hash); if (sm) return sm[1] === 'admin' ? '#/privatesocials' : `#/privatesocials/${sm[1]}`; }
   if (hash === '#/tools' || hash === '#/tools/') return '#/';
   // Packages is gone: its old links open Updates.
   if (/^#\/(updates\/)?packages(\/.*)?$/.test(hash)) return '#/updates';

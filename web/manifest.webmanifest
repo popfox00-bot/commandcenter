@@ -27,9 +27,9 @@
   ],
   "shortcuts": [
     {
-      "name": "New Socials post",
+      "name": "New Private Socials post",
       "short_name": "New post",
-      "url": "./#/socials/new",
+      "url": "./#/privatesocials/new",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -39,9 +39,9 @@
       ]
     },
     {
-      "name": "Socials messages",
+      "name": "Private Socials messages",
       "short_name": "Messages",
-      "url": "./#/socials/inbox",
+      "url": "./#/privatesocials/inbox",
       "icons": [
         {
           "src": "icons/icon-192.png",

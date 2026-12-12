@@ -894,7 +894,7 @@ details.about > p { margin: 4px 0 0; color: var(--text); line-height: 1.5; }
 
 /* Home, by category: the Updates card (a line each of Calendar, Weather, Sports), then Productivity and
    Creativity, each a heading over its tiles. The ⚙ Settings beside the version at the top right. */
-.admin-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .admin-choice { display: grid; gap: 2px; padding: 16px 10px; text-align: center; text-decoration: none; }
+.admin-form { display: grid; gap: 10px; } .admin-row { display: flex; gap: 8px; align-items: center; } .admin-pw { flex: 1; min-width: 0; font-size: 16px; } .admin-err:empty { display: none; }
 .offline-note { position: sticky; top: 0; z-index: 30; margin: 0; padding: 6px 16px; font-size: .78rem; text-align: center; background: color-mix(in srgb, #f59f00 22%, var(--surface)); color: var(--text); border-bottom: 1px solid color-mix(in srgb, #f59f00 40%, var(--border)); }
 .offline-note[hidden] { display: none; }
 .home-settings { display: inline-grid; place-items: center; text-decoration: none; color: var(--text); margin-left: 2px; }
@@ -1441,3 +1441,6 @@ h1 > .emo-ic, h2 > .emo-ic, h3 > .emo-ic { color: var(--primary); }
 .split-dialog h2 { margin: 0; }
 .split-choices { display: grid; gap: 10px; }
 .split-choices .btn { display: grid; justify-items: start; text-align: left; gap: 2px; padding: 12px 14px; min-height: 56px; white-space: normal; }
+
+/* Private Socials (the Vault): its switch, Socials or VSCO, at the top. */
+.ps-switch { max-width: 520px; margin: 0 auto 8px; }

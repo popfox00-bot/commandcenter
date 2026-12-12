@@ -145,20 +145,26 @@ export function understand(text, ctx) {
   }
   // ---- Socials: a new post, messages ----
   if (has(t, /\bsocials?|social media|instagram\b/) || has(t, /\b(new post|make a post|post a photo|my messages|dms?)\b/)) {
-    if (has(t, /\b(new post|make a post|post a photo|create a post|post something)\b/)) push({ kind: 'go', hash: '#/socials/new', app: 'socials' }, 'Socials: a new post', 0.9);
-    if (has(t, /\b(messages|inbox|dms?|chats?)\b/)) push({ kind: 'go', hash: '#/socials/inbox', app: 'socials' }, 'Socials: messages', 0.88);
+    if (has(t, /\b(new post|make a post|post a photo|create a post|post something)\b/)) push({ kind: 'go', hash: '#/privatesocials/new', app: 'privatesocials' }, 'Private Socials: a new post', 0.9);
+    if (has(t, /\b(messages|inbox|dms?|chats?)\b/)) push({ kind: 'go', hash: '#/privatesocials/inbox', app: 'privatesocials' }, 'Private Socials: messages', 0.88);
   }
   if (has(t, /^(go )?home$|\bhome screen\b|\bgo home\b/)) push({ kind: 'go', hash: '#/', app: '' }, 'Home', 0.95);
   // ---- an app opened: "open socials", "law school", "weather" ----
   if (ctx.apps?.length) {
     const words = t.split(' ').length;
     for (const a of ctx.apps) {
-      let s = 0; for (const n of a.names) s = Math.max(s, phraseScore(t, n));
+      let s = 0; let more = 0;
+      for (const n of a.names) { const x = phraseScore(t, n); if (x > s || (x === s && n.split(' ').length > more + 1)) { s = x; more = n.split(' ').length - 1; } }
       if (s < 0.7) continue;
-      // (Said with "open", or the name alone: sure; said inside a longer request: less so, an action likely fits better.)
-      const alone = s * (openVerb ? 0.98 : words <= a.name.split(' ').length + 1 ? 0.95 : 0.7);
+      // (Said with "open", or the name alone: sure; said inside a longer request: less so, an action likely fits better.
+      // A longer name said whole beats a shorter one inside it: "private socials" is Private Socials, not Socials.)
+      const alone = s * (openVerb ? 0.98 : words <= a.name.split(' ').length + 1 ? 0.95 : 0.7) + (s >= 0.99 ? 0.01 * more : 0);
       push({ kind: 'open', app: a.id, hash: a.hash ?? `#/${a.id}` }, `Open ${a.name}`, alone);
     }
+    // (Of two apps whose names are one inside the other (Socials, Private Socials), the longer one, when it won,
+    // stands alone: the shorter isn't offered as a rival.)
+    const opens = out.filter((c) => c.action.kind === 'open');
+    for (const x of opens) for (const y of opens) if (x !== y && x.score > y.score && x.label.toLowerCase().includes(y.label.slice(5).toLowerCase())) y.score = Math.min(y.score, Math.round((x.score - 0.15) * 100) / 100);
   }
   // (Each action's app; opening that app is no rival to doing the thing in it: "open reminders settings" opens the card.)
   const APP = { trivia: 'worldtrivia', map: 'world', 'law-status': 'lawschool', 'law-add': 'lawschool', timer: 'clock', 'timer-cancel': 'clock', stopwatch: 'clock', calc: 'calculator', grocery: 'notes', note: 'notes', fill: 'garage', reminders: 'settings', settings: 'settings', bill: 'bills', focus: 'focus', meal: 'meals' };

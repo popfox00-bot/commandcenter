@@ -25,7 +25,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
-test('Admin on Home: Storage (the Vault) or Apps (Socials\' accounts), each asking its own password; the open Vault shows your round picture; league badges on game cards', async () => {
+test('Admin on Home: only the Vault\'s password asked, then the Vault; Private Socials in it (its own password, VSCO beside it); Socials is the sports news; the open Vault shows your round picture; league badges on game cards', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -37,14 +37,29 @@ test('Admin on Home: Storage (the Vault) or Apps (Socials\' accounts), each aski
   const off = page.locator('#offline-note'); assert.equal(await off.isHidden(), true);
   await context.setOffline(true); await off.waitFor(); assert.match(await off.textContent(), /Offline: everything on this phone still works/);
   await context.setOffline(false); await off.waitFor({ state: 'hidden' });
-  // Admin → Storage: the Vault, asking for its password.
+  // Admin: the Vault's password asked, nothing else said; wrong refused, right opens the Vault.
+  await page.evaluate(async () => { const l = await import('./lib/hidden-lock.js'); await l.setPassword('vault42'); l.lock(); });
   const admin = page.getByRole('button', { name: 'Admin' }); await admin.click();
-  const dlg = page.getByRole('dialog', { name: 'Admin' }); await dlg.getByRole('link', { name: /Storage/ }).click();
-  await page.waitForURL(/#\/hidden$/); await page.locator('.vault-shut .hid-pw').first().waitFor();
+  const dlg = page.getByRole('dialog', { name: 'Admin' }); await dlg.getByLabel('Admin password').waitFor();
+  assert.equal(await dlg.locator('h1, h2, h3, p:not(.admin-err)').count(), 0, 'no heading or explanation');
+  assert.equal(await dlg.getByRole('link').count(), 0, 'no choices');
+  await dlg.getByLabel('Admin password').fill('nope'); await dlg.getByRole('button', { name: 'Open' }).click();
+  await dlg.getByText('Wrong password.').waitFor();
+  await dlg.getByLabel('Admin password').fill('vault42'); await dlg.getByRole('button', { name: 'Open' }).click();
+  await page.waitForURL(/#\/hidden$/); await page.locator('.vault-open').waitFor();
   assert.equal(await admin.isHidden(), true, 'only on Home');
-  // Admin → Apps: Socials' accounts, asking Socials' password.
-  await page.goto(`${origin}${BASE}index.html#/`); await admin.click(); await page.getByRole('dialog', { name: 'Admin' }).getByRole('link', { name: /Apps/ }).click();
-  await page.waitForURL(/#\/socials\/admin$/); await page.locator('.so-input[type="password"]').first().waitFor();
+  // In the Vault: Private Socials, asking Socials' own password; VSCO switched to at its top.
+  await page.locator('.vault-case[data-app="privatesocials"]').click(); await page.waitForURL(/#\/privatesocials$/);
+  await page.locator('.so-input[type="password"]').first().waitFor();
+  await page.getByRole('tab', { name: '◯ VSCO' }).click(); await page.getByLabel('VSCO username').waitFor();
+  await page.getByRole('tab', { name: '📸 Socials' }).click(); await page.locator('.so-input[type="password"]').first().waitFor();
+  // Socials, from Home: the sports news only (no Admin, no VSCO in its settings).
+  await page.goto(`${origin}${BASE}index.html#/socials`); await page.locator('.sp-top').waitFor();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  assert.equal(await page.locator('.sp-sheet').getByRole('button', { name: /Admin/ }).count(), 0);
+  assert.equal(await page.locator('.sp-sheet').getByRole('radio', { name: /VSCO/ }).count(), 0);
+  // Old links to Socials' accounts go to Private Socials.
+  await page.goto(`${origin}${BASE}index.html#/socials/admin`); await page.waitForURL(/#\/privatesocials$/);
   // The open Vault: the door swung aside, a place for a picture; one chosen shows in the round doorway.
   await page.evaluate(() => sessionStorage.setItem('cc.hidden.open', '1'));
   await page.goto(`${origin}${BASE}index.html#/hidden`); await page.locator('.vault-open .vault-hole-empty').waitFor();

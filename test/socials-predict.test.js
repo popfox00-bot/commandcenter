@@ -242,7 +242,7 @@ test('an account\'s own voice and what it\'s into: chosen in its profile (else i
   assert.ok(out.every((c) => !/^[A-Z]/.test(c)), `chill: ${out.join(' | ')}`);
   // Home-screen shortcuts in the manifest.
   const m = JSON.parse(await readFile(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8'));
-  assert.deepEqual(m.shortcuts.map((x) => x.url), ['./#/socials/new', './#/socials/inbox', './#/saved/search', './#/saved/scan']);
+  assert.deepEqual(m.shortcuts.map((x) => x.url), ['./#/privatesocials/new', './#/privatesocials/inbox', './#/saved/search', './#/saved/scan']);
 });
 
 test('read aloud: text made sayable, cut into pieces (the first short), each account its own voice (chosen, natural when ready, else this phone\'s), kept', async () => {

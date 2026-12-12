@@ -1,9 +1,9 @@
-// Socials' VSCO front: chosen instead of the Sports front in ⚙ Settings (Front: Sports or VSCO). A quiet,
+// Private Socials' VSCO view (in the Vault: the switch at its top, Socials or VSCO). A quiet,
 // black-and-white look. Type a VSCO username (or paste a vsco.co link) and it's kept as one of your accounts here,
 // permanently (as Socials keeps its accounts), and opened on VSCO's own site in a new tab. The accounts are a list,
 // each with its own page: a name and a note of yours, a picture of yours (cropped round in the photo editor), Open
 // on VSCO, Edit and Remove. Nothing is fetched or saved from VSCO; the accounts stay on this device (and in the
-// extras backup). Its ⚙ holds the front switch and Admin.
+// extras backup).
 
 import { el, fill, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
@@ -36,8 +36,8 @@ export function addAccount(list, name, now = Date.now()) {
   return had ? list.map((x) => (x.name === name ? { ...x, opened: now } : x)) : [{ name, label: '', note: '', added: now, opened: now }, ...list];
 }
 
-/** The VSCO front in `host`; `onAdmin()` when Admin is chosen, `onFront(id)` when the front is switched. → cleanup. */
-export function vscoFront(host, { onAdmin, onFront }) {
+/** The VSCO view in `host` (`onAdmin()`, `onFront(id)`: an Admin button and a front switch in its ⚙, where given). → cleanup. */
+export function vscoFront(host, { onAdmin = null, onFront = null } = {}) {
   document.body.classList.add('socials-vsco');
   let list = readAccounts(); let view = { name: 'list' }; let alive = true;
   const keep = () => store.set(LIST_KEY, JSON.stringify(list));
@@ -123,8 +123,8 @@ export function vscoFront(host, { onAdmin, onFront }) {
   function openSheet() {
     fill(sheet, el('div', { class: 'sp-sheet-card' },
       el('div', { class: 'sp-sheet-head' }, el('strong', { text: 'Settings' }), el('button', { type: 'button', class: 'sp-icon', 'aria-label': 'Close', text: '✕', onclick: () => { sheet.hidden = true; } })),
-      el('button', { type: 'button', class: 'btn block sp-admin sp-admin-top', text: '🔐 Admin', onclick: () => { sheet.hidden = true; onAdmin(); } }),
-      frontSwitch('vsco', (id) => { sheet.hidden = true; onFront(id); }),
+      onAdmin ? el('button', { type: 'button', class: 'btn block sp-admin sp-admin-top', text: '🔐 Admin', onclick: () => { sheet.hidden = true; onAdmin(); } }) : null,
+      onFront ? frontSwitch('vsco', (id) => { sheet.hidden = true; onFront(id); }) : null,
       el('p', { class: 'small muted', text: 'VSCO profiles open on VSCO\'s own site. Nothing is downloaded from VSCO; your accounts here (names, notes, pictures you choose) are kept on this device and in the extras backup.' })));
     sheet.hidden = false;
   }

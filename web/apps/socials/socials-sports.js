@@ -1,8 +1,8 @@
-// Socials' Sports front: what Socials opens to. A feed of posts made from NBA, NFL, MLB, NHL and college
+// Socials: the sports news (what the Socials app is; its accounts are Private Socials, in the Vault). A feed of posts made from NBA, NFL, MLB, NHL and college
 // football games as they happen and end (socials-sports-core.js): each a card in the two teams' colors with
 // the score, final or live, the stat leaders and a caption; filtered by league; refreshed by itself (every
 // minute while a game is on, else every few minutes) and on ↻, and kept for offline. Its ⚙ settings choose
-// the leagues, the front (Sports or VSCO) and hold Admin. 📍 Area shows one city's teams in every league (Denver: the Broncos, Nuggets,
+// the leagues and the player stats shown. 📍 Area shows one city's teams in every league (Denver: the Broncos, Nuggets,
 // Avalanche, Rockies, CU Buffs…).
 
 import { el, fill, store } from '../../lib/dom.js';
@@ -18,7 +18,7 @@ const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 
 const countLabel = (n) => (n >= 10000 ? `${(n / 1000).toFixed(0)}K` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
 
 /** The Sports front in `host`; `onAdmin()` when Admin is chosen, `onFront(id)` when the front is switched. Returns its cleanup. */
-export function sportsFront(host, { onAdmin, onFront }) {
+export function sportsFront(host, { onAdmin = null, onFront = null } = {}) {
   const kept = store.json(FEED_KEY, null) ?? { at: 0, feed: {} };
   let feed = kept.feed ?? {}; let at = kept.at ?? 0;
   const prefs = { league: 'all', off: [], area: '', ...store.json(PREFS_KEY, {}) }; prefs.mins = { ...DEFAULT_MINS, ...(prefs.mins ?? {}) };
@@ -163,7 +163,7 @@ export function sportsFront(host, { onAdmin, onFront }) {
     });
     fill(sheet, el('div', { class: 'sp-sheet-card' },
       el('div', { class: 'sp-sheet-head' }, el('strong', { text: 'Settings' }), el('button', { type: 'button', class: 'sp-icon', 'aria-label': 'Close', text: '✕', onclick: () => { sheet.hidden = true; } })),
-      el('button', { type: 'button', class: 'btn block sp-admin sp-admin-top', text: '🔐 Admin', onclick: () => { sheet.hidden = true; onAdmin(); } }),
+      onAdmin ? el('button', { type: 'button', class: 'btn block sp-admin sp-admin-top', text: '🔐 Admin', onclick: () => { sheet.hidden = true; onAdmin(); } }) : null,
       onFront ? frontSwitch('sports', (id) => { sheet.hidden = true; onFront(id); }) : null,
       el('h3', { class: 'sp-sheet-h', text: 'Leagues in your feed' }), el('div', { class: 'sp-toggles' }, toggles),
       el('h3', { class: 'sp-sheet-h', text: 'Player stats: the least to show' }),

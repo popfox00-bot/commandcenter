@@ -4,7 +4,7 @@
 // phone. Hidden while typing (the keyboard's up), and under anything full screen.
 //
 // It can be tucked away: a small Command logo at the bottom left opens it, and closes it again. Each app keeps
-// its own choice (tap the logo in it, or Settings → Dock → Show the Dock in…); Socials starts tucked away.
+// its own choice (tap the logo in it, or Settings → Dock → Show the Dock in…); Private Socials starts tucked away.
 
 import { appIcon } from './icon.js';
 import { el, store } from './dom.js';
@@ -12,7 +12,7 @@ import { el, store } from './dom.js';
 export const DOCK_KEY = 'cc.dock';
 export const DOCK_MODE_KEY = 'cc.dock.mode';
 /** The apps whose Dock starts tucked away (behind the logo). */
-export const DEFAULT_TUCKED = ['socials'];
+export const DEFAULT_TUCKED = ['privatesocials'];
 
 /** Whether the Dock is tucked away (just the logo) in an app ('' : the home screen). */
 export function dockTucked(appId, saved = store.json(DOCK_MODE_KEY, {})) {

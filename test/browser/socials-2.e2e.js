@@ -11,10 +11,10 @@ test('Socials: accounts, a post, following, the feed, likes and comments, kept a
   await page.route('https://site.api.espn.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"events":[]}' }));
   await page.goto(`${kit.origin}${BASE}index.html`);
   await page.locator('.app-name', { hasText: 'Socials' }).click();
-  // It opens to its Sports front; the accounts are behind ⚙ → Admin.
+  // Socials is the sports news; the accounts are Private Socials, in the Vault (open here: socials-kit.js).
   await page.locator('.sp-feed').waitFor();
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Admin' }).click();
+  await page.evaluate(() => { location.hash = '#/hidden'; }); await page.locator('.vault-case[data-app="privatesocials"]').click();
+  await page.waitForURL(/#\/privatesocials$/);
   // Its own password, set the first time.
   await page.getByLabel('Password', { exact: true }).fill('heron42');
   await page.getByLabel('Password again').fill('heron42');
@@ -59,9 +59,7 @@ test('Socials: accounts, a post, following, the feed, likes and comments, kept a
   await page.waitForFunction(() => new Promise((res) => { const r = indexedDB.open('command-center'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('cc.socials'); g.onsuccess = () => res(!!g.result?.posts?.some((p) => p.comments.some((c) => c.text === 'Gorgeous!'))); g.onerror = () => res(false); }; r.onerror = () => res(false); }));
   // A reload: the accounts, who follows whom, the post, its like and comment all still there.
   await page.reload();
-  // (The Sports front again; ⚙ → Admin; asked for the password again: a wrong one refused, the right one opens it.)
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Admin' }).click();
+  // (Private Socials again, after the reload: asked for Socials' password again: a wrong one refused, the right one opens it.)
   await page.getByLabel('Password', { exact: true }).fill('nope');
   await page.getByRole('button', { name: 'Open' }).click();
   await page.getByText('Wrong password.').waitFor();
@@ -249,7 +247,7 @@ test('Socials: Tag and Collab folded and alphabetical, collab tags too; # Commun
   await page.close();
 });
 
-test('Socials opens to its Sports front: games as posts in team colors (final, live), filtered by league, updated as games go on; Admin leads to the accounts', async () => {
+test('Socials is the sports news: games as posts in team colors (final, live), filtered by league, updated as games go on; no Admin in it', async () => {
   const page = await kit.browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const team = (abbr, name, short, color, alt) => ({ abbreviation: abbr, displayName: name, shortDisplayName: short, color, alternateColor: alt });
@@ -296,11 +294,10 @@ test('Socials opens to its Sports front: games as posts in team colors (final, l
   // Like.
   await nba.getByRole('button', { name: 'Like' }).click();
   assert.equal(await nba.getByRole('button', { name: 'Unlike' }).count(), 1);
-  // ⚙ → Admin: Socials' own password, then the accounts.
+  // ⚙: the leagues and stats; no Admin (the accounts are Private Socials, in the Vault) and no front switch.
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Admin' }).click();
-  await page.getByLabel('Password', { exact: true }).waitFor();
-  assert.equal(await page.locator('.sp-feed').count(), 0, 'the front gone');
+  assert.equal(await page.locator('.sp-sheet').getByRole('button', { name: /Admin/ }).count(), 0);
+  assert.equal(await page.locator('.sp-sheet').getByRole('radio').count(), 0);
   assert.deepEqual(errors, []);
   await page.close();
 });

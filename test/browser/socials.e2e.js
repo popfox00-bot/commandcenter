@@ -254,8 +254,8 @@ test('Socials\' Sports front: a nationally televised NFL game coming up (📺 Pr
   assert.ok(await who.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis'), 'the whole name shows');
   // Settings: receiving yards at least 70: Kelce's 64 out, Sutton's 98 still in.
   await page.getByRole('button', { name: 'Settings' }).click();
-  // (Admin first in the settings; rebounds, stocks and 3-pointers among the minimums.)
-  assert.equal(await page.locator('.sp-sheet-card > :nth-child(2)').textContent(), '🔐 Admin');
+  // (No Admin in the settings (the accounts are Private Socials, in the Vault); rebounds, stocks and 3-pointers among the minimums.)
+  assert.equal(await page.locator('.sp-sheet-card').getByRole('button', { name: /Admin/ }).count(), 0);
   for (const l of ['rebounds', 'stocks (steals + blocks)', '3-pointers made']) assert.equal(await page.getByLabel(`Least ${l} to show`).count(), 1, l);
   await page.getByLabel('Least receiving yards to show').fill('70'); await page.getByLabel('Least receiving yards to show').dispatchEvent('change');
   await page.getByRole('button', { name: 'Close' }).click();

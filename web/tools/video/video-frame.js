@@ -199,7 +199,7 @@ function socialsPostBox(r, o) {
       try {
         await toSocialsDraft(r.blob, r.name, who.value, cap.value);
         const h = accts.find((a) => a.id === who.value)?.handle;
-        fill(note, `✓ A draft on @${h} in Socials, waiting for you to share it. `, el('a', { href: '#/socials', text: 'Open Socials' }));
+        fill(note, `✓ A draft on @${h} in Socials, waiting for you to share it. `, el('a', { href: '#/privatesocials', text: 'Open Private Socials' }));
       } catch (e) { note.textContent = e.message === 'Socials is locked.' ? 'Socials is locked: open it once (its password), then tap again.' : `It couldn't be put in Socials: ${e.message}`; btn.disabled = false; }
     } });
     fill(box, el('strong', { text: '📤 Post it in Socials' }), el('div', { class: 'vid-topost-row' }, who, cap, btn), note);

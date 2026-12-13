@@ -3002,7 +3002,7 @@ web/                        PWA (no build step): app.js shell (home screen, apps
 apps-script/saved-files.gs  Google Apps Script for Saved Files (pasted into your spreadsheet)
 index.html                  Redirects the GitHub Pages root to web/
 test/                       node:test suites; test/browser/ = Playwright tests for the tools
-.github/workflows/          cc-scheduled, cc-dispatch, cc-ci (tests + secret scan), cc-pages,
+.github/workflows/          cc-scheduled, cc-dispatch, cc-ci (tests + secret scan; the browser tests in 4 parts side by side; on PRs and main, once per push, an older run cancelled by a newer), cc-pages,
                             cc-try (dry-run jobs against the live sources, no secrets)
 scripts/                    secret scan, git hook installer, icon renderer, failure alert
 ```

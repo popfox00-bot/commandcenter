@@ -2691,7 +2691,10 @@ measuring, the Nether and End (without terrain there: the generator's Nether and
 experimental structure suggestions learnt from your finds (Overworld villages, outposts, monuments, mansions and
 temples, checked against the biomes; Nether bastions and fortresses; End Cities), Bedrock slime chunks, a portal
 planner; optional sync through its own Apps Script) as its own page, with a **‹ Minecraft**
-link at the bottom left. `web/apps/worldatlas/` is the build of the `minecraft` repository (`npm ci && npm run
+link at the bottom left. In a narrow or split-screen window (beside the game on the same screen) it adapts: the side
+panel takes at most 42% of the width below 1,100px; below 760px it's a half-height sheet from the bottom (⤢ taller,
+⤡ back); a tap on the map or Esc closes it, and the readout and zoom stay in sight above it. The Overworld, Nether
+and End tabs each keep their own colour (green, red, purple) whichever is shown. `web/apps/worldatlas/` is the build of the `minecraft` repository (`npm ci && npm run
 build`, its `dist/`), with the Home link and a phone layout (`cc-frame.css`: bigger buttons, the tools in one row,
 every text box at 16px so iPhone Safari doesn't zoom in; the viewport's `maximum-scale=1`; the readout (the
 coordinates) above ‹ Minecraft, on a computer too) and Command Center's icon added; Command Center's

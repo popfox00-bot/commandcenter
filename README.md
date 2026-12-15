@@ -2696,7 +2696,12 @@ panel takes at most 42% of the width below 1,100px; below 760px it's a half-heig
 ⤡ back); a tap on the map or Esc closes it, and the readout and zoom stay in sight above it. The Overworld, Nether
 and End tabs each keep their own colour (green, red, purple) whichever is shown. One **Search** button holds both
 searches (a Biomes / Structures switch at the top of its panel). Every tab, panel title and section heading has an
-icon, and buttons are solid and rimmed so they stand out from the panel. `web/apps/worldatlas/` is the build of the `minecraft` repository (`npm ci && npm run
+icon, and buttons are solid and rimmed so they stand out from the panel. **Measure** (the ruler) is a menu of Measure between two
+points and Convert (Overworld ⇄ Nether); a measurement can be saved or deleted, kept only in that browser tab for 3
+hours at most, never in the world's data, so never in its Saved Files backup. **Tools** (the wrench) has the portal
+planner and slime chunks. A **Spawner**'s type (Overworld mobs or trial spawner; in the Nether Blaze, chosen at first,
+or Magma Cube) and an **End City**'s houses and End ship are part of a marker, and its name is made from them ("Blaze
+Spawner", "End City · 2 Houses · with Ship"; a repeat gets " (1)") until you type your own. `web/apps/worldatlas/` is the build of the `minecraft` repository (`npm ci && npm run
 build`, its `dist/`), with the Home link and a phone layout (`cc-frame.css`: bigger buttons, the tools in one row,
 every text box at 16px so iPhone Safari doesn't zoom in; the viewport's `maximum-scale=1`; the readout (the
 coordinates) above ‹ Minecraft, on a computer too) and Command Center's icon added; Command Center's

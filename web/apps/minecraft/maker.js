@@ -6,6 +6,7 @@
 // (pixel-editor.js, with a Gradient pen for shading). What you make goes into a texture pack you name: as many packs
 // as you like, each kept on this phone to edit later and built into a pack (Java .zip or Bedrock .mcpack).
 // maker-core.js has the rules.
+import { task } from '../../lib/progress.js';
 import { el, fill } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { icon } from '../../lib/icon.js';
@@ -119,14 +120,16 @@ export function makerView({ edition }) {
   async function savedApi() { const lib = await sfLib(); const api = lib.connectedSecure(); if (!api) throw new Error('Set up Saved Files first (Files → Saved Files).'); return { lib, api }; }
   async function backUp() {
     const p = pack(); if (!p.made.length) { packNote = 'Nothing in this pack to back up yet.'; draw(); return; }
-    packNote = 'Backing up…'; draw();
+    packNote = 'Backing up…'; draw(); const t = task(`Backing up "${p.name}" to Saved Files`, { total: p.made.length + 1 });
     try {
       const { lib, api } = await savedApi();
-      const made = []; for (const m of p.made) made.push({ ...m, photo: { type: m.photo.type, b64: await lib.toBase64(new Blob([m.photo.buf], { type: m.photo.type })) } });
+      const made = []; for (const [i, m] of p.made.entries()) { t.step(i, `Packing texture ${i + 1} of ${p.made.length}`); made.push({ ...m, photo: { type: m.photo.type, b64: await lib.toBase64(new Blob([m.photo.buf], { type: m.photo.type })) } }); }
+      t.step(p.made.length, 'Sending it…');
       const file = new File([JSON.stringify({ format: BACKUP_FORMAT, version: 1, name: p.name, at: Date.now(), made })], backupName(p), { type: 'application/json' });
       await api.upload(file, 'Minecraft', BACKUP_FOLDER);
       packNote = `☁️ "${p.name}" backed up to Saved Files (${BACKUP_FOLDER}), ${p.made.length} texture${p.made.length === 1 ? '' : 's'}.`;
-    } catch (e) { packNote = `Couldn't back it up: ${e?.message ?? e}`; }
+      t.done(`"${p.name}" backed up to Saved Files`);
+    } catch (e) { t.fail(e); packNote = `Couldn't back it up: ${e?.message ?? e}`; }
     draw();
   }
   async function findBackups() {
@@ -139,7 +142,7 @@ export function makerView({ edition }) {
     draw();
   }
   async function restoreBackup(f) {
-    packNote = `Restoring ${f.name}…`; draw();
+    packNote = `Restoring ${f.name}…`; draw(); const t = task('Restoring a texture pack from Saved Files');
     try {
       const data = JSON.parse(await (await f.api.download(f.id)).text());
       if (data?.format !== BACKUP_FORMAT || !Array.isArray(data.made)) throw new Error('That isn\'t a texture pack backup.');
@@ -147,11 +150,12 @@ export function makerView({ edition }) {
       for (const m of made) { m.photo.buf = await f.lib.fromBase64(m.photo.b64, m.photo.type).arrayBuffer(); delete m.photo.b64; }
       const name = String(data.name ?? f.name.replace(/\.ccpack\.json$/i, '')).slice(0, 40);
       let p = packs.find((x) => x.name.toLowerCase() === name.toLowerCase());
-      if (p && !confirm(`Replace "${p.name}" (${p.made.length} texture${p.made.length === 1 ? '' : 's'}) with this backup (${made.length})?`)) { packNote = ''; draw(); return; }
+      if (p && !confirm(`Replace "${p.name}" (${p.made.length} texture${p.made.length === 1 ? '' : 's'}) with this backup (${made.length})?`)) { t.fail('Not restored'); packNote = ''; draw(); return; }
       if (!p) { p = { id: newPackId(), name, made: [], at: Date.now() }; packs.push(p); }
       p.made = made; switchTo(p.id); restoring = null; pick = null; draft = null; await keep();
       packNote = `⬇ Restored "${name}": ${made.length} texture${made.length === 1 ? '' : 's'}.`;
-    } catch (e) { packNote = `Couldn't restore it: ${e?.message ?? e}`; }
+      t.done(`Restored "${name}"`);
+    } catch (e) { t.fail(e); packNote = `Couldn't restore it: ${e?.message ?? e}`; }
     draw();
   }
   function packBar() {

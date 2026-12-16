@@ -10,6 +10,7 @@ import { linkables, noteLinks, backlinks, mentions } from '../../lib/links-core.
 import { record } from '../../lib/activity-mod.js';
 import { css, el, about, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
+import { task } from '../../lib/progress.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes } from '../../lib/files.js';
 import { makeNotesLock, sealJSON, openJSON, sealBlob, openBlob } from './notes-lock.js';
@@ -501,14 +502,17 @@ export function mount(host) {
       return { lib, api };
     }
     const say = (t) => { backupMsg = t; const p = pane.querySelector('.nt-backup-msg'); if (p) p.textContent = t; };
+    // (Each also a card in the work panel, lib/progress.js: how far, then ✓ or what went wrong.)
+    const tracked = (t) => (text, i, n) => { say(text); if (n) t.step(i, text, n); else t.detail(text); };
     async function backUpNotes() {
-      say('Backing up…');
+      say('Backing up…'); const t = task('Backing up your notes to Saved Files');
       try {
         clearTimeout(saveTimer); await saveNow();
         const { lib, api } = await savedApi(); const b = await import('./notes-backup.js');
-        const r = await b.backUpNotes({ idb, notesKey: NOTES_KEY, lockRecord: lock.record(), api, lib, onProgress: say });
+        const r = await b.backUpNotes({ idb, notesKey: NOTES_KEY, lockRecord: lock.record(), api, lib, onProgress: tracked(t) });
+        t.done(`Backed up ${r.notes} note${r.notes === 1 ? '' : 's'} to Saved Files`);
         say(`☁️ Backed up ${r.notes} note${r.notes === 1 ? '' : 's'} and ${r.records} photo${r.records === 1 ? '' : 's'}, memo${r.records === 1 ? '' : 's'} and file${r.records === 1 ? '' : 's'} to Saved Files (${b.BACKUP_FOLDER}).${r.skipped.length ? ` ${r.skipped.length} too big for Saved Files (25 MB) left out.` : ''}`);
-      } catch (e) { say(`Couldn't back up: ${e?.message ?? e}`); }
+      } catch (e) { t.fail(e); say(`Couldn't back up: ${e?.message ?? e}`); }
     }
     async function restoreNotes() {
       say('Looking in Saved Files…');
@@ -518,7 +522,9 @@ export function mount(host) {
         const found = await b.findBackup({ api, lib }); if (!found) { say(`No Notes backup in Saved Files (${b.BACKUP_FOLDER}) yet.`); return; }
         const when = new Date(found.index.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
         if (!confirm(`Restore the Notes backup from ${when} (${found.index.notes.length} notes)? Notes here stay; a note in both keeps its newer copy.`)) { say(''); return; }
-        const r = await b.restoreNotes({ found, idb, notesKey: NOTES_KEY, lock, api, lib, askPassword: (why) => prompt(why), onProgress: say });
+        const t = task('Restoring your notes from Saved Files');
+        let r; try { r = await b.restoreNotes({ found, idb, notesKey: NOTES_KEY, lock, api, lib, askPassword: (why) => prompt(why), onProgress: tracked(t) }); } catch (e) { t.fail(e); throw e; }
+        t.done(`Restored ${r.notes} note${r.notes === 1 ? '' : 's'}`);
         open = null; loaded = false; await load(); render();
         say(`⬇ Restored ${r.notes} note${r.notes === 1 ? '' : 's'} and ${r.records} photo${r.records === 1 ? '' : 's'}, memo${r.records === 1 ? '' : 's'} and file${r.records === 1 ? '' : 's'}.${r.adopted ? ' Encrypted ones open with the backup\'s Notes password (🔒 Unlock).' : ''}`);
       } catch (e) { say(`Couldn't restore: ${e?.message ?? e}`); }

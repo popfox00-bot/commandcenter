@@ -6,6 +6,7 @@ import { renderEdited, loadFullRenderer } from './render-file.js';
 import { AUTO_CROP_DEFAULTS, detectAutoCrop, detectPills } from './autocrop.js';
 import { mountBatch, barColorsPicker } from './batch.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes, renameExt } from '../../lib/files.js';
+import { task } from '../../lib/progress.js';
 import { Renderer } from './renderer.js';
 import { ADJUSTMENTS, FILTERS, RATIOS, defaultState, normalizeState, createHistory, autoAdjust, isDefault } from './state.js';
 import { FULL_CROP, orientedSize, outputPixelSize, outputToSource, apply, cropForRatio, dragCrop, rotateClockwise, flipHorizontal } from './geometry.js';
@@ -1162,11 +1163,14 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   async function runAutoCrop(btn, note) {
     btn.disabled = true;
     note.textContent = 'Looking for the post…';
+    const t = task('Auto-Crop', { detail: 'Looking for the post…' });
     let r;
     try {
       // Full resolution, so no sliver of the bar is left at export.
       r = await loadFullRenderer(file);
+      t.progress(0.4, 'Finding its edges…');
       const found = detectAutoCrop(r, state(), { colors: [...prefs.autoCropColors] });
+      t.done(found.crop ? (found.sure ? 'Cropped to the post' : 'Crop found: check it') : 'No post found: left as it was');
       autoCropNote = found.sure ? found.note : found.crop ? `${found.note}: drag the handles, then switch back` : found.note;
       note.textContent = autoCropNote;
       // Overlay icons filled in (or none any more): part of the same undo step as the crop.
@@ -1179,6 +1183,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       } else if (found.crop) commit({ ...next, crop: found.crop, ratio: 'free' });
       else { commit(next); renderPanel(); }
     } catch (err) {
+      t.fail(err);
       autoCropNote = `Auto-Crop failed: ${err.message}`;
       note.textContent = autoCropNote;
       renderPanel();
@@ -1188,13 +1193,14 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   /** Remove Pills on its own: the counter pill and the tag/sound buttons filled in, no crop (one undo step). */
   async function runRemovePills(btn, note) {
     btn.disabled = true; note.textContent = 'Looking for pills and buttons…';
+    const t = task('Remove Pills', { detail: 'Looking for pills and buttons…' });
     let r;
     try {
       r = await loadFullRenderer(file);
       const found = detectPills(r, state());
-      note.textContent = found.note;
+      note.textContent = found.note; t.done(found.patches.length ? `Removed ${found.patches.length} pill${found.patches.length === 1 ? '' : 's'} and button${found.patches.length === 1 ? '' : 's'}` : 'No pills or buttons found');
       if (found.patches.length) commit({ ...state(), patches: found.patches }); else renderPanel();
-    } catch (err) { note.textContent = `Remove Pills failed: ${err.message}`; renderPanel(); } finally { r?.destroy(); btn.disabled = false; }
+    } catch (err) { t.fail(err); note.textContent = `Remove Pills failed: ${err.message}`; renderPanel(); } finally { r?.destroy(); btn.disabled = false; }
   }
 
   function markupPanel() {
@@ -1784,9 +1790,12 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       shareBtn.disabled = saveBtn.disabled = true;
       qualityRow.hidden = prefs.exportType === 'image/png';
       status.textContent = 'Preparing…';
+      const t = task('Preparing your photo to save', { detail: full ? 'Encoding…' : 'Rendering at full size…' });
       try {
         full ??= await renderFull();
+        t.progress(0.6, 'Encoding…');
         const b = await encodeCanvas(full, prefs.exportType, prefs.exportQuality);
+        t.done(`Ready to save · ${formatBytes(b.size)}`);
         if (my !== token) return;
         blob = b;
         const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[prefs.exportType];
@@ -1799,6 +1808,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
         shareBtn.disabled = false;
         shareBtn.onclick = () => shareFiles([f], name).catch((e) => { status.textContent = e.message; });
       } catch (err) {
+        t.fail(err);
         if (my === token) status.textContent = `Could not export: ${err.message}`;
       }
     }

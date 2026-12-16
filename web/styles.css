@@ -1496,3 +1496,60 @@ body.in-app .icon-btn { min-width: 40px; min-height: 40px; }
   .home-cat .app-name { font-size: .72rem; }
   .home-cat-title { margin-left: 10px; margin-right: 10px; }
 }
+/* ---------- Saved pill and the work panel (lib/progress-ui.js) ---------- */
+/* The pill: what's become of your changes, in the top bar of every screen. Colour, a glyph and words together. */
+.save-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .78rem; font-weight: 650; white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s; }
+.save-pill + .assist-btn { margin-left: 6px; }
+.save-pill-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: .7rem; font-weight: 800; line-height: 1; color: #fff; background: var(--muted); flex: none; }
+.save-pill.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+.save-pill.ok .save-pill-dot { background: var(--ok); }
+.save-pill.busy .save-pill-dot { background: transparent; border: 2px solid color-mix(in srgb, var(--run) 30%, transparent); border-top-color: var(--run); box-sizing: border-box; animation: cc-spin .8s linear infinite; }
+.save-pill.busy { border-color: color-mix(in srgb, var(--run) 45%, var(--border)); }
+.save-pill.bad { border-color: var(--bad); background: var(--bad-bg); }
+.save-pill.bad .save-pill-dot { background: var(--bad); }
+.save-pill.cloud.ok .save-pill-text::before { content: '☁ '; }
+.save-pill-time { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.save-pill.pop .save-pill-dot { animation: cc-pop .35s ease-out; }
+@media (max-width: 520px) { .save-pill-time { display: none; } }
+@media (max-width: 380px) { .save-pill-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .save-pill { padding: 0 6px; } }
+@keyframes cc-spin { to { transform: rotate(360deg); } }
+@keyframes cc-pop { 0% { transform: scale(.6); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.save-pop { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top) + 58px); right: max(10px, env(safe-area-inset-right)); width: min(360px, calc(100vw - 20px)); box-sizing: border-box; display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / .22); }
+.save-pop[hidden] { display: none; }
+.save-pop-top { display: flex; align-items: center; justify-content: space-between; }
+.save-pop-row, .save-pop-done { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.save-pop-done { grid-template-columns: 22px minmax(0, 1fr) auto; font-size: .85rem; padding: 4px 0; border-top: 1px solid var(--border); }
+.save-pop-body { display: grid; gap: 2px; }
+.save-pop-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-weight: 800; font-size: .8rem; }
+.save-pop-row.bad .save-pop-icon, .save-pop-done.bad .save-pop-icon { background: var(--bad-bg); color: var(--bad); }
+.save-pop-row.muted-row .save-pop-icon { background: var(--idle-bg); color: var(--text); }
+.save-pop-head { margin: 4px 0 0; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+/* The work panel: a card a job, above the Dock. */
+.cc-work { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h, 0px) + 12px + env(safe-area-inset-bottom)); width: min(440px, calc(100vw - 24px)); display: grid; gap: 8px; pointer-events: none; }
+body:not(.has-dock) .cc-work { bottom: calc(16px + env(safe-area-inset-bottom)); }
+.cc-task { pointer-events: auto; display: grid; gap: 8px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 10px 28px rgb(0 0 0 / .2); transform: translateY(12px); opacity: 0; transition: transform .22s ease, opacity .22s ease, border-color .2s; }
+.cc-task.in { transform: none; opacity: 1; }
+.cc-task.out { transform: translateY(12px); opacity: 0; }
+.cc-task-top { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.cc-task-icon { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .75rem; font-weight: 800; color: #fff; box-sizing: border-box; border: 2.5px solid color-mix(in srgb, var(--run) 25%, transparent); border-top-color: var(--run); animation: cc-spin .8s linear infinite; }
+.cc-task.done .cc-task-icon { animation: cc-pop .35s ease-out; border: 0; background: var(--ok); }
+.cc-task.failed .cc-task-icon { animation: none; border: 0; background: var(--bad); }
+.cc-task.done { border-color: color-mix(in srgb, var(--ok) 55%, var(--border)); }
+.cc-task.failed { border-color: var(--bad); }
+.cc-task-words { display: grid; gap: 1px; min-width: 0; }
+.cc-task-label { font-size: .9rem; overflow-wrap: anywhere; }
+.cc-task-detail { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.cc-task-detail:empty { display: none; }
+.cc-task-pct { font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cc-task-x { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.cc-task-x[hidden] { display: none; }
+.cc-task-bar { position: relative; height: 6px; border-radius: 999px; background: var(--idle-bg); overflow: hidden; }
+.cc-task-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: var(--run); transition: width .3s ease; }
+.cc-task.indeterminate .cc-task-fill { width: 38%; animation: cc-slide 1.15s ease-in-out infinite; }
+.cc-task.done .cc-task-fill { background: var(--ok); }
+.cc-task.failed .cc-task-fill { background: var(--bad); }
+@keyframes cc-slide { from { left: -38%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .save-pill.busy .save-pill-dot, .cc-task-icon { animation: none; border-top-color: color-mix(in srgb, var(--run) 25%, transparent); }
+  .cc-task.indeterminate .cc-task-fill { animation: none; width: 100%; opacity: .5; }
+}

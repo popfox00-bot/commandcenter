@@ -45,7 +45,8 @@ export function newSchool({ name, state }, id = `s${Date.now().toString(36)}`) {
   return { id, name: String(name).trim(), state, lon: null, lat: null, status: 'submitted', notes: '', wiki: null, website: '', image: '', stats: { accept: '', lsat25: '', lsat50: '', lsat75: '', gpa25: '', gpa50: '', gpa75: '' }, deadlines: [], ...SCHOOL_FIELDS };
 }
 // (Added in schema 2: the decision's date, the scholarship (a year), what it would cost you, IP and tech programs.)
-const SCHOOL_FIELDS = { decisionDate: '', scholarship: '', netCost: '', programNotes: '' };
+const SCHOOL_FIELDS = { decisionDate: '', scholarship: '', netCost: '', programNotes: '', rent: '', inState: false };
+// (Added later, no schema change: rent near campus ($ a month, typical, as you found it) and whether you'd pay in-state tuition.)
 // (Dates for the dashboard that aren't one school's: FAFSA, an LSAT retake once you log one.)
 // VERIFY: March 1 is a common school priority date for financial aid, not the federal FAFSA deadline: check each school.
 export const DEFAULT_KEY_DATES = [{ id: 'fafsa', label: 'FAFSA (typical school priority date: check each school)', date: '2027-03-01' }];
@@ -115,6 +116,22 @@ export function compare(schools, abaFor = () => null) {
     .sort((x, y) => (y.scholarship ?? -1) - (x.scholarship ?? -1) || x.school.name.localeCompare(y.school.name));
 }
 /** Where to look up a school's official numbers (its ABA Standard 509 disclosure). */
+/**
+ * What a year there would cost you, for each compared school (rows from `compare`): tuition (in-state when you've
+ * said so, else non-resident, from its ABA 509 numbers), less your scholarship, plus rent near campus for 12 months.
+ * [{ school, tuition, scholarship, rent, rentYear, year, total }] (null where a number isn't known; `total` is
+ * `years` years), the cheapest first and the ones still missing a number last.
+ */
+export function costOfAttendance(rows, { years = 3 } = {}) {
+  return rows.map((r) => {
+    const t = r.tuition ? (r.school.inState ? r.tuition.in : r.tuition.out ?? r.tuition.in) : null;
+    const tuition = Number.isFinite(t) ? t : null; const scholarship = r.scholarship ?? 0; const rent = num(r.school.rent);
+    const rentYear = rent != null ? rent * 12 : null;
+    const year = tuition != null && rentYear != null ? Math.max(0, tuition - scholarship) + rentYear : null;
+    return { school: r.school, tuition, scholarship: r.scholarship, rent, rentYear, year, total: year != null ? year * years : null };
+  }).sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity) || a.school.name.localeCompare(b.school.name));
+}
+
 /**
  * Zillow: homes for rent under $2,000 a month within 2 miles of the school (its map pin, a box 2 miles each way;
  * without a pin, its city). An ordinary https link: on a phone with the Zillow app, tapping it opens the app (Zillow's

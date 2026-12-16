@@ -68,6 +68,18 @@ test('Law School tracker: the first version\'s data upgraded in place (backed up
   assert.deepEqual(await cmp.locator('.law-cmp h3').allTextContents(), ['University of Colorado Law School', 'Yale Law School']);
   assert.match(await cmp.locator('.law-cmp').first().textContent(), /Scholarship \(a year\)\$45,000.*Seat deposit by.*2099/);
   assert.equal(await cmp.getByLabel('University of Colorado Law School IP and tech program notes').inputValue(), 'Silicon Flatirons');
+  // Rent near each school, and what a year costs: tuition − scholarship + 12 months' rent.
+  const coa = () => page.getByRole('table', { name: 'Cost of attendance' });
+  assert.match(await page.locator('.law-coa').textContent(), /Add rent for .*Yale Law School/);
+  await cmp.getByLabel('University of Colorado Law School rent a month').fill('1800'); await cmp.getByLabel('University of Colorado Law School rent a month').press('Tab');
+  await page.waitForFunction(() => /\$21,600 \(\$1,800\/mo\)/.test(document.querySelector('.law-coa-table')?.textContent ?? ''));
+  const coRow = () => coa().getByRole('row', { name: /University of Colorado/ });
+  const tuitionOf = async () => Number((await coRow().locator('td').nth(0).textContent()).replace(/[^\d]/g, ''));
+  const out = await tuitionOf();
+  assert.ok(await page.getByRole('link', { name: 'Zillow: rentals near University of Colorado Law School' }).first().getAttribute('href').then((h) => h.startsWith('https://www.zillow.com/')));
+  await page.getByLabel('University of Colorado Law School: in-state tuition').first().check();
+  await page.waitForFunction(() => /in-state/.test(document.querySelector('.law-coa-table')?.textContent ?? ''));
+  assert.ok(await tuitionOf() < out, 'in-state tuition is less');
   assert.deepEqual(errors, []); await context.close();
 });
 

@@ -3,7 +3,7 @@
 // admitted schools compared.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { migrate, needsMigration, loadTracker, KEY, BACKUP_KEY, SCHEMA, STATUSES, decisions, upcoming, depositOf, setDeposit, compare, tally } from '../web/apps/lawschool/lawschool-core.js';
+import { migrate, needsMigration, loadTracker, KEY, BACKUP_KEY, SCHEMA, STATUSES, decisions, upcoming, depositOf, setDeposit, compare, costOfAttendance, tally } from '../web/apps/lawschool/lawschool-core.js';
 
 const OLD = { schools: [
   { id: 's1', name: 'Yale Law School', state: 'CT', lon: -72.9, lat: 41.3, status: 'accepted', notes: 'visit in April', wiki: { title: 'Yale Law School', extract: 'x', url: 'u' }, website: 'https://law.yale.edu', image: 'data:image/jpeg;base64,AAA', stats: { accept: '5', lsat50: '175' }, aba: 'yale', deadlines: [{ id: 'd1', label: 'Seat deposit', date: '2027-04-15' }, { id: 'd2', label: 'Second deposit', date: '2027-06-01' }] },
@@ -67,4 +67,18 @@ test('the admitted schools compared: biggest scholarship first, tuition from the
   const rows = compare(d.schools, (s) => (s.id === 's2' ? { tuition: 40000, tuitionOut: 60000, city: 'Boulder' } : null));
   assert.deepEqual(rows.map((r) => [r.school.name, r.scholarship, r.netCost, r.place]), [['CU Law', 45000, null, 'Boulder, CO'], ['Yale Law School', 10000, 210000, 'CT']]);
   assert.deepEqual(rows[0].tuition, { in: 40000, out: 60000 }); assert.equal(rows[0].programNotes, 'Silicon Flatirons');
+});
+
+test('cost of attendance: tuition (non-resident unless in-state) less the scholarship plus 12 months\' rent, the cheapest first, missing numbers last', () => {
+  const d = migrate(JSON.parse(JSON.stringify(OLD)));
+  assert.equal(d.schools[0].rent, ''); assert.equal(d.schools[0].inState, false, 'the new fields start empty on old data');
+  d.schools[1].status = 'admitted'; d.schools[1].scholarship = '45,000'; d.schools[1].rent = '$1,800';
+  d.schools[0].scholarship = '10000';
+  const aba = (s) => (s.id === 's2' ? { tuition: 40000, tuitionOut: 60000, city: 'Boulder' } : { tuition: 75000, tuitionOut: 75000, city: 'New Haven' });
+  let cost = costOfAttendance(compare(d.schools, aba));
+  assert.deepEqual(cost.map((c) => [c.school.name, c.tuition, c.rentYear, c.year, c.total]), [['CU Law', 60000, 21600, 15000 + 21600, (15000 + 21600) * 3], ['Yale Law School', 75000, null, null, null]]);
+  d.schools[1].inState = true; d.schools[0].rent = '2400';
+  cost = costOfAttendance(compare(d.schools, aba));
+  assert.deepEqual(cost.map((c) => [c.school.name, c.tuition, c.year]), [['CU Law', 40000, 21600], ['Yale Law School', 75000, 65000 + 28800]]);
+  d.schools[1].scholarship = '90000'; assert.equal(costOfAttendance(compare(d.schools, aba)).find((c) => c.school.name === 'CU Law').year, 21600, 'a scholarship bigger than tuition leaves only the rent');
 });

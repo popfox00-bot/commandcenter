@@ -1987,7 +1987,12 @@ shows the one you're in; each its own address: `#/lawschool`, `#/lawschool/study
   **ABA school** picks another; anything typed over a number is kept); its deadlines; 🌐 website, 📊 509 disclosure and
   Wikipedia. The states are us-atlas's (public domain, US Census Bureau), drawn in Albers USA in `us-states.js`.
 - **Compare**: the admitted schools side by side, the biggest scholarship first: scholarship, your net cost, tuition
-  (ABA 509), seat deposit deadline, place, and IP/tech program notes, each editable there.
+  (ABA 509), seat deposit deadline, place, and IP/tech program notes, each editable there. Above them, **Cost of
+  attendance (a year)**: tuition (non-resident unless you tick "I'd pay in-state tuition") less your scholarship plus
+  12 months of the rent you enter for a typical place near campus (**Rent near campus**, with 🏠 Look on Zillow beside
+  it, also in each school's Decision box), and three years of it; the lowest marked, schools missing a number last
+  (`costOfAttendance` in `lawschool-core.js`; fields `rent` and `inState`). A table on a wide screen, a card a school
+  on a phone.
 - **Data**: `cc.lawschool` = `{ schemaVersion: 2, schools, keyDates }`. Data from the first version is upgraded in place
   on load (`migrate` in `lawschool-core.js`: every field kept, `accepted` → admitted, `pending` → submitted, new fields
   empty), with the first version's data kept once, untouched, under `cc.lawschool.v1-backup`. It runs on every load, so

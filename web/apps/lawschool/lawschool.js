@@ -9,7 +9,7 @@
 import { css, el, fill, store } from '../../lib/dom.js';
 import { WIDTH, HEIGHT, STATES } from './us-states.js';
 import { SCHOOLS as ABA, YEAR as ABA_YEAR } from './aba509.js';
-import { KEY, loadTracker as loadCore, abaMatch, statsFor, STATUSES, statusOf, project, newSchool, tally, decisions, upcoming, depositOf, setDeposit, compare, disclosureSearch, zillowRentals, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
+import { KEY, loadTracker as loadCore, abaMatch, statsFor, STATUSES, statusOf, project, newSchool, tally, decisions, upcoming, depositOf, setDeposit, compare, costOfAttendance, disclosureSearch, zillowRentals, wikiUrls, bestTitle, fromSummary, fromEntity } from './lawschool-core.js';
 import { remindersChanged } from '../../lib/reminders.js';
 import { takeIntent } from '../../lib/intents.js';
 
@@ -137,6 +137,7 @@ function tracker(host) {
     const cell = (sc, key, ph, mode = 'text') => { const i = el('input', { type: 'text', inputmode: mode, value: sc[key] ?? '', placeholder: ph, 'aria-label': `${sc.name} ${key}` }); i.addEventListener('change', () => { sc[key] = i.value.trim(); save(); render(); }); return i; };
     return el('section', { class: 'card law-compare', 'aria-label': 'Admitted schools compared' },
       el('h2', { text: 'Admitted schools' }),
+      costTable(rows),
       el('div', { class: 'law-cmp-list' }, rows.map((r) => el('article', { class: 'law-cmp' },
         el('div', { class: 'card-head' }, el('h3', { text: r.school.name }), el('span', { class: 'small muted', text: r.place })),
         el('div', { class: 'law-facts' },
@@ -147,7 +148,38 @@ function tracker(host) {
         el('div', { class: 'law-cmp-edit' },
           el('label', { class: 'field' }, el('span', { text: 'Scholarship ($ a year)' }), cell(r.school, 'scholarship', 'e.g. 30000', 'decimal')),
           el('label', { class: 'field' }, el('span', { text: 'Net cost ($, your estimate)' }), cell(r.school, 'netCost', 'e.g. 180000', 'decimal'))),
+        rentFields(r.school, r.tuition),
         el('label', { class: 'field' }, el('span', { text: 'IP / tech program notes' }), (() => { const ta = el('textarea', { rows: '2', 'aria-label': `${r.school.name} IP and tech program notes`, placeholder: 'Clinics, journals, centers, faculty…' }); ta.value = r.school.programNotes ?? ''; ta.addEventListener('change', () => { r.school.programNotes = ta.value; save(); }); return ta; })())))));
+  }
+
+  /** Rent near campus ($ a month) with Zillow's rentals around it, and in-state tuition (when the school charges two). */
+  function rentFields(sc, tuition) {
+    const rent = el('input', { type: 'text', inputmode: 'decimal', value: sc.rent ?? '', placeholder: 'e.g. 1650', 'aria-label': `${sc.name} rent a month` });
+    rent.addEventListener('change', () => { sc.rent = rent.value.trim(); save(); render(); });
+    const two = tuition && tuition.out && tuition.out !== tuition.in;
+    const res = two ? el('input', { type: 'checkbox', checked: sc.inState ? true : null, 'aria-label': `${sc.name}: in-state tuition` }) : null;
+    res?.addEventListener('change', () => { sc.inState = res.checked; save(); render(); });
+    return el('div', { class: 'law-rent' },
+      el('label', { class: 'field' }, el('span', { text: 'Rent near campus ($ a month)' }), rent),
+      el('a', { class: 'btn small-btn', href: zillowRentals(sc, abaMatch(sc, ABA)), target: '_blank', rel: 'noopener noreferrer', text: '🏠 Look on Zillow', 'aria-label': `Zillow: rentals near ${sc.name}` }),
+      res ? el('label', { class: 'law-check' }, res, el('span', { text: 'I\'d pay in-state tuition' })) : null);
+  }
+  /** What a year at each admitted school would cost: tuition − scholarship + 12 months' rent, the cheapest first. */
+  function costTable(rows) {
+    const cost = costOfAttendance(rows); const best = cost[0]?.year != null ? cost[0] : null;
+    const missing = cost.filter((c) => c.year == null).map((c) => c.school.name);
+    return el('div', { class: 'law-coa' },
+      el('h3', { class: 'law-sub', text: 'Cost of attendance (a year)' }),
+      el('div', { class: 'law-coa-scroll' }, el('table', { class: 'law-coa-table', 'aria-label': 'Cost of attendance' },
+        el('thead', {}, el('tr', {}, ['School', 'Tuition', 'Scholarship', 'Rent ×12', 'A year', '3 years'].map((h) => el('th', { scope: 'col', text: h })))),
+        el('tbody', {}, cost.map((c) => el('tr', { class: c === best ? 'law-coa-best' : null },
+          el('th', { scope: 'row' }, c.school.name, c === best && cost.filter((x) => x.year != null).length > 1 ? el('span', { class: 'law-coa-tag', text: 'Lowest' }) : null),
+          el('td', { 'data-label': 'Tuition', text: c.tuition != null ? money(c.tuition) + (c.school.inState ? ' in-state' : '') : '—' }),
+          el('td', { 'data-label': 'Scholarship', text: c.scholarship ? `−${money(c.scholarship)}` : '—' }),
+          el('td', { 'data-label': 'Rent ×12', text: c.rentYear != null ? `${money(c.rentYear)} (${money(c.rent)}/mo)` : '—' }),
+          el('td', { 'data-label': 'A year', class: 'law-coa-year' }, el('strong', { text: c.year != null ? money(c.year) : '—' })),
+          el('td', { 'data-label': '3 years', text: c.total != null ? money(c.total) : '—' })))))),
+      el('p', { class: 'small muted', text: `Tuition is the ABA 509 figure (non-resident unless you tick in-state); rent is what you enter for a typical place near campus. Books, fees and living costs besides rent aren't counted.${missing.length ? ` Add rent for ${missing.join(', ')} to see its total.` : ''}` }));
   }
 
   let prefill = null;
@@ -177,6 +209,7 @@ function tracker(host) {
       el('h3', { class: 'law-sub', text: 'Decision' }),
       el('div', { class: 'law-two' }, field('decisionDate', 'Decision date', { type: 'date' }), el('label', { class: 'field' }, el('span', { text: 'Seat deposit by' }), dep)),
       el('div', { class: 'law-two' }, field('scholarship', 'Scholarship ($ a year)', { inputmode: 'decimal', placeholder: 'e.g. 30000' }), field('netCost', 'Net cost ($, your estimate)', { inputmode: 'decimal', placeholder: 'e.g. 180000' })),
+      (() => { const a = abaMatch(sc, ABA); return rentFields(sc, a ? { in: a.tuition, out: a.tuitionOut } : null); })(),
       el('label', { class: 'field' }, el('span', { text: 'IP / tech program notes' }), notes));
   }
   /** On the whole map: a pin's result, set. */

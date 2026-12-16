@@ -79,3 +79,28 @@
 /* No text on the tint (--idle-bg) in Law School: the theme works text and muted colours out against the background
    and cards, not the tint, which on some custom colours falls short. Panels with text use the card colour and a border. */
 .law-body .law-facts > div, .law-body .law-chip { background: var(--surface); border: 1px solid var(--border); }
+
+/* Rent near campus, and the cost-of-attendance table */
+.law-rent { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.law-rent .field { margin: 0; flex: 1 1 160px; min-width: 0; } .law-rent input[type=text] { width: 100%; box-sizing: border-box; }
+.law-check { display: flex; align-items: center; gap: 6px; font-size: .9rem; flex-basis: 100%; }
+.law-coa { display: grid; gap: 6px; margin-bottom: 12px; }
+.law-coa-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; }
+.law-coa-table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.law-coa-table th, .law-coa-table td { padding: 7px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.law-coa-table th[scope=row], .law-coa-table thead th:first-child { text-align: left; white-space: normal; min-width: 120px; }
+.law-coa-table thead th { font-weight: 600; font-size: .8rem; color: var(--muted); }
+.law-coa-table tbody tr:last-child > * { border-bottom: 0; }
+.law-coa-best { box-shadow: inset 4px 0 0 #1f7a45; }
+.law-coa-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: .72rem; background: #1f7a45; color: #fff; }
+/* (A phone: each school a small card, its total first to the eye.) */
+@media (max-width: 560px) {
+  .law-coa-scroll { overflow: visible; border: 0; }
+  .law-coa-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .law-coa-table, .law-coa-table tbody { display: block; }
+  .law-coa-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 10px; }
+  .law-coa-table th, .law-coa-table td { border: 0; padding: 2px 0; text-align: left; white-space: normal; }
+  .law-coa-table th[scope=row] { grid-column: 1 / -1; min-width: 0; font-size: .95rem; }
+  .law-coa-table td::before { content: attr(data-label); display: block; font-size: .72rem; color: var(--muted); }
+  .law-coa-table .law-coa-year strong { font-size: 1.05rem; }
+}

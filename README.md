@@ -293,7 +293,8 @@ peeking in. It's deterministic (no ML), in `web/tools/editor/autocrop.js`:
 0. **Letterbox first**: a photo shown full width between two plain bands (black, white, gray, any colour, and
    the top and bottom can differ). Each band's colour is what fills the top and bottom 3% of the screen; the
    bands run in from the edges while nearly every pixel of a row is that colour (a status bar's clock or a home
-   bar near the very edge is skipped), each at least 3% of the height, with nothing band-coloured in between
+   bar near the very edge is skipped, and further in, a strip of the app's buttons or words on the band, up to 6% of the
+   height, when the plain band carries on after it), each at least 3% of the height, with nothing band-coloured in between
    that looks like an app's bar. Checked on the full-size pixels, so a very dark photo isn't taken for a band.
    Anything else goes on to the steps below.
 1. It analyses a copy about 400 px wide and refines every edge on the full-size pixels (±8 px).

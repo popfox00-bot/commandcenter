@@ -74,6 +74,8 @@ export const AUTO_CROP_DEFAULTS = Object.freeze({
   bandInside: 0.02,          // a run of band-like rows this tall inside means app UI around the media, not a letterbox
   bandEdge: [0.05, 0.02],    // within the screen's outer 5%, up to 2% of rows may be something else (the clock and
                              // battery, the home bar) without ending the band
+  bandUi: [0.06, 0.006, 0.45], // further in, a strip of buttons or words on a band is stepped over: at most 6% of the
+                             // height, each row still 45% band colour or more, and the plain band again for 0.6% after it
 });
 
 export function hexToRgb(hex) {
@@ -578,12 +580,28 @@ export function byBands(A, sample, W, H, cfg = AUTO_CROP_DEFAULTS) {
   const share = (y, c) => { let k = 0; for (let x = 0; x < W; x += step) if (near((y * W + x) * 4, c)) k++; return k / cols; };
   // (Each band in from its edge of the screen while its rows are its colour; near the very edge a few rows of the
   // status bar or the home bar may be something else.)
+  // (Further in, a strip of the app's own buttons or words on the band (a back arrow, a title, a close button, icons)
+  // is stepped over when it's mostly band colour and the plain band carries on after it; the photo is where the band
+  // stops for good.)
+  const at = (y, dir) => (dir > 0 ? y : y - 1);
+  const overUi = (y, dir, c, stop) => {
+    const most = Math.round(H * cfg.bandUi[0]); const resume = Math.max(2, Math.round(H * cfg.bandUi[1]));
+    let k = 0;
+    while (k < most && (dir > 0 ? y + k * dir < stop : y + k * dir > stop) && share(at(y + k * dir, dir), c) < cfg.bandRow) {
+      if (share(at(y + k * dir, dir), c) < cfg.bandUi[2]) return 0;
+      k++;
+    }
+    if (!k || k >= most) return 0;
+    for (let j = 0; j < resume; j++) { const yy = y + (k + j) * dir; if (dir > 0 ? yy >= stop : yy <= stop) return 0; if (share(at(yy, dir), c) < cfg.bandRow) return 0; }
+    return k;
+  };
   const scan = (from, dir, c, stop) => {
     let y = from; let sum = 0; let rows = 0; let skipped = 0;
     const edge = H * cfg.bandEdge[0]; const skip = H * cfg.bandEdge[1];
     while (dir > 0 ? y < stop : y > stop) {
-      const sh = share(dir > 0 ? y : y - 1, c);
-      if (sh >= cfg.bandRow) { sum += sh; rows++; } else if (Math.abs(y - from) < edge && skipped < skip) skipped++; else break;
+      const sh = share(at(y, dir), c);
+      if (sh >= cfg.bandRow) { sum += sh; rows++; } else if (Math.abs(y - from) < edge && skipped < skip) skipped++;
+      else { const k = overUi(y, dir, c, stop); if (!k) break; y += k * dir; continue; }
       y += dir;
     }
     return { at: y, clean: rows ? sum / rows : 0 };

@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "88778665c39c",
+  "version": "60b8fe053c05",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -756,7 +756,7 @@ const PRECACHE = {
     "apps/recipes/recipes.css": "499071eadb7d",
     "apps/recipes/recipes.js": "92296b2e8282",
     "apps/refill/refill.js": "71260fbe4020",
-    "apps/saved/saved-app.css": "af14c5339c06",
+    "apps/saved/saved-app.css": "876f1f796bda",
     "apps/saved/saved-app.js": "090b7288ed63",
     "apps/settings/settings.css": "5232c6051b81",
     "apps/settings/settings.js": "1e0b10aafe8c",
@@ -775,7 +775,7 @@ const PRECACHE = {
     "apps/socials/socials-core.js": "410832823a33",
     "apps/socials/socials-editor.css": "020c299f2a02",
     "apps/socials/socials-editor.js": "998cb81bbd1a",
-    "apps/socials/socials-faces.js": "d038cb6a47fb",
+    "apps/socials/socials-faces.js": "104e52dc9663",
     "apps/socials/socials-piper-worker.js": "fdddba1b1b7d",
     "apps/socials/socials-predict.js": "a5d2f887192a",
     "apps/socials/socials-private.js": "9c4377e1545c",
@@ -936,7 +936,7 @@ const PRECACHE = {
     "lib/emoji-icons.js": "1f6207c3575f",
     "lib/emoji-map.js": "5ae983a827f6",
     "lib/exif.js": "de43df5b466f",
-    "lib/extras-backup.js": "cfca8c9fc4eb",
+    "lib/extras-backup.js": "e003785a6b2a",
     "lib/face-core.js": "10758900d9be",
     "lib/face-mesh.js": "41f3ee4a98ff",
     "lib/face-parts.js": "5b6c7a582507",
@@ -968,8 +968,8 @@ const PRECACHE = {
     "lib/pdf-writer.js": "e93ac1edcd44",
     "lib/places.js": "4530ef0ad9d2",
     "lib/pose.js": "61803c30d09c",
-    "lib/progress-ui.js": "9e9290637554",
-    "lib/progress.js": "031e3e5f9e41",
+    "lib/progress-ui.js": "636e898a7da0",
+    "lib/progress.js": "f029328c1bb5",
     "lib/quick-actions.js": "3a818bc91000",
     "lib/read-file.js": "b72775130b3c",
     "lib/reminders.js": "bd8dab4fc7a9",
@@ -1060,7 +1060,7 @@ const PRECACHE = {
     "tools/qr/qr.js": "98457134df19",
     "tools/saved/favorites.js": "c5d1f43e47a3",
     "tools/saved/saved.js": "b78646ff775e",
-    "tools/saved/scanner.js": "e8e2e27067a2",
+    "tools/saved/scanner.js": "07923d187e79",
     "tools/saved/search.js": "578d9a57fa98",
     "tools/scan/scan-core.js": "69a1fe917d80",
     "tools/scan/scan.js": "e8821bc79f02",
@@ -1136,8 +1136,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "1f9ed152549a",
-    "version.js": "e641094877c9"
+    "version-now.js": "2538ca02f4c1",
+    "version.js": "dbfbd17248e0"
   },
   "lazy": {
     "version": "a3513d30d414",

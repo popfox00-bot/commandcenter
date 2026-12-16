@@ -460,3 +460,22 @@ test('drafts combined: their photos and videos in the order picked, one draft on
   const many = Array.from({ length: 6 }, () => addPost(s, me.id, { image: new Blob(['m']), more: [{ image: new Blob(['n']) }], draft: true }));
   assert.throws(() => combineDrafts(s, many.map((x) => x.id)), /10 photos or videos at most/);
 });
+
+test('faces in a group: each person matched; with maybe, a face nearly someone is suggested marked maybe (a sure one first for that account), and a stranger still to no one', async () => {
+  const { matchFaces, faceDistance } = await import('../web/apps/socials/socials-faces.js');
+  const vec = (k) => Array.from({ length: 128 }, (_, i) => Math.sin(i * k + k) * 0.12);
+  const toward = (v, w, t) => v.map((x, i) => x + (w[i] - x) * t);
+  const A = vec(1); const B = vec(2); const C = vec(3); const D = vec(5); const X = vec(7);
+  const known = [{ id: 'amy', d: A }, { id: 'bo', d: B }, { id: 'cy', d: C }, { id: 'di', d: D }];
+  // (Four people in one photo, a little off each: all four.)
+  const group = [A, B, C, D].map((v) => ({ d: toward(v, X, 0.12), size: 0.08 }));
+  assert.deepEqual(matchFaces(group, known).map((x) => x.id).sort(), ['amy', 'bo', 'cy', 'di']);
+  // (One further off, past the limit: none without maybe; with it, suggested as maybe.)
+  let t = 0.1; while (faceDistance(toward(D, X, t), D) < 0.53) t += 0.01;
+  const far = { d: toward(D, X, t), size: 0.06 };
+  assert.ok(faceDistance(far.d, D) < 0.58);
+  assert.deepEqual(matchFaces([far], known).map((x) => x.id), []);
+  const m = matchFaces([far], known, 0.5, { maybe: 0.08 }); assert.deepEqual(m.map((x) => [x.id, !!x.maybe]), [['di', true]]);
+  // (A sure face of di beats a maybe one; a stranger is still no one.)
+  assert.deepEqual(matchFaces([far, group[3], { d: X }], known, 0.5, { maybe: 0.08 }).map((x) => [x.id, !!x.maybe]), [['di', false]]);
+});

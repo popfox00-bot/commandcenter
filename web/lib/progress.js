@@ -14,7 +14,7 @@ const listeners = new Set();
 let seq = 0;
 const tasks = new Map(); // id → task (running, or finished and still being confirmed)
 const recent = []; // finished: [{ id, label, ok, message, at }], newest first, at most 12
-const save = { localPending: 0, localAt: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' };
+const save = { localSeq: 0, localPending: 0, localAt: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' };
 let raf = 0;
 
 function emit() {
@@ -51,12 +51,12 @@ export function localSave() {
   save.localPending++; emit(); let over = false;
   return (ok = true, error = '') => {
     if (over) return; over = true; save.localPending = Math.max(0, save.localPending - 1);
-    if (ok) { save.localAt = Date.now(); save.localError = ''; } else save.localError = String(error || 'Couldn\'t save on this phone');
+    if (ok) { save.localAt = Date.now(); save.localSeq++; save.localError = ''; } else save.localError = String(error || 'Couldn\'t save on this phone');
     emit();
   };
 }
 /** A change kept on this phone, already done (a localStorage write). */
-export function localSaved() { save.localAt = Date.now(); save.localError = ''; emit(); }
+export function localSaved() { save.localAt = Date.now(); save.localSeq++; save.localError = ''; emit(); }
 /** A change that couldn't be kept on this phone (storage full…). */
 export function localFailed(error) { save.localError = String(error?.message ?? error ?? 'Couldn\'t save on this phone'); emit(); }
 /** A send to Saved Files: → done(ok = true, error). */
@@ -126,4 +126,4 @@ export async function withTask(label, fn, { done: doneMessage = '', ...opts } = 
 }
 
 /** For the tests: forget everything. */
-export function _reset() { tasks.clear(); recent.length = 0; group = null; Object.assign(save, { localPending: 0, localAt: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' }); }
+export function _reset() { tasks.clear(); recent.length = 0; group = null; Object.assign(save, { localSeq: 0, localPending: 0, localAt: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' }); }

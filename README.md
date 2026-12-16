@@ -666,12 +666,20 @@ cropping again never loses any of it (`web/lib/bg-image.js`).
   where it is. The list is kept on this phone, encrypted with Saved Files' key when encryption is on (searchable
   once it's unlocked) (`web/tools/saved/search.js`).
 - **🔎 Scan for characters.** Reads a batch of the folder's photos and videos (all, or the ones you tick) on the
-  phone: a photo once, a video at 12 stills from all through it; each face found is compared with your Socials
+  phone: a photo once, a video at 12 stills from all through it. **Every face**, not just the biggest: the detector
+  sees a 608 px picture, so a group's faces get small in a wide or big photo, so it looks in passes (the whole
+  photo; for a wide or tall one, square pieces across it; when the faces are small, pieces half that size, where a
+  face in the back is twice as big), keeps each face once, and describes each from a close-up of it; a face is kept
+  only when its close-up confirms it (a hand or a sleeve a far-off pass took for one isn't). Each face found is compared with your Socials
   accounts' faces (each account's profile photo, and its posts': a post with only its poster in it is that account;
   in a post with several people, each face goes to whoever of the poster, those tagged and accepted collaborators
   it's clearly closest to), and who it might be is suggested, with how sure ("@amy · 92% likely"). To check by,
   each file shows its picture (a video four stills from through it) and each suggestion the face found beside the
-  account's profile photo. Say ✕ Not them, or ✓ It's them: that puts the file on that account in Socials as a
+  account's profile photo. A face that's nearly someone but not clearly (a little further off than a match, or
+  about as close to two people: often a group's face in the back, smaller or turned) is suggested too, marked
+  **maybe** in amber. Answer each with **✓ Yes** (green), **? Maybe** (amber) or **✕ No** (red): ? keeps it in
+  **⚙ Character matches → ? Maybe**, to answer Yes or No there later or **🔁 Scan again** (its files found and matched
+  afresh, with all you've said since); a Yes or No anywhere takes it off. Yes puts the file on that account in Socials as a
   **draft, waiting for your OK** (nothing is shared until you share it there), and marks the file **👤 @amy** in
   Saved Files. A file with several of your accounts in it can match each of them (say ✓ to each: the first has the
   draft and each after is added to it as a collaborator, tagged, so it's one post with them all; the file is marked

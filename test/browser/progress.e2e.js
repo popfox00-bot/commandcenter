@@ -46,6 +46,10 @@ test('a change: the pill says Saving…, then Saved; its details say when, and t
   const pop = page.getByRole('dialog', { name: 'Status details' });
   assert.match(await pop.textContent(), /On this phone.*saved just now.*Saved Files \(Drive\)Not set up/);
   await page.keyboard.press('Escape'); assert.ok(await pop.isHidden());
+  // (A clock that doesn't move (set by hand, or a test's): the brief Saving… still ends.)
+  await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
+  await page.evaluate(() => localStorage.setItem('cc.progress-test-change', '2'));
+  await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saved');
   assert.deepEqual(errors, []); await context.close();
 });
 

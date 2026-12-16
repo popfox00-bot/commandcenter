@@ -108,3 +108,24 @@
 .sc-stat-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .sc-stat-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden; }
 .sc-stat-bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+/* A suggestion's answer: Yes (green), ? Maybe (amber), No (red), each with its glyph and word; the row answered
+   is edged in its colour. */
+.sc-yesno { gap: 6px; flex-wrap: wrap; }
+.sc-ans { min-width: 64px; justify-content: center; gap: 4px; font-weight: 700; border-width: 1.5px; }
+.sc-ans span { font-weight: 800; }
+.sc-ans-y { background: #15803d; border-color: #15803d; color: #fff; }
+.sc-ans-m { background: #fef3c7; border-color: #b45309; color: #78350f; }
+.sc-ans-n { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+.sc-ans-m[aria-pressed="true"] { background: #b45309; color: #fff; }
+.sc-hit.sc-ans-yes { box-shadow: inset 4px 0 0 #15803d; padding-left: 8px; }
+.sc-hit.sc-ans-maybe { box-shadow: inset 4px 0 0 #d97706; padding-left: 8px; }
+.sc-hit.sc-ans-no { box-shadow: inset 4px 0 0 #b91c1c; padding-left: 8px; }
+.sc-hit-maybe .sc-who .muted { color: #b45309; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sc-ans-m { background: #3b2a0a; color: #fde68a; border-color: #d97706; }
+  :root:not([data-theme="light"]) .sc-ans-n { background: #3b1111; color: #fecaca; border-color: #ef4444; }
+  :root:not([data-theme="light"]) .sc-hit-maybe .sc-who .muted { color: #fbbf24; }
+}
+:root[data-theme="dark"] .sc-ans-m { background: #3b2a0a; color: #fde68a; border-color: #d97706; }
+:root[data-theme="dark"] .sc-ans-n { background: #3b1111; color: #fecaca; border-color: #ef4444; }
+:root[data-theme="dark"] .sc-hit-maybe .sc-who .muted { color: #fbbf24; }

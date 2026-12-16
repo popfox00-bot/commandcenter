@@ -48,15 +48,16 @@ export function startProgressUI({ pill = document.getElementById('save-pill'), s
   document.body.append(panel);
   const pop = h('div', 'save-pop'); pop.id = 'save-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Status details');
   document.body.append(pop);
-  let snap = null; let holdUntil = 0; let lastLocal = 0; let tick = 0;
+  let snap = null; let holding = false; let holdTimer = 0; let lastLocal = 0; let lastSeq = 0; let tick = 0;
   const cards = new Map(); // task id → card
   const shownIds = new Set(); // tasks that have been on screen (so their ✓ shows too)
 
   function pillState(s) {
     let st = s.save.state;
     // (A write to this phone is instant: "Saving…" stays a moment so it's seen, then "Saved".)
-    if (s.save.localAt !== lastLocal) { lastLocal = s.save.localAt; if (lastLocal) holdUntil = Date.now() + 450; }
-    if ((st === 'saved' || st === 'synced' || st === 'idle') && Date.now() < holdUntil) { st = 'saving'; setTimeout(() => draw(), holdUntil - Date.now() + 10); }
+    // (Timed by a timer, not the clock: a phone's clock can jump.)
+    if (s.save.localAt !== lastLocal || s.save.localSeq !== lastSeq) { lastLocal = s.save.localAt; lastSeq = s.save.localSeq; if (lastLocal) { holding = true; clearTimeout(holdTimer); holdTimer = setTimeout(() => { holding = false; draw(); }, 450); } }
+    if ((st === 'saved' || st === 'synced' || st === 'idle') && holding) st = 'saving';
     return st;
   }
   function drawPill(s) {

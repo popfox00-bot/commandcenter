@@ -548,6 +548,37 @@ test('Scan review: the file\'s picture and the face beside the account\'s photo;
   await page.locator('.so-post').first().waitFor();
   await page.getByRole('button', { name: 'Home' }).first().click().catch(() => {});
   assert.equal(await page.getByRole('button', { name: /draft.* from Saved Files/ }).count(), 0, 'nothing left waiting once shared');
+  // ? Maybe: a face nearly @jordan (a group's face in the back), answered ? and kept; then Yes, later, from
+  // ⚙ Character matches → Maybe, with Scan it again offered.
+  await page.goto(`${origin}${BASE}#/files/saved`); await page.waitForSelector('.sv-item:has-text("icon_mute.png")');
+  await page.evaluate(async () => {
+    const { openScanner, knownAccounts } = await import('./tools/saved/scanner.js');
+    const { accounts } = await knownAccounts(); const jordan = accounts.find((a) => a.handle === 'jordan');
+    const pic = await (await fetch('./icons/icon-192.png')).blob();
+    const files = (await import('./lib/saved-files.js')); const api = files.secureFiles(files.savedFiles(files.getConfig()));
+    const f = { ...(await api.list()).find((x) => x.name === 'icon_mute.png'), type: 'image/png' }; window.__mute = f;
+    openScanner([f], { download: (id) => api.download(id), results: [{ f, faces: 3, pics: [pic], hits: [{ id: jordan.id, handle: 'jordan', avatar: null, distance: 0.54, sure: 42, crop: pic, d: Array.from({ length: 128 }, () => 0.01), maybe: true }], error: '' }] });
+  });
+  const scan2 = page.getByRole('dialog', { name: 'Scan for characters' });
+  assert.match(await scan2.locator('.sc-hit').first().textContent(), /@jordan\s*maybe · 42%/);
+  assert.equal(await scan2.locator('.sc-ans').count(), 3, 'Yes, ? Maybe and No');
+  await scan2.getByRole('button', { name: /^Maybe: @jordan in icon_mute\.png/ }).click();
+  await scan2.getByText(/^\? Maybe: kept to look at again/).waitFor();
+  assert.equal(await scan2.getByRole('button', { name: /^Maybe: @jordan/ }).getAttribute('aria-pressed'), 'true');
+  assert.ok(await scan2.locator('.sc-hit.sc-ans-maybe').count(), 'the row marked maybe');
+  await scan2.getByRole('button', { name: 'Done' }).click();
+  await page.evaluate(async () => {
+    const { openMatches } = await import('./tools/saved/scanner.js');
+    const files = (await import('./lib/saved-files.js')); const api = files.secureFiles(files.savedFiles(files.getConfig()));
+    openMatches({ tab: 'maybe', download: (id) => api.download(id), files: [window.__mute] });
+  });
+  const cm = page.getByRole('dialog', { name: 'Character matches' });
+  await cm.getByRole('tab', { name: '? Maybe · 1' }).waitFor();
+  assert.equal(await cm.getByRole('button', { name: 'Scan the 1 maybe file again' }).count(), 1);
+  await cm.getByRole('button', { name: 'Yes: It\'s @jordan in icon_mute.png' }).click();
+  await cm.getByText('✓ icon_mute.png is @jordan: a draft on Socials, waiting for your OK.').waitFor({ timeout: 20000 });
+  assert.equal(await cm.getByRole('tab', { name: /Maybe · / }).count(), 0, 'taken off Maybe');
+  assert.ok((await page.evaluate(async () => (await import('./tools/saved/scanner.js')).listMatches())).some((m) => m.name === 'icon_mute.png' && m.handle === 'jordan'), 'kept as a match');
   assert.deepEqual(external.filter((u) => !u.startsWith('https://script.google.com/') && !u.startsWith('https://site.api.espn.com/')), [], 'nothing but your own Saved Files (and the Sports front\'s scores)');
   assert.deepEqual(errors, []);
   await context.close();

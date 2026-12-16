@@ -28,7 +28,25 @@ export async function listMatches({ strict = false } = {}) { const v = await get
 /** A match kept (once per file and account). */
 export async function keepMatch(m) {
   const list = (await listMatches({ strict: true })).filter((x) => !(x.fileId === m.fileId && x.accountId === m.accountId));
-  const next = [{ ...m, at: Date.now() }, ...list]; await idb.set(MATCHES, next); return next;
+  const next = [{ ...m, at: Date.now() }, ...list]; await idb.set(MATCHES, next);
+  await dropMaybe(m.fileId, m.accountId).catch(() => {}); return next;
+}
+/**
+ * ? Maybe: a suggestion you weren't sure of, kept to look at again later (⚙ Character matches → Maybe), there to say
+ * Yes or No, or to scan its file again: [{ fileId, name, accountId, handle, sure, d, crop: { buf, type }, at }],
+ * newest first. A Yes or a No on it anywhere takes it off.
+ */
+const MAYBES = 'cc.saved.maybes';
+export async function listMaybes({ strict = false } = {}) { const v = await getList(MAYBES, strict); return Array.isArray(v) ? v : []; }
+export async function keepMaybe(m) {
+  const list = (await listMaybes({ strict: true })).filter((x) => !(x.fileId === m.fileId && x.accountId === m.accountId));
+  let crop = null; try { crop = m.crop ? { buf: await m.crop.arrayBuffer(), type: m.crop.type || 'image/jpeg' } : null; } catch { /* none */ }
+  const next = [{ fileId: m.fileId, name: m.name, accountId: m.accountId, handle: m.handle, sure: m.sure, d: m.d ?? null, crop, at: Date.now() }, ...list].slice(0, 500);
+  await idb.set(MAYBES, next); return next;
+}
+export async function dropMaybe(fileId, accountId) {
+  const list = await listMaybes({ strict: true }); const next = list.filter((x) => !(x.fileId === fileId && x.accountId === accountId));
+  if (next.length !== list.length) await idb.set(MAYBES, next); return next;
 }
 export async function dropMatch(fileId, accountId) { const next = (await listMatches({ strict: true })).filter((x) => !(x.fileId === fileId && x.accountId === accountId)); await idb.set(MATCHES, next); return next; }
 
@@ -107,6 +125,7 @@ export async function listRejects({ strict = false } = {}) { const v = await get
 export async function rejectMatch(fileId, accountId, d = null) {
   const list = (await listRejects({ strict: true })).filter((x) => !(x.fileId === fileId && x.accountId === accountId));
   await idb.set(REJECTS, [{ fileId, accountId, at: Date.now() }, ...list].slice(0, 2000));
+  await dropMaybe(fileId, accountId).catch(() => {});
   if (d) await learn(accountId, d, { not: true }).catch(() => false);
 }
 
@@ -256,18 +275,19 @@ export async function scanFiles(files, { download, local = null, known, not = []
       if (isVideo(f)) { const { videoFrames } = await import('../../apps/socials/socials-editor.js'); shots = await videoFrames(file, { n: stills, edge: 720, wait: 5000 }); }
       for (const [k, s] of shots.entries()) {
         onProgress({ i, n: files.length, name: f.name, still: k + 1, stills: shots.length });
-        try { for (const x of await facesIn(s)) faces.push({ ...x, shot: s }); } catch { /* that still */ }
+        try { for (const x of await facesIn(s, { thorough: !isVideo(f) })) faces.push({ ...x, shot: s }); } catch { /* that still */ }
       }
       const pick = isVideo(f) ? [0.1, 0.4, 0.65, 0.9].map((q) => shots[Math.min(shots.length - 1, Math.floor(q * shots.length))]).filter((x, j, a) => x && a.indexOf(x) === j) : shots;
       try { pics = await Promise.all(pick.map((b) => shrink(b, isVideo(f) ? 200 : 360))); await keepThumbs(f.id, pics); } catch { pics = []; }
     } catch (e) { error = e.message; }
     const hits = []; const used = new Set();
-    for (const h of matchFaces(faces, known, 0.5, { not })) {
+    // (Nearly them too, marked maybe: a face in a group is often smaller or turned, so a little further off.)
+    for (const h of matchFaces(faces, known, 0.5, { not, maybe: 0.08 })) {
       const face = faces[h.face]; used.add(h.face);
       if (rejects.some((x) => x.fileId === f.id && x.accountId === h.id)) continue; // (✕ Not them, said before)
       const a = accounts.find((x) => x.id === h.id);
       let crop = null; try { crop = await shrink(face.shot, 120, face.box); } catch { /* none */ }
-      hits.push({ id: h.id, handle: a?.handle ?? '?', avatar: a?.avatar ?? null, distance: h.distance, sure: sureOf(h.distance), crop, d: face.d });
+      hits.push({ id: h.id, handle: a?.handle ?? '?', avatar: a?.avatar ?? null, distance: h.distance, sure: sureOf(h.distance), crop, d: face.d, ...(h.maybe ? { maybe: true } : {}) });
     }
     // (The faces that are none of your accounts, for Unknown people: each person once (a video shows them many
     // times), their biggest; small, far-off faces left out.)
@@ -409,8 +429,8 @@ export function openScanner(files, { download, results: preset = null, onChange 
           const was = keptOf(r.f.id, h.id);
           const note = el('span', { class: 'small sc-note', 'aria-live': 'polite', text: was ? `✓ Matched${was.draftId ? ' · a draft on Socials' : ''}` : '' });
           const faceEl = () => (h.crop ? el('img', { class: 'sc-face', src: url(h.crop), alt: `The face in ${r.f.name}` }) : el('span', { class: 'sc-face sc-noface', 'aria-hidden': 'true', text: '🙂' }));
-          let face = faceEl(); const sure = el('span', { class: 'small muted', text: ` ${h.sure}% likely` });
-          const row = el('li', { class: 'sc-hit' },
+          let face = faceEl(); const sure = el('span', { class: 'small muted', text: h.maybe ? ` maybe · ${h.sure}%` : ` ${h.sure}% likely` });
+          const row = el('li', { class: `sc-hit${h.maybe ? ' sc-hit-maybe' : ''}` },
             el('span', { class: 'sc-pair' }, face,
               el('span', { class: 'sc-vs', 'aria-hidden': 'true', text: '↔' }),
               h.avatar ? el('img', { class: 'sc-av', src: url(h.avatar), alt: `@${h.handle}'s profile photo` }) : el('span', { class: 'sc-av sc-noface', 'aria-hidden': 'true', text: '👤' })),
@@ -434,8 +454,11 @@ export function openScanner(files, { download, results: preset = null, onChange 
             note.textContent = other ? `This face looks more like @${other.handle} (${sureOf(best.distance)}%)` : 'Singled out: say yes or no for this face.';
             picker.hidden = true;
           }
-          const yes = el('button', { type: 'button', class: 'btn small-btn primary', text: '✓ It\'s them', hidden: !!was, 'aria-label': `It's @${h.handle} in ${r.f.name}`, onclick: async () => {
-            yes.disabled = true; no.disabled = true; rescan.hidden = true; picker.hidden = true; note.textContent = `Putting it in @${h.handle}'s drafts…`;
+          // (Yes / ? / No, green, amber and red: ? keeps it in ⚙ Character matches → Maybe, to look at or scan again later.)
+          const answered = (cls) => { row.classList.remove('sc-ans-yes', 'sc-ans-maybe', 'sc-ans-no'); if (cls) row.classList.add(cls); };
+          const yes = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-y', hidden: !!was, 'aria-label': `Yes: It's @${h.handle} in ${r.f.name}` }, el('span', { 'aria-hidden': 'true', text: '✓' }), ' Yes');
+          yes.addEventListener('click', async () => {
+            yes.disabled = true; no.disabled = true; maybe.disabled = true; rescan.hidden = true; picker.hidden = true; note.textContent = `Putting it in @${h.handle}'s drafts…`;
             try {
               const d = await sendToSocials(h.id, r.f, () => download(r.f.id), { handle: h.handle, d: h.d });
               if (d.accountId && d.accountId !== h.id) h.id = d.accountId; // (the account as it is now)
@@ -443,18 +466,27 @@ export function openScanner(files, { download, results: preset = null, onChange 
               await keepMatch({ fileId: r.f.id, name: r.f.name, accountId: h.id, handle: h.handle, sure: h.sure, draftId: d.draftId });
               const ownerHandle = r.hits.find((x) => x.id === d.owner)?.handle;
               note.textContent = d.collab ? `✓ Matched · added as a collaborator on ${ownerHandle ? `@${ownerHandle}'s` : 'the'} draft (it's one post with them both)` : `✓ Matched · a draft on @${h.handle}, waiting for your OK in Socials`;
-              yes.hidden = true; no.hidden = true; onChange();
+              yes.hidden = true; no.hidden = true; maybe.hidden = true; answered('sc-ans-yes'); onChange();
             } catch (e) {
               // (Locked: unlocked right here (Socials' password), then it's tried again.)
               if (e.locked || e.message === 'Socials is locked.') { picker.hidden = false; fill(picker, unlockForm(() => { picker.hidden = true; yes.click(); }, { note: 'Unlock Socials to put it in the drafts.' })); note.textContent = ''; }
               else note.textContent = `Couldn't: ${e.message}`;
-              yes.disabled = false; no.disabled = false;
+              yes.disabled = false; no.disabled = false; maybe.disabled = false;
             }
-          } });
-          const no = el('button', { type: 'button', class: 'btn small-btn ghost', text: '✕ Not them', 'aria-label': `Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: () => { row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; rescan.hidden = true; picker.hidden = true; note.textContent = 'Not them (not suggested again)'; rejectMatch(r.f.id, h.id, h.d).catch(() => {}); } });
-          row.append(el('span', { class: 'row sc-yesno' }, yes, no, rescan), picker); return row;
+          });
+          const maybe = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-m', hidden: !!was, 'aria-label': `Maybe: @${h.handle} in ${r.f.name}, to look at again later`, 'aria-pressed': 'false', onclick: async () => {
+            maybe.disabled = true;
+            try {
+              await keepMaybe({ fileId: r.f.id, name: r.f.name, accountId: h.id, handle: h.handle, sure: h.sure, d: h.d, crop: h.crop });
+              answered('sc-ans-maybe'); maybe.setAttribute('aria-pressed', 'true'); picker.hidden = true;
+              note.textContent = '? Maybe: kept to look at again or scan again later (⚙ Character matches → Maybe). You can still say Yes or No now.';
+            } catch (e) { note.textContent = `Couldn't keep it: ${e.message}`; }
+            maybe.disabled = false;
+          } }, el('span', { 'aria-hidden': 'true', text: '?' }), ' Maybe');
+          const no = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-n', 'aria-label': `No: Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: () => { answered('sc-ans-no'); row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; maybe.hidden = true; rescan.hidden = true; picker.hidden = true; note.textContent = 'Not them (not suggested again)'; rejectMatch(r.f.id, h.id, h.d).catch(() => {}); } }, el('span', { 'aria-hidden': 'true', text: '✕' }), ' No');
+          row.append(el('span', { class: 'row sc-yesno' }, yes, maybe, no, rescan), picker); return row;
         }))))) : null,
-      el('p', { class: 'small muted', text: 'Only suggestions until you say so. "It\'s them" puts the file on that account in Socials as a draft (nothing is shared until you share it there) and marks it matched here. Several people in one file: say yes to each; the first has the draft and the others are added to it as collaborators. The matches are in ⚙ Character matches.' }),
+      el('p', { class: 'small muted', text: 'Only suggestions until you say so. Yes puts the file on that account in Socials as a draft (nothing is shared until you share it there) and marks it matched here; No means it isn\'t them (not suggested again); ? Maybe keeps it to look at again or scan again later (⚙ Character matches → Maybe). "Maybe" under a name: it\'s nearly them, not clearly. Several people in one file: answer each; the first Yes has the draft and the others are added to it as collaborators.' }),
       el('button', { type: 'button', class: 'btn block', text: 'Done', onclick: () => dlg.close() }));
   }
 
@@ -477,8 +509,8 @@ export async function openMatches({ download = null, tab = 'matches', files = []
   const closed = new Promise((ok) => dlg.addEventListener('close', () => { dlg.remove(); for (const u of urls) URL.revokeObjectURL(u); ok(); }));
   let showHidden = false;
   const paintTabs = async () => {
-    const n = (await listStrangers()).filter((g) => !g.hidden).length;
-    fill(tabs, [['matches', 'Matches'], ['unknown', `👥 Unknown people${n ? ` · ${n}` : ''}`], ['stats', '📊 Stats']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `btn small-btn sv-chip${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } })));
+    const n = (await listStrangers()).filter((g) => !g.hidden).length; const m = (await listMaybes()).length;
+    fill(tabs, [['matches', 'Matches'], ['maybe', `? Maybe${m ? ` · ${m}` : ''}`], ['unknown', `👥 Unknown people${n ? ` · ${n}` : ''}`], ['stats', '📊 Stats']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `btn small-btn sv-chip${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } })));
   };
   async function matchesTab() {
     const list = await listMatches();
@@ -488,6 +520,43 @@ export async function openMatches({ download = null, tab = 'matches', files = []
       list.length ? [...by].map(([handle, ms]) => el('section', { class: 'sc-acc' }, el('h3', { text: `@${handle} · ${ms.length}` }),
         el('ul', { class: 'sc-matches' }, ms.map((m) => el('li', {}, el('span', { class: 'sc-mname', text: m.name }), el('span', { class: 'small muted', text: ` ${m.sure}% · ${new Date(m.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}` }),
           el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Remove', 'aria-label': `Remove ${m.name} as @${handle}`, onclick: async () => { await dropMatch(m.fileId, m.accountId); draw(); } })))))) : el('p', { class: 'muted', text: 'No matches kept yet.' }));
+  }
+  // (? Maybe: the suggestions you weren't sure of, by file: Yes or No now, or the files scanned again.)
+  async function maybeTab(msg = '') {
+    const list = await listMaybes();
+    const by = new Map(); for (const m of list) { if (!by.has(m.fileId)) by.set(m.fileId, { name: m.name, items: [] }); by.get(m.fileId).items.push(m); }
+    const here = files.filter((f) => by.has(f.id) && scannable(f));
+    const rescan = here.length && download ? el('button', { type: 'button', class: 'btn small-btn primary', text: `🔁 Scan ${here.length === 1 ? 'it' : `these ${here.length}`} again`, 'aria-label': `Scan the ${here.length} maybe file${here.length === 1 ? '' : 's'} again`, onclick: () => { dlg.close(); openScanner(here, { download }); } }) : null;
+    const rows = [];
+    for (const [fileId, g] of by) {
+      const pics = await thumbsOf(fileId).catch(() => []);
+      rows.push(el('li', { class: 'sc-file' },
+        el('strong', { class: 'sc-name', text: g.name }),
+        pics.length ? el('div', { class: 'sc-preview', role: 'img', 'aria-label': g.name }, pics.slice(0, 4).map((b) => el('img', { src: url(b), alt: '' }))) : null,
+        el('ul', { class: 'sc-hits' }, g.items.map((m) => {
+          const note = el('span', { class: 'small sc-note', 'aria-live': 'polite' });
+          const yes = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-y', 'aria-label': `Yes: It's @${m.handle} in ${m.name}`, disabled: !download, onclick: async () => {
+            yes.disabled = true; no.disabled = true; note.textContent = `Putting it in @${m.handle}'s drafts…`;
+            try {
+              const d = await sendToSocials(m.accountId, files.find((x) => x.id === m.fileId) ?? { id: m.fileId, name: m.name }, () => download(m.fileId), { handle: m.handle, d: m.d });
+              const id = d.accountId || m.accountId; if (m.d) learn(id, m.d, { handle: m.handle }).catch(() => false);
+              await keepMatch({ fileId: m.fileId, name: m.name, accountId: id, handle: m.handle, sure: m.sure, draftId: d.draftId });
+              await draw(`✓ ${m.name} is @${m.handle}: a draft on Socials, waiting for your OK.`);
+            } catch (e) { note.textContent = e.locked || e.message === 'Socials is locked.' ? 'Socials is locked: scan once (it asks for the password), then try again.' : `Couldn't: ${e.message}`; yes.disabled = false; no.disabled = false; }
+          } }, el('span', { 'aria-hidden': 'true', text: '✓' }), ' Yes');
+          const no = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-n', 'aria-label': `No: Not @${m.handle} in ${m.name}`, onclick: async () => { await rejectMatch(m.fileId, m.accountId, m.d).catch(() => {}); await draw(`${m.name}: not @${m.handle} (not suggested again).`); } }, el('span', { 'aria-hidden': 'true', text: '✕' }), ' No');
+          return el('li', { class: 'sc-hit sc-ans-maybe' },
+            el('span', { class: 'sc-pair' }, m.crop ? el('img', { class: 'sc-face', src: url(new Blob([m.crop.buf], { type: m.crop.type })), alt: `The face in ${m.name}` }) : el('span', { class: 'sc-face sc-noface', 'aria-hidden': 'true', text: '🙂' })),
+            el('span', { class: 'sc-who' }, el('strong', { text: `@${m.handle}?` }), el('span', { class: 'small muted', text: ` ${m.sure}% · ${new Date(m.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}` }), note),
+            el('span', { class: 'row sc-yesno' }, yes, no));
+        }))));
+    }
+    fill(body,
+      msg ? el('p', { class: 'small', role: 'status', text: msg }) : null,
+      el('p', { class: 'small muted', text: 'Suggestions you answered ? Maybe after a scan, to look at again: say Yes or No here, or scan the files again (faces are found and matched afresh, with all you\'ve said since).' }),
+      by.size && !here.length && files.length ? el('p', { class: 'small muted', text: 'Their files are in other folders: open one of those to scan it again.' }) : null,
+      rescan,
+      by.size ? el('ul', { class: 'sc-results' }, rows) : el('p', { class: 'muted', text: 'Nothing marked maybe.' }));
   }
   function makeForm(g, row) {
     const handle = el('input', { type: 'text', class: 'sc-in', 'aria-label': 'Username', placeholder: 'username', autocapitalize: 'none', autocomplete: 'off' });
@@ -569,6 +638,6 @@ export async function openMatches({ download = null, tab = 'matches', files = []
     };
     paint();
   }
-  async function draw(msg = '') { await paintTabs(); if (tab === 'unknown') await unknownTab(msg); else if (tab === 'stats') await statsTab(); else await matchesTab(); }
+  async function draw(msg = '') { await paintTabs(); if (tab === 'unknown') await unknownTab(msg); else if (tab === 'maybe') await maybeTab(msg); else if (tab === 'stats') await statsTab(); else await matchesTab(); }
   document.body.append(dlg); dlg.showModal(); await draw(); return closed;
 }

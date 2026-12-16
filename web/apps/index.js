@@ -38,6 +38,7 @@ export const APPS = [
   { id: 'plants', name: 'Plants', icon: '🪴', tint: 'green', note: 'Watering · Care log', href: '#/plants', cat: 'productivity', load: () => import('./plants/plants.js') },
   { id: 'focus', name: 'Focus', icon: '🎯', tint: 'purple', note: 'Focus timer · Breaks · Streak', href: '#/focus', cat: 'productivity', load: () => import('./focus/focus.js') },
   { id: 'meals', name: 'Meal Planner', icon: '🥗', tint: 'green', note: 'Week of meals · Grocery list · Leftovers', href: '#/meals', cat: 'productivity', load: () => import('./meals/meals.js') },
+  { id: 'sell', name: 'Sell', icon: '🏷️', tint: 'teal', note: 'eBay · Amazon · Facebook · Etsy listings', href: '#/sell', cat: 'productivity', load: () => import('./sell/sell.js') },
   { id: 'flashcards', name: 'Flash Cards', icon: '🗂️', tint: 'blue', note: 'Study decks · Import notes', href: '#/flashcards', cat: 'productivity', load: () => import('./flashcards/flashcards.js') },
   { id: 'checklists', name: 'Checklists', icon: '✅', tint: 'teal', note: 'Lists to use again', href: '#/checklists', cat: 'productivity', load: () => import('./checklists/checklists.js') },
   // Game of Life (Habit Ledger): copied from the gameoflife repository (2026-12-07); kept and changed only here now.

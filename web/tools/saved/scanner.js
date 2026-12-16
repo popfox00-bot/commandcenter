@@ -29,7 +29,7 @@ export async function listMatches({ strict = false } = {}) { const v = await get
 export async function keepMatch(m) {
   const list = (await listMatches({ strict: true })).filter((x) => !(x.fileId === m.fileId && x.accountId === m.accountId));
   const next = [{ ...m, at: Date.now() }, ...list]; await idb.set(MATCHES, next);
-  await dropMaybe(m.fileId, m.accountId).catch(() => {}); return next;
+  await dropMaybe(m.fileId, m.accountId).catch(() => {}); await dropRescan(m.fileId).catch(() => {}); return next;
 }
 /**
  * ? Maybe: a suggestion you weren't sure of, kept to look at again later (⚙ Character matches → Maybe), there to say
@@ -122,7 +122,24 @@ export async function scanStats(files = []) {
 /** ✕ Not them: never suggested for that file again, and the face learned as not that account. */
 const REJECTS = 'cc.saved.rejects';
 export async function listRejects({ strict = false } = {}) { const v = await getList(REJECTS, strict); return Array.isArray(v) ? v : []; }
-export async function rejectMatch(fileId, accountId, d = null) {
+/**
+ * To scan again: files where a suggestion was wrong (✕ No), so another look may find who it really is (the ones you
+ * said No to are never suggested for that file again): [{ fileId, name, not: [handles], at }], newest first. Off the
+ * list once the file's scanned again or a Yes is said for it.
+ */
+const RESCAN = 'cc.saved.rescan';
+export async function listRescan({ strict = false } = {}) { const v = await getList(RESCAN, strict); return Array.isArray(v) ? v : []; }
+export async function addRescan(fileId, name, handle = '') {
+  const list = await listRescan({ strict: true }); const had = list.find((x) => x.fileId === fileId);
+  const entry = { fileId, name: name || had?.name || fileId, not: [...new Set([...(had?.not ?? []), handle].filter(Boolean))], at: Date.now() };
+  await idb.set(RESCAN, [entry, ...list.filter((x) => x.fileId !== fileId)].slice(0, 1000));
+}
+export async function dropRescan(ids) {
+  const set = new Set([].concat(ids)); const list = await listRescan({ strict: true }); const next = list.filter((x) => !set.has(x.fileId));
+  if (next.length !== list.length) await idb.set(RESCAN, next);
+}
+export async function rejectMatch(fileId, accountId, d = null, { name = '', handle = '' } = {}) {
+  await addRescan(fileId, name, handle).catch(() => {});
   const list = (await listRejects({ strict: true })).filter((x) => !(x.fileId === fileId && x.accountId === accountId));
   await idb.set(REJECTS, [{ fileId, accountId, at: Date.now() }, ...list].slice(0, 2000));
   await dropMaybe(fileId, accountId).catch(() => {});
@@ -310,6 +327,7 @@ export async function scanFiles(files, { download, local = null, known, not = []
   }
   try { await addStrangers(out); } catch { /* kept next time */ }
   try { await markScanned(out.filter((r) => !r.error).map((r) => r.f.id)); } catch { /* counted next time */ }
+  try { await dropRescan(out.filter((r) => !r.error).map((r) => r.f.id)); } catch { /* still listed */ }
   return out;
 }
 
@@ -413,6 +431,17 @@ export function openScanner(files, { download, results: preset = null, onChange 
     review(results);
   }
 
+  /** After a No: the next closest of your accounts for that face (not one said No to, not one already suggested in the file), or null. */
+  async function nextFor(r, h) {
+    if (!Array.isArray(h.d)) return null;
+    const k = await getKnown(); const rejects = await listRejects(); const matched = await listMatches();
+    const skip = new Set([...(r.not ?? []), ...r.hits.map((x) => x.id), ...rejects.filter((x) => x.fileId === r.f.id).map((x) => x.accountId), ...matched.filter((x) => x.fileId === r.f.id).map((x) => x.accountId)]);
+    let best = null;
+    for (const a of k.accounts) { if (skip.has(a.id)) continue; const dist = distanceTo(h.d, a.id, k.known); if (dist < 0.58 && (!best || dist < best.distance)) best = { a, distance: dist }; }
+    if (!best) return null;
+    return { id: best.a.id, handle: best.a.handle, avatar: best.a.avatar ?? null, distance: best.distance, sure: sureOf(best.distance), crop: h.crop, d: h.d, ...(best.distance >= 0.5 ? { maybe: true } : {}) };
+  }
+
   async function review(results) {
     const kept = await listMatches(); const keptOf = (fid, aid) => kept.find((m) => m.fileId === fid && m.accountId === aid);
     const withHits = results.filter((r) => r.hits.length); const faceless = results.filter((r) => !r.faces && !r.error).length; const unknown = results.filter((r) => r.faces && !r.hits.length).length;
@@ -425,7 +454,7 @@ export function openScanner(files, { download, results: preset = null, onChange 
       withHits.length ? el('ul', { class: 'sc-results' }, withHits.map((r) => el('li', { class: 'sc-file' },
         el('strong', { class: 'sc-name', text: `${isVideo(r.f) ? '🎬' : '🖼️'} ${r.f.name}` }),
         preview(r),
-        el('ul', { class: 'sc-hits' }, r.hits.map((h) => {
+        el('ul', { class: 'sc-hits' }, r.hits.map(function hitRow(h) {
           const was = keptOf(r.f.id, h.id);
           const note = el('span', { class: 'small sc-note', 'aria-live': 'polite', text: was ? `✓ Matched${was.draftId ? ' · a draft on Socials' : ''}` : '' });
           const faceEl = () => (h.crop ? el('img', { class: 'sc-face', src: url(h.crop), alt: `The face in ${r.f.name}` }) : el('span', { class: 'sc-face sc-noface', 'aria-hidden': 'true', text: '🙂' }));
@@ -483,7 +512,16 @@ export function openScanner(files, { download, results: preset = null, onChange 
             } catch (e) { note.textContent = `Couldn't keep it: ${e.message}`; }
             maybe.disabled = false;
           } }, el('span', { 'aria-hidden': 'true', text: '?' }), ' Maybe');
-          const no = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-n', 'aria-label': `No: Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: () => { answered('sc-ans-no'); row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; maybe.hidden = true; rescan.hidden = true; picker.hidden = true; note.textContent = 'Not them (not suggested again)'; rejectMatch(r.f.id, h.id, h.d).catch(() => {}); } }, el('span', { 'aria-hidden': 'true', text: '✕' }), ' No');
+          // (No: not them, never suggested for this file again; the file goes on the Rescan list, and the next closest
+          // of your accounts for this face, if any is near, is offered right below to answer too.)
+          const no = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-n', 'aria-label': `No: Not @${h.handle} in ${r.f.name}`, hidden: !!was, onclick: async () => {
+            answered('sc-ans-no'); row.classList.add('sc-no'); yes.hidden = true; no.hidden = true; maybe.hidden = true; rescan.hidden = true; picker.hidden = true;
+            note.textContent = 'Not them (not suggested again) · on the Rescan list to try again';
+            (r.not ??= new Set()).add(h.id);
+            rejectMatch(r.f.id, h.id, h.d, { name: r.f.name, handle: h.handle }).catch(() => {});
+            const next = await nextFor(r, h).catch(() => null);
+            if (next && row.isConnected) { r.hits.push(next); const nr = hitRow(next); nr.classList.add('sc-hit-next'); row.after(nr); note.textContent = `Not them (not suggested again) · next closest: @${next.handle}`; }
+          } }, el('span', { 'aria-hidden': 'true', text: '✕' }), ' No');
           row.append(el('span', { class: 'row sc-yesno' }, yes, maybe, no, rescan), picker); return row;
         }))))) : null,
       el('p', { class: 'small muted', text: 'Only suggestions until you say so. Yes puts the file on that account in Socials as a draft (nothing is shared until you share it there) and marks it matched here; No means it isn\'t them (not suggested again); ? Maybe keeps it to look at again or scan again later (⚙ Character matches → Maybe). "Maybe" under a name: it\'s nearly them, not clearly. Several people in one file: answer each; the first Yes has the draft and the others are added to it as collaborators.' }),
@@ -509,8 +547,8 @@ export async function openMatches({ download = null, tab = 'matches', files = []
   const closed = new Promise((ok) => dlg.addEventListener('close', () => { dlg.remove(); for (const u of urls) URL.revokeObjectURL(u); ok(); }));
   let showHidden = false;
   const paintTabs = async () => {
-    const n = (await listStrangers()).filter((g) => !g.hidden).length; const m = (await listMaybes()).length;
-    fill(tabs, [['matches', 'Matches'], ['maybe', `? Maybe${m ? ` · ${m}` : ''}`], ['unknown', `👥 Unknown people${n ? ` · ${n}` : ''}`], ['stats', '📊 Stats']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `btn small-btn sv-chip${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } })));
+    const n = (await listStrangers()).filter((g) => !g.hidden).length; const m = (await listMaybes()).length; const re = (await listRescan()).length;
+    fill(tabs, [['matches', 'Matches'], ['maybe', `? Maybe${m ? ` · ${m}` : ''}`], ['rescan', `🔁 Rescan${re ? ` · ${re}` : ''}`], ['unknown', `👥 Unknown people${n ? ` · ${n}` : ''}`], ['stats', '📊 Stats']].map(([id, label]) => el('button', { type: 'button', role: 'tab', class: `btn small-btn sv-chip${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), text: label, onclick: () => { tab = id; draw(); } })));
   };
   async function matchesTab() {
     const list = await listMatches();
@@ -544,7 +582,7 @@ export async function openMatches({ download = null, tab = 'matches', files = []
               await draw(`✓ ${m.name} is @${m.handle}: a draft on Socials, waiting for your OK.`);
             } catch (e) { note.textContent = e.locked || e.message === 'Socials is locked.' ? 'Socials is locked: scan once (it asks for the password), then try again.' : `Couldn't: ${e.message}`; yes.disabled = false; no.disabled = false; }
           } }, el('span', { 'aria-hidden': 'true', text: '✓' }), ' Yes');
-          const no = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-n', 'aria-label': `No: Not @${m.handle} in ${m.name}`, onclick: async () => { await rejectMatch(m.fileId, m.accountId, m.d).catch(() => {}); await draw(`${m.name}: not @${m.handle} (not suggested again).`); } }, el('span', { 'aria-hidden': 'true', text: '✕' }), ' No');
+          const no = el('button', { type: 'button', class: 'btn small-btn sc-ans sc-ans-n', 'aria-label': `No: Not @${m.handle} in ${m.name}`, onclick: async () => { await rejectMatch(m.fileId, m.accountId, m.d, { name: m.name, handle: m.handle }).catch(() => {}); await draw(`${m.name}: not @${m.handle} (not suggested again); on the Rescan list.`); } }, el('span', { 'aria-hidden': 'true', text: '✕' }), ' No');
           return el('li', { class: 'sc-hit sc-ans-maybe' },
             el('span', { class: 'sc-pair' }, m.crop ? el('img', { class: 'sc-face', src: url(new Blob([m.crop.buf], { type: m.crop.type })), alt: `The face in ${m.name}` }) : el('span', { class: 'sc-face sc-noface', 'aria-hidden': 'true', text: '🙂' })),
             el('span', { class: 'sc-who' }, el('strong', { text: `@${m.handle}?` }), el('span', { class: 'small muted', text: ` ${m.sure}% · ${new Date(m.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}` }), note),
@@ -557,6 +595,28 @@ export async function openMatches({ download = null, tab = 'matches', files = []
       by.size && !here.length && files.length ? el('p', { class: 'small muted', text: 'Their files are in other folders: open one of those to scan it again.' }) : null,
       rescan,
       by.size ? el('ul', { class: 'sc-results' }, rows) : el('p', { class: 'muted', text: 'Nothing marked maybe.' }));
+  }
+  // (🔁 Rescan: files where a suggestion was wrong (No), to scan again for who it really is.)
+  async function rescanTab(msg = '') {
+    const list = await listRescan();
+    const here = list.map((x) => files.find((f) => f.id === x.fileId)).filter((f) => f && scannable(f));
+    const again = (fs) => { dlg.close(); openScanner(fs, { download }); };
+    const rows = [];
+    for (const x of list) {
+      const f = files.find((y) => y.id === x.fileId); const pics = await thumbsOf(x.fileId).catch(() => []);
+      rows.push(el('li', { class: 'sc-file sc-rescan' },
+        el('div', { class: 'row space' }, el('strong', { class: 'sc-name', text: x.name }),
+          el('span', { class: 'row' },
+            f && download ? el('button', { type: 'button', class: 'btn small-btn', 'aria-label': `Scan ${x.name} again`, onclick: () => again([f]) }, '🔁 Scan again') : null,
+            el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Remove', 'aria-label': `Take ${x.name} off the Rescan list`, onclick: async () => { await dropRescan(x.fileId); draw(); } }))),
+        pics.length ? el('div', { class: 'sc-preview', role: 'img', 'aria-label': x.name }, pics.slice(0, 4).map((b) => el('img', { src: url(b), alt: '' }))) : null,
+        el('span', { class: 'small muted', text: `${x.not.length ? `Not ${x.not.map((h) => `@${h}`).join(', ')} (not suggested again)` : 'A suggestion was wrong'} · ${new Date(x.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}${f ? '' : ' · in another folder'}` })));
+    }
+    fill(body,
+      msg ? el('p', { class: 'small', role: 'status', text: msg }) : null,
+      el('p', { class: 'small muted', text: 'Files where you said No to a suggestion: the first match was wrong, so scan them again for who it really is. The accounts you said No to are never suggested for them again, and each No teaches that face isn\'t them. A file leaves this list once it\'s scanned again or you say Yes for it.' }),
+      here.length && download ? el('button', { type: 'button', class: 'btn small-btn primary', 'aria-label': `Scan the ${here.length} file${here.length === 1 ? '' : 's'} to rescan again`, onclick: () => again(here) }, `🔁 Scan ${here.length === 1 ? 'it' : `these ${here.length}`} again`) : null,
+      list.length ? el('ul', { class: 'sc-results' }, rows) : el('p', { class: 'muted', text: 'Nothing to rescan.' }));
   }
   function makeForm(g, row) {
     const handle = el('input', { type: 'text', class: 'sc-in', 'aria-label': 'Username', placeholder: 'username', autocapitalize: 'none', autocomplete: 'off' });
@@ -638,6 +698,6 @@ export async function openMatches({ download = null, tab = 'matches', files = []
     };
     paint();
   }
-  async function draw(msg = '') { await paintTabs(); if (tab === 'unknown') await unknownTab(msg); else if (tab === 'maybe') await maybeTab(msg); else if (tab === 'stats') await statsTab(); else await matchesTab(); }
+  async function draw(msg = '') { await paintTabs(); if (tab === 'unknown') await unknownTab(msg); else if (tab === 'maybe') await maybeTab(msg); else if (tab === 'rescan') await rescanTab(msg); else if (tab === 'stats') await statsTab(); else await matchesTab(); }
   document.body.append(dlg); dlg.showModal(); await draw(); return closed;
 }

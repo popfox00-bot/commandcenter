@@ -579,6 +579,46 @@ test('Scan review: the file\'s picture and the face beside the account\'s photo;
   await cm.getByText('✓ icon_mute.png is @jordan: a draft on Socials, waiting for your OK.').waitFor({ timeout: 20000 });
   assert.equal(await cm.getByRole('tab', { name: /Maybe · / }).count(), 0, 'taken off Maybe');
   assert.ok((await page.evaluate(async () => (await import('./tools/saved/scanner.js')).listMatches())).some((m) => m.name === 'icon_mute.png' && m.handle === 'jordan'), 'kept as a match');
+  await cm.getByRole('button', { name: 'Close' }).click();
+  // ✕ No: the file goes on 🔁 Rescan (the first match was wrong), offered there to scan again; never @maya again for it.
+  await page.evaluate(async () => {
+    const { openScanner, knownAccounts } = await import('./tools/saved/scanner.js');
+    const { accounts } = await knownAccounts(); const maya = accounts.find((a) => a.handle === 'maya');
+    const pic = await (await fetch('./icons/icon-192.png')).blob(); const f = window.__mute;
+    const files = (await import('./lib/saved-files.js')); const api = files.secureFiles(files.savedFiles(files.getConfig()));
+    openScanner([f], { download: (id) => api.download(id), results: [{ f, faces: 2, pics: [pic], hits: [{ id: maya.id, handle: 'maya', avatar: null, distance: 0.4, sure: 70, crop: pic, d: Array.from({ length: 128 }, () => 0.02) }], error: '' }] });
+  });
+  const scan3 = page.getByRole('dialog', { name: 'Scan for characters' });
+  await scan3.getByRole('button', { name: 'No: Not @maya in icon_mute.png' }).click();
+  await scan3.getByText(/^Not them \(not suggested again\) · /).waitFor();
+  await scan3.getByRole('button', { name: 'Done' }).click();
+  const re = await page.evaluate(async () => (await import('./tools/saved/scanner.js')).listRescan());
+  assert.deepEqual(re.map((x) => [x.name, x.not]), [['icon_mute.png', ['maya']]]);
+  await page.evaluate(async () => {
+    const { openMatches } = await import('./tools/saved/scanner.js');
+    const files = (await import('./lib/saved-files.js')); const api = files.secureFiles(files.savedFiles(files.getConfig()));
+    openMatches({ tab: 'rescan', download: (id) => api.download(id), files: [window.__mute] });
+  });
+  const cm2 = page.getByRole('dialog', { name: 'Character matches' });
+  await cm2.getByRole('tab', { name: '🔁 Rescan · 1' }).waitFor();
+  assert.match(await cm2.locator('.sc-rescan').textContent(), /icon_mute\.png.*Not @maya \(not suggested again\)/);
+  await cm2.getByRole('button', { name: 'Scan icon_mute.png again' }).click();
+  await page.getByRole('dialog', { name: 'Scan for characters' }).getByRole('button', { name: /^Scan 1 file/ }).waitFor();
+  await page.getByRole('dialog', { name: 'Scan for characters' }).getByRole('button', { name: 'Close' }).click();
+  // ✕ No on a face that's really someone else of yours: the next closest (@jordan) offered right below, to answer too.
+  await page.evaluate(async () => {
+    const S = await import('./tools/saved/scanner.js');
+    const { accounts } = await S.knownAccounts(); const maya = accounts.find((a) => a.handle === 'maya'); const jordan = accounts.find((a) => a.handle === 'jordan');
+    const D = Array.from({ length: 128 }, (_, i) => Math.sin(i) * 0.1); await S.learn(jordan.id, D, { handle: 'jordan' });
+    const pic = await (await fetch('./icons/icon-192.png')).blob(); const f = { id: 'group-1', name: 'group.png', type: 'image/png' };
+    S.openScanner([f], { download: async () => { throw new Error('not needed'); }, results: [{ f, faces: 3, pics: [pic], hits: [{ id: maya.id, handle: 'maya', avatar: null, distance: 0.45, sure: 60, crop: pic, d: D.map((x) => x + 0.001) }], error: '' }] });
+  });
+  const scan4 = page.getByRole('dialog', { name: 'Scan for characters' });
+  await scan4.getByRole('button', { name: 'No: Not @maya in group.png' }).click();
+  await scan4.getByText('Not them (not suggested again) · next closest: @jordan').waitFor();
+  assert.equal(await scan4.getByRole('button', { name: 'Yes: It\'s @jordan in group.png' }).count(), 1, 'the next closest to answer');
+  assert.equal(await scan4.locator('.sc-hit-next').count(), 1);
+  await scan4.getByRole('button', { name: 'Done' }).click();
   assert.deepEqual(external.filter((u) => !u.startsWith('https://script.google.com/') && !u.startsWith('https://site.api.espn.com/')), [], 'nothing but your own Saved Files (and the Sports front\'s scores)');
   assert.deepEqual(errors, []);
   await context.close();

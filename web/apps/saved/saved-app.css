@@ -129,3 +129,5 @@
 :root[data-theme="dark"] .sc-ans-m { background: #3b2a0a; color: #fde68a; border-color: #d97706; }
 :root[data-theme="dark"] .sc-ans-n { background: #3b1111; color: #fecaca; border-color: #ef4444; }
 :root[data-theme="dark"] .sc-hit-maybe .sc-who .muted { color: #fbbf24; }
+.sc-hit.sc-hit-next { border-top: 1px dashed var(--border); padding-top: 6px; }
+.sc-rescan .row.space { align-items: center; gap: 8px; flex-wrap: wrap; }

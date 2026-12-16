@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "2eebdff8e8c5",
+  "version": "813e54cea255",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -756,7 +756,7 @@ const PRECACHE = {
     "apps/recipes/recipes.css": "499071eadb7d",
     "apps/recipes/recipes.js": "92296b2e8282",
     "apps/refill/refill.js": "71260fbe4020",
-    "apps/saved/saved-app.css": "876f1f796bda",
+    "apps/saved/saved-app.css": "a7e2480403dd",
     "apps/saved/saved-app.js": "090b7288ed63",
     "apps/settings/settings.css": "5232c6051b81",
     "apps/settings/settings.js": "1e0b10aafe8c",
@@ -936,7 +936,7 @@ const PRECACHE = {
     "lib/emoji-icons.js": "1f6207c3575f",
     "lib/emoji-map.js": "5ae983a827f6",
     "lib/exif.js": "de43df5b466f",
-    "lib/extras-backup.js": "e003785a6b2a",
+    "lib/extras-backup.js": "82ccc8991285",
     "lib/face-core.js": "10758900d9be",
     "lib/face-mesh.js": "41f3ee4a98ff",
     "lib/face-parts.js": "5b6c7a582507",
@@ -1060,7 +1060,7 @@ const PRECACHE = {
     "tools/qr/qr.js": "98457134df19",
     "tools/saved/favorites.js": "c5d1f43e47a3",
     "tools/saved/saved.js": "b78646ff775e",
-    "tools/saved/scanner.js": "07923d187e79",
+    "tools/saved/scanner.js": "d8ddafb01737",
     "tools/saved/search.js": "578d9a57fa98",
     "tools/scan/scan-core.js": "69a1fe917d80",
     "tools/scan/scan.js": "e8821bc79f02",
@@ -1136,8 +1136,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "b399fbd03733",
-    "version.js": "6b77ce4cc6b1"
+    "version-now.js": "ce6a2b3ef010",
+    "version.js": "727015472183"
   },
   "lazy": {
     "version": "a3513d30d414",

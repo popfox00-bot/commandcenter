@@ -1,7 +1,7 @@
 // Minecraft → Resource Packs → Build from scratch (web/apps/minecraft/pixel-core.js), and Behavior Packs' requests file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rgba, hexOf, blank, get, line, box, oval, mirrored, paint, fill, colorsIn, PALETTE } from '../web/apps/minecraft/pixel-core.js';
+import { rgba, hexOf, blank, get, line, box, oval, mirrored, paint, fill, colorsIn, PALETTE, shade, gradientInk, GRADIENT_SPEEDS } from '../web/apps/minecraft/pixel-core.js';
 import { requests } from '../web/apps/minecraft/behavior-core.js';
 import { toMarkdown as suggestionsMd, DRIVE_FILE } from '../web/lib/suggestions.js';
 
@@ -41,4 +41,16 @@ test('Behavior Packs: its own Drive file, beside Suggested improvements, in the 
   assert.match(md, /^# Command Center: Minecraft behavior pack requests/); assert.match(md, /Minecraft → Behavior Packs/);
   assert.match(md, /- \[ \] 2026-12-08 \(b1\): Creepers drop \/ firework stars/);
   assert.match(suggestionsMd([], new Date()), /^# Command Center: suggested improvements[\s\S]*Settings → Suggest Improvements[\s\S]*\(none\)/);
+});
+
+test('the Gradient pen: from its colour to the other and back, slowly; speckled the same each time, or plain', () => {
+  assert.equal(shade('#808080', -0.5), '#404040'); assert.equal(shade('#808080', 0.5), '#c0c0c0');
+  const plain = (step) => gradientInk('#000000', '#ffffff', step, { cells: 10, texture: false });
+  assert.deepEqual(plain(0), [0, 0, 0, 255]); assert.deepEqual(plain(10), [255, 255, 255, 255]); assert.deepEqual(plain(20), [0, 0, 0, 255]);
+  const mid = plain(5)[0]; assert.ok(mid > 100 && mid < 155, `halfway ${mid}`);
+  for (let i = 0; i < 10; i++) assert.ok(plain(i + 1)[0] >= plain(i)[0], 'it changes one way, then back');
+  const a = gradientInk('#5e7c16', '#2f3e0b', 3, { texture: true }); assert.deepEqual(a, gradientInk('#5e7c16', '#2f3e0b', 3, { texture: true }));
+  const flat = gradientInk('#5e7c16', '#2f3e0b', 3, { texture: false });
+  assert.ok(Math.abs(a[0] - flat[0]) <= 11, 'speckle is slight');
+  assert.ok(Object.values(GRADIENT_SPEEDS).every((n) => n > 0));
 });

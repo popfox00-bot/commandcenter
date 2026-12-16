@@ -2,7 +2,7 @@
 // Bedrock's painting atlas, and the pack's files by edition.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOCKS, ITEMS, PAINTINGS, TARGETS, ratioOf, sizeOf, findTargets, posterize, maskBy, atlasRect, filesFor } from '../web/apps/minecraft/maker-core.js';
+import { BLOCKS, ITEMS, PAINTINGS, TARGETS, ratioOf, sizeOf, findTargets, posterize, pixelize, PIXELIZE, maskBy, atlasRect, filesFor } from '../web/apps/minecraft/maker-core.js';
 
 const img = (w, h, px) => ({ width: w, height: h, data: new Uint8ClampedArray(Array.from({ length: w * h }, (_, i) => px(i)).flat()) });
 
@@ -38,4 +38,18 @@ test('the pack\'s files: each texture at its edition\'s path; Bedrock\'s paintin
   const made = [{ key: 'block/dirt' }, { key: 'item/diamond' }, { key: 'painting/pool' }, { key: 'nothing/here' }];
   const j = filesFor(made, 'java'); assert.deepEqual(j.files.map((f) => f.path), ['assets/minecraft/textures/block/dirt.png', 'assets/minecraft/textures/item/diamond.png', 'assets/minecraft/textures/painting/pool.png']); assert.deepEqual(j.atlas, []);
   const b = filesFor(made, 'bedrock'); assert.deepEqual(b.files.map((f) => f.path), ['textures/blocks/dirt.png', 'textures/items/diamond.png']); assert.deepEqual(b.atlas.map((a) => a.target.name), ['Pool']);
+});
+
+test('Pixelize: a photo down to a handful of colours (6 full, 12 soft), the same every time; see-through left alone', () => {
+  // (A smooth 16 × 16 gradient with a see-through corner: many colours to start with.)
+  const photo = () => img(16, 16, (i) => { const x = i % 16; const y = Math.floor(i / 16); return x === 0 && y === 0 ? [0, 0, 0, 0] : [x * 16, y * 16, 128 + x * 4, 255]; });
+  const colours = (im) => new Set(Array.from({ length: im.data.length / 4 }, (_, i) => i).filter((i) => im.data[i * 4 + 3] > 8).map((i) => [...im.data.slice(i * 4, i * 4 + 3)].join(','))).size;
+  assert.ok(colours(photo()) > 200);
+  const full = pixelize(photo(), 'full'); const soft = pixelize(photo(), 'soft');
+  assert.equal(colours(full), PIXELIZE.full); assert.equal(colours(soft), PIXELIZE.soft);
+  assert.deepEqual([...full.data], [...pixelize(photo(), 'full').data], 'the same every time');
+  assert.deepEqual([...full.data.slice(0, 4)], [0, 0, 0, 0], 'see-through stays');
+  // (One colour in: one colour out, and an empty picture is fine.)
+  assert.equal(colours(pixelize(img(4, 4, () => [90, 140, 60, 255]), 'full')), 1);
+  assert.doesNotThrow(() => pixelize(img(2, 2, () => [0, 0, 0, 0]), 'soft'));
 });

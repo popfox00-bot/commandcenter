@@ -79,3 +79,26 @@ export const PALETTE = [
   '#80c71f', '#5e7c16', '#169c9c', '#3ab3da', '#3c44aa', '#8932b8', '#c74ebd', '#f38baa',
   '#7b5a3a', '#5d4027', '#b8945f', '#8f8f8f', '#6b6b6b', '#4a7a2f', '#dbd3a0', '#2c63c2',
 ];
+
+// ---- the Gradient pen: a colour that slowly changes as you draw ----
+/** A colour made lighter (amt > 0) or darker (amt < 0), by a share of the way to white or black. → '#rrggbb'. */
+export function shade(hex, amt) {
+  const [r, g, b] = rgba(hex); const t = amt >= 0 ? 255 : 0; const k = Math.abs(amt);
+  return hexOf([r, g, b].map((v) => Math.round(v + (t - v) * k)).concat(255));
+}
+/** How fast the Gradient pen goes from its colour to the other and back: cells for one way. */
+export const GRADIENT_SPEEDS = { slow: 24, medium: 12, fast: 6 };
+/**
+ * The Gradient pen's colour for the `step`th cell painted in a stroke: from `from` to `to` over `cells` cells, then
+ * back, smoothly; with `texture`, each cell a little lighter or darker (from `seed`, the same each time), as Minecraft's
+ * own textures are speckled. → [r, g, b, 255].
+ */
+export function gradientInk(from, to, step, { cells = GRADIENT_SPEEDS.medium, texture = true, seed = 0 } = {}) {
+  const a = rgba(from); const b = rgba(to); const t = (1 - Math.cos((Math.PI * step) / cells)) / 2;
+  let c = [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
+  if (texture) {
+    let h = (step + 1) * 2654435761 + seed * 40503; h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = ((h % 1000) / 1000 - 0.5) * 22; c = c.map((v) => v + j);
+  }
+  return [...c.map((v) => Math.max(0, Math.min(255, Math.round(v)))), 255];
+}

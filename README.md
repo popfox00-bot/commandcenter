@@ -2661,15 +2661,24 @@ Bedrock add-on that builds it in your world).
 - **Make your own** (`maker.js`, rules in `maker-core.js`): your photos as textures. Pick one of 42 blocks, 37 items
   or 26 paintings (Mojang's own picture beside each; paintings cut from Bedrock's atlas), choose a photo, and it opens
   in the photo editor (Socials' `editPhoto`) already in the target's shape (square, or the painting's 1×1 … 4×4) with
-  all its tools: drag, pinch, corner resize, turn, filters and adjustments. Then 16, 32, 64 or 128 pixels per block,
-  optional pixel-art colours, and for items the vanilla item's outline as the mask. A preview as an isometric 3D block,
-  the item, or the painting in its frame. Everything made is kept on the phone (IndexedDB `cc.mctex`) and built into
-  one pack: Java writes each texture (`painting/<name>.png` for paintings); Bedrock pastes paintings into Mojang's
-  `painting/kz.png` atlas, scaled up to the finest one made.
+  all its tools: drag, pinch, corner resize, turn, filters and adjustments. Then **Pixelize** (Off, Soft or Full; Full
+  at first): a little more contrast and colour, then just a handful of colours (k-means: 6 for Full, 12 for Soft,
+  `pixelize` in `maker-core.js`, the same result every time) at the game's 16 pixels a block, so a photo looks like it
+  belongs in Minecraft; Off keeps it photo-like at 16, 32, 64 or 128 pixels per block. For items, the vanilla item's
+  outline as the mask. A preview as an isometric 3D block, the item, or the painting in its frame.
+- **Texture packs**, named: what you make goes into the pack chosen at the top (**Texture pack**: pick another, **New
+  pack**, **Rename**, **Delete**, asked first), as many as you like, each kept on the phone (IndexedDB
+  `cc.mctex.packs`; the single pack from before became "My textures"). Open a pack again to change any texture in it
+  (tap it); **Use it in "…"** says which pack it goes into. Its build is named after it: Java writes each texture
+  (`painting/<name>.png` for paintings); Bedrock pastes paintings into Mojang's `painting/kz.png` atlas, scaled up to
+  the finest one made.
 - **Build from scratch** (`pixel-editor.js`, rules in `pixel-core.js`), the other way to make one (beside **Choose a
   photo**): a grid with a cell for each pixel, the size of the real texture (16 × 16 for a block or item, as the game's
   own, or 32 × 32; a painting 16 a block, so Skeleton is 64 × 48). The photo editor's markup tools made for pixels:
-  Pen, Line, Box, Oval (outlined, or **Filled shapes**), Fill (a joined area of one colour), Eraser (see-through) and
+  Pen, **Gradient** (a pen whose colour slowly shades from the one chosen toward a second, a darker shade unless you pick
+  one, and back again as you draw, at a Slow, Medium or Fast speed, with a slight speckle (**Texture**) like the game's
+  own textures; it carries on from stroke to stroke, `gradientInk` in `pixel-core.js`), Line, Box, Oval (outlined, or
+  **Filled shapes**), Fill (a joined area of one colour), Eraser (see-through) and
   Pick colour, Minecraft's sixteen dye colours plus earthy ones, the colours already in the drawing and any colour;
   **Mirror** (left ↔ right), Undo and Redo (Ctrl/⌘ Z too), Clear, and **Start from Mojang's** (the vanilla texture onto
   the grid to change). A block shows tiled 3 × 3 beside the grid. Done gives a PNG kept with the rest (`drawn: true`:

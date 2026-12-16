@@ -60,4 +60,8 @@
 .mk-pixelize { display: grid; gap: 6px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; }
 .mk-pixelize-label { display: inline-flex; align-items: center; gap: 6px; }
 .mk-pixelize p { margin: 0; }
-.mk-pixelize-seg .seg { flex: 1 1 0; }
+.mk-pixelize-seg { flex-wrap: wrap; }
+.mk-pixelize-seg .seg { flex: 1 1 auto; white-space: nowrap; }
+.mk-backups { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mk-backups button { width: 100%; justify-content: space-between; text-align: left; }
+.mk-packnote:empty { display: none; }

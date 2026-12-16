@@ -2,7 +2,7 @@
 // Bedrock's painting atlas, and the pack's files by edition.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOCKS, ITEMS, PAINTINGS, TARGETS, ratioOf, sizeOf, findTargets, posterize, pixelize, PIXELIZE, maskBy, atlasRect, filesFor } from '../web/apps/minecraft/maker-core.js';
+import { BLOCKS, ITEMS, PAINTINGS, TARGETS, ratioOf, sizeOf, findTargets, posterize, pixelize, PIXELIZE, paletteOf, toPalette, maskBy, atlasRect, filesFor } from '../web/apps/minecraft/maker-core.js';
 
 const img = (w, h, px) => ({ width: w, height: h, data: new Uint8ClampedArray(Array.from({ length: w * h }, (_, i) => px(i)).flat()) });
 
@@ -52,4 +52,18 @@ test('Pixelize: a photo down to a handful of colours (6 full, 12 soft), the same
   // (One colour in: one colour out, and an empty picture is fine.)
   assert.equal(colours(pixelize(img(4, 4, () => [90, 140, 60, 255]), 'full')), 1);
   assert.doesNotThrow(() => pixelize(img(2, 2, () => [0, 0, 0, 0]), 'soft'));
+});
+
+test('Pixelize with Mojang\'s colours: the texture\'s own colours (16 at most), the photo mapped onto them by lightness', () => {
+  // (A two-tone "dirt": dark and light brown; a photo from black to white maps onto them, dark to dark.)
+  const dirt = img(4, 4, (i) => (i % 2 ? [134, 96, 67, 255] : [89, 61, 41, 255]));
+  const pal = paletteOf(dirt, 16); assert.equal(pal.length, 2);
+  const photo = img(8, 1, (i) => [i * 36, i * 36, i * 36, 255]);
+  toPalette(photo, pal);
+  const seen = new Set(); for (let i = 0; i < 8; i++) seen.add([...photo.data.slice(i * 4, i * 4 + 3)].join(','));
+  assert.deepEqual([...seen].sort(), ['134,96,67', '89,61,41']);
+  assert.deepEqual([...photo.data.slice(0, 3)], [89, 61, 41], 'dark to dark'); assert.deepEqual([...photo.data.slice(28, 31)], [134, 96, 67], 'light to light');
+  // (A many-coloured texture: 16 colours at most; no palette: Full instead.)
+  assert.equal(paletteOf(img(16, 16, (i) => [i, 255 - i, (i * 7) % 256, 255]), 16).length, 16);
+  assert.doesNotThrow(() => toPalette(img(2, 2, () => [10, 20, 30, 255]), []));
 });

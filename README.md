@@ -2664,12 +2664,17 @@ Bedrock add-on that builds it in your world).
   all its tools: drag, pinch, corner resize, turn, filters and adjustments. Then **Pixelize** (Off, Soft or Full; Full
   at first): a little more contrast and colour, then just a handful of colours (k-means: 6 for Full, 12 for Soft,
   `pixelize` in `maker-core.js`, the same result every time) at the game's 16 pixels a block, so a photo looks like it
-  belongs in Minecraft; Off keeps it photo-like at 16, 32, 64 or 128 pixels per block. For items, the vanilla item's
+  belongs in Minecraft; Off keeps it photo-like at 16, 32, 64 or 128 pixels per block. **Mojang's colours** uses only the
+  colours of the vanilla texture being replaced (up to 16, `paletteOf`), the photo's lightness stretched onto them and
+  each pixel the nearest (`toPalette`), so it blends in with the blocks around it; offline the first time, Full instead. For items, the vanilla item's
   outline as the mask. A preview as an isometric 3D block, the item, or the painting in its frame.
 - **Texture packs**, named: what you make goes into the pack chosen at the top (**Texture pack**: pick another, **New
   pack**, **Rename**, **Delete**, asked first), as many as you like, each kept on the phone (IndexedDB
   `cc.mctex.packs`; the single pack from before became "My textures"). Open a pack again to change any texture in it
-  (tap it); **Use it in "…"** says which pack it goes into. Its build is named after it: Java writes each texture
+  (tap it); **Use it in "…"** says which pack it goes into. **Back up to Saved Files** puts the pack in Saved Files'
+  "Texture packs" folder as one file (`<name>.ccpack.json`, its textures inside; encrypted there when Saved Files'
+  encryption is on); **Restore…** lists those backups on any device and brings one back (a pack of the same name is
+  replaced, asked first). Its build is named after it: Java writes each texture
   (`painting/<name>.png` for paintings); Bedrock pastes paintings into Mojang's `painting/kz.png` atlas, scaled up to
   the finest one made.
 - **Build from scratch** (`pixel-editor.js`, rules in `pixel-core.js`), the other way to make one (beside **Choose a

@@ -679,7 +679,11 @@ cropping again never loses any of it (`web/lib/bg-image.js`).
   about as close to two people: often a group's face in the back, smaller or turned) is suggested too, marked
   **maybe** in amber. Answer each with **✓ Yes** (green), **? Maybe** (amber) or **✕ No** (red): ? keeps it in
   **⚙ Character matches → ? Maybe**, to answer Yes or No there later or **🔁 Scan again** (its files found and matched
-  afresh, with all you've said since); a Yes or No anywhere takes it off. Yes puts the file on that account in Socials as a
+  afresh, with all you've said since); a Yes or No anywhere takes it off. **✕ No** means the first match was wrong,
+  so it tries again: the next closest of your accounts for that face (when one is near) is offered right below it to
+  answer too, and the file goes on **⚙ Character matches → 🔁 Rescan**, to **Scan again** (one, or all of them) for who
+  it really is; the accounts you said No to are never suggested for it again. A file leaves Rescan once it's scanned
+  again or you say Yes for it. Yes puts the file on that account in Socials as a
   **draft, waiting for your OK** (nothing is shared until you share it there), and marks the file **👤 @amy** in
   Saved Files. A file with several of your accounts in it can match each of them (say ✓ to each: the first has the
   draft and each after is added to it as a collaborator, tagged, so it's one post with them all; the file is marked

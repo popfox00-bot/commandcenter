@@ -1392,6 +1392,13 @@ Open **Notes** on the home screen. Everything is stored on the phone (IndexedDB)
   password once). **🔒 Encrypted** again stops
   encrypting that note (asked first). The password can't be recovered: without it, encrypted notes
   can't be opened.
+- **☁️ Backup** (at the bottom of the notes, `notes-backup.js`): **Back up to Saved Files** puts every note, with its
+  photos, voice memos and files, in Saved Files' "Notes backup" folder: `notes.ccnotes.json` (the notes as kept, and the
+  Notes lock's salt and check value, never the password or key) and one file each photo, memo or file (anything over
+  Saved Files' 25 MB is left out, and said). Encrypted notes and their files stay encrypted with your Notes password;
+  Saved Files' own encryption, when it's on, encrypts every file in Drive as well. **Restore…** on any device brings
+  them in: notes there stay, and a note on both keeps its newer copy. A device with no Notes password takes on the
+  backup's (🔒 Unlock with it); one with its own asks for the backup's once and encrypts those notes again with its own.
 - **Grocery**: type what you need ("2 lb ground beef", "milk x2", "a loaf of bread"); the quantity is
   split off, the item gets its own icon (🍌 🥛 🧀 🥩 🧻 …) and lands in its store section (Produce,
   Fruit, Bakery, Meat, Dairy & Eggs, … in walking order). Tap the circle to put it in the cart;

@@ -84,3 +84,6 @@
 .nt-head > .row { flex-wrap: wrap; gap: 6px; }
 .nt-faceid { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .nt-faceid:empty { display: none; }
+.nt-backup { display: grid; gap: 6px; padding: 12px; margin-top: 6px; }
+.nt-backup p { margin: 0; }
+.nt-backup-msg:empty { display: none; }

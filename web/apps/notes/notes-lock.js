@@ -42,6 +42,10 @@ export function makeNotesLock(storage = globalThis.localStorage, name = 'cc.note
   const waitLeft = (now = Date.now()) => Math.max(0, Math.ceil((waitUntil - now) / 1000));
   return {
     hasPassword: () => !!read(),
+    /** What's kept (salt, rounds, check: no password, no key), for a backup; null with no password set. */
+    record: () => read(),
+    /** Take on a backup's record where none is set yet (that backup's password then unlocks here). → whether it was taken. */
+    adopt(rec) { if (read() || !rec?.salt || !rec?.check) return false; storage.setItem(name, JSON.stringify(rec)); key = null; return true; },
     isUnlocked: () => !!key,
     /** The key while unlocked (null when locked). */
     key: () => key,
@@ -66,4 +70,11 @@ export function makeNotesLock(storage = globalThis.localStorage, name = 'cc.note
       return false;
     },
   };
+}
+
+/** The key a record and its password make (a backup's, say), or null when the password is wrong. */
+export async function keyFromRecord(rec, password) {
+  const mem = new Map(); const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+  storage.setItem('cc.notes.lock', JSON.stringify(rec));
+  const l = makeNotesLock(storage); return (await l.unlock(password)) ? l.key() : null;
 }

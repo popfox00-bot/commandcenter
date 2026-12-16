@@ -169,3 +169,18 @@ body.in-app[data-scene] .save-pill-time { color: rgb(255 255 255 / .8); }
 body.in-app[data-scene] .save-pill.bad { background: #fff; color: #991b1b; }
 /* (The wash under it: the app's colours fading into the page.) */
 body[data-scene] { --wash: 18%; --wash2: 13%; }
+/* The app's art (lib/scene-art.js, since 4.43): its icon as a large, faint watermark tilted in the top corner, and a
+   sparse pattern of a few line icons about the app, over the wash, under everything else. */
+body[data-scene] { --scene-mark: var(--scene-mark-l, none); --scene-pattern: var(--scene-pattern-l, none);
+  background:
+    var(--scene-mark) right -54px bottom calc(var(--dock-h, 0px) + 18px) / 290px 290px no-repeat fixed,
+    var(--scene-pattern) 0 0 / 200px 200px repeat fixed,
+    radial-gradient(70% 38% at 105% 8%, color-mix(in srgb, var(--ac) var(--wash, 14%), transparent), transparent 70%) fixed,
+    radial-gradient(65% 36% at -8% 42%, color-mix(in srgb, var(--ac2) var(--wash2, 11%), transparent), transparent 72%) fixed,
+    radial-gradient(70% 34% at 108% 82%, color-mix(in srgb, var(--ac) calc(var(--wash, 14%) * .6), transparent), transparent 72%) fixed,
+    linear-gradient(180deg, color-mix(in srgb, var(--ac) calc(var(--wash, 14%) * .55), transparent), transparent 75%) fixed,
+    var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-scene] { --scene-mark: var(--scene-mark-d, none); --scene-pattern: var(--scene-pattern-d, none); } }
+:root[data-theme="dark"] body[data-scene] { --scene-mark: var(--scene-mark-d, none); --scene-pattern: var(--scene-pattern-d, none); }
+/* (With a background photo of your own, Settings → Background: no art over it.) */
+body.has-bgimg[data-scene] { --scene-mark: none; --scene-pattern: none; }

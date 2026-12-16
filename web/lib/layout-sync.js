@@ -11,7 +11,7 @@ import { mergeStudy, STUDY_KEY } from '../apps/lawschool/study/study-core.js';
 
 export const FOLDER = 'Command Center';
 export const FILE = 'Layout.json';
-export const KEYS = ['cc.home.order', 'cc.home.hidden', 'cc.home.cats', 'cc.home.folders', 'cc.home.badges.off', 'cc.dock', 'cc.dock.mode', 'cc.mapart.options', 'cc.mcdesign.options', 'cc.worldatlas.worlds', 'cc.garage', 'cc.lawschool', 'cc.lawschool.study', 'cc.world', 'cc.world.scores', 'cc.recipes', 'cc.budget', 'cc.workouts', 'cc.plants', 'cc.checklists', 'cc.language', 'cc.bills', 'cc.inventory', 'cc.events', 'cc.meals', 'cc.prices', 'cc.home.widgets', 'cc.ui.emoji', 'cc.playlist', 'cc.funfacts', 'cc.flashcards'];
+export const KEYS = ['cc.home.order', 'cc.home.hidden', 'cc.home.cats', 'cc.home.folders', 'cc.home.badges.off', 'cc.dock', 'cc.dock.mode', 'cc.mapart.options', 'cc.mcdesign.options', 'cc.worldatlas.worlds', 'cc.garage', 'cc.lawschool', 'cc.lawschool.study', 'cc.world', 'cc.world.scores', 'cc.recipes', 'cc.budget', 'cc.workouts', 'cc.plants', 'cc.checklists', 'cc.language', 'cc.bills', 'cc.inventory', 'cc.events', 'cc.meals', 'cc.prices', 'cc.home.widgets', 'cc.ui.emoji', 'cc.playlist', 'cc.funfacts', 'cc.flashcards', 'cc.sell'];
 const STATE = 'cc.layout.sync'; // { hash, at (ms, of what was last sent or taken), checked (ms) }
 const WORLDS = 'cc.worldatlas.worlds';
 const WORLD = 'cc.world';

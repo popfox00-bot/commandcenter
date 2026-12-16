@@ -7,7 +7,8 @@ A personal, phone-first app. Its home screen is in three parts:
   from what each last loaded (Home itself goes online for nothing). Each line opens its own tab of the
   **Updates** page (Calendar, Weather and Sports), and a game opens Sports on that game.
 - **Productivity**: **Notes**, **Files**, **Draw**, **Units**, **Parking**, **Laundry Timer**, **Recipes**, **Budget**,
-  **Workouts**, **Plants**, **Checklists**, **Game of Life**, **Bills**, **Inventory** and **Language** (translate offline, and learn English,
+  **Workouts**, **Plants**, **Checklists**, **Game of Life**, **Bills**, **Inventory**, **[Sell](#sell)** (listings for eBay, Amazon,
+  Facebook Marketplace and Etsy) and **Language** (translate offline, and learn English,
   Spanish or Romanian).
 - **Creativity**: **Rap**, **Socials**, **Shopping**, **Events**, **Inkling** and **Trade Desk**.
 - **Games**: **Games** (Fox Games), each of its games as an app of its own (Basketball Draft only there), **Daily Grid**,
@@ -2358,6 +2359,35 @@ plucks, bass; their own chord progressions and tempos), so nothing is licensed o
 use; or your own audio, trimmed to the 10 seconds you pick, faded out. `shorts-make.js`: the MP4 frame by frame through
 Mediabunny's CanvasSource and AudioBufferSource (H.264 + AAC, the same set-up as Video Editor; faster than real time),
 or the GIF with gifenc (400 px wide, 12 fps, a palette a frame). Photos stay in memory; settings in `cc.shorts`.
+
+## Sell
+
+**Sell** (Productivity, 🏷️; `web/apps/sell/`) writes a listing for **eBay**, **Amazon**, **Facebook Marketplace** or
+**Etsy**, all on the phone: a built-in catalog and sentence patterns, no account, no API key, no AI service.
+1. **Item**: type what it is ("Airpods", "ps5 slim", "jordan 1", "iphne 13 mini" works too). The catalog (about 530
+   products and versions: iPhone, iPad, Mac, Apple Watch, AirPods, Galaxy, Pixel, Kindle, Sony, Bose, Beats, Sonos, JBL,
+   cameras, drones, PlayStation, Xbox, Switch, Steam Deck, Quest, controllers, KitchenAid, Vitamix, Instant Pot, Dyson,
+   robot vacuums, office chairs, IKEA, Peloton, DeWalt, Milwaukee, strollers, car seats, Jordan, Nike, adidas, New
+   Balance, lululemon, Patagonia, The North Face, Levi's, Louis Vuitton, luxury and everyday watches, Pokémon and sports
+   cards, LEGO, guitars and more) narrows it: **Which AirPods?** Pro 3, Pro 2 (USB-C), Pro 2 (Lightning), Pro 1, 4 ANC,
+   4…, with how to tell them apart; what you typed that already says which goes straight to it. Not in the catalog:
+   pick what kind of thing it is (31 kinds, from phones to handmade).
+2. **Details**: what the catalog knows is filled in for you (model, connector, chip, release year); you're asked the
+   rest, with the choices that version comes in (an iPhone 15 Pro's storage and its four titanium colours): condition,
+   carrier, battery health, signed out and reset, what's included, flaws. Required ones are marked.
+3. **Site**: the four, each in its own colour, the best fit for that kind marked. Etsy is only for handmade, vintage
+   (20+ years) and craft supplies, and Amazon takes nothing for parts: each says so.
+4. **Listing**: the **title** within the site's limit (eBay 80, Etsy 140…: name first, then what buyers search:
+   storage, carrier, size, colourway, style code, grade), the site's **condition** word, the **description** in
+   **Professional**, **Friendly** or **Brief** (✨ Rewrite for other wording; Amazon gets a short condition note,
+   Facebook a casual one with pickup, Etsy a story first), **item specifics** / attributes, Etsy **tags** (13 at most,
+   20 characters each), and the **disclosures** a buyer should see (signed out and Activation Lock off, IMEI clean,
+   battery health, earbuds cleaned, lithium battery shipping, for parts as is, authenticity, measurements, car seat
+   expiry and recalls, graded or raw…). Each has **Copy**; everything stays editable. **Check sold prices** opens the
+   site's own search. Then that site's **step by step** guide, each step ticked off as you go, with its tips.
+Drafts are kept (**Drafts**), on this phone and your other devices with your layout (`cc.sell`); **Guides** has each
+site's steps on their own. `sell-core.js`: search, fields, writing; `markets.js`: the sites; `data/`: the kinds
+(`categories.js`, with their fields and disclosures) and the catalog.
 
 ## Flash Cards
 

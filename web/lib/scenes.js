@@ -29,6 +29,7 @@ export const SCENES = {
   funfacts: { tag: 'Swipe for something new' },
   shorts: { tag: 'Photos into a 10-second video' },
   flashcards: { tag: 'Study smarter, a card at a time' },
+  sell: { tag: 'Listings written for eBay, Amazon, Facebook and Etsy' },
   meals: { tag: 'The week\'s meals · One grocery list' },
   inventory: { tag: 'What you own · Warranties' },
   mcbehavior: { tag: 'Requests for your behavior pack' },

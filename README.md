@@ -290,6 +290,12 @@ social post (Instagram/Threads-style feed) and crops it to just the post's photo
 bar or banners, account header, carousel dots, action bar, caption, floating tab bar, or the next post
 peeking in. It's deterministic (no ML), in `web/tools/editor/autocrop.js`:
 
+0. **Letterbox first**: a photo shown full width between two plain bands (black, white, gray, any colour, and
+   the top and bottom can differ). Each band's colour is what fills the top and bottom 3% of the screen; the
+   bands run in from the edges while nearly every pixel of a row is that colour (a status bar's clock or a home
+   bar near the very edge is skipped), each at least 3% of the height, with nothing band-coloured in between
+   that looks like an app's bar. Checked on the full-size pixels, so a very dark photo isn't taken for a band.
+   Anything else goes on to the steps below.
 1. It analyses a copy about 400 px wide and refines every edge on the full-size pixels (±8 px).
 2. The app's chrome color is the most common color in the screen margins (top 4%, bottom 8%, sides
    2%). Rows that are mostly that color are app (flat bars, or text and icons on them); everything

@@ -48,6 +48,7 @@ export const AUTO_CROP_DEFAULTS = Object.freeze({
   dominantDelta: 12,      // row statistic: share of pixels within this distance of the row's dominant color
   mergeGap: 0.01,         // content runs separated by less than 1% of the height merge (thin lines in media)
   minRun: 0.15,           // runs shorter than 15% of the height are not media (banners, buttons)
+  anchorSpan: [0.4, 1.6], // a header and an action bar are one post's only this far apart (× width: 1.91:1 to 4:5 media)
   edgeMin: 12,            // color step (RGB distance) that counts as an edge when scoring straightness
   sure: 0.6,              // below this confidence the crop is offered for checking, not applied
   uiInkMin: 0.003,        // UI rows (text and icons on chrome) have more than 0.3% non-chrome pixels...
@@ -63,6 +64,16 @@ export const AUTO_CROP_DEFAULTS = Object.freeze({
   lineMin: 0.3,              // within those ranges, a line across less than 30% of the width isn't the edge
   shapes: [1.25, 1, 1 / 1.91], // the media's height over its width, tallest first: 4:5, square, 1.91:1 (Instagram's)
   overlayTol: 0.012,         // the edge is looked for this share of the width either side of where the overlay icons put it
+  // Letterboxed (a photo shown between plain bands, any colour, the top's and the bottom's each their own):
+  bandZone: 0.03,            // each band's colour is the mode of the top / bottom 3% of rows...
+  bandFill: 0.85,            // ...which it must fill at least 85% of
+  bandNear: 14,              // a pixel is the band's colour within this RGB distance
+  bandRow: 0.88,             // a row is still band while at least 88% of it is the band's colour (status-bar text, the home bar)
+  bandClean: 0.96,           // and the band as a whole at least 96%
+  bandMin: 0.03,             // each band at least 3% of the height
+  bandInside: 0.02,          // a run of band-like rows this tall inside means app UI around the media, not a letterbox
+  bandEdge: [0.05, 0.02],    // within the screen's outer 5%, up to 2% of rows may be something else (the clock and
+                             // battery, the home bar) without ending the band
 });
 
 export function hexToRgb(hex) {
@@ -397,6 +408,9 @@ export function findAnchors(A, mask, stats, cfg = AUTO_CROP_DEFAULTS) {
   if (header && !action) action = actions.find((b) => b.top - header.bottom >= h * cfg.minRun && !headers.some((o) => o.top > header.bottom && o.bottom <= b.top)) ?? null;
   if (action && !header) header = headers.filter((b) => action.top - b.bottom >= h * cfg.minRun && !actions.some((o) => o.top >= b.bottom && o.bottom < action.top)).at(-1) ?? null;
   // A header with another post's action bar between it and this one's (or the other way): not a pair.
+  // A header and an action bar the wrong distance apart for one post's media (not where the layout puts them,
+  // relative to each other): not anchors at all, so neither is used.
+  if (header && action) { const span = (action.top - header.bottom) / w; if (span < cfg.anchorSpan[0] || span > cfg.anchorSpan[1]) return null; }
   if (header && action && (headers.some((o) => o.top > header.bottom && o.bottom <= action.top) || actions.some((o) => o.top >= header.bottom && o.bottom < action.top))) return null;
   return { header, action };
 }
@@ -473,6 +487,8 @@ const NONE = (W, H) => ({ x: 0, y: 0, width: W, height: H, confidence: 0, method
  */
 export function detectMedia(A, sample, W, H, opts = {}) {
   const cfg = { ...AUTO_CROP_DEFAULTS, ...opts };
+  // (A photo between plain bands is that, whatever the app: no header or action icons are looked for.)
+  const lb = byBands(A, sample, W, H, cfg); if (lb) return lb;
   const { box, anchors } = byChrome(A, sample, W, H, opts, cfg);
   return withShapes(withOverlays(box, anchors, opts.overlays, A, sample, W, H, cfg), anchors, opts.overlays, A, sample, W, H, cfg);
 }
@@ -532,6 +548,54 @@ function withOverlays(box, anchors, overlays, A, sample, W, H, cfg) {
   // (One side from the icons and the other from a doubtful color edge: still doubtful, so the shapes get a say.)
   const confidence = both ? Math.max(found ? box.confidence : 0, 0.9) : found && box.confidence >= cfg.sure ? Math.max(box.confidence, 0.8) : 0.55;
   return { x: 0, y: top, width: W, height: bottom - top, confidence: Math.round(clamp(confidence, 0, 1) * 1000) / 1000, method: 'overlay-anchor' };
+}
+
+/**
+ * A letterboxed photo: plain bands above and below it (a photo viewer, a story or a video shown in the middle), each
+ * band its own colour (black, white, grey, dark blue…), found apart from the other. A band's rows are nearly all its
+ * colour (status-bar text and the home bar are a small share); the photo starts at the first row that isn't. Only
+ * when both bands are clean and tall enough and nothing band-like runs across the middle (which would be an app's
+ * header, action bar or caption around the media: those go by the other strategies). → the box, or null.
+ */
+export function byBands(A, sample, W, H, cfg = AUTO_CROP_DEFAULTS) {
+  // (On the full-size pixels: a real band is one colour exactly, while a dark photo's speckle, averaged away in the
+  // small analysis copy, still shows here. Every other column is enough.)
+  const px = sample(0, 0, W, H); if (!px || px.length < W * H * 4) return null;
+  const step = 2; const cols = Math.ceil(W / step); const q = 8;
+  const near = (i, c) => Math.max(Math.abs(px[i] - c[0]), Math.abs(px[i + 1] - c[1]), Math.abs(px[i + 2] - c[2])) <= cfg.bandNear;
+  // (A band's colour: the mode of its zone's pixels, when it fills most of them; then their average, for the exact shade.)
+  const colourOf = (y0, y1) => {
+    const n = new Map(); let total = 0;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < W; x += step) { const i = (y * W + x) * 4; const k = ((px[i] >> 3) << 10) | ((px[i + 1] >> 3) << 5) | (px[i + 2] >> 3); n.set(k, (n.get(k) ?? 0) + 1); total++; }
+    let best = -1; let c = 0; for (const [k, v] of n) if (v > c) { c = v; best = k; }
+    if (best < 0 || c / total < cfg.bandFill) return null;
+    const mode = [(best >> 10) * q + q / 2, ((best >> 5) & 31) * q + q / 2, (best & 31) * q + q / 2]; const sum = [0, 0, 0]; let k2 = 0;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < W; x += step) { const i = (y * W + x) * 4; if (Math.max(Math.abs(px[i] - mode[0]), Math.abs(px[i + 1] - mode[1]), Math.abs(px[i + 2] - mode[2])) <= q) { sum[0] += px[i]; sum[1] += px[i + 1]; sum[2] += px[i + 2]; k2++; } }
+    return sum.map((v) => v / k2);
+  };
+  const zone = Math.max(1, Math.round(H * cfg.bandZone));
+  const topC = colourOf(0, zone); const botC = colourOf(H - zone, H); if (!topC || !botC) return null;
+  const share = (y, c) => { let k = 0; for (let x = 0; x < W; x += step) if (near((y * W + x) * 4, c)) k++; return k / cols; };
+  // (Each band in from its edge of the screen while its rows are its colour; near the very edge a few rows of the
+  // status bar or the home bar may be something else.)
+  const scan = (from, dir, c, stop) => {
+    let y = from; let sum = 0; let rows = 0; let skipped = 0;
+    const edge = H * cfg.bandEdge[0]; const skip = H * cfg.bandEdge[1];
+    while (dir > 0 ? y < stop : y > stop) {
+      const sh = share(dir > 0 ? y : y - 1, c);
+      if (sh >= cfg.bandRow) { sum += sh; rows++; } else if (Math.abs(y - from) < edge && skipped < skip) skipped++; else break;
+      y += dir;
+    }
+    return { at: y, clean: rows ? sum / rows : 0 };
+  };
+  const T = scan(0, 1, topC, H); const B = scan(H, -1, botC, T.at);
+  const top = T.at; const bot = B.at; const minBand = H * cfg.bandMin;
+  if (top < minBand || H - bot < minBand || bot - top < H * cfg.minRun) return null;
+  if (T.clean < cfg.bandClean || B.clean < cfg.bandClean) return null;
+  // (Inside: no run of rows that are nearly all either band's colour, as an app's bars would be.)
+  let run = 0;
+  for (let y = top; y < bot; y++) { const sh = Math.max(share(y, topC), share(y, botC)); run = sh >= cfg.bandRow ? run + 1 : 0; if (run >= H * cfg.bandInside) return null; }
+  return { x: 0, y: top, width: W, height: bot - top, confidence: 0.95, method: 'letterbox' };
 }
 
 /** Strategies 1 and 2 (by the app's colors, its header and action bar): { box, anchors }. */

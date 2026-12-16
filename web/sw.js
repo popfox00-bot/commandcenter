@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "8c4dc5bb01d6",
+  "version": "6dbac7587e49",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1009,7 +1009,7 @@ const PRECACHE = {
     "tools/draw/draw-core.js": "48a56c551ec0",
     "tools/draw/draw.css": "973805525d8f",
     "tools/draw/draw.js": "e87c4906ffae",
-    "tools/editor/autocrop.js": "c71050db8e71",
+    "tools/editor/autocrop.js": "7d3d88f9a384",
     "tools/editor/batch.js": "77b2f3b2e17c",
     "tools/editor/cleanup-worker.js": "df1245cf9c39",
     "tools/editor/cleanup.js": "e3e4b8c35a06",
@@ -1130,8 +1130,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "2b6ad43c2dd5",
-    "version.js": "b47726a229fd"
+    "version-now.js": "59ec99acd7f6",
+    "version.js": "f0671564ee72"
   },
   "lazy": {
     "version": "a3513d30d414",

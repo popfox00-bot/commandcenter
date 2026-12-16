@@ -22,3 +22,7 @@ body.px-open { overflow: hidden; }
 .px-size { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
 .px-size select { font: inherit; font-size: 16px; padding: 4px 6px; border-radius: 8px; }
 .px-note { margin: 0; text-align: center; color: #a1a1aa; }
+/* The Gradient pen's options: its shading shown as a strip, the colour it shades to, its speed, speckle. */
+.px-grad { align-items: center; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 12px; }
+.px-grad-swatches { width: 64px; height: 22px; border-radius: 6px; border: 1px solid rgb(0 0 0 / .25); flex: none; }
+.px-grad input[type=color] { width: 40px; height: 30px; padding: 0; border: 0; background: none; }

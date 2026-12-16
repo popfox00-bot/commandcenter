@@ -55,6 +55,43 @@ export function posterize(img, levels = 6) {
   for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] = Math.round(Math.round(d[i + c] / step) * step);
   return img;
 }
+/** Pixelize's levels: how many colours a texture keeps (Minecraft's own textures use a handful each). */
+export const PIXELIZE = { soft: 12, full: 6 };
+/**
+ * Pixelize: a photo (already at the texture's size) made to look like a Minecraft texture. A little more contrast and
+ * colour, then just a few colours (k-means, started from the most different pixels, so it's the same every time):
+ * `level` 'soft' (12) or 'full' (6). See-through pixels are left alone. → the same ImageData.
+ */
+export function pixelize(img, level = 'full') {
+  const k = PIXELIZE[level] ?? PIXELIZE.full; const d = img.data; const px = [];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    // (Contrast 1.12 around the middle, saturation 1.2: flat photos read better as blocks.)
+    let r = d[i]; let g = d[i + 1]; let b = d[i + 2]; const l = 0.299 * r + 0.587 * g + 0.114 * b;
+    r = l + (r - l) * 1.2; g = l + (g - l) * 1.2; b = l + (b - l) * 1.2;
+    const c = (v) => Math.max(0, Math.min(255, (v - 128) * 1.12 + 128));
+    px.push([c(r), c(g), c(b), i]);
+  }
+  if (!px.length) return img;
+  const dist = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+  // (Starting colours: the average, then each time the pixel farthest from those chosen.)
+  const mean = [0, 1, 2].map((j) => px.reduce((t, p) => t + p[j], 0) / px.length);
+  const cent = [mean]; const near = px.map((p) => dist(p, mean));
+  while (cent.length < Math.min(k, px.length)) {
+    let best = 0; for (let i = 1; i < px.length; i++) if (near[i] > near[best]) best = i;
+    if (near[best] === 0) break; const c = px[best].slice(0, 3); cent.push(c);
+    for (let i = 0; i < px.length; i++) near[i] = Math.min(near[i], dist(px[i], c));
+  }
+  const which = new Int32Array(px.length);
+  for (let round = 0; round < 10; round++) {
+    for (let i = 0; i < px.length; i++) { let w = 0; let bd = Infinity; for (let j = 0; j < cent.length; j++) { const dd = dist(px[i], cent[j]); if (dd < bd) { bd = dd; w = j; } } which[i] = w; }
+    const sum = cent.map(() => [0, 0, 0, 0]);
+    for (let i = 0; i < px.length; i++) { const s2 = sum[which[i]]; s2[0] += px[i][0]; s2[1] += px[i][1]; s2[2] += px[i][2]; s2[3]++; }
+    for (let j = 0; j < cent.length; j++) if (sum[j][3]) cent[j] = [sum[j][0] / sum[j][3], sum[j][1] / sum[j][3], sum[j][2] / sum[j][3]];
+  }
+  for (let i = 0; i < px.length; i++) { const c = cent[which[i]]; const o = px[i][3]; d[o] = Math.round(c[0]); d[o + 1] = Math.round(c[1]); d[o + 2] = Math.round(c[2]); }
+  return img;
+}
 /** An item's own outline as the mask: where `shape` (the vanilla texture at the same size) is see-through, so is the picture. */
 export function maskBy(img, shape) {
   const d = img.data; const s = shape.data;

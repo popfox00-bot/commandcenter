@@ -49,3 +49,15 @@
 .mk-chip .mk-thumb { width: 26px; height: 26px; border-radius: 4px; } .mk-chip .mk-thumb.wide { width: 34px; height: 26px; }
 .mk-note { margin: 0 4px; }
 .mk-ways { gap: 8px; }
+/* Make your own: the texture pack being worked on (pick another, New, Rename, Delete), and Pixelize for a photo. */
+.mk-packbar { display: grid; gap: 8px; }
+.mk-packbar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.mk-packbar-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.mk-packsel { min-width: 0; font-size: 16px; font-weight: 600; }
+.mk-packbar-acts { gap: 6px; margin: 0; }
+.mk-packbar p { margin: 0; }
+.danger-text { color: var(--bad, #b42318); }
+.mk-pixelize { display: grid; gap: 6px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; }
+.mk-pixelize-label { display: inline-flex; align-items: center; gap: 6px; }
+.mk-pixelize p { margin: 0; }
+.mk-pixelize-seg .seg { flex: 1 1 0; }

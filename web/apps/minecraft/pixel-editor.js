@@ -1,13 +1,14 @@
 // Build from scratch: a texture drawn a pixel at a time on a grid the size of the real thing (16 × 16 for a block or
 // an item, as the game's own; 32 × 32 if you like; a painting 16 a block). The photo editor's markup tools, made for
-// pixels: Pen, Line, Box, Oval (outlined or filled), Fill, Eraser and Pick (a colour off the grid), the dye colours
+// pixels: Pen, Gradient (a pen whose colour slowly shades toward another and back as you draw, speckled like the
+// game's own textures), Line, Box, Oval (outlined or filled), Fill, Eraser and Pick (a colour off the grid), the dye colours
 // or any colour, mirror left ↔ right, undo and redo, and Mojang's own texture to start from. A block shows tiled
 // beside it (how it looks side by side). pixel-core.js has the rules.
 import { css, el } from '../../lib/dom.js';
 import { icon } from '../../lib/icon.js';
-import { rgba, hexOf, blank, copy, inside, get, line, box, oval, mirrored, paint, fill, colorsIn, PALETTE } from './pixel-core.js';
+import { rgba, hexOf, blank, copy, inside, get, line, box, oval, mirrored, paint, fill, colorsIn, PALETTE, shade, gradientInk, GRADIENT_SPEEDS } from './pixel-core.js';
 
-const TOOLS = [['pen', '✎', 'Pen'], ['line', '╱', 'Line'], ['rect', '▭', 'Box'], ['ellipse', '◯', 'Oval'], ['fill', '🪣', 'Fill'], ['eraser', '⌫', 'Eraser'], ['pick', '💧', 'Pick colour']];
+const TOOLS = [['pen', '✎', 'Pen'], ['gradient', '▓', 'Gradient'], ['line', '╱', 'Line'], ['rect', '▭', 'Box'], ['ellipse', '◯', 'Oval'], ['fill', '🪣', 'Fill'], ['eraser', '⌫', 'Eraser'], ['pick', '💧', 'Pick colour']];
 const CLEAR = [0, 0, 0, 0];
 
 /** A picture (a canvas or bitmap) as the grid's cells, `w` × `h` (scaled cell for cell, no blur). */
@@ -27,6 +28,10 @@ export async function drawPixels({ title = 'Draw it', width = 16, height = 16, s
   await css(new URL('./pixel-editor.css', import.meta.url));
   let img = start ? cellsOf(start, width, height) : blank(width, height);
   let tool = 'pen'; let color = '#5e7c16'; let filled = false; let mirror = false; let note = '';
+  // (The Gradient pen: toward `gradTo` (null: a darker shade of the colour), at a speed, speckled or not; it carries
+  // on from stroke to stroke, so the shading keeps changing.)
+  let gradTo = null; let gradSpeed = 'medium'; let gradTexture = true; let gstep = 0;
+  const gradEnd = () => gradTo ?? shade(color, -0.45);
   const undo = []; const redo = []; let drag = null; let ghost = null;
   const remember = () => { undo.push(copy(img)); if (undo.length > 60) undo.shift(); redo.length = 0; };
 
@@ -93,17 +98,27 @@ export async function drawPixels({ title = 'Draw it', width = 16, height = 16, s
       if (tool === 'pick') { const h = hexOf(get(img, p[0], p[1])); if (h) { color = h; note = `Picked ${h}.`; } else note = 'That pixel is see-through: nothing to pick.'; tool = 'pen'; drawAll(); return; }
       remember();
       if (tool === 'fill') { const n = withMirror([p]).reduce((s, q) => s + fill(img, q[0], q[1], ink()), 0); if (!n) undo.pop(); drawGrid(); return; }
+      if (tool === 'gradient') { paintGradient([p]); drag = { last: p }; drawGrid(); return; }
       if (tool === 'pen' || tool === 'eraser') { paint(img, withMirror([p]), ink()); drag = { last: p }; drawGrid(); return; }
       drag = { from: p }; ghost = { cells: withMirror(shapeCells(p, p)), color: ink() }; drawGrid();
     });
     grid.addEventListener('pointermove', (e) => {
       if (!drag) return; const p = at(e);
-      if (drag.last) { if (p[0] === drag.last[0] && p[1] === drag.last[1]) return; paint(img, withMirror(line(drag.last[0], drag.last[1], p[0], p[1])), ink()); drag.last = p; drawGrid(); return; }
+      if (drag.last) {
+        if (p[0] === drag.last[0] && p[1] === drag.last[1]) return;
+        const cells = line(drag.last[0], drag.last[1], p[0], p[1]);
+        if (tool === 'gradient') paintGradient(cells.slice(1)); else paint(img, withMirror(cells), ink());
+        drag.last = p; drawGrid(); return;
+      }
       ghost = { cells: withMirror(shapeCells(drag.from, p)), color: ink() }; drawGrid();
     });
     const up = () => { if (!drag) return; if (ghost) { paint(img, ghost.cells, ghost.color); ghost = null; } drag = null; drawGrid(); drawColors(); };
     grid.addEventListener('pointerup', up); grid.addEventListener('pointercancel', up); grid.addEventListener('lostpointercapture', up);
 
+    /** The Gradient pen: each new cell (and its mirror image) a step further along the shading. */
+    function paintGradient(cells) {
+      for (const c of cells) { if (!inside(img, c[0], c[1])) continue; paint(img, withMirror([c]), gradientInk(color, gradEnd(), gstep++, { cells: GRADIENT_SPEEDS[gradSpeed], texture: gradTexture })); }
+    }
     function doUndo() { if (!undo.length) return; redo.push(copy(img)); img = undo.pop(); drawAll(); }
     function doRedo() { if (!redo.length) return; undo.push(copy(img)); img = redo.pop(); drawAll(); }
     function drawTools() {
@@ -111,8 +126,8 @@ export async function drawPixels({ title = 'Draw it', width = 16, height = 16, s
     }
     function drawColors() {
       const used = colorsIn(img, 8).filter((h) => !PALETTE.includes(h));
-      const custom = el('input', { type: 'color', value: color, 'aria-label': 'Any colour', class: 'swatch-custom', oninput: (e) => { color = e.target.value; if (tool === 'eraser' || tool === 'pick') tool = 'pen'; drawTools(); drawSwatchMarks(); } });
-      const sw = (c, used2 = false) => el('button', { type: 'button', class: `swatch${color === c ? ' active' : ''}${used2 ? ' px-used' : ''}`, style: { background: c }, 'aria-label': `Colour ${c}${used2 ? ' (in your drawing)' : ''}`, 'data-c': c, onclick: () => { color = c; if (tool === 'eraser' || tool === 'pick') tool = 'pen'; drawTools(); drawSwatchMarks(); } });
+      const custom = el('input', { type: 'color', value: color, 'aria-label': 'Any colour', class: 'swatch-custom', oninput: (e) => { color = e.target.value; if (tool === 'eraser' || tool === 'pick') tool = 'pen'; drawTools(); drawSwatchMarks(); if (tool === 'gradient') drawExtras(); } });
+      const sw = (c, used2 = false) => el('button', { type: 'button', class: `swatch${color === c ? ' active' : ''}${used2 ? ' px-used' : ''}`, style: { background: c }, 'aria-label': `Colour ${c}${used2 ? ' (in your drawing)' : ''}`, 'data-c': c, onclick: () => { color = c; if (tool === 'eraser' || tool === 'pick') tool = 'pen'; drawTools(); drawSwatchMarks(); if (tool === 'gradient') drawExtras(); } });
       colors.replaceChildren(...PALETTE.map((c) => sw(c)), ...used.map((c) => sw(c, true)), custom);
     }
     const drawSwatchMarks = () => { for (const b of colors.querySelectorAll('.swatch')) b.classList.toggle('active', b.dataset.c === color); };
@@ -123,6 +138,12 @@ export async function drawPixels({ title = 'Draw it', width = 16, height = 16, s
         row(el('button', { type: 'button', class: 'btn small-btn', disabled: !undo.length, onclick: doUndo }, icon('undo-2', { size: 14 }), ' Undo'),
           el('button', { type: 'button', class: 'btn small-btn', disabled: !redo.length, onclick: doRedo }, icon('redo-2', { size: 14 }), ' Redo'),
           el('button', { type: 'button', class: 'btn small-btn ghost', onclick: () => { remember(); img = blank(img.width, img.height); note = 'Cleared (Undo brings it back).'; drawAll(); } }, 'Clear')),
+        tool === 'gradient' ? el('div', { class: 'px-row px-grad', role: 'group', 'aria-label': 'Gradient pen' },
+          el('span', { class: 'px-grad-swatches', 'aria-hidden': 'true', style: { background: `linear-gradient(90deg, ${color}, ${gradEnd()}, ${color})` } }),
+          el('label', { class: 'px-size' }, el('span', { text: 'Shades to' }), el('input', { type: 'color', value: gradEnd(), 'aria-label': 'Shades to', oninput: (e) => { gradTo = e.target.value; drawExtras(); } })),
+          gradTo ? el('button', { type: 'button', class: 'btn small-btn ghost', onclick: () => { gradTo = null; drawExtras(); } }, 'Darker (auto)') : null,
+          el('label', { class: 'px-size' }, el('span', { text: 'Speed' }), el('select', { 'aria-label': 'Gradient speed', onchange: (e) => { gradSpeed = e.target.value; } }, Object.keys(GRADIENT_SPEEDS).map((k) => el('option', { value: k, selected: gradSpeed === k }, k[0].toUpperCase() + k.slice(1))))),
+          chk('Texture', gradTexture, (v) => { gradTexture = v; })) : null,
         row(chk('Filled shapes', filled, (v) => { filled = v; }), chk('Mirror', mirror, (v) => { mirror = v; })),
         row(sizes ? el('label', { class: 'px-size' }, el('span', { text: 'Grid' }), el('select', { 'aria-label': 'Grid size', onchange: (e) => { const n = Number(e.target.value); remember(); img = cellsOf(canvasOf(img), n, n); note = `Now ${n} × ${n}.`; drawAll(); } }, sizes.map((n) => el('option', { value: String(n), selected: img.width === n }, `${n} × ${n}${n === 16 ? ' (the game\'s own)' : ''}`)))) : null,
         base ? el('button', { type: 'button', class: 'btn small-btn', onclick: async () => {
@@ -131,7 +152,7 @@ export async function drawPixels({ title = 'Draw it', width = 16, height = 16, s
           drawAll();
         } }, 'Start from Mojang\'s') : null));
     }
-    const drawStatus = () => { status.textContent = note || `${img.width} × ${img.height} · ${{ pen: 'Tap or drag to draw', line: 'Drag from one end to the other', rect: 'Drag from corner to corner', ellipse: 'Drag across the oval\'s box', fill: 'Tap an area to fill it', eraser: 'Tap or drag to make see-through', pick: 'Tap a pixel to use its colour' }[tool]}.`; };
+    const drawStatus = () => { status.textContent = note || `${img.width} × ${img.height} · ${{ pen: 'Tap or drag to draw', gradient: 'Drag to draw: the colour slowly shades toward the second and back', line: 'Drag from one end to the other', rect: 'Drag from corner to corner', ellipse: 'Drag across the oval\'s box', fill: 'Tap an area to fill it', eraser: 'Tap or drag to make see-through', pick: 'Tap a pixel to use its colour' }[tool]}.`; };
     function drawAll() { drawTools(); drawColors(); drawExtras(); drawGrid(); drawStatus(); note = ''; }
 
     document.body.append(sheet); document.body.classList.add('px-open');

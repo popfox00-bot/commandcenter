@@ -105,11 +105,17 @@ test('Make your own: a photo as a block and a painting, through the photo editor
   const dlg = page.getByRole('dialog', { name: 'Your Dirt' }); await dlg.waitFor();
   assert.ok(await dlg.getByRole('button', { name: 'Square' }).count(), 'square frame offered');
   await dlg.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor();
-  await page.getByLabel('Pixels per block').selectOption('16'); await page.getByRole('button', { name: 'Use it' }).click(); await page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
+  // (Pixelize starts on Full, at the game's 16 pixels; Soft and Off offered.)
+  const pz = page.getByRole('group', { name: 'Pixelize' }); assert.equal(await pz.getByRole('button', { name: 'Full' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.getByLabel('Pixels per block').inputValue(), '16');
+  await page.getByRole('button', { name: 'Use it' }).click(); await page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
   await pickTab(page, { name: 'Paintings' }); await page.getByRole('button', { name: 'Skeleton', exact: true }).click();
   await page.locator('input[aria-label="Choose a photo"]').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: photo });
   const d2 = page.getByRole('dialog', { name: 'Your Skeleton' }); await d2.waitFor(); assert.ok(await d2.getByRole('button', { name: '4×3 painting' }).count());
-  await d2.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor(); await page.getByRole('button', { name: 'Use it' }).click();
+  await d2.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor();
+  // (Photo-like instead: Pixelize off, 64 pixels a block.)
+  await page.getByRole('group', { name: 'Pixelize' }).getByRole('button', { name: 'Off' }).click(); await page.getByLabel('Pixels per block').selectOption('64');
+  await page.getByRole('button', { name: 'Use it' }).click();
   await page.locator('.mk-pack h3', { hasText: '2 textures' }).waitFor();
   // (Kept on this phone: still there after a reload.)
   await page.reload(); await pickTab(page, { name: 'Make your own' }); await page.locator('.mk-pack').waitFor();
@@ -119,7 +125,9 @@ test('Make your own: a photo as a block and a painting, through the photo editor
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
   const b = await unzip(page, dl); assert.deepEqual(Object.keys(b).sort(), ['manifest.json', 'pack_icon.png', 'textures/blocks/dirt.png', 'textures/painting/kz.png']);
   const size = (bytes) => [new DataView(bytes.buffer, bytes.byteOffset).getUint32(16), new DataView(bytes.buffer, bytes.byteOffset).getUint32(20)];
-  assert.deepEqual(size(b['textures/blocks/dirt.png']), [16, 16]); assert.deepEqual(size(b['textures/painting/kz.png']), [1024, 1024], 'the atlas scaled to the 64-pixel painting');
+  assert.deepEqual(size(b['textures/blocks/dirt.png']), [16, 16]);
+  const dirtColours = await page.evaluate(async (by) => { const bmp = await createImageBitmap(new Blob([new Uint8Array(by)], { type: 'image/png' })); const cv = new OffscreenCanvas(bmp.width, bmp.height); const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0); const d = g.getImageData(0, 0, bmp.width, bmp.height).data; const set = new Set(); for (let i = 0; i < d.length; i += 4) set.add(`${d[i]},${d[i + 1]},${d[i + 2]}`); return set.size; }, [...b['textures/blocks/dirt.png']]);
+  assert.ok(dirtColours <= 6, `pixelized: ${dirtColours} colours`); assert.deepEqual(size(b['textures/painting/kz.png']), [1024, 1024], 'the atlas scaled to the 64-pixel painting');
   await pickTab(page, { name: 'Java', exact: true }); assert.equal(await page.locator('.mk-pack .mp-file').count(), 0, 'Bedrock\'s pack not offered for Java');
   await page.getByRole('button', { name: 'Build Java pack' }).click(); await page.locator('.mk-pack .mp-file', { hasText: '.zip' }).waitFor();
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
@@ -150,6 +158,10 @@ test('Make your own → Build from scratch: a 16 × 16 grid coloured in (fill, a
   await dlg.getByRole('button', { name: 'Pick colour' }).click(); await tap(3, 3);
   assert.match(await dlg.locator('.px-note').textContent(), /Picked #3c44aa/);
   assert.equal(await dlg.getByRole('button', { name: 'Pen' }).getAttribute('aria-pressed'), 'true', 'back to the pen');
+  // The Gradient pen: a line along the bottom row shades from the colour toward a darker one, speckled.
+  await dlg.getByLabel('Mirror').uncheck(); await dlg.getByRole('button', { name: 'Colour #f9801d' }).click(); await dlg.getByRole('button', { name: 'Gradient' }).click();
+  await dlg.getByRole('group', { name: 'Gradient pen' }).waitFor(); await dlg.getByLabel('Gradient speed').selectOption('fast');
+  await drag([0, 15], [15, 15]);
   await dlg.getByRole('button', { name: 'Done' }).click(); await page.locator('canvas.mk-preview').waitFor();
   assert.equal(await page.getByLabel('Pixels per block').count(), 0, 'a drawing keeps its own size'); await page.getByText('Drawn 16 × 16 pixels per block.').waitFor();
   await page.getByRole('button', { name: 'Use it' }).click(); await page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
@@ -161,8 +173,41 @@ test('Make your own → Build from scratch: a 16 × 16 grid coloured in (fill, a
   await page.getByRole('button', { name: 'Build Java pack' }).click(); await page.locator('.mk-pack .mp-file', { hasText: '.zip' }).waitFor();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
   const j = await unzip(page, dl); const bytes = j['assets/minecraft/textures/block/dirt.png']; assert.ok(bytes);
-  const px = await page.evaluate(async (b) => { const bmp = await createImageBitmap(new Blob([new Uint8Array(b)], { type: 'image/png' })); const cv = new OffscreenCanvas(bmp.width, bmp.height); const g2 = cv.getContext('2d'); g2.drawImage(bmp, 0, 0); const d = g2.getImageData(0, 0, bmp.width, bmp.height).data; const hex = (x, y) => { const i = (y * bmp.width + x) * 4; return `#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}/${d[i + 3]}`; }; return { w: bmp.width, h: bmp.height, bg: hex(0, 0), box: hex(4, 4), edge: hex(6, 6), pen: hex(1, 10), mirror: hex(14, 10), undone: hex(8, 0) }; }, [...bytes]);
+  const px = await page.evaluate(async (b) => { const bmp = await createImageBitmap(new Blob([new Uint8Array(b)], { type: 'image/png' })); const cv = new OffscreenCanvas(bmp.width, bmp.height); const g2 = cv.getContext('2d'); g2.drawImage(bmp, 0, 0); const d = g2.getImageData(0, 0, bmp.width, bmp.height).data; const hex = (x, y) => { const i = (y * bmp.width + x) * 4; return `#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}/${d[i + 3]}`; }; return { w: bmp.width, h: bmp.height, bg: hex(0, 0), box: hex(4, 4), edge: hex(6, 6), pen: hex(1, 10), mirror: hex(14, 10), undone: hex(8, 0), shaded: new Set(Array.from({ length: 16 }, (_, x) => hex(x, 15))).size }; }, [...bytes]);
+  assert.ok(px.shaded >= 6, `the gradient row has ${px.shaded} colours`); delete px.shaded;
   assert.deepEqual(px, { w: 16, h: 16, bg: '#835432/255', box: '#3c44aa/255', edge: '#835432/255', pen: '#b02e26/255', mirror: '#b02e26/255', undone: '#835432/255' });
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Make your own → texture packs: named, a new one made and used, switched, renamed, kept after a reload, built under its name, deleted', async () => {
+  const { context, page, errors } = await open();
+  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? (d.message().startsWith('Rename') ? 'Castle walls' : 'Castle') : undefined));
+  await pickTab(page, { name: 'Make your own' });
+  const bar = page.getByRole('region', { name: 'Texture packs' }); await bar.waitFor();
+  // (The pack list as the page shows it, waited for: the app redraws it once a change is saved.)
+  const packsShown = (want, chosen) => page.waitForFunction(([w, c]) => { const sel = document.querySelector('.mk-packsel'); return sel && JSON.stringify([...sel.options].map((o) => o.textContent)) === JSON.stringify(w) && (!c || sel.selectedOptions[0]?.textContent === c); }, [want, chosen], { timeout: 5000 });
+  await packsShown(['My textures · 0'], 'My textures · 0');
+  await bar.getByRole('button', { name: 'New pack' }).click();
+  await packsShown(['My textures · 0', 'Castle · 0'], 'Castle · 0');
+  // A drawing into it (the button says which pack).
+  await page.getByLabel('Find what to replace').fill('dirt'); await page.getByRole('button', { name: 'Dirt', exact: true }).click();
+  await page.getByRole('button', { name: 'Build from scratch' }).click(); const dlg = page.getByRole('dialog', { name: 'Draw your Dirt' }); await dlg.waitFor();
+  await dlg.getByRole('button', { name: 'Fill' }).click(); const g = await dlg.locator('.px-grid').boundingBox(); await page.mouse.click(g.x + 5, g.y + 5);
+  await dlg.getByRole('button', { name: 'Done' }).click();
+  assert.match(await page.getByRole('button', { name: 'Use it' }).textContent(), /Use it in “Castle”/);
+  await page.getByRole('button', { name: 'Use it' }).click(); await page.locator('.mk-pack h3', { hasText: '“Castle”: 1 texture' }).waitFor();
+  // The other pack is still empty; back to Castle; renamed; kept after a reload.
+  await bar.getByLabel('Texture pack').selectOption({ label: 'My textures · 0' }); await page.getByText('“My textures” is empty').waitFor();
+  await bar.getByLabel('Texture pack').selectOption({ label: 'Castle · 1' }); await bar.getByRole('button', { name: 'Rename' }).click();
+  await page.locator('.mk-pack h3', { hasText: '“Castle walls”: 1 texture' }).waitFor();
+  await page.reload(); await pickTab(page, { name: 'Make your own' });
+  await page.locator('.mk-pack h3', { hasText: '“Castle walls”: 1 texture' }).waitFor();
+  await packsShown(['My textures · 0', 'Castle walls · 1'], 'Castle walls · 1');
+  await pickTab(page, { name: 'Bedrock', exact: true }); await page.getByRole('button', { name: 'Build Bedrock pack' }).click();
+  await page.locator('.mk-pack .mp-file', { hasText: 'Castle walls.mcpack' }).waitFor();
+  // Deleted (asked first): back to the other pack.
+  await page.getByRole('region', { name: 'Texture packs' }).getByRole('button', { name: 'Delete' }).click();
+  await packsShown(['My textures · 0'], 'My textures · 0');
   assert.deepEqual(errors, []); await context.close();
 });
 

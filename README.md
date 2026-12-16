@@ -2422,7 +2422,11 @@ page (`--ac-hi`): Workouts crimson and orange, Budget emerald and teal, Notes am
 Clock indigo, Law School burgundy, Plants green, Focus violet, Garage burnt orange, Settings slate, and so on for all 53.
 - **The app's bar** is a deep gradient of its two colours, with white text and frosted-white buttons (‹ Home, the Saved
   pill, the assistant, ☰).
-- **The page** is a soft wash of the same colours fading down behind the cards (stronger in dark mode), no patterns.
+- **The page** is a soft wash of the same colours fading down behind the cards (stronger in dark mode), with the
+  app's **art** over it (`lib/scene-art.js`, since 4.43): a sparse pattern of a few line icons that say what the app is
+  about (Workouts dumbbells, timers, flames and heartbeats; Sell tags, boxes and price badges; Plants sprouts, leaves,
+  drops and suns…), each a little turned, and a large watermark of the app's own icon tilted in the bottom corner, all
+  in the app's colours and faint enough to read over. Drawn as SVG on the phone; none over a background photo of your own.
 - **Its accent is the app's primary colour**: primary buttons (a gradient of the two, with a soft glow), links, the
   focus ring on fields, the chosen chip, checkboxes and sliders, progress.
 - Readable everywhere: white text on every accent and every light shade on a dark card are 4.5:1 or better (a test checks

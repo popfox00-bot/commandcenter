@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "2fd4395c00ce",
+  "version": "ba9706c0503f",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -418,6 +418,7 @@ const PRECACHE = {
     "lib/reminders.js",
     "lib/saved-files-setup.js",
     "lib/saved-files.js",
+    "lib/scene-art.js",
     "lib/scenes.css",
     "lib/scenes.js",
     "lib/sha256.js",
@@ -583,7 +584,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "26b18f8156e9",
+    "app.js": "fbaf47086aee",
     "apps/bills/bills-core.js": "190388d0da06",
     "apps/bills/bills.css": "8078d02a4d03",
     "apps/bills/bills.js": "0b379cddbdf0",
@@ -965,7 +966,7 @@ const PRECACHE = {
     "lib/home-folders.js": "ddd7241184eb",
     "lib/icon-names.json": "d251d71702d7",
     "lib/icon.js": "fb41830f9be5",
-    "lib/icons.js": "ac1719c2a714",
+    "lib/icons.js": "addd089da077",
     "lib/idb.js": "1ee546a287d1",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
@@ -991,7 +992,8 @@ const PRECACHE = {
     "lib/reminders.js": "bd8dab4fc7a9",
     "lib/saved-files-setup.js": "3a817b623499",
     "lib/saved-files.js": "7a727544ecac",
-    "lib/scenes.css": "74d59fad9491",
+    "lib/scene-art.js": "6fe5bc3c30e3",
+    "lib/scenes.css": "c60cad8dfb9d",
     "lib/scenes.js": "944cbbde53ba",
     "lib/sha256.js": "a2a3e2196162",
     "lib/split-dialog.js": "0f68524e5eb9",
@@ -1152,8 +1154,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "5eb231c0d94f",
-    "version.js": "ef6d8e01a56e"
+    "version-now.js": "3f036932e5db",
+    "version.js": "af552ac52012"
   },
   "lazy": {
     "version": "a3513d30d414",

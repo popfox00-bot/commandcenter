@@ -58,3 +58,15 @@ for (const width of [390, 340]) {
     assert.deepEqual(errors, []); await context.close();
   });
 }
+
+test('each app\'s background art: its pattern and watermark in its colours while it\'s open, none on Home', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(`${origin}${BASE}index.html#/workouts`);
+  await page.waitForFunction(() => /data:image\/svg\+xml/.test(getComputedStyle(document.body).backgroundImage));
+  const art = await page.evaluate(() => decodeURIComponent(document.body.style.getPropertyValue('--scene-pattern-l')));
+  assert.match(art, /stroke='#dc2626'/, 'Workouts\' red');
+  await page.goto(`${origin}${BASE}index.html#/`); await page.locator('#app-grid .app-tile').first().waitFor();
+  assert.ok(!/data:image\/svg/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)), 'none on Home');
+  assert.deepEqual(errors, []); await context.close();
+});

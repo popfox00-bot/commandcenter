@@ -329,8 +329,14 @@ let scenes = null;
 async function showScene(app) {
   const key = app ? (scenes ??= await import('./lib/scenes.js').catch(() => null))?.sceneKey(app.id, location.hash) ?? null : null;
   if (key) document.body.dataset.scene = key; else delete document.body.dataset.scene;
-  // (No banner across an app's top any more: the top bar (lib/app-bar.js) shows its name; the backdrop stays.)
+  // (No banner across an app's top any more: the top bar (lib/app-bar.js) shows its name; the backdrop stays, with
+  // the app's own art in its colours: lib/scene-art.js, once scenes.css (its palette) is in.)
+  if (!key) { if (sceneArt) sceneArt.applyArt(document.body, null); return; }
+  sceneArt ??= await import('./lib/scene-art.js').catch(() => null);
+  await cssReady();
+  if (document.body.dataset.scene === key) sceneArt?.applyArt(document.body, key, app.id);
 }
+let sceneArt = null;
 /** Load a tool/app module and mount it; returns { id, unmount } (unmount may be null). */
 async function mountInto(host, entry, id) {
   // (Two routes close together: only the last one asked mounts its app here, so it's never there twice.)

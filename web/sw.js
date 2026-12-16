@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "12889531f1b5",
+  "version": "2fd4395c00ce",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -991,7 +991,7 @@ const PRECACHE = {
     "lib/reminders.js": "bd8dab4fc7a9",
     "lib/saved-files-setup.js": "3a817b623499",
     "lib/saved-files.js": "7a727544ecac",
-    "lib/scenes.css": "21f6eb041aae",
+    "lib/scenes.css": "74d59fad9491",
     "lib/scenes.js": "944cbbde53ba",
     "lib/sha256.js": "a2a3e2196162",
     "lib/split-dialog.js": "0f68524e5eb9",
@@ -1014,7 +1014,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "aa16221ee43d",
-    "styles.css": "08179430fe3c",
+    "styles.css": "6dd0380110e5",
     "theme.js": "ec3ded397998",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1152,8 +1152,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "1ea41ec98560",
-    "version.js": "b8bedcca9a4b"
+    "version-now.js": "5eb231c0d94f",
+    "version.js": "ef6d8e01a56e"
   },
   "lazy": {
     "version": "a3513d30d414",

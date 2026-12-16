@@ -10,8 +10,22 @@
 body.desk-on .scene-banner { display: none; }
 
 /* The backdrops: on the page (a phone) and inside a desk monitor. */
-body[data-scene] { background: linear-gradient(var(--veil-c), var(--veil-c)), var(--scene-bg); background-color: var(--bg); background-attachment: fixed; }
-.dscreen[data-scene] .dscreen-host { background: linear-gradient(var(--veil-c), var(--veil-c)), var(--scene-bg); background-color: var(--bg); }
+/* (Since 4.42: no patterns behind an app. Its own colours, washed softly across the top of a calm page; the
+   patterns below (--scene-bg) are kept for the desk's monitors' thumbnails only.) */
+body[data-scene] { background:
+    radial-gradient(70% 38% at 105% 8%, color-mix(in srgb, var(--ac) var(--wash, 14%), transparent), transparent 70%),
+    radial-gradient(65% 36% at -8% 42%, color-mix(in srgb, var(--ac2) var(--wash2, 11%), transparent), transparent 72%),
+    radial-gradient(70% 34% at 108% 82%, color-mix(in srgb, var(--ac) calc(var(--wash, 14%) * .6), transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ac) calc(var(--wash, 14%) * .55), transparent), transparent 75%),
+    var(--bg);
+  background-attachment: fixed; }
+.dscreen[data-scene] .dscreen-host { background:
+    radial-gradient(130% 55% at 100% -5%, color-mix(in srgb, var(--ac) var(--wash, 14%), transparent), transparent 62%),
+    radial-gradient(90% 45% at -10% -5%, color-mix(in srgb, var(--ac2) var(--wash2, 11%), transparent), transparent 58%),
+    var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-scene] { --wash: 30%; --wash2: 20%; } }
+:root[data-theme="dark"] body[data-scene] { --wash: 30%; --wash2: 20%; }
+
 [data-scene] { --veil: 70%; --veil-c: color-mix(in srgb, var(--bg) var(--veil), transparent); }
 
 [data-scene="notes"] { --scene-tint: #d4a017; --veil: 35%; --scene-bg: repeating-linear-gradient(180deg, transparent 0 31px, rgb(80 140 210 / .35) 31px 32px), linear-gradient(90deg, transparent 54px, rgb(230 80 80 / .55) 54px 56px, transparent 56px), linear-gradient(#fff6b0, #ffe98a); }
@@ -81,3 +95,77 @@ body[data-scene] { background: linear-gradient(var(--veil-c), var(--veil-c)), va
 
 /* (The Vault's dark safe: its ‹ back link light, to read against it.) */
 body[data-scene="hidden"] #view-app > .back { color: #e9ecef; }
+
+/* Each app's palette (since 4.42): --ac its accent (white text on it 4.5:1 or better), --ac2 the colour it pairs
+   with (the wash and the gradient's far end), --ac-hi the accent as text on a dark page. */
+[data-scene] { --ac: #2563eb; --ac2: #4f46e5; --ac-hi: #93c5fd; --scene-tint: var(--ac); }
+[data-scene="notes"] { --ac: #b45309; --ac2: #d97706; --ac-hi: #fbbf24; --scene-tint: #b45309; }
+[data-scene="files"] { --ac: #334155; --ac2: #4f46e5; --ac-hi: #cbd5e1; --scene-tint: #334155; }
+[data-scene="draw"] { --ac: #be123c; --ac2: #e11d48; --ac-hi: #fda4af; --scene-tint: #be123c; }
+[data-scene="units"] { --ac: #1d4ed8; --ac2: #0891b2; --ac-hi: #93c5fd; --scene-tint: #1d4ed8; }
+[data-scene="clock"] { --ac: #4338ca; --ac2: #6d28d9; --ac-hi: #a5b4fc; --scene-tint: #4338ca; }
+[data-scene="calculator"] { --ac: #3f3f46; --ac2: #ea580c; --ac-hi: #d4d4d8; --scene-tint: #3f3f46; }
+[data-scene="garage"] { --ac: #9a3412; --ac2: #c2410c; --ac-hi: #fdba74; --scene-tint: #9a3412; }
+[data-scene="lawschool"] { --ac: #881337; --ac2: #b45309; --ac-hi: #fda4af; --scene-tint: #881337; }
+[data-scene="world"] { --ac: #0f766e; --ac2: #0e7490; --ac-hi: #5eead4; --scene-tint: #0f766e; }
+[data-scene="worldtrivia"] { --ac: #a16207; --ac2: #0e7490; --ac-hi: #fcd34d; --scene-tint: #a16207; }
+[data-scene="gta"] { --ac: #be185d; --ac2: #7c3aed; --ac-hi: #f9a8d4; --scene-tint: #be185d; }
+[data-scene="recipes"] { --ac: #c2410c; --ac2: #e11d48; --ac-hi: #fdba74; --scene-tint: #c2410c; }
+[data-scene="budget"] { --ac: #047857; --ac2: #0d9488; --ac-hi: #6ee7b7; --scene-tint: #047857; }
+[data-scene="workouts"] { --ac: #dc2626; --ac2: #ea580c; --ac-hi: #fca5a5; --scene-tint: #dc2626; }
+[data-scene="bills"] { --ac: #b45309; --ac2: #c2410c; --ac-hi: #fdba74; --scene-tint: #b45309; }
+[data-scene="focus"] { --ac: #4f46e5; --ac2: #7c3aed; --ac-hi: #a5b4fc; --scene-tint: #4f46e5; }
+[data-scene="playlist"] { --ac: #7e22ce; --ac2: #c026d3; --ac-hi: #d8b4fe; --scene-tint: #7e22ce; }
+[data-scene="funfacts"] { --ac: #b45309; --ac2: #e11d48; --ac-hi: #fcd34d; --scene-tint: #b45309; }
+[data-scene="shorts"] { --ac: #be185d; --ac2: #7c3aed; --ac-hi: #f9a8d4; --scene-tint: #be185d; }
+[data-scene="flashcards"] { --ac: #0369a1; --ac2: #4f46e5; --ac-hi: #7dd3fc; --scene-tint: #0369a1; }
+[data-scene="sell"] { --ac: #0f766e; --ac2: #0369a1; --ac-hi: #5eead4; --scene-tint: #0f766e; }
+[data-scene="meals"] { --ac: #15803d; --ac2: #ca8a04; --ac-hi: #86efac; --scene-tint: #15803d; }
+[data-scene="inventory"] { --ac: #92400e; --ac2: #a16207; --ac-hi: #fcd34d; --scene-tint: #92400e; }
+[data-scene="mcbehavior"] { --ac: #3f6212; --ac2: #15803d; --ac-hi: #bef264; --scene-tint: #3f6212; }
+[data-scene="mcpacks"] { --ac: #3f6212; --ac2: #0f766e; --ac-hi: #bef264; --scene-tint: #3f6212; }
+[data-scene="minecraft"] { --ac: #3f6212; --ac2: #15803d; --ac-hi: #bef264; --scene-tint: #3f6212; }
+[data-scene="events"] { --ac: #9333ea; --ac2: #db2777; --ac-hi: #e9d5ff; --scene-tint: #9333ea; }
+[data-scene="mail"] { --ac: #1d4ed8; --ac2: #4f46e5; --ac-hi: #93c5fd; --scene-tint: #1d4ed8; }
+[data-scene="language"] { --ac: #0e7490; --ac2: #2563eb; --ac-hi: #67e8f9; --scene-tint: #0e7490; }
+[data-scene="plants"] { --ac: #15803d; --ac2: #0f766e; --ac-hi: #86efac; --scene-tint: #15803d; }
+[data-scene="checklists"] { --ac: #0f766e; --ac2: #4f46e5; --ac-hi: #5eead4; --scene-tint: #0f766e; }
+[data-scene="dailygrid"] { --ac: #6d28d9; --ac2: #2563eb; --ac-hi: #c4b5fd; --scene-tint: #6d28d9; }
+[data-scene="wordladder"] { --ac: #a16207; --ac2: #c2410c; --ac-hi: #fde047; --scene-tint: #a16207; }
+[data-scene="quicktap"] { --ac: #e11d48; --ac2: #f97316; --ac-hi: #fda4af; --scene-tint: #e11d48; }
+[data-scene="fortnite"] { --ac: #6d28d9; --ac2: #2563eb; --ac-hi: #c4b5fd; --scene-tint: #6d28d9; }
+[data-scene="parking"] { --ac: #1e40af; --ac2: #0891b2; --ac-hi: #93c5fd; --scene-tint: #1e40af; }
+[data-scene="shopping"] { --ac: #be185d; --ac2: #db2777; --ac-hi: #f9a8d4; --scene-tint: #be185d; }
+[data-scene="storage"] { --ac: #0f766e; --ac2: #15803d; --ac-hi: #6ee7b7; --scene-tint: #0f766e; }
+[data-scene="settings"] { --ac: #475569; --ac2: #4f46e5; --ac-hi: #cbd5e1; --scene-tint: #475569; }
+[data-scene="rap"] { --ac: #7e22ce; --ac2: #be185d; --ac-hi: #d8b4fe; --scene-tint: #7e22ce; }
+[data-scene="calendar"] { --ac: #dc2626; --ac2: #e11d48; --ac-hi: #fca5a5; --scene-tint: #dc2626; }
+[data-scene="weather"] { --ac: #0369a1; --ac2: #0ea5e9; --ac-hi: #7dd3fc; --scene-tint: #0369a1; }
+[data-scene="sports"] { --ac: #047857; --ac2: #1d4ed8; --ac-hi: #86efac; --scene-tint: #047857; }
+[data-scene="hidden"] { --ac: #334155; --ac2: #6d28d9; --ac-hi: #cbd5e1; --scene-tint: #334155; }
+[data-scene="downloads"] { --ac: #2563eb; --ac2: #0891b2; --ac-hi: #93c5fd; --scene-tint: #2563eb; }
+[data-scene="fm"] { --ac: #9333ea; --ac2: #4f46e5; --ac-hi: #d8b4fe; --scene-tint: #9333ea; }
+[data-scene="refill"] { --ac: #0e7490; --ac2: #0f766e; --ac-hi: #67e8f9; --scene-tint: #0e7490; }
+[data-scene="fashion"] { --ac: #be185d; --ac2: #9d174d; --ac-hi: #fbcfe8; --scene-tint: #be185d; }
+[data-scene="saved"] { --ac: #1d4ed8; --ac2: #0f766e; --ac-hi: #93c5fd; --scene-tint: #1d4ed8; }
+[data-scene="reader"] { --ac: #92400e; --ac2: #b45309; --ac-hi: #fcd34d; --scene-tint: #92400e; }
+/* The app's accent is its primary colour: buttons, links, focus, the chosen tab. (On a dark page, text in it uses the
+   lighter --ac-hi; a button's fill stays --ac, with white text.) */
+body[data-scene] { --primary: var(--ac); --primary-fill: var(--ac); --run: var(--ac); --run-bg: color-mix(in srgb, var(--ac) 12%, var(--surface)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-scene] { --primary: var(--ac-hi); --run: var(--ac-hi); --run-bg: color-mix(in srgb, var(--ac) 26%, var(--surface)); } }
+:root[data-theme="dark"] body[data-scene] { --primary: var(--ac-hi); --run: var(--ac-hi); --run-bg: color-mix(in srgb, var(--ac) 26%, var(--surface)); }
+/* The app's bar in its own colours (since 4.42): a deep gradient of its two, white text, frosted-white controls. */
+body.in-app[data-scene] .topbar { color: #fff; border-bottom: 0;
+  background: radial-gradient(120% 160% at 100% 0, rgb(255 255 255 / .16), transparent 55%), linear-gradient(120deg, color-mix(in srgb, var(--ac) 88%, #000), color-mix(in srgb, var(--ac) 55%, var(--ac2)));
+  box-shadow: 0 1px 0 rgb(255 255 255 / .08) inset, 0 10px 28px -14px color-mix(in srgb, var(--ac) 80%, transparent); }
+body.in-app[data-scene] .topbar h1 { color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .18); }
+body.in-app[data-scene] .app-section { color: rgb(255 255 255 / .86); }
+body.in-app[data-scene] .topbar .icon-btn, body.in-app[data-scene] .app-exit, body.in-app[data-scene] .save-pill {
+  background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .26); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.in-app[data-scene] .app-exit::first-letter { color: #fff; }
+body.in-app[data-scene] .topbar .icon-btn:hover, body.in-app[data-scene] .app-exit:hover { background: rgb(255 255 255 / .24); }
+body.in-app[data-scene] .app-menu-btn.has-sections { border-color: rgb(255 255 255 / .5); color: #fff; }
+body.in-app[data-scene] .save-pill-time { color: rgb(255 255 255 / .8); }
+body.in-app[data-scene] .save-pill.bad { background: #fff; color: #991b1b; }
+/* (The wash under it: the app's colours fading into the page.) */
+body[data-scene] { --wash: 18%; --wash2: 13%; }

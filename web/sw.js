@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "23fa0368892c",
+  "version": "7666735b3992",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -695,8 +695,8 @@ const PRECACHE = {
     "apps/minecraft/design-core.js": "9a0388815adc",
     "apps/minecraft/design.css": "758c7319c29c",
     "apps/minecraft/design.js": "ed8101caa9bf",
-    "apps/minecraft/maker-core.js": "fc84a67af437",
-    "apps/minecraft/maker.js": "480be887bbf5",
+    "apps/minecraft/maker-core.js": "6070b5ef895c",
+    "apps/minecraft/maker.js": "949b00f655b4",
     "apps/minecraft/mapart-core.js": "cbf197d129ec",
     "apps/minecraft/mapart-handoff.js": "4ebf7dd3ce53",
     "apps/minecraft/mapart-manual.js": "4a2d54bff8c0",
@@ -710,7 +710,7 @@ const PRECACHE = {
     "apps/minecraft/nbt.js": "468ad5d3fb84",
     "apps/minecraft/packs-core.js": "811a8d1ddd3d",
     "apps/minecraft/packs-io.js": "faf84b42a625",
-    "apps/minecraft/packs.css": "54a3821b4a32",
+    "apps/minecraft/packs.css": "7c865c42a21e",
     "apps/minecraft/packs.js": "8d6ec5a536a6",
     "apps/minecraft/pixel-core.js": "4c4f54ea13aa",
     "apps/minecraft/pixel-editor.css": "c3a803a3765b",
@@ -1128,8 +1128,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "c5d8aaa06f8d",
-    "version.js": "a3ab4f3307f3"
+    "version-now.js": "7f74c841042e",
+    "version.js": "4f893a662955"
   },
   "lazy": {
     "version": "a3513d30d414",

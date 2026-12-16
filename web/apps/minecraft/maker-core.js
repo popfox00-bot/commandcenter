@@ -73,8 +73,14 @@ export function pixelize(img, level = 'full') {
     px.push([c(r), c(g), c(b), i]);
   }
   if (!px.length) return img;
-  const dist = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
-  // (Starting colours: the average, then each time the pixel farthest from those chosen.)
+  const { cent, which } = kmeans(px, k);
+  for (let i = 0; i < px.length; i++) { const c = cent[which[i]]; const o = px[i][3]; d[o] = Math.round(c[0]); d[o + 1] = Math.round(c[1]); d[o + 2] = Math.round(c[2]); }
+  return img;
+}
+const dist = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+/** k-means of [r, g, b, …] points: { cent (the k colours), which (each point's) }; started from the average, then
+ * each time the point farthest from those chosen, so it's the same every time. */
+function kmeans(px, k) {
   const mean = [0, 1, 2].map((j) => px.reduce((t, p) => t + p[j], 0) / px.length);
   const cent = [mean]; const near = px.map((p) => dist(p, mean));
   while (cent.length < Math.min(k, px.length)) {
@@ -89,7 +95,39 @@ export function pixelize(img, level = 'full') {
     for (let i = 0; i < px.length; i++) { const s2 = sum[which[i]]; s2[0] += px[i][0]; s2[1] += px[i][1]; s2[2] += px[i][2]; s2[3]++; }
     for (let j = 0; j < cent.length; j++) if (sum[j][3]) cent[j] = [sum[j][0] / sum[j][3], sum[j][1] / sum[j][3], sum[j][2] / sum[j][3]];
   }
-  for (let i = 0; i < px.length; i++) { const c = cent[which[i]]; const o = px[i][3]; d[o] = Math.round(c[0]); d[o + 1] = Math.round(c[1]); d[o + 2] = Math.round(c[2]); }
+  return { cent, which };
+}
+
+/** The colours of a picture (Mojang's own texture), at most `max` (the most different, merged by k-means). → [[r, g, b]]. */
+export function paletteOf(img, max = 16) {
+  const d = img.data; const px = [];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] >= 128) px.push([d[i], d[i + 1], d[i + 2]]);
+  if (!px.length) return [];
+  // (Only colours some pixel uses: the average it starts from can be none of them.)
+  const { cent, which } = kmeans(px, max); const used = new Set(which);
+  const out = new Map(); for (const j of used) { const c = cent[j].map((v) => Math.round(v)); out.set(c.join(','), c); }
+  return [...out.values()];
+}
+/**
+ * Pixelize with Mojang's colours: each pixel (lightness matched to the palette's first) becomes the nearest colour of
+ * `palette` (the texture it replaces), so it sits among the game's own blocks. See-through left alone. → the same ImageData.
+ */
+export function toPalette(img, palette) {
+  if (!palette.length) return pixelize(img, 'full');
+  const d = img.data; const lum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  // (The photo's lightness range stretched onto the palette's, so a dark photo still uses the texture's light colours.)
+  const pl = palette.map(lum); const lo = Math.min(...pl); const hi = Math.max(...pl);
+  let mn = 255; let mx = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] >= 8) { const l = lum([d[i], d[i + 1], d[i + 2]]); mn = Math.min(mn, l); mx = Math.max(mx, l); }
+  const k = mx > mn ? (hi - lo) / (mx - mn) : 1;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    const c = [d[i], d[i + 1], d[i + 2]]; const l = lum(c); const shift = lo + (l - mn) * k - l;
+    const t = c.map((v) => v + shift);
+    // (Nearest by lightness first, then colour: the texture's shading carries over.)
+    let best = palette[0]; let bd = Infinity;
+    for (const p of palette) { const dd = dist(t, p) + 3 * (lum(t) - lum(p)) ** 2; if (dd < bd) { bd = dd; best = p; } }
+    d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2];
+  }
   return img;
 }
 /** An item's own outline as the mask: where `shape` (the vanilla texture at the same size) is see-through, so is the picture. */

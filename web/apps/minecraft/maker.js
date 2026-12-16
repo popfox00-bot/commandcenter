@@ -13,11 +13,26 @@ import { createZip } from '../../lib/zip.js';
 import { downloadBlob, canShareFiles, shareFiles } from '../../lib/files.js';
 import { texture, png, bytes, enc, packIcon } from './packs-io.js';
 import { javaMeta, bedrockManifest, JAVA_RANGE } from './packs-core.js';
-import { TARGETS, RESOLUTIONS, ATLAS, ratioOf, sizeOf, findTargets, posterize, pixelize, maskBy, atlasRect, filesFor } from './maker-core.js';
+import { TARGETS, RESOLUTIONS, ATLAS, ratioOf, sizeOf, findTargets, posterize, pixelize, paletteOf, toPalette, maskBy, atlasRect, filesFor } from './maker-core.js';
 
 const KEY = 'cc.mctex'; // (before named packs: one pack's textures, [{ id, key, photo: { buf, type }, res, pixel, mask, at }]; kept as it was)
 const PACKS_KEY = 'cc.mctex.packs'; // { packs: [{ id, name, made: [...textures], at }], current: id }
-const PIXELIZE_LEVELS = [['off', 'Off'], ['soft', 'Soft'], ['full', 'Full']];
+const PIXELIZE_LEVELS = [['off', 'Off'], ['soft', 'Soft'], ['full', 'Full'], ['mojang', 'Mojang\'s colours']];
+const PIXELIZE_HINT = {
+  off: 'The photo as it is, scaled down smoothly.',
+  soft: 'Fewer colours (12): still photo-like, a little blocky.',
+  full: 'A handful of colours (6) at the game\'s 16 pixels: looks like it belongs in Minecraft.',
+  mojang: 'Only the colours of Mojang\'s own texture it replaces (its browns, greys…), so it blends in with the blocks around it.',
+};
+// (Mojang's colours for each texture, worked out once: its own picture's up to 16 colours.)
+const palettes = new Map();
+const paletteFor = (t) => {
+  if (!palettes.has(t.key)) palettes.set(t.key, vanilla(t).then((c) => paletteOf(c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height), 16)).catch((e) => { palettes.delete(t.key); throw e; }));
+  return palettes.get(t.key);
+};
+// (Backups in Saved Files: one file a pack, its textures inside; encrypted there when Saved Files' encryption is on.)
+const BACKUP_FOLDER = 'Texture packs'; const BACKUP_FORMAT = 'cc-texture-pack';
+const backupName = (p) => `${p.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Texture pack'}.ccpack.json`;
 const newPackId = () => `pk${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const KINDS = [['block', 'Blocks'], ['item', 'Items'], ['painting', 'Paintings']];
 
@@ -29,7 +44,9 @@ export async function render(m, t) {
   g.imageSmoothingEnabled = !m.drawn; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h); bmp.close?.();
   const img = g.getImageData(0, 0, w, h);
   // (Pixelize: a few colours, as the game's own textures; an older texture's pixel-art colours as they were.)
-  if (m.pixelize && m.pixelize !== 'off') pixelize(img, m.pixelize); else if (m.pixel) posterize(img, 6);
+  // (Mojang's colours need Mojang's texture: offline the first time, Full instead.)
+  if (m.pixelize === 'mojang') { let pal = null; try { pal = await paletteFor(t); } catch { pal = null; } if (pal?.length) toPalette(img, pal); else pixelize(img, 'full'); }
+  else if (m.pixelize && m.pixelize !== 'off') pixelize(img, m.pixelize); else if (m.pixel) posterize(img, 6);
   if (t.kind === 'item' && m.mask) {
     const v = await texture(t.bedrock); const s = document.createElement('canvas'); s.width = w; s.height = h; const sg = s.getContext('2d', { willReadFrequently: true });
     sg.imageSmoothingEnabled = false; sg.drawImage(v, 0, 0, w, h); maskBy(img, sg.getImageData(0, 0, w, h));
@@ -96,6 +113,47 @@ export function makerView({ edition }) {
     if (!packs.length) packs.push({ id: newPackId(), name: 'My textures', made: [], at: Date.now() });
     switchTo(packs[0].id); pick = null; draft = null; await keep(); draw();
   }
+  // ---- ☁️ backups in Saved Files ----
+  let packNote = ''; let restoring = null; // (null, or the backups found: [{ id, name, … }])
+  const sfLib = () => import('../../lib/saved-files.js');
+  async function savedApi() { const lib = await sfLib(); const api = lib.connectedSecure(); if (!api) throw new Error('Set up Saved Files first (Files → Saved Files).'); return { lib, api }; }
+  async function backUp() {
+    const p = pack(); if (!p.made.length) { packNote = 'Nothing in this pack to back up yet.'; draw(); return; }
+    packNote = 'Backing up…'; draw();
+    try {
+      const { lib, api } = await savedApi();
+      const made = []; for (const m of p.made) made.push({ ...m, photo: { type: m.photo.type, b64: await lib.toBase64(new Blob([m.photo.buf], { type: m.photo.type })) } });
+      const file = new File([JSON.stringify({ format: BACKUP_FORMAT, version: 1, name: p.name, at: Date.now(), made })], backupName(p), { type: 'application/json' });
+      await api.upload(file, 'Minecraft', BACKUP_FOLDER);
+      packNote = `☁️ "${p.name}" backed up to Saved Files (${BACKUP_FOLDER}), ${p.made.length} texture${p.made.length === 1 ? '' : 's'}.`;
+    } catch (e) { packNote = `Couldn't back it up: ${e?.message ?? e}`; }
+    draw();
+  }
+  async function findBackups() {
+    packNote = 'Looking in Saved Files…'; restoring = null; draw();
+    try {
+      const { lib, api } = await savedApi();
+      restoring = (await lib.filesIn(api, BACKUP_FOLDER)).filter((f) => /\.ccpack\.json$/i.test(f.name)).map((f) => ({ ...f, api, lib }));
+      packNote = restoring.length ? 'Pick a pack to restore:' : `No texture pack backups in Saved Files (${BACKUP_FOLDER}) yet.`;
+    } catch (e) { packNote = `Couldn't reach Saved Files: ${e?.message ?? e}`; }
+    draw();
+  }
+  async function restoreBackup(f) {
+    packNote = `Restoring ${f.name}…`; draw();
+    try {
+      const data = JSON.parse(await (await f.api.download(f.id)).text());
+      if (data?.format !== BACKUP_FORMAT || !Array.isArray(data.made)) throw new Error('That isn\'t a texture pack backup.');
+      const made = data.made.filter((m) => m?.key && m.photo?.b64).map((m) => ({ ...m, photo: { type: m.photo.type, buf: null, b64: m.photo.b64 } }));
+      for (const m of made) { m.photo.buf = await f.lib.fromBase64(m.photo.b64, m.photo.type).arrayBuffer(); delete m.photo.b64; }
+      const name = String(data.name ?? f.name.replace(/\.ccpack\.json$/i, '')).slice(0, 40);
+      let p = packs.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (p && !confirm(`Replace "${p.name}" (${p.made.length} texture${p.made.length === 1 ? '' : 's'}) with this backup (${made.length})?`)) { packNote = ''; draw(); return; }
+      if (!p) { p = { id: newPackId(), name, made: [], at: Date.now() }; packs.push(p); }
+      p.made = made; switchTo(p.id); restoring = null; pick = null; draft = null; await keep();
+      packNote = `⬇ Restored "${name}": ${made.length} texture${made.length === 1 ? '' : 's'}.`;
+    } catch (e) { packNote = `Couldn't restore it: ${e?.message ?? e}`; }
+    draw();
+  }
   function packBar() {
     if (!packs.length) return null;
     const sel = el('select', { class: 'mk-packsel', 'aria-label': 'Texture pack', onchange: async (e) => { switchTo(e.target.value); pick = null; draft = null; await keep(); draw(); } },
@@ -106,7 +164,13 @@ export function makerView({ edition }) {
         el('button', { type: 'button', class: 'btn small-btn', onclick: newPack }, icon('plus', { size: 14 }), ' New pack'),
         el('button', { type: 'button', class: 'btn small-btn', onclick: renamePack }, icon('pencil', { size: 14 }), ' Rename'),
         el('button', { type: 'button', class: 'btn small-btn ghost danger-text', onclick: deletePack }, icon('trash-2', { size: 14 }), ' Delete')),
-      el('p', { class: 'small muted', text: 'What you make goes into this pack. Each pack is kept on this phone: open it again here to change it, or build it to use in Minecraft.' }));
+      el('div', { class: 'row wrap mk-packbar-acts' },
+        el('button', { type: 'button', class: 'btn small-btn', onclick: backUp }, icon('cloud', { size: 14 }), ' Back up to Saved Files'),
+        el('button', { type: 'button', class: 'btn small-btn', onclick: findBackups }, icon('download', { size: 14 }), ' Restore…')),
+      el('p', { class: 'small mk-packnote', role: 'status', text: packNote }),
+      restoring?.length ? el('ul', { class: 'mk-backups', 'aria-label': 'Texture pack backups' }, restoring.map((f) => el('li', {},
+        el('button', { type: 'button', class: 'btn small-btn', onclick: () => restoreBackup(f) }, el('span', { text: f.name.replace(/\.ccpack\.json$/i, '') }), el('span', { class: 'small muted', text: f.updated ? new Date(f.updated).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '' }))))) : null,
+      el('p', { class: 'small muted', text: 'What you make goes into this pack. Each pack is kept on this phone: open it again here to change it, build it to use in Minecraft, or back it up to Saved Files to open on another device.' }));
   }
   const thumb = (t) => { const n = el('span', { class: `mk-thumb${t.kind === 'painting' ? ' wide' : ''}`, 'aria-hidden': 'true' });
     const mine = made.find((m) => m.key === t.key);
@@ -187,7 +251,7 @@ export function makerView({ edition }) {
           el('span', { class: 'mk-pixelize-label' }, icon('grid-3x3', { size: 16 }), el('strong', { text: 'Pixelize' })),
           el('div', { class: 'segmented mk-pixelize-seg' }, PIXELIZE_LEVELS.map(([v, label]) => el('button', { type: 'button', class: `seg${(draft.pixelize ?? (draft.pixel ? 'soft' : 'off')) === v ? ' active' : ''}`, 'aria-pressed': String((draft.pixelize ?? 'off') === v), text: label,
             onclick: () => { draft.pixelize = v; draft.pixel = false; if (v !== 'off' && draft.res > 32) draft.res = 16; draw(); } }))),
-          el('p', { class: 'small muted', text: { off: 'The photo as it is, scaled down smoothly.', soft: 'Fewer colours (12): still photo-like, a little blocky.', full: 'A handful of colours (6) at the game\'s 16 pixels: looks like it belongs in Minecraft.' }[draft.pixelize ?? 'off'] })),
+          el('p', { class: 'small muted', text: PIXELIZE_HINT[draft.pixelize ?? 'off'] })),
         t.kind === 'item' && !draft.drawn ? el('label', { class: 'mk-check' }, el('input', { type: 'checkbox', checked: draft.mask ? true : null, 'aria-label': 'Cut to the item\'s shape', onchange: (e) => { draft.mask = e.target.checked; draw(); } }), ` Cut to the ${t.name.toLowerCase()}'s own shape`) : null,
         el('div', { class: 'row wrap' }, el('button', { type: 'button', class: 'btn primary', 'aria-label': 'Use it', onclick: async () => { made = [...made.filter((m) => m.key !== t.key), draft]; await keep(); built = null; thumbs.delete(t.key); pick = null; draft = null; draw(); } }, icon('check', { size: 16 }), ` Use it in “${pack()?.name ?? 'My textures'}”`),
           el('button', { type: 'button', class: 'btn ghost', onclick: () => { draft = null; draw(); } }, 'Cancel'))] : null,

@@ -24,6 +24,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 import { readFileSync } from 'node:fs';
 import { pickTab } from './menu-kit.js';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const PNG = readFileSync(join(WEB, 'apps/gameoflife/icon-32.png'));
 const PROJECTS = [{ slug: 'faithful-32x', title: 'Faithful 32x', description: 'The classic', downloads: 5.5e6, icon_url: null }, { slug: 'bare-bones', title: 'Bare Bones', description: 'Trailer style', downloads: 8.2e6, icon_url: null }];
@@ -209,6 +210,39 @@ test('Make your own → texture packs: named, a new one made and used, switched,
   await page.getByRole('region', { name: 'Texture packs' }).getByRole('button', { name: 'Delete' }).click();
   await packsShown(['My textures · 0'], 'My textures · 0');
   assert.deepEqual(errors, []); await context.close();
+});
+
+test('Make your own: Pixelize with Mojang\'s colours; a texture pack backed up to Saved Files and restored on another device', async () => {
+  const fake = fakeSavedFiles(); const URL_ = 'https://script.google.com/macros/s/TEST/exec';
+  // (Each device: Saved Files set up, its script stood in for; Mojang's textures as in the other tests.)
+  const device = async () => {
+    const d = await open(); await fake.route(d.context, URL_);
+    await d.page.evaluate((u) => localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k3y' })), URL_);
+    d.page.on('dialog', (x) => x.accept()); await d.page.reload(); await pickTab(d.page, { name: 'Make your own' }); return d;
+  };
+  const A = await device();
+  const photo = Buffer.from(await A.page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 200; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 200, 200); gr.addColorStop(0, '#2b8a3e'); gr.addColorStop(1, '#e8b04b'); g.fillStyle = gr; g.fillRect(0, 0, 200, 200); return [...new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg'))).arrayBuffer())]; }));
+  await A.page.getByLabel('Find what to replace').fill('dirt'); await A.page.getByRole('button', { name: 'Dirt', exact: true }).click();
+  await A.page.locator('input[aria-label="Choose a photo"]').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await A.page.getByRole('dialog', { name: 'Your Dirt' }).getByRole('button', { name: 'Done' }).click(); await A.page.locator('canvas.mk-preview').waitFor();
+  await A.page.getByRole('group', { name: 'Pixelize' }).getByRole('button', { name: 'Mojang\'s colours' }).click();
+  await A.page.getByText('Only the colours of Mojang\'s own texture').waitFor();
+  await A.page.getByRole('button', { name: 'Use it' }).click(); await A.page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
+  // Backed up: one file in Saved Files' Texture packs folder.
+  await A.page.getByRole('button', { name: 'Back up to Saved Files' }).click(); await A.page.getByText('☁️ "My textures" backed up to Saved Files').waitFor();
+  assert.deepEqual(fake.files.map((f) => f.name), ['My textures.ccpack.json']);
+  // Another device: Restore… lists it; restoring brings the texture (it asks before replacing its own empty "My textures").
+  const B = await device();
+  await B.page.getByRole('button', { name: 'Restore…' }).click();
+  await B.page.getByRole('list', { name: 'Texture pack backups' }).getByRole('button', { name: /My textures/ }).click();
+  await B.page.getByText('⬇ Restored "My textures": 1 texture.').waitFor(); await B.page.locator('.mk-chip', { hasText: 'Dirt' }).waitFor();
+  // Built there: the dirt in Mojang's colours (no more than the 16 taken from its own texture).
+  await pickTab(B.page, { name: 'Java', exact: true }); await B.page.getByRole('button', { name: 'Build Java pack' }).click(); await B.page.locator('.mk-pack .mp-file', { hasText: '.zip' }).waitFor();
+  const [dl] = await Promise.all([B.page.waitForEvent('download'), B.page.locator('.mk-pack').getByRole('button', { name: 'Save' }).click()]);
+  const j = await unzip(B.page, dl); const dirt = j['assets/minecraft/textures/block/dirt.png']; assert.ok(dirt);
+  const n = await B.page.evaluate(async (by) => { const bmp = await createImageBitmap(new Blob([new Uint8Array(by)], { type: 'image/png' })); const cv = new OffscreenCanvas(bmp.width, bmp.height); const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0); const d = g.getImageData(0, 0, bmp.width, bmp.height).data; const set = new Set(); for (let i = 0; i < d.length; i += 4) set.add(`${d[i]},${d[i + 1]},${d[i + 2]}`); return set.size; }, [...dirt]);
+  assert.ok(n >= 2 && n <= 16, `Mojang's colours: ${n}`);
+  assert.deepEqual([...A.errors, ...B.errors], []); await A.context.close(); await B.context.close();
 });
 
 test('Minecraft → Behavior Packs: requests written, kept on the phone, copied to Drive as their own file (not Suggested improvements), deleted', async () => {

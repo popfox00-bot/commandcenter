@@ -2410,23 +2410,29 @@ apart within each category. The top bar's buttons and the Updates card use the s
 apps are next.)
 
 Inside an app, the top bar is all there is above it (`web/lib/app-bar.js`), so the app has the screen: **‹ Home** (or
-‹ Files, ‹ Vault… for an app inside another) always at the left, in the app's accent colour so leaving is never hard to
-find; the app's name with the section you're in under it; the assistant; and **☰**, its menu. An app's sections (its
+‹ Files, ‹ Vault… for an app inside another) always at the left, so leaving is never hard to find; the app's name with the section you're in under it; the assistant; and **☰**, its menu. An app's sections (its
 main tab row, marked `data-sections`: Notes/Grocery, Law School's Tracker/1L Study/Settings, Clock, Units, Workouts,
 Meal Planner, Garage, Language, Rap, Events, Fun Facts, Fortnite, Updates, Downloads, Private Socials) are in ☰ instead of
 across the top (☰ is outlined when it has them), with Back to Home, Settings, and What's new with the version. The
 tab row stays in the app, out of sight, and the menu clicks it, so nothing about the app changes.
 
-Every app also has its own look (`web/lib/scenes.js`, `scenes.css`): a backdrop behind it in its colour, faint enough to
-read over (stronger in dark mode). (The banner that ran along an app's top, with its icon, name and what it was for, is
-gone: the top bar shows its name.) On a computer the backdrops show inside the monitors.
-- **Productivity:** Notes a legal pad, Files a light table, Draw a canvas, Units a blueprint, Clock a night sky,
-  Calculator brushed metal, Garage a workshop pegboard, Law School a wood-panelled library, World an old map, Storage a
-  server rack, Settings a control panel.
-- **Creativity and Games:** Rap a studio's acoustic foam, Minecraft grass and dirt blocks.
-- **Updates:** Calendar a planner, Weather the sky, and Sports one field that's a gridiron, a
-  hardwood court and an ice rink side by side.
-- **The Vault's apps:** each a room of its own.
+Every app also has its own look (`web/lib/scenes.js`, `scenes.css`; since 4.42): a **palette of its own**, two
+coordinated colours (`--ac`, its accent, and `--ac2`, the colour it pairs with) plus a lighter shade for text on a dark
+page (`--ac-hi`): Workouts crimson and orange, Budget emerald and teal, Notes amber, Sell teal and sapphire, Calendar red,
+Clock indigo, Law School burgundy, Plants green, Focus violet, Garage burnt orange, Settings slate, and so on for all 53.
+- **The app's bar** is a deep gradient of its two colours, with white text and frosted-white buttons (‹ Home, the Saved
+  pill, the assistant, ☰).
+- **The page** is a soft wash of the same colours fading down behind the cards (stronger in dark mode), no patterns.
+- **Its accent is the app's primary colour**: primary buttons (a gradient of the two, with a soft glow), links, the
+  focus ring on fields, the chosen chip, checkboxes and sliders, progress.
+- Readable everywhere: white text on every accent and every light shade on a dark card are 4.5:1 or better (a test checks
+  all 53).
+On a computer the same shows inside the monitors. Home has Command Center's own blue and indigo.
+
+**The design** (the end of `styles.css`, for every app): frosted cards with a hairline edge and soft layered shadows and
+larger, rounder corners; buttons with fine edges that lift a little on hover and press in when tapped; quiet fields that
+take a soft ring in the app's colour when used; segmented switches with the chosen one raised; a glass top bar, menu and
+Dock; the system font (SF Pro on iPhone) tightened for headings.
 
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
 swung open once it's unlocked, and its apps (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader: Magic is

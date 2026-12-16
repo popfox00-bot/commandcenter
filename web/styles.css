@@ -1404,17 +1404,17 @@ body.desk-on.desk-jobs .desk { display: none; }
 .spot-group .spot-row:first-of-type { border-radius: 14px 14px 0 0; } .spot-group .spot-row:last-of-type { border-radius: 0 0 14px 14px; border-bottom: 0; } .spot-group .spot-row:only-of-type { border-radius: 14px; }
 .app-icon.spot-icon { width: 34px; height: 34px; border-radius: 9px; flex: none; box-shadow: none; } .app-icon.spot-icon svg { width: 58%; height: 58%; stroke-width: 2; filter: none; }
 .spot-text { display: grid; min-width: 0; } .spot-text strong, .spot-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.live { position: fixed; z-index: 55; left: 50%; bottom: calc(max(var(--dock-h, 0px), env(safe-area-inset-bottom, 0px)) + 12px); transform: translateX(-50%); display: grid; gap: 2px; padding: 5px; border-radius: 22px; background: #000; color: #fff; box-shadow: 0 8px 22px -8px rgb(0 0 0 / .55); animation: live-in .3s cubic-bezier(.2, .9, .3, 1.15); max-width: calc(100vw - 32px); }
+body > .live { position: fixed; z-index: 55; left: 50%; bottom: calc(max(var(--dock-h, 0px), env(safe-area-inset-bottom, 0px)) + 12px); transform: translateX(-50%); display: grid; gap: 2px; padding: 5px; border-radius: 22px; background: #000; color: #fff; box-shadow: 0 8px 22px -8px rgb(0 0 0 / .55); animation: live-in .3s cubic-bezier(.2, .9, .3, 1.15); max-width: calc(100vw - 32px); }
 @keyframes live-in { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
-.live.open { border-radius: 22px; padding: 8px; min-width: 260px; }
+body > .live.open { border-radius: 22px; padding: 8px; min-width: 260px; }
 .live-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px 3px 3px; border: 0; border-radius: 18px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
 .app-icon.live-icon { width: 26px; height: 26px; border-radius: 13px; box-shadow: none; } .app-icon.live-icon svg { width: 60%; height: 60%; stroke-width: 2.2; filter: none; }
 .live-label { font-size: .82rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; }
 .live-value { font-variant-numeric: tabular-nums; font-size: .95rem; color: #30d158; } .live-row.urgent .live-value, .live.urgent .live-value { color: #ff9f0a; }
 .live-more { font-size: .75rem; padding: 1px 7px; border-radius: 999px; background: rgb(255 255 255 / .18); }
-.live.open .live-row { width: 100%; justify-content: flex-start; } .live.open .live-value { margin-left: auto; }
+body > .live.open .live-row { width: 100%; justify-content: flex-start; } body > .live.open .live-value { margin-left: auto; }
 .live-close { justify-self: center; border: 0; background: none; color: rgb(255 255 255 / .6); cursor: pointer; transform: rotate(-90deg); }
-body.desk-on .live { top: 80px; }
+body.desk-on > .live { top: 80px; }
 @media (prefers-reduced-motion: reduce) { .live, .qa, .qa-card, .spot { animation: none; } }
 .spot-do { background: color-mix(in srgb, var(--primary) 10%, var(--surface)) !important; border-radius: 14px; margin-bottom: 8px; }
 .spot-doic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--primary); color: #fff; flex: none; }
@@ -1555,3 +1555,95 @@ body:not(.has-dock) .cc-work { bottom: calc(16px + env(safe-area-inset-bottom));
   .save-pill.busy .save-pill-dot { background: #d97706; border: 0; }
   .cc-task.indeterminate .cc-task-fill { animation: none; width: 100%; opacity: .5; }
 }
+/* ============================================================================================================
+   Design (4.42): calm surfaces, fine edges, soft depth, and each app in its own colours (lib/scenes.css: --ac,
+   --ac2). Frosted cards over a soft wash of the app's colours, hairline edges, layered shadows, gradient primary
+   buttons, quiet fields with a coloured focus ring, a glass top bar and Dock.
+   ============================================================================================================ */
+:root {
+  --radius: 18px; --ac: #2563eb; --ac2: #4f46e5; --ac-hi: #93c5fd;
+  --hair: color-mix(in srgb, var(--text) 9%, transparent); --hair-strong: color-mix(in srgb, var(--text) 16%, transparent);
+  --line: var(--hair-strong); --line-strong: color-mix(in srgb, var(--text) 26%, transparent);
+  --shadow-1: 0 1px 1px rgb(16 24 40 / .04), 0 1px 3px rgb(16 24 40 / .06);
+  --shadow-2: 0 1px 2px rgb(16 24 40 / .04), 0 10px 30px -12px rgb(16 24 40 / .16);
+  --shadow-3: 0 2px 4px rgb(16 24 40 / .05), 0 24px 48px -16px rgb(16 24 40 / .28);
+  --lift: var(--shadow-1);
+  --glass: color-mix(in srgb, var(--surface) 84%, transparent);
+  --field: color-mix(in srgb, var(--text) 3.5%, var(--surface));
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --hair: rgb(255 255 255 / .07); --hair-strong: rgb(255 255 255 / .13); --line-strong: rgb(255 255 255 / .22); --shadow-1: 0 1px 2px rgb(0 0 0 / .4); --shadow-2: 0 1px 2px rgb(0 0 0 / .35), 0 12px 32px -12px rgb(0 0 0 / .6); --shadow-3: 0 2px 6px rgb(0 0 0 / .4), 0 28px 56px -18px rgb(0 0 0 / .7); --glass: color-mix(in srgb, var(--surface) 78%, transparent); --field: color-mix(in srgb, #fff 4%, var(--surface)); }
+}
+:root[data-theme="dark"] { --hair: rgb(255 255 255 / .07); --hair-strong: rgb(255 255 255 / .13); --line-strong: rgb(255 255 255 / .22); --shadow-1: 0 1px 2px rgb(0 0 0 / .4); --shadow-2: 0 1px 2px rgb(0 0 0 / .35), 0 12px 32px -12px rgb(0 0 0 / .6); --shadow-3: 0 2px 6px rgb(0 0 0 / .4), 0 28px 56px -18px rgb(0 0 0 / .7); --glass: color-mix(in srgb, var(--surface) 78%, transparent); --field: color-mix(in srgb, #fff 4%, var(--surface)); }
+
+/* Type: the system's own (SF Pro on iPhone), tightened for headings, numbers that line up. */
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, .card h2 { letter-spacing: -.017em; }
+h2 { font-weight: 700; } h3 { font-weight: 650; }
+.muted { color: var(--muted); }
+a { color: var(--primary); }
+input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: var(--primary-fill, var(--primary)); }
+
+/* Cards: a light, slightly see-through surface, a hairline edge, soft depth. */
+/* (No backdrop blur on cards: it would make a card the frame for anything fixed inside it, like a live pill.) */
+.card { background: color-mix(in srgb, var(--surface) 93%, transparent); border: 1px solid var(--hair); border-radius: var(--radius); box-shadow: var(--shadow-2); padding: 16px; }
+.card h2 { font-size: 1.08rem; font-weight: 700; }
+.card .card { box-shadow: none; background: color-mix(in srgb, var(--surface) 60%, transparent); }
+
+/* Buttons. */
+.btn, a.btn { border: 1px solid var(--hair-strong); background: var(--surface); color: var(--text); border-radius: 12px; font-weight: 600; letter-spacing: -.005em; box-shadow: var(--shadow-1); transition: transform .14s var(--ease), box-shadow .2s var(--ease), border-color .2s, background-color .2s, filter .2s; }
+.btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--primary) 45%, var(--hair-strong)); box-shadow: var(--shadow-2); }
+.btn:active:not(:disabled) { transform: scale(.97); box-shadow: var(--shadow-1); }
+.btn.primary, a.btn.primary { color: #fff; border: 1px solid color-mix(in srgb, var(--primary-fill, var(--primary)) 82%, #000);
+  background: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 55%), linear-gradient(135deg, var(--primary-fill, var(--primary)), color-mix(in srgb, var(--primary-fill, var(--primary)) 72%, var(--ac2)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 1px 2px rgb(16 24 40 / .12), 0 8px 18px -8px color-mix(in srgb, var(--primary-fill, var(--primary)) 75%, transparent); text-shadow: 0 1px 1px rgb(0 0 0 / .12); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.06) saturate(1.05); border-color: color-mix(in srgb, var(--primary-fill, var(--primary)) 82%, #000); }
+.btn.ghost { background: transparent; box-shadow: none; border-color: var(--hair-strong); }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--hair-strong)); }
+.btn:disabled { opacity: .45; box-shadow: none; }
+.icon-btn { border: 1px solid var(--hair); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow-1); color: var(--text); transition: transform .14s var(--ease), box-shadow .2s; }
+.icon-btn:active { transform: scale(.94); }
+.btn:focus-visible, .chip:focus-visible, .seg:focus-visible, .icon-btn:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Fields: quiet until used; a soft ring in the app's colour when they are. */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea, .field select {
+  background: var(--field); border: 1px solid var(--hair-strong); border-radius: 12px; color: var(--text); transition: border-color .15s, box-shadow .15s, background-color .15s; }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
+::placeholder { color: color-mix(in srgb, var(--muted) 85%, transparent); }
+.field { font-weight: 600; font-size: .86rem; color: color-mix(in srgb, var(--text) 82%, var(--muted)); letter-spacing: .005em; }
+
+/* Segmented switches and chips. */
+.segmented { background: color-mix(in srgb, var(--text) 5.5%, transparent); border: 1px solid var(--hair); border-radius: 14px; padding: 3px; gap: 2px; }
+.seg { border-radius: 11px; color: color-mix(in srgb, var(--text) 70%, transparent); transition: background-color .2s, color .2s, box-shadow .2s; }
+.seg.active { background: var(--surface); color: var(--text); border: 1px solid var(--hair); box-shadow: var(--shadow-1), 0 0 0 0 transparent; font-weight: 700; }
+.chip { border: 1px solid var(--hair-strong); background: var(--glass); box-shadow: var(--shadow-1); font-weight: 600; transition: background-color .2s, border-color .2s, color .2s; }
+.chip.active { background: color-mix(in srgb, var(--primary-fill, var(--primary)) 14%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 60%, transparent); color: var(--text); }
+
+/* The top bar: glass over the page; ‹ Home quiet, in the app's colour. */
+.topbar { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-bottom: 1px solid var(--hair); }
+body.in-app .app-exit { background: var(--glass); color: var(--text); border: 1px solid var(--hair-strong); box-shadow: var(--shadow-1); font-weight: 650; letter-spacing: -.01em; padding: 0 14px 0 10px; }
+body.in-app .app-exit::first-letter { color: var(--primary); font-weight: 800; }
+body.in-app .topbar h1 { font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; }
+body.in-app .app-section { color: var(--primary); font-weight: 600; font-size: .76rem; letter-spacing: .01em; }
+.app-menu-btn.has-sections { border-color: color-mix(in srgb, var(--primary) 50%, var(--hair)); color: var(--primary); }
+.app-menu { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); border: 1px solid var(--hair); border-radius: 16px; box-shadow: var(--shadow-3); }
+
+/* The Dock: glass. */
+.dock { background: color-mix(in srgb, var(--bg) 70%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-top: 1px solid var(--hair); }
+
+/* Dialogs and sheets: a raised surface. */
+dialog .sheet, .versions { border: 1px solid var(--hair); box-shadow: var(--shadow-3); }
+
+/* Lists inside cards: hairlines, not borders. */
+.card hr { border: 0; border-top: 1px solid var(--hair); }
+
+@media (prefers-reduced-motion: reduce) { .btn, .icon-btn, .seg, .chip, input, select, textarea { transition: none; } }
+/* Home (no app open): Command Center's own blue and indigo, washed softly behind the tiles. */
+body:not([data-scene]):not(.desk-on) { background:
+    radial-gradient(70% 36% at 105% 6%, color-mix(in srgb, var(--ac) 12%, transparent), transparent 70%),
+    radial-gradient(60% 34% at -8% 45%, color-mix(in srgb, var(--ac2) 9%, transparent), transparent 72%),
+    var(--bg);
+  background-attachment: fixed; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:not([data-scene]):not(.desk-on) { background: radial-gradient(70% 36% at 105% 6%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%), radial-gradient(60% 34% at -8% 45%, color-mix(in srgb, var(--ac2) 16%, transparent), transparent 72%), var(--bg); background-attachment: fixed; } }

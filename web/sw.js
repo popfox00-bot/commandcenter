@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "2a7b888a43a1",
+  "version": "9e8914ce135c",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -322,8 +322,8 @@ const PRECACHE = {
     "apps/world/world.js",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js",
-    "apps/worldatlas/assets/index-Bqf6xevL.js",
-    "apps/worldatlas/assets/index-kvKVvDdO.css",
+    "apps/worldatlas/assets/index-Cm2LlTke.css",
+    "apps/worldatlas/assets/index-D1rNqfJL.js",
     "apps/worldatlas/cc-frame.css",
     "apps/worldatlas/cc-worlds.js",
     "apps/worldatlas/index.html",
@@ -884,11 +884,11 @@ const PRECACHE = {
     "apps/world/world.js": "63cfd6f08acb",
     "apps/worldatlas/assets/__vite-browser-external-C-C-2wIn.js": "8bf2209810bc",
     "apps/worldatlas/assets/biome.worker-CkyGe44v.js": "c3fe553ca7f2",
-    "apps/worldatlas/assets/index-Bqf6xevL.js": "60a7a9001d1d",
-    "apps/worldatlas/assets/index-kvKVvDdO.css": "fa32a23fd64d",
+    "apps/worldatlas/assets/index-Cm2LlTke.css": "ec57dd11216d",
+    "apps/worldatlas/assets/index-D1rNqfJL.js": "87f89be683cc",
     "apps/worldatlas/cc-frame.css": "b9dd8838734a",
     "apps/worldatlas/cc-worlds.js": "d755bd75486c",
-    "apps/worldatlas/index.html": "82778d1eef64",
+    "apps/worldatlas/index.html": "09b9c0f20d65",
     "apps/worldatlas/tutorials/blocks.js": "480c0ca148dc",
     "apps/worldatlas/tutorials/designs.js": "c776d6ab3d22",
     "apps/worldatlas/tutorials/index.html": "90d90ad1cb1f",
@@ -1128,8 +1128,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "33ac0a077c15",
-    "version.js": "96c7e841af2c"
+    "version-now.js": "281a508b0390",
+    "version.js": "2f0d661b9341"
   },
   "lazy": {
     "version": "a3513d30d414",

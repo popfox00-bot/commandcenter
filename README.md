@@ -2140,6 +2140,15 @@ keeps and won't export. From them it computes:
 
 ## On a computer
 
+**Wide and narrow windows** (`web/lib/wide.js`, the end of `styles.css`). From 960 px wide, short of the desk below (an
+iPad, a laptop's smaller window, a touch screen): the home screen is two columns, your cards (Search, widgets,
+reminders, Updates) at the left and kept in sight, the apps at the right, more across. In an app, a stack of three or
+more cards (Settings' sections, Garage's jobs, Budget, Storage, Focus, Meal Planner, Bills, Video Shorts…) is two
+across, in reading order and as wide as the window allows; a card that opens makes only its own row taller, and
+anything in the stack that isn't a card (tabs, a heading) runs across both. Apps with a layout of their own are left
+alone, and an app opts out with `data-cc-single` (Law School's tracker does). Under 380 px (an app beside another in
+split view) the padding and home tiles are smaller, so nothing is cut off.
+
 In a wide window with a mouse (1400 px or more; `web/lib/desk.js`): a simulated desk, all on one screen.
 - **Three monitors** on the desk: Productivity, Creativity and Games (as the home screen groups apps, your moves
   included), each with its own app open at once, each app on one monitor. The monitors touch, side by side. What's

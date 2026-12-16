@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "0cfe70d61579",
+  "version": "dbce9d97f524",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -425,6 +425,7 @@ const PRECACHE = {
     "lib/voice-features.js",
     "lib/voice-profile.js",
     "lib/webp.js",
+    "lib/wide.js",
     "lib/widgets-core.js",
     "lib/worker-api.js",
     "lib/zip.js",
@@ -572,7 +573,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "0f1d7dc371f5",
+    "app.js": "99716335a776",
     "apps/bills/bills-core.js": "190388d0da06",
     "apps/bills/bills.css": "8078d02a4d03",
     "apps/bills/bills.js": "0b379cddbdf0",
@@ -677,7 +678,7 @@ const PRECACHE = {
     "apps/lawschool/law-settings.js": "759b05632233",
     "apps/lawschool/lawschool-core.js": "1cc66a7c5144",
     "apps/lawschool/lawschool.css": "b77ff1e388c4",
-    "apps/lawschool/lawschool.js": "4519cc550c3b",
+    "apps/lawschool/lawschool.js": "0536806a91f6",
     "apps/lawschool/study/content.js": "9a527c494e63",
     "apps/lawschool/study/study-core.js": "e8bf13679b34",
     "apps/lawschool/study/study.css": "a6466522216d",
@@ -987,12 +988,13 @@ const PRECACHE = {
     "lib/voice-features.js": "9b12fbd4b4f0",
     "lib/voice-profile.js": "c562de3b91df",
     "lib/webp.js": "dea5bee138b1",
+    "lib/wide.js": "6d4077605ead",
     "lib/widgets-core.js": "c9c0936f4939",
     "lib/worker-api.js": "a546bf07e5f1",
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "aa16221ee43d",
-    "styles.css": "ff800accfd68",
+    "styles.css": "29ff8d9491be",
     "theme.js": "ec3ded397998",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1130,8 +1132,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "8904fd78b090",
-    "version.js": "ef0592688485"
+    "version-now.js": "cc1d13a22423",
+    "version.js": "c8a6ddd13d4b"
   },
   "lazy": {
     "version": "a3513d30d414",

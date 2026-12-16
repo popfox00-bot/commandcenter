@@ -48,7 +48,7 @@ function tracker(host) {
   let view2 = 'map';
   let zoom = null; let picked = null; let adding = false; let statusFor = null; let anim = 0;
   const msg = el('p', { class: 'small', role: 'status' });
-  const root = el('div', { class: 'law' }); host.append(root);
+  const root = el('div', { class: 'law', 'data-cc-single': '' }); host.append(root);
   const svg = s('svg', { class: 'law-map', viewBox: `0 0 ${WIDTH} ${HEIGHT}`, role: 'img', 'aria-label': 'Map of the United States with your law schools' });
   const stateOf = (code) => STATES.find((x) => x.code === code);
   const where = (sc) => (sc.lon != null && sc.lat != null ? project(sc.lon, sc.lat) : (() => { const b = stateOf(sc.state)?.box ?? [0, 0, WIDTH, HEIGHT]; return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; })());

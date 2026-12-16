@@ -1470,3 +1470,29 @@ body.in-app .icon-btn { min-width: 40px; min-height: 40px; }
 .app-menu-sep { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid var(--border); }
 /* An app's main tab row lives in ☰ (its tabs stay, out of sight, and the menu clicks them). */
 .cc-in-menu { display: none !important; }
+/* ---------- wide windows and narrow ones (lib/wide.js) ---------- */
+/* Wide (an iPad, a laptop's window short of the desk's 1400 px, a computer with touch): the home screen in two columns,
+   your cards (search, widgets, reminders, Updates) at the left, kept in sight, the apps at the right, more across; in an
+   app, a stack of cards two across (in reading order, a card opening only makes its own row taller), whatever isn't a
+   card across both. (On the
+   desk, lib/desk.js, each monitor keeps the phone's one column.) */
+@media (min-width: 960px) {
+  body:not(.desk-on) #view-home:not([hidden]) { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 8px 28px; max-width: 1240px; margin: 0 auto; padding-left: 16px; padding-right: 16px; align-items: start; box-sizing: border-box; }
+  body:not(.desk-on) #view-home .home-extras { position: sticky; top: 12px; margin: 12px 0 0; padding: 0; max-width: none; }
+  body:not(.desk-on) #view-home .home-cats { max-width: none; margin: 0; }
+  body:not(.desk-on) #view-home .home-cat .app-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-width: none; }
+  body:not(.desk-on) #app-host.cc-wide-cols { max-width: 1180px; }
+  body:not(.desk-on) [data-cc-wide] { max-width: none !important; }
+  body:not(.desk-on) [data-cc-cols] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
+  body:not(.desk-on) [data-cc-cols] > * { margin-top: 0 !important; margin-bottom: 0 !important; min-width: 0; }
+  body:not(.desk-on) [data-cc-cols] > :not(.card) { grid-column: 1 / -1; }
+}
+/* Narrow (a phone app beside another, an iPad in split view): less padding, smaller home tiles, so nothing is cut off. */
+@media (max-width: 379px) {
+  #app-host, #tool-host, .home-extras { padding-left: 10px; padding-right: 10px; }
+  .card { padding: 11px; }
+  .home-cat .app-grid { gap: 12px 4px; padding: 8px 6px 4px; }
+  .home-cat .app-icon { width: 50px; height: 50px; border-radius: 13px; font-size: 1.55rem; }
+  .home-cat .app-name { font-size: .72rem; }
+  .home-cat-title { margin-left: 10px; margin-right: 10px; }
+}

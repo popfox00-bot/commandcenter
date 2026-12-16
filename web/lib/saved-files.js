@@ -3,7 +3,7 @@
 // phone and kept only here (localStorage), never in the app's code. Requests go as text/plain JSON
 // so the browser sends them straight (no CORS preflight, which Apps Script can't answer).
 
-import { cloudSave, task } from './progress.js';
+import { cloudSave, cloudCheck, task } from './progress.js';
 import { HEADER_FILE, isEncryptedName, encryptFile, decryptName, decryptFile, unlocked } from './vault.js';
 
 const CONFIG_KEY = 'cc.savedFiles';
@@ -39,16 +39,17 @@ export function fromBase64(b64, type = 'application/octet-stream') {
 
 /** A client for one web app: { ping, info, list, browse, folders, upload, download, remove, mkdir, rename, rmdir, move, moveFolder }. */
 export function savedFiles({ url, key }, { fetch: f = globalThis.fetch } = {}) {
-  // (Each request on screen (lib/progress.js): a change sent is the top bar's Syncing… then Synced, or Not synced;
-  // an upload or a download is a step in the work panel, under what the app is doing, or its own card if it's slow.)
+  // (Each request in the background (lib/progress.js): the top bar's pill only, yellow while it runs: a change sent is
+  // Syncing… then ☁ Synced (green), or Not synced; a look (a list, a download, a check-in) is Checking…. While a job of
+  // yours runs (a backup), an upload or download is also the step its card shows.)
   const WRITES = new Set(['upload', 'delete', 'mkdir', 'rename', 'rmdir', 'move', 'movedir', 'remindSync']);
   const LABEL = { upload: 'Saving to Saved Files', download: 'Getting it from Saved Files', delete: 'Deleting from Saved Files' };
   const mb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   async function call(action, body = {}) {
-    const sent = WRITES.has(action) ? cloudSave() : null;
+    const sent = WRITES.has(action) ? cloudSave() : null; const looked = sent ? null : cloudCheck();
     const bytes = typeof body.data === 'string' ? Math.round((body.data.length * 3) / 4) : 0;
-    const t = task(LABEL[action] ?? 'Checking Saved Files', { minor: true, confirm: action === 'upload' || action === 'delete', detail: action === 'upload' ? `Sending ${mb(bytes)}…` : action === 'download' ? 'Downloading…' : '' });
-    try { const out = await request(action, body); sent?.(true); t.done(action === 'upload' ? `Saved to Saved Files (${mb(bytes)})` : action === 'delete' ? 'Deleted from Saved Files' : ''); return out; } catch (e) { sent?.(false, e?.message); t.fail(e); throw e; }
+    const t = task(LABEL[action] ?? 'Checking Saved Files', { minor: true, detail: action === 'upload' ? `Sending ${mb(bytes)}…` : action === 'download' ? 'Downloading…' : '' });
+    try { const out = await request(action, body); sent?.(true); looked?.(); t.done(); return out; } catch (e) { sent?.(false, e?.message); looked?.(); t.fail(e); throw e; }
   }
   async function request(action, body) {
     let res;

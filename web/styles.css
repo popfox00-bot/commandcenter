@@ -1503,8 +1503,9 @@ body.in-app .icon-btn { min-width: 40px; min-height: 40px; }
 .save-pill-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: .7rem; font-weight: 800; line-height: 1; color: #fff; background: var(--muted); flex: none; }
 .save-pill.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
 .save-pill.ok .save-pill-dot { background: var(--ok); }
-.save-pill.busy .save-pill-dot { background: transparent; border: 2px solid color-mix(in srgb, var(--run) 30%, transparent); border-top-color: var(--run); box-sizing: border-box; animation: cc-spin .8s linear infinite; }
-.save-pill.busy { border-color: color-mix(in srgb, var(--run) 45%, var(--border)); }
+/* (Busy, yellow: saving, sending or checking; green once it's confirmed.) */
+.save-pill.busy .save-pill-dot { background: transparent; border: 2.5px solid color-mix(in srgb, #d97706 30%, transparent); border-top-color: #d97706; box-sizing: border-box; animation: cc-spin .8s linear infinite; }
+.save-pill.busy { border-color: #d97706; background: color-mix(in srgb, #f59e0b 14%, var(--surface)); }
 .save-pill.bad { border-color: var(--bad); background: var(--bad-bg); }
 .save-pill.bad .save-pill-dot { background: var(--bad); }
 .save-pill.cloud.ok .save-pill-text::before { content: '☁ '; }
@@ -1550,6 +1551,7 @@ body:not(.has-dock) .cc-work { bottom: calc(16px + env(safe-area-inset-bottom));
 .cc-task.failed .cc-task-fill { background: var(--bad); }
 @keyframes cc-slide { from { left: -38%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .save-pill.busy .save-pill-dot, .cc-task-icon { animation: none; border-top-color: color-mix(in srgb, var(--run) 25%, transparent); }
+  .save-pill.busy .save-pill-dot, .cc-task-icon { animation: none; }
+  .save-pill.busy .save-pill-dot { background: #d97706; border: 0; }
   .cc-task.indeterminate .cc-task-fill { animation: none; width: 100%; opacity: .5; }
 }

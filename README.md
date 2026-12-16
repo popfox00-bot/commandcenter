@@ -1865,7 +1865,9 @@ phone. The rules live in `web/apps/socials/socials-core.js` and `socials-sync.js
 Every screen's top bar has the **Saved pill** (`web/lib/progress.js`, shown by `web/lib/progress-ui.js`): **✓ Saved**
 once an edit is kept on this phone (it says **Saving…** while it's written), **☁ Syncing…** while something goes to
 Saved Files, **☁ Synced** once it's there (after your last edit here), and **! Not synced** when the last send to
-Saved Files failed (your edits are still on the phone). Tap it for when this phone last saved, when Saved Files last
+Saved Files failed (your edits are still on the phone). Anything in the background with Saved Files (an app checking
+in as it opens, a plain upload, a layout sync) shows only on the pill: yellow while it runs (**Checking…**,
+**Syncing…**), green once confirmed; no card. Tap it for when this phone last saved, when Saved Files last
 got your edits (or why not, or that it isn't set up) and what was done lately. Apps don't have to report their saves:
 every `localStorage` write (but the app's own bookkeeping: use counts, routes, caches) counts, and `lib/idb.js` and
 `lib/saved-files.js` report theirs.
@@ -1876,7 +1878,8 @@ then **✓** and what was done (green), or **✕** and what went wrong (red, unt
 a background read shows only if it's slow. A card with **✕** while it runs can be stopped. An upload or download
 while an app's own job runs is shown as that job's detail, not a card of its own. In the app now: Notes backup and
 restore, texture pack backup and restore, Auto-Crop, Remove Pills, preparing a photo to save, bulk photo editing,
-Video Shorts, and every upload to and download from Saved Files. For an app's own job:
+Video Shorts. (Saved Files' own uploads and downloads never get a card: during one of these jobs they're the step its
+card shows; otherwise only the pill.) For an app's own job:
 `const t = task('Backing up', { total }); t.step(i, detail); t.done('Backed up 12 notes')` (or `t.fail(error)`), or
 `withTask(label, async (t) => …)`.
 

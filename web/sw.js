@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "60b8fe053c05",
+  "version": "2eebdff8e8c5",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -968,13 +968,13 @@ const PRECACHE = {
     "lib/pdf-writer.js": "e93ac1edcd44",
     "lib/places.js": "4530ef0ad9d2",
     "lib/pose.js": "61803c30d09c",
-    "lib/progress-ui.js": "636e898a7da0",
-    "lib/progress.js": "f029328c1bb5",
+    "lib/progress-ui.js": "46572dce8ad3",
+    "lib/progress.js": "3021160bacb3",
     "lib/quick-actions.js": "3a818bc91000",
     "lib/read-file.js": "b72775130b3c",
     "lib/reminders.js": "bd8dab4fc7a9",
     "lib/saved-files-setup.js": "3a817b623499",
-    "lib/saved-files.js": "646b37034b60",
+    "lib/saved-files.js": "7a727544ecac",
     "lib/scenes.css": "c59797a20bab",
     "lib/scenes.js": "24c704181f79",
     "lib/sha256.js": "a2a3e2196162",
@@ -998,7 +998,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "aa16221ee43d",
-    "styles.css": "c05babc5f662",
+    "styles.css": "08179430fe3c",
     "theme.js": "ec3ded397998",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1136,8 +1136,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "2538ca02f4c1",
-    "version.js": "dbfbd17248e0"
+    "version-now.js": "b399fbd03733",
+    "version.js": "6b77ce4cc6b1"
   },
   "lazy": {
     "version": "a3513d30d414",

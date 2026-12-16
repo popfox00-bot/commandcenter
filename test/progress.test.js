@@ -2,7 +2,7 @@
 // steps (an upload) that only show under the task an app is running.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { task, snapshot, saveState, localSave, localSaved, localFailed, cloudSave, withTask, _reset } from '../web/lib/progress.js';
+import { task, snapshot, saveState, localSave, localSaved, localFailed, cloudSave, cloudCheck, withTask, _reset } from '../web/lib/progress.js';
 
 beforeEach(() => _reset());
 
@@ -33,5 +33,13 @@ test('an upload while a backup runs is the backup\'s detail, not a card of its o
   assert.equal(snapshot().tasks.length, 1); assert.equal(snapshot().tasks[0].detail, 'Sending 3 KB…');
   up.done(); assert.equal(snapshot().tasks[0].detail, '2 of 5');
   b.done();
-  const alone = task('Saving to Saved Files', { minor: true }); assert.equal(snapshot().tasks.filter((t) => t.state === 'running').length, 1); alone.done('Saved');
+  // (On its own (an app opening and checking in, a plain upload): no card at all; the pill shows it.)
+  const alone = task('Checking Saved Files', { minor: true }); assert.equal(snapshot().tasks.filter((t) => t.state === 'running').length, 0); alone.done();
+});
+
+test('a look at Saved Files: the pill says Checking… (yellow) until it\'s back, and a failed look isn\'t Not synced', () => {
+  const sent = cloudSave(); sent(); assert.equal(snapshot().save.state, 'synced');
+  const look = cloudCheck(); assert.equal(snapshot().save.state, 'checking'); assert.equal(snapshot().tasks.length, 0);
+  look(); assert.equal(snapshot().save.state, 'synced', 'back to what it was');
+  const s2 = cloudSave(); assert.equal(snapshot().save.state, 'syncing', 'sending outranks checking'); s2();
 });

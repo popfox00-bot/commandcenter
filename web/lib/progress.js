@@ -14,7 +14,7 @@ const listeners = new Set();
 let seq = 0;
 const tasks = new Map(); // id → task (running, or finished and still being confirmed)
 const recent = []; // finished: [{ id, label, ok, message, at }], newest first, at most 12
-const save = { localSeq: 0, localPending: 0, localAt: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' };
+const save = { localSeq: 0, localPending: 0, localAt: 0, cloudChecking: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' };
 let raf = 0;
 
 function emit() {
@@ -38,6 +38,7 @@ export function snapshot() {
 export function saveState(s = save) {
   if (s.cloudPending) return 'syncing';
   if (s.localPending) return 'saving';
+  if (s.cloudChecking) return 'checking';
   if (s.localError) return 'error';
   if (s.cloudError && s.cloudErrorAt >= s.cloudAt) return 'error';
   if (s.cloudAt && s.cloudAt >= s.localAt - 1500) return 'synced';
@@ -69,13 +70,23 @@ export function cloudSave() {
   };
 }
 
+/**
+ * A look at Saved Files (a list, a download, a check-in when an app opens): only the pill shows it (Checking…, in
+ * yellow), never a card. A read that fails isn't a change not sent, so it leaves Synced / Not synced as they were.
+ */
+export function cloudCheck() {
+  save.cloudChecking++; emit(); let over = false;
+  return () => { if (over) return; over = true; save.cloudChecking = Math.max(0, save.cloudChecking - 1); emit(); };
+}
+
 // ---- tasks ----
 let group = null; // the task an app is running now: smaller steps under it (an upload) show as its detail
 
 /**
  * Start something that takes a while. label: what it is ("Backing up your notes"). opts: total (steps, when known),
  * detail, confirm (show a ✓ when it ends even if it was quick: true for what you asked for; false for background
- * reads), minor (a step that, while another task runs, only shows as that task's detail), cancel (a function: shows ✕).
+ * reads), minor (a step that only shows as the running task's detail, and not at all when none runs), cancel (a
+ * function: shows ✕).
  * → { id, step(n, detail, total?), progress(fraction, detail), detail(text), done(message), fail(error) }
  */
 export function task(label, { total = 0, detail = '', confirm = true, minor = false, cancel = null } = {}) {
@@ -85,6 +96,8 @@ export function task(label, { total = 0, detail = '', confirm = true, minor = fa
     const back = () => { if (tasks.has(parent.id)) { parent.detail = before; emit(); } };
     return { id: 0, step: () => {}, progress: () => {}, detail: (t) => { parent.detail = t; emit(); }, done: back, fail: back, minor: true };
   }
+  // (A step with no job of yours running (Saved Files' own uploads and check-ins): no card; the pill shows it.)
+  if (minor) return { id: 0, step: () => {}, progress: () => {}, detail: () => {}, done: () => {}, fail: () => {}, minor: true };
   const id = ++seq;
   const t = { id, label: String(label), detail: String(detail), total, done: 0, fraction: null, state: 'running', message: '', started: Date.now(), ended: 0, confirm, cancel: typeof cancel === 'function', minor };
   tasks.set(id, t); if (!minor) group = t; emit();
@@ -126,4 +139,4 @@ export async function withTask(label, fn, { done: doneMessage = '', ...opts } = 
 }
 
 /** For the tests: forget everything. */
-export function _reset() { tasks.clear(); recent.length = 0; group = null; Object.assign(save, { localSeq: 0, localPending: 0, localAt: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' }); }
+export function _reset() { tasks.clear(); recent.length = 0; group = null; Object.assign(save, { localSeq: 0, localPending: 0, localAt: 0, cloudChecking: 0, cloudPending: 0, cloudAt: 0, cloudError: '', cloudErrorAt: 0, localError: '' }); }

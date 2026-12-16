@@ -70,6 +70,13 @@ test('a Notes backup: a card with its bar, then ✓ and what was done, the pill 
   await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'synced');
   assert.match(await pill(page).textContent(), /Synced/);
   await panel.locator('.cc-task').first().waitFor({ state: 'detached', timeout: 8000 });
+  // (Saved Files on its own (a look, a plain upload, as an app does when it opens): the pill only, yellow, no card.)
+  await page.evaluate(async () => { const F = await import('./lib/saved-files.js'); const api = F.savedFiles(F.getConfig()); window.__look = api.list(); });
+  await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'checking');
+  assert.match(await pill(page).textContent(), /Checking…/);
+  await page.evaluate(() => window.__look);
+  await page.waitForTimeout(1200); assert.equal(await panel.locator('.cc-task').count(), 0, 'no card for it');
+  await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'synced');
   // Saved Files down.
   down = true;
   await page.getByRole('region', { name: 'Backup' }).getByRole('button', { name: 'Back up to Saved Files' }).click();

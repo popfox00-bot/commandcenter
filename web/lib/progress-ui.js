@@ -35,6 +35,7 @@ const PILL = {
   idle: ['ok', 'Saved', 'All kept on this phone', 'Status: all kept on this phone'],
   saving: ['busy', 'Saving…', 'Keeping your latest edit on this phone', 'Status: writing to this phone'],
   saved: ['ok', 'Saved', 'Your edits are kept on this phone', 'Status: kept on this phone'],
+  checking: ['busy cloud', 'Checking…', 'Checking Saved Files', 'Status: checking Drive'],
   syncing: ['busy cloud', 'Syncing…', 'Sending your edits to Saved Files', 'Status: sending to Drive'],
   synced: ['ok cloud', 'Synced', 'Kept on this phone and in Saved Files', 'Status: in Drive too'],
   error: ['bad', 'Not synced', 'Your edits are kept on this phone, but the last send to Saved Files didn\'t go through', 'Status: the last send to Drive failed'],

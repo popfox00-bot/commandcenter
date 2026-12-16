@@ -34,6 +34,22 @@ test('bands of different colours: white above (dark clock), grey below', () => {
   exact(crop(img), 'white and grey bands');
 });
 
+test('buttons and words on the black band above the photo (a back arrow, a title, a close button) are stepped over: the crop goes down to the photo', () => {
+  const img = canvas(W, H, [0, 0, 0]); clock(img, [255, 255, 255]); homeBar(img, [255, 255, 255]);
+  // A viewer's top bar on the band, well above the photo: ‹ at the left, a title in the middle, ✕ at the right.
+  rect(img, 40, 520, 90, 600, () => [255, 255, 255]); rect(img, 400, 535, 780, 585, (x) => ((x >> 4) % 2 ? [230, 230, 230] : [0, 0, 0])); rect(img, 1080, 525, 1140, 595, () => [255, 255, 255]);
+  // And a row of icons on the band under the photo (like, share, save).
+  for (const x0 of [60, 180, 300, 1060]) rect(img, x0, Y1 + 60, x0 + 70, Y1 + 130, () => [255, 255, 255]);
+  rect(img, 0, Y0, W, Y1, textured);
+  exact(crop(img), 'band with buttons on it');
+});
+
+test('a strip right against the photo that never gives way to the band again is the photo\'s, not stepped over', () => {
+  const img = canvas(W, H, [0, 0, 0]);
+  rect(img, 0, Y0, W, Y1, textured);
+  const m = crop(img); assert.equal(m.y, Y0); assert.equal(m.y + m.height, Y1);
+});
+
 test('not a letterbox: an app\'s bars, action icons and caption on the band colour inside', () => {
   const img = canvas(W, H, [0, 0, 0]);
   rect(img, 0, 445, W, 1918, textured); rect(img, 0, 2000, W, 2300, textured); // the post's media, and the next post's

@@ -8,6 +8,8 @@
 // tries once more. `idb.read` and `idb.list` are the strict ones: they throw when the store can't be read,
 // so "couldn't read it" is never taken for "nothing kept" (Socials, the scanner).
 
+import { localSave } from './progress.js';
+
 const DB = 'command-center';
 const STORE = 'kv';
 let dbPromise = null;
@@ -54,6 +56,11 @@ function once(mode, fn) {
 
 /** A request, and once more on a fresh connection if the connection was lost. */
 async function run(mode, fn) {
+  // (A write is a change saved on this phone: the top bar's Saved pill, lib/progress.js.)
+  const saved = mode === 'readwrite' ? localSave() : null;
+  try { const out = await attempt(mode, fn); saved?.(true); return out; } catch (e) { saved?.(false, e?.name === 'QuotaExceededError' ? 'This phone\'s storage for the app is full' : 'Couldn\'t save on this phone'); throw e; }
+}
+async function attempt(mode, fn) {
   try { return await once(mode, fn); } catch (e) {
     if (!lostConnection(e)) throw e;
     dbPromise = null;

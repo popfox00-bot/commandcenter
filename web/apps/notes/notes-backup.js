@@ -48,12 +48,13 @@ export async function backUpNotes({ idb, notesKey, lockRecord, api, lib, onProgr
   const keys = (await idb.keys()).map(String).filter((k) => REC.test(k));
   const records = []; const skipped = [];
   for (const [i, k] of keys.entries()) {
-    onProgress(`Backing up ${i + 1} of ${keys.length} photos, memos and files…`);
+    onProgress(`Backing up ${i + 1} of ${keys.length} photos, memos and files…`, i, keys.length + 1);
     const text = JSON.stringify(await packRecord(lib, await idb.get(k)));
     if (text.length > MAX_RECORD) { skipped.push(k); continue; }
     await api.upload(new File([text], `${k}.json`, { type: 'application/json' }), 'Notes', BACKUP_FOLDER);
     records.push(k);
   }
+  onProgress('Saving the list of notes…', keys.length, keys.length + 1);
   const index = { format: FORMAT, version: 1, at: Date.now(), lock: lockRecord ?? null, notes: stored, records };
   await api.upload(new File([JSON.stringify(index)], INDEX_FILE, { type: 'application/json' }), 'Notes', BACKUP_FOLDER);
   // (Files left from an earlier backup, of things since deleted: removed.)
@@ -104,7 +105,7 @@ export async function restoreNotes({ found, idb, notesKey, lock, api, lib, askPa
   }
   let n = 0;
   for (const k of index.records ?? []) {
-    onProgress(`Restoring ${++n} of ${index.records.length} photos, memos and files…`);
+    onProgress(`Restoring ${++n} of ${index.records.length} photos, memos and files…`, n - 1, index.records.length);
     const f = files.get(`${k}.json`); if (!f) continue;
     let rec = await unpackRecord(lib, JSON.parse(await (await api.download(f.id)).text()));
     if (rekey && rec.sealed) { const out = { sealed: true }; for (const [kk, v] of Object.entries(rec)) out[kk] = v?.iv && v?.data ? await sealBlob(rekey.to, await openBlob(rekey.from, v)) : v; rec = out; }

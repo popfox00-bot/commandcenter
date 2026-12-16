@@ -112,7 +112,7 @@ choices that keep usage under them.
 ## Contents
 
 - [Files, Draw and QR](#files-draw-and-qr): [Video Editor](#video-editor) · [Reader](#reader) · [Saved Files](#saved-files) · [Downloads](#downloads)
-- [FM (FaceMask)](#fm-facemask): face swaps, Quick Swap, Characters · [Reverse Fill](#reverse-fill) · [Fashion](#fashion)
+- [Saved status and work in progress](#saved-status-and-work-in-progress) · [FM (FaceMask)](#fm-facemask): face swaps, Quick Swap, Characters · [Reverse Fill](#reverse-fill) · [Fashion](#fashion)
 - [Calendar](#calendar) · [Notes](#notes) · [Rap](#rap) · [Socials](#socials) · [Games](#games) · [GTA](#gta) · [Travel and World Trivia](#travel-and-world-trivia) · [Settings](#settings)
 - [Weather and Sports](#weather-and-sports): [weather](#weather) · [sports](#sports) · [push jobs](#push-jobs-weather-alerts-and-sports)
 - [Repository layout](#repository-layout)
@@ -1851,6 +1851,26 @@ needs a connection); a device whose password was changed elsewhere is asked for 
 password: the recovery key opens the copy in Drive and sets a new one. Without Saved Files, nothing leaves the
 phone. The rules live in `web/apps/socials/socials-core.js` and `socials-sync.js` (tested in
 `test/socials.test.js`), the screens in `socials.js`.
+
+## Saved status and work in progress
+
+Every screen's top bar has the **Saved pill** (`web/lib/progress.js`, shown by `web/lib/progress-ui.js`): **✓ Saved**
+once an edit is kept on this phone (it says **Saving…** while it's written), **☁ Syncing…** while something goes to
+Saved Files, **☁ Synced** once it's there (after your last edit here), and **! Not synced** when the last send to
+Saved Files failed (your edits are still on the phone). Tap it for when this phone last saved, when Saved Files last
+got your edits (or why not, or that it isn't set up) and what was done lately. Apps don't have to report their saves:
+every `localStorage` write (but the app's own bookkeeping: use counts, routes, caches) counts, and `lib/idb.js` and
+`lib/saved-files.js` report theirs.
+
+Anything that takes a while has a card in the **work panel** above the Dock: what it is, a bar (how far, with a
+percentage and "6 of 12" when that's known; a moving bar when it isn't) and the time once it's been a few seconds;
+then **✓** and what was done (green), or **✕** and what went wrong (red, until dismissed). Quick ones never flash up;
+a background read shows only if it's slow. A card with **✕** while it runs can be stopped. An upload or download
+while an app's own job runs is shown as that job's detail, not a card of its own. In the app now: Notes backup and
+restore, texture pack backup and restore, Auto-Crop, Remove Pills, preparing a photo to save, bulk photo editing,
+Video Shorts, and every upload to and download from Saved Files. For an app's own job:
+`const t = task('Backing up', { total }); t.step(i, detail); t.done('Backed up 12 notes')` (or `t.fail(error)`), or
+`withTask(label, async (t) => …)`.
 
 ## Storage
 

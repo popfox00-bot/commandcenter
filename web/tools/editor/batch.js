@@ -2,6 +2,7 @@
 // Per-photo steps adapt to each photo: Auto-Crop finds each screenshot's own post media, auto-enhance reads each
 // photo's own light. Everything runs on this device; results are kept in memory until saved.
 
+import { task } from '../../lib/progress.js';
 import { el, fill } from '../../lib/dom.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, encodeCanvas, canvasToBlob } from '../../lib/image.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes, renameExt } from '../../lib/files.js';
@@ -258,10 +259,12 @@ export function mountBatch(host, files, { prefs, savePrefs, onExit, onEditOne })
     runBox.replaceChildren(label, bar, el('button', { class: 'btn small-btn ghost', text: 'Stop', onclick: () => { running.cancel = true; } }));
     const taken = new Set();
     const base = recipeState(recipe);
+    const mine = running;
+    const t = task(`Editing ${sel.length} photo${sel.length === 1 ? '' : 's'}`, { total: sel.length, cancel: () => { mine.cancel = true; } });
     for (let i = 0; i < sel.length; i++) {
       if (running.cancel || stopped) break;
       const it = sel[i];
-      label.textContent = `Editing ${i + 1} of ${sel.length}: ${it.name}`;
+      label.textContent = `Editing ${i + 1} of ${sel.length}: ${it.name}`; t.step(i, it.name);
       try {
         const type = outputType(recipe, it.type ?? await sniffType(it.file));
         const { canvas, notes, review } = await renderEdited(it.file, base, { ...opts(), maxEdge: recipe.maxEdge });
@@ -280,6 +283,8 @@ export function mountBatch(host, files, { prefs, savePrefs, onExit, onEditOne })
       await new Promise((r) => setTimeout(r, 0));
     }
     const cancelled = running.cancel;
+    const bad = results.filter((r) => r.error).length;
+    if (cancelled || stopped) t.fail('Stopped'); else t.done(`${results.length - bad} photo${results.length - bad === 1 ? '' : 's'} edited${bad ? `, ${bad} couldn't be` : ''}: ready to save`);
     running = null;
     drawRun();
     drawResults(cancelled);

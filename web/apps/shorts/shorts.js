@@ -3,6 +3,7 @@
 // file of your own with the 10 seconds you choose), add a caption if you like, preview it, then make an MP4 (with the
 // music) or a GIF. Everything happens on the phone. shorts-anim.js draws it; shorts-audio.js makes the music;
 // shorts-make.js encodes it.
+import { task } from '../../lib/progress.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { icon } from '../../lib/icon.js';
 import { canShareFiles, shareFiles, downloadBlob, formatBytes } from '../../lib/files.js';
@@ -51,7 +52,8 @@ export function mount(host) {
   async function make(kind) {
     if (!photos.length) { msg = 'Add a photo first.'; draw(); return; }
     stop(); abort = new AbortController(); busy = kind === 'gif' ? 'Making the GIF…' : 'Making the video…'; result = null; draw();
-    const [, , W, H] = size(); const onProgress = (p) => { const b = root.querySelector('.sh-progress'); if (b) { b.value = p; b.textContent = `${Math.round(p * 100)}%`; } };
+    const mine = abort; const t = task(kind === 'gif' ? 'Making your GIF' : 'Making your video', { cancel: () => mine.abort() });
+    const [, , W, H] = size(); const onProgress = (p) => { t.progress(p); const b = root.querySelector('.sh-progress'); if (b) { b.value = p; b.textContent = `${Math.round(p * 100)}%`; } };
     try {
       const M = await import('./shorts-make.js'); const m = await music(); const imgs = photos.map((p) => p.img);
       let blob;
@@ -62,7 +64,8 @@ export function mount(host) {
       }
       const name = `Short ${new Date().toLocaleDateString('en-CA')}.${kind === 'gif' ? 'gif' : 'mp4'}`;
       result?.url && URL.revokeObjectURL(result.url); result = { kind, blob, name, url: URL.createObjectURL(blob) }; msg = '';
-    } catch (e) { msg = e.name === 'AbortError' ? 'Stopped.' : `Couldn't make it: ${e.message}`; }
+      t.done(`${kind === 'gif' ? 'GIF' : 'Video'} ready: ${name}`);
+    } catch (e) { if (e.name !== 'AbortError') t.fail(e); msg = e.name === 'AbortError' ? 'Stopped.' : `Couldn't make it: ${e.message}`; }
     busy = ''; abort = null; draw();
   }
 

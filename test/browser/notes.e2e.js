@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
 import { chromium } from 'playwright';
 import { pickTab } from './menu-kit.js';
+import { fakeSavedFiles } from './fake-saved-files.js';
 
 const WEB = resolve(import.meta.dirname, '../../web');
 const BASE = '/commandcenter/web/';
@@ -227,6 +228,48 @@ test('notes: files (a GIF in the note, a text file attached: open, delete) and E
   await page.getByRole('dialog', { name: 'Unlock notes' }).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('notes: backed up to Saved Files (an encrypted note still encrypted) and restored on another device, opened with the backup\'s password', async () => {
+  const fake = fakeSavedFiles(); const URL_ = 'https://script.google.com/macros/s/TEST/exec';
+  const device = async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addInitScript((u) => localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k3y' })), URL_);
+    const { page, errors } = await openApp(context, '#/notes'); await fake.route(context, URL_);
+    page.on('dialog', (d) => d.accept()); await page.getByRole('button', { name: '+ Note' }).waitFor();
+    return { context, page, errors: errors.filter((e) => !/script\.google\.com/.test(e)) };
+  };
+  const A = await device();
+  await A.page.getByRole('region', { name: 'Encrypted Notes' }).getByRole('button', { name: 'Set password' }).click();
+  await A.page.getByLabel('Notes password', { exact: true }).fill('river42'); await A.page.getByLabel('Password again').fill('river42');
+  await A.page.getByRole('button', { name: 'Set password' }).last().click();
+  await A.page.getByRole('button', { name: '+ Note' }).click(); await A.page.fill('.nt-title', 'Groceries'); await A.page.fill('.nt-body', 'milk');
+  await A.page.getByRole('button', { name: '‹ Notes' }).click();
+  await A.page.getByRole('button', { name: '+ Note' }).click(); await A.page.fill('.nt-title', 'Bank PINs'); await A.page.fill('.nt-body', 'Card 7319');
+  await A.page.setInputFiles('.nt-files input[type=file]', { name: 'card.txt', mimeType: 'text/plain', buffer: Buffer.from('card number') });
+  await A.page.locator('.nt-file', { hasText: 'card.txt' }).waitFor();
+  await A.page.getByRole('button', { name: '🔒 Encrypt' }).click(); await A.page.getByRole('button', { name: '🔒 Encrypted' }).waitFor();
+  await A.page.getByRole('button', { name: '‹ Notes' }).click();
+  await A.page.getByRole('region', { name: 'Backup' }).getByRole('button', { name: 'Back up to Saved Files' }).click();
+  await A.page.getByText(/^☁️ Backed up 2 notes and 1 photo, memo and file to Saved Files \(Notes backup\)\./).waitFor();
+  // (In Drive: the index has the encrypted note with no text of its own, and its file is marked encrypted, its bytes unreadable.)
+  const json = (name) => JSON.parse(Buffer.from(fake.files.find((f) => f.name === name || f.name.endsWith(name)).data, 'base64').toString('utf8'));
+  const index = json('notes.ccnotes.json'); const pins = index.notes.find((n) => n.title === 'Bank PINs'); const groceries = index.notes.find((n) => n.title === 'Groceries');
+  assert.ok(pins.locked && pins.sealed && !('body' in pins) && groceries.body === 'milk' && index.lock?.salt, 'the encrypted note stays encrypted');
+  const rec = json(`${index.records[0]}.json`); assert.equal(rec.sealed, true, 'its file too');
+  assert.ok(!Buffer.from(rec.blob.$sealed.data, 'base64').toString('latin1').includes('card number'));
+  // Another device, no Notes password yet: restored; the encrypted one opens with the backup's password.
+  const B = await device();
+  await B.page.getByRole('region', { name: 'Backup' }).getByRole('button', { name: 'Restore…' }).click();
+  await B.page.getByText(/^⬇ Restored 2 notes and 1 photo, memo and file\. Encrypted ones open with the backup's Notes password/).waitFor();
+  await B.page.locator('.nt-card', { hasText: 'Groceries' }).waitFor();
+  await B.page.locator('.nt-card', { hasText: '🔒 Bank PINs' }).click();
+  await B.page.getByLabel('Notes password', { exact: true }).fill('river42'); await B.page.getByRole('button', { name: 'Unlock', exact: true }).click();
+  // (Unlocked: it opens straight into the note tapped.)
+  await B.page.waitForFunction(() => document.querySelector('.nt-body')?.value === 'Card 7319');
+  await B.page.locator('.nt-file', { hasText: 'card.txt' }).waitFor();
+  assert.deepEqual([...A.errors, ...B.errors], []);
+  await A.context.close(); await B.context.close();
 });
 
 test('games: Fox Games opens from the home screen, plays under the CSP, and links back Home', async () => {

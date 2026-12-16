@@ -493,6 +493,37 @@ export function mount(host) {
       if (open?.locked) open = null;
       loaded = false; render();
     }
+    // ---- ☁️ backup to Saved Files (notes-backup.js) ----
+    let backupMsg = '';
+    async function savedApi() {
+      const lib = await import('../../lib/saved-files.js'); const api = lib.connectedSecure();
+      if (!api) throw new Error('Set up Saved Files first (Files → Saved Files).');
+      return { lib, api };
+    }
+    const say = (t) => { backupMsg = t; const p = pane.querySelector('.nt-backup-msg'); if (p) p.textContent = t; };
+    async function backUpNotes() {
+      say('Backing up…');
+      try {
+        clearTimeout(saveTimer); await saveNow();
+        const { lib, api } = await savedApi(); const b = await import('./notes-backup.js');
+        const r = await b.backUpNotes({ idb, notesKey: NOTES_KEY, lockRecord: lock.record(), api, lib, onProgress: say });
+        say(`☁️ Backed up ${r.notes} note${r.notes === 1 ? '' : 's'} and ${r.records} photo${r.records === 1 ? '' : 's'}, memo${r.records === 1 ? '' : 's'} and file${r.records === 1 ? '' : 's'} to Saved Files (${b.BACKUP_FOLDER}).${r.skipped.length ? ` ${r.skipped.length} too big for Saved Files (25 MB) left out.` : ''}`);
+      } catch (e) { say(`Couldn't back up: ${e?.message ?? e}`); }
+    }
+    async function restoreNotes() {
+      say('Looking in Saved Files…');
+      try {
+        clearTimeout(saveTimer); await saveNow();
+        const { lib, api } = await savedApi(); const b = await import('./notes-backup.js');
+        const found = await b.findBackup({ api, lib }); if (!found) { say(`No Notes backup in Saved Files (${b.BACKUP_FOLDER}) yet.`); return; }
+        const when = new Date(found.index.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        if (!confirm(`Restore the Notes backup from ${when} (${found.index.notes.length} notes)? Notes here stay; a note in both keeps its newer copy.`)) { say(''); return; }
+        const r = await b.restoreNotes({ found, idb, notesKey: NOTES_KEY, lock, api, lib, askPassword: (why) => prompt(why), onProgress: say });
+        open = null; loaded = false; await load(); render();
+        say(`⬇ Restored ${r.notes} note${r.notes === 1 ? '' : 's'} and ${r.records} photo${r.records === 1 ? '' : 's'}, memo${r.records === 1 ? '' : 's'} and file${r.records === 1 ? '' : 's'}.${r.adopted ? ' Encrypted ones open with the backup\'s Notes password (🔒 Unlock).' : ''}`);
+      } catch (e) { say(`Couldn't restore: ${e?.message ?? e}`); }
+    }
+
     async function openNote(n) {
       if (isSealed(n) && !(await ensureUnlocked())) return;
       if (isSealed(n)) { alert('This note couldn\'t be opened.'); return; }
@@ -543,7 +574,14 @@ export function mount(host) {
           el('button', { class: 'btn', text: '🎙 Memo', 'aria-label': 'New voice memo', onclick: () => newNote(false, { record: true }) }),
           lockBtn),
         faceRow,
-        grid].filter(Boolean));
+        grid,
+        el('section', { class: 'card nt-backup', 'aria-label': 'Backup' },
+          el('strong', { text: '☁️ Backup' }),
+          el('p', { class: 'small muted', text: 'Every note, with its photos, voice memos and files, to Saved Files, to keep or to open on another device. Encrypted notes stay encrypted with your Notes password.' }),
+          el('div', { class: 'row wrap' },
+            el('button', { class: 'btn small-btn', text: 'Back up to Saved Files', onclick: backUpNotes }),
+            el('button', { class: 'btn small-btn', text: 'Restore…', onclick: restoreNotes })),
+          el('p', { class: 'small nt-backup-msg', role: 'status', text: backupMsg }))].filter(Boolean));
     }
 
     function newNote(checklist, { record = false } = {}) {

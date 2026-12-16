@@ -13,9 +13,12 @@ import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.j
 import { loadBg, showBg } from './lib/bg-image.js';
 import { startEmojiIcons } from './lib/emoji-icons.js';
 import { setupAppBar, showAppBar } from './lib/app-bar.js';
+import { startWide } from './lib/wide.js';
 
 // (Line icons in place of the emojis in the app's own words: lib/emoji-icons.js.)
 startEmojiIcons();
+// (Wide windows: an app's stack of cards in two columns.)
+startWide($('#app-host'));
 
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
 let mountedApp = null;

@@ -309,7 +309,7 @@ export function mount(host) {
           el('button', { type: 'button', class: 'fa-found-item', 'aria-label': `Use ${sp.name}`, onclick: () => useSaved(sp) }, el('img', { src: sp.thumb, alt: '' }), el('span', { class: 'small', text: sp.name })),
           el('button', { type: 'button', class: 'fa-saved-del', 'aria-label': `Remove ${sp.name}`, text: '✕', onclick: () => removeSaved(sp) }))))) : null,
       note ? el('p', { class: 'small muted center', text: note }) : null,
-      el('button', { class: 'btn primary block', type: 'button', text: 'Next: pick the piece', disabled: !base || !piece, onclick: () => { step = 'pick'; tool = 'tap'; note = ''; if (!piece.sel) autoPick(true); commit(); render(); } }),
+      el('button', { class: 'btn primary block', type: 'button', text: 'Next: pick the piece', disabled: !base || !piece, onclick: () => { step = 'pick'; tool = 'tap'; zonesOn = true; note = ''; if (!piece.sel) autoPick(true); commit(); render(); } }),
       about('Pick the person to dress, then a photo with the piece in it (worn by someone, or on its own). Both stay on this phone: nothing is uploaded.'),
     ];
   }
@@ -716,24 +716,25 @@ export function mount(host) {
     el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Redo', title: 'Redo', text: '↷', disabled: !history.redo.length, onclick: redo }));
   const toolChip = (id, label, hint) => el('button', {
     type: 'button', class: `chip${tool === id ? ' active' : ''}`, 'aria-pressed': String(tool === id), text: label,
-    onclick: () => { tool = id; note = typeof hint === 'function' ? hint() : hint; render(); },
+    onclick: () => { tool = id; if (id === 'tap') zonesOn = true; note = typeof hint === 'function' ? hint() : hint; render(); },
   });
 
   /**
    * What's worn in the piece's photo, found by itself (a top, a bottom, a dress, a hat, shoes): each with
    * its mask and a small picture of it, for the list to pick from.
    */
-  function foundPieces() {
-    if (!piece?.people || !piece.layout) return [];
-    if (piece.found) return piece.found;
+  function foundIn(im) {
+    if (!im?.people || !im.layout) return [];
+    // (Found again once the person or their outline changes: another person chosen, the waist line moved.)
+    if (im.found && im.foundOf === im.layout) return im.found;
     const { w, h } = piece; const out = [];
     for (const id of ['top', 'bottom', 'dress', 'hat', 'shoes']) {
-      const r = kindRegion(id, piece.people, piece.layout, piece.pose, { rgba: piece.rgba, straight: true }); if (!r) continue;
+      const r = kindRegion(id, im.people, im.layout, im.pose, { rgba: im.rgba, straight: true }); if (!r) continue;
       const n = r.mask.reduce((a, v) => a + v, 0); if (n < w * h * 0.01) continue;
       // (What can't be there: a bottom only where a top's end was seen (the clothes change color); a dress only
       // where they don't and it runs well past the waist, the photo not cut off there; shoes only with the
       // feet in the photo. And nothing that's mostly something already found.)
-      const L = piece.layout; const cut = (L.person?.y1 ?? h) >= h - 3;
+      const L = im.layout; const cut = (L.person?.y1 ?? h) >= h - 3;
       if (id === 'bottom' && !L.split) continue;
       if (id === 'dress' && (L.split || cut || r.box.y1 < L.waist + L.fh * 0.8)) continue;
       if (id === 'shoes' && cut) continue;
@@ -742,7 +743,7 @@ export function mount(host) {
       const b = r.box; const side = Math.max(b.x1 - b.x0, b.y1 - b.y0); const cx = (b.x0 + b.x1) / 2; const cy = (b.y0 + b.y1) / 2;
       const c = document.createElement('canvas'); c.width = 72; c.height = 72; const x = c.getContext('2d');
       const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const tx = tmp.getContext('2d');
-      const d = new ImageData(Uint8ClampedArray.from(piece.rgba), w, h);
+      const d = new ImageData(Uint8ClampedArray.from(im.rgba), w, h);
       for (let i = 0; i < w * h; i++) if (!r.mask[i]) { d.data[i * 4] = 238; d.data[i * 4 + 1] = 238; d.data[i * 4 + 2] = 240; }
       tx.putImageData(d, 0, 0);
       x.fillStyle = '#eeeef0'; x.fillRect(0, 0, 72, 72);
@@ -751,23 +752,81 @@ export function mount(host) {
       out.push({ id, icon: k[1], name: k[2], mask: r.mask, thumb: c.toDataURL('image/jpeg', 0.8) });
     }
     // Body zones: everything worn there at once (the shirt, the vest over it, the necklace on it).
-    const L = piece.layout; const cut = (L.person?.y1 ?? h) >= h - 3;
+    const L = im.layout; const cut = (L.person?.y1 ?? h) >= h - 3;
     for (const [id, icon, name] of ZONES) {
       // (Lower body and the whole outfit when the legs are in the photo: by the body, whatever's worn.)
       const legs = (L.person?.y1 ?? h) - L.chin >= L.fh * 4.5;
       if ((id === 'lower' || id === 'outfit') && !legs) continue;
-      const r = kindRegion(id, piece.people, L, piece.pose, { rgba: piece.rgba, straight: true }); if (!r) continue;
+      const r = kindRegion(id, im.people, L, im.pose, { rgba: im.rgba, straight: true }); if (!r) continue;
       const b = r.box; const side = Math.max(b.x1 - b.x0, b.y1 - b.y0); const cx = (b.x0 + b.x1) / 2; const cy = (b.y0 + b.y1) / 2;
       const c = document.createElement('canvas'); c.width = 72; c.height = 72; const x = c.getContext('2d');
       const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
-      const d = new ImageData(Uint8ClampedArray.from(piece.rgba), w, h);
+      const d = new ImageData(Uint8ClampedArray.from(im.rgba), w, h);
       for (let i = 0; i < w * h; i++) if (!r.mask[i]) { d.data[i * 4] = 238; d.data[i * 4 + 1] = 238; d.data[i * 4 + 2] = 240; }
       tmp.getContext('2d').putImageData(d, 0, 0);
       x.fillStyle = '#eeeef0'; x.fillRect(0, 0, 72, 72); x.drawImage(tmp, cx - side / 2, cy - side / 2, side, side, 0, 0, 72, 72);
       out.push({ id, icon, name, mask: r.mask, thumb: c.toDataURL('image/jpeg', 0.8), zone: true });
     }
-    piece.found = out;
+    im.found = out; im.foundOf = im.layout;
     return out;
+  }
+  const foundPieces = () => foundIn(piece);
+
+  // ---------- the clothes found, highlighted on the photo (each in its own color, named on it) to tap ----------
+
+  const ZONE_COLORS = [[56, 189, 248], [52, 211, 153], [251, 191, 36], [167, 139, 250], [248, 113, 113], [45, 212, 191]];
+  let zonesOn = true; // (shown while tapping, until one is chosen; 🟦 Show the clothes found brings them back)
+  /** The pieces of clothing found on a photo (not the body zones), each with its color, box and a canvas of them all. */
+  function zonesOf(im) {
+    const found = foundIn(im).filter((f) => !f.zone);
+    if (im.zoneCache?.of === found) return im.zoneCache;
+    const list = found.map((f, i) => ({ ...f, color: ZONE_COLORS[i % ZONE_COLORS.length], box: boxOf(f.mask, im.w, im.h), n: f.mask.reduce((a, v) => a + v, 0) })).filter((o) => o.box);
+    const c = document.createElement('canvas'); c.width = im.w; c.height = im.h; const d = new ImageData(im.w, im.h); const { w } = im;
+    for (const o of [...list].sort((p, q) => q.n - p.n)) { // (the smaller ones over the bigger)
+      const [r, g, b] = o.color; const m = o.mask;
+      for (let y = o.box.y0; y < o.box.y1; y++) for (let x = o.box.x0; x < o.box.x1; x++) {
+        const i = y * w + x; if (!m[i]) continue;
+        const edge = x === 0 || y === 0 || x === w - 1 || y === im.h - 1 || !m[i - 1] || !m[i + 1] || !m[i - w] || !m[i + w] || !m[i - 2] || !m[i + 2];
+        d.data.set(edge ? [r, g, b, 255] : [r, g, b, 95], i * 4);
+      }
+    }
+    c.getContext('2d').putImageData(d, 0, 0);
+    im.zoneCache = { of: found, list, canvas: c };
+    return im.zoneCache;
+  }
+  /** The zones to show now (on the photo being tapped), or null. */
+  function zonesNow() {
+    if (!zonesOn || tool !== 'tap' || (step !== 'pick' && step !== 'put')) return null;
+    const z = zonesOf(img()); return z.list.length ? z : null;
+  }
+  /** The piece of clothing found at a point (the smallest there), or null. */
+  const zoneAt = (z, X, Y, w) => z.list.filter((o) => o.mask[Y * w + X]).sort((p, q) => p.n - q.n)[0] ?? null;
+  /** A zone chosen: on the piece's photo, the piece to take; on the base, what it goes on. */
+  function chooseZone(o) {
+    zonesOn = false;
+    if (step === 'pick') { kind = o.id; target = null; fillCache = null; place = null; setSel(o.mask); note = `The ${o.name.toLowerCase()} (pink). Tap more of it, take colors away, or trace to keep only what's inside.`; }
+    else { setTarget(o.mask); if (target) target.base = o.mask; placeIt(); note = `It goes on the ${o.name.toLowerCase()} (outlined in yellow).`; }
+    commit(); render();
+  }
+  /** The highlighted zones on the canvas, and each one's name on it. */
+  function drawZones(z) {
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(z.canvas, 0, 0);
+    const k = perPx(); ctx.font = `600 ${Math.round(12 * k)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const o of z.list) {
+      const cx = (o.box.x0 + o.box.x1) / 2; const cy = (o.box.y0 + o.box.y1) / 2; const text = `${o.icon} ${o.name}`;
+      const tw = ctx.measureText(text).width + 14 * k; const th = 22 * k;
+      ctx.fillStyle = `rgb(${o.color.join(',')})`; ctx.beginPath(); ctx.roundRect?.(cx - tw / 2, cy - th / 2, tw, th, th / 2); ctx.fill();
+      ctx.fillStyle = '#0b1220'; ctx.fillText(text, cx, cy);
+    }
+    ctx.restore();
+  }
+  /** The row under the tools: what the colors are, and the switch to show or hide them. */
+  function zonesRow(what) {
+    const z = tool === 'tap' && (step === 'pick' || step === 'put') ? zonesOf(img()) : null; if (!z?.list.length) return null;
+    return el('div', { class: 'fa-zones' },
+      zonesOn ? zoneKey(z.list.map((o) => [`rgb(${o.color.join(',')})`, `${o.icon} ${o.name}`])) : null,
+      el('button', { type: 'button', class: `chip${zonesOn ? ' active' : ''}`, 'aria-pressed': String(zonesOn), text: zonesOn ? '🟦 Hide the clothes found' : '🟦 Show the clothes found',
+        onclick: () => { zonesOn = !zonesOn; note = zonesOn ? `The clothes found are highlighted: tap the one ${what}.` : 'Tap a color instead.'; render(); } }));
   }
 
   function pickView() {
@@ -777,14 +836,14 @@ export function mount(host) {
       el('p', { class: 'small', text: 'Found in this photo — tap one:' }),
       el('div', { class: 'chips fa-found-row' }, ...found.map((f) => el('button', {
         type: 'button', class: `fa-found-item${kind === f.id && piece.sel && piece.picks?.base === f.mask ? ' active' : ''}`, 'aria-label': `Use the ${f.name.toLowerCase()}`,
-        onclick: () => { kind = f.id; target = null; fillCache = null; place = null; setSel(f.mask); note = `The ${f.name.toLowerCase()} (pink). Tap more of it, take colors away, or trace to keep only what's inside.`; commit(); render(); },
+        onclick: () => { kind = f.id; target = null; fillCache = null; place = null; zonesOn = false; setSel(f.mask); note = `The ${f.name.toLowerCase()} (pink). Tap more of it, take colors away, or trace to keep only what's inside.`; commit(); render(); },
       }, el('img', { src: f.thumb, alt: '' }), el('span', { class: 'small', text: `${f.icon} ${f.name}` }), f.zone ? el('span', { class: 'small muted', text: 'clothes + skin' }) : null)))) : null;
     const kinds = el('div', { class: 'chips' }, ...[...KINDS, ...ZONES].map(([id, icon, name]) => el('button', {
       type: 'button', class: `chip${kind === id ? ' active' : ''}`, 'aria-pressed': String(kind === id), text: `${icon} ${name}`,
-      onclick: () => { kind = id; target = null; fillCache = null; place = null; if (piece.parts) piece.parts = null; if (piece.people) autoPick(); commit(); render(); },
+      onclick: () => { kind = id; target = null; fillCache = null; place = null; zonesOn = false; if (piece.parts) piece.parts = null; if (piece.people) autoPick(); commit(); render(); },
     })));
     const tools = el('div', { class: 'chips' },
-      el('button', { type: 'button', class: 'chip', text: '✨ Find it', disabled: piece.finding || !piece.people, onclick: () => { autoPick(); commit(); render(); } }),
+      el('button', { type: 'button', class: 'chip', text: '✨ Find it', disabled: piece.finding || !piece.people, onclick: () => { zonesOn = false; autoPick(); commit(); render(); } }),
       toolChip('tap', '👆 Tap its color', ''),
       toolChip('erase', '🧽 Take away', 'Tap a color to take it out of the piece.'),
       toolChip('trace', '✏️ Trace', () => (piece.sel ? 'Draw around the piece: only what\'s inside stays.' : 'Draw all the way around the piece.')),
@@ -797,6 +856,7 @@ export function mount(host) {
       undoBar(),
       whoRow(piece, 'Whose clothes? (tap a face, or tap them in the photo)'),
       foundRow,
+      zonesRow('to take'),
       el('p', { class: 'small', text: found.length ? 'Or say what it is:' : 'What is it?' }), kinds,
       piece.sel ? zoneKey([['#ff2d95', 'Pink: the piece that will be taken'], tool === 'guides' ? ['#3d8bff', 'Chin'] : null, tool === 'guides' ? ['#ffd60a', 'Waist'] : null, tool === 'guides' ? ['#34c759', 'Ankles'] : null]) : null,
       tools,
@@ -1022,7 +1082,7 @@ export function mount(host) {
     const more = el('details', { class: 'fa-more', open: moreOpen ? true : null }, el('summary', { text: 'More edits' }),
       el('div', { class: 'chips' },
         toolChip('move', '✋ Move', 'Drag the piece to move it; pinch to size and turn it.'),
-        toolChip('tap', '👆 Tap what it goes on', 'Tap what\'s worn there now (its color).'),
+        toolChip('tap', '👆 Tap what it goes on', () => (zonesOf(base).list.length ? 'The clothes found on them are highlighted: tap the one it goes on.' : 'Tap what\'s worn there now (its color).')),
         toolChip('trace', '✏️ Trace it', 'Draw around what\'s worn there now.'),
         toolChip('brush+', '🖌 Brush in', 'Brush over more of what it goes on.'),
         toolChip('brush-', '🩹 Brush out', 'Brush over what it doesn\'t go on.'),
@@ -1030,6 +1090,7 @@ export function mount(host) {
         hasPerson ? toolChip('guides', '📏 Guides', 'Where the chin, waist and ankles were found, and where it goes (dashed): drag a line to correct it.') : null,
         target ? el('button', { type: 'button', class: 'chip', text: 'Clear what it goes on', onclick: () => { target = null; fillCache = null; placeIt(); commit(); render(); } }) : null,
         el('button', { type: 'button', class: 'chip', text: '↺ Reset', onclick: () => { tune = newTune(mode); if (target?.auto || !target) autoTarget(); placeIt(); fillCache = null; commit(); render(); } })),
+      zonesRow('it goes on'),
       tool.startsWith('brush') ? brushBox() : null,
       el('div', { class: 'fa-tunes' },
         row('Size', 'scale', 40, 250), row('Width', 'wide', 50, 160), row('Length', 'long', 50, 160), row('Turn', 'rot', -45, 45),
@@ -1047,7 +1108,7 @@ export function mount(host) {
       el('p', { class: 'small', 'aria-live': 'polite', text: note || auto }),
       waistRow(base, () => { if (!target || target.auto) autoTarget(); place = null; placeIt(); fillCache = null; showZoneUntil = Date.now() + 2500; setTimeout(() => { if (alive) draw(); }, 2600); }),
       el('div', { class: 'row wrap' },
-        el('button', { class: 'btn ghost', type: 'button', text: '‹ Piece', onclick: () => { step = 'pick'; tool = 'tap'; note = ''; render(); } }),
+        el('button', { class: 'btn ghost', type: 'button', text: '‹ Piece', onclick: () => { step = 'pick'; tool = 'tap'; zonesOn = true; note = ''; render(); } }),
         hold,
         el('button', { class: 'btn primary', type: 'button', text: busy ? 'Saving…' : '💾 Save', disabled: busy, onclick: () => save() })),
       more,
@@ -1346,6 +1407,13 @@ export function mount(host) {
         // (In a group photo, a tap on someone else: them chosen first.)
         const other = tool === 'tap' ? personAt(im, X, Y) : -1;
         if (other >= 0 && other !== im.who) { switchTo(im, other); if (step === 'pick' && piece.sel) return; }
+        // (The clothes found, highlighted: a tap on one chooses it.)
+        const z = zonesNow();
+        if (z) {
+          const o = zoneAt(z, X, Y, im.w);
+          if (o) { chooseZone(o); return; }
+          note = 'That isn\'t on the clothes found: tap a highlighted one, or 🟦 Hide the clothes found to tap a color.'; render(); return;
+        }
         if (step === 'pick') pickAt(X, Y); else tapTarget(X, Y);
         commit();
       }
@@ -1399,6 +1467,7 @@ export function mount(host) {
       }
       shown = step;
       if (tool === 'guides' && !comparing) drawGuides(im);
+      const z = !comparing && !press ? zonesNow() : null; if (z) drawZones(z);
       // (A spot the check before saving pointed at.)
       if (flag && step === 'put' && Date.now() < flag.until) { const k = perPx(); const pad = 6 * k; ctx.save(); ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 3 * k; ctx.setLineDash([8 * k, 5 * k]); ctx.strokeRect(flag.box.x0 - pad, flag.box.y0 - pad, flag.box.x1 - flag.box.x0 + pad * 2, flag.box.y1 - flag.box.y0 + pad * 2); ctx.restore(); }
       // A loop or brush stroke being drawn, and the magnifier while picking a color.

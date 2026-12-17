@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "6871f2a39cda",
+  "version": "dc7a86d6ac86",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -623,8 +623,8 @@ const PRECACHE = {
     "apps/events/events.js": "fbfc50e6ac5b",
     "apps/fashion/compose.js": "8df734d98c6d",
     "apps/fashion/engine.js": "48ca4a9f3789",
-    "apps/fashion/fashion.css": "3d4770dba762",
-    "apps/fashion/fashion.js": "5a6a5c2cac8a",
+    "apps/fashion/fashion.css": "23abdc289c70",
+    "apps/fashion/fashion.js": "7ac037225fb0",
     "apps/flashcards/flashcards-core.js": "73df75f30034",
     "apps/flashcards/flashcards.css": "2d07b4c1b0fc",
     "apps/flashcards/flashcards.js": "20801b661961",
@@ -1162,8 +1162,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "997804e85560",
-    "version.js": "a00de32d7189"
+    "version-now.js": "aa375d569ed5",
+    "version.js": "717447cb34f2"
   },
   "lazy": {
     "version": "a3513d30d414",

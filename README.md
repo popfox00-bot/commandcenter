@@ -993,7 +993,14 @@ mouth (quarter turns and straighten; undo to go back).
 
 **🎨 Reverse Fill** (an app of its own in the Vault; once FM's second tab) removes a thing by its colors, a label
 off a can, a sticker, a logo, a flower in the hair, and fills in with the surface around it, its color,
-light and texture, not what's behind. **Press on the color** to remove: a magnifier shows what's under
+light and texture, not what's behind. **Clothing pieces first:** once a photo is in, the clothes in it are
+found on the phone (the people in it, their faces and poses; `findClothing` in `web/tools/editor/clothing.js`) and
+offered as chips: 👕 Top, 🧥 Jacket, 👖 Bottom, 👗 Dress, 🧢 Hat, 👟 Shoes, one each per person in a group photo
+(Top · 1, Top · 2… from the left), All clothes, and 🖼 Whole photo. Pick one and it's outlined in blue, and
+everything after stays inside it: a press outside it is refused with a note, and the area found from your
+colors (and the lasso, and Widen) is cut to that piece, so a similar color on the wall, a chair or another
+person is left alone. With Whole photo (or when no clothes are found) colors are picked anywhere, as before.
+**Press on the color** to remove: a magnifier shows what's under
 your finger, closer up, with the exact color it will pick beside it; slide to aim and let go to pick
 it. The area of that color is **found and outlined by itself** (yellow): everything joined to where
 you pressed that's near that color, or of its hue in shadow or catching the light (each step on from

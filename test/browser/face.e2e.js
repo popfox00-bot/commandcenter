@@ -807,3 +807,47 @@ test('faces: 👥 Best face: from another shot of the same people, that person\'
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Vault → 🎨 Reverse Fill: the clothes found first; with the top picked, a color pressed on it is taken off the shirt only, not the wall of the same red beside it', async () => {
+  // (The finder of clothes runs a model on a real photo; here it says where the drawn shirt is: the real
+  // clothing.js, its finder alone replaced.)
+  const real = (await import('node:fs')).readFileSync(new URL('../../web/tools/editor/clothing.js', import.meta.url), 'utf8');
+  const fake = real.replace(/export async function findClothing[\s\S]*$/, `export async function findClothing(photo) {
+    const W = photo.width; const H = photo.height; const top = new Uint8Array(W * H);
+    for (let y = 16; y < 104; y++) for (let x = 16; x < 102; x++) top[y * W + x] = 1;
+    return [{ id: 'top', icon: '👕', name: 'Top', mask: top, box: { x0: 16, y0: 16, x1: 102, y1: 104 }, share: 0.3 }];
+  }\n`);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  await context.route('**/tools/editor/clothing.js', (route) => route.fulfill({ body: fake, headers: { 'content-type': 'text/javascript' } }));
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/refill"]');
+  await page.waitForSelector('#ed-file', { state: 'attached' });
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(200, 120); const x = c.getContext('2d');
+    x.fillStyle = 'rgb(200,200,196)'; x.fillRect(0, 0, 200, 120);
+    x.fillStyle = 'rgb(200,32,36)'; x.fillRect(20, 20, 80, 80); x.fillRect(100, 10, 90, 100); // the shirt, and the wall right beside it
+    const b = await c.convertToBlob({ type: 'image/png' }); return Array.from(new Uint8Array(await b.arrayBuffer()));
+  });
+  await page.setInputFiles('#ed-file', { name: 'shirt.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.waitForSelector('.ed-canvas');
+  // The pieces found, to pick from first.
+  const group = page.getByRole('group', { name: 'Clothing pieces' });
+  await group.getByRole('button', { name: '👕 Top' }).click();
+  await page.waitForSelector('text=/Only the top \\(outlined in blue\\)/');
+  const b = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  const at = (fx, fy) => [b[0] + fx * b[2], b[1] + fy * b[3]];
+  // A press on the wall (outside the top): not taken.
+  await page.mouse.click(...at(0.75, 0.5));
+  await page.waitForSelector('text=/That\'s outside the top/');
+  assert.equal(await page.locator('.ed-shade').count(), 0);
+  // On the shirt: the red picked, and only the shirt goes.
+  await page.mouse.click(...at(0.3, 0.5));
+  await page.waitForSelector('text=/Pink shows what goes/');
+  await page.getByRole('button', { name: '✨ Remove & fill' }).click();
+  await page.waitForSelector('text=Removed and filled from the surface around it');
+  await page.waitForTimeout(200);
+  const shirt = await pixel(page, 0.3, 0.5); const wall = await pixel(page, 0.75, 0.5);
+  assert.ok(shirt[0] < 215 && shirt[1] > 150, `the shirt filled with the grey around it (${shirt})`);
+  assert.ok(wall[0] > 180 && wall[1] < 60, `the wall of the same red stays (${wall})`);
+  assert.deepEqual(errors, []); await context.close();
+});

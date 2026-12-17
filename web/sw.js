@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "511959793b85",
+  "version": "a1a260d0e84d",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -463,6 +463,7 @@ const PRECACHE = {
     "tools/editor/batch.js",
     "tools/editor/cleanup-worker.js",
     "tools/editor/cleanup.js",
+    "tools/editor/clothing.js",
     "tools/editor/editor.js",
     "tools/editor/enhance.js",
     "tools/editor/expand-ui.js",
@@ -1037,6 +1038,7 @@ const PRECACHE = {
     "tools/editor/batch.js": "b442ac27cea6",
     "tools/editor/cleanup-worker.js": "df1245cf9c39",
     "tools/editor/cleanup.js": "bc105b80d58e",
+    "tools/editor/clothing.js": "b59f0ae894f3",
     "tools/editor/editor.js": "a0569df56286",
     "tools/editor/enhance.js": "d847e8582616",
     "tools/editor/expand-ui.js": "bd11bb66934a",
@@ -1063,7 +1065,7 @@ const PRECACHE = {
     "tools/editor/render-file.js": "e5d11c9eb4e5",
     "tools/editor/renderer.js": "a451b0fb1ed2",
     "tools/editor/retouch.js": "92a074364524",
-    "tools/editor/reverse-fill-ui.js": "90b679c8231a",
+    "tools/editor/reverse-fill-ui.js": "90650afe590a",
     "tools/editor/state.js": "3f8890951fbc",
     "tools/editor/swap-score.js": "d7ccd7a41d2c",
     "tools/fashion/fashion-core.js": "29c3659abf67",
@@ -1154,8 +1156,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "3184518761f1",
-    "version.js": "89fa36a6434d"
+    "version-now.js": "043c2bfb21c3",
+    "version.js": "39f08c9bb337"
   },
   "lazy": {
     "version": "a3513d30d414",

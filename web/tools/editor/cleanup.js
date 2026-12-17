@@ -90,14 +90,15 @@ function grow(mask, w, h, box, n) {
 }
 
 /** The patch pixels of `img` (full w×h RGBA) over the mask's box, with a 1 px soft edge. */
-function patchOf(img, mask, w, h, box) {
-  const x0 = Math.max(0, box.x0 - 1); const y0 = Math.max(0, box.y0 - 1);
-  const pw = Math.min(w, box.x1 + 1) - x0; const ph = Math.min(h, box.y1 + 1) - y0;
+function patchOf(img, mask, w, h, box, touched = null) {
+  const m = touched ? 4 : 1;
+  const x0 = Math.max(0, box.x0 - m); const y0 = Math.max(0, box.y0 - m);
+  const pw = Math.min(w, box.x1 + m) - x0; const ph = Math.min(h, box.y1 + m) - y0;
   const rgba = new Uint8ClampedArray(pw * ph * 4);
   for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
     const X = x0 + x; const Y = y0 + y; const i = Y * w + X;
     let a;
-    if (mask[i]) a = 255;
+    if (mask[i] || touched?.[i]) a = 255;
     else {
       // Just outside: half covered when next to the area (no hard step at the edge).
       let n = 0; for (const t of [X > 0 ? i - 1 : -1, X < w - 1 ? i + 1 : -1, i - w, i + w]) if (t >= 0 && t < w * h && mask[t]) n++;
@@ -612,6 +613,228 @@ function matchGrain(img, w, h, mask, box, allow) {
 }
 
 /**
+ * A surface's own texture carried into its fill: skin (or fabric, wood…) isn't one color but a blend, soft shading
+ * with blotches of warmer and cooler tone and a fine grain. The fill keeps its broad tone (already matched to the edge)
+ * and takes its finer layers (each pixel less its surroundings, about 15 px around, in every channel, so the warm and
+ * cool patches come too) from the surface itself: in tiles 16 px across, each copied from its own nearby spot of
+ * clear surface, overlapping and blended so no seam or repeat shows (weighted to keep the texture's full strength).
+ * Eased in over the first few pixels from the area's edge. `fill` (pixels to change) and `src` (the surface) over
+ * w×h; `keep`: pixels not to change (near a line between two surfaces). In place on `img`.
+ */
+function carryTexture(orig, img, w, h, fill, box, src, keep = null) {
+  const size = Math.max(box.x1 - box.x0, box.y1 - box.y0); const pad = Math.min(60, Math.max(30, Math.round(size * 0.75)));
+  const x0 = Math.max(0, box.x0 - pad); const y0 = Math.max(0, box.y0 - pad); const x1 = Math.min(w, box.x1 + pad); const y1 = Math.min(h, box.y1 + pad);
+  const bw = x1 - x0; const bh = y1 - y0; const N = bw * bh; const at = (x, y) => (y - y0) * bw + (x - x0);
+  // (Blurred over `use` pixels only: a box blur of radius 6, four times (σ about 7.5 px), normalized.)
+  const blurOver = (val, use) => {
+    // (Running sums along each row, then each column: the same cost whatever the radius.)
+    const R6 = 6; let a = Float32Array.from(val); let wgt = Float32Array.from(use);
+    const run = (arr, len, count, stride, step) => {
+      const out = new Float32Array(arr.length);
+      for (let l = 0; l < count; l++) {
+        const base = l * stride; let s = 0;
+        for (let t = 0; t <= Math.min(R6, len - 1); t++) s += arr[base + t * step];
+        for (let q = 0; q < len; q++) {
+          out[base + q * step] = s;
+          const add = q + R6 + 1; const drop = q - R6;
+          if (add < len) s += arr[base + add * step]; if (drop >= 0) s -= arr[base + drop * step];
+        }
+      }
+      return out;
+    };
+    for (let pass = 0; pass < 4; pass++) {
+      a = run(a, bw, bh, bw, 1); wgt = run(wgt, bw, bh, bw, 1);
+      a = run(a, bh, bw, 1, bw); wgt = run(wgt, bh, bw, 1, bw);
+    }
+    return Float32Array.from(a, (v, k) => (wgt[k] ? v / wgt[k] : 0));
+  };
+  const srcUse = new Float32Array(N); const allUse = new Float32Array(N); let nf = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * w + x; const k = at(x, y); if (src[i]) srcUse[k] = 1; if (src[i] || fill[i]) allUse[k] = 1; if (fill[i]) nf++; }
+  if (!nf) return;
+  const detail = [0, 1, 2].map(() => new Float32Array(N)); const base = [0, 1, 2].map(() => null);
+  for (let c = 0; c < 3; c++) {
+    const so = new Float32Array(N); const fo = new Float32Array(N);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * w + x; const k = at(x, y); if (src[i]) so[k] = orig[i * 4 + c]; if (src[i] || fill[i]) fo[k] = fill[i] ? img[i * 4 + c] : orig[i * 4 + c]; }
+    const bs = blurOver(Float32Array.from(so, (v, k) => v * srcUse[k]), srcUse);
+    for (let k = 0; k < N; k++) if (srcUse[k]) detail[c][k] = so[k] - bs[k];
+    base[c] = blurOver(Float32Array.from(fo, (v, k) => v * allUse[k]), allUse);
+  }
+  // (Clear surface: its texture reads true only away from its own edge, at least 3 px in.)
+  const clear = new Uint8Array(N);
+  for (let y = y0 + 3; y < y1 - 3; y++) for (let x = x0 + 3; x < x1 - 3; x++) { let ok = true; for (let dy = -3; dy <= 3 && ok; dy += 3) for (let dx = -3; dx <= 3; dx += 3) if (!srcUse[at(x + dx, y + dy)]) { ok = false; break; } if (ok) clear[at(x, y)] = 1; }
+  const spots = []; for (let k = 0; k < N; k++) if (clear[k]) spots.push(k);
+  if (spots.length < 64) return;
+  const T = 16; const S = T / 2; const rnd = (a, b) => { let q = Math.imul(a, 0x9e3779b1) ^ Math.imul(b, 0x85ebca77); q = Math.imul(q ^ (q >>> 15), 0x2c1b3c6d); return (q >>> 0) / 4294967296; };
+  const acc = [0, 1, 2].map(() => new Float32Array(N)); const w2 = new Float32Array(N);
+  for (let ty = box.y0 - S; ty < box.y1 + S; ty += S) for (let tx = box.x0 - S; tx < box.x1 + S; tx += S) {
+    // A nearby spot of clear surface for this tile, the whole tile clear there (tried a few, nearest first).
+    let off = null;
+    for (let tries = 0; tries < 40 && !off; tries++) {
+      const k = spots[Math.floor(rnd(tx * 7 + tries, ty * 13 + tries) * spots.length)]; const sx = (k % bw) + x0; const sy = ((k / bw) | 0) + y0;
+      const dx = sx - (tx + S); const dy = sy - (ty + S); let good = 0; let all = 0;
+      for (let v = -S; v < S; v += 2) for (let u = -S; u < S; u += 2) { const X = tx + S + u + dx; const Y = ty + S + v + dy; all++; if (X >= x0 && Y >= y0 && X < x1 && Y < y1 && clear[at(X, Y)]) good++; }
+      // (Mostly clear surface there; any pixel that isn't is left out of this tile.)
+      if (good >= all * 0.8) off = [dx, dy];
+    }
+    if (!off) continue;
+    for (let v = 0; v < T; v++) for (let u = 0; u < T; u++) {
+      const x = tx + u; const y = ty + v; if (x < x0 || y < y0 || x >= x1 || y >= y1) continue; const i = y * w + x; if (!fill[i]) continue;
+      const X = x + off[0]; const Y = y + off[1]; if (X < x0 || Y < y0 || X >= x1 || Y >= y1) continue; const j = at(X, Y); if (!clear[j]) continue;
+      const wt = (1 - Math.abs(u + 0.5 - S) / S) * (1 - Math.abs(v + 0.5 - S) / S); const k = at(x, y);
+      for (let c = 0; c < 3; c++) acc[c][k] += wt * detail[c][j]; w2[k] += wt * wt;
+    }
+  }
+  // (Eased in from the area's edge: 4 px.)
+  const ease = (x, y) => { for (let r = 1; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const X = x + dx; const Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && !fill[Y * w + X]) return r / 5; } return 1; };
+  for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
+    const i = y * w + x; if (!fill[i] || keep?.[i]) continue; const k = at(x, y); if (!w2[k]) continue;
+    const e = ease(x, y); const nrm = Math.sqrt(w2[k]);
+    for (let c = 0; c < 3; c++) { const v = base[c][k] + acc[c][k] / nrm; img[i * 4 + c] = Math.max(0, Math.min(255, img[i * 4 + c] * (1 - e) + v * e)); }
+  }
+}
+
+/**
+ * The surfaces the area meets (skin and a shirt's edge, say): the surface pixels in a ring around it (`allow`, within
+ * 4 px of `hole`) in up to three groups of like color (k-means in Lab; groups closer than a small step merged, tiny ones
+ * dropped). [{ lab: [L, a, b], n }]; one entry when it's all one surface.
+ */
+export function surfacesAround(rgba, w, h, hole, box, allow) {
+  const pts = [];
+  const x0 = Math.max(0, box.x0 - 4); const y0 = Math.max(0, box.y0 - 4); const x1 = Math.min(w, box.x1 + 4); const y1 = Math.min(h, box.y1 + 4);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * w + x; if (hole[i] || !allow[i]) continue;
+    let near = false; for (let dy = -4; dy <= 4 && !near; dy++) for (let dx = -4; dx <= 4; dx++) { const X = x + dx; const Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && hole[Y * w + X]) { near = true; break; } }
+    if (near) pts.push(toLab(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]));
+  }
+  if (pts.length < 12) return [{ lab: pts[0] ?? [50, 0, 0], n: pts.length }];
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 * 0.6 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  // (k-means++ from the most common color, three rounds of picking the farthest, then Lloyd.)
+  const c = [pts[Math.floor(pts.length / 2)]];
+  for (let k = 1; k < 3; k++) { let far = null; let fd = -1; for (const p of pts) { const d = Math.min(...c.map((q) => d2(p, q))); if (d > fd) { fd = d; far = p; } } if (fd > 16 * 16) c.push(far); }
+  let groups = [];
+  for (let it = 0; it < 8; it++) {
+    const sum = c.map(() => [0, 0, 0, 0]);
+    for (const p of pts) { let b = 0; for (let k = 1; k < c.length; k++) if (d2(p, c[k]) < d2(p, c[b])) b = k; sum[b][0] += p[0]; sum[b][1] += p[1]; sum[b][2] += p[2]; sum[b][3]++; }
+    groups = sum.filter((s) => s[3]).map((s) => ({ lab: [s[0] / s[3], s[1] / s[3], s[2] / s[3]], n: s[3] }));
+    c.length = 0; for (const g of groups) c.push(g.lab);
+  }
+  // (Merged when alike; a group of a few stray pixels (a speck, an edge's in-between shade) isn't a surface.)
+  groups.sort((a, b) => b.n - a.n);
+  const out = [];
+  for (const g of groups) { const like = out.find((o) => d2(o.lab, g.lab) < 18 * 18); if (like) { like.lab = like.lab.map((v, i) => (v * like.n + g.lab[i] * g.n) / (like.n + g.n)); like.n += g.n; } else out.push({ ...g }); }
+  const total = out.reduce((t, g) => t + g.n, 0);
+  return out.filter((g) => g.n >= total * 0.1);
+}
+
+/**
+ * Where the area meets more than one surface: each part of the fill matched only to its own surface (its light and
+ * color evened out from that surface's edge alone, so skin isn't tinted by the shirt beside it nor the shirt by the
+ * skin), then the line between them redrawn smooth: each surface's share of every pixel (its pixels, blurred, the
+ * line at half) turned into a crisp, anti-aliased edge about a pixel wide, following the line's own course on (so the
+ * original shape carries through), each side keeping its own grain. In place on `img`.
+ */
+function blendSurfaces(orig, img, w, h, mask, box, allow, parts, k3) {
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 * 0.6 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  const nearest = (lab) => { let b = 0; for (let k = 1; k < parts.length; k++) if (d2(lab, parts[k].lab) < d2(lab, parts[b].lab)) b = k; return b; };
+  const P = 6; const x0 = Math.max(0, box.x0 - P); const y0 = Math.max(0, box.y0 - P); const x1 = Math.min(w, box.x1 + P); const y1 = Math.min(h, box.y1 + P);
+  const bw = x1 - x0; const bh = y1 - y0; const lab = new Int8Array(bw * bh).fill(-1);
+  const at = (x, y) => (y - y0) * bw + (x - x0);
+  // (Each pixel's surface: in the area by what was filled there, around it by what's there.)
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * w + x; const src = mask[i] ? img : allow[i] ? orig : null; if (!src) continue;
+    lab[at(x, y)] = nearest(toLab(src[i * 4], src[i * 4 + 1], src[i * 4 + 2]));
+  }
+  // 1. Light and color, per surface.
+  for (let k = 0; k < parts.length; k++) {
+    const mk = new Uint8Array(w * h); const ak = new Uint8Array(w * h);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * w + x; if (lab[at(x, y)] !== k) continue; if (mask[i]) mk[i] = 1; else ak[i] = 1; }
+    evenEdges(orig, img, w, h, mk, box, ak, k3);
+    // (Its own texture too, but not right at the line between surfaces: that's redrawn next.)
+    const keep = new Uint8Array(w * h);
+    for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
+      if (!mk[y * w + x]) continue;
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx; const Y = y + dy; if (X < x0 || Y < y0 || X >= x1 || Y >= y1) continue; const l = lab[at(X, Y)]; if (l >= 0 && l !== k) { keep[y * w + x] = 1; dy = 4; break; } }
+    }
+    carryTexture(orig, img, w, h, mk, box, ak, keep);
+  }
+  // 2. The line between them: each surface's share, blurred (σ 2 px: the pixel steps go, the course stays).
+  const blur = (src) => {
+    const r = 5; const ker = []; for (let t = -r; t <= r; t++) ker.push(Math.exp(-(t * t) / (2 * 2.0 * 2.0)));
+    const tmp = new Float32Array(bw * bh); const out = new Float32Array(bw * bh);
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { let s = 0; let n = 0; for (let t = -r; t <= r; t++) { const ii = i + t; if (ii < 0 || ii >= bw || lab[j * bw + ii] < 0) continue; s += src[j * bw + ii] * ker[t + r]; n += ker[t + r]; } tmp[j * bw + i] = n ? s / n : 0; }
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { let s = 0; let n = 0; for (let t = -r; t <= r; t++) { const jj = j + t; if (jj < 0 || jj >= bh || lab[jj * bw + i] < 0) continue; s += tmp[jj * bw + i] * ker[t + r]; n += ker[t + r]; } out[j * bw + i] = n ? s / n : 0; }
+    return out;
+  };
+  const share = parts.map((_, k) => blur(Float32Array.from(lab, (v) => (v === k ? 1 : 0))));
+  // (A share's slope across an edge blurred so is about 0.2 a pixel: ×3.2 makes the step about 1.6 px wide, as a
+  // photo's own edges are: soft, not blurry.)
+  const weight = (v) => Math.max(0, Math.min(1, (v - 0.5) * 3.2 + 0.5));
+  const changes = [];
+  for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
+    const i = y * w + x; if (!mask[i]) continue; const q = at(x, y); const own = lab[q]; if (own < 0) continue;
+    if (share[own][q] > 0.97) continue; // (well inside one surface: as filled)
+    const wts = share.map((s) => weight(s[q])); const tot = wts.reduce((a, b) => a + b, 0); if (!tot) continue;
+    // Each surface's color here: the mean of its own pixels within 3 px (filled or around).
+    const mean = parts.map(() => [0, 0, 0, 0]);
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      const X = x + dx; const Y = y + dy; if (X < x0 || Y < y0 || X >= x1 || Y >= y1) continue;
+      const k = lab[at(X, Y)]; if (k < 0) continue; const j = Y * w + X; const src = mask[j] ? img : orig;
+      mean[k][0] += src[j * 4]; mean[k][1] += src[j * 4 + 1]; mean[k][2] += src[j * 4 + 2]; mean[k][3]++;
+    }
+    if (!mean[own][3]) continue;
+    const col = [0, 0, 0]; let wsum = 0;
+    for (let k = 0; k < parts.length; k++) { if (!mean[k][3] || !wts[k]) continue; for (let c = 0; c < 3; c++) col[c] += (mean[k][c] / mean[k][3]) * wts[k]; wsum += wts[k]; }
+    if (!wsum) continue;
+    // (The pixel's own grain, its difference from its surface's mean, kept on top.)
+    changes.push([i, [0, 1, 2].map((c) => col[c] / wsum + (img[i * 4 + c] - mean[own][c] / mean[own][3]))]);
+  }
+  for (const [i, v] of changes) for (let c = 0; c < 3; c++) img[i * 4 + c] = Math.max(0, Math.min(255, v[c]));
+}
+
+/**
+ * The area's outline where it meets something that isn't the surface it's filled from (skin, when a shape is
+ * recoloured from a swatch picked with Fill From, or the edge of a shirt a strap ran into): kept exactly as it was.
+ * Each pixel along it is part of what was removed (R) and part of what's beside it (N); how much of each is read off
+ * its place between the two, and the new color (F, the fill nearby) takes R's share, so the outline stays the
+ * original shape, just as soft as it was, with nothing of the old color left in a rim. Pixels just outside the area
+ * (its soft edge, left out of it) are changed too: `touched` marks them. In place on `img`.
+ */
+function keepOutline(orig, img, w, h, mask, box, allow, touched) {
+  const R = 4; const x0 = Math.max(0, box.x0 - 3); const y0 = Math.max(0, box.y0 - 3); const x1 = Math.min(w, box.x1 + 3); const y1 = Math.min(h, box.y1 + 3);
+  const other = (i) => !mask[i] && !allow[i];
+  const near = (x, y, r, test) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx; const Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && test(Y * w + X)) return true; } return false; };
+  const changes = [];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * w + x; const inside = mask[i];
+    // (Along the outline where it meets something else: in the area beside it, or that thing's pixels beside the area.)
+    if (inside ? !near(x, y, 2, other) : !(other(i) && near(x, y, 2, (j) => mask[j]))) continue;
+    // What was removed, what's beside it, and the new color, each from pixels nearby clear of the outline.
+    const rIdx = []; const nIdx = []; const fIdx = [];
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const X = x + dx; const Y = y + dy; if (X < 1 || Y < 1 || X >= w - 1 || Y >= h - 1) continue; const j = Y * w + X;
+      if (mask[j] && !near(X, Y, 2, other)) { rIdx.push(j * 4); fIdx.push(j * 4); } else if (other(j) && !near(X, Y, 2, (k) => mask[k])) nIdx.push(j * 4);
+    }
+    if (rIdx.length < 3 || nIdx.length < 3) continue;
+    const Rc = robustMean(orig, rIdx); const Nc = robustMean(orig, nIdx); const Fc = robustMean(img, fIdx);
+    const rn = [0, 1, 2].map((c) => Rc[c] - Nc[c]); const len = rn[0] ** 2 + rn[1] ** 2 + rn[2] ** 2;
+    if (len < 20 * 20) continue; // (the removed color and what's beside it alike: no outline to keep)
+    const p = [orig[i * 4], orig[i * 4 + 1], orig[i * 4 + 2]];
+    const a = Math.max(0, Math.min(1, ((p[0] - Nc[0]) * rn[0] + (p[1] - Nc[1]) * rn[1] + (p[2] - Nc[2]) * rn[2]) / len));
+    // (Only a pixel that really is a mix of those two: one whose color is off that line (part removed color, part the
+    // surface, say, where a strap's soft edge meets a shirt) is left to the fill.)
+    const off = Math.hypot(...[0, 1, 2].map((c) => p[c] - (Nc[c] + a * rn[c])));
+    if (off > 16 + 0.08 * Math.sqrt(len)) continue;
+    // (Beside the area, only a pixel that clearly holds some of the removed color is part of its soft edge: grain on a
+    // hard edge reads as a few percent, and the thing beside it must keep its own shape exactly.)
+    if (!inside && a < 0.12) continue;
+    // The pixel's own grain: what's left of it after its mix of the two.
+    const v = [0, 1, 2].map((c) => Nc[c] + a * (Fc[c] - Nc[c]) + (p[c] - (Nc[c] + a * rn[c])) * (1 - a * 0.5));
+    changes.push([i, v]);
+  }
+  for (const [i, v] of changes) { for (let c = 0; c < 3; c++) img[i * 4 + c] = Math.max(0, Math.min(255, v[c])); if (!mask[i]) touched[i] = 1; }
+}
+
+/**
  * Reverse Fill: the matched area (`mask`, `box`) removed and filled from what's left of the traced
  * `region` around it (the surface the label was on: the can, not what's behind the can), coarse to
  * fine, its light and color evened out with that surface. When too little of the surface is left to
@@ -662,11 +885,19 @@ export function reverseFill(rgba, w, h, mask, box, region, { from = null } = {})
   // mean of the surface within k3 px (wider for a bigger area: past its own tinted fringe, and not thrown
   // by a speck), spread smoothly across the fill; then the surface's grain.
   // (A pattern copied already has its light matched to where it's copied from, and its own grain.)
+  // Meeting more than one surface (where skin meets a shirt): each part matched to its own, and the line between them
+  // redrawn smooth and anti-aliased along its own course.
   if (!copied) {
-    evenEdges(rgba, done, w, h, g.mask, g.box, allow, Math.max(3, Math.min(8, Math.round(size / 40))));
+    const k3 = Math.max(3, Math.min(8, Math.round(size / 40)));
+    const parts = surfacesAround(rgba, w, h, g.mask, g.box, allow);
+    if (parts.length > 1) blendSurfaces(rgba, done, w, h, g.mask, g.box, allow, parts, k3);
+    else { evenEdges(rgba, done, w, h, g.mask, g.box, allow, k3); carryTexture(rgba, done, w, h, g.mask, g.box, allow); }
     matchGrain(done, w, h, g.mask, g.box, allow);
   }
-  const p = patchOf(done, g.mask, w, h, g.box);
+  // Its outline where it meets anything that isn't its surface: kept, soft as it was, in the new color.
+  const touched = new Uint8Array(w * h);
+  keepOutline(rgba, done, w, h, g.mask, g.box, allow, touched);
+  const p = patchOf(done, g.mask, w, h, g.box, touched);
   if (copied) p.pattern = true;
   return wide ? { ...p, wider: true } : p;
 }

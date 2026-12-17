@@ -1010,7 +1010,17 @@ added where the fill is smoother. (On a lit, grainy test surface this cut the fi
 about two thirds compared with before.) A surface with a **pattern that repeats** (tiles, bricks,
 stripes, checks, a weave) is found by itself (the shift at which it matches itself, and a brick
 offset) and filled by copying it a whole repeat away, so its lines run on through; its light is matched
-where it meets the photo (`findRepeat` / `repeatFill`). The filling runs in a worker
+where it meets the photo (`findRepeat` / `repeatFill`). **Skin and other textured surfaces** (since 4.44) aren't filled
+with one flat color: the fill keeps its broad shading, matched to the edge, and takes the surface's own finer layers
+(its blotches of warmer and cooler tone, its fine grain: each pixel less its surroundings, about 15 px around, in every
+channel) from clear spots of that surface nearby, in overlapping tiles each from its own spot, blended so neither a
+seam nor a repeat shows (`carryTexture`). Where the area **meets two surfaces** (a logo across where skin meets a
+shirt), each part is filled and matched from its own surface only (no smudge of one color into the other), and the line
+between them is redrawn smooth and anti-aliased, about as soft as a photo's own edges, carrying on the course it had
+(`surfacesAround` / `blendSurfaces`). And where its outline meets **something that isn't its surface** (skin, when a
+shape is recoloured with Fill From; a shirt a strap ran into), the outline is kept exactly: each pixel along it is read
+as its share of the old color and of what's beside it, and the new color takes the old one's share, so the shape stays
+the same, just as soft, with no rim of the old color left, and what's beside it isn't touched (`keepOutline`). The filling runs in a worker
 (`cleanup-worker.js`), so the screen keeps going on a big area. After a fill, **◑ Hold for before**
 shows the photo as it was, and **👕 Use as a Fashion piece** / **🧍 Dress it in Fashion** open the
 result in [Fashion](#fashion) (a logo taken off a shirt, then put on someone). With

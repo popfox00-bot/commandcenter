@@ -257,3 +257,80 @@ test('Reverse Fill on a pattern (bricks, stripes): its repeat is found and copie
   }
   assert.ok(same / n > 0.9, `bricks run on: ${Math.round((100 * same) / n)}%`);
 });
+
+// ---- Reverse Fill on skin: its blend, a smooth line between surfaces, a recoloured shape's outline ----
+const hashR = (x, y, k) => ((((x * 73856093) ^ (y * 19349663) ^ (k * 83492791)) >>> 0) % 10000) / 10000;
+const vnoise = (x, y, s, k) => { const X = Math.floor(x / s); const Y = Math.floor(y / s); const fx = x / s - X; const fy = y / s - Y; const u = fx * fx * (3 - 2 * fx); const v = fy * fy * (3 - 2 * fy); return (hashR(X, Y, k) * (1 - u) + hashR(X + 1, Y, k) * u) * (1 - v) + (hashR(X, Y + 1, k) * (1 - u) + hashR(X + 1, Y + 1, k) * u) * v - 0.5; };
+/** Skin as it is: soft shading, blotches of warmer and cooler tone, a fine pore grain. */
+const skinAt = (x, y, W = 240) => {
+  const shade = 0.82 + 0.22 * (x / W); const blotch = vnoise(x, y, 11, 1) * 0.9 + vnoise(x, y, 5, 2) * 0.6; const warm = vnoise(x, y, 8, 3);
+  const pore = (hashR(x, y, 4) - 0.5) * 7 + (hashR(x >> 1, y >> 1, 5) - 0.5) * 5;
+  return [214 * shade + blotch * 18 + warm * 14 + pore, 162 * shade + blotch * 14 - warm * 4 + pore, 134 * shade + blotch * 12 - warm * 10 + pore];
+};
+const boxBlur = (img, w, h, r) => { let a = Float32Array.from(img); for (let p = 0; p < 2; p++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const b = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let s = 0; let n = 0; for (let t = -r; t <= r; t++) { const X = x + t * dx; const Y = y + t * dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; s += a[(Y * w + X) * 4 + c]; n++; } b[(y * w + x) * 4 + c] = s / n; } a = b; } return a; };
+const sdOf = (a) => { const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); };
+
+test('Reverse Fill on skin: the fill is the skin\'s own blend (its blotches, its warmer and cooler patches, its grain), not one flat color', () => {
+  const w = 240; const h = 200; const d = (x, y) => Math.hypot((x - 120) / 48, (y - 100) / 34) - 1;
+  const px = scene(w, h, (x, y) => { const a = Math.max(0, Math.min(1, 0.5 - d(x, y) * 25)); return skinAt(x, y).map((q, c) => q * (1 - a) + [40, 32, 70][c] * a); });
+  const trace = strokeMask([[52, 48], [188, 48], [188, 152], [52, 152], [52, 50]], 2, w, h);
+  const m = shadeMask(px, w, h, trace.mask, trace.box, [sampleShade(px, w, h, 120, 100)], 18, { halo: 4 });
+  const out = painted(px, w, reverseFill(px, w, h, m.mask, m.box, trace.mask));
+  const b1 = boxBlur(out, w, h, 1); const b6 = boxBlur(out, w, h, 6);
+  const layers = (inside) => { const f = []; const mid = []; const warm = [];
+    for (let y = 8; y < h - 8; y++) for (let x = 8; x < w - 8; x++) { const v = d(x, y); if (inside ? v > -0.15 : (v < 0.15 || v > 0.6 || x < 54 || x > 186 || y < 50 || y > 150)) continue; const o = (y * w + x) * 4;
+      f.push(out[o + 1] - b1[o + 1]); mid.push(b1[o + 1] - b6[o + 1]); warm.push((b1[o] - b1[o + 2]) - (b6[o] - b6[o + 2])); }
+    return { fine: sdOf(f), mid: sdOf(mid), warm: sdOf(warm) }; };
+  const fill = layers(true); const skin = layers(false);
+  for (const k of ['fine', 'mid', 'warm']) assert.ok(fill[k] / skin[k] > 0.85 && fill[k] / skin[k] < 1.2, `${k}: the fill's ${(fill[k] / skin[k]).toFixed(2)} of the skin's`);
+});
+
+test('Reverse Fill across skin and a shirt\'s edge: each side its own color (no smudge of one in the other), the line carried on through, soft, not in steps', () => {
+  const w = 220; const h = 180; const TEAL = [30, 128, 120];
+  const edgeX = (y) => 120 + 18 * Math.sin(y / 30); const cover = (x, y) => Math.max(0, Math.min(1, x + 0.5 - edgeX(y)));
+  const truthAt = (x, y) => { const a = cover(x, y); return skinAt(x, y, w).map((v, c) => v * (1 - a) + (TEAL[c] + (noise(x, y, 2) - 0.5) * 6) * a); };
+  const pd = (x, y) => Math.hypot((x - 122) / 26, (y - 90) / 16) - 1;
+  const px = scene(w, h, (x, y) => { const a = Math.max(0, Math.min(1, 0.5 - pd(x, y) * 11)); return truthAt(x, y).map((v, c) => v * (1 - a) + [28, 36, 78][c] * a); });
+  const trace = strokeMask([[80, 60], [165, 60], [165, 120], [80, 120], [80, 62]], 2, w, h);
+  const m = shadeMask(px, w, h, trace.mask, trace.box, [sampleShade(px, w, h, 122, 90)], 18, { halo: 4 });
+  const out = painted(px, w, reverseFill(px, w, h, m.mask, m.box, trace.mask));
+  let wrong = 0; let n = 0; let smudge = 0; let soft = 0; let rows = 0; let off = 0;
+  for (let y = 78; y < 103; y++) {
+    let mid = false; let first = null;
+    for (let x = 100; x < 145; x++) {
+      if (pd(x, y) > 0) continue; n++; const o = (y * w + x) * 4; const v = [out[o], out[o + 1], out[o + 2]];
+      const A = skinAt(x, y, w); const ab = TEAL.map((b, c) => b - A[c]); const t = Math.max(0, Math.min(1, ab.reduce((s, q, c) => s + q * (v[c] - A[c]), 0) / ab.reduce((s, q) => s + q * q, 0)));
+      if (Math.hypot(...v.map((q, c) => q - (A[c] + t * ab[c]))) > 30) smudge++;
+      if (Math.abs(x - edgeX(y)) > 2.5 && (t > 0.5) !== (cover(x, y) > 0.5)) wrong++;
+      if (Math.abs(x - edgeX(y)) <= 2 && t > 0.2 && t < 0.8) mid = true;
+      if (first == null && t > 0.5) first = x;
+    }
+    rows++; if (mid) soft++; if (first != null) off += Math.abs(first - edgeX(y));
+  }
+  assert.equal(smudge, 0, 'nothing that is neither skin, shirt nor a blend of the two');
+  assert.ok(wrong / n < 0.01, `each side its own surface (${wrong} wrong)`);
+  assert.ok(soft / rows > 0.8, `a soft edge, not steps: ${soft} of ${rows} rows have an in-between pixel`);
+  assert.ok(off / rows < 1.6, `the line runs on where it was going (${(off / rows).toFixed(2)} px off)`);
+});
+
+test('Reverse Fill recolouring a shape (Fill From a swatch): its outline kept exactly, as soft as it was, with no rim of the old color; what\'s beside it untouched', () => {
+  const w = 200; const h = 160; const NAVY = [30, 38, 82]; const MAROON = [128, 28, 44];
+  const sd = (x, y) => { const a = Math.atan2(y - 80, x - 80); return Math.hypot(x - 80, y - 80) - (34 + 5 * Math.sin(5 * a)); };
+  const cov = (x, y) => Math.max(0, Math.min(1, 0.5 - sd(x, y) / 1.4)); const swatch = (x, y) => x >= 150 && x < 185 && y >= 30 && y < 130;
+  const px = scene(w, h, (x, y) => { let v = swatch(x, y) ? MAROON.map((q) => q + (noise(x, y, 4) - 0.5) * 10) : skinAt(x, y, w); const a = cov(x, y); return v.map((q, c) => q * (1 - a) + (NAVY[c] + (noise(x, y, 3) - 0.5) * 8) * a); });
+  const trace = strokeMask([[30, 25], [190, 25], [190, 135], [30, 135], [30, 27]], 2, w, h);
+  const m = shadeMask(px, w, h, trace.mask, trace.box, [sampleShade(px, w, h, 80, 80)], 18, { halo: 3 });
+  const out = painted(px, w, reverseFill(px, w, h, m.mask, m.box, trace.mask, { from: [sampleShade(px, w, h, 165, 80)] }));
+  let rim = 0; let n = 0; let covErr = 0; let maroon = 0; let inside = 0; let skinMoved = 0;
+  for (let y = 30; y < 130; y++) for (let x = 30; x < 130; x++) {
+    const d = sd(x, y); const o = (y * w + x) * 4; const v = [out[o], out[o + 1], out[o + 2]];
+    const A = skinAt(x, y, w); const ab = MAROON.map((b, c) => b - A[c]); const t = Math.max(0, Math.min(1, ab.reduce((s, q, c) => s + q * (v[c] - A[c]), 0) / ab.reduce((s, q) => s + q * q, 0)));
+    if (Math.abs(d) <= 2.5) { n++; covErr += Math.abs(t - cov(x, y)); if (Math.hypot(...v.map((q, c) => q - (A[c] + t * ab[c]))) > 28) rim++; }
+    if (d < -4) { inside++; if (t > 0.75) maroon++; }
+    if (d > 4) for (let c = 0; c < 3; c++) if (out[o + c] !== px[o + c]) { skinMoved++; break; }
+  }
+  assert.equal(rim, 0, `no rim of the old color along the outline (${rim} of ${n})`);
+  assert.ok(covErr / n < 0.05, `the outline where it was, as soft (${(covErr / n).toFixed(3)})`);
+  assert.equal(maroon, inside, 'the new color inside');
+  assert.equal(skinMoved, 0, 'the skin around it untouched');
+});

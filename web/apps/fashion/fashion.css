@@ -22,3 +22,4 @@
 .fa-who-item.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 .fa-check-item { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; margin: 8px 0; }
 .fa-check-item p { margin: 0 0 6px; }
+.fa-zones { display: grid; gap: 6px; justify-items: start; }

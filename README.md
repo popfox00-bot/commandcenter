@@ -892,8 +892,9 @@ step it's on (`reportStep` in `lib/adjust.js`, an `edit-step` event the Editor l
 the same way (`adjustBox` in `lib/adjust.js`): its icon and name with the value beside it, the slider, what its two
 ends mean ("Only that exact color" … "Similar shades too", "Crisp" … "Soft"), and a line saying what it does; the
 colors drawn on the photo are said in words beside it (`zoneKey`: "The top", "Where it looks", "What will go").
-**◑ Before**, held, shows the photo as it was in each. In Reverse Fill the clothes found are highlighted on the photo,
-each in its own color with its name on it, to tap. Each way keeps its own address (`#/fm`, `#/fashion`,
+**◑ Before**, held, shows the photo as it was in each. In Reverse Fill and Fashion the clothes found are highlighted on the photo,
+each in its own color with its name on it, to tap (in Fashion: on the piece's photo, the piece to take; on the base,
+with 👆 Tap what it goes on, what it goes on; 🟦 Hide / Show the clothes found to tap colors instead). Each way keeps its own address (`#/fm`, `#/fashion`,
 `#/refill`, so links, recents and Socials' Open in… go straight to it) and its own photo; the Vault's Editor case
 (`#/vedit`) opens the one used last.
 

@@ -557,3 +557,42 @@ test('Fashion: an upper body with long sleeves onto someone bare-armed with long
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Fashion: the clothes found are highlighted on the photo, each in its color and named; a tap on one takes it (the piece) or says what it goes on (the base)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  await context.route('**/lib/face-parts.js', (route) => route.fulfill({ body: FAKE_PARTS, headers: { 'content-type': 'text/javascript' } }));
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/fashion`);
+  await page.waitForSelector('#fa-base', { state: 'attached' });
+  const imgs = await page.evaluate(async () => {
+    const mk = async (draw) => { const c = new OffscreenCanvas(600, 900); const x = c.getContext('2d'); draw(x); return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())); };
+    const figure = (x, shirt) => {
+      x.fillStyle = '#ece6da'; x.fillRect(0, 0, 600, 900);
+      x.fillStyle = '#e0a888'; x.beginPath(); x.ellipse(300, 140, 55, 70, 0, 0, 7); x.fill(); x.fillRect(280, 200, 40, 40); x.fillRect(150, 250, 34, 260); x.fillRect(416, 250, 34, 260);
+      x.fillStyle = shirt; x.fillRect(205, 235, 190, 285);
+      x.fillStyle = '#4a4744'; x.fillRect(210, 520, 85, 300); x.fillRect(305, 520, 85, 300);
+      x.fillStyle = '#111'; x.fillRect(200, 820, 100, 30); x.fillRect(300, 820, 100, 30);
+    };
+    return { base: await mk((x) => figure(x, '#2f55b5')), piece: await mk((x) => figure(x, '#2c8a4a')) };
+  });
+  await page.setInputFiles('#fa-base', { name: 'base.png', mimeType: 'image/png', buffer: Buffer.from(imgs.base) }); await page.waitForSelector('img[alt="1 · Base"]');
+  await page.setInputFiles('#fa-piece', { name: 'piece.png', mimeType: 'image/png', buffer: Buffer.from(imgs.piece) }); await page.waitForSelector('img[alt="2 · Piece"]');
+  await page.getByRole('button', { name: 'Next: pick the piece' }).click();
+  // The clothes found, highlighted and named (the top, the pants, the shoes), with what each color is said beside.
+  await page.waitForSelector('.fa-zones .zone-key-item');
+  const names = await page.$$eval('.fa-zones .zone-key-item', (els) => els.map((e) => e.textContent));
+  assert.deepEqual(names, ['👕 Top', '👖 Pants · shorts', '👟 Shoes']);
+  // (Clicked where it is, scrolled into sight first.)
+  const tap = async (x, y) => { const c = page.locator('.fa-canvas'); await c.scrollIntoViewIfNeeded(); const b = await c.boundingBox(); await c.click({ position: { x: (b.width * x) / 600, y: (b.height * y) / 900 } }); };
+  // Off the clothes: said so. On the pants: they're the piece (pink), and the highlights go.
+  await tap(60, 60); await page.waitForSelector('text=/That isn\'t on the clothes found/');
+  await tap(250, 700); await page.waitForSelector('text=/The pants · shorts \\(pink\\)/');
+  assert.equal(await page.getByRole('button', { name: '🟦 Show the clothes found' }).count(), 1, 'hidden once one is chosen');
+  await page.getByRole('button', { name: 'Next: put it on' }).click();
+  // On the base: 👆 Tap what it goes on shows its clothes; a tap on its pants is what it goes on.
+  await page.locator('summary', { hasText: 'More edits' }).click();
+  await page.getByRole('button', { name: '👆 Tap what it goes on' }).click();
+  await page.waitForSelector('.fa-zones .zone-key-item');
+  await tap(350, 650); await page.waitForSelector('text=/It goes on the pants · shorts \\(outlined in yellow\\)/');
+  assert.deepEqual(errors, []); await context.close();
+});

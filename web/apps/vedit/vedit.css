@@ -1,0 +1,34 @@
+/* The Vault's Editor: the three ways along the top, the steps of the one open, then the tool. */
+.ve { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ve-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.ve-tool { min-width: 0; }
+.ve-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ve-mode { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 16px; text-decoration: none; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 2px rgb(0 0 0 / .06); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.ve-mode:hover, .ve-mode:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgb(0 0 0 / .35); }
+.ve-mode.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--ac, #7c3aed), var(--ac2, #4f46e5)); box-shadow: 0 8px 22px -10px var(--ac, #7c3aed); }
+.ve-mode-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; font-size: 1.4rem; border-radius: 12px; background: var(--idle-bg, rgb(0 0 0 / .05)); }
+.ve-mode.active .ve-mode-icon { background: rgb(255 255 255 / .2); }
+.ve-mode-text { display: grid; gap: 2px; min-width: 0; }
+.ve-mode-text strong { font-size: .98rem; }
+.ve-mode-what { font-size: .74rem; line-height: 1.25; opacity: .78; }
+
+/* The steps: a numbered strip; done ones ✓, the one you're on lit in the way's colours. */
+.ve-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ve-steps::-webkit-scrollbar { display: none; }
+.ve-step { flex: 1 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 999px; font-size: .8rem; white-space: nowrap;
+  background: var(--idle-bg, rgb(0 0 0 / .05)); color: var(--muted, #667); }
+.ve-step-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 700; font-size: .74rem; background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.ve-step.done { color: var(--text); }
+.ve-step.done .ve-step-n { background: #16a34a; color: #fff; box-shadow: none; }
+.ve-step.now { color: #fff; font-weight: 700; background: linear-gradient(135deg, var(--ac, #7c3aed), var(--ac2, #4f46e5)); box-shadow: 0 4px 12px -6px var(--ac, #7c3aed); }
+.ve-step.now .ve-step-n { background: #fff; color: var(--ac, #7c3aed); box-shadow: none; }
+.ve-hint { margin: 0; padding: 8px 12px; box-sizing: border-box; height: calc(3 * 1.35em + 16px); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; border-radius: 12px; font-size: .86rem; background: color-mix(in srgb, var(--ac, #7c3aed) 10%, var(--surface)); border-left: 4px solid var(--ac, #7c3aed); }
+
+@media (max-width: 560px) {
+  .ve-mode { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 8px 4px; min-height: 76px; }
+  .ve-mode-what { display: none; }
+  .ve-step { flex: 0 0 auto; padding: 4px; }
+  .ve-step.now { flex: 1 0 auto; padding-right: 12px; }
+  .ve-step:not(.now) .ve-step-name, .ve-step:not(.now) .ve-step-icon { display: none; }
+}

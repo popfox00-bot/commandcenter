@@ -84,6 +84,7 @@ body[data-scene] { background:
 [data-scene="hidden"] { --scene-tint: #343a40; --veil: 20%; --scene-bg: repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 2px, transparent 2px 5px), linear-gradient(180deg, #3a3f46, #1f2227); }
 [data-scene="downloads"] { --scene-tint: #0077b6; --veil: 55%; --scene-bg: repeating-linear-gradient(180deg, transparent 0 18px, rgb(255 255 255 / .08) 18px 22px, transparent 22px 40px), linear-gradient(#212529, #343a40); }
 [data-scene="fm"] { --scene-tint: #7b2cbf; --veil: 45%; --scene-bg: repeating-linear-gradient(90deg, #5a189a 0, #7b2cbf 18px, #5a189a 36px); }
+[data-scene="vedit"] { --scene-tint: #7b2cbf; --veil: 45%; --scene-bg: repeating-linear-gradient(90deg, #5a189a 0, #7b2cbf 18px, #5a189a 36px); }
 [data-scene="refill"] { --scene-tint: #e76f51; --veil: 55%; --scene-bg: radial-gradient(circle at 15% 25%, rgb(230 57 70 / .35) 0 40px, transparent 41px), radial-gradient(circle at 80% 20%, rgb(255 209 102 / .45) 0 60px, transparent 61px), radial-gradient(circle at 60% 75%, rgb(82 183 136 / .35) 0 70px, transparent 71px), radial-gradient(circle at 25% 80%, rgb(78 168 222 / .35) 0 50px, transparent 51px), linear-gradient(#fff8ef, #fff8ef); }
 [data-scene="fashion"] { --scene-tint: #d6336c; --veil: 45%; --scene-bg: radial-gradient(ellipse 40% 60% at 50% 0, rgb(255 255 255 / .6), transparent 70%), linear-gradient(90deg, transparent 46%, rgb(0 0 0 / .12) 46% 54%, transparent 54%), linear-gradient(#f7c6d9, #e8a0bf); }
 [data-scene="saved"] { --scene-tint: #4ea8de; --veil: 45%; --scene-bg: radial-gradient(ellipse 200px 60px at 25% 30%, #fff, transparent 70%), radial-gradient(ellipse 260px 70px at 75% 60%, #fff, transparent 70%), linear-gradient(#a2d2ff, #cde8ff); }
@@ -145,6 +146,7 @@ body[data-scene="hidden"] #view-app > .back { color: #e9ecef; }
 [data-scene="hidden"] { --ac: #334155; --ac2: #6d28d9; --ac-hi: #cbd5e1; --scene-tint: #334155; }
 [data-scene="downloads"] { --ac: #2563eb; --ac2: #0891b2; --ac-hi: #93c5fd; --scene-tint: #2563eb; }
 [data-scene="fm"] { --ac: #9333ea; --ac2: #4f46e5; --ac-hi: #d8b4fe; --scene-tint: #9333ea; }
+[data-scene="vedit"] { --ac: #9333ea; --ac2: #4f46e5; --ac-hi: #d8b4fe; --scene-tint: #9333ea; }
 [data-scene="refill"] { --ac: #0e7490; --ac2: #0f766e; --ac-hi: #67e8f9; --scene-tint: #0e7490; }
 [data-scene="fashion"] { --ac: #be185d; --ac2: #9d174d; --ac-hi: #fbcfe8; --scene-tint: #be185d; }
 [data-scene="saved"] { --ac: #1d4ed8; --ac2: #0f766e; --ac-hi: #93c5fd; --scene-tint: #1d4ed8; }

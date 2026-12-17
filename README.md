@@ -877,6 +877,26 @@ out.json` saves the numbers, `--save <folder>` each swap's result image (to look
 Add a tool: create `web/tools/<id>/<id>.js` exporting `mount(host)` (return an unmount function),
 add it to `web/tools/index.js`, and run `npm run precache`.
 
+## Editor (in the Vault)
+
+**🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with three ways of its own along its
+top, each a large button with its icon and what it does: **🎭 Faces** (FM, below), **👕 Fashion** and **🎨 Reverse
+Fill**. Under them, the steps of the one open, numbered, the one you're on lit in its colours and the ones done ✓:
+
+- Faces: 1 📷 Photo · 2 🙂 Find faces · 3 🎭 Swap or insert · 4 🎚 Fit & blend · 5 💾 Save
+- Fashion: 1 📷 Two photos · 2 ✂️ Pick the piece · 3 🧍 Put it on · 4 🎚 Fine-tune · 5 💾 Save
+- Reverse Fill: 1 📷 Photo · 2 👕 Choose the area · 3 🎯 Pick the color · 4 ✨ Remove & fill · 5 💾 Save
+
+and a line saying what to do now (always three lines tall, so the photo under it never jumps). Each tool says which
+step it's on (`reportStep` in `lib/adjust.js`, an `edit-step` event the Editor listens for). Every adjustment is framed
+the same way (`adjustBox` in `lib/adjust.js`): its icon and name with the value beside it, the slider, what its two
+ends mean ("Only that exact color" … "Similar shades too", "Crisp" … "Soft"), and a line saying what it does; the
+colors drawn on the photo are said in words beside it (`zoneKey`: "The top", "Where it looks", "What will go").
+**◑ Before**, held, shows the photo as it was in each. In Reverse Fill the clothes found are highlighted on the photo,
+each in its own color with its name on it, to tap. Each way keeps its own address (`#/fm`, `#/fashion`,
+`#/refill`, so links, recents and Socials' Open in… go straight to it) and its own photo; the Vault's Editor case
+(`#/vedit`) opens the one used last.
+
 ## FM (FaceMask)
 
 Everything for faces, an app of its own on the home screen (`web/apps/fm/`: the photo editor with only
@@ -995,7 +1015,8 @@ mouth (quarter turns and straighten; undo to go back).
 off a can, a sticker, a logo, a flower in the hair, and fills in with the surface around it, its color,
 light and texture, not what's behind. **Clothing pieces first:** once a photo is in, the clothes in it are
 found on the phone (the people in it, their faces and poses; `findClothing` in `web/tools/editor/clothing.js`) and
-offered as chips: 👕 Top, 🧥 Jacket, 👖 Bottom, 👗 Dress, 🧢 Hat, 👟 Shoes, one each per person in a group photo
+offered to choose from first: highlighted on the photo, each in its own color with its name on it (tap one there),
+and as chips: 👕 Top, 🧥 Jacket, 👖 Bottom, 👗 Dress, 🧢 Hat, 👟 Shoes, one each per person in a group photo
 (Top · 1, Top · 2… from the left), All clothes, and 🖼 Whole photo. Pick one and it's outlined in blue, and
 everything after stays inside it: a press outside it is refused with a note, and the area found from your
 colors (and the lasso, and Widen) is cut to that piece, so a similar color on the wall, a chair or another
@@ -2456,7 +2477,7 @@ take a soft ring in the app's colour when used; segmented switches with the chos
 Dock; the system font (SF Pro on iPhone) tightened for headings.
 
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
-swung open once it's unlocked, and its apps (Downloads, FM, Reverse Fill, Fashion, Saved Files, Reader: Magic is
+swung open once it's unlocked, and its apps (Downloads, the Editor (Faces, Fashion, Reverse Fill), Saved Files, Private Socials, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
 
 **Inside the apps** (`lib/emoji-icons.js`, map in `lib/emoji-map.js`): a button, tab, heading, menu item, badge or

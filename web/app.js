@@ -296,9 +296,10 @@ async function route() {
   const tab = (location.hash || '').split('/')[2] ?? '';
   const inFiles = app?.id === 'files' ? FILES_APPS.find((f) => f.tabs.includes(tab)) : null;
   const parent = app?.parent ? APPS.find((a) => a.id === app.parent) : null;
+  const holder = app?.in ? APPS.find((a) => a.id === app.in) : null; // (inside another app: the Editor's Faces, Fashion, Reverse Fill)
   const back = $('#app-exit');
   if (inFiles) { back.href = '#/files'; back.textContent = '‹ Files'; } else if (parent) { back.href = parent.href; back.textContent = `‹ ${parent.name}`; } else { back.href = '#/'; back.textContent = '‹ Home'; }
-  $('#title').textContent = { home: 'Command Center', jobs: 'Jobs', app: inFiles?.name ?? app?.name }[view];
+  $('#title').textContent = { home: 'Command Center', jobs: 'Jobs', app: inFiles?.name ?? holder?.name ?? app?.name }[view];
   $('#jobs-actions').hidden = view !== 'jobs';
   // (The version on every screen of the app's own (Home, each app, Jobs): which one is running is always in
   // sight. Apps with a page of their own (WorldAtlas, Trade Desk…) have their own look.)

@@ -55,6 +55,7 @@ export const SCENES = {
   hidden: { tag: 'Locked away, opened with your password' },
   downloads: { tag: 'Video links · Queue · History' },
   fm: { tag: 'FaceMask · Quick Swap · Characters' },
+  vedit: { tag: 'Faces · Fashion · Reverse Fill' },
   refill: { tag: 'Take off a label, logo or stain' },
   fashion: { tag: 'Put a top, pants, hat or shoes on' },
   saved: { tag: 'Your Google Drive folder' },

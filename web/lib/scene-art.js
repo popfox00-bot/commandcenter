@@ -53,6 +53,7 @@ export const SCENE_ART = {
   hidden: ["lock", "shield", "key-round", "eye-off"],
   downloads: ["download", "film", "link", "music"],
   fm: ["scan-face", "sparkles", "wand-sparkles", "image"],
+  vedit: ["wand-sparkles", "scan-face", "shirt", "paint-bucket"],
   refill: ["paint-bucket", "sparkles", "eraser", "image"],
   fashion: ["shirt", "sparkles", "glasses", "gem"],
   saved: ["cloud", "folder", "lock", "file"],

@@ -39,7 +39,7 @@ test('Fashion: pick a striped tee by tapping its colors, tap the shirt it replac
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}#/hidden`);
-  await page.click('.vault-case[href="#/fashion"]');
+  await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="fashion"]');
   await page.waitForSelector('#fa-base', { state: 'attached' });
   const imgs = await page.evaluate(async () => {
     const mk = async (w, h, draw) => { const c = new OffscreenCanvas(w, h); const x = c.getContext('2d'); draw(x); return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())); };
@@ -61,8 +61,12 @@ test('Fashion: pick a striped tee by tapping its colors, tap the shirt it replac
   await page.waitForSelector('img[alt="1 · Base"]');
   await page.setInputFiles('#fa-piece', { name: 'piece.png', mimeType: 'image/png', buffer: Buffer.from(imgs.piece) });
   await page.waitForSelector('img[alt="2 · Piece"]');
+  // (In the Vault's Editor: Fashion's steps, on 1 · Two photos, then 2 · Pick the piece, then 3 · Put it on.)
+  const stepNow = () => page.$eval('.ve-step.now', (e) => e.dataset.step);
+  assert.equal(await stepNow(), 'photos');
   await page.getByRole('button', { name: 'Next: pick the piece' }).click();
   await page.waitForSelector('.fa-canvas');
+  assert.equal(await stepNow(), 'pick');
   const tap = async (fx, fy) => { const b = await page.locator('.fa-canvas').boundingBox(); await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy); await page.waitForTimeout(120); };
   const pixel = (x, y) => page.evaluate(async ([X, Y]) => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -74,6 +78,8 @@ test('Fashion: pick a striped tee by tapping its colors, tap the shirt it replac
   for (const [x, y] of [[250, 140], [250, 425], [80, 125], [300, 80]]) assert.ok(pink(await pixel(x, y)), `tee at ${x},${y}`);
   assert.ok(!pink(await pixel(30, 30)) && !pink(await pixel(470, 400)), 'not the white');
   await page.getByRole('button', { name: 'Next: put it on' }).click();
+  await page.waitForSelector('text=More edits');
+  assert.equal(await stepNow(), 'put');
   // 🔁 Replace (the default): tap the shirt it goes on.
   // (By hand: under More edits.)
   await page.locator('summary', { hasText: 'More edits' }).click();

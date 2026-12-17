@@ -26,6 +26,7 @@ import { listCharacters, getCharacterBlob, addCharacter } from '../../lib/charac
 import { maskLayer, faceContour } from '../../lib/face-core.js';
 import { zoomable } from '../../lib/zoom.js';
 import { drawLoupe } from '../../lib/loupe.js';
+import { adjustBox, reportStep } from '../../lib/adjust.js';
 
 const PREVIEW_MAX = 2048;
 const THUMB_MAX = 200;
@@ -102,6 +103,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   // ---------- screens ----------
 
   function showStart(saved) {
+    if (faceApp || refillApp) reportStep(host, 'photo', saved ? `Continue with ${saved.name}, or choose another photo.` : '');
     const input = el('input', { type: 'file', accept: 'image/*,.heic,.heif', multiple: !faceApp && !refillApp, class: 'visually-hidden', id: 'ed-file' });
     input.addEventListener('change', () => {
       const files = [...input.files];
@@ -196,7 +198,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     }
     undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', text: '↶', onclick: () => { if (history.undo()) changed(); } });
     redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', text: '↷', onclick: () => { if (history.redo()) changed(); } });
-    const compare = el('button', { class: 'icon-btn', 'aria-label': 'Hold to compare with the original', title: 'Hold to compare', text: '◑' });
+    const compare = el('button', { class: faceApp || refillApp ? 'btn small-btn ed-before' : 'icon-btn', 'aria-label': 'Hold to compare with the original', title: 'Hold to compare', text: faceApp || refillApp ? '◑ Before' : '◑' });
     const startCompare = (e) => { e.preventDefault(); comparing = true; schedule(); };
     const endCompare = () => { comparing = false; schedule(); };
     compare.addEventListener('pointerdown', startCompare);
@@ -669,7 +671,8 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
 
   // ---------- panels ----------
 
-  function slider({ min, max, step = 1, value, onInput, onChange, label }) {
+  function slider({ min, max, step = 1, value, onInput, onChange, label, title = '', icon = '', help = '', low = '', high = '' }) {
+    if (title) return adjustBox({ icon, title, help, low, high }, slider({ min, max, step, value, onInput, onChange, label }));
     const out = el('output', { text: String(Math.round(value)) });
     const r = el('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(value), 'aria-label': label });
     r.addEventListener('input', () => { out.textContent = String(Math.round(Number(r.value) * 10) / 10); onInput(Number(r.value)); });
@@ -687,6 +690,8 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     else if (mode === 'rfill') panel.replaceChildren(...rfTool.panel());
     else if (mode === 'face') panel.replaceChildren(...facePanel());
     else panel.replaceChildren(...markupPanel());
+    // (In the Vault's Editor: which step this is, and what to do now.)
+    if (faceApp) reportStep(host, ...fmStep()); else if (refillApp) reportStep(host, ...rfTool.step());
     // A mouse wheel scrolls the chip rows sideways (on a phone they're swiped).
     for (const row of panel.querySelectorAll('.chips')) row.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || row.scrollWidth <= row.clientWidth) return;
@@ -969,6 +974,14 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       dlg.showModal();
       input.select();
     });
+  }
+
+  /** Faces: the step it's on, and what to do now. */
+  function fmStep() {
+    if (placing) return ['adjust', 'Drag it to move it; 🧬 Fit to face lines it up. Blend and the fine-tune sliders below; ◑ Before (held) shows the photo as it was. ✓ Place when it looks right.'];
+    if (fm.faces === null && !history?.canUndo) return ['face', 'Tap 🙂 Identify faces, or ⚡ Quick Swap to put a face from another photo on this one.'];
+    if (history?.canUndo) return ['save', 'Hold ◑ Before to compare with the photo as it was, then Done to save or share it.'];
+    return ['change', fm.faces?.length > 1 ? 'The faces found are numbered on the photo: tap one (or its chip), then ✂️ cut it out as a Character or 🎭 insert one on it.' : '✂️ Cut the face out as a Character, or 🎭 insert one of your Characters on it.'];
   }
 
   function facePanel() {
@@ -1621,9 +1634,9 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     let live = 0;
     const later = (fn) => { clearTimeout(live); live = setTimeout(fn, 120); };
     const unfit = () => { if (p.fit) { p.fit = false; placeNote = 'Placed by hand (not fitted). 🧬 Fit to face lines it up again.'; } };
-    const size = slider({ min: 2, max: 160, value: Math.round((p.width / W) * 100), label: 'Character size', onInput: (v) => { unfit(); p.preview = null; p.width = Math.max(4, (v / 100) * W); schedule(); }, onChange: () => { refreshPreview(); renderPanel(); } });
-    const turn = slider({ min: -180, max: 180, value: Math.round((p.rot * 180) / Math.PI), label: 'Character turn', onInput: (v) => { unfit(); p.preview = null; p.rot = (v * Math.PI) / 180; schedule(); }, onChange: () => { refreshPreview(); renderPanel(); } });
-    const blend = slider({ min: 0, max: 100, value: p.blend, label: 'Blend into the photo', onInput: (v) => { p.blend = v; later(refreshPreview); }, onChange: () => {} });
+    const size = slider({ min: 2, max: 160, value: Math.round((p.width / W) * 100), label: 'Character size', title: 'Size', icon: '↔️', low: 'Smaller', high: 'Bigger', help: 'How big it is on the photo.', onInput: (v) => { unfit(); p.preview = null; p.width = Math.max(4, (v / 100) * W); schedule(); }, onChange: () => { refreshPreview(); renderPanel(); } });
+    const turn = slider({ min: -180, max: 180, value: Math.round((p.rot * 180) / Math.PI), label: 'Character turn', title: 'Turn', icon: '🔄', low: 'Left', high: 'Right', help: 'Turns it, in degrees.', onInput: (v) => { unfit(); p.preview = null; p.rot = (v * Math.PI) / 180; schedule(); }, onChange: () => { refreshPreview(); renderPanel(); } });
+    const blend = slider({ min: 0, max: 100, value: p.blend, label: 'Blend into the photo', title: 'Blend into the photo', icon: '🎨', low: 'Its own colors', high: 'The photo\'s', help: 'How far its skin tone and light are matched to the face around it, each side to what\'s next to it.', onInput: (v) => { p.blend = v; later(refreshPreview); }, onChange: () => {} });
     const canFit = !!(p.charFace && p.faces?.length);
     return [
       el('div', { class: 'ed-row' }, el('strong', { class: 'small', text: `🎭 ${p.name}` }), el('span', { class: 'muted small', 'aria-live': 'polite', text: placeNote })),
@@ -1648,9 +1661,8 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
           type: 'button', class: `fm-look${mouthOn(p) === l.mouth && (p.turn3d !== false) === l.turn3d ? ' active' : ''}`, 'aria-label': l.label, 'aria-pressed': String(mouthOn(p) === l.mouth && (p.turn3d !== false) === l.turn3d),
           onclick: () => { p.mouth = l.mouth; p.turn3d = l.turn3d; placeNote = `${l.label}.`; refreshPreview(); renderPanel(); },
         }, l.canvas ?? el('span', { class: 'fm-look-wait muted small', text: '…' }), el('span', { class: 'small', text: l.label })))) : null,
-      el('div', { class: 'ed-row' }, el('strong', { class: 'small', text: '🎨 Blend into the photo' }), el('span', { class: 'muted small', text: 'each side to what\'s next to it' })), blend,
-      ...(p.fit ? tunePanel(p) : [el('div', { class: 'ed-row' }, el('strong', { class: 'small', text: 'Size' })), size,
-        el('div', { class: 'ed-row' }, el('strong', { class: 'small', text: 'Turn' })), turn]),
+      blend,
+      ...(p.fit ? tunePanel(p) : [size, turn]),
       el('div', { class: 'row end' },
         el('button', { class: 'btn ghost', text: 'Cancel', onclick: () => { placing = null; placeNote = ''; fm.note = ''; renderPanel(); schedule(); } }),
         el('button', { class: 'btn primary', text: '✓ Place', onclick: () => finishPlacing() })),
@@ -1708,22 +1720,22 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       const b = p.tuneShown; p.x = b.x + t.dx; p.y = b.y + t.dy; p.width = b.width * t.scale; p.rot = b.rot + t.rot; p.preview = null; schedule();
     };
     const done = () => { p.tuneShown = null; refreshPreview(); renderPanel(); };
-    const row = (label, el2) => [el('div', { class: 'ed-row' }, el('strong', { class: 'small', text: label })), el2];
+    const row = (label, el2) => [el2];
     return [
       el('div', { class: 'ed-row' }, el('strong', { class: 'small', text: '🎚 Fine-tune' }), el('span', { class: 'muted small', text: 'still fitted to the face' }),
         el('button', { class: 'linkish small', text: '↺ Reset fine-tuning', onclick: () => { const b = { x: p.x - t.dx, y: p.y - t.dy, width: p.width / t.scale, rot: p.rot - t.rot }; Object.assign(p, b); p.tune = newTune(); refreshPreview(); renderPanel(); schedule(); } })),
-      ...row('Size', slider({ min: -20, max: 20, value: Math.round((t.scale - 1) * 100), label: 'Fine-tune size', onInput: (v) => { t.scale = 1 + v / 100; show(); }, onChange: done })),
-      ...row('Across', slider({ min: -15, max: 15, value: Math.round((t.dx / fw) * 100), label: 'Fine-tune across', onInput: (v) => { t.dx = (v / 100) * fw; show(); }, onChange: done })),
-      ...row('Up / down', slider({ min: -15, max: 15, value: Math.round((t.dy / fw) * 100), label: 'Fine-tune up or down', onInput: (v) => { t.dy = (v / 100) * fw; show(); }, onChange: done })),
-      ...row('Turn', slider({ min: -20, max: 20, value: Math.round((t.rot * 180) / Math.PI), label: 'Fine-tune turn', onInput: (v) => { t.rot = (v * Math.PI) / 180; show(); }, onChange: done })),
-      ...row('Edge softness', slider({ min: 0, max: 100, value: t.soft, label: 'Edge softness', onInput: (v) => { t.soft = v; }, onChange: done })),
+      ...row('Size', slider({ min: -20, max: 20, value: Math.round((t.scale - 1) * 100), label: 'Fine-tune size', title: 'Size', icon: '↔️', low: 'Smaller', high: 'Bigger', help: 'A little bigger or smaller, still fitted to the face.', onInput: (v) => { t.scale = 1 + v / 100; show(); }, onChange: done })),
+      ...row('Across', slider({ min: -15, max: 15, value: Math.round((t.dx / fw) * 100), label: 'Fine-tune across', title: 'Across', icon: '⇆', low: 'Left', high: 'Right', help: 'Moves it a little sideways.', onInput: (v) => { t.dx = (v / 100) * fw; show(); }, onChange: done })),
+      ...row('Up / down', slider({ min: -15, max: 15, value: Math.round((t.dy / fw) * 100), label: 'Fine-tune up or down', title: 'Up / down', icon: '⇅', low: 'Up', high: 'Down', help: 'Moves it a little up or down.', onInput: (v) => { t.dy = (v / 100) * fw; show(); }, onChange: done })),
+      ...row('Turn', slider({ min: -20, max: 20, value: Math.round((t.rot * 180) / Math.PI), label: 'Fine-tune turn', title: 'Turn', icon: '🔄', low: 'Left', high: 'Right', help: 'Tilts it a little, in degrees.', onInput: (v) => { t.rot = (v * Math.PI) / 180; show(); }, onChange: done })),
+      ...row('Edge softness', slider({ min: 0, max: 100, value: t.soft, label: 'Edge softness', title: 'Edge softness', icon: '🌫', low: 'Crisp', high: 'Soft', help: 'How gently its edge fades into the photo.', onInput: (v) => { t.soft = v; }, onChange: done })),
       // Paint more or less of it in by hand.
       el('div', { class: 'chips' },
         el('button', { class: `chip${p.brush === 'add' ? ' active' : ''}`, 'aria-pressed': String(p.brush === 'add'), text: '🖌 More of it', onclick: () => { p.brush = p.brush === 'add' ? null : 'add'; placeNote = p.brush ? 'Brush over where more of the new face should show.' : ''; renderPanel(); } }),
         el('button', { class: `chip${p.brush === 'less' ? ' active' : ''}`, 'aria-pressed': String(p.brush === 'less'), text: '🧽 Less of it', onclick: () => { p.brush = p.brush === 'less' ? null : 'less'; placeNote = p.brush ? 'Brush over where the photo should show instead.' : ''; renderPanel(); } }),
         p.paint.length ? el('button', { class: 'chip', text: '↶ Last stroke', onclick: () => { p.paint.pop(); refreshPreview(); renderPanel(); } }) : null,
         p.paint.length ? el('button', { class: 'chip', text: 'Clear brushing', onclick: () => { p.paint = []; refreshPreview(); renderPanel(); } }) : null),
-      p.brush ? row('Brush size', slider({ min: 6, max: 80, value: p.brushSize, label: 'Face brush size', onInput: (v) => { p.brushSize = v; }, onChange: () => {} })) : null,
+      p.brush ? row('Brush size', slider({ min: 6, max: 80, value: p.brushSize, label: 'Face brush size', title: 'Brush size', icon: '🖌', low: 'Fine', high: 'Broad', onInput: (v) => { p.brushSize = v; }, onChange: () => {} })) : null,
     ].flat().filter(Boolean);
   }
 

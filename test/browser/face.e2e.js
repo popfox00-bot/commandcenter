@@ -59,7 +59,7 @@ test('faces: FM is an app of its own (the Photo Editor has no face tools); 🙂 
   page.on('pageerror', (e) => errors.push(e.message));
   // FM, in the Vault.
   await page.goto(`${origin}${BASE}#/hidden`);
-  await page.waitForSelector('.vault-case[href="#/fm"]');
+  await page.waitForSelector('.vault-case[href="#/vedit"]');
   const png = await page.evaluate(async () => {
     const c = new OffscreenCanvas(400, 300); const x = c.getContext('2d');
     x.fillStyle = '#c9a07a'; x.fillRect(0, 0, 400, 300);
@@ -602,7 +602,7 @@ async function canInRefill() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${origin}${BASE}#/hidden`);
-  await page.click('.vault-case[href="#/refill"]');
+  await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="refill"]');
   await page.waitForSelector('#ed-file', { state: 'attached' });
   const png = await page.evaluate(async () => {
     const c = new OffscreenCanvas(200, 120);
@@ -808,7 +808,7 @@ test('faces: 👥 Best face: from another shot of the same people, that person\'
   await context.close();
 });
 
-test('Vault → 🎨 Reverse Fill: the clothes found first; with the top picked, a color pressed on it is taken off the shirt only, not the wall of the same red beside it', async () => {
+test('Vault → 🪄 Editor → 🎨 Reverse Fill: the clothes found first, highlighted on the photo; a tap on the top picks it, the steps follow along; a color pressed on it is taken off the shirt only, not the wall of the same red beside it', async () => {
   // (The finder of clothes runs a model on a real photo; here it says where the drawn shirt is: the real
   // clothing.js, its finder alone replaced.)
   const real = (await import('node:fs')).readFileSync(new URL('../../web/tools/editor/clothing.js', import.meta.url), 'utf8');
@@ -820,7 +820,7 @@ test('Vault → 🎨 Reverse Fill: the clothes found first; with the top picked,
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   await context.route('**/tools/editor/clothing.js', (route) => route.fulfill({ body: fake, headers: { 'content-type': 'text/javascript' } }));
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/refill"]');
+  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="refill"]');
   await page.waitForSelector('#ed-file', { state: 'attached' });
   const png = await page.evaluate(async () => {
     const c = new OffscreenCanvas(200, 120); const x = c.getContext('2d');
@@ -830,12 +830,26 @@ test('Vault → 🎨 Reverse Fill: the clothes found first; with the top picked,
   });
   await page.setInputFiles('#ed-file', { name: 'shirt.png', mimeType: 'image/png', buffer: Buffer.from(png) });
   await page.waitForSelector('.ed-canvas');
-  // The pieces found, to pick from first.
+  // In the Editor: its three ways along the top (Reverse Fill open), and its steps, on 2 (Choose the area).
+  assert.equal(await page.textContent('#title'), 'Editor');
+  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*']);
+  const stepNow = () => page.$eval('.ve-step.now', (e) => e.dataset.step);
+  // The pieces found, to pick from first: highlighted on the photo, each in its color, named on it; tap one there.
   const group = page.getByRole('group', { name: 'Clothing pieces' });
-  await group.getByRole('button', { name: '👕 Top' }).click();
-  await page.waitForSelector('text=/Only the top \\(outlined in blue\\)/');
+  await group.getByRole('button', { name: '👕 Top' }).waitFor();
+  for (let t = Date.now(); Date.now() - t < 4000 && await stepNow() !== 'piece'; await page.waitForTimeout(100));
+  assert.equal(await stepNow(), 'piece');
+  assert.equal(await page.locator('.ve-step.done').count(), 1, 'the photo step done');
   const b = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
   const at = (fx, fy) => [b[0] + fx * b[2], b[1] + fy * b[3]];
+  const hl = await page.$eval('.ed-overlay', (c) => { const d = c.getContext('2d').getImageData(Math.round(c.width * 0.3), Math.round(c.height * 0.25), 1, 1).data; return [...d]; });
+  assert.ok(hl[3] > 0, `the top highlighted on the photo (${hl})`);
+  await page.mouse.click(...at(0.9, 0.95)); // (off the clothes: said so, nothing chosen)
+  await page.waitForSelector('text=/That isn\'t on a piece of clothing/');
+  await page.mouse.click(...at(0.3, 0.5));
+  await page.waitForSelector('text=/Only the top \\(outlined in blue\\)/');
+  assert.equal(await stepNow(), 'color');
+  assert.equal(await group.getByRole('button', { name: '👕 Top' }).getAttribute('aria-pressed'), 'true');
   // A press on the wall (outside the top): not taken.
   await page.mouse.click(...at(0.75, 0.5));
   await page.waitForSelector('text=/That\'s outside the top/');
@@ -843,9 +857,14 @@ test('Vault → 🎨 Reverse Fill: the clothes found first; with the top picked,
   // On the shirt: the red picked, and only the shirt goes.
   await page.mouse.click(...at(0.3, 0.5));
   await page.waitForSelector('text=/Pink shows what goes/');
+  assert.equal(await stepNow(), 'fill');
+  // (What the colors on the photo show, said in words; Match framed as an adjustment with its two ends.)
+  assert.deepEqual(await page.$$eval('.zone-key-item', (els) => els.map((e) => e.textContent)), ['The top', 'Where it looks', 'What will go']);
+  assert.match(await page.textContent('.adj'), /Match.*Only that exact color.*Similar shades too/s);
   await page.getByRole('button', { name: '✨ Remove & fill' }).click();
   await page.waitForSelector('text=Removed and filled from the surface around it');
   await page.waitForTimeout(200);
+  assert.equal(await stepNow(), 'save');
   const shirt = await pixel(page, 0.3, 0.5); const wall = await pixel(page, 0.75, 0.5);
   assert.ok(shirt[0] < 215 && shirt[1] > 150, `the shirt filled with the grey around it (${shirt})`);
   assert.ok(wall[0] > 180 && wall[1] < 60, `the wall of the same red stays (${wall})`);

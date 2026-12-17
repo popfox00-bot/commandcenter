@@ -21,6 +21,7 @@ import { noteError } from '../../lib/diag.js';
 import { idb } from '../../lib/idb.js';
 import { VERSION } from '../../version-now.js';
 import { handoff } from '../../lib/handoff.js';
+import { adjustBox, zoneKey, reportStep } from '../../lib/adjust.js';
 import { colorRegion, sampleShade, strokeShape, strokeMask, membrane } from '../../tools/editor/cleanup.js';
 import { rgbToLab } from '../../lib/color-match.js';
 import { armSkin, strayClothes, KINDS, ZONES, isZone, boxOf, resample, peopleAt, bodyLayout, kindZone, kindRegion, bodyRegion, bodyPlace, garmentPlace, solidify, closeMask, mainParts, fillHoles, rowSpans, rigidPlace, splitSleeves, splitPair, scaleLayout, splitPeople, matteBand, refineOutline } from '../../tools/fashion/fashion-core.js';
@@ -41,6 +42,17 @@ const newTune = (mode) => ({ scale: 100, wide: 100, long: 100, rot: 0, dx: 0, dy
 // (Fitted body and sleeves apart: a jacket's or a dress's. A tee or a shirt fits as one: its arms hanging
 // over its sides in a photo would make its body look narrower than it is.)
 const SLEEVED = ['jacket', 'dress'];
+// What each fine-tuning slider does, said plainly: [icon, its low end, its high end, what it does].
+const TUNE_ABOUT = {
+  scale: ['↔️', 'Smaller', 'Bigger', 'The piece\'s size on them, all of it.'],
+  wide: ['⇆', 'Narrower', 'Wider', 'Only its width.'],
+  long: ['⇅', 'Shorter', 'Longer', 'Only its length.'],
+  rot: ['🔄', 'Left', 'Right', 'Turns it, in degrees.'],
+  fit: ['🧍', 'As it is', 'Fitted to them', 'How far it takes the shape of the body (or of what\'s worn there).'],
+  form: ['〰️', 'Flat', 'Their folds', 'How much of the photo\'s folds and shadows show through on it.'],
+  light: ['💡', 'Its own light', 'The photo\'s', 'How far its light and color are matched to the photo.'],
+  soft: ['🌫', 'Crisp', 'Soft', 'How gently its edge fades into the photo.'],
+};
 const GUIDES = [['chin', 'Chin', '#3d8bff'], ['waist', 'Waist', '#ffd60a'], ['ankle', 'Ankles', '#34c759']];
 
 export function mount(host) {
@@ -255,7 +267,7 @@ export function mount(host) {
   function waistRow(img, then) {
     if (!isZone(kind) || kind === 'outfit' || !img?.layout) return null;
     const L = img.layout; const v = Math.round(((L.waistShift ?? 0) / L.fh) * 100);
-    return el('div', { class: 'range-row' }, el('span', { class: 'small', text: 'Waist line' }),
+    return adjustBox({ icon: '📏', title: 'Waist line', low: 'Higher', high: 'Lower', help: 'Where the upper body ends and the lower body starts on this photo.' },
       (() => { let nv = v; return rangeInput(-60, 60, v, 'Waist line', (x) => { nv = x; }, () => { img.layout = { ...img.layout, waistShift: (nv / 100) * L.fh }; then(); commit(); render(); }); })());
   }
   /** In a group photo: who (a face to tap for each person, left to right). */
@@ -786,10 +798,11 @@ export function mount(host) {
       whoRow(piece, 'Whose clothes? (tap a face, or tap them in the photo)'),
       foundRow,
       el('p', { class: 'small', text: found.length ? 'Or say what it is:' : 'What is it?' }), kinds,
+      piece.sel ? zoneKey([['#ff2d95', 'Pink: the piece that will be taken'], tool === 'guides' ? ['#3d8bff', 'Chin'] : null, tool === 'guides' ? ['#ffd60a', 'Waist'] : null, tool === 'guides' ? ['#34c759', 'Ankles'] : null]) : null,
       tools,
-      tool.startsWith('brush') ? el('div', { class: 'range-row' }, el('span', { class: 'small', text: 'Brush' }), rangeInput(4, 60, brush, 'Brush size', (v) => { brush = v; })) : null,
+      tool.startsWith('brush') ? brushBox() : null,
       waistRow(piece, () => { if (!piece.picks?.add.length && !piece.picks?.edits?.length) autoPick(true); piece.found = null; }),
-      el('div', { class: 'range-row' }, el('span', { class: 'small', text: 'Match' }), rangeInput(4, 45, tol, 'Match', (v) => { tol = v; }, () => { if (piece.picks?.add.length || piece.picks?.del.length) { rebuildSel(); commit(); render(); } })),
+      adjustBox({ icon: '🎯', title: 'Match', low: 'Only that exact color', high: 'Similar shades too', help: 'How close another shade must be to the colors you tapped to count as the piece.' }, rangeInput(4, 45, tol, 'Match', (v) => { tol = v; }, () => { if (piece.picks?.add.length || piece.picks?.del.length) { rebuildSel(); commit(); render(); } })),
       el('p', { class: 'small muted', 'aria-live': 'polite', text: note || (piece.finding ? 'Finding the person…' : piece.sel ? 'Pink is the piece.' : 'Press on the piece\'s color (the magnifier shows what you\'re on), or trace around it.') }),
       el('div', { class: 'row' },
         el('button', { class: 'btn ghost', type: 'button', text: '‹ Photos', onclick: () => { step = 'photos'; note = ''; render(); } }),
@@ -996,7 +1009,7 @@ export function mount(host) {
       class: `seg${mode === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(mode === id), text: label,
       onclick: () => { mode = id; Object.assign(tune, MODE_TUNE[id]); fillCache = null; placeIt(); note = ''; commit(); render(); },
     })));
-    const row = (label, key, min, max) => el('div', { class: 'fa-tune' }, el('span', { class: 'small', text: label }), rangeInput(min, max, tune[key], label, (v) => { tune[key] = v; }, () => commit()));
+    const row = (label, key, min, max) => { const [icon, low, high, help] = TUNE_ABOUT[key] ?? ['', '', '', '']; return el('div', { class: 'fa-tune' }, adjustBox({ icon, title: label, low, high, help }, rangeInput(min, max, tune[key], label, (v) => { tune[key] = v; }, () => commit()))); };
     const hold = el('button', { class: 'btn', type: 'button', text: '◑ Before', 'aria-label': 'Hold to see the photo before' });
     hold.addEventListener('pointerdown', (e) => { e.preventDefault(); comparing = true; draw(); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) hold.addEventListener(ev, () => { if (comparing) { comparing = false; draw(); } });
@@ -1017,7 +1030,7 @@ export function mount(host) {
         hasPerson ? toolChip('guides', '📏 Guides', 'Where the chin, waist and ankles were found, and where it goes (dashed): drag a line to correct it.') : null,
         target ? el('button', { type: 'button', class: 'chip', text: 'Clear what it goes on', onclick: () => { target = null; fillCache = null; placeIt(); commit(); render(); } }) : null,
         el('button', { type: 'button', class: 'chip', text: '↺ Reset', onclick: () => { tune = newTune(mode); if (target?.auto || !target) autoTarget(); placeIt(); fillCache = null; commit(); render(); } })),
-      tool.startsWith('brush') ? el('div', { class: 'range-row' }, el('span', { class: 'small', text: 'Brush' }), rangeInput(4, 60, brush, 'Brush size', (v) => { brush = v; })) : null,
+      tool.startsWith('brush') ? brushBox() : null,
       el('div', { class: 'fa-tunes' },
         row('Size', 'scale', 40, 250), row('Width', 'wide', 50, 160), row('Length', 'long', 50, 160), row('Turn', 'rot', -45, 45),
         row('Fit to body', 'fit', 0, 100),
@@ -1218,12 +1231,15 @@ export function mount(host) {
       const name = `fashion-${new Date().toISOString().slice(0, 10)}.jpg`;
       const f = new File([blob], name, { type: 'image/jpeg' });
       if (!(canShareFiles([f]) && await shareFiles([f], name))) downloadBlob(blob, name);
-      note = `Saved (${W} × ${H}).`;
+      note = `Saved (${W} × ${H}).`; savedOnce = true;
     } catch (e) { noteError('Fashion: save', e); note = e.message; }
     busy = false; render();
   }
 
   // ---------- the picture and the finger ----------
+
+  /** The brush's size, framed as an adjustment. */
+  function brushBox() { return adjustBox({ icon: '🖌', title: 'Brush size', low: 'Fine', high: 'Broad' }, rangeInput(4, 60, brush, 'Brush size', (v) => { brush = v; })); }
 
   function rangeInput(min, max, value, label, set, done = null) {
     const out = el('output', { text: String(value) });
@@ -1399,7 +1415,7 @@ export function mount(host) {
 
   function render() {
     if (!alive) return;
-    if (step === 'photos' || !base || !piece) { step = 'photos'; canvas = null; ctx = null; fill(host, el('div', { class: 'fa' }, ...photosView().filter(Boolean))); return; }
+    if (step === 'photos' || !base || !piece) { step = 'photos'; canvas = null; ctx = null; fill(host, el('div', { class: 'fa' }, ...photosView().filter(Boolean))); tellStep(); return; }
     if (!canvas || shown === 'photos') {
       canvas = el('canvas', { class: 'fa-canvas', 'aria-label': 'Photo' });
       ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -1412,6 +1428,18 @@ export function mount(host) {
     }
     fill(panel, ...(step === 'pick' ? pickView() : putView()).filter(Boolean));
     draw();
+    tellStep();
+  }
+  // (In the Vault's Editor: the step it's on, and what to do now.)
+  let putAt = -1; let savedOnce = false;
+  function tellStep() {
+    if (step !== 'put') putAt = -1; else if (putAt < 0) putAt = history.undo.length;
+    const [id, hint] = step === 'photos' ? ['photos', base && piece ? 'Both photos are in: Next to pick the piece.' : '']
+      : step === 'pick' ? ['pick', piece?.sel ? 'Pink is the piece. Tap more of it, take colors away or trace it; then Next: put it on.' : 'Tap a piece found in the photo, or say what it is and press on its color (the magnifier shows what you\'re on).']
+        : savedOnce ? ['save', 'Saved. Keep adjusting and 💾 Save again, or ‹ Piece for another.']
+          : history.undo.length > putAt ? ['adjust', 'Drag to move it, pinch to size and turn it; More edits has the sliders. Hold ◑ Before to compare, then 💾 Save.']
+            : ['put', '🔁 Replace takes off what\'s worn there; 🧥 Overlay puts it on top. Drag to move it, pinch to size and turn it.'];
+    reportStep(host, id, hint);
   }
 
   // A photo handed over (from Reverse Fill), else a session to continue.

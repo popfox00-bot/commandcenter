@@ -1,7 +1,7 @@
 // The Vault: reached from Files' ⚙ settings → Admin, behind its own password (web/lib/hidden-lock.js) or Face
 // ID: set the first time, asked for after that. It says "Welcome!" and holds
-// its apps on the shelves of a steel safe (its round door swung open above them): Downloads, FM, Reverse Fill,
-// Fashion, Saved Files and Reader, each opened straight from here once it's unlocked; under them, recent edits.
+// its apps on the shelves of a steel safe (its round door swung open above them): Downloads, the Editor (Faces,
+// Fashion, Reverse Fill), Saved Files, Private Socials and Reader, each opened straight from here once it's unlocked; under them, recent edits.
 
 import { appIcon } from '../../lib/icon.js';
 import { css, el } from '../../lib/dom.js';
@@ -23,7 +23,7 @@ export function mount(host) {
     if (next && next !== '#/hidden') { location.replace(next); return; }
     loadBg('vault').then((b) => { if (isOpen()) showBg(b); });
     // (The safe: its door open above; its apps on steel shelves, each a case to open.)
-    const list = childrenOf('hidden');
+    const list = childrenOf('hidden').filter((a) => !a.in); // (Faces, Fashion and Reverse Fill: in the Editor)
     const shelves = el('nav', { class: 'vault-shelves', 'aria-label': 'In the Vault' }, list.map((a) => el('a', { class: 'vault-case', href: a.href, 'data-app': a.id, 'aria-label': a.name },
       el('span', { class: 'vault-case-lid', 'aria-hidden': 'true' }), appIcon(a, 'vault-case-icon'),
       el('span', { class: 'vault-case-name', text: a.name }), el('span', { class: 'vault-case-note', text: a.note }))));

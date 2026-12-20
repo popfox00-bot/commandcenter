@@ -832,7 +832,7 @@ test('Vault → 🪄 Editor → 🎨 Reverse Fill: the clothes found first, high
   await page.waitForSelector('.ed-canvas');
   // In the Editor: its three ways along the top (Reverse Fill open), and its steps, on 2 (Choose the area).
   assert.equal(await page.textContent('#title'), 'Editor');
-  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*', 'blemish']);
+  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*', 'blemish', 'textrm']);
   const stepNow = () => page.$eval('.ve-step.now', (e) => e.dataset.step);
   // The pieces found, to pick from first: highlighted on the photo, each in its color, named on it; tap one there.
   const group = page.getByRole('group', { name: 'Clothing pieces' });
@@ -913,5 +913,49 @@ test('Vault → 🪄 Editor → 🩹 Blemish: a drag across text takes it off an
   await page.getByRole('button', { name: 'Undo' }).click();
   let back = []; for (let t = Date.now(); Date.now() - t < 6000; await page.waitForTimeout(100)) { back = await pixel(page, 0.35, 0.5); if (back[0] < 60) break; }
   assert.ok(back[0] < 60, `undo: the text again (${back})`);
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Vault → 🪄 Editor → 🔤 Text Removal: the text found and listed (read on the phone); left in, then drawn along: only its letters taken off, the surface behind rebuilt; one undo step', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="textrm"]');
+  await page.waitForSelector('#ed-file', { state: 'attached' });
+  // A striped surface with a light gradient, and dark text on it.
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(400, 240); const x = c.getContext('2d');
+    for (let X = 0; X < 400; X++) for (let Y = 0; Y < 240; Y++) { const k = 0.85 + 0.25 * (X / 400); const s = ((X + Y) % 12) < 6 ? 12 : -12; x.fillStyle = `rgb(${(205 + s) * k},${(190 + s) * k},${(160 + s) * k})`; x.fillRect(X, Y, 1, 1); }
+    x.fillStyle = 'rgb(25,22,30)'; x.font = 'bold 44px sans-serif'; x.fillText('SALE TODAY', 60, 140);
+    return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()));
+  });
+  await page.setInputFiles('#ed-file', { name: 'sign.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.waitForSelector('.ed-canvas');
+  // Suggested below the photo first: the line read, highlighted, ready to take off.
+  await page.waitForSelector('.tx-card', { timeout: 60000 });
+  const label = await page.getAttribute('.tx-card', 'aria-label');
+  assert.match(label, /SALE/, `read: ${label}`);
+  assert.equal(await page.$eval('.ve-step.now', (e) => e.dataset.step), 'choose');
+  // Left in (tapped): then drawn along by hand instead.
+  await page.click('.tx-card'); assert.equal(await page.getAttribute('.tx-card', 'aria-pressed'), 'false');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const b = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  const at = (fx, fy) => [b[0] + fx * b[2], b[1] + fy * b[3]];
+  await page.mouse.move(...at(0.16, 0.53)); await page.mouse.down(); await page.mouse.move(...at(0.8, 0.53), { steps: 14 }); await page.mouse.up();
+  await page.waitForSelector('text=/Found \\d+ letters under your line/', { timeout: 20000 });
+  assert.equal(await page.locator('.tx-card').count(), 2);
+  await page.getByRole('button', { name: /Remove text \(1\)/ }).click();
+  await page.waitForSelector('text=/Done: just the letters/', { timeout: 60000 });
+  await page.waitForTimeout(300);
+  // The letters gone (no dark left along the word), the stripes still there and the light as the surface's.
+  let dark = 0; const g = [];
+  for (let fx = 0.17; fx < 0.75; fx += 0.01) for (const fy of [0.5, 0.55]) { const p = await pixel(page, fx, fy); if (p[0] < 90) dark++; g.push(p[1]); }
+  assert.equal(dark, 0, 'the text is gone');
+  assert.ok(Math.max(...g) - Math.min(...g) > 14, 'the stripes carried through');
+  // (The line left in is still listed, to take off or not.)
+  assert.equal(await page.locator('.tx-card').count(), 1);
+  assert.equal(await page.getAttribute('.tx-card', 'aria-pressed'), 'false');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  let back = false; for (let t = Date.now(); Date.now() - t < 6000 && !back; await page.waitForTimeout(100)) for (let fx = 0.17; fx < 0.75 && !back; fx += 0.02) if ((await pixel(page, fx, 0.53))[0] < 70) back = true;
+  assert.ok(back, 'undo: the text again');
   assert.deepEqual(errors, []); await context.close();
 });

@@ -13,7 +13,7 @@ import { zoneKey } from '../../lib/adjust.js';
  */
 export function blemishTool(env) {
   let on = false; let busy = false; let note = '';
-  let size = 22;            // the brush's radius, in screen px
+  let size = 9;             // the brush's radius, in screen px (a fine line: cover just what should go)
   let snap = true;          // 🎯 Snap to the spot: only what stands out in the stroke (else the whole stroke)
   let working = null;       // the stroke being fixed: { canvas, box } (a pink, striped overlay while it works)
   let fixed = 0;            // spots fixed on this photo
@@ -95,7 +95,7 @@ export function blemishTool(env) {
       el('p', { class: 'small muted ed-clean-hint', text: 'Blemish: tap a spot, or drag across text, a logo, a mark or a stain, and let go. It\'s taken out and the space is rebuilt from the photo around it, its texture, light and lines carried through. All on this phone.' }),
       el('div', { class: 'bl-mark', role: 'group', 'aria-label': 'Mark the spot' },
         title(2, '🩹', 'Tap or drag across it', fixed ? `${fixed} fixed` : ''),
-        env.slider({ min: 6, max: 70, value: size, label: 'Blemish brush size', title: 'Brush size', icon: '🖌', low: 'A speck', high: 'A wide stroke', help: 'How wide a tap or a drag covers. Cover what you want gone, with a little to spare.', onInput: (v) => { size = v; }, onChange: () => {} }),
+        env.slider({ min: 3, max: 45, value: size, label: 'Blemish brush size', title: 'Brush size', icon: '🖌', low: 'A speck', high: 'A wide stroke', help: 'How wide a tap or a drag covers. Cover what you want gone, with a little to spare.', onInput: (v) => { size = v; }, onChange: () => {} }),
         el('div', { class: 'chips' },
           el('button', { type: 'button', class: `chip${snap ? ' active' : ''}`, 'aria-pressed': String(snap), text: '🎯 Snap to the spot',
             onclick: () => { snap = !snap; note = snap ? 'Only what stands out in your stroke is taken (text, a logo), following it past the stroke a little; the rest stays as it is.' : 'All of your stroke is taken and rebuilt.'; env.renderPanel(); } })),

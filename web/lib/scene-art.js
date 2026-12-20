@@ -55,6 +55,7 @@ export const SCENE_ART = {
   fm: ["scan-face", "sparkles", "wand-sparkles", "image"],
   vedit: ["wand-sparkles", "scan-face", "shirt", "paint-bucket"],
   blemish: ["bandage", "sparkles", "eraser", "image"],
+  textrm: ["type", "eraser", "search", "image"],
   refill: ["paint-bucket", "sparkles", "eraser", "image"],
   fashion: ["shirt", "sparkles", "glasses", "gem"],
   saved: ["cloud", "folder", "lock", "file"],

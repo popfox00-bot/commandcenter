@@ -15,6 +15,7 @@ import { applyPatches, makePatch } from './retouch.js';
 import { strokeMask, strokeShape, cleanUp, cloneFrom, sampleShade } from './cleanup.js';
 import { reverseFillTool } from './reverse-fill-ui.js';
 import { blemishTool } from './blemish-ui.js';
+import { textTool } from './text-ui.js';
 import { levelTurn } from '../../lib/face-core.js';
 import { openExpandDialog } from './expand-ui.js';
 import { placedPatch } from './place.js';
@@ -39,6 +40,7 @@ const MODES = [['adjust', 'Adjust'], ['filters', 'Filters'], ['crop', 'Crop'], [
 const FM_MODES = [['face', '🎭 Faces']];
 const REFILL_MODES = [['rfill', '🎨 Reverse Fill']];
 const BLEMISH_MODES = [['blemish', '🩹 Blemish']];
+const TEXT_MODES = [['textrm', '🔤 Text Removal']];
 const TOOLS = [
   ['pen', '✎', 'Pen'], ['highlighter', '▬', 'Highlighter'], ['line', '╱', 'Line'], ['arrow', '➚', 'Arrow'],
   ['rect', '▭', 'Box'], ['ellipse', '◯', 'Oval'], ['text', 'T', 'Text'], ['eraser', '⌫', 'Eraser'],
@@ -52,10 +54,10 @@ const TOOLS = [
 /** Whether a placed Character's mouth is matched: as asked, else as worked out (the expressions differ). */
 const mouthOn = (p) => !!(p.mouth ?? p.mouthAuto);
 
-export function mount(host, { file: initialFile, fm: faceApp = false, refill: refillApp = false, blemish: blemishApp = false, onOverlay = null } = {}) {
-  const sessionKey = faceApp ? 'fm.session' : refillApp ? 'refill.session' : blemishApp ? 'blemish.session' : SAVE_KEY;
+export function mount(host, { file: initialFile, fm: faceApp = false, refill: refillApp = false, blemish: blemishApp = false, text: textApp = false, onOverlay = null } = {}) {
+  const sessionKey = faceApp ? 'fm.session' : refillApp ? 'refill.session' : blemishApp ? 'blemish.session' : textApp ? 'textrm.session' : SAVE_KEY;
   // (The Vault's Editor's ways: Faces, Reverse Fill, Blemish: each just its own tool.)
-  const oneTool = faceApp || refillApp || blemishApp;
+  const oneTool = faceApp || refillApp || blemishApp || textApp;
   const prefs = { tool: 'pen', color: '#ff3b30', size: 0.008, cleanSize: 22, exportType: 'image/jpeg', exportQuality: 0.92, exportMax: 0, autoCropColors: [...AUTO_CROP_DEFAULTS.colors], ...store.json(PREFS_KEY, {}) };
   delete prefs.autoCropColor;
   const savePrefs = () => store.set(PREFS_KEY, JSON.stringify(prefs));
@@ -65,7 +67,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   let source = null;          // preview source canvas
   let renderer = null;
   let history = null;
-  let mode = faceApp ? 'face' : refillApp ? 'rfill' : blemishApp ? 'blemish' : 'adjust';
+  let mode = faceApp ? 'face' : refillApp ? 'rfill' : blemishApp ? 'blemish' : textApp ? 'textrm' : 'adjust';
   let activeAdjust = 'exposure';
   let comparing = false;
   let raf = 0;
@@ -107,8 +109,14 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     overlayToSource: (x, y) => overlayToSource(x, y), sourceToOverlayMatrix: () => sourceToOverlayMatrix(), slider: (o) => slider(o),
     renderPanel: () => renderPanel(), schedule: () => schedule(),
   });
-  /** The tool on the photo that takes strokes of its own (Reverse Fill or Blemish), when one is on. */
-  const sideTool = () => (rfTool.on ? rfTool : blTool.on ? blTool : null);
+  // 🔤 Text Removal (the Editor's way of its own): the text found and suggested, or drawn along; just its letters taken off.
+  const txTool = textTool({
+    source: () => source, pixels: () => sourcePixels(), state: () => history.state, commit: (next) => commit(next), makePatch,
+    overlayToSource: (x, y) => overlayToSource(x, y), sourceToOverlayMatrix: () => sourceToOverlayMatrix(), slider: (o) => slider(o),
+    renderPanel: () => renderPanel(), schedule: () => schedule(),
+  });
+  /** The tool on the photo that takes strokes of its own (Reverse Fill, Blemish or Text Removal), when one is on. */
+  const sideTool = () => (rfTool.on ? rfTool : blTool.on ? blTool : txTool.on ? txTool : null);
 
   const state = () => history.state;
 
@@ -136,7 +144,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
         el('p', { class: 'muted small center', text: 'Two photos: the one to change, then the one with the face to put on it. The face is cut out, fitted and blended for you, ready to save.' })) : null,
       el('div', { class: `drop${faceApp ? ' qs-start' : ''}` },
         el('label', { class: `btn ${faceApp ? '' : 'primary '}block`, for: 'ed-file', text: oneTool ? 'Choose a photo' : 'Choose photos' }),
-        el('p', { class: 'muted small center', text: blemishApp ? 'Tap a spot, or drag across text, a logo, a mark or a stain: it\'s taken out and the space rebuilt from the photo around it, its texture, light and lines carried through. Nothing leaves this phone.' : refillApp ? 'Take something off a surface (a label, a sticker, a logo, a stain): press on its color and it\'s found and outlined, then filled in with the surface around it, its color, light and grain. Nothing leaves this phone.' : faceApp ? 'Find its faces, cut one out to keep as a Character, or put a Character on a face (fitted, recolored and blended). Nothing leaves this phone.' : 'Pick one photo to edit it, or many to edit them all at once (Auto-Crop, filters, light and color, size). Your originals are never changed, and nothing leaves this phone.' })),
+        el('p', { class: 'muted small center', text: textApp ? 'The text in it is found and listed for you (read on this phone): pick what to take off, or draw along any it missed. Just the letters go, and what\'s behind them is rebuilt. Nothing leaves this phone.' : blemishApp ? 'Tap a spot, or drag across text, a logo, a mark or a stain: it\'s taken out and the space rebuilt from the photo around it, its texture, light and lines carried through. Nothing leaves this phone.' : refillApp ? 'Take something off a surface (a label, a sticker, a logo, a stain): press on its color and it\'s found and outlined, then filled in with the surface around it, its color, light and grain. Nothing leaves this phone.' : faceApp ? 'Find its faces, cut one out to keep as a Character, or put a Character on a face (fitted, recolored and blended). Nothing leaves this phone.' : 'Pick one photo to edit it, or many to edit them all at once (Auto-Crop, filters, light and color, size). Your originals are never changed, and nothing leaves this phone.' })),
       input,
     ].filter(Boolean));
   }
@@ -160,7 +168,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       const bitmap = await decodeImage(blob, type);
       const fit = fitSize(bitmap.width, bitmap.height, PREVIEW_MAX);
       source = drawToCanvas(bitmap, fit.width, fit.height, null);
-      rfTool.stop(); blTool.stop(); lastClean = null; copyFrom = null; pixelsCache = null;
+      rfTool.stop(); blTool.stop(); txTool.stop(); lastClean = null; copyFrom = null; pixelsCache = null;
       beforeExpand = pendingBefore; pendingBefore = null; placing = null; fm = { faces: null, sel: 0, note: '', busy: false };
       bitmap.close?.();
       file = blob;
@@ -170,6 +178,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       if (faceApp) mode = 'face';
       if (refillApp) { mode = 'rfill'; rfTool.start(); }
       if (blemishApp) { mode = 'blemish'; blTool.start(); }
+      if (textApp) { mode = 'textrm'; txTool.start(); }
       buildEditor();
       if (!restored) persist(true);
     } catch (err) {
@@ -253,7 +262,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   function renderModes() {
     // FaceMask and Reverse Fill on their own: just their tools, none of the editing ones (and no tab bar for one).
     if (quick) quick.hidden = faceOnly;
-    const modes = faceApp ? FM_MODES : refillApp ? REFILL_MODES : blemishApp ? BLEMISH_MODES : MODES;
+    const modes = faceApp ? FM_MODES : refillApp ? REFILL_MODES : blemishApp ? BLEMISH_MODES : textApp ? TEXT_MODES : MODES;
     modeBar.hidden = modes.length < 2;
     modeBar.replaceChildren(...modes.map(([id, label]) => el('button', {
       class: `seg${mode === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(mode === id), text: label,
@@ -329,7 +338,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     const view = viewTransform({ crop: vs.crop, W, H, tw: overlay.width, th: overlay.height });
     if (!comparing) drawMarkup(ctx, draft ? [...vs.markup, draft] : vs.markup, view);
     if (mode === 'crop' && !comparing) drawCropUi(ctx, state().crop, overlay.width, overlay.height, dpr);
-    if ((mode === 'cleanup' || mode === 'rfill' || mode === 'blemish') && !comparing) drawCleanUi(ctx, dpr);
+    if ((mode === 'cleanup' || mode === 'rfill' || mode === 'blemish' || mode === 'textrm') && !comparing) drawCleanUi(ctx, dpr);
     if (mode === 'face' && !comparing) { if (placing) drawPlacing(ctx, dpr); else drawFaceMarks(ctx, dpr); }
   }
 
@@ -352,7 +361,16 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     }
     if (under) {
       const k = overlay.width / (overlay.getBoundingClientRect().width || overlay.width);
-      const lp = drawLoupe(ctx, glCanvas, under[0], under[1], { k, ring: cleanStroke && !cleanStroke.thin ? cleanStroke.r : 0, color: copyMode ? '#30d158' : '#ffd60a', zoom: cleanStroke?.aim ? 4 : 2.6 });
+      const zoom = cleanStroke?.aim ? 4 : 2.6;
+      // (The line being drawn, in the magnifier too: just what's covered, close up, under its crosshair.)
+      const trail = cleanStroke && !cleanStroke.aim && cleanStroke.pts.length ? (c, map) => {
+        c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(1.5 * k, (cleanStroke.thin ? 2.5 * dpr : cleanStroke.r * 2) * zoom);
+        c.strokeStyle = cleanStroke.brush === 'del' ? 'rgba(10,132,255,0.45)' : copyMode ? 'rgba(48,209,88,0.45)' : 'rgba(255,45,149,0.45)';
+        c.beginPath(); cleanStroke.pts.forEach(([x, y], i) => { const [X, Y] = map(x, y); if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
+        if (cleanStroke.pts.length === 1) { const [X, Y] = map(cleanStroke.pts[0][0], cleanStroke.pts[0][1]); c.lineTo(X + 0.1, Y); }
+        c.stroke();
+      } : null;
+      const lp = drawLoupe(ctx, glCanvas, under[0], under[1], { k, ring: cleanStroke && !cleanStroke.thin ? cleanStroke.r : 0, color: copyMode ? '#30d158' : '#ffd60a', zoom, inside: trail });
       // Picking a color: the color it'll pick (the shade right under the crosshair), shown beside it.
       if (cleanStroke?.aim) {
         const [sx, sy] = overlayToSource(under[0], under[1]);
@@ -440,7 +458,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   function bindPointer() {
     overlay.addEventListener('pointerdown', (e) => {
       if (mode === 'face') { e.preventDefault(); if (placing) placeDown(e); else pickFaceAt(e); return; }
-      if (mode === 'cleanup' || mode === 'rfill' || mode === 'blemish') {
+      if (mode === 'cleanup' || mode === 'rfill' || mode === 'blemish' || mode === 'textrm') {
         e.preventDefault();
         if (cleaning || sideTool()?.busy) return;
         const r = overlay.getBoundingClientRect(); const k = overlay.width / r.width;
@@ -702,10 +720,11 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     else if (mode === 'cleanup') panel.replaceChildren(...cleanupPanel());
     else if (mode === 'rfill') panel.replaceChildren(...rfTool.panel());
     else if (mode === 'blemish') panel.replaceChildren(...blTool.panel());
+    else if (mode === 'textrm') panel.replaceChildren(...txTool.panel());
     else if (mode === 'face') panel.replaceChildren(...facePanel());
     else panel.replaceChildren(...markupPanel());
     // (In the Vault's Editor: which step this is, and what to do now.)
-    if (faceApp) reportStep(host, ...fmStep()); else if (refillApp) reportStep(host, ...rfTool.step()); else if (blemishApp) reportStep(host, ...blTool.step());
+    if (faceApp) reportStep(host, ...fmStep()); else if (refillApp) reportStep(host, ...rfTool.step()); else if (blemishApp) reportStep(host, ...blTool.step()); else if (textApp) reportStep(host, ...txTool.step());
     // A mouse wheel scrolls the chip rows sideways (on a phone they're swiped).
     for (const row of panel.querySelectorAll('.chips')) row.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || row.scrollWidth <= row.clientWidth) return;

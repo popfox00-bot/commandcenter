@@ -173,6 +173,7 @@ export async function recentEdits() {
     ['fm.session', 'FM', '🎭', '#/fm', (v) => v.blob],
     ['refill.session', 'Reverse Fill', '🎨', '#/refill', (v) => v.blob],
     ['blemish.session', 'Blemish', '🩹', '#/blemish', (v) => v.blob],
+    ['textrm.session', 'Text Removal', '🔤', '#/textrm', (v) => v.blob],
     ['collage.session', 'Collage', '🧩', '#/files/collage', (v) => v.images?.[0]?.blob],
     ['scan.session', 'Scan', '📷', '#/files/scan', (v) => v.pages?.[0]?.blob],
     ['pdfwrite.session', 'PDF', '📄', '#/files/pdf', () => null],

@@ -2,7 +2,7 @@
 .ve { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ve-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .ve-tool { min-width: 0; }
-.ve-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ve-modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .ve-mode { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 16px; text-decoration: none; color: var(--text);
   background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 2px rgb(0 0 0 / .06); transition: transform .15s, box-shadow .15s, border-color .15s; }
 .ve-mode:hover, .ve-mode:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgb(0 0 0 / .35); }

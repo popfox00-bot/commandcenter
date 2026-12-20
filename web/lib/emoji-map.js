@@ -10,7 +10,7 @@ export const EMOJI_ICONS = {
   "↶": 'undo-2', "↩": 'undo-2', "↻": 'rotate-cw', "🔄": 'refresh-cw', "🔁": 'repeat', "📤": 'upload', "📥": 'download', "⬇️": 'download',
   "⬇": 'download', "⬆": 'upload', "⬆️": 'upload', "📱": 'smartphone', "📲": 'smartphone', "⚠️": 'triangle-alert', "⚠": 'triangle-alert', "🏆": 'trophy',
   "🔔": 'bell', "🖌": 'paintbrush', "🎯": 'target', "🎙️": 'mic', "🎙": 'mic', "🛒": 'shopping-cart', "✏️": 'pencil', "✎": 'pencil',
-  "✍️": 'pen-line', "✋": 'hand', "🛡️": 'shield', "🚗": 'car', "⏳": 'hourglass', "🎲": 'dices', "🗣": 'message-circle', "🩹": 'bandage',
+  "✍️": 'pen-line', "✋": 'hand', "🛡️": 'shield', "🚗": 'car', "⏳": 'hourglass', "🎲": 'dices', "🗣": 'message-circle', "🩹": 'bandage', "🔤": 'type',
   "🗑": 'trash-2', "🧽": 'eraser', "🎨": 'palette', "⇋": 'arrow-left-right', "🔀": 'shuffle', "🧊": 'snowflake', "📄": 'file-text', "📇": 'contact',
   "⚙": 'settings', "📦": 'package', "⛽": 'fuel', "🔊": 'volume-2', "🏈": 'trophy', "🏀": 'trophy', "💽": 'hard-drive', "🗄️": 'archive',
   "🤝": 'handshake', "📂": 'folder-open', "📁": 'folder', "🪄": 'wand-sparkles', "🧍": 'person-standing', "🎭": 'drama', "🎬": 'clapperboard', "🎞": 'film',

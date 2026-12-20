@@ -54,6 +54,7 @@ export const SCENE_ART = {
   downloads: ["download", "film", "link", "music"],
   fm: ["scan-face", "sparkles", "wand-sparkles", "image"],
   vedit: ["wand-sparkles", "scan-face", "shirt", "paint-bucket"],
+  blemish: ["bandage", "sparkles", "eraser", "image"],
   refill: ["paint-bucket", "sparkles", "eraser", "image"],
   fashion: ["shirt", "sparkles", "glasses", "gem"],
   saved: ["cloud", "folder", "lock", "file"],

@@ -92,9 +92,10 @@ export const APPS = [
   { id: 'downloads', name: 'Downloads', icon: '⬇️', tint: 'blue', note: 'Video links · Queue · History', href: '#/downloads', parent: 'hidden', home: false, locked: true, load: () => import('./downloads/downloads.js') },
   // The Editor: Faces (FM), Fashion and Reverse Fill, one app (apps/vedit). Each way keeps its own address; `in`: shown
   // inside the Editor (not a case of its own on the Vault's shelves).
-  { id: 'vedit', name: 'Editor', icon: '🪄', tint: 'purple', note: 'Faces · Fashion · Reverse Fill', href: '#/vedit', parent: 'hidden', home: false, locked: true, load: () => import('./vedit/vedit.js') },
+  { id: 'vedit', name: 'Editor', icon: '🪄', tint: 'purple', note: 'Faces · Fashion · Reverse Fill · Blemish', href: '#/vedit', parent: 'hidden', home: false, locked: true, load: () => import('./vedit/vedit.js') },
   { id: 'fm', name: 'FM', icon: '🎭', tint: 'purple', note: 'FaceMask · Quick Swap · Characters', href: '#/fm', parent: 'hidden', in: 'vedit', home: false, locked: true, load: () => import('./vedit/vedit.js').then((m) => m.forMode('fm')) },
   { id: 'refill', name: 'Reverse Fill', icon: '🎨', tint: 'amber', note: 'Take off a label, logo or stain', href: '#/refill', parent: 'hidden', in: 'vedit', home: false, locked: true, load: () => import('./vedit/vedit.js').then((m) => m.forMode('refill')) },
+  { id: 'blemish', name: 'Blemish', icon: '🩹', tint: 'pink', note: 'Tap or drag to take off text and marks', href: '#/blemish', parent: 'hidden', in: 'vedit', home: false, locked: true, load: () => import('./vedit/vedit.js').then((m) => m.forMode('blemish')) },
   { id: 'fashion', name: 'Fashion', icon: '👕', tint: 'pink', note: 'Put a top, pants, hat or shoes on', href: '#/fashion', parent: 'hidden', in: 'vedit', home: false, locked: true, load: () => import('./vedit/vedit.js').then((m) => m.forMode('fashion')) },
   { id: 'saved', name: 'Saved Files', icon: '☁️', tint: 'slate', note: 'Your Google Drive folder', href: '#/saved', parent: 'hidden', home: false, locked: true, load: () => import('./saved/saved-app.js') },
   { id: 'privatesocials', name: 'Private Socials', icon: '📸', tint: 'pink', note: 'Your accounts · Posts · Messages · VSCO', href: '#/privatesocials', parent: 'hidden', home: false, locked: true, load: () => import('./socials/socials-private.js') },

@@ -1,6 +1,7 @@
 // The Vault's Editor: one app for what's done to people in photos, each a way of its own: 🎭 Faces (FM: Quick Swap,
 // Best face, Characters), 👕 Fashion (a piece of clothing from one photo put on someone in another) and 🎨 Reverse
-// Fill (a label, logo or stain taken off, or a piece of clothing recolored). Along its top: the three, each with its
+// Fill (a label, logo or stain taken off, or a piece of clothing recolored) and 🩹 Blemish (a spot tapped or an
+// area dragged across, taken out and rebuilt from around it). Along its top: the three, each with its
 // icon and what it does, and under them the steps of the one open (done ✓, the one you're on lit), with what to do
 // now. The tool itself is below, as it was: each keeps its own photo and session. Each way has its own address
 // (#/fm, #/fashion, #/refill, so links, recents and Socials' Open in… go straight there); #/vedit opens the one
@@ -15,6 +16,7 @@ export const MODES = [
   ['fm', '🎭', 'Faces', 'Swap a face · Characters · Best face'],
   ['fashion', '👕', 'Fashion', 'Put clothes from one photo on someone'],
   ['refill', '🎨', 'Reverse Fill', 'Take off a logo · Recolor clothes'],
+  ['blemish', '🩹', 'Blemish', 'Tap or drag to erase text and marks'],
 ];
 
 /** Each way's steps: [id, icon, name]. The tool says which it's on (lib/adjust.js reportStep). */
@@ -22,19 +24,21 @@ export const STEPS = {
   fm: [['photo', '📷', 'Photo'], ['face', '🙂', 'Find faces'], ['change', '🎭', 'Swap or insert'], ['adjust', '🎚', 'Fit & blend'], ['save', '💾', 'Save']],
   fashion: [['photos', '📷', 'Two photos'], ['pick', '✂️', 'Pick the piece'], ['put', '🧍', 'Put it on'], ['adjust', '🎚', 'Fine-tune'], ['save', '💾', 'Save']],
   refill: [['photo', '📷', 'Photo'], ['piece', '👕', 'Choose the area'], ['color', '🎯', 'Pick the color'], ['fill', '✨', 'Remove & fill'], ['save', '💾', 'Save']],
+  blemish: [['photo', '📷', 'Photo'], ['mark', '🩹', 'Tap or drag'], ['check', '✨', 'Fixing'], ['save', '💾', 'Save']],
 };
 
 const FIRST_HINT = {
   fm: 'Choose a photo with a face in it (or ⚡ Quick Swap with two).',
   fashion: 'Choose the photo of the person to dress, and the photo with the piece of clothing.',
   refill: 'Choose a photo: the clothes in it are found by themselves.',
+  blemish: 'Choose a photo, then tap a spot or drag across text or a mark to take it off.',
 };
 
 const LAST_KEY = 'vedit.mode';
 const lastMode = () => { try { const m = localStorage.getItem(LAST_KEY); return MODES.some(([id]) => id === m) ? m : 'fm'; } catch { return 'fm'; } };
 
 async function mountTool(mode, host) {
-  const mod = await (mode === 'fashion' ? import('../fashion/fashion.js') : mode === 'refill' ? import('../refill/refill.js') : import('../fm/fm.js'));
+  const mod = await (mode === 'fashion' ? import('../fashion/fashion.js') : mode === 'refill' ? import('../refill/refill.js') : mode === 'blemish' ? import('../blemish/blemish.js') : import('../fm/fm.js'));
   await cssReady(); // (its own style sheet in first)
   return mod.mount(host);
 }

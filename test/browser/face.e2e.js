@@ -832,7 +832,7 @@ test('Vault → 🪄 Editor → 🎨 Reverse Fill: the clothes found first, high
   await page.waitForSelector('.ed-canvas');
   // In the Editor: its three ways along the top (Reverse Fill open), and its steps, on 2 (Choose the area).
   assert.equal(await page.textContent('#title'), 'Editor');
-  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*']);
+  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*', 'blemish']);
   const stepNow = () => page.$eval('.ve-step.now', (e) => e.dataset.step);
   // The pieces found, to pick from first: highlighted on the photo, each in its color, named on it; tap one there.
   const group = page.getByRole('group', { name: 'Clothing pieces' });
@@ -868,5 +868,50 @@ test('Vault → 🪄 Editor → 🎨 Reverse Fill: the clothes found first, high
   const shirt = await pixel(page, 0.3, 0.5); const wall = await pixel(page, 0.75, 0.5);
   assert.ok(shirt[0] < 215 && shirt[1] > 150, `the shirt filled with the grey around it (${shirt})`);
   assert.ok(wall[0] > 180 && wall[1] < 60, `the wall of the same red stays (${wall})`);
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Vault → 🪄 Editor → 🩹 Blemish: a drag across text takes it off and rebuilds the surface (its stripes, its light), one undo step; the steps follow along', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="blemish"]');
+  await page.waitForSelector('#ed-file', { state: 'attached' });
+  assert.equal(await page.textContent('#title'), 'Editor');
+  assert.equal(await page.$eval('.ve-mode.active', (e) => e.dataset.mode), 'blemish');
+  // A striped surface (a light gradient across it), with dark "text" over the middle (x 50–150, y 52–68).
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(200, 120); const x = c.getContext('2d');
+    for (let X = 0; X < 200; X++) for (let Y = 0; Y < 120; Y++) { const k = 0.8 + 0.3 * (X / 200); const s = ((X + Y) % 10) < 5 ? 14 : -14; x.fillStyle = `rgb(${(160 + s) * k},${(130 + s) * k},${(95 + s) * k})`; x.fillRect(X, Y, 1, 1); }
+    x.fillStyle = 'rgb(20,20,28)'; for (const [a, b] of [[50, 56], [62, 76], [82, 88], [94, 108], [114, 120], [126, 150]]) x.fillRect(a, 52, b - a, 16);
+    return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()));
+  });
+  await page.setInputFiles('#ed-file', { name: 'sign.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await page.waitForSelector('.ed-canvas');
+  const stepNow = () => page.$eval('.ve-step.now', (e) => e.dataset.step);
+  assert.equal(await stepNow(), 'mark');
+  // The brush framed as an adjustment, and Snap to the spot on.
+  assert.match(await page.textContent('.adj'), /Brush size.*A speck.*A wide stroke/s);
+  assert.equal(await page.getByRole('button', { name: '🎯 Snap to the spot' }).getAttribute('aria-pressed'), 'true');
+  // A drag across the word, left to right.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const b = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  const at = (fx, fy) => [b[0] + fx * b[2], b[1] + fy * b[3]];
+  await page.mouse.move(...at(0.23, 0.5)); await page.mouse.down();
+  await page.mouse.move(...at(0.77, 0.5), { steps: 12 }); await page.mouse.up();
+  await page.waitForSelector('text=/Gone: /', { timeout: 30000 });
+  assert.equal(await stepNow(), 'save');
+  await page.waitForTimeout(250);
+  // No text left; the stripes still there (light and dark next to each other), and the light as the surface's.
+  let dark = 0; const g = [];
+  for (let fx = 0.27; fx < 0.74; fx += 0.02) { const p = await pixel(page, fx, 0.5); if (p[0] < 70) dark++; g.push(p[1]); }
+  assert.equal(dark, 0, 'the text is gone');
+  const spread = Math.max(...g) - Math.min(...g);
+  assert.ok(spread > 14, `the stripes carried through, not smoothed over (${spread})`);
+  const avg = g.reduce((a, v) => a + v, 0) / g.length;
+  assert.ok(avg > 115 && avg < 160, `the surface's light (${avg.toFixed(0)})`);
+  // One undo step: the text back.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  let back = []; for (let t = Date.now(); Date.now() - t < 6000; await page.waitForTimeout(100)) { back = await pixel(page, 0.35, 0.5); if (back[0] < 60) break; }
+  assert.ok(back[0] < 60, `undo: the text again (${back})`);
   assert.deepEqual(errors, []); await context.close();
 });

@@ -14,6 +14,7 @@ import { COLORS, viewTransform, drawMarkup, hitTest } from './markup.js';
 import { applyPatches, makePatch } from './retouch.js';
 import { strokeMask, strokeShape, cleanUp, cloneFrom, sampleShade } from './cleanup.js';
 import { reverseFillTool } from './reverse-fill-ui.js';
+import { blemishTool } from './blemish-ui.js';
 import { levelTurn } from '../../lib/face-core.js';
 import { openExpandDialog } from './expand-ui.js';
 import { placedPatch } from './place.js';
@@ -37,6 +38,7 @@ const MODES = [['adjust', 'Adjust'], ['filters', 'Filters'], ['crop', 'Crop'], [
 // The FM app's own: its face tools. The Reverse Fill app's: just Reverse Fill.
 const FM_MODES = [['face', '🎭 Faces']];
 const REFILL_MODES = [['rfill', '🎨 Reverse Fill']];
+const BLEMISH_MODES = [['blemish', '🩹 Blemish']];
 const TOOLS = [
   ['pen', '✎', 'Pen'], ['highlighter', '▬', 'Highlighter'], ['line', '╱', 'Line'], ['arrow', '➚', 'Arrow'],
   ['rect', '▭', 'Box'], ['ellipse', '◯', 'Oval'], ['text', 'T', 'Text'], ['eraser', '⌫', 'Eraser'],
@@ -50,8 +52,10 @@ const TOOLS = [
 /** Whether a placed Character's mouth is matched: as asked, else as worked out (the expressions differ). */
 const mouthOn = (p) => !!(p.mouth ?? p.mouthAuto);
 
-export function mount(host, { file: initialFile, fm: faceApp = false, refill: refillApp = false, onOverlay = null } = {}) {
-  const sessionKey = faceApp ? 'fm.session' : refillApp ? 'refill.session' : SAVE_KEY;
+export function mount(host, { file: initialFile, fm: faceApp = false, refill: refillApp = false, blemish: blemishApp = false, onOverlay = null } = {}) {
+  const sessionKey = faceApp ? 'fm.session' : refillApp ? 'refill.session' : blemishApp ? 'blemish.session' : SAVE_KEY;
+  // (The Vault's Editor's ways: Faces, Reverse Fill, Blemish: each just its own tool.)
+  const oneTool = faceApp || refillApp || blemishApp;
   const prefs = { tool: 'pen', color: '#ff3b30', size: 0.008, cleanSize: 22, exportType: 'image/jpeg', exportQuality: 0.92, exportMax: 0, autoCropColors: [...AUTO_CROP_DEFAULTS.colors], ...store.json(PREFS_KEY, {}) };
   delete prefs.autoCropColor;
   const savePrefs = () => store.set(PREFS_KEY, JSON.stringify(prefs));
@@ -61,7 +65,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   let source = null;          // preview source canvas
   let renderer = null;
   let history = null;
-  let mode = faceApp ? 'face' : refillApp ? 'rfill' : 'adjust';
+  let mode = faceApp ? 'face' : refillApp ? 'rfill' : blemishApp ? 'blemish' : 'adjust';
   let activeAdjust = 'exposure';
   let comparing = false;
   let raf = 0;
@@ -97,14 +101,22 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       location.hash = '#/fashion';
     },
   });
+  // 🩹 Blemish (the Editor's way of its own): tap or drag, and what stands out is taken out and filled from around it.
+  const blTool = blemishTool({
+    source: () => source, pixels: () => sourcePixels(), state: () => history.state, commit: (next) => commit(next), makePatch,
+    overlayToSource: (x, y) => overlayToSource(x, y), sourceToOverlayMatrix: () => sourceToOverlayMatrix(), slider: (o) => slider(o),
+    renderPanel: () => renderPanel(), schedule: () => schedule(),
+  });
+  /** The tool on the photo that takes strokes of its own (Reverse Fill or Blemish), when one is on. */
+  const sideTool = () => (rfTool.on ? rfTool : blTool.on ? blTool : null);
 
   const state = () => history.state;
 
   // ---------- screens ----------
 
   function showStart(saved) {
-    if (faceApp || refillApp) reportStep(host, 'photo', saved ? `Continue with ${saved.name}, or choose another photo.` : '');
-    const input = el('input', { type: 'file', accept: 'image/*,.heic,.heif', multiple: !faceApp && !refillApp, class: 'visually-hidden', id: 'ed-file' });
+    if (oneTool) reportStep(host, 'photo', saved ? `Continue with ${saved.name}, or choose another photo.` : '');
+    const input = el('input', { type: 'file', accept: 'image/*,.heic,.heif', multiple: !oneTool, class: 'visually-hidden', id: 'ed-file' });
     input.addEventListener('change', () => {
       const files = [...input.files];
       input.value = '';
@@ -123,8 +135,8 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
         el('button', { class: 'btn primary block', text: '⚡ Quick Swap faces', onclick: () => quickSwap() }),
         el('p', { class: 'muted small center', text: 'Two photos: the one to change, then the one with the face to put on it. The face is cut out, fitted and blended for you, ready to save.' })) : null,
       el('div', { class: `drop${faceApp ? ' qs-start' : ''}` },
-        el('label', { class: `btn ${faceApp ? '' : 'primary '}block`, for: 'ed-file', text: faceApp || refillApp ? 'Choose a photo' : 'Choose photos' }),
-        el('p', { class: 'muted small center', text: refillApp ? 'Take something off a surface (a label, a sticker, a logo, a stain): press on its color and it\'s found and outlined, then filled in with the surface around it, its color, light and grain. Nothing leaves this phone.' : faceApp ? 'Find its faces, cut one out to keep as a Character, or put a Character on a face (fitted, recolored and blended). Nothing leaves this phone.' : 'Pick one photo to edit it, or many to edit them all at once (Auto-Crop, filters, light and color, size). Your originals are never changed, and nothing leaves this phone.' })),
+        el('label', { class: `btn ${faceApp ? '' : 'primary '}block`, for: 'ed-file', text: oneTool ? 'Choose a photo' : 'Choose photos' }),
+        el('p', { class: 'muted small center', text: blemishApp ? 'Tap a spot, or drag across text, a logo, a mark or a stain: it\'s taken out and the space rebuilt from the photo around it, its texture, light and lines carried through. Nothing leaves this phone.' : refillApp ? 'Take something off a surface (a label, a sticker, a logo, a stain): press on its color and it\'s found and outlined, then filled in with the surface around it, its color, light and grain. Nothing leaves this phone.' : faceApp ? 'Find its faces, cut one out to keep as a Character, or put a Character on a face (fitted, recolored and blended). Nothing leaves this phone.' : 'Pick one photo to edit it, or many to edit them all at once (Auto-Crop, filters, light and color, size). Your originals are never changed, and nothing leaves this phone.' })),
       input,
     ].filter(Boolean));
   }
@@ -148,7 +160,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       const bitmap = await decodeImage(blob, type);
       const fit = fitSize(bitmap.width, bitmap.height, PREVIEW_MAX);
       source = drawToCanvas(bitmap, fit.width, fit.height, null);
-      rfTool.stop(); lastClean = null; copyFrom = null; pixelsCache = null;
+      rfTool.stop(); blTool.stop(); lastClean = null; copyFrom = null; pixelsCache = null;
       beforeExpand = pendingBefore; pendingBefore = null; placing = null; fm = { faces: null, sel: 0, note: '', busy: false };
       bitmap.close?.();
       file = blob;
@@ -157,6 +169,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       if (startMode) mode = startMode;
       if (faceApp) mode = 'face';
       if (refillApp) { mode = 'rfill'; rfTool.start(); }
+      if (blemishApp) { mode = 'blemish'; blTool.start(); }
       buildEditor();
       if (!restored) persist(true);
     } catch (err) {
@@ -169,7 +182,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   let zoomCtl = null; // zoom within the photo (see buildEditor)
   let quick = null;   // the one-tap fixes under the photo
   // The FM app: the photo with only the face tools (mode 'face'), no editing tabs or one-tap fixes.
-  const faceOnly = faceApp || refillApp;
+  const faceOnly = oneTool;
   let glCanvas; let overlay; let stage; let panel; let undoBtn; let redoBtn; let modeBar; let thumbs = null;
 
   function buildEditor() {
@@ -198,7 +211,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     }
     undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', text: '↶', onclick: () => { if (history.undo()) changed(); } });
     redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', text: '↷', onclick: () => { if (history.redo()) changed(); } });
-    const compare = el('button', { class: faceApp || refillApp ? 'btn small-btn ed-before' : 'icon-btn', 'aria-label': 'Hold to compare with the original', title: 'Hold to compare', text: faceApp || refillApp ? '◑ Before' : '◑' });
+    const compare = el('button', { class: oneTool ? 'btn small-btn ed-before' : 'icon-btn', 'aria-label': 'Hold to compare with the original', title: 'Hold to compare', text: oneTool ? '◑ Before' : '◑' });
     const startCompare = (e) => { e.preventDefault(); comparing = true; schedule(); };
     const endCompare = () => { comparing = false; schedule(); };
     compare.addEventListener('pointerdown', startCompare);
@@ -240,7 +253,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   function renderModes() {
     // FaceMask and Reverse Fill on their own: just their tools, none of the editing ones (and no tab bar for one).
     if (quick) quick.hidden = faceOnly;
-    const modes = faceApp ? FM_MODES : refillApp ? REFILL_MODES : MODES;
+    const modes = faceApp ? FM_MODES : refillApp ? REFILL_MODES : blemishApp ? BLEMISH_MODES : MODES;
     modeBar.hidden = modes.length < 2;
     modeBar.replaceChildren(...modes.map(([id, label]) => el('button', {
       class: `seg${mode === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(mode === id), text: label,
@@ -316,13 +329,13 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     const view = viewTransform({ crop: vs.crop, W, H, tw: overlay.width, th: overlay.height });
     if (!comparing) drawMarkup(ctx, draft ? [...vs.markup, draft] : vs.markup, view);
     if (mode === 'crop' && !comparing) drawCropUi(ctx, state().crop, overlay.width, overlay.height, dpr);
-    if ((mode === 'cleanup' || mode === 'rfill') && !comparing) drawCleanUi(ctx, dpr);
+    if ((mode === 'cleanup' || mode === 'rfill' || mode === 'blemish') && !comparing) drawCleanUi(ctx, dpr);
     if (mode === 'face' && !comparing) { if (placing) drawPlacing(ctx, dpr); else drawFaceMarks(ctx, dpr); }
   }
 
   /** The Clean Up stroke being drawn (a soft glowing trail), the Copy From spot, Reverse Fill's trace and what it'll remove. */
   function drawCleanUi(ctx, dpr) {
-    if (rfTool.on) rfTool.draw(ctx, dpr);
+    sideTool()?.draw(ctx, dpr);
     // The magnifier: what's under the finger, just above it, while a stroke or a spot is being aimed.
     const under = cleanStroke?.pts.at(-1) ?? aimCopy;
 
@@ -427,14 +440,14 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
   function bindPointer() {
     overlay.addEventListener('pointerdown', (e) => {
       if (mode === 'face') { e.preventDefault(); if (placing) placeDown(e); else pickFaceAt(e); return; }
-      if (mode === 'cleanup' || mode === 'rfill') {
+      if (mode === 'cleanup' || mode === 'rfill' || mode === 'blemish') {
         e.preventDefault();
-        if (cleaning || rfTool.busy) return;
+        if (cleaning || sideTool()?.busy) return;
         const r = overlay.getBoundingClientRect(); const k = overlay.width / r.width;
         const pt = [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
         if (copyMode && !copyFrom) { aimCopy = pt; overlay.setPointerCapture(e.pointerId); schedule(); return; }
         // (Reverse Fill in FM, picking: no trail, just the magnifier showing what's under the finger.)
-        cleanStroke = rfTool.on ? rfTool.strokeAt(pt, k) : { pts: [pt], r: prefs.cleanSize * k };
+        cleanStroke = sideTool()?.strokeAt(pt, k) ?? { pts: [pt], r: prefs.cleanSize * k };
         overlay.setPointerCapture(e.pointerId);
         schedule();
         return;
@@ -493,7 +506,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     const end = (e) => {
       if (placePointers.size || placeGesture || placing?.stroke) { placeUp(e); return; }
       if (aimCopy) { const pt = aimCopy; aimCopy = null; if (e?.type === 'pointerup') pickCopyFrom(pt); else schedule(); return; }
-      if (cleanStroke) { const st = cleanStroke; cleanStroke = null; if (rfTool.on) rfTool.stroke(st); else runCleanUp(st); return; }
+      if (cleanStroke) { const st = cleanStroke; cleanStroke = null; const t = sideTool(); if (t) t.stroke(st); else runCleanUp(st); return; }
       if (!drag) return;
       if (drag.kind === 'crop') {
         const next = state();
@@ -688,10 +701,11 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     else if (mode === 'crop') panel.replaceChildren(...cropPanel());
     else if (mode === 'cleanup') panel.replaceChildren(...cleanupPanel());
     else if (mode === 'rfill') panel.replaceChildren(...rfTool.panel());
+    else if (mode === 'blemish') panel.replaceChildren(...blTool.panel());
     else if (mode === 'face') panel.replaceChildren(...facePanel());
     else panel.replaceChildren(...markupPanel());
     // (In the Vault's Editor: which step this is, and what to do now.)
-    if (faceApp) reportStep(host, ...fmStep()); else if (refillApp) reportStep(host, ...rfTool.step());
+    if (faceApp) reportStep(host, ...fmStep()); else if (refillApp) reportStep(host, ...rfTool.step()); else if (blemishApp) reportStep(host, ...blTool.step());
     // A mouse wheel scrolls the chip rows sideways (on a phone they're swiped).
     for (const row of panel.querySelectorAll('.chips')) row.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || row.scrollWidth <= row.clientWidth) return;

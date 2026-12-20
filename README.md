@@ -879,13 +879,14 @@ add it to `web/tools/index.js`, and run `npm run precache`.
 
 ## Editor (in the Vault)
 
-**🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with three ways of its own along its
-top, each a large button with its icon and what it does: **🎭 Faces** (FM, below), **👕 Fashion** and **🎨 Reverse
-Fill**. Under them, the steps of the one open, numbered, the one you're on lit in its colours and the ones done ✓:
+**🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with four ways of its own along its
+top, each a large button with its icon and what it does: **🎭 Faces** (FM, below), **👕 Fashion**, **🎨 Reverse
+Fill** and **🩹 Blemish** (below). Under them, the steps of the one open, numbered, the one you're on lit in its colours and the ones done ✓:
 
 - Faces: 1 📷 Photo · 2 🙂 Find faces · 3 🎭 Swap or insert · 4 🎚 Fit & blend · 5 💾 Save
 - Fashion: 1 📷 Two photos · 2 ✂️ Pick the piece · 3 🧍 Put it on · 4 🎚 Fine-tune · 5 💾 Save
 - Reverse Fill: 1 📷 Photo · 2 👕 Choose the area · 3 🎯 Pick the color · 4 ✨ Remove & fill · 5 💾 Save
+- Blemish: 1 📷 Photo · 2 🩹 Tap or drag · 3 ✨ Fixing · 4 💾 Save
 
 and a line saying what to do now (always three lines tall, so the photo under it never jumps). Each tool says which
 step it's on (`reportStep` in `lib/adjust.js`, an `edit-step` event the Editor listens for). Every adjustment is framed
@@ -897,6 +898,40 @@ each in its own color with its name on it, to tap (in Fashion: on the piece's ph
 with 👆 Tap what it goes on, what it goes on; 🟦 Hide / Show the clothes found to tap colors instead). Each way keeps its own address (`#/fm`, `#/fashion`,
 `#/refill`, so links, recents and Socials' Open in… go straight to it) and its own photo; the Vault's Editor case
 (`#/vedit`) opens the one used last.
+
+## Blemish
+
+**🩹 Blemish** (a way of the Vault's Editor, `#/blemish`) is a spot fix: **tap** a spot, or **drag across** text, a
+logo, a watermark, a mark or a stain, and let go. It's taken out and the space rebuilt from the photo around it, as
+one undo step (hold ◑ Before to compare). It works entirely on the phone, from the photo alone (no service, no
+connection), in a worker so the screen keeps going, and it never blurs (`web/tools/editor/blemish.js`):
+
+- **The spot** (`spotMask`, with 🎯 Snap to the spot, on at first): what in your stroke the photo around it can't
+  reach. The surface is followed in from all around the stroke a pixel at a time wherever the color changes only a
+  little from one pixel to the next (no more than the surface's own steps, measured around the stroke: shading,
+  folds, grain). Text and marks have sharp edges, so what's behind them is never reached: that's the spot. Each such
+  patch is kept only if a good part of it is unlike the surface right around it (a pocket of shirt boxed in by folds
+  isn't a mark), the rest of a letter just past the stroke's edge is taken too, and the spot is grown by its soft rim
+  (anti-aliasing, a shadow). White letters on a white T-shirt crossing the stroke: the letters go, the T-shirt stays.
+  With nothing (or nearly everything) standing out, or Snap off, the whole stroke is rebuilt.
+- **The fill** (`blemishFill`): rebuilt coarse to fine over an image pyramid. A first guess at the coarsest size is
+  built from the edge in (onion peeling: ring by ring, each missing pixel from the best-matching patch of what's
+  known around it). Then at every size each 7×7 patch over the hole is matched to the most alike whole patch around
+  it (PatchMatch: random guesses, spread to neighbours, searched nearer and nearer), compared by color and by the
+  slope of the light (so edges and lines carry on through), nearer patches preferred (what's behind a spot is most
+  often what's beside it; the room it copies from is sized by how thick the spot is, so a line of text takes from
+  above and below it), and each pixel is the weighted vote of every patch over it, a few rounds a size (as in
+  Wexler et al.'s completion); the last votes are sharpened so the texture stays crisp.
+- **The seam** (`seamless`): the fill is put in by its gradients (Poisson / seamless cloning). What the patches made
+  of the ring just outside is compared with the photo there, and that difference is spread smoothly over the hole (a
+  Laplace solve), so light and color meet the photo exactly at the edge while the texture inside stays as built.
+- **The grain**: where the fill came out smoother than the photo around it, the fine detail of the very pixels it
+  was copied from is added back, scaled to the photo's own grain.
+
+Brush size is framed like every adjustment (A speck … A wide stroke); the area being fixed shows pink with moving
+stripes until it's done. On a phone a fix takes a second or a few, more for a big area. Tests: `test/blemish.test.js`
+(the spot, the fill against the photo without the text: texture, light, no seam, the same each time) and the Blemish
+browser test in `test/browser/face.e2e.js`.
 
 ## FM (FaceMask)
 
@@ -2478,7 +2513,7 @@ take a soft ring in the app's colour when used; segmented switches with the chos
 Dock; the system font (SF Pro on iPhone) tightened for headings.
 
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
-swung open once it's unlocked, and its apps (Downloads, the Editor (Faces, Fashion, Reverse Fill), Saved Files, Private Socials, Reader: Magic is
+swung open once it's unlocked, and its apps (Downloads, the Editor (Faces, Fashion, Reverse Fill, Blemish), Saved Files, Private Socials, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
 
 **Inside the apps** (`lib/emoji-icons.js`, map in `lib/emoji-map.js`): a button, tab, heading, menu item, badge or

@@ -6,9 +6,10 @@
 /**
  * Draw it on `ctx` (canvas pixels), magnifying `src` (a canvas or image in the same pixels as ctx,
  * often the same canvas) around (x, y). `k`: canvas pixels per screen pixel (so it's the same size on
- * screen at any zoom); `ring`: a brush radius in canvas pixels to show; `color`: the crosshair's.
+ * screen at any zoom); `ring`: a brush radius in canvas pixels to show; `color`: the crosshair's; `inside`: drawn
+ * over the magnified photo, under the crosshair (ctx, map), `map` taking a canvas point to where it shows in it.
  */
-export function drawLoupe(ctx, src, x, y, { k = 1, radius = 58, zoom = 2.6, ring = 0, color = '#ffd60a', w = ctx.canvas.width, h = ctx.canvas.height } = {}) {
+export function drawLoupe(ctx, src, x, y, { k = 1, radius = 58, zoom = 2.6, ring = 0, color = '#ffd60a', inside = null, w = ctx.canvas.width, h = ctx.canvas.height } = {}) {
   const R = radius * k; const gap = 34 * k;
   // Above the finger; below it when there's no room above; always on the canvas.
   let cy = y - gap - R;
@@ -24,6 +25,7 @@ export function drawLoupe(ctx, src, x, y, { k = 1, radius = 58, zoom = 2.6, ring
   ctx.save(); ctx.clip();
   ctx.imageSmoothingEnabled = false;
   try { ctx.drawImage(src, x - s, y - s, s * 2, s * 2, cx - R, cy - R, R * 2, R * 2); } catch { /* nothing to show yet */ }
+  if (inside) { ctx.save(); inside(ctx, (px, py) => [cx + (px - x) * zoom, cy + (py - y) * zoom]); ctx.restore(); }
   ctx.restore();
   // The ring and a shadow, so it stands out on any photo.
   ctx.lineWidth = 3 * k; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(cx, cy, R + 1.5 * k, 0, Math.PI * 2); ctx.stroke();

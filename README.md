@@ -879,14 +879,15 @@ add it to `web/tools/index.js`, and run `npm run precache`.
 
 ## Editor (in the Vault)
 
-**🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with four ways of its own along its
+**🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with five ways of its own along its
 top, each a large button with its icon and what it does: **🎭 Faces** (FM, below), **👕 Fashion**, **🎨 Reverse
-Fill** and **🩹 Blemish** (below). Under them, the steps of the one open, numbered, the one you're on lit in its colours and the ones done ✓:
+Fill**, **🩹 Blemish** and **🔤 Text Removal** (below). Under them, the steps of the one open, numbered, the one you're on lit in its colours and the ones done ✓:
 
 - Faces: 1 📷 Photo · 2 🙂 Find faces · 3 🎭 Swap or insert · 4 🎚 Fit & blend · 5 💾 Save
 - Fashion: 1 📷 Two photos · 2 ✂️ Pick the piece · 3 🧍 Put it on · 4 🎚 Fine-tune · 5 💾 Save
 - Reverse Fill: 1 📷 Photo · 2 👕 Choose the area · 3 🎯 Pick the color · 4 ✨ Remove & fill · 5 💾 Save
 - Blemish: 1 📷 Photo · 2 🩹 Tap or drag · 3 ✨ Fixing · 4 💾 Save
+- Text Removal: 1 📷 Photo · 2 🔎 Find text · 3 ☑️ Choose · 4 ✨ Remove · 5 💾 Save
 
 and a line saying what to do now (always three lines tall, so the photo under it never jumps). Each tool says which
 step it's on (`reportStep` in `lib/adjust.js`, an `edit-step` event the Editor listens for). Every adjustment is framed
@@ -928,10 +929,45 @@ connection), in a worker so the screen keeps going, and it never blurs (`web/too
 - **The grain**: where the fill came out smoother than the photo around it, the fine detail of the very pixels it
   was copied from is added back, scaled to the photo's own grain.
 
-Brush size is framed like every adjustment (A speck … A wide stroke); the area being fixed shows pink with moving
-stripes until it's done. On a phone a fix takes a second or a few, more for a big area. Tests: `test/blemish.test.js`
+Brush size is framed like every adjustment (A speck … A wide stroke; a fine line at first, 9 px); while you draw,
+the magnifier above your finger shows the line you're drawing over the photo, close up (Clean Up's too); the area
+being fixed shows pink with moving stripes until it's done. On a phone a fix takes a second or a few, more for a big area. Tests: `test/blemish.test.js`
 (the spot, the fill against the photo without the text: texture, light, no seam, the same each time) and the Blemish
 browser test in `test/browser/face.e2e.js`.
+
+## Text Removal
+
+**🔤 Text Removal** (a way of the Vault's Editor, `#/textrm`) takes text off a photo, just its letters, and shows
+what's behind them (Blemish, above, blends away an area; this is for text). On the phone, offline: the reader is
+Tesseract with its English model, bundled with the app (`vendor/tesseract`).
+
+- **Found and suggested first.** As soon as a photo is in, its text is found and listed under the photo, each line
+  a card with a picture of it, a number, and what it reads ("SALE 50% OFF"), highlighted on the photo in its own
+  color. All are ticked to take off; tap a card, or the text on the photo, to leave it in (☑ All / ☐ None).
+- **How it's found** (`web/tools/editor/text-find.js`, `text-ocr.js`): letter-like shapes are looked for in
+  brightness and in color (red–green, blue–yellow: red letters over hair and a wall are redder than both). They
+  are pixels darker or lighter than the photo around them (a local mean and spread), joined into shapes. A shape
+  counts as a letter when it's a sensible size, neither a solid block nor a scatter, sharp-edged, and drawn with an
+  even stroke (a distance transform along its ridges). Letters side by side, of one height and baseline, make a
+  candidate line. Each candidate is then **read**: its letters are drawn clean, black on white, each kind (white
+  letters, their dark outline, their color) on its own, and read by Tesseract. Only real words count, and the
+  rules depend on length. A short word must read the same again at another size: a shape that only looks like
+  letters reads differently each time, and a word taller than its letters was read off something else. A line's
+  unread letters between and just beside its words (a "50%" between "SALE" and "OFF") go with it.
+- **Just the letters** (`lineFromWords`, `lineMask`): within each word read, the letters are the kind of shapes
+  that sit inside its box, about as many as its characters, and stand out most from the colors around the words;
+  outlined letters take their outline too. A threshold in the letters' own channel then gives their full-size
+  pixels, plus a small rim (anti-aliasing). The holes in letters and the gaps between them stay as they are.
+- **Drawn along by hand** (`textUnder`): text the list missed is drawn along with a fine pen (or circled). The
+  letters the line touches are found in the area around it, each one whole even past the line, with their
+  neighbours on the same line. Only those letters are added to the list, not the area drawn over.
+- **✨ Remove text**: each chosen line's letters are filled in turn, from the photo around them, by Blemish's fill
+  (patch synthesis, the seam by gradients, the grain matched), in a worker. All of it is one undo step.
+
+Tests: `test/text-find.test.js` (letters found, not the surface's grain; a word's mask is just its letters, holes and
+gaps kept; a line drawn finds the letters it touches, whole; words told from noise) and the Text Removal browser test
+in `test/browser/face.e2e.js` (the text read and listed, left in, drawn along, taken off, the stripes behind it
+rebuilt, undone).
 
 ## FM (FaceMask)
 
@@ -2513,7 +2549,7 @@ take a soft ring in the app's colour when used; segmented switches with the chos
 Dock; the system font (SF Pro on iPhone) tightened for headings.
 
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
-swung open once it's unlocked, and its apps (Downloads, the Editor (Faces, Fashion, Reverse Fill, Blemish), Saved Files, Private Socials, Reader: Magic is
+swung open once it's unlocked, and its apps (Downloads, the Editor (Faces, Fashion, Reverse Fill, Blemish, Text Removal), Saved Files, Private Socials, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
 
 **Inside the apps** (`lib/emoji-icons.js`, map in `lib/emoji-map.js`): a button, tab, heading, menu item, badge or

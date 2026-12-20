@@ -1667,3 +1667,17 @@ body:not([data-scene]):not(.desk-on) { background:
 .step-title { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: .95rem; }
 .step-title .step-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: .74rem; font-weight: 700; background: var(--ac, var(--accent)); }
 .bl-mark { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+/* 🔤 Text Removal (tools/editor/text-ui.js): the text found, as cards under the photo. */
+.tx-found, .tx-draw, .tx-go { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.tx-go .btn { justify-self: start; }
+.tx-cards { display: grid; gap: 6px; }
+.tx-card { display: grid; grid-template-columns: auto 84px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; text-align: left;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; opacity: .62; }
+.tx-card.active { opacity: 1; border-color: var(--ac, var(--accent)); box-shadow: 0 0 0 1px var(--ac, var(--accent)) inset; }
+.tx-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .74rem; font-weight: 700; color: #0b1220; }
+.tx-thumb { width: 84px; height: 40px; border-radius: 6px; overflow: hidden; background: #000; display: grid; place-items: center; }
+.tx-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.tx-text { display: grid; gap: 1px; min-width: 0; }
+.tx-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.tx-check { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--idle-bg); }
+.tx-card.active .tx-check { background: var(--ac, var(--accent)); }

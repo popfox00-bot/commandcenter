@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "5d6d9c6755fe",
+  "version": "3e62ad6a09bb",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1033,7 +1033,7 @@ const PRECACHE = {
     "lib/zip.js": "6c2b7903fecb",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "aa16221ee43d",
-    "styles.css": "e429297980c2",
+    "styles.css": "04d10819a92f",
     "theme.js": "ec3ded397998",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1058,7 +1058,7 @@ const PRECACHE = {
     "tools/editor/cleanup-worker.js": "df1245cf9c39",
     "tools/editor/cleanup.js": "bc105b80d58e",
     "tools/editor/clothing.js": "b59f0ae894f3",
-    "tools/editor/editor.js": "4f1616271801",
+    "tools/editor/editor.js": "8fce64d8c1c9",
     "tools/editor/enhance.js": "d847e8582616",
     "tools/editor/expand-ui.js": "bd11bb66934a",
     "tools/editor/expand-worker.js": "3422aff5ff75",
@@ -1087,9 +1087,9 @@ const PRECACHE = {
     "tools/editor/reverse-fill-ui.js": "704944d65d35",
     "tools/editor/state.js": "3f8890951fbc",
     "tools/editor/swap-score.js": "d7ccd7a41d2c",
-    "tools/editor/text-find.js": "3b8eb4e1f404",
-    "tools/editor/text-ocr.js": "70bb1376cc0f",
-    "tools/editor/text-ui.js": "03b2a392956b",
+    "tools/editor/text-find.js": "5920dd14aad6",
+    "tools/editor/text-ocr.js": "4aede9d9e11b",
+    "tools/editor/text-ui.js": "d217a4386131",
     "tools/fashion/fashion-core.js": "29c3659abf67",
     "tools/pdfwrite/annotate.js": "94e84152da97",
     "tools/pdfwrite/pdfwrite.js": "ceb615a98b3f",
@@ -1178,8 +1178,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "5bc699859f6f",
-    "version.js": "dc778539c7a6"
+    "version-now.js": "b56298305942",
+    "version.js": "6684289a620b"
   },
   "lazy": {
     "version": "a3513d30d414",

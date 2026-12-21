@@ -348,7 +348,12 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     // The magnifier: what's under the finger, just above it, while a stroke or a spot is being aimed.
     const under = cleanStroke?.pts.at(-1) ?? aimCopy;
 
-    if (cleanStroke && !cleanStroke.aim) {
+    // (A box being dragged around text: its outline, dashed, corner to corner.)
+    if (cleanStroke?.rect) {
+      const [ax, ay] = cleanStroke.pts[0]; const [bx, by] = cleanStroke.pts.at(-1);
+      ctx.save(); ctx.setLineDash([6 * dpr, 4 * dpr]); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#ff2d95'; ctx.fillStyle = 'rgba(255,45,149,0.12)';
+      ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); ctx.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); ctx.restore();
+    } else if (cleanStroke && !cleanStroke.aim) {
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.strokeStyle = cleanStroke.brush ? (cleanStroke.brush === 'add' ? 'rgba(255,45,149,0.5)' : 'rgba(10,132,255,0.45)') : cleanStroke.thin ? '#ff2d95' : copyMode ? 'rgba(48,209,88,0.45)' : 'rgba(255,255,255,0.5)';
@@ -363,7 +368,10 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       const k = overlay.width / (overlay.getBoundingClientRect().width || overlay.width);
       const zoom = cleanStroke?.aim ? 4 : 2.6;
       // (The line being drawn, in the magnifier too: just what's covered, close up, under its crosshair.)
-      const trail = cleanStroke && !cleanStroke.aim && cleanStroke.pts.length ? (c, map) => {
+      const trail = cleanStroke?.rect ? (c, map) => {
+        const [ax, ay] = map(...cleanStroke.pts[0]); const [bx, by] = map(...cleanStroke.pts.at(-1));
+        c.setLineDash([6 * k, 4 * k]); c.lineWidth = 2 * k; c.strokeStyle = '#ff2d95'; c.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+      } : cleanStroke && !cleanStroke.aim && cleanStroke.pts.length ? (c, map) => {
         c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(1.5 * k, (cleanStroke.thin ? 2.5 * dpr : cleanStroke.r * 2) * zoom);
         c.strokeStyle = cleanStroke.brush === 'del' ? 'rgba(10,132,255,0.45)' : copyMode ? 'rgba(48,209,88,0.45)' : 'rgba(255,45,149,0.45)';
         c.beginPath(); cleanStroke.pts.forEach(([x, y], i) => { const [X, Y] = map(x, y); if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });

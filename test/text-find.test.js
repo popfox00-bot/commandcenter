@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { glyphs, groupLines, lineFromWords, lineMask, textUnder } from '../web/tools/editor/text-find.js';
+import { glyphs, groupLines, lineFromWords, lineMask, textUnder, textInBox, exampleFeatures, candidateLines, likeExample, sameText } from '../web/tools/editor/text-find.js';
 import { goodWord } from '../web/tools/editor/text-ocr.js';
 
 // A light, grainy surface with a word in dark letters on it: each letter an outline shape (a box with a hole, an
@@ -68,4 +68,38 @@ test('words read: words, not noise read off a texture', () => {
   assert.equal(goodWord('x', 70), false);
   assert.equal(goodWord('A', 95), true);
   assert.equal(goodWord('a~!', 90), false);
+});
+
+test('a box drawn around text: just the letters in it are taken, not the box (holes, gaps and the box\'s edges stay); a box over plain surface finds none', () => {
+  const px = photo();
+  const ln = textInBox(px, W, H, { x0: 30, y0: 38, x1: 172, y1: 88 });
+  assert.ok(ln, 'letters found');
+  const m = lineMask(px, W, H, ln);
+  let inkIn = 0; let inkAll = 0;
+  for (let y = 38; y < 88; y++) for (let x = 30; x < 172; x++) if (isInk(px, x, y)) { inkAll++; if (m.mask[y * W + x]) inkIn++; }
+  assert.equal(inkIn, inkAll, 'every pixel of the letters');
+  assert.equal(m.mask[62 * W + 48], 0, 'the hole in the O');
+  assert.equal(m.mask[62 * W + 61], 0, 'between two letters');
+  assert.equal(m.mask[42 * W + 100], 0, 'the box\'s own background, above the word');
+  assert.equal(textInBox(px, W, H, { x0: 20, y0: 90, x1: 180, y1: 118 }), null);
+});
+
+test('an example crop: the text like it in a photo is told from text that isn\'t (another color); and readings compared', () => {
+  const px = photo();
+  // The example: the word itself, cropped.
+  const cw = 136; const ch = 36; const crop = new Uint8ClampedArray(cw * ch * 4);
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) crop.set(px.subarray(((44 + y) * W + 32 + x) * 4, ((44 + y) * W + 32 + x) * 4 + 4), (y * cw + x) * 4);
+  const ex = exampleFeatures(crop, cw, ch);
+  assert.ok(ex?.tpl && ex.lab, 'its letters, their color and shape');
+  const cands = candidateLines(px, W, H);
+  const word = cands.find((c) => c.box.y0 < 60 && c.box.y1 > 70);
+  assert.ok(word, 'the word, a candidate');
+  assert.equal(likeExample(px, W, word, ex).like, true, 'the word is like it');
+  // The same word in another color (blue): not like it.
+  const blue = Uint8ClampedArray.from(px); for (let i = 0; i < W * H; i++) if (px[i * 4] < 60) { blue[i * 4] = 30; blue[i * 4 + 1] = 70; blue[i * 4 + 2] = 220; }
+  const bw = candidateLines(blue, W, H).find((c) => c.box.y0 < 60 && c.box.y1 > 70);
+  assert.ok(bw && !likeExample(blue, W, bw, ex).like, 'another color isn\'t');
+  assert.equal(sameText('@studio.pix', 'studio pix'), true);
+  assert.equal(sameText('SALE 50% OFF', 'SALE5O% OFF'), true);
+  assert.equal(sameText('SALE', 'OPEN'), false);
 });

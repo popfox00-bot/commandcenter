@@ -256,30 +256,8 @@ export function lineFromWords(rgba, w, h, words, info = {}) {
   // (And not much bigger than a letter of the line: no frame or edge the word sits on.)
   const fits = (q) => (q.x1 - q.x0) / s < (ub.x1 - ub.x0) * 1.1 + 4 && (q.y1 - q.y0) / s < lh * 1.7;
   let found = g.filter((q) => inWord(q) && fits(q));
-  // Which shapes are the letters: of each kind found (dark or light, in brightness or color), the one whose colors are
-  // farthest from the background around the words (its colors grouped, in Lab): the letters stand out from it, the
-  // gaps between them are it. With its opposite too when that stands out as well (white letters edged in black).
-  const byKind = new Map(); for (const q of found) { if (!byKind.has(q.kind)) byKind.set(q.kind, []); byKind.get(q.kind).push(q); }
-  if (byKind.size > 1) {
-    const grownIn = (X, Y) => words.some(({ box: b }) => { const g = (b.y1 - b.y0) * 0.25 + 2; return X >= b.x0 - g && X < b.x1 + g && Y >= b.y0 - g && Y < b.y1 + g; });
-    const ring = []; const step = Math.max(1, Math.round(Math.sqrt(((area.x1 - area.x0) * (area.y1 - area.y0)) / 4000)));
-    for (let Y = area.y0; Y < area.y1; Y += step) for (let X = area.x0; X < area.x1; X += step) if (!grownIn(X, Y)) { const i = (Y * w + X) * 4; ring.push(...rgbToLab(rgba[i], rgba[i + 1], rgba[i + 2])); }
-    if (ring.length >= 30) {
-      const cents = kmeans3(ring);
-      const Wd = Math.max(1, Math.round((area.x1 - area.x0) * s));
-      const stand = (q) => { let t = 0; let n = 0; const st = Math.max(1, Math.floor(q.px.length / 200)); for (let j = 0; j < q.px.length; j += st) { const k = q.px[j]; const X = Math.min(w - 1, Math.floor((k % Wd) / s) + area.x0); const Y = Math.min(h - 1, Math.floor(((k / Wd) | 0) / s) + area.y0); const i = (Y * w + X) * 4; const L = rgbToLab(rgba[i], rgba[i + 1], rgba[i + 2]); let d = Infinity; for (const c of cents) d = Math.min(d, (L[0] - c[0]) ** 2 + (L[1] - c[1]) ** 2 + (L[2] - c[2]) ** 2); t += Math.sqrt(d); n++; } return n ? t / n : 0; };
-      // (And letters sit inside their words' boxes; background between and around them runs out past them.)
-      const inside = (q) => { const X0 = q.x0 / s + area.x0; const Y0 = q.y0 / s + area.y0; const X1 = q.x1 / s + area.x0; const Y1 = q.y1 / s + area.y0; return words.some(({ box: b }) => { const gx = (b.x1 - b.x0) * 0.04 + 2; const gy = (b.y1 - b.y0) * 0.12 + 2; return X0 >= b.x0 - gx && X1 <= b.x1 + gx && Y0 >= b.y0 - gy && Y1 <= b.y1 + gy; }); };
-      const info = [...byKind.entries()].map(([k, a]) => { const pxN = a.reduce((t, q) => t + q.px.length, 0); const d = a.reduce((t, q) => t + stand(q) * q.px.length, 0) / pxN; const ins = a.reduce((t, q) => t + (inside(q) ? q.px.length : 0), 0) / pxN; return { k, a, pxN, d, ins }; });
-      const maxPx = Math.max(...info.map((i) => i.pxN));
-      // (And there are about as many of them as characters read: two big shapes aren't ten letters.)
-      const nChars = Math.max(1, words.filter((q) => q.text).reduce((n, q) => n + q.text.replace(/\s/g, '').length, 0));
-      info.forEach((i) => { i.score = i.d * i.ins * i.ins * Math.min(1, i.pxN / (0.15 * maxPx)) * Math.min(1, i.a.length / (nChars * 0.6)); });
-      info.sort((x, y) => y.score - x.score);
-      const best = info[0]; const opp = info.find((i) => i.k === best.k.slice(0, -1) + (best.k.endsWith('-') ? '+' : '-'));
-      found = opp && opp.d >= best.d * 0.6 && opp.ins > 0.8 && opp.pxN > best.pxN * 0.04 ? [...best.a, ...opp.a] : best.a;
-    }
-  }
+  const nChars = Math.max(1, words.filter((q) => q.text).reduce((n, q) => n + q.text.replace(/\s/g, '').length, 0));
+  found = chooseLetters(found, rgba, w, h, area, s, words, { nChars, prefer: info.prefer ?? null });
   if (!found.length) {
     // (None told apart here: the letters as they were found to be read, if any.)
     const ln = { box: { ...area }, seed: new Uint8Array((area.x1 - area.x0) * (area.y1 - area.y0)), words, sw: lh / 8, hMed: lh, letters: 0, both: true, ...info };
@@ -291,6 +269,38 @@ export function lineFromWords(rgba, w, h, words, info = {}) {
   // (And the very letters that were read, where they were found to read them: in their words' boxes.)
   for (const wd of words) if (wd.src?.seed) mergeSeed(ln, wd.src, wd.box);
   return ln;
+}
+
+/**
+ * Which of the shapes found are the letters (see lineFromWords): of each kind (dark or light, in brightness or color),
+ * the one whose colors are farthest from the background around `words` (their boxes; the background is what's
+ * around them in `area`), that sits inside them, about as many as `nChars`; with its outline when it has one. With
+ * `prefer` (a Lab color: an example's letters), the kind nearest that color is favored.
+ */
+function chooseLetters(found, rgba, w, h, area, s, words, { nChars = 1, prefer = null } = {}) {
+  const byKind = new Map(); for (const q of found) { if (!byKind.has(q.kind)) byKind.set(q.kind, []); byKind.get(q.kind).push(q); }
+  if (byKind.size < 2 && !prefer) return found;
+  const grownIn = (X, Y) => words.some(({ box: b }) => { const g = Math.min(b.y1 - b.y0, b.x1 - b.x0) * 0.25 + 2; return X >= b.x0 - g && X < b.x1 + g && Y >= b.y0 - g && Y < b.y1 + g; });
+  const ring = []; const step = Math.max(1, Math.round(Math.sqrt(((area.x1 - area.x0) * (area.y1 - area.y0)) / 4000)));
+  for (let Y = area.y0; Y < area.y1; Y += step) for (let X = area.x0; X < area.x1; X += step) if (!grownIn(X, Y)) { const i = (Y * w + X) * 4; ring.push(...rgbToLab(rgba[i], rgba[i + 1], rgba[i + 2])); }
+  if (ring.length < 30) return found;
+  const cents = kmeans3(ring);
+  const Wd = Math.max(1, Math.round((area.x1 - area.x0) * s));
+  const labOf = (q) => { const m = [0, 0, 0]; let n = 0; const st = Math.max(1, Math.floor(q.px.length / 200)); for (let j = 0; j < q.px.length; j += st) { const k = q.px[j]; const X = Math.min(w - 1, Math.floor((k % Wd) / s) + area.x0); const Y = Math.min(h - 1, Math.floor(((k / Wd) | 0) / s) + area.y0); const i = (Y * w + X) * 4; const L = rgbToLab(rgba[i], rgba[i + 1], rgba[i + 2]); m[0] += L[0]; m[1] += L[1]; m[2] += L[2]; n++; } return n ? m.map((v) => v / n) : m; };
+  const dist = (L, c) => Math.sqrt((L[0] - c[0]) ** 2 + (L[1] - c[1]) ** 2 + (L[2] - c[2]) ** 2);
+  const inside = (q) => { const X0 = q.x0 / s + area.x0; const Y0 = q.y0 / s + area.y0; const X1 = q.x1 / s + area.x0; const Y1 = q.y1 / s + area.y0; return words.some(({ box: b }) => { const gx = (b.x1 - b.x0) * 0.04 + 2; const gy = (b.y1 - b.y0) * 0.12 + 2; return X0 >= b.x0 - gx && X1 <= b.x1 + gx && Y0 >= b.y0 - gy && Y1 <= b.y1 + gy; }); };
+  const info = [...byKind.entries()].map(([k, a]) => {
+    const pxN = a.reduce((t, q) => t + q.px.length, 0); let d = 0; const lab = [0, 0, 0];
+    for (const q of a) { const L = labOf(q); d += Math.min(...cents.map((c) => dist(L, c))) * q.px.length; for (let c = 0; c < 3; c++) lab[c] += L[c] * q.px.length; }
+    const ins = a.reduce((t, q) => t + (inside(q) ? q.px.length : 0), 0) / pxN;
+    return { k, a, pxN, d: d / pxN, ins, lab: lab.map((v) => v / pxN) };
+  });
+  const maxPx = Math.max(...info.map((i) => i.pxN));
+  // (Stands out from the background; inside the words; about as many as the characters; like the example, if any.)
+  info.forEach((i) => { i.score = i.d * i.ins * i.ins * Math.min(1, i.pxN / (0.15 * maxPx)) * Math.min(1, i.a.length / (nChars * 0.6)) * (prefer ? Math.exp(-dist(i.lab, prefer) / 30) : 1); });
+  info.sort((x, y) => y.score - x.score);
+  const best = info[0]; const opp = info.find((i) => i.k === best.k.slice(0, -1) + (best.k.endsWith('-') ? '+' : '-'));
+  return opp && opp.d >= best.d * 0.6 && opp.ins > 0.8 && opp.pxN > best.pxN * 0.04 ? [...best.a, ...opp.a] : best.a;
 }
 
 /** `src`'s letter pixels (its box and seed) within `clip` copied into `dst`'s seed, where its box covers them. */
@@ -388,4 +398,115 @@ export function textUnder(rgba, w, h, stroke, box, r = 6) {
   if (!hit.length) return null;
   const one = onePolarity(hit);
   return toLine(one.hit, area, s, w, h, { both: one.both, drawn: true });
+}
+
+/**
+ * The letters inside a box drawn around text (`box`, photo px): found there (any size that fits in it), those in lines
+ * of letters (a few side by side, or the one long word), the kind that stands out from the box's own background (its
+ * edges and what's just around it), not the whole box. A line (as lineFromWords gives, its `words` the box so nothing
+ * outside it is taken) or null. `prefer`: an example's letters' Lab color, to favor letters like it.
+ */
+export function textInBox(rgba, w, h, box, { prefer = null } = {}) {
+  const bw = box.x1 - box.x0; const bh = box.y1 - box.y0; if (bw < 6 || bh < 6) return null;
+  const pad = Math.max(4, Math.round(Math.min(bw, bh) * 0.15));
+  const area = { x0: Math.max(0, box.x0 - pad), y0: Math.max(0, box.y0 - pad), x1: Math.min(w, box.x1 + pad), y1: Math.min(h, box.y1 + pad) };
+  const s = Math.min(1, 1200 / Math.max(area.x1 - area.x0, area.y1 - area.y0));
+  const g = [];
+  for (const ch of Object.keys(CHANNELS)) { const { L, W, H } = lumOf(rgba, w, h, area, s, ch); g.push(...glyphs(L, W, H, { win: Math.max(15, Math.round(Math.min(bh, 300) * s * 0.8)) | 1, minH: 4, maxH: bh * s * 1.02, relaxed: true, ch })); }
+  // Inside the box (all of each shape, a pixel or two over).
+  const inBox = (q) => q.x0 / s + area.x0 >= box.x0 - 2 && q.x1 / s + area.x0 <= box.x1 + 2 && q.y0 / s + area.y0 >= box.y0 - 2 && q.y1 / s + area.y0 <= box.y1 + 2;
+  let found = g.filter(inBox);
+  if (!found.length) return null;
+  // (Letters come in lines: those in a line of a few, of one kind, when there are such lines.)
+  const lines = groupLines(found).filter((l) => l.length >= 2);
+  if (lines.length) { const keep = new Set(lines.flat()); found = found.filter((_, i) => keep.has(i)); }
+  // The box itself is where the text is: the background is its edge band (its outer fifth) and what's around it.
+  const inner = { x0: box.x0 + bw * 0.2, y0: box.y0 + bh * 0.2, x1: box.x1 - bw * 0.2, y1: box.y1 - bh * 0.2 };
+  const words = [{ text: '', conf: 0, box }];
+  found = chooseLetters(found, rgba, w, h, area, s, [{ box: { x0: Math.round(inner.x0), y0: Math.round(inner.y0), x1: Math.round(inner.x1), y1: Math.round(inner.y1) } }], { nChars: Math.max(1, Math.round(found.length * 0.6)), prefer });
+  if (!found.length) return null;
+  const { hit, both } = onePolarity(found);
+  return toLine(hit, area, s, w, h, { both, words, boxed: true, kinds: [...new Set(hit.map((q) => q.kind))] });
+}
+
+/**
+ * What an example crop of the text looks like (its pixels `rgba`, w×h; the text filling most of it): its letters (as
+ * textInBox finds them in the whole crop), their color (Lab), their kind, and their shape, made small (a template
+ * `tpl`: { tw, th, data } of 0–1, the letters' box scaled to 24 px high). Null when no letters are found in it.
+ */
+export function exampleFeatures(rgba, w, h) {
+  const ln = textInBox(rgba, w, h, { x0: 0, y0: 0, x1: w, y1: h });
+  if (!ln) return null;
+  return { line: ln, lab: seedLab(rgba, w, ln), kinds: ln.kinds ?? [], tpl: template(ln), aspect: aspectOf(ln) };
+}
+
+/** The mean Lab color of a line's letters (its seed pixels, sampled). */
+function seedLab(rgba, w, ln) {
+  const { box, seed } = ln; const bw = box.x1 - box.x0; const m = [0, 0, 0]; let n = 0;
+  const step = Math.max(1, Math.floor(seed.length / 6000));
+  for (let k = 0; k < seed.length; k += step) if (seed[k]) { const i = ((box.y0 + Math.floor(k / bw)) * w + box.x0 + (k % bw)) * 4; const L = rgbToLab(rgba[i], rgba[i + 1], rgba[i + 2]); m[0] += L[0]; m[1] += L[1]; m[2] += L[2]; n++; }
+  return n ? m.map((v) => v / n) : null;
+}
+
+/** The letters' own box within a line's seed. */
+function seedBox(ln) {
+  const { box, seed } = ln; const bw = box.x1 - box.x0; const bh = box.y1 - box.y0; let x0 = bw; let y0 = bh; let x1 = 0; let y1 = 0;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (seed[y * bw + x]) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x >= x1) x1 = x + 1; if (y >= y1) y1 = y + 1; }
+  return x1 > x0 ? { x0, y0, x1, y1 } : null;
+}
+const aspectOf = (ln) => { const b = seedBox(ln); return b ? (b.x1 - b.x0) / (b.y1 - b.y0) : 1; };
+
+/** A line's letters scaled to `th` px high (and `tw` wide, or in proportion): coverage 0–1 per pixel. */
+function template(ln, th = 24, tw = null) {
+  const b = seedBox(ln); if (!b) return null;
+  const bw = ln.box.x1 - ln.box.x0; const lw = b.x1 - b.x0; const lh = b.y1 - b.y0;
+  const W = tw ?? Math.max(4, Math.round((lw / lh) * th)); const data = new Float32Array(W * th);
+  for (let y = 0; y < th; y++) for (let x = 0; x < W; x++) {
+    // (The share of the letters' pixels in this cell of the box.)
+    const sx0 = b.x0 + (x / W) * lw; const sx1 = b.x0 + ((x + 1) / W) * lw; const sy0 = b.y0 + (y / th) * lh; const sy1 = b.y0 + ((y + 1) / th) * lh;
+    let on = 0; let n = 0;
+    for (let yy = Math.floor(sy0); yy < Math.max(Math.floor(sy0) + 1, Math.ceil(sy1)); yy++) for (let xx = Math.floor(sx0); xx < Math.max(Math.floor(sx0) + 1, Math.ceil(sx1)); xx++) { n++; if (ln.seed[yy * bw + xx]) on++; }
+    data[y * W + x] = n ? on / n : 0;
+  }
+  return { tw: W, th, data };
+}
+
+/** How alike two templates of the same size are: their normalized correlation (−1–1). */
+function correlate(a, b) {
+  const n = a.length; let ma = 0; let mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n;
+  let num = 0; let da = 0; let db = 0;
+  for (let i = 0; i < n; i++) { const x = a[i] - ma; const y = b[i] - mb; num += x * y; da += x * x; db += y * y; }
+  return da && db ? num / Math.sqrt(da * db) : 0;
+}
+
+/**
+ * How much a candidate line of the photo (from candidateLines, with its `parts`) looks like an example (from
+ * exampleFeatures): for its kind of letters nearest the example's color, how far apart their colors are (ΔE, Lab) and
+ * how alike their shapes are (the letters scaled to the example's template and correlated; only when they're about as
+ * long for their height). { dE, shape, part (that kind's line), like (true when it's very likely the same text) }.
+ */
+export function likeExample(rgba, w, cand, ex) {
+  let best = null;
+  for (const part of [...(cand.parts ?? []), cand]) {
+    const lab = seedLab(rgba, w, part); if (!lab || !ex.lab) continue;
+    const dE = Math.sqrt((lab[0] - ex.lab[0]) ** 2 + (lab[1] - ex.lab[1]) ** 2 + (lab[2] - ex.lab[2]) ** 2);
+    if (!best || dE < best.dE) best = { dE, part };
+  }
+  if (!best) return { dE: Infinity, shape: 0, part: null, like: false };
+  let shape = 0;
+  const ar = aspectOf(best.part);
+  if (ex.tpl && ar / ex.aspect > 0.65 && ar / ex.aspect < 1.55) { const t = template(best.part, ex.tpl.th, ex.tpl.tw); if (t) shape = correlate(t.data, ex.tpl.data); }
+  return { ...best, shape, like: best.dE < 22 && shape > 0.45 };
+}
+
+/** Whether two readings are the same text, or near enough (letters and digits, case aside; most of them alike). */
+export function sameText(a, b) {
+  const n = (t) => String(t ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const x = n(a); const y = n(b); if (x.length < 2 || y.length < 2) return false;
+  if (x.includes(y) || y.includes(x)) return Math.min(x.length, y.length) >= 3;
+  // (Edit distance, as a share of the longer.)
+  const d = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array(y.length).fill(0)]);
+  for (let j = 1; j <= y.length; j++) d[0][j] = j;
+  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+  return d[x.length][y.length] <= Math.max(x.length, y.length) * 0.3;
 }

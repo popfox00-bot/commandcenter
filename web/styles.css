@@ -1681,3 +1681,10 @@ body:not([data-scene]):not(.desk-on) { background:
 .tx-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 .tx-check { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--idle-bg); }
 .tx-card.active .tx-check { background: var(--ac, var(--accent)); }
+.tx-examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.tx-examples > .btn { justify-self: start; }
+.tx-ex-list { display: grid; gap: 6px; }
+.tx-ex { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.tx-ex img { width: 96px; height: 40px; object-fit: contain; background: #000; border-radius: 6px; }
+.tx-ex.bad { border-color: #f59e0b; }
+.tx-draw .segmented { max-width: 360px; }

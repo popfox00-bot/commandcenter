@@ -961,13 +961,26 @@ Tesseract with its English model, bundled with the app (`vendor/tesseract`).
 - **Drawn along by hand** (`textUnder`): text the list missed is drawn along with a fine pen (or circled). The
   letters the line touches are found in the area around it, each one whole even past the line, with their
   neighbours on the same line. Only those letters are added to the list, not the area drawn over.
+- **⬚ Box around** (beside ✏️ Draw along): drag a box around text. The letters inside it are found
+  (`textInBox`), any size that fits, in lines of letters, of the kind that stands out from the box's own edges and
+  what's around it. Only those letters are taken, not the box; its background stays. What the box reads, if
+  anything, labels its card.
+- **🧩 Examples of the text**: add crops of text like what you want gone (a watermark, a caption style, a logo's
+  words), from this photo or others. They're kept on the phone (`textrm.examples` in IndexedDB, up to 12) and used
+  for every photo. Each is looked at (`exampleFeatures`: its letters, their Lab color and their shape scaled to a
+  24 px-high template) and read. Each candidate line of a photo is compared with them (`likeExample`: the kind of
+  its letters nearest the example's color, the color difference, and the shapes correlated when about as long for
+  their height). Those like an example are read first and need fewer sure letters to count. A line that reads the
+  same as an example (`sameText`: case and marks aside, within 30% edits) counts as like it too. A line very like
+  one, even unread, is suggested from its letters as found. Such cards say 🧩 Like example N and are listed
+  first; when there's a choice, the letters nearest the example's color are the ones taken.
 - **✨ Remove text**: each chosen line's letters are filled in turn, from the photo around them, by Blemish's fill
   (patch synthesis, the seam by gradients, the grain matched), in a worker. All of it is one undo step.
 
 Tests: `test/text-find.test.js` (letters found, not the surface's grain; a word's mask is just its letters, holes and
 gaps kept; a line drawn finds the letters it touches, whole; words told from noise) and the Text Removal browser test
 in `test/browser/face.e2e.js` (the text read and listed, left in, drawn along, taken off, the stripes behind it
-rebuilt, undone).
+rebuilt, undone; a box taking one word and not the other; an example crop finding text like it, kept).
 
 ## FM (FaceMask)
 

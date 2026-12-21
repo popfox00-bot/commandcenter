@@ -60,12 +60,12 @@ export async function readLines(canvas) {
  * size the reader likes (letters ~40 px high), read as a block. Returns the words read as words, in the photo's
  * pixels ([{ text, conf, box }]), or [] when it isn't text.
  */
-export async function readCandidate(line) {
+export async function readCandidate(line, { min = 3 } = {}) {
   // Each kind read alone, then the whole; the words of all the readings together (where two readings overlap, the
   // surer one).
   const parts = [...(line.parts ?? []), line];
   const all = [];
-  for (const part of parts) all.push(...await readOne(part));
+  for (const part of parts) all.push(...await readOne(part, 1, { min }));
   const kept = unclash(all);
   // A long word read surely is text. A short one only if it reads the same again at another size (a shape that
   // merely looks like letters reads as something else each time; text doesn't).
@@ -73,14 +73,14 @@ export async function readCandidate(line) {
   const unsure = kept.filter((wd) => !(alnum(wd.text) >= 5 && wd.conf >= 85));
   if (unsure.length) {
     const again = [];
-    for (const part of parts) again.push(...await readOne(part, 1.6));
+    for (const part of parts) again.push(...await readOne(part, 1.6, { min: 1 }));
     const norm = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
     for (const wd of unsure) {
       const same = again.some((a) => norm(a.text) === norm(wd.text) && overlap(a.box, wd.box) > 0.3);
       if (!same) kept.splice(kept.indexOf(wd), 1);
     }
   }
-  const sure = kept.reduce((n, wd) => n + (wd.conf >= 70 ? alnum(wd.text) : 0), 0) >= 3;
+  const sure = kept.reduce((n, wd) => n + (wd.conf >= 70 ? alnum(wd.text) : 0), 0) >= min;
   if (!sure) return [];
   // Text: the letters of the line that weren't read (a "50%" between two read words, a "4" just after one) go with
   // it, those between the words read and those chained on at either end, a letter's gap at a time.
@@ -107,7 +107,7 @@ function unclash(all) {
   return kept;
 }
 
-async function readOne(line, zoom = 1) {
+async function readOne(line, zoom = 1, { min = 3 } = {}) {
   const { box, seed } = line; const bw = box.x1 - box.x0; const bh = box.y1 - box.y0;
   const k = Math.max(0.5, Math.min(6, (40 * zoom) / Math.max(4, line.hMed))); const pad = 16;
   const c = document.createElement('canvas'); c.width = Math.round(bw * k) + pad * 2; c.height = Math.round(bh * k) + pad * 2;
@@ -129,9 +129,16 @@ async function readOne(line, zoom = 1) {
     flush();
   }
   // (Text: at least three letters or digits read surely, all told.)
-  const sure = words.reduce((n, wd) => n + (wd.conf >= 70 ? (wd.text.match(/[\p{L}\p{N}]/gu) ?? []).length : 0), 0) >= 3;
+  const sure = words.reduce((n, wd) => n + (wd.conf >= 70 ? (wd.text.match(/[\p{L}\p{N}]/gu) ?? []).length : 0), 0) >= min;
   for (const wd of words) { wd.kind = line.kind ?? null; wd.src = line; }
   // (A word's box is about its letters' height: one far taller was read off some big shape, not text.)
   for (let i = words.length - 1; i >= 0; i--) if (words[i].box.y1 - words[i].box.y0 > Math.max(8, line.hMed) * 2.6) words.splice(i, 1);
   return sure ? words : [];
+}
+
+/** What a line (its letters, as found) reads as, if anything: the words, however sure (for a label). */
+export async function readAs(line) {
+  const all = [];
+  for (const part of [...(line.parts ?? []), line]) all.push(...await readOne(part, 1, { min: 1 }));
+  return unclash(all).sort((a, b) => a.box.x0 - b.box.x0).map((wd) => wd.text).join(' ');
 }

@@ -959,3 +959,44 @@ test('Vault → 🪄 Editor → 🔤 Text Removal: the text found and listed (re
   assert.ok(back, 'undo: the text again');
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Vault → 🪄 Editor → 🔤 Text Removal: ⬚ a box around text takes just its letters (not the box); 🧩 an example crop finds text like it, kept for every photo', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="textrm"]');
+  await page.waitForSelector('#ed-file', { state: 'attached' });
+  // A plain light surface with two words on it in red, far apart; and a crop of the first, as the example.
+  const imgs = await page.evaluate(async () => {
+    const mk = async (w, h, draw) => { const c = new OffscreenCanvas(w, h); const x = c.getContext('2d'); draw(x); return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())); };
+    const bg = (x, w, h) => { for (let X = 0; X < w; X++) for (let Y = 0; Y < h; Y++) { const s = ((X + Y) % 12) < 6 ? 10 : -10; x.fillStyle = `rgb(${215 + s},${210 + s},${195 + s})`; x.fillRect(X, Y, 1, 1); } };
+    const photo = await mk(400, 260, (x) => { bg(x, 400, 260); x.fillStyle = 'rgb(200,20,30)'; x.font = 'bold 34px sans-serif'; x.fillText('FOTOMARK', 40, 80); x.fillText('FOTOMARK', 150, 210); });
+    const example = await mk(200, 50, (x) => { bg(x, 200, 50); x.fillStyle = 'rgb(200,20,30)'; x.font = 'bold 34px sans-serif'; x.fillText('FOTOMARK', 6, 38); });
+    return { photo, example };
+  });
+  await page.setInputFiles('#ed-file', { name: 'p.png', mimeType: 'image/png', buffer: Buffer.from(imgs.photo) });
+  await page.waitForSelector('.ed-canvas');
+  await page.waitForSelector('text=/found · tap to leave one in|None found/', { timeout: 60000 });
+  // ⬚ Box around: dragged around the second word, generously: only its letters are found.
+  { const n = await page.locator('.tx-card').count(); for (let i = 0; i < n; i++) await page.locator('.tx-card').nth(i).click(); } // (the suggestions left in)
+  await page.getByRole('tab', { name: '⬚ Box around' }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const b = await page.$eval('.ed-overlay', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  const at = (x, y) => [b[0] + (x / 400) * b[2], b[1] + (y / 260) * b[3]];
+  await page.mouse.move(...at(135, 160)); await page.mouse.down(); await page.mouse.move(...at(345, 230), { steps: 8 }); await page.mouse.up();
+  await page.waitForSelector('text=/Found \\d+ letters in your box/', { timeout: 20000 });
+  await page.getByRole('button', { name: /Remove text \(1\)/ }).click();
+  await page.waitForSelector('text=/Done: just the letters/', { timeout: 60000 }); await page.waitForTimeout(300);
+  // Its letters gone; the first word (outside the box) still there.
+  let red = 0; for (let x = 155; x < 330; x += 3) for (const y of [190, 200]) { const p = await pixel(page, x / 400, y / 260); if (p[0] > 150 && p[1] < 90) red++; }
+  assert.equal(red, 0, 'the boxed word is gone');
+  let first = 0; for (let x = 45; x < 200; x += 3) { const p = await pixel(page, x / 400, 70 / 260); if (p[0] > 150 && p[1] < 90) first++; }
+  assert.ok(first > 5, 'the word outside the box stays');
+  // 🧩 An example: a crop of the text. The photo looked at again with it: the word like it found, marked so.
+  await page.setInputFiles('#tx-ex-file', { name: 'mark.png', mimeType: 'image/png', buffer: Buffer.from(imgs.example) });
+  await page.waitForSelector('.tx-ex img');
+  await page.waitForSelector('.tx-card >> text=/Like example 1/', { timeout: 60000 });
+  // Kept on the phone: there again when Text Removal is opened next time.
+  const kept = await page.evaluate(async (base) => { const { idb } = await import(`${base}lib/idb.js`); return (await idb.get('textrm.examples'))?.length ?? 0; }, BASE);
+  assert.equal(kept, 1, 'the example kept on the phone');
+  assert.deepEqual(errors, []); await context.close();
+});

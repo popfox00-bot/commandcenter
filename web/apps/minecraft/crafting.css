@@ -1,0 +1,43 @@
+/* 🔨 Minecraft → Crafting. */
+.crf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.crf h3 { margin: 0 0 6px; font-size: 1rem; }
+.crf-input { font: inherit; min-height: 40px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); min-width: 0; box-sizing: border-box; }
+.crf-qty { width: 72px; text-align: center; }
+.crf-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+.crf-wants { display: grid; gap: 6px; }
+.crf-want { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.crf-want-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crf-stepper { display: flex; align-items: center; gap: 2px; }
+.crf-stepper .crf-qty { width: 60px; min-height: 34px; }
+.crf-opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crf-opt { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px 5px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: .86rem; cursor: pointer; }
+.crf-opt.on { border-color: var(--ac, var(--accent)); }
+.crf-gather, .crf-steps { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); display: grid; gap: 6px; }
+.crf-raw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 4px 12px; }
+.crf-raw li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+.crf-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: start; padding: 8px; border-radius: 10px; background: var(--idle-bg, transparent); border-left: 4px solid #a16207; }
+.crf-step.smelt { border-left-color: #ea580c; }
+.crf-step.done { opacity: .5; }
+.crf-step.done strong { text-decoration: line-through; }
+.crf-step-main { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; min-width: 0; }
+.crf-step-main input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+.crf-step-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.crf-have { font-size: .74rem; padding: 2px 8px; min-height: 0; }
+.crf-recipe summary { cursor: pointer; color: var(--ac, var(--accent)); }
+.crf-recipe[open] { grid-column: 1 / -1; }
+.crf-gridwrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.crf-grid { display: grid; gap: 3px; padding: 4px; border-radius: 6px; background: #8b8b8b; }
+.crf-cell { width: 46px; height: 46px; display: grid; place-items: center; text-align: center; font-size: .56rem; line-height: 1.05; padding: 2px; box-sizing: border-box; border-radius: 3px; background: #c6c6c6; color: #222; overflow: hidden; word-break: break-word; }
+.crf-cell.empty { background: #a9a9a9; }
+.crf-cell.out { width: auto; min-width: 54px; padding: 4px 6px; background: #c6c6c6; font-weight: 700; }
+.crf-arrow { font-size: 1.3rem; }
+.crf-potions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+.crf-potion { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.crf-potion.on { border-color: #9333ea; background: color-mix(in srgb, #9333ea 12%, var(--surface)); }
+.crf-bottles { display: flex; align-items: center; gap: 8px; }
+.crf-brew { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
+.crf .segmented { overflow-x: auto; }
+.crf .seg { white-space: nowrap; }
+.crf .seg:disabled { opacity: .4; }
+.crf label { margin-bottom: 0; }
+.crf input[type=checkbox] { width: 20px; height: 20px; min-width: 0; min-height: 0; flex: none; margin: 0; }

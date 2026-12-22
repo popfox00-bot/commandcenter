@@ -302,3 +302,48 @@ test('Minecraft → 📖 Wiki: the name maker (styled word by word, previewed, t
   await page.click('.wk-result'); await page.waitForSelector('#wk-chart.wk-here');
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Minecraft → ⌨️ Commands (a named, max-enchanted sword for Java, then Bedrock; a game rule\'s name in each version; saved) and 🔨 Crafting (steps, raw materials, a step ticked; brewing)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/mccommands`); await page.waitForSelector('.cmd-code');
+  await page.locator('.cmd-quick .chip', { hasText: 'Netherite Sword' }).click();
+  await page.fill('.cmd-name input', 'Dragonslayer');
+  await page.getByRole('button', { name: '⬆ All at max' }).click();
+  const cmd = () => page.textContent('.cmd-out .cmd-code');
+  assert.match(await cmd(), /^\/give @p netherite_sword\[custom_name=\{text:"Dragonslayer",color:"gold",italic:false\},enchantments=\{[^}]*sharpness:5[^}]*\}\]$/);
+  assert.ok(!/smite|bane_of_arthropods/.test(await cmd()), 'one of the damage enchantments');
+  await page.getByRole('button', { name: '📋 Copy' }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await cmd());
+  page.once('dialog', (d) => d.accept('Dragonslayer sword'));
+  await page.getByRole('button', { name: '⭐ Save' }).click();
+  // Bedrock: /give, then each /enchant; the name goes in an anvil.
+  await page.getByLabel('Edition and version').selectOption('bedrock');
+  assert.equal(await page.textContent('.cmd-out .cmd-code'), '/give @p netherite_sword 1');
+  assert.match(await page.textContent('.cmd-out'), /\/enchant @p sharpness 5/);
+  assert.match(await page.textContent('.cmd-out'), /anvil/);
+  // Game rules: keep inventory in Java 1.21.11+ and before.
+  await page.getByLabel('Edition and version').selectOption('java');
+  await page.getByRole('tab', { name: '⚙️ Game rules' }).click();
+  await page.getByRole('switch', { name: 'Keep your items when you die' }).check();
+  assert.equal(await page.locator('.cmd-rule').first().locator('code').textContent(), '/gamerule keep_inventory true');
+  await page.getByLabel('Edition and version').selectOption('java-1.21.5');
+  assert.equal(await page.locator('.cmd-rule').first().locator('code').textContent(), '/gamerule keepInventory true');
+  await page.getByRole('tab', { name: '⭐ Saved' }).click();
+  assert.match(await page.textContent('.cmd-saved'), /Dragonslayer sword[\s\S]*custom_name/);
+  // 🔨 Crafting: a beacon: sand smelted to glass, the raw materials, the steps.
+  await page.goto(`${origin}${BASE}#/mccraft`); await page.waitForSelector('.crf-add');
+  while (await page.locator('.crf-want').count()) await page.locator('.crf-want button[aria-label^="Remove"]').first().click();
+  await page.fill('.crf-add .crf-input', 'Beacon'); await page.press('.crf-add .crf-input', 'Enter');
+  assert.deepEqual(await page.$$eval('.crf-raw li', (els) => els.map((l) => l.textContent)), ['Sand5', 'Obsidian3', 'Nether Star1']);
+  assert.match(await page.textContent('.crf-gather'), /1 coal/);
+  assert.deepEqual(await page.$$eval('.crf-step strong', (els) => els.map((s) => s.textContent)), ['🔥 Smelt 5 Sand', '🔨 Craft Beacon ×1']);
+  await page.locator('.crf-step input[type=checkbox]').first().check();
+  assert.ok(await page.locator('.crf-step.done').count());
+  // ⚗️ Brewing: a splash potion of invisibility, longer.
+  await page.getByRole('tab', { name: '⚗️ Brewing' }).click();
+  await page.getByRole('radio', { name: /^Invisibility/ }).click();
+  await page.getByRole('button', { name: '⏱ Longer' }).click(); await page.getByRole('button', { name: '💥 Splash' }).click();
+  assert.deepEqual(await page.$$eval('.crf-brew li strong', (els) => els.map((s) => s.textContent)), ['Nether Wart', 'Golden Carrot', 'Fermented Spider Eye', 'Redstone Dust', 'Gunpowder']);
+  assert.deepEqual(errors, []); await context.close();
+});

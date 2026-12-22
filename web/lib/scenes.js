@@ -34,6 +34,8 @@ export const SCENES = {
   inventory: { tag: 'What you own · Warranties' },
   mcbehavior: { tag: 'Requests for your behavior pack' },
   mcwiki: { tag: 'Formatting codes · Commands · Mobs · Search' },
+  mccommands: { tag: 'Give · Summon · Effects · Game rules' },
+  mccraft: { tag: 'Crafting steps · Raw materials · Brewing' },
   mcpacks: { tag: 'Build packs · Draw your own · Java and Bedrock' },
   events: { tag: 'Tickets · Compare prices across sites' },
   mail: { tag: 'Your Gmail · Read-only' },

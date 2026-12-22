@@ -54,6 +54,7 @@ export const SCENES = {
   sports: { tag: 'Scores · Games today · Your teams' },
   hidden: { tag: 'Locked away, opened with your password' },
   downloads: { tag: 'Video links · Queue · History' },
+  links: { tag: 'Saved links · Views · Favorites' },
   fm: { tag: 'FaceMask · Quick Swap · Characters' },
   vedit: { tag: 'Faces · Fashion · Reverse Fill · Blemish · Text' },
   blemish: { tag: 'Tap or drag to blend away marks' },

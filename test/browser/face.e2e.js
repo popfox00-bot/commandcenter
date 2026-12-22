@@ -934,6 +934,8 @@ test('Vault → 🪄 Editor → 🔤 Text Removal: the text found and listed (re
   await page.waitForSelector('.tx-card', { timeout: 60000 });
   const label = await page.getAttribute('.tx-card', 'aria-label');
   assert.match(label, /SALE/, `read: ${label}`);
+  // (Once the whole photo's been read: the step's Choose.)
+  await page.waitForSelector('text=/found · tap to leave one in/', { timeout: 60000 });
   assert.equal(await page.$eval('.ve-step.now', (e) => e.dataset.step), 'choose');
   // Left in (tapped): then drawn along by hand instead.
   await page.click('.tx-card'); assert.equal(await page.getAttribute('.tx-card', 'aria-pressed'), 'false');

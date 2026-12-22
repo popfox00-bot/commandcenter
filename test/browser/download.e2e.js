@@ -566,3 +566,83 @@ test('downloads: a video too big for the phone to save in one go is saved in par
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Vault → 🔗 Links: links saved (a YouTube video titled and given its cover by YouTube; a page it can\'t read as "Link #2" on its site), opened and counted, ★ favorites first, notes in ⌄ details, kept', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  // (The sites, as they'd answer: YouTube's own oEmbed and thumbnail; the news site lets no other page read it.)
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAIUlEQVR4nGM8oaHBQEvARFPTRy0YtWDUglELRi0YtQAKAPYfATxSDevAAAAAAElFTkSuQmCC', 'base64'); // (a small red picture)
+  await context.route('https://www.youtube.com/oembed**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ title: 'How to Fold a Shirt Fast', author_name: 'Folds' }) }));
+  await context.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: png }));
+  await context.route('https://news.example.org/**', (r) => r.abort());
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE_PATH}#/hidden`);
+  await page.click('#app-host .vault-case[data-app="links"]');
+  await page.waitForSelector('.lk-input');
+  await page.fill('.lk-input', 'https://www.youtube.com/watch?v=abcDEF12345&utm_source=share');
+  await page.getByRole('button', { name: '＋ Add' }).click();
+  await page.waitForSelector('.lk-title >> text=How to Fold a Shirt Fast');
+  assert.match(await page.getAttribute('.lk-item .lk-cover', 'src'), /^data:image\/jpeg/, 'its cover, kept small');
+  await page.fill('.lk-input', 'news.example.org/story-123');
+  await page.getByRole('button', { name: '＋ Add' }).click();
+  await page.waitForSelector('.lk-title >> text=Link #2');
+  await page.waitForFunction(() => [...document.querySelectorAll('.lk-meta')].some((m) => m.textContent === 'news.example.org · 👁 0'));
+  // Opened (here: this browser, chosen in ⚙): counted, and most viewed first.
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
+  await page.click('.lk-settings summary'); await page.getByLabel('🌐 This browser (not private)').check();
+  const titles = () => page.$$eval('.lk-title', (els) => els.map((e) => e.textContent));
+  await page.getByRole('button', { name: /^Open Link #2/ }).click();
+  await page.getByRole('button', { name: /^Open Link #2/ }).click();
+  assert.deepEqual(await page.evaluate(() => window.__opened), ['https://news.example.org/story-123', 'https://news.example.org/story-123']);
+  assert.deepEqual(await titles(), ['Link #2', 'How to Fold a Shirt Fast'], 'most viewed first');
+  assert.match(await page.textContent('.lk-item:first-child .lk-meta'), /👁 2/);
+  // ★ the other: favorites first.
+  await page.getByRole('button', { name: 'Favorite How to Fold a Shirt Fast' }).click();
+  assert.deepEqual(await titles(), ['How to Fold a Shirt Fast', 'Link #2']);
+  // ⌄ Details, hidden until asked: notes, the address, the views.
+  assert.equal(await page.locator('.lk-notes').count(), 0);
+  await page.getByRole('button', { name: 'Show details of Link #2' }).click();
+  await page.fill('.lk-notes', 'the article about tides');
+  assert.match(await page.textContent('.lk-details'), /Opened 2 times/);
+  assert.match(await page.textContent('.lk-details'), /news\.example\.org\/story-123/);
+  await page.waitForTimeout(600);
+  // Kept: after a reload, all as it was (and the search finds the note).
+  await page.reload(); await page.waitForSelector('.lk-title >> text=How to Fold a Shirt Fast');
+  assert.deepEqual(await titles(), ['How to Fold a Shirt Fast', 'Link #2']);
+  await page.fill('.lk-search', 'tides'); assert.deepEqual(await titles(), ['Link #2']);
+  // The default: a private tab in Firefox.
+  await page.context().clearCookies();
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Vault → 🔗 Links → 🖼 links from a screenshot (a notes app: one link wrapped onto the next line, one without https, one cut off): read on the phone, each listed to check, added one by one', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.route(/example\.(com|org|net)/, (r) => r.abort());
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE_PATH}#/links`); await page.waitForSelector('.lk-input');
+  // A screenshot of a note, as a phone shows it.
+  const shot = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(780, 620); const x = c.getContext('2d');
+    x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 780, 620); x.fillStyle = '#1c1c1e'; x.font = '30px sans-serif';
+    const lines = ['Things to watch later', '', 'The tides article: https://www.example.com/', 'articles/2026/tides-and-moons?id=42', '', 'Recipe: recipes.example.org/pasta-night', '', 'Shop: https://shop.example.net/item/9…', '', 'Call mum on Sunday.'];
+    lines.forEach((t, i) => x.fillText(t, 30, 60 + i * 52));
+    return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()));
+  });
+  await page.setInputFiles('#lk-shot-file', { name: 'note.png', mimeType: 'image/png', buffer: Buffer.from(shot) });
+  await page.waitForSelector('.lk-shots-head >> text=/found: check them/', { timeout: 60000 });
+  const found = await page.$$eval('.lk-shot-url', (els) => els.map((e) => e.value));
+  assert.ok(found.includes('https://www.example.com/articles/2026/tides-and-moons?id=42'), `the wrapped link, joined: ${found}`);
+  assert.ok(found.includes('https://recipes.example.org/pasta-night'), `the one without https: ${found}`);
+  assert.ok(found.some((u) => u.startsWith('https://shop.example.net/item/9')), `the cut-off one: ${found}`);
+  assert.equal(found.length, 3, `just the links: ${found}`);
+  assert.match(await page.textContent('.lk-shots'), /Looks cut off/);
+  // The cut-off one left out; the others added, each its own link.
+  const cut = found.findIndex((u) => u.startsWith('https://shop.example.net'));
+  await page.getByRole('checkbox', { name: `Add link ${cut + 1}` }).uncheck();
+  await page.getByRole('button', { name: '＋ Add 2 links' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.lk-item').length === 2);
+  assert.equal(await page.isHidden('.lk-shots'), true);
+  await page.waitForFunction(() => [...document.querySelectorAll('.lk-meta')].every((m) => !m.textContent.startsWith('Finding')));
+  const sites = await page.$$eval('.lk-meta', (els) => els.map((e) => e.textContent.split(' · ')[0]).sort());
+  assert.deepEqual(sites, ['example.com', 'recipes.example.org']);
+  assert.deepEqual(errors, []); await context.close();
+});

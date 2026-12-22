@@ -17,7 +17,7 @@ const STATE = 'cc.desk'; // (session: each monitor's app and category, which mon
  * About how wide each app needs to be to show without squeezing (CSS px); others ~360 (phone-sized): ‹ Apps is big
  * while an app fits its monitor, and ⛶ full screen is picked out when it doesn't.
  */
-export const NEED = { world: 720, gta: 720, worldtrivia: 640, lawschool: 720, garage: 640, draw: 820, files: 760, calendar: 720, minecraft: 620, mapart: 640, mcdesign: 640, tradedesk: 900, inkling: 820, games: 440, socials: 460, privatesocials: 460, fm: 760, refill: 760, fashion: 760, vedit: 760, blemish: 760, textrm: 760, downloads: 520, reader: 640, sports: 620, weather: 560, updates: 620 };
+export const NEED = { world: 720, gta: 720, worldtrivia: 640, lawschool: 720, garage: 640, draw: 820, files: 760, calendar: 720, minecraft: 620, mapart: 640, mcdesign: 640, tradedesk: 900, inkling: 820, games: 440, socials: 460, privatesocials: 460, fm: 760, refill: 760, fashion: 760, vedit: 760, blemish: 760, textrm: 760, downloads: 520, links: 560, reader: 640, sports: 620, weather: 560, updates: 620 };
 /** Apps that live on the desk itself (not on a monitor's apps): each opens on the monitor nearest its object. */
 export const DESK_APPS = { garage: 'keys', parking: 'keys', calculator: 'calc', clock: 'clock', sports: 'phone', weather: 'window', calendar: 'cal' };
 /** The desk object an app (or an Updates tab) belongs to, or ''. */

@@ -268,3 +268,37 @@ test('Minecraft → Behavior Packs: requests written, kept on the phone, copied 
   assert.equal(await page.evaluate(() => localStorage.getItem('cc.suggestions')), null, 'Settings\' suggestions untouched');
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Minecraft → 📖 Wiki: the name maker (styled word by word, previewed, the anvil code for Bedrock and a /give for Java, copied), and the search finds a table row', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/mcwiki`);
+  await page.click('.wk-hero'); await page.waitForSelector('.wk-name');
+  await page.fill('.wk-name', 'Fire Sword');
+  await page.getByRole('tab', { name: 'Each word' }).click();
+  await page.getByRole('button', { name: '↺ Plain' }).click();
+  // "Fire" red and bold; "Sword" gold.
+  await page.locator('.wk-part').nth(1).click();
+  await page.getByRole('button', { name: /^Red §c/ }).click(); await page.getByRole('button', { name: /^Bold §l/ }).click();
+  await page.locator('.wk-part').nth(0).click(); await page.locator('.wk-part').nth(1).click();
+  await page.getByRole('button', { name: /^Gold §6$/ }).click();
+  const codes = () => page.$$eval('.wk-code', (els) => els.map((e) => e.textContent));
+  assert.equal((await codes())[0], '§c§lFire §r§6Sword');
+  assert.match(await page.textContent('.wk-out'), /18\/30 characters/);
+  // The preview: the game's colors, its shadow under them.
+  assert.equal(await page.$eval('.wk-preview .wk-pp', (e) => getComputedStyle(e).color), 'rgb(255, 85, 85)');
+  await page.getByRole('button', { name: 'Copy Paste into an anvil, sign or book' }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '§c§lFire §r§6Sword');
+  // Java: a /give with the name (the anvil there takes no §).
+  await page.getByRole('tab', { name: '☕ Java' }).click();
+  assert.equal((await codes())[0], '/give @p diamond_sword[custom_name=[{text:"",italic:false},{text:"Fire ",color:"red",bold:true},{text:"Sword",color:"gold"}]]');
+  // Kept: there again after a reload.
+  await page.reload(); await page.waitForSelector('.wk-name');
+  assert.equal(await page.inputValue('.wk-name'), 'Fire Sword');
+  // Search: words in any order, to the table row with them.
+  await page.goto(`${origin}${BASE}#/mcwiki`); await page.fill('.wk-search', 'diamond y');
+  await page.waitForSelector('.wk-result');
+  assert.match(await page.textContent('.wk-result'), /Ores.*Diamond/s);
+  await page.click('.wk-result'); await page.waitForSelector('#wk-chart.wk-here');
+  assert.deepEqual(errors, []); await context.close();
+});

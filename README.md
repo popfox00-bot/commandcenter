@@ -2966,6 +2966,40 @@ Bedrock add-on that builds it in your world).
   the grid to change). A block shows tiled 3 × 3 beside the grid. Done gives a PNG kept with the rest (`drawn: true`:
   drawn sharp, its own size, no photo options); **Edit the drawing** opens it again.
 
+### Wiki
+
+**📖 Wiki** (Minecraft → Wiki, `#/mcwiki`) holds the Minecraft Wiki's most useful pages in short. The facts are as
+the wiki (minecraft.fandom.com, CC BY-NC-SA) gives them, written for this app (`web/apps/minecraft/wiki-pages.js`).
+The game's pictures are Mojang's, so they're drawn here instead: color charts, an ore height chart, the brewing flow
+and armor bars. Each page links to its wiki page for the rest, and Java / Bedrock differences are marked.
+
+- **Pages:** Formatting codes, Commands, Game rules, Controls, Enchantments, Status effects, Brewing, Food, Tools &
+  armor, Experience, Ores, Dimensions, Day & night, Structures, Mobs, Villagers, Redstone, Farming.
+- **Search** across every page by words in any order (one- and two-letter words like "y" as whole words). It lists
+  the matching table row and goes to that section.
+
+**Formatting codes first: a name maker.** Choose 🪨 Bedrock or ☕ Java and type a name. Style it whole, word by word
+or letter by letter (tap the parts to pick them). Tap a color (Java's 16; Bedrock adds §g and its material colors, and
+its gray is lighter) and formatting (bold, italic, obfuscated, plus underline and strikethrough in Java). There are
+quick looks too, letter by letter: 🌈 Rainbow, 🔥 Fire, 🌊 Ocean…
+
+The preview shows it as the game does, in a pixel font (Pixelify Sans, OFL, `vendor/pixelify`), with the game's drop
+shadow and obfuscated letters scrambling. Then copy (`wiki-format.js`):
+
+- **Bedrock:** the § codes to paste into an anvil, a sign or a book, with a count against the anvil's 30 characters
+  (codes count). Also a /tellraw.
+- **Java:** its anvil takes no §, so it gives a **/give** command that names the item, italics off. You choose the
+  item and the version: 1.21.5+ uses SNBT text components, 1.20.5–1.21.4 a JSON string. Also a /tellraw, the §
+  codes and a server MOTD line (\u00A7).
+- **& codes**, for server plugins.
+
+The codes are written as short as they can be and right for each edition. A color comes before formatting; in Java,
+formatting is given again after a color, since a color ends it there. §r is added where formatting stops, and spaces
+carry on the style.
+
+Tests: `test/mc-format.test.js` (the codes, outputs, pages and search) and the Wiki browser test in
+`test/browser/mc-packs.e2e.js`.
+
 ### Behavior Packs
 
 **Behavior Packs** (`web/apps/minecraft/behavior.js`, list in `behavior-core.js`) is a text box for what a behavior

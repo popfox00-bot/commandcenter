@@ -52,6 +52,7 @@ export const SCENE_ART = {
   sports: ["trophy", "volleyball", "medal", "goal"],
   hidden: ["lock", "shield", "key-round", "eye-off"],
   downloads: ["download", "film", "link", "music"],
+  links: ["link", "star", "film", "bookmark"],
   fm: ["scan-face", "sparkles", "wand-sparkles", "image"],
   vedit: ["wand-sparkles", "scan-face", "shirt", "paint-bucket"],
   blemish: ["bandage", "sparkles", "eraser", "image"],

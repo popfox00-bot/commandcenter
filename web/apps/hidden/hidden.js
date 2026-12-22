@@ -1,6 +1,6 @@
 // The Vault: reached from Files' ⚙ settings → Admin, behind its own password (web/lib/hidden-lock.js) or Face
 // ID: set the first time, asked for after that. It says "Welcome!" and holds
-// its apps on the shelves of a steel safe (its round door swung open above them): Downloads, the Editor (Faces,
+// its apps on the shelves of a steel safe (its round door swung open above them): Downloads, Links, the Editor (Faces,
 // Fashion, Reverse Fill, Blemish, Text Removal), Saved Files, Private Socials and Reader, each opened straight from here once it's unlocked; under them, recent edits.
 
 import { appIcon } from '../../lib/icon.js';

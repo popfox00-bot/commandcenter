@@ -83,6 +83,7 @@ body[data-scene] { background:
     linear-gradient(90deg, #2d6a4f 0 33.4%, #c98a4b 33.4% 66.7%, #e9f5fb 66.7%); }
 [data-scene="hidden"] { --scene-tint: #343a40; --veil: 20%; --scene-bg: repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 2px, transparent 2px 5px), linear-gradient(180deg, #3a3f46, #1f2227); }
 [data-scene="downloads"] { --scene-tint: #0077b6; --veil: 55%; --scene-bg: repeating-linear-gradient(180deg, transparent 0 18px, rgb(255 255 255 / .08) 18px 22px, transparent 22px 40px), linear-gradient(#212529, #343a40); }
+[data-scene="links"] { --scene-tint: #0f766e; --veil: 55%; --scene-bg: radial-gradient(circle at 20% 20%, rgb(45 212 191 / .25) 0 60px, transparent 61px), linear-gradient(#0f172a, #134e4a); }
 [data-scene="fm"] { --scene-tint: #7b2cbf; --veil: 45%; --scene-bg: repeating-linear-gradient(90deg, #5a189a 0, #7b2cbf 18px, #5a189a 36px); }
 [data-scene="vedit"] { --scene-tint: #7b2cbf; --veil: 45%; --scene-bg: repeating-linear-gradient(90deg, #5a189a 0, #7b2cbf 18px, #5a189a 36px); }
 [data-scene="blemish"] { --scene-tint: #be123c; --veil: 50%; --scene-bg: radial-gradient(circle at 20% 30%, rgb(253 164 175 / .45) 0 50px, transparent 51px), radial-gradient(circle at 75% 65%, rgb(244 63 94 / .25) 0 70px, transparent 71px), linear-gradient(#fff1f2, #ffe4e6); }
@@ -147,6 +148,7 @@ body[data-scene="hidden"] #view-app > .back { color: #e9ecef; }
 [data-scene="sports"] { --ac: #047857; --ac2: #1d4ed8; --ac-hi: #86efac; --scene-tint: #047857; }
 [data-scene="hidden"] { --ac: #334155; --ac2: #6d28d9; --ac-hi: #cbd5e1; --scene-tint: #334155; }
 [data-scene="downloads"] { --ac: #2563eb; --ac2: #0891b2; --ac-hi: #93c5fd; --scene-tint: #2563eb; }
+[data-scene="links"] { --ac: #0f766e; --ac2: #0369a1; --ac-hi: #5eead4; --scene-tint: #0f766e; }
 [data-scene="fm"] { --ac: #9333ea; --ac2: #4f46e5; --ac-hi: #d8b4fe; --scene-tint: #9333ea; }
 [data-scene="vedit"] { --ac: #9333ea; --ac2: #4f46e5; --ac-hi: #d8b4fe; --scene-tint: #9333ea; }
 [data-scene="blemish"] { --ac: #be123c; --ac2: #9f1239; --ac-hi: #fda4af; --scene-tint: #be123c; }

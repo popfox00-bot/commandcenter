@@ -877,6 +877,43 @@ out.json` saves the numbers, `--save <folder>` each swap's result image (to look
 Add a tool: create `web/tools/<id>/<id>.js` exporting `mount(host)` (return an unmount function),
 add it to `web/tools/index.js`, and run `npm run precache`.
 
+## Links (in the Vault)
+
+**🔗 Links** (`web/apps/links/`) keeps links to open again, on this phone only (IndexedDB `links.list`).
+
+- **Adding:** paste one link or several (📋 pastes from the clipboard). Each is cleaned (https added, tracking tags
+  like utm_… and fbclid taken off) and saved once.
+- **Rows:** each link is a compact row, about nine to a phone screen and several columns on a wide one. A row has:
+  - a small cover picture;
+  - its title, in one line;
+  - under it, in small print, its length (▶ 12:34), its site and how many times it's been opened (👁);
+  - ★ and ⌄ beside it.
+- **Titles, lengths and covers** are asked of the link's own site, from the phone (`links-meta.js`):
+  - YouTube: the title from its oEmbed and the cover from its thumbnail. YouTube doesn't share a video's length this
+    way, so there's none.
+  - Vimeo and Dailymotion: the title, length and cover.
+  - TikTok: the title and cover.
+  - A video file: the length and a frame, from its first seconds.
+  - A picture: itself.
+  - Any other page: its own tags (og:title, og:image, video:duration), when the site lets other pages read it.
+  - Whatever can't be had stays "Link #n" on its site, with a colored initial for a cover. Covers are kept small
+    (192 px JPEG) so they show offline.
+- **Opening:** a tap opens a link and counts it. By default it opens in a **private** tab: Firefox's private
+  browsing (`firefox://open-url?url=…&private=true`), or Firefox Focus, which is always private. You choose in ⚙
+  Opening links, or pick "This browser", which isn't private: Safari has no way for an app to open a private tab.
+  If Firefox doesn't open, it says so.
+- **Order:** 👁 Views (most opened first), ⏱ Opened, 🕒 Added or A–Z. ★ favorites are kept at the top, and ★ Only
+  shows just them. Search looks in titles, sites, addresses and notes.
+- **⌄ Details**, hidden until asked:
+  - **notes**, saved as you type;
+  - the title, to change it;
+  - the address and its number (#n);
+  - how many times it was opened, when last, and when added;
+  - buttons: 🌐 Open (not private), 📋 Copy link, ↻ Find details, 0 Reset views and 🗑 Delete.
+
+Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, private opening) and the Links browser test
+in `test/browser/download.e2e.js`.
+
 ## Editor (in the Vault)
 
 **🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with five ways of its own along its
@@ -2562,7 +2599,7 @@ take a soft ring in the app's colour when used; segmented switches with the chos
 Dock; the system font (SF Pro on iPhone) tightened for headings.
 
 Socials keeps its own look. The **Vault** is a steel safe: its round door shut over the password while it's locked,
-swung open once it's unlocked, and its apps (Downloads, the Editor (Faces, Fashion, Reverse Fill, Blemish, Text Removal), Saved Files, Private Socials, Reader: Magic is
+swung open once it's unlocked, and its apps (Downloads, Links, the Editor (Faces, Fashion, Reverse Fill, Blemish, Text Removal), Saved Files, Private Socials, Reader: Magic is
 gone, and its links open the Vault) as cases on lit steel shelves, with recent edits under them.
 
 **Inside the apps** (`lib/emoji-icons.js`, map in `lib/emoji-map.js`): a button, tab, heading, menu item, badge or

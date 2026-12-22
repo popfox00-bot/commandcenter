@@ -213,8 +213,9 @@ test('Make your own → texture packs: named, a new one made and used, switched,
 });
 
 test('Make your own: Pixelize with Mojang\'s colours; a texture pack backed up to Saved Files and restored on another device', async () => {
-  const fake = fakeSavedFiles(); const URL_ = 'https://script.google.com/macros/s/TEST/exec';
-  // (Each device: Saved Files set up, its script stood in for; Mojang's textures as in the other tests.)
+  const fake = fakeSavedFiles({ apart: ['Layout.json'] }); const URL_ = 'https://script.google.com/macros/s/TEST/exec';
+  // (Each device: Saved Files set up, its script stood in for; Mojang's textures as in the other tests. Command
+  // Center's own Layout.json, synced whenever Saved Files is set up, kept apart, so the test sees only its own files.)
   const device = async () => {
     const d = await open(); await fake.route(d.context, URL_);
     await d.page.evaluate((u) => localStorage.setItem('cc.savedFiles', JSON.stringify({ url: u, key: 'k3y' })), URL_);

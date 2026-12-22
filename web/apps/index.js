@@ -94,6 +94,7 @@ export const APPS = [
   // In the Vault (each opened from it).
   { id: 'downloads', name: 'Downloads', icon: '⬇️', tint: 'blue', note: 'Video links · Queue · History', href: '#/downloads', parent: 'hidden', home: false, locked: true, load: () => import('./downloads/downloads.js') },
   { id: 'links', name: 'Links', icon: '🔗', tint: 'blue', note: 'Saved links · Views · Favorites', href: '#/links', parent: 'hidden', home: false, locked: true, load: () => import('./links/links.js') },
+  { id: 'passwords', name: 'Passwords', icon: '🔑', tint: 'amber', note: 'Logins · 2FA codes · Recovery codes', href: '#/passwords', parent: 'hidden', home: false, locked: true, load: () => import('./passwords/passwords.js') },
   // The Editor: Faces (FM), Fashion and Reverse Fill, one app (apps/vedit). Each way keeps its own address; `in`: shown
   // inside the Editor (not a case of its own on the Vault's shelves).
   { id: 'vedit', name: 'Editor', icon: '🪄', tint: 'purple', note: 'Faces · Fashion · Reverse Fill · Blemish · Text', href: '#/vedit', parent: 'hidden', home: false, locked: true, load: () => import('./vedit/vedit.js') },

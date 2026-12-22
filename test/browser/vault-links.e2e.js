@@ -181,10 +181,14 @@ test('Vault → 🔗 Links: folders (tap a checkbox, or ＋ Add folder) and name
   assert.ok(!/pasta|tides|Food|Watch later|example/.test(body), 'encrypted on the Drive');
   // Another device, same Vault password: its own key at first, so it asks for the other device's password once.
   const B = await device();
+  // (Device B keeps a password of its own, under its own key, before it takes the other device's key.)
+  await B.p.evaluate(async (base) => { const st = await import(`${base}apps/passwords/passwords-store.js`); const P = await import(`${base}apps/passwords/passwords-core.js`); await st.saveLocal({ items: [P.newEntry({ title: 'Only on B', password: 'b-secret' })], gone: {}, at: 1 }); }, BASE_PATH);
   await B.p.waitForSelector('text=Links from your other device', { timeout: 15000 });
   await B.p.fill('.lk-other input[type=password]', 'same-pass'); await B.p.getByRole('button', { name: 'Unlock and merge' }).click();
   await B.p.waitForFunction(() => document.querySelectorAll('.lk-item').length === 2);
   assert.equal(await B.p.textContent('.lk-stars .lk-star'), '★WL');
+  // B's own password, re-encrypted with the key it took: still opens.
+  assert.equal(await B.p.evaluate(async (base) => { const st = await import(`${base}apps/passwords/passwords-store.js`); return (await st.loadLocal()).items[0]?.title; }, BASE_PATH), 'Only on B');
   // An edit there (a third link) comes back to the first.
   await B.p.fill('.lk-input', 'https://shop.example.net/item'); await B.p.press('.lk-input', 'Enter');
   await B.p.waitForSelector('.lk-status >> text=/synced/', { timeout: 15000 });
@@ -193,4 +197,60 @@ test('Vault → 🔗 Links: folders (tap a checkbox, or ＋ Add folder) and name
   await page.waitForFunction(() => /All 3/.test(document.querySelector('.lk-filters').textContent), null, { timeout: 15000 });
   assert.deepEqual([...A.errs, ...B.errs], []);
   await A.c.close(); await B.c.close();
+});
+
+test('Vault → 🔑 Passwords: a login (strength, a new password made), two-factor from a secret and from a QR screenshot (its code, right now), recovery codes ticked off, 🛡️ Check; kept encrypted', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.goto(`${origin}${BASE_PATH}#/hidden`); await vaultPassword(page);
+  await page.click('#app-host .vault-case[data-app="passwords"]'); await page.waitForSelector('.pw-bar');
+  // A login, with a weak password: said so; 🎲 a new one.
+  await page.getByRole('button', { name: '＋ Login' }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Bank'); await page.getByLabel('Title', { exact: true }).press('Tab');
+  await page.getByLabel('User name').fill('me@mail.com'); await page.getByLabel('User name').press('Tab');
+  await page.getByLabel('Password for Bank', { exact: true }).fill('password1'); await page.getByLabel('Password for Bank', { exact: true }).press('Tab');
+  assert.match(await page.textContent('.pw-meter'), /Very weak/);
+  await page.getByRole('button', { name: 'Make a new password' }).click();
+  const made = await page.getByLabel('Password for Bank', { exact: true }).inputValue();
+  assert.equal(made.length, 20); assert.match(await page.textContent('.pw-meter'), /Very strong/);
+  // 🔑 copies it.
+  await page.getByRole('button', { name: 'Copy the password for Bank' }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), made);
+  // Two-factor from its secret: the code shown is the code now.
+  await page.getByLabel('Two-factor secret key or setup link').fill('JBSWY3DP EHPK3PXP');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.waitForFunction(() => /^\d{3} \d{3}$/.test(document.querySelector('.pw-row .pw-code')?.textContent ?? ''));
+  const shownCode = (await page.textContent('.pw-row .pw-code')).replace(' ', '');
+  const expect = await page.evaluate(async (base) => { const P = await import(`${base}apps/passwords/passwords-core.js`); const now = Date.now(); return [(await P.totp({ secret: 'JBSWY3DPEHPK3PXP' }, now)).code, (await P.totp({ secret: 'JBSWY3DPEHPK3PXP' }, now - 30000)).code]; }, BASE_PATH);
+  assert.ok(expect.includes(shownCode), `${shownCode} is the code now`);
+  // Recovery codes: kept, one ticked off.
+  await page.locator('.pw-recovery summary').click();
+  await page.getByLabel('Paste recovery codes').fill('aaaa-1111\nbbbb-2222\ncccc-3333');
+  await page.getByRole('button', { name: 'Keep' }).click();
+  assert.match(await page.textContent('.pw-recovery summary'), /3 of 3 left/);
+  await page.getByLabel('Used: aaaa-1111').check();
+  assert.match(await page.textContent('.pw-recovery summary'), /2 of 3 left/);
+  // 📷 A screenshot of a site's QR code: a new entry, named from it.
+  const png = await page.evaluate(async (base) => {
+    const { encode } = await import(`${base}vendor/uqr/uqr.mjs`);
+    const q = encode('otpauth://totp/Acme:me@x.com?secret=GEZDGNBVGY3TQOJQ&issuer=Acme'); const s = 8; const pad = 4; // (a made-up test key: base32 of "1234567890") secret-scan:allow
+    const c = document.createElement('canvas'); c.width = c.height = (q.size + pad * 2) * s; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    q.data.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect((x + pad) * s, (y + pad) * s, s, s); }));
+    return c.toDataURL('image/png').split(',')[1];
+  }, BASE_PATH);
+  await page.locator('.pw-bar input[type=file]').setInputFiles({ name: 'qr.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.waitForSelector('.pw-title >> text=Acme', { timeout: 30000 });
+  assert.equal(await page.locator('.pw-item', { hasText: 'Acme' }).locator('.pw-user').textContent(), 'me@x.com');
+  // 🛡️ Check: no weak or reused passwords; one login without two-factor? (Bank has it.)
+  await page.getByRole('button', { name: 'Check' }).click();
+  assert.match(await page.textContent('.pw-check'), /Weak passwords: 0[\s\S]*Used more than once: 0[\s\S]*Logins without two-factor: 0/);
+  // Kept, encrypted: after a reload, both there; nothing readable stored.
+  await page.waitForTimeout(400);
+  await page.reload(); await page.waitForSelector('.pw-title >> text=Bank');
+  assert.equal(await page.locator('.pw-item').count(), 2);
+  const raw = await page.evaluate(async (base) => { const { idb } = await import(`${base}lib/idb.js`); return JSON.stringify(await idb.get('passwords.enc')); }, BASE_PATH);
+  assert.ok(raw.length > 100 && !/Bank|mail|JBSWY|aaaa|Acme/.test(raw) && !raw.includes(made), 'encrypted');
+  assert.deepEqual(errors, []); await context.close();
 });

@@ -32,6 +32,7 @@ export const SCENE_ART = {
   inventory: ["package", "box", "shield-check", "receipt"],
   mcbehavior: ["pickaxe", "box", "sword", "sparkles"],
   mcwiki: ["book-open", "pickaxe", "type", "search"],
+  passwords: ["key-round", "lock-keyhole", "shield-check", "smartphone"],
   mccommands: ["square-terminal", "sword", "sparkles", "flask-conical"],
   mccraft: ["hammer", "pickaxe", "flame", "flask-round"],
   mcpacks: ["paintbrush", "box", "grid-3x3", "pickaxe"],

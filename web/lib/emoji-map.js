@@ -26,5 +26,5 @@ export const EMOJI_ICONS = {
   "🕐": 'clock', "🏋️": 'dumbbell', "🍲": 'cooking-pot', "🥗": 'salad', "🎮": 'gamepad-2', "🧺": 'shirt', "🌱": 'sprout', "🛍️": 'shopping-bag',
   "🎉": 'party-popper', "🏠": 'house', "🏡": 'house', "🔙": 'arrow-left', "📆": 'calendar', "🔋": 'battery', "📡": 'radio', "🎧": 'headphones',
   "📹": 'video', "🎥": 'video', "📼": 'video', "🏁": 'flag', "🚩": 'flag', "⏰": 'alarm-clock', "🔌": 'plug', "🧹": 'brush',
-  "🪪": 'id-card', "💳": 'credit-card', "💵": 'banknote', "🧰": 'wrench', "🔧": 'wrench', "🔨": 'hammer', "🛠️": 'wrench', "⌨️": 'square-terminal', "🎁": 'gift', "🐾": 'paw-print', "⚗️": 'flask-round', "🥛": 'milk', "⛏️": 'pickaxe', "🧴": 'flask-round', "💥": 'zap', "🎒": 'backpack',
+  "🪪": 'id-card', "💳": 'credit-card', "💵": 'banknote', "🧰": 'wrench', "🔧": 'wrench', "🔨": 'hammer', "🛠️": 'wrench', "⌨️": 'square-terminal', "🎁": 'gift', "🐾": 'paw-print', "⚗️": 'flask-round', "🥛": 'milk', "⛏️": 'pickaxe', "🧴": 'flask-round', "💥": 'zap', "🎒": 'backpack', "🙈": 'eye-off', "👁": 'eye', "🔣": 'hash', "🛡": 'shield',
 };

@@ -954,6 +954,49 @@ links found in text read off a screenshot) and the Links browser tests in `test/
 opening, order, notes, kept encrypted; links from a screenshot; folders and stars, encrypted sync to Saved Files, and
 a second device opening them with the Vault password, its edits coming back).
 
+## Passwords (in the Vault)
+
+**🔑 Passwords** (`web/apps/passwords/`) keeps your logins, two-factor codes and recovery codes, **encrypted** and
+**synced** like Links. Its rules are in `passwords-core.js`.
+
+- **Encrypted and synced** (`passwords-store.js`, on the shared `web/lib/vault-sync.js`, which Links uses too):
+  - Everything is encrypted with the Vault's data key, on the phone (IndexedDB `passwords.enc`) and in Saved Files
+    (`Vault/passwords.ccl`).
+  - Changes sync by themselves and are merged entry by entry.
+  - Another device opens them with the Vault password. When a phone takes another device's key (through Links or
+    Passwords), everything the Vault keeps on it is re-encrypted with that key.
+  - Nothing is ever sent anywhere unencrypted.
+- **Rows:** the site's initial, the title, then 👤 the user name and 🔑 •••• (each a tap to copy) and, with
+  two-factor on, the code now with a ring for its seconds left (a tap copies it).
+  - Copied passwords and codes are cleared from the clipboard after 45 s where the phone allows it.
+- **⌄ Details:**
+  - title, user name, and the password shown or hidden;
+  - 🎲 to make a new password;
+  - its strength (an estimate in bits, with why it's weak: common words, runs, repeats, length);
+  - a warning when the same password is used elsewhere;
+  - the website;
+  - two-factor (see below), recovery codes, notes, ☆ favorite and Delete.
+- **Two-factor codes** (TOTP, RFC 6238; HOTP counters too; SHA-1/256/512, 6 or 8 digits), checked against the
+  RFCs' test vectors. Add them from:
+  - **📷 a photo or screenshot** of the site's QR code, read on the phone with the QR tool's decoder;
+  - its `otpauth://` link;
+  - the secret key itself.
+
+  **📷 Scan 2FA** on the main screen adds an entry straight from a QR code. Google Authenticator's export
+  (`otpauth-migration://`) brings every account in it at once.
+- **Recovery codes:** paste them in, tick them off as you use them, and copy the next unused one. It shows how many
+  are left.
+- **🎲 Generator:** random passwords (8–64 characters, chosen sets, look-alikes left out) or passphrases (3–10 words
+  from the EFF's short word list, CC BY 3.0 US, in `words.js`). Copy one, or start a new login with it. Everything
+  is made with `crypto.getRandomValues`, without bias.
+- **🛡️ Check:** weak passwords, passwords used more than once, logins without two-factor, and entries with few
+  recovery codes left. It runs on the phone.
+
+Tests: `test/passwords.test.js` (RFC 4226/6238 vectors, otpauth and migration parsing, the generator, strength,
+merging, recovery codes) and the Passwords browser test in `test/browser/vault-links.e2e.js` (a login, a new
+password, two-factor from a secret and from a QR screenshot, recovery codes, Check, kept encrypted; and a phone's
+own passwords still opening after it takes another device's key).
+
 ## Editor (in the Vault)
 
 **🪄 Editor** is one app for what's done to people in photos (`web/apps/vedit/`), with five ways of its own along its

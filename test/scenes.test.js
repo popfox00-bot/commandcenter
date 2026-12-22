@@ -15,5 +15,5 @@ test('every app has its scene (Socials and Private Socials keep their own), with
   for (const k of Object.keys(SCENES)) { assert.match(css, new RegExp(`\\[data-scene="${k}"\\]`), `${k}: a backdrop`); assert.ok(SCENES[k].tag.length > 5); }
   assert.equal(sceneKey('updates', '#/updates/sports'), 'sports'); assert.equal(sceneKey('updates', '#/updates/weather'), 'weather'); assert.equal(sceneKey('updates', '#/updates'), 'calendar');
   assert.equal(sceneKey('mapart'), 'minecraft'); assert.equal(sceneKey('socials'), null);
-  assert.ok(!APPS.some((a) => a.id === 'magic'), 'no Magic'); assert.deepEqual(APPS.filter((a) => a.parent === 'hidden').map((a) => a.id).sort(), ['blemish', 'downloads', 'fashion', 'fm', 'links', 'privatesocials', 'reader', 'refill', 'saved', 'textrm', 'vedit']);
+  assert.ok(!APPS.some((a) => a.id === 'magic'), 'no Magic'); assert.deepEqual(APPS.filter((a) => a.parent === 'hidden').map((a) => a.id).sort(), ['blemish', 'downloads', 'fashion', 'fm', 'links', 'passwords', 'privatesocials', 'reader', 'refill', 'saved', 'textrm', 'vedit']);
 });

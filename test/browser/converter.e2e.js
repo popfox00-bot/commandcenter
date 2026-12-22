@@ -96,7 +96,7 @@ test('home screen of apps: Files holds the others; the Vault\'s apps only once i
   await page.click('#app-exit');
   await page.waitForFunction(() => location.hash === '#/hidden');
   await page.waitForSelector('#app-host .vault-case');
-  assert.deepEqual(await page.$$eval('#app-host .vault-case-name', (els) => els.map((e) => e.textContent)), ['Downloads', 'Links', 'Editor', 'Saved Files', 'Private Socials', 'Reader']);
+  assert.deepEqual(await page.$$eval('#app-host .vault-case-name', (els) => els.map((e) => e.textContent)), ['Downloads', 'Links', 'Passwords', 'Editor', 'Saved Files', 'Private Socials', 'Reader']);
   // Locked again: Saved Files asks first too.
   await page.click('button:has-text("Lock")');
   await page.waitForSelector('#view-home:not([hidden])');

@@ -46,3 +46,29 @@ test('opened privately: a Firefox private tab, Firefox Focus, or this browser', 
   assert.equal(openAddress('https://a.com/', 'focus'), 'firefox-focus://open-url?url=https%3A%2F%2Fa.com%2F');
   assert.equal(openAddress('https://a.com/', 'tab'), 'https://a.com/');
 });
+
+import { fixLink, findLinks } from '../web/apps/links/links-ocr.js';
+
+test('links read off a screenshot: misreadings put right, wrapped links joined, bare addresses with a known ending, cut-off ones said', () => {
+  assert.equal(fixLink('http5://www.example.com/a').url, 'https://www.example.com/a');
+  assert.equal(fixLink('htps//example.com').url, 'https://example.com/');
+  assert.equal(fixLink('https:/ /youtu.be/abc123').url, 'https://youtu.be/abc123');
+  assert.equal(fixLink('https://example . com / news / story').url, 'https://example.com/news/story');
+  assert.equal(fixLink('(nytimes.com/2026/12/tides).').url, 'https://nytimes.com/2026/12/tides');
+  assert.equal(fixLink('https://en.wikipedia.org/wiki/Tide_(film).').url, 'https://en.wikipedia.org/wiki/Tide_(film)');
+  assert.equal(fixLink('file.js'), null, 'not a domain ending');
+  assert.equal(fixLink('e.g.'), null);
+  assert.equal(fixLink('example.com/long-path…').truncated, true);
+  const lines = [
+    { text: 'Check this out: https://www.example.com/articles/2026/how-to-', right: 0.97 },
+    { text: 'fold-a-shirt?ref=notes and tell me', right: 0.6 },
+    { text: 'Also youtube.com/watch?v=dQw4w9WgXcQ — and e.g. this file.js', right: 0.8 },
+    { text: 'www.recipes.example.org/pasta', right: 0.5 },
+    { text: 'same again https://www.example.com/articles/2026/how-to-fold-a-shirt?ref=notes', right: 0.9 },
+  ];
+  assert.deepEqual(findLinks(lines).map((l) => l.url), [
+    'https://www.example.com/articles/2026/how-to-fold-a-shirt?ref=notes',
+    'https://youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.recipes.example.org/pasta',
+  ]);
+});

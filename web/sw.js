@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "f0a9944a72ea",
+  "version": "f61fb8bf10f0",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -123,6 +123,7 @@ const PRECACHE = {
     "apps/lawschool/us-states.js",
     "apps/links/links-core.js",
     "apps/links/links-meta.js",
+    "apps/links/links-ocr.js",
     "apps/links/links.css",
     "apps/links/links.js",
     "apps/mail/mail-core.js",
@@ -714,8 +715,9 @@ const PRECACHE = {
     "apps/lawschool/us-states.js": "de468018b3cd",
     "apps/links/links-core.js": "5c129f339e9b",
     "apps/links/links-meta.js": "c4abd85412c8",
-    "apps/links/links.css": "6ffd4b468e5c",
-    "apps/links/links.js": "f0b253545f85",
+    "apps/links/links-ocr.js": "73ff77a8da9c",
+    "apps/links/links.css": "d36cfcf47b6b",
+    "apps/links/links.js": "0ce168a71e3a",
     "apps/mail/mail-core.js": "f9706079121e",
     "apps/mail/mail.css": "562450828dfe",
     "apps/mail/mail.js": "a0b65c70f3bd",
@@ -1187,7 +1189,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "26efac624bff",
-    "version.js": "2061d0a9af9d"
+    "version.js": "c5712692d852"
   },
   "lazy": {
     "version": "a3513d30d414",

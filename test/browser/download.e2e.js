@@ -613,3 +613,36 @@ test('Vault → 🔗 Links: links saved (a YouTube video titled and given its co
   await page.context().clearCookies();
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Vault → 🔗 Links → 🖼 links from a screenshot (a notes app: one link wrapped onto the next line, one without https, one cut off): read on the phone, each listed to check, added one by one', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.route(/example\.(com|org|net)/, (r) => r.abort());
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE_PATH}#/links`); await page.waitForSelector('.lk-input');
+  // A screenshot of a note, as a phone shows it.
+  const shot = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(780, 620); const x = c.getContext('2d');
+    x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 780, 620); x.fillStyle = '#1c1c1e'; x.font = '30px sans-serif';
+    const lines = ['Things to watch later', '', 'The tides article: https://www.example.com/', 'articles/2026/tides-and-moons?id=42', '', 'Recipe: recipes.example.org/pasta-night', '', 'Shop: https://shop.example.net/item/9…', '', 'Call mum on Sunday.'];
+    lines.forEach((t, i) => x.fillText(t, 30, 60 + i * 52));
+    return Array.from(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()));
+  });
+  await page.setInputFiles('#lk-shot-file', { name: 'note.png', mimeType: 'image/png', buffer: Buffer.from(shot) });
+  await page.waitForSelector('.lk-shots-head >> text=/found: check them/', { timeout: 60000 });
+  const found = await page.$$eval('.lk-shot-url', (els) => els.map((e) => e.value));
+  assert.ok(found.includes('https://www.example.com/articles/2026/tides-and-moons?id=42'), `the wrapped link, joined: ${found}`);
+  assert.ok(found.includes('https://recipes.example.org/pasta-night'), `the one without https: ${found}`);
+  assert.ok(found.some((u) => u.startsWith('https://shop.example.net/item/9')), `the cut-off one: ${found}`);
+  assert.equal(found.length, 3, `just the links: ${found}`);
+  assert.match(await page.textContent('.lk-shots'), /Looks cut off/);
+  // The cut-off one left out; the others added, each its own link.
+  const cut = found.findIndex((u) => u.startsWith('https://shop.example.net'));
+  await page.getByRole('checkbox', { name: `Add link ${cut + 1}` }).uncheck();
+  await page.getByRole('button', { name: '＋ Add 2 links' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.lk-item').length === 2);
+  assert.equal(await page.isHidden('.lk-shots'), true);
+  await page.waitForFunction(() => [...document.querySelectorAll('.lk-meta')].every((m) => !m.textContent.startsWith('Finding')));
+  const sites = await page.$$eval('.lk-meta', (els) => els.map((e) => e.textContent.split(' · ')[0]).sort());
+  assert.deepEqual(sites, ['example.com', 'recipes.example.org']);
+  assert.deepEqual(errors, []); await context.close();
+});

@@ -31,13 +31,15 @@ export function mount(host) {
   const addForm = el('form', { class: 'lk-add', novalidate: true, onsubmit: (e) => { e.preventDefault(); add(input.value); } },
     input,
     el('button', { type: 'button', class: 'btn', 'aria-label': 'Paste', title: 'Paste', text: '📋', onclick: async () => { try { const t = await navigator.clipboard.readText(); if (t) add(t); } catch { input.focus(); tell('Paste it into the box (long-press, Paste).'); } } }),
+    shotBtn(),
     el('button', { type: 'submit', class: 'btn primary', text: '＋ Add' }));
   const search = el('input', { type: 'search', class: 'lk-search', placeholder: 'Search', 'aria-label': 'Search links', oninput: () => { q = search.value; draw(); } });
   const bar = el('div', { class: 'lk-bar' });
   const status = el('p', { class: 'lk-status small muted', 'aria-live': 'polite' });
   const listEl = el('div', { class: 'lk-list' });
+  const shotsEl = el('section', { class: 'lk-shots', hidden: true, 'aria-label': 'Links in your screenshots' });
   const settings = el('details', { class: 'lk-settings' });
-  root.append(addForm, bar, status, listEl, settings);
+  root.append(addForm, shotsEl, bar, status, listEl, settings);
 
   function tell(t) { note = t; status.textContent = t || summary(); }
   const summary = () => (loaded ? `${list.length} link${list.length === 1 ? '' : 's'}${list.some((l) => l.fav) ? ` · ${list.filter((l) => l.fav).length} ★` : ''}` : 'Loading…');
@@ -86,6 +88,63 @@ export function mount(host) {
       setTimeout(() => { if (alive && document.visibilityState === 'visible' && Date.now() - at < 4000) tell(`It didn't open? ${how === 'focus' ? 'Firefox Focus' : 'Firefox'} may not be on this phone: install it, or choose how links open below (⚙).`); }, 1800);
     }
     draw();
+  }
+
+  // ---------- links from screenshots ----------
+
+  /** 🖼: screenshots picked (several at once), each read on the phone for the links in it (links-ocr.js). */
+  function shotBtn() {
+    const file = el('input', { type: 'file', accept: 'image/*', multiple: true, class: 'visually-hidden', id: 'lk-shot-file' });
+    file.addEventListener('change', () => { const files = [...file.files]; file.value = ''; if (files.length) fromShots(files); });
+    return el('span', { class: 'lk-shot' }, el('label', { class: 'btn', for: 'lk-shot-file', title: 'Links from screenshots', 'aria-label': 'Links from screenshots', text: '🖼' }), file);
+  }
+
+  /** @type {{ url: string, crop: string, truncated: boolean, keep: boolean, shot: number }[]} */ let shot = [];
+  let shotState = null; // { done, total } while reading
+  async function fromShots(files) {
+    shot = []; shotState = { done: 0, total: files.length }; drawShots();
+    try {
+      const { readScreenshot, findLinks } = await import('./links-ocr.js');
+      for (const [i, f] of files.entries()) {
+        let r = null; try { r = await readScreenshot(f); } catch { r = null; }
+        shotState.done++;
+        if (r) for (const l of findLinks(r.lines)) {
+          if (shot.some((x) => x.url === l.url)) continue;
+          shot.push({ url: l.url, truncated: l.truncated, keep: !list.some((x) => x.url === l.url), shot: i + 1, crop: cropOf(r.canvas, r.lines[l.line]?.box) });
+        }
+        if (alive) drawShots();
+      }
+    } catch (e) { tell(`Couldn't read the screenshots: ${e.message}`); }
+    shotState = null; if (alive) drawShots();
+  }
+  /** The line a link was found on, cut out of the screenshot (a little room around it), small. */
+  function cropOf(c, b) {
+    if (!b) return '';
+    const pad = Math.round((b.y1 - b.y0) * 0.4); const x0 = Math.max(0, b.x0 - pad); const y0 = Math.max(0, b.y0 - pad); const w = Math.min(c.width, b.x1 + pad) - x0; const h = Math.min(c.height, b.y1 + pad) - y0;
+    const k = Math.min(1, 480 / w); const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * k)); o.height = Math.max(1, Math.round(h * k));
+    o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return o.toDataURL('image/jpeg', 0.8);
+  }
+  function drawShots() {
+    shotsEl.hidden = !shotState && !shot.length;
+    if (shotsEl.hidden) { shotsEl.replaceChildren(); return; }
+    const n = shot.filter((x) => x.keep).length;
+    const head = shotState ? `Reading screenshot ${Math.min(shotState.done + 1, shotState.total)} of ${shotState.total}… (on this phone)` : shot.length ? `${shot.length} link${shot.length === 1 ? '' : 's'} found: check them, then add` : 'No links found in the screenshot. A link needs its whole address showing (site.com/…).';
+    shotsEl.replaceChildren(
+      el('div', { class: 'lk-shots-head' }, el('strong', { text: '🖼 Links in your screenshots' }), el('span', { class: 'small muted', text: head })),
+      ...shot.map((x, i) => {
+        const had = list.some((l) => l.url === x.url);
+        const field = el('input', { class: 'lk-shot-url', value: x.url, 'aria-label': `Link ${i + 1} found`, spellcheck: 'false', autocomplete: 'off', onchange: () => { x.url = field.value.trim(); } });
+        return el('div', { class: `lk-shot-row${x.keep ? '' : ' off'}` },
+          el('label', { class: 'lk-shot-pick' }, el('input', { type: 'checkbox', checked: x.keep, 'aria-label': `Add link ${i + 1}`, onchange: (e) => { x.keep = e.target.checked; drawShots(); } })),
+          el('div', { class: 'lk-shot-body' },
+            x.crop ? el('img', { class: 'lk-shot-crop', src: x.crop, alt: `Where it was found in screenshot ${x.shot}` }) : null,
+            field,
+            had || x.truncated ? el('span', { class: 'small lk-shot-flag', text: [had ? 'Already saved' : '', x.truncated ? 'Looks cut off in the screenshot (…): finish it before adding' : ''].filter(Boolean).join(' · ') }) : null));
+      }),
+      el('div', { class: 'row' },
+        el('button', { type: 'button', class: 'btn primary', text: n ? `＋ Add ${n} link${n === 1 ? '' : 's'}` : '＋ Add', disabled: !n || !!shotState, onclick: () => { const urls = shot.filter((x) => x.keep).map((x) => x.url); shot = []; drawShots(); add(urls.map((u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`)).join('\n')); } }),
+        el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: () => { shot = []; shotState = null; drawShots(); } })));
   }
 
   // ---------- the list ----------
@@ -161,5 +220,5 @@ export function mount(host) {
 
   draw();
   idb.get(KEY).then((v) => { if (!alive) return; list = Array.isArray(v) ? v : []; loaded = true; draw(); for (const l of list) if (l.looking) { delete l.looking; } });
-  return () => { alive = false; };
+  return () => { alive = false; import('./links-ocr.js').then((m) => m.stopReading()).catch(() => {}); };
 }

@@ -1,6 +1,7 @@
 /* 🔗 Links: compact rows (as many on screen as fit), several across on a wide screen. */
 .lk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.lk-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+.lk-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; }
+.lk-shot { display: contents; }
 .lk-input, .lk-search { font: inherit; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); min-width: 0; }
 .lk-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; }
 .lk-sorts .seg { min-height: 34px; padding: 0 8px; font-size: .78rem; white-space: nowrap; }
@@ -42,3 +43,13 @@
   .lk-open { min-height: 44px; }
 }
 .lk-fav.on svg { fill: #f5b301; }
+/* 🖼 Links found in screenshots, to check before adding. */
+.lk-shots { display: grid; gap: 6px; padding: 10px; border-radius: 14px; border: 1px solid var(--ac, var(--accent)); background: var(--surface); }
+.lk-shots-head { display: grid; gap: 2px; }
+.lk-shot-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--border); }
+.lk-shot-row.off { opacity: .55; }
+.lk-shot-pick input { width: 20px; height: 20px; margin: 4px 0 0; }
+.lk-shot-body { display: grid; gap: 4px; min-width: 0; }
+.lk-shot-crop { max-width: 100%; max-height: 44px; object-fit: contain; object-position: left; border-radius: 6px; background: #000; }
+.lk-shot-url { font: inherit; font-size: .84rem; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--idle-bg); color: var(--text); min-width: 0; }
+.lk-shot-flag { color: #b45309; }

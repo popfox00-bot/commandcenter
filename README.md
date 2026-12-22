@@ -883,6 +883,19 @@ add it to `web/tools/index.js`, and run `npm run precache`.
 
 - **Adding:** paste one link or several (📋 pastes from the clipboard). Each is cleaned (https added, tracking tags
   like utm_… and fbclid taken off) and saved once.
+- **🖼 Links from screenshots:** pick one or more screenshots (an address bar, a page, a notes app, a message).
+  Each is read on the phone (Tesseract, bundled, offline: `links-ocr.js`), and every full link in it is found and
+  listed to check before adding. Each is shown with the line of the screenshot it was found on, a box to correct it,
+  and a tick to leave it out. ＋ Add then adds each as a link of its own. Reading links is hard, so:
+  - a link that wraps onto the next line is joined up again (its rest has no spaces and looks like an address's:
+    slashes, ?, =, -, letters mixed with digits);
+  - spaces read into it around its dots and slashes are taken out;
+  - misread beginnings ("http5://", "htps//", "https:/ /", "hxxps") are put right;
+  - an address without https:// counts when it ends in a known domain ending (site.com/…), so "e.g." or "file.js"
+    don't;
+  - brackets and sentence ends after it are dropped (one the link opened itself, as in Name_(band), stays);
+  - a link the screenshot cut short ("…") is said to look cut off;
+  - one already saved is said to be.
 - **Rows:** each link is a compact row, about nine to a phone screen and several columns on a wide one. A row has:
   - a small cover picture;
   - its title, in one line;
@@ -911,8 +924,9 @@ add it to `web/tools/index.js`, and run `npm run precache`.
   - how many times it was opened, when last, and when added;
   - buttons: 🌐 Open (not private), 📋 Copy link, ↻ Find details, 0 Reset views and 🗑 Delete.
 
-Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, private opening) and the Links browser test
-in `test/browser/download.e2e.js`.
+Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, private opening; links found in text read off
+a screenshot) and the Links browser tests in `test/browser/download.e2e.js` (saving, opening, order, notes; links
+from a screenshot of a note, one wrapped, one without https, one cut off).
 
 ## Editor (in the Vault)
 

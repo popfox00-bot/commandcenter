@@ -950,7 +950,7 @@ add it to `web/tools/index.js`, and run `npm run precache`.
   addresses and notes.
 
 Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, browsers and Private mode, stars from titles, initials, merging, the Vault key;
-links found in text read off a screenshot) and the Links browser tests in `test/browser/download.e2e.js` (saving,
+links found in text read off a screenshot) and the Links browser tests in `test/browser/vault-links.e2e.js` (saving,
 opening, order, notes, kept encrypted; links from a screenshot; folders and stars, encrypted sync to Saved Files, and
 a second device opening them with the Vault password, its edits coming back).
 

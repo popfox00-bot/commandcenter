@@ -879,54 +879,72 @@ add it to `web/tools/index.js`, and run `npm run precache`.
 
 ## Links (in the Vault)
 
-**🔗 Links** (`web/apps/links/`) keeps links to open again, on this phone only (IndexedDB `links.list`).
+**🔗 Links** (`web/apps/links/`) keeps links to open again, **encrypted** and **synced** to your other devices.
 
-- **Adding:** paste one link or several (📋 pastes from the clipboard). Each is cleaned (https added, tracking tags
-  like utm_… and fbclid taken off) and saved once.
-- **🖼 Links from screenshots:** pick one or more screenshots (an address bar, a page, a notes app, a message).
-  Each is read on the phone (Tesseract, bundled, offline: `links-ocr.js`), and every full link in it is found and
-  listed to check before adding. Each is shown with the line of the screenshot it was found on, a box to correct it,
-  and a tick to leave it out. ＋ Add then adds each as a link of its own. Reading links is hard, so:
-  - a link that wraps onto the next line is joined up again (its rest has no spaces and looks like an address's:
-    slashes, ?, =, -, letters mixed with digits);
-  - spaces read into it around its dots and slashes are taken out;
-  - misread beginnings ("http5://", "htps//", "https:/ /", "hxxps") are put right;
-  - an address without https:// counts when it ends in a known domain ending (site.com/…), so "e.g." or "file.js"
-    don't;
-  - brackets and sentence ends after it are dropped (one the link opened itself, as in Name_(band), stays);
-  - a link the screenshot cut short ("…") is said to look cut off;
-  - one already saved is said to be.
-- **Rows:** each link is a compact row, about nine to a phone screen and several columns on a wide one. A row has:
-  - a small cover picture;
-  - its title, in one line;
-  - under it, in small print, its length (▶ 12:34), its site and how many times it's been opened (👁);
-  - ★ and ⌄ beside it.
-- **Titles, lengths and covers** are asked of the link's own site, from the phone (`links-meta.js`):
-  - YouTube: the title from its oEmbed and the cover from its thumbnail. YouTube doesn't share a video's length this
-    way, so there's none.
-  - Vimeo and Dailymotion: the title, length and cover.
-  - TikTok: the title and cover.
-  - A video file: the length and a frame, from its first seconds.
-  - A picture: itself.
-  - Any other page: its own tags (og:title, og:image, video:duration), when the site lets other pages read it.
-  - Whatever can't be had stays "Link #n" on its site, with a colored initial for a cover. Covers are kept small
-    (192 px JPEG) so they show offline.
-- **Opening:** a tap opens a link and counts it. By default it opens in a **private** tab: Firefox's private
-  browsing (`firefox://open-url?url=…&private=true`), or Firefox Focus, which is always private. You choose in ⚙
-  Opening links, or pick "This browser", which isn't private: Safari has no way for an app to open a private tab.
-  If Firefox doesn't open, it says so.
-- **Order:** 👁 Views (most opened first), ⏱ Opened, 🕒 Added or A–Z. ★ favorites are kept at the top, and ★ Only
-  shows just them. Search looks in titles, sites, addresses and notes.
+- **Encrypted with the Vault** (`web/lib/vault-key.js`, `links-store.js`):
+  - The Vault has a data key, a random AES-256-GCM key. It's never stored as it is: it's locked with a key made
+    from the Vault's password (PBKDF2-SHA-256, 310,000 rounds) and, where the Vault's Face ID passkey can keep a
+    secret, by Face ID too.
+  - The key opens when the Vault opens (the lock's hooks in `hidden-lock.js`), stays open in that tab while the
+    Vault is open, and is forgotten when it's locked.
+  - Links keeps everything with it, encrypted: links, notes, covers, folders and stars, on the phone (IndexedDB
+    `links.enc`). The old unencrypted list is brought in and removed the first time.
+  - A Face ID set up before this can't give the key, so Links asks for the Vault password once. Vault → 🔑 Let
+    Face ID open Links too then makes it keep the key.
+- **Synced to Saved Files** (your Drive, `Vault/links.ccl`), by itself:
+  - A sync runs after each change, when Links opens, when you're back online, and every minute while it's open.
+  - The file holds the links encrypted, plus the data key locked with the Vault's password. Any device of yours
+    opens it with that password: the first time, it asks for the Vault password used on the other device, then
+    uses the same key.
+  - Copies from two devices are merged link by link (`mergeStates`): each as it was last edited, deletions kept.
+  - Drive only ever holds encrypted data. The data key there is only as strong as the Vault password, so a long
+    one is better.
+- **Adding:** paste a link (or several) into the box and it's added: no button (Enter works too, and so does a
+  whole link typed). 📋 pastes from the clipboard. 🖼 finds links in screenshots, read on the phone (Tesseract,
+  offline: `links-ocr.js`):
+  - each link found is listed to check, with the line of the screenshot it was on, a box to correct it and a tick;
+  - a link wrapped onto the next line is joined again;
+  - misreadings are put right ("http5://", spaces around dots and slashes);
+  - bare addresses count only with a known domain ending;
+  - cut-off links ("…") and ones already saved are flagged.
+- **Rows:** compact, about nine to a phone screen. A row has:
+  - a small cover, or a colored initial;
+  - the title, with its **stars** as colored badges of their initials (★WL);
+  - in small print, the length, the site and the views (👁);
+  - ★ to make it a favorite, and ⌄.
+
+  Covers, titles and lengths come from the link's own site (`links-meta.js`):
+  - YouTube: oEmbed title and thumbnail (YouTube doesn't share a video's length this way).
+  - Vimeo and Dailymotion: title, length and cover.
+  - TikTok: title and cover.
+  - Video files: length and a frame. Pictures: themselves.
+  - Other pages: their og: tags, when the site allows it.
+- **Folders and stars:**
+  - Folders sort links; a link can be in several.
+  - Stars are named tags (Watch later, Funny…), each with a color.
+  - Above the list, chips show All, ★ Favorites, each folder (and No folder) and each star, with counts.
+  - A link added while one is showing goes in it.
 - **⌄ Details**, hidden until asked:
-  - **notes**, saved as you type;
-  - the title, to change it;
-  - the address and its number (#n);
-  - how many times it was opened, when last, and when added;
-  - buttons: 🌐 Open (not private), 📋 Copy link, ↻ Find details, 0 Reset views and 🗑 Delete.
+  - notes (saved as you type);
+  - **Folders**: a checkbox each, and ＋ Add folder;
+  - **Stars**: a dropdown with a checkbox each, and ＋ New star;
+  - the title to edit, the address (#n), and views and dates;
+  - **Open in** any browser, once;
+  - Copy, Find details, Reset views and Delete.
+- **Opening:** a tap opens the link in the default browser and counts the view. Choices:
+  - 🔒 Firefox private tab (the default) and 🔒 Firefox Focus;
+  - Safari (`x-safari-https://`), Chrome (`googlechromes://`), Brave (`brave://open-url`), Edge, or this
+    browser. These aren't private: no app can open them in private browsing.
+  - If the browser isn't installed, it says so.
+- **⚙ Settings:** the default browser; folders and stars (rename, recolor a star, delete); and the encryption and
+  sync status, with ☁ Sync now.
+- **Order and search:** 👁 Views, ⏱ Opened, 🕒 Added or A–Z, favorites first. Search looks in titles, sites,
+  addresses and notes.
 
-Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, private opening; links found in text read off
-a screenshot) and the Links browser tests in `test/browser/download.e2e.js` (saving, opening, order, notes; links
-from a screenshot of a note, one wrapped, one without https, one cut off).
+Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, browsers, initials, merging, the Vault key;
+links found in text read off a screenshot) and the Links browser tests in `test/browser/download.e2e.js` (saving,
+opening, order, notes, kept encrypted; links from a screenshot; folders and stars, encrypted sync to Saved Files, and
+a second device opening them with the Vault password, its edits coming back).
 
 ## Editor (in the Vault)
 

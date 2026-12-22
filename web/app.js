@@ -405,7 +405,7 @@ $('#home-admin').addEventListener('click', async () => {
     el('div', { class: 'admin-row' }, pw, el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', text: '✕', onclick: () => dlg.close() })),
     err,
     el('div', { class: 'row wrap' }, el('button', { type: 'submit', class: 'btn primary', text: 'Open' }),
-      pk.hasPasskey('hidden') ? el('button', { type: 'button', class: 'btn', text: '🔓 Use Face ID', onclick: async () => { err.textContent = ''; const r = await pk.usePasskey('hidden'); if (r.ok) { lock.openWithPasskey(); into(); } else err.textContent = r.reason; } }) : null)));
+      pk.hasPasskey('hidden') ? el('button', { type: 'button', class: 'btn', text: '🔓 Use Face ID', onclick: async () => { err.textContent = ''; const r = await pk.usePasskey('hidden'); if (r.ok) { lock.openWithPasskey(r.secret); into(); } else err.textContent = r.reason; } }) : null)));
   dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal(); pw.focus();
 });
 

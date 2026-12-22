@@ -72,3 +72,52 @@ test('links read off a screenshot: misreadings put right, wrapped links joined, 
     'https://www.recipes.example.org/pasta',
   ]);
 });
+
+import { mergeStates, initialsOf, BROWSERS, newTag } from '../web/apps/links/links-core.js';
+
+test('two devices\' links merged: each link as last edited, deletions kept (unless edited after), a deleted folder taken off its links', () => {
+  const L = (id, edited, extra = {}) => ({ id, n: 1, url: `https://${id}.com`, title: id, added: 1, edited, folders: [], stars: [], ...extra });
+  const a = { links: [L('x', 5, { title: 'x new', folders: ['f1'] }), L('y', 2)], folders: [{ id: 'f1', name: 'Food', edited: 1 }], stars: [], gone: {}, at: 5 };
+  const b = { links: [L('x', 3, { title: 'x old' }), L('z', 4)], folders: [], stars: [{ id: 's1', name: 'Later', color: '#f00', edited: 2 }], gone: { y: 3 }, at: 6 };
+  const m = mergeStates(a, b);
+  assert.deepEqual(m.links.map((l) => l.id).sort(), ['x', 'z'], 'y deleted on b after its last edit');
+  assert.equal(m.links.find((l) => l.id === 'x').title, 'x new');
+  assert.equal(m.stars.length, 1); assert.equal(m.at, 6);
+  const m2 = mergeStates(m, { gone: { f1: 9 } });
+  assert.deepEqual(m2.links.find((l) => l.id === 'x').folders, [], 'the deleted folder taken off');
+  assert.equal(m2.folders.length, 0);
+});
+
+test('stars\' initials; the browsers (private ones marked); new tags', () => {
+  assert.equal(initialsOf('Watch later'), 'WL'); assert.equal(initialsOf('funny'), 'FU'); assert.equal(initialsOf(''), '?');
+  assert.deepEqual(BROWSERS.filter((b) => b[2]).map((b) => b[0]), ['firefox', 'focus']);
+  assert.equal(openAddress('https://a.com/x?y=1', 'safari'), 'x-safari-https://a.com/x?y=1');
+  assert.equal(openAddress('https://a.com/x', 'chrome'), 'googlechromes://a.com/x');
+  assert.equal(openAddress('https://a.com/x', 'brave'), 'brave://open-url?url=https%3A%2F%2Fa.com%2Fx');
+  assert.equal(openAddress('https://a.com/x', 'edge'), 'microsoft-edge-https://a.com/x');
+  const t = newTag('  Food  ', []); assert.equal(t.name, 'Food'); assert.match(t.id, /^t/);
+});
+
+test('the Vault key: made with the password, opened again only with it; what\'s sealed opens only with it; adopted from another device', async () => {
+  const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+  globalThis.localStorage = mem(); globalThis.sessionStorage = mem();
+  const vk = await import('../web/lib/vault-key.js');
+  assert.equal(await vk.unlockWithPassword('pw-1'), true); assert.equal(vk.isUnlocked(), true);
+  const box = await vk.seal({ hi: 'there' });
+  assert.ok(!JSON.stringify(box).includes('there'));
+  vk.forget(); assert.equal(vk.isUnlocked(), false);
+  await assert.rejects(vk.open(box));
+  assert.equal(await vk.unlockWithPassword('wrong'), false);
+  assert.equal(await vk.unlockWithPassword('pw-1'), true);
+  assert.deepEqual(await vk.open(box), { hi: 'there' });
+  // Another device's key (wrapped with its password) taken by this one.
+  const wrap = JSON.parse(localStorage.getItem('cc.vault.keywrap'));
+  const raw = await vk.unwrap(wrap, 'pw-1'); assert.ok(raw);
+  assert.equal(await vk.unwrap(wrap, 'nope'), null);
+  globalThis.localStorage = mem(); globalThis.sessionStorage = mem();
+  await vk.unlockWithPassword('other-pw');
+  await vk.adopt(raw, 'other-pw');
+  assert.deepEqual(await vk.open(box), { hi: 'there' }, 'opens what the first device sealed');
+  vk.forget(); assert.equal(await vk.unlockWithPassword('other-pw'), true);
+  assert.deepEqual(await vk.open(box), { hi: 'there' });
+});

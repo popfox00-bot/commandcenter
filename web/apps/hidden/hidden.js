@@ -9,7 +9,8 @@ import { childrenOf } from '../index.js';
 import { recentIn } from '../../lib/home-extras.js';
 import { hasPassword, isOpen, setPassword, tryPassword, waitLeft, lock, openWithPasskey } from '../../lib/hidden-lock.js';
 import { bgSetting, showBg, loadBg } from '../../lib/bg-image.js';
-import { passkeysSupported, deviceCanPasskey, hasPasskey, createPasskey, usePasskey, removePasskey } from '../../lib/passkey.js';
+import { passkeysSupported, deviceCanPasskey, hasPasskey, passkeyOf, createPasskey, usePasskey, removePasskey } from '../../lib/passkey.js';
+import { secret as vaultSecret, isUnlocked as vaultKeyOpen } from '../../lib/vault-key.js';
 
 css(new URL('./hidden.css', import.meta.url));
 
@@ -67,15 +68,20 @@ export function mount(host) {
 
   // (Face ID (a passkey) to open it, as well as the password: set up or turned off here, once it's open.)
   function faceIdSetting() {
-    const box = el('div', { class: 'hid-faceid' });
+    const box = el('div', { class: 'hid-faceid' }); let msg = '';
     const drawIt = async () => {
       if (!passkeysSupported()) { box.replaceChildren(); return; }
-      const on = hasPasskey('hidden'); const note = el('p', { class: 'small muted', 'aria-live': 'polite' });
+      const on = hasPasskey('hidden'); const note = el('p', { class: 'small muted', 'aria-live': 'polite', text: msg }); msg = '';
       box.replaceChildren(el('p', { class: 'small' }, el('strong', { text: 'Face ID ' }), on ? 'is on: it opens the Vault as well as your password.' : 'can open the Vault as well as your password (a passkey, kept in your phone\'s passwords).'),
         el('button', { type: 'button', class: 'btn', text: on ? 'Turn off Face ID' : 'Set up Face ID', onclick: async () => {
           if (on) { removePasskey('hidden'); drawIt(); return; }
-          try { await createPasskey('hidden', 'Vault'); drawIt(); } catch (e) { note.textContent = e?.name === 'NotAllowedError' ? 'Cancelled.' : e.message; }
-        } }), note);
+          // (It keeps the Vault's data key too, where it can, so Face ID alone opens the Links kept encrypted.)
+          try { const r = await createPasskey('hidden', 'Vault', { secret: vaultSecret() }); if (vaultSecret() && !r.prf) msg = 'Face ID is on. This phone\'s passkeys can\'t keep a secret, so Links asks for the Vault password once after a Face ID unlock.'; drawIt(); } catch (e) { note.textContent = e?.name === 'NotAllowedError' ? 'Cancelled.' : e.message; }
+        } }),
+        // (Set up before Links was encrypted: made again, so it keeps the data key too.)
+        on && !passkeyOf('hidden')?.wrapped && vaultKeyOpen() ? el('button', { type: 'button', class: 'btn', text: '🔑 Let Face ID open Links too', onclick: async () => {
+          try { const r = await createPasskey('hidden', 'Vault', { secret: vaultSecret() }); msg = r.prf ? 'Done: Face ID now opens your Links as well.' : 'This phone\'s passkeys can\'t keep a secret: Links will ask for the Vault password once after a Face ID unlock.'; drawIt(); } catch (e) { note.textContent = e?.name === 'NotAllowedError' ? 'Cancelled.' : e.message; }
+        } }) : null, note);
       if (!on && !(await deviceCanPasskey())) note.textContent = 'This device may not have Face ID or a fingerprint for passkeys.';
     };
     drawIt(); return box;
@@ -108,7 +114,7 @@ export function mount(host) {
     if (!first && hasPasskey('hidden')) {
       form.append(el('button', { type: 'button', class: 'btn block hid-faceid-btn', text: '🔓 Use Face ID', onclick: async () => {
         const r = await usePasskey('hidden');
-        if (r.ok) { openWithPasskey(); welcome(); } else note.textContent = r.reason;
+        if (r.ok) { openWithPasskey(r.secret); welcome(); } else note.textContent = r.reason;
       } }));
     }
     // (Locked: the safe shut, its door in front.)

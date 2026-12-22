@@ -158,7 +158,7 @@ async function unlocked(appId, row) {
     const box = el('form', { class: 'asst-lock', 'aria-label': 'Vault password', onsubmit: async (e) => { e.preventDefault(); const wait = lock.waitLeft(); if (wait) { note.textContent = `Too many tries: wait ${wait} s.`; return; } if (await lock.tryPassword(pw.value)) { box.remove(); resolve(true); } else { note.textContent = 'That\'s not it.'; pw.select(); } } },
       el('p', { class: 'small', text: `🔐 ${app.name} is in the Vault: its password first.` }), pw,
       el('div', { class: 'row wrap' }, el('button', { type: 'submit', class: 'btn primary small-btn', text: 'Unlock' }),
-        pk.hasPasskey('hidden') ? el('button', { type: 'button', class: 'btn small-btn', text: '🔓 Use Face ID', onclick: async () => { const r = await pk.usePasskey('hidden'); if (r.ok) { lock.openWithPasskey(); box.remove(); resolve(true); } else note.textContent = r.reason; } }) : null,
+        pk.hasPasskey('hidden') ? el('button', { type: 'button', class: 'btn small-btn', text: '🔓 Use Face ID', onclick: async () => { const r = await pk.usePasskey('hidden'); if (r.ok) { lock.openWithPasskey(r.secret); box.remove(); resolve(true); } else note.textContent = r.reason; } }) : null,
         el('button', { type: 'button', class: 'btn small-btn ghost', text: 'Cancel', onclick: () => { box.remove(); reject(new Error('Not unlocked.')); } })), note);
     row.append(box); pw.focus();
   });

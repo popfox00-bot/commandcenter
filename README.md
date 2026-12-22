@@ -922,26 +922,34 @@ add it to `web/tools/index.js`, and run `npm run precache`.
 - **Folders and stars:**
   - Folders sort links; a link can be in several.
   - Stars are named tags (Watch later, Funny…), each with a color.
+  - **Stars from titles:** when a link's title is found, typed or pasted, each star whose name is in it (whole words,
+    any case) is put on the link. A new star goes on the links already titled with it. A star taken off a link by hand
+    isn't put back.
   - Above the list, chips show All, ★ Favorites, each folder (and No folder) and each star, with counts.
   - A link added while one is showing goes in it.
 - **⌄ Details**, hidden until asked:
   - notes (saved as you type);
   - **Folders**: a checkbox each, and ＋ Add folder;
   - **Stars**: a dropdown with a checkbox each, and ＋ New star;
-  - the title to edit, the address (#n), and views and dates;
+  - the title to edit, or 📋 to paste it from the clipboard; the address (#n), and views and dates;
   - **Open in** any browser, once;
   - Copy, Find details, Reset views and Delete.
-- **Opening:** a tap opens the link in the default browser and counts the view. Choices:
-  - 🔒 Firefox private tab (the default) and 🔒 Firefox Focus;
-  - Safari (`x-safari-https://`), Chrome (`googlechromes://`), Brave (`brave://open-url`), Edge, or this
-    browser. These aren't private: no app can open them in private browsing.
-  - If the browser isn't installed, it says so.
+- **Opening:** a tap opens the link in the browser chosen in ⚙ Settings, and counts the view. The choices are Firefox,
+  Firefox Focus, Safari (`x-safari-https://`), Chrome (`googlechromes://`), Brave (`brave://open-url`), Edge, or this
+  browser. If that browser isn't installed, Links says so.
+- **🔒 Private mode:** one switch in ⚙ Settings, on by default, for whichever browser is chosen.
+  - Firefox and Brave are asked for a private tab by their link (`&private=true`).
+  - Firefox Focus is always private.
+  - Safari, Chrome and Edge can't be asked by another app, so Settings shows the one step in that browser that makes
+    links from other apps open privately. For Chrome that's "Ask to Open Links from Other Apps in Incognito"; for
+    Safari and Edge it's leaving them in a private tab.
+  - This browser (Command Center's own) can't open private tabs, and Settings says so.
 - **⚙ Settings:** the default browser; folders and stars (rename, recolor a star, delete); and the encryption and
   sync status, with ☁ Sync now.
 - **Order and search:** 👁 Views, ⏱ Opened, 🕒 Added or A–Z, favorites first. Search looks in titles, sites,
   addresses and notes.
 
-Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, browsers, initials, merging, the Vault key;
+Tests: `test/links.test.js` (cleaning, kinds, numbering, lengths, order, browsers and Private mode, stars from titles, initials, merging, the Vault key;
 links found in text read off a screenshot) and the Links browser tests in `test/browser/download.e2e.js` (saving,
 opening, order, notes, kept encrypted; links from a screenshot; folders and stars, encrypted sync to Saved Files, and
 a second device opening them with the Vault password, its edits coming back).

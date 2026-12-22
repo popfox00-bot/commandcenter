@@ -42,7 +42,7 @@ test('the list in order: favorites first, then most viewed; or added, opened, Aâ
 });
 
 test('opened privately: a Firefox private tab, Firefox Focus, or this browser', () => {
-  assert.equal(openAddress('https://a.com/x?y=1', 'firefox'), 'firefox://open-url?url=https%3A%2F%2Fa.com%2Fx%3Fy%3D1&private=true');
+  assert.equal(openAddress('https://a.com/x?y=1', 'firefox', true), 'firefox://open-url?url=https%3A%2F%2Fa.com%2Fx%3Fy%3D1&private=true');
   assert.equal(openAddress('https://a.com/', 'focus'), 'firefox-focus://open-url?url=https%3A%2F%2Fa.com%2F');
   assert.equal(openAddress('https://a.com/', 'tab'), 'https://a.com/');
 });
@@ -73,7 +73,7 @@ test('links read off a screenshot: misreadings put right, wrapped links joined, 
   ]);
 });
 
-import { mergeStates, initialsOf, BROWSERS, newTag } from '../web/apps/links/links-core.js';
+import { mergeStates, initialsOf, BROWSERS, newTag, starsInTitle, browserPrefs } from '../web/apps/links/links-core.js';
 
 test('two devices\' links merged: each link as last edited, deletions kept (unless edited after), a deleted folder taken off its links', () => {
   const L = (id, edited, extra = {}) => ({ id, n: 1, url: `https://${id}.com`, title: id, added: 1, edited, folders: [], stars: [], ...extra });
@@ -90,7 +90,13 @@ test('two devices\' links merged: each link as last edited, deletions kept (unle
 
 test('stars\' initials; the browsers (private ones marked); new tags', () => {
   assert.equal(initialsOf('Watch later'), 'WL'); assert.equal(initialsOf('funny'), 'FU'); assert.equal(initialsOf(''), '?');
-  assert.deepEqual(BROWSERS.filter((b) => b[2]).map((b) => b[0]), ['firefox', 'focus']);
+  assert.deepEqual(BROWSERS.filter((b) => b.private === 'link').map((b) => b.id), ['firefox', 'brave'], 'asked for a private tab by their link');
+  assert.equal(openAddress('https://a.com/x', 'firefox'), 'firefox://open-url?url=https%3A%2F%2Fa.com%2Fx', 'not private when Private is off');
+  assert.equal(openAddress('https://a.com/x', 'brave', true), 'brave://open-url?url=https%3A%2F%2Fa.com%2Fx&private=true');
+  assert.ok(BROWSERS.filter((b) => b.private === 'setting').every((b) => b.how), 'each other browser says how to make it private');
+  assert.deepEqual(browserPrefs({ how: 'firefox' }), { how: 'firefox', private: true }, 'before: Firefox was private');
+  assert.deepEqual(browserPrefs({ how: 'tab' }), { how: 'tab', private: false });
+  assert.deepEqual(browserPrefs({ how: 'chrome', private: true }), { how: 'chrome', private: true });
   assert.equal(openAddress('https://a.com/x?y=1', 'safari'), 'x-safari-https://a.com/x?y=1');
   assert.equal(openAddress('https://a.com/x', 'chrome'), 'googlechromes://a.com/x');
   assert.equal(openAddress('https://a.com/x', 'brave'), 'brave://open-url?url=https%3A%2F%2Fa.com%2Fx');
@@ -120,4 +126,11 @@ test('the Vault key: made with the password, opened again only with it; what\'s 
   assert.deepEqual(await vk.open(box), { hi: 'there' }, 'opens what the first device sealed');
   vk.forget(); assert.equal(await vk.unlockWithPassword('other-pw'), true);
   assert.deepEqual(await vk.open(box), { hi: 'there' });
+});
+
+test('stars whose names are in a title: whole words, any case, not ones taken off by hand', () => {
+  const stars = [{ id: 'a', name: 'Watch later' }, { id: 'b', name: 'Cat' }, { id: 'c', name: 'NBA' }];
+  assert.deepEqual(starsInTitle('Funny CAT videos â€” nba highlights', stars), ['b', 'c']);
+  assert.deepEqual(starsInTitle('Category: watch-later picks', stars), ['a'], '"Cat" not in "Category"; dashes as spaces');
+  assert.deepEqual(starsInTitle('Cat and NBA', stars, ['b'], ['c']), [], 'had already, or taken off');
 });

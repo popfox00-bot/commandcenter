@@ -89,29 +89,53 @@ export function ordered(list, { sort = 'views', favsFirst = true, q = '', onlyFa
 }
 
 /**
- * The browsers a link can be opened in: [id, name, private]. Firefox's private tab and Firefox Focus are private; the
- * others open a normal tab (no app can open Safari, Chrome or Brave in private browsing).
+ * The browsers a link can be opened in: { id, name, private } where private says what the Private setting does there:
+ * 'link' (its link opens a private tab: Firefox, Brave), 'always' (Firefox Focus keeps nothing), or 'setting' (no app
+ * can ask it for a private tab: the browser's own setting does it, `how` says which).
  */
 export const BROWSERS = [
-  ['firefox', 'Firefox (private tab)', true],
-  ['focus', 'Firefox Focus (always private)', true],
-  ['safari', 'Safari', false],
-  ['chrome', 'Chrome', false],
-  ['brave', 'Brave', false],
-  ['edge', 'Edge', false],
-  ['tab', 'This browser', false],
+  { id: 'firefox', name: 'Firefox', private: 'link' },
+  { id: 'focus', name: 'Firefox Focus', private: 'always' },
+  { id: 'safari', name: 'Safari', private: 'setting', how: 'Leave Safari in Private Browsing (Safari → Tabs → Private): links from other apps then open as private tabs.' },
+  { id: 'chrome', name: 'Chrome', private: 'setting', how: 'In Chrome: Settings → Privacy and Security → turn on "Ask to Open Links from Other Apps in Incognito". Chrome then offers Incognito for each link.' },
+  { id: 'brave', name: 'Brave', private: 'link' },
+  { id: 'edge', name: 'Edge', private: 'setting', how: 'Leave Edge in an InPrivate tab: links from other apps then open InPrivate.' },
+  { id: 'tab', name: 'This browser', private: 'setting', how: 'Command Center\'s own browser can\'t be asked for a private tab: choose another browser for private links.' },
 ];
+export const browserOf = (id) => BROWSERS.find((b) => b.id === id) ?? BROWSERS[0];
 
-/** The address to go to, to open `url` in a browser (BROWSERS): its app's own link scheme, or the link itself. */
-export function openAddress(url, how) {
-  const rest = url.replace(/^https?:\/\//i, ''); const secure = /^https:/i.test(url);
-  if (how === 'firefox') return `firefox://open-url?url=${encodeURIComponent(url)}&private=true`;
+/** Old saved choices ('firefox' was private, 'tab' wasn't) as { how, private }. */
+export function browserPrefs(p = {}) {
+  const how = BROWSERS.some((b) => b.id === p.how) ? p.how : 'firefox';
+  return { how, private: typeof p.private === 'boolean' ? p.private : !(p.how === 'tab') };
+}
+
+/**
+ * The address to go to, to open `url` in a browser (BROWSERS): its app's own link scheme (asking for a private tab where
+ * it can be asked, when `priv`), or the link itself.
+ */
+export function openAddress(url, how, priv = false) {
+  const rest = url.replace(/^https?:\/\//i, ''); const secure = /^https:/i.test(url); const p = priv ? '&private=true' : '';
+  if (how === 'firefox') return `firefox://open-url?url=${encodeURIComponent(url)}${p}`;
   if (how === 'focus') return `firefox-focus://open-url?url=${encodeURIComponent(url)}`;
   if (how === 'safari') return `x-safari-${secure ? 'https' : 'http'}://${rest}`;
   if (how === 'chrome') return `${secure ? 'googlechromes' : 'googlechrome'}://${rest}`;
-  if (how === 'brave') return `brave://open-url?url=${encodeURIComponent(url)}`;
+  if (how === 'brave') return `brave://open-url?url=${encodeURIComponent(url)}${p}`;
   if (how === 'edge') return `microsoft-edge-${secure ? 'https' : 'http'}://${rest}`;
   return url;
+}
+
+/**
+ * The stars whose names are in a title (whole words, any case), left out those taken off this link by hand
+ * (`l.unstarred`): the ids to add.
+ */
+export function starsInTitle(title, stars, have = [], unstarred = []) {
+  const t = ` ${String(title ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+  return stars.filter((s) => {
+    if (have.includes(s.id) || unstarred.includes(s.id)) return false;
+    const n = String(s.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    return n && t.includes(` ${n} `);
+  }).map((s) => s.id);
 }
 
 /** Initials for a name (a star's or a folder's): "Watch later" WL, "Funny" FU, at most 2. */

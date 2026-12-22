@@ -595,6 +595,7 @@ test('Vault → 🔗 Links: links saved (a YouTube video titled and given its co
   // Opened (here: this browser, chosen in ⚙): counted, and most viewed first.
   await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
   await page.getByRole('button', { name: 'Links settings' }).click(); await page.getByLabel('🌐 This browser').check();
+  assert.match(await page.textContent('.lk-priv-note'), /can't be asked for a private tab/, 'Private mode on: this browser can\'t, and says so');
   await page.getByRole('button', { name: '‹ Links' }).click();
   const titles = () => page.$$eval('.lk-title', (els) => els.map((e) => e.textContent));
   await page.getByRole('button', { name: /^Open Link #2/ }).click();
@@ -691,6 +692,23 @@ test('Vault → 🔗 Links: folders (tap a checkbox, or ＋ Add folder) and name
   await page.locator('.lk-filters .chip', { hasText: '📁 Food 2' }).click();
   await page.locator('.lk-filters .chip', { hasText: 'Watch later 1' }).click();
   assert.equal(await page.locator('.lk-item').count(), 1);
+  // 📋 Paste a title: a star's name in it, that star put on (and Private mode: Brave's private link).
+  await A.c.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('.lk-filters .chip', { hasText: 'All' }).click();
+  if (!(await page.getByRole('button', { name: 'Paste a title for link #2' }).count())) await page.getByRole('button', { name: 'Show details of Link #2' }).click();
+  await page.evaluate(() => navigator.clipboard.writeText('Tides explained — watch later'));
+  await page.getByRole('button', { name: 'Paste a title for link #2' }).click();
+  await page.waitForSelector('.lk-title >> text=Tides explained — watch later');
+  assert.match(await page.textContent('.lk-status'), /starred: Watch later/);
+  assert.equal(await page.locator('[data-id] .lk-title-row .lk-star', { hasText: '★WL' }).count(), 2, 'both now starred');
+  await page.getByRole('button', { name: 'Links settings' }).click();
+  await page.getByLabel('🦁 Brave').check();
+  assert.equal(await page.getByRole('switch', { name: 'Private mode' }).isChecked(), true, 'private by default');
+  assert.match(await page.textContent('.lk-priv-note'), /private Brave tab/);
+  await page.getByLabel('🟡 Chrome').check();
+  assert.match(await page.textContent('.lk-priv-note'), /Incognito/);
+  await page.getByLabel('🦁 Brave').check();
+  await page.getByRole('button', { name: '‹ Links' }).click();
   // Synced: one file in Saved Files' Vault folder, with nothing readable in it.
   await page.waitForTimeout(2500); await page.waitForSelector('.lk-status >> text=/synced/', { timeout: 15000 });
   const file = drive.files.find((f) => f.name === 'links.ccl');

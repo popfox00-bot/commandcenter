@@ -10,7 +10,7 @@
 // the default browser, folders and stars, and the encryption and sync.
 
 import { css, el } from '../../lib/dom.js';
-import { linksIn, newLink, ordered, formatDuration, openAddress, siteOf, BROWSERS, initialsOf, STAR_COLORS, newTag, normalState } from './links-core.js';
+import { linksIn, newLink, ordered, formatDuration, openAddress, siteOf, BROWSERS, browserOf, browserPrefs, starsInTitle, initialsOf, STAR_COLORS, newTag, normalState } from './links-core.js';
 import * as store from './links-store.js';
 
 css(new URL('./links.css', import.meta.url));
@@ -18,7 +18,7 @@ css(new URL('./links.css', import.meta.url));
 const PREFS = 'cc.links.prefs';
 const SORTS = [['views', '👁 Views'], ['last', '⏱ Opened'], ['recent', '🕒 Added'], ['az', 'A–Z']];
 const ICON = { firefox: '🦊', focus: '🕶', safari: '🧭', chrome: '🟡', brave: '🦁', edge: '🌊', tab: '🌐' };
-const loadPrefs = () => { try { return { how: 'firefox', sort: 'views', ...JSON.parse(localStorage.getItem(PREFS) ?? '{}') }; } catch { return { how: 'firefox', sort: 'views' }; } };
+const loadPrefs = () => { let p = {}; try { p = JSON.parse(localStorage.getItem(PREFS) ?? '{}') ?? {}; } catch { p = {}; } return { sort: 'views', ...p, ...browserPrefs(p) }; };
 
 export function mount(host) {
   /** @type {import('./links-core.js').State} */ let st = normalState(null);
@@ -27,7 +27,7 @@ export function mount(host) {
   let phase = 'loading';   // loading | locked | ready
   let view = 'list';       // list | settings
   let sync = { state: 'idle', remote: null, at: store.lastSynced(), err: '' }; // idle | syncing | synced | offline | off | error | other-key
-  const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ how: prefs.how, sort: prefs.sort })); } catch { /* private window */ } };
+  const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ how: prefs.how, private: prefs.private, sort: prefs.sort })); } catch { /* private window */ } };
 
   // ---------- keeping ----------
   let saving = Promise.resolve(); let syncTimer = 0;
@@ -74,13 +74,30 @@ export function mount(host) {
   const settingsEl = el('section', { class: 'lk-settings-page', 'aria-label': 'Links settings' });
   const lockedEl = el('section', { class: 'lk-locked' });
 
-  function tell(t) { note = t; drawStatus(); }
+  let noteTimer0 = 0;
+  /** A message in the status line, for a few seconds (then the count and sync again). */
+  function tell(t) { note = t; drawStatus(); clearTimeout(noteTimer0); if (t && !t.includes('Finding')) noteTimer0 = setTimeout(() => { if (note === t) { note = ''; drawStatus(); } }, 6000); }
   function drawStatus() {
     const n = st.links.length;
     const syncText = { off: 'kept on this phone (connect Saved Files in Settings to sync)', offline: 'offline: syncs when back online', syncing: '☁ syncing…', synced: `☁ synced${sync.at ? ` ${ago(sync.at)}` : ''}`, error: `☁ not synced: ${sync.err}`, 'other-key': '☁ another device\'s links: unlock below', idle: '' }[sync.state] ?? '';
     status.textContent = note || (phase === 'ready' ? [`${n} link${n === 1 ? '' : 's'}`, '🔒 encrypted', syncText].filter(Boolean).join(' · ') : '');
   }
   const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : new Date(t).toLocaleDateString(); };
+
+  // ---------- stars from titles ----------
+  /** A star's name in the link's title: that star put on it (unless taken off by hand). → how many added. */
+  function autoStar(l) {
+    const add = starsInTitle(l.title, st.stars, l.stars ?? [], l.unstarred ?? []);
+    if (add.length) l.stars = [...(l.stars ?? []), ...add];
+    return add.length;
+  }
+  /** A new star put on the links whose titles name it. → how many. */
+  function starTitled(s) {
+    let n = 0; for (const l of st.links) if (starsInTitle(l.title, [s], l.stars ?? [], l.unstarred ?? []).length) { l.stars = [...(l.stars ?? []), s.id]; l.edited = Date.now(); n++; }
+    return n;
+  }
+  /** The title set (typed, pasted, or found): its stars. */
+  function setTitle(l, t) { l.title = t || `Link #${l.n}`; l.titled = true; const n = autoStar(l); save(l); return n; }
 
   // ---------- adding ----------
   function add(text) {
@@ -105,7 +122,7 @@ export function mount(host) {
     try {
       const { linkDetails } = await import('./links-meta.js');
       const d = await linkDetails(l.url);
-      if (d.title && (!l.titled || again)) { l.title = d.title; l.titled = true; }
+      if (d.title && (!l.titled || again)) { l.title = d.title; l.titled = true; autoStar(l); }
       if (d.duration) l.duration = d.duration;
       if (d.cover) l.cover = d.cover;
       if (again) tell(d.title || d.cover || d.duration ? `Updated ${l.title}.` : `Nothing more could be found about ${l.title}: its site doesn't share it.`);
@@ -117,12 +134,12 @@ export function mount(host) {
   // ---------- opening ----------
   function openLink(l, how = prefs.how) {
     l.opens = (l.opens ?? 0) + 1; l.lastOpened = Date.now(); save(l);
-    const to = openAddress(l.url, how);
+    const to = openAddress(l.url, how, prefs.private);
     if (how === 'tab') window.open(to, '_blank', 'noopener,noreferrer');
     else {
       location.href = to;
       // (Still here a moment later: that browser isn't on this phone.)
-      const at = Date.now(); const name = BROWSERS.find((b) => b[0] === how)?.[1].replace(/ \(.*/, '') ?? 'That browser';
+      const at = Date.now(); const name = browserOf(how).name;
       setTimeout(() => { if (alive && document.visibilityState === 'visible' && Date.now() - at < 4000) tell(`It didn't open? ${name} may not be on this phone: install it, or choose another browser in ⚙ Settings.`); }, 1800);
     }
     drawList();
@@ -222,7 +239,16 @@ export function mount(host) {
     let noteTimer = 0;
     const notes = el('textarea', { class: 'lk-notes', rows: '2', placeholder: 'Notes', 'aria-label': `Notes for ${l.title}`, oninput: () => { l.notes = notes.value; clearTimeout(noteTimer); noteTimer = setTimeout(() => save(l), 500); } });
     notes.value = l.notes ?? '';
-    const title = el('input', { class: 'lk-title-edit', value: l.title, 'aria-label': `Title of link #${l.n}`, onchange: () => { l.title = title.value.trim() || `Link #${l.n}`; l.titled = true; save(l); drawList(); } });
+    const titled = (n) => { if (n) tell(`Starred from its title: ${starsOf(l).map((x) => x.name).join(', ')}.`); drawList(); };
+    const title = el('input', { class: 'lk-title-edit', value: l.title, 'aria-label': `Title of link #${l.n}`, onchange: () => titled(setTitle(l, title.value.trim())) });
+    // (📋 the title from the clipboard, as a link is pasted.)
+    const pasteTitle = el('button', { type: 'button', class: 'btn lk-paste-title', 'aria-label': `Paste a title for link #${l.n}`, title: 'Paste the title', text: '📋', onclick: async () => {
+      let t = ''; try { t = (await navigator.clipboard.readText()).replace(/\s+/g, ' ').trim().slice(0, 200); } catch { title.focus(); title.select(); tell('Paste it into the title box (long-press, Paste).'); return; }
+      if (!t) { tell('The clipboard is empty.'); return; }
+      if (/^\S+$/.test(t) && linksIn(t).length) { tell('That\'s a link, not a title.'); return; }
+      title.value = t; const n = setTitle(l, t); drawList();
+      tell(n ? `Title pasted, and starred: ${starsOf(l).map((x) => x.name).join(', ')}.` : 'Title pasted.');
+    } });
     // Folders: a checkbox each (in it or not), and + Add folder.
     const folderRow = el('div', { class: 'lk-folders', role: 'group', 'aria-label': `Folders for ${l.title}` },
       el('span', { class: 'small muted', text: '📁 Folders' }),
@@ -234,20 +260,21 @@ export function mount(host) {
     const dd = el('details', { class: 'lk-dd' },
       el('summary', { class: 'chip', 'aria-label': `Stars for ${l.title}` }, mine.length ? el('span', { class: 'lk-stars' }, ...mine.map(badge)) : el('span', { text: '★ Add stars' }), el('span', { 'aria-hidden': 'true', text: ' ▾' })),
       el('div', { class: 'lk-dd-menu', role: 'group', 'aria-label': 'Stars' },
-        ...st.stars.map((s) => { const on = (l.stars ?? []).includes(s.id); return el('label', { class: 'lk-dd-item' }, el('input', { type: 'checkbox', checked: on, onchange: (e) => { l.stars = e.target.checked ? [...(l.stars ?? []), s.id] : (l.stars ?? []).filter((x) => x !== s.id); save(l); keepOpen(l); } }), badge(s), el('span', { text: s.name })); }),
+        ...st.stars.map((s) => { const on = (l.stars ?? []).includes(s.id); return el('label', { class: 'lk-dd-item' }, el('input', { type: 'checkbox', checked: on, onchange: (e) => { const on2 = e.target.checked; l.stars = on2 ? [...(l.stars ?? []), s.id] : (l.stars ?? []).filter((x) => x !== s.id); l.unstarred = on2 ? (l.unstarred ?? []).filter((x) => x !== s.id) : [...new Set([...(l.unstarred ?? []), s.id])]; save(l); keepOpen(l); } }), badge(s), el('span', { text: s.name })); }),
         st.stars.length ? null : el('p', { class: 'small muted', text: 'No stars yet: name one below.' })));
     const menu = dd.querySelector('.lk-dd-menu');
-    const newStar = el('button', { type: 'button', class: 'chip', text: '＋ New star', onclick: () => newStar.replaceWith(nameBox('Star name (e.g. Watch later)', (name) => { const s = newTag(name, st.stars, { color: STAR_COLORS[st.stars.length % STAR_COLORS.length], edited: Date.now() }); st.stars.push(s); l.stars = [...(l.stars ?? []), s.id]; save(l, s); keepOpen(l); drawFilters(); })) });
+    const newStar = el('button', { type: 'button', class: 'chip', text: '＋ New star', onclick: () => newStar.replaceWith(nameBox('Star name (e.g. Watch later)', (name) => { const s = newTag(name, st.stars, { color: STAR_COLORS[st.stars.length % STAR_COLORS.length], edited: Date.now() }); st.stars.push(s); l.stars = [...(l.stars ?? []), s.id]; const n = starTitled(s); save(l, s); if (n) tell(`★ ${s.name} also put on ${n} other link${n === 1 ? '' : 's'} with it in the title.`); drawList(); keepOpen(l); drawFilters(); })) });
     menu.append(newStar);
     return el('div', { class: 'lk-details' },
       notes,
       folderRow,
       el('div', { class: 'lk-starrow' }, el('span', { class: 'small muted', text: '★ Stars' }), dd),
-      el('label', { class: 'lk-field small' }, el('span', { class: 'muted', text: 'Title' }), title),
+      el('div', { class: 'lk-field lk-title-field small' }, el('span', { class: 'muted', text: 'Title' }), title, pasteTitle),
       el('div', { class: 'lk-url small' }, el('span', { class: 'muted', text: `#${l.n} · ` }), el('span', { class: 'lk-addr', text: l.url })),
       el('div', { class: 'lk-facts small muted' }, el('span', { text: `👁 Opened ${l.opens ?? 0} time${l.opens === 1 ? '' : 's'}` }), el('span', { text: `Last: ${when(l.lastOpened)}` }), el('span', { text: `Added: ${when(l.added)}` })),
       el('div', { class: 'lk-openin' }, el('span', { class: 'small muted', text: 'Open in' }),
-        el('div', { class: 'chips' }, ...BROWSERS.map(([id, name, priv]) => el('button', { type: 'button', class: `chip${id === prefs.how ? ' active' : ''}`, title: priv ? 'Private' : 'Not private', text: `${ICON[id]} ${name.replace(/ \(.*/, '')}${priv ? ' 🔒' : ''}`, onclick: () => openLink(l, id) })))),
+        el('div', { class: 'chips' }, ...BROWSERS.map((b) => el('button', { type: 'button', class: `chip${b.id === prefs.how ? ' active' : ''}`, 'aria-label': `Open in ${b.name}${prefs.private ? ' (private)' : ''}`, text: `${ICON[b.id]} ${b.name}`, onclick: () => openLink(l, b.id) }))),
+        el('span', { class: 'small muted', text: prefs.private ? '🔒 Private' : 'Not private' })),
       el('div', { class: 'chips' },
         el('button', { type: 'button', class: 'chip', text: '📋 Copy link', onclick: async () => { try { await navigator.clipboard.writeText(l.url); tell('Link copied.'); } catch { tell('Couldn\'t copy: select the address above.'); } } }),
         el('button', { type: 'button', class: 'chip', text: '↻ Find details', onclick: () => lookUp(l, true) }),
@@ -279,6 +306,15 @@ export function mount(host) {
   }
 
   // ---------- settings ----------
+  /** What Private mode does in the chosen browser. */
+  function privateNote() {
+    const b = browserOf(prefs.how);
+    if (b.private === 'always') return el('p', { class: 'small lk-priv-note', text: '🕶 Firefox Focus is always private: it keeps no history, whether Private mode is on or not.' });
+    if (!prefs.private) return el('p', { class: 'small muted lk-priv-note', text: `Off: links open in a normal ${b.name} tab.` });
+    if (b.private === 'link') return el('p', { class: 'small lk-priv-note', text: `🔒 On: each link opens in a private ${b.name} tab, nothing kept in its history.` });
+    return el('p', { class: 'small lk-priv-note warn', text: `🔒 On, with one step in ${b.name}: other apps can't ask it for a private tab, so: ${b.how}` });
+  }
+
   function drawSettings() {
     const rowEdit = (items, kind) => items.map((t) => {
       const name = el('input', { class: 'lk-newname', value: t.name, 'aria-label': `${kind} name`, maxlength: '40', onchange: () => { t.name = name.value.trim() || t.name; save(t); drawFilters(); } });
@@ -295,14 +331,18 @@ export function mount(host) {
         } }));
     });
     const addF = el('button', { type: 'button', class: 'chip', text: '＋ Add folder', onclick: () => addF.replaceWith(nameBox('Folder name', (name) => { const f = newTag(name, st.folders, { edited: Date.now() }); st.folders.push(f); save(f); drawSettings(); drawFilters(); })) });
-    const addS = el('button', { type: 'button', class: 'chip', text: '＋ New star', onclick: () => addS.replaceWith(nameBox('Star name', (name) => { const s = newTag(name, st.stars, { color: STAR_COLORS[st.stars.length % STAR_COLORS.length], edited: Date.now() }); st.stars.push(s); save(s); drawSettings(); drawFilters(); })) });
+    const addS = el('button', { type: 'button', class: 'chip', text: '＋ New star', onclick: () => addS.replaceWith(nameBox('Star name', (name) => { const s = newTag(name, st.stars, { color: STAR_COLORS[st.stars.length % STAR_COLORS.length], edited: Date.now() }); st.stars.push(s); const n = starTitled(s); save(s); tell(n ? `★ ${s.name} put on ${n} link${n === 1 ? '' : 's'} with it in the title.` : ''); drawSettings(); drawFilters(); })) });
     const syncLine = { off: 'Saved Files isn\'t connected: your links are kept (encrypted) on this phone only. Connect it in Settings → Saved Files to have them on your other devices.', offline: 'Offline: changes sync when you\'re back online.', syncing: 'Syncing…', synced: `Synced ${ago(sync.at)}.`, error: `Not synced: ${sync.err}`, 'other-key': 'Your other device\'s links are waiting: unlock them below the list.', idle: '' }[sync.state] ?? '';
     settingsEl.replaceChildren(
       el('div', { class: 'lk-set-top' }, el('button', { type: 'button', class: 'btn ghost small-btn', text: '‹ Links', onclick: () => { view = 'list'; draw(); } }), el('h3', { text: '⚙ Links settings' })),
       el('section', { class: 'lk-set' }, el('h4', { text: '🌐 Open links in' }),
-        el('div', { class: 'lk-how', role: 'radiogroup', 'aria-label': 'Open links in' }, ...BROWSERS.map(([id, name, priv]) => el('label', { class: 'check' },
-          el('input', { type: 'radio', name: 'lk-how', checked: prefs.how === id, onchange: () => { prefs.how = id; savePrefs(); drawSettings(); } }), el('span', { text: `${ICON[id]} ${name}${priv ? ' 🔒' : ''}` })))),
-        el('p', { class: 'small muted', text: '🔒 Private: Firefox\'s private tab, or Firefox Focus (always private), keep nothing in history. Safari, Chrome, Brave and Edge open a normal tab: no app can open them in private browsing. The browser must be installed. Each link\'s ⌄ details can open it once in any browser.' })),
+        el('div', { class: 'lk-how', role: 'radiogroup', 'aria-label': 'Open links in' }, ...BROWSERS.map((b) => el('label', { class: 'check' },
+          el('input', { type: 'radio', name: 'lk-how', checked: prefs.how === b.id, onchange: () => { prefs.how = b.id; savePrefs(); drawSettings(); } }), el('span', { text: `${ICON[b.id]} ${b.name}` })))),
+        el('label', { class: 'lk-private' },
+          el('input', { type: 'checkbox', role: 'switch', checked: prefs.private, 'aria-label': 'Private mode', onchange: (e) => { prefs.private = e.target.checked; savePrefs(); drawSettings(); } }),
+          el('span', {}, el('strong', { text: '🔒 Private mode' }), el('span', { class: 'small muted', text: ' for whichever browser is chosen above' }))),
+        privateNote(),
+        el('p', { class: 'small muted', text: 'The browser must be installed. Each link\'s ⌄ details can also open it once in any browser.' })),
       el('section', { class: 'lk-set' }, el('h4', { text: '📁 Folders' }), ...rowEdit(st.folders, 'Folder'), st.folders.length ? null : el('p', { class: 'small muted', text: 'None yet. A link can be in several.' }), addF),
       el('section', { class: 'lk-set' }, el('h4', { text: '★ Stars' }), ...rowEdit(st.stars, 'Star'), st.stars.length ? null : el('p', { class: 'small muted', text: 'Stars are named tags (Watch later, Funny…): each shows on a link as a colored badge with its initials. Tap a badge here to change its color.' }), addS),
       el('section', { class: 'lk-set' }, el('h4', { text: '🔒 Encryption & sync' }),

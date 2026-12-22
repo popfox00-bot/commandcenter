@@ -18,6 +18,7 @@ export const MODES = [
   ['refill', '🎨', 'Reverse Fill', 'Take off a logo · Recolor clothes'],
   ['blemish', '🩹', 'Blemish', 'Tap or drag to blend away marks'],
   ['textrm', '🔤', 'Text Removal', 'Find text, take off just its letters'],
+  ['cutout', '✂️', 'Background Remover', 'Cut out the subject · Stickers'],
 ];
 
 /** Each way's steps: [id, icon, name]. The tool says which it's on (lib/adjust.js reportStep). */
@@ -27,6 +28,7 @@ export const STEPS = {
   refill: [['photo', '📷', 'Photo'], ['piece', '👕', 'Choose the area'], ['color', '🎯', 'Pick the color'], ['fill', '✨', 'Remove & fill'], ['save', '💾', 'Save']],
   blemish: [['photo', '📷', 'Photo'], ['mark', '🩹', 'Tap or drag'], ['check', '✨', 'Fixing'], ['save', '💾', 'Save']],
   textrm: [['photo', '📷', 'Photo'], ['find', '🔎', 'Find text'], ['choose', '☑️', 'Choose'], ['remove', '✨', 'Remove'], ['save', '💾', 'Save']],
+  cutout: [['photo', '📷', 'Photo'], ['find', '✂️', 'Cut out'], ['touch', '🖌', 'Touch up'], ['style', '✨', 'Sticker'], ['save', '💾', 'Save']],
 };
 
 const FIRST_HINT = {
@@ -35,13 +37,14 @@ const FIRST_HINT = {
   refill: 'Choose a photo: the clothes in it are found by themselves.',
   blemish: 'Choose a photo, then tap a spot or drag across a mark to blend it away.',
   textrm: 'Choose a photo: the text in it is found and listed for you to take off.',
+  cutout: 'Choose a photo: its subject is cut out from the background, on this phone.',
 };
 
 const LAST_KEY = 'vedit.mode';
 const lastMode = () => { try { const m = localStorage.getItem(LAST_KEY); return MODES.some(([id]) => id === m) ? m : 'fm'; } catch { return 'fm'; } };
 
 async function mountTool(mode, host) {
-  const mod = await (mode === 'fashion' ? import('../fashion/fashion.js') : mode === 'refill' ? import('../refill/refill.js') : mode === 'blemish' ? import('../blemish/blemish.js') : mode === 'textrm' ? import('../textrm/textrm.js') : import('../fm/fm.js'));
+  const mod = await (mode === 'fashion' ? import('../fashion/fashion.js') : mode === 'refill' ? import('../refill/refill.js') : mode === 'blemish' ? import('../blemish/blemish.js') : mode === 'textrm' ? import('../textrm/textrm.js') : mode === 'cutout' ? import('../cutout/cutout.js') : import('../fm/fm.js'));
   await cssReady(); // (its own style sheet in first)
   return mod.mount(host);
 }

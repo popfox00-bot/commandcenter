@@ -832,7 +832,7 @@ test('Vault → 🪄 Editor → 🎨 Reverse Fill: the clothes found first, high
   await page.waitForSelector('.ed-canvas');
   // In the Editor: its three ways along the top (Reverse Fill open), and its steps, on 2 (Choose the area).
   assert.equal(await page.textContent('#title'), 'Editor');
-  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*', 'blemish', 'textrm']);
+  assert.deepEqual(await page.$$eval('.ve-mode', (els) => els.map((e) => e.dataset.mode + (e.classList.contains('active') ? '*' : ''))), ['fm', 'fashion', 'refill*', 'blemish', 'textrm', 'cutout']);
   const stepNow = () => page.$eval('.ve-step.now', (e) => e.dataset.step);
   // The pieces found, to pick from first: highlighted on the photo, each in its color, named on it; tap one there.
   const group = page.getByRole('group', { name: 'Clothing pieces' });
@@ -1000,5 +1000,50 @@ test('Vault → 🪄 Editor → 🔤 Text Removal: ⬚ a box around text takes j
   // Kept on the phone: there again when Text Removal is opened next time.
   const kept = await page.evaluate(async (base) => { const { idb } = await import(`${base}lib/idb.js`); return (await idb.get('textrm.examples'))?.length ?? 0; }, BASE);
   assert.equal(kept, 1, 'the example kept on the phone');
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Vault → 🪄 Editor → ✂️ Background Remover: the model asked for once (download), the subject cut out, touched up with the brush (and undone), made a sticker with an outline, saved as a PNG', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  // (The model, stood in for: a worker that "finds" an oval in the middle, as the real one finds the subject.)
+  await context.route('**/tools/editor/cutout-worker.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+    self.onmessage = ({ data: m }) => {
+      if (!m.download) { postMessage({ id: m.id, type: 'error', message: 'Blocked: the model is on this phone', needsDownload: true }); return; }
+      postMessage({ id: m.id, type: 'progress', loaded: 50, total: 100 });
+      const { width: w, height: h } = m.image; const mask = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x - w / 2) / (w * 0.3), dy = (y - h / 2) / (h * 0.3); if (dx * dx + dy * dy <= 1) mask[y * w + x] = 255; }
+      postMessage({ id: m.id, type: 'done', mask, device: 'wasm' });
+    };` }));
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/hidden`); await page.click('.vault-case[href="#/vedit"]'); await page.click('.ve-mode[data-mode="cutout"]');
+  await page.waitForSelector('.co-drop');
+  // A 200×120 picture: blue, a red square in the middle.
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 200; c.height = 120; const g = c.getContext('2d'); g.fillStyle = '#2563eb'; g.fillRect(0, 0, 200, 120); g.fillStyle = '#dc2626'; g.fillRect(70, 30, 60, 60); return c.toDataURL('image/png').split(',')[1]; });
+  await page.setInputFiles('#co-file', { name: 'square.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  // First time: asked to download the model; then it's cut out.
+  await page.getByRole('button', { name: /Download ⚡ Quick \(44 MB\)/ }).click();
+  await page.waitForSelector('text=🖌 Touch up');
+  assert.equal(await page.$eval('.ve-step.now', (e) => e.dataset.step), 'touch');
+  const alphaAt = (x, y) => page.$eval('.co-canvas', (c, [x, y]) => c.getContext('2d').getImageData(x, y, 1, 1).data[3], [x, y]);
+  // ✖ Erase a stroke through the middle, then ↶ undo it.
+  await page.getByRole('button', { name: '✖ Erase' }).click();
+  const box = await page.locator('.co-canvas').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.3); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.7, { steps: 6 }); await page.mouse.up();
+  const erased = await page.evaluate(() => { const c = document.querySelector('.co-canvas'); return c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; });
+  assert.ok(erased[3] < 128, `erased: only the faint photo shows there (alpha ${erased[3]})`);
+  await page.getByRole('button', { name: '↶ Undo' }).click();
+  assert.equal(await page.evaluate(() => { const c = document.querySelector('.co-canvas'); return c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3]; }), 255, 'undone');
+  // ✨ Sticker: trimmed to the oval, a white outline round it.
+  await page.getByRole('button', { name: '✨ Sticker' }).click();
+  await page.getByLabel('Outline width').fill('2'); await page.getByLabel('Outline width').dispatchEvent('change');
+  const size = await page.$eval('.co-canvas', (c) => [c.width, c.height]);
+  assert.ok(size[0] < 200 && size[0] > 120, `trimmed to the subject and its outline: ${size}`);
+  assert.equal(await alphaAt(0, 0), 0, 'clear in the corner');
+  const mid = await page.evaluate(() => { const c = document.querySelector('.co-canvas'); return [...c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data]; });
+  assert.deepEqual(mid.slice(0, 1), [220], 'the subject in the middle (the red square)');
+  // 💾 Save: a PNG download (no share sheet here).
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: '💾 Save PNG' }).click();
+  assert.equal((await dl).suggestedFilename(), 'square-cutout.png');
   assert.deepEqual(errors, []); await context.close();
 });

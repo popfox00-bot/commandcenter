@@ -86,6 +86,7 @@ export const APPS = [
   { id: 'mccraft', name: 'Crafting', icon: '🔨', tint: 'amber', note: 'What it takes to make it · Brewing', href: '#/mccraft', parent: 'minecraft', home: false, load: () => import('./minecraft/crafting.js') },
   { id: 'mcbehavior', name: 'Behavior Packs', icon: '📜', tint: 'amber', note: 'Requests for behavior pack changes', href: '#/mcbehavior', parent: 'minecraft', home: false, load: () => import('./minecraft/behavior.js') },
   { id: 'mapart', name: 'Map Art Builder', icon: '🧱', tint: 'blue', note: 'Block art into a Bedrock add-on', href: '#/mapart', parent: 'minecraft', home: false, load: () => import('./minecraft/mapart.js') },
+  { id: 'roomvision', name: 'RoomVision', icon: '🛋️', tint: 'amber', note: 'Furnish your floorplan', href: '#/roomvision', cat: 'creativity', load: () => import('./roomvision/roomvision.js') },
   { id: 'tradedesk', name: 'Trade Desk', icon: '🏈', tint: 'blue', note: 'LHS fantasy trades', href: 'apps/tradedesk/index.html', cat: 'creativity' },
   // Settings: the ⚙ at the top right of the home screen, not a tile.
   { id: 'settings', name: 'Settings', icon: '⚙️', tint: 'gray', note: 'Home screen · Colors · Jobs', href: '#/settings', home: false, load: () => import('./settings/settings.js') },

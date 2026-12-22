@@ -574,6 +574,8 @@ test('Scan review: the file\'s picture and the face beside the account\'s photo;
   });
   const cm = page.getByRole('dialog', { name: 'Character matches' });
   await cm.getByRole('tab', { name: '? Maybe · 1' }).waitFor();
+  // (Drawn just after the tab, once the files are looked at: waited for.)
+  await cm.getByRole('button', { name: 'Scan the 1 maybe file again' }).waitFor({ timeout: 15000 });
   assert.equal(await cm.getByRole('button', { name: 'Scan the 1 maybe file again' }).count(), 1);
   await cm.getByRole('button', { name: 'Yes: It\'s @jordan in icon_mute.png' }).click();
   await cm.getByText('✓ icon_mute.png is @jordan: a draft on Socials, waiting for your OK.').waitFor({ timeout: 20000 });

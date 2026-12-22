@@ -3326,6 +3326,43 @@ Minecraft, activate its pack on the world with cheats on. **How to use it in Min
   ticking areas, loading a tile by hand). It's an item in a one-block structure (`mystructure:mapart_manual`) loaded
   where you stand; with several Map Art packs on one world, the first registers `/manual` and they share the book.
 
+## RoomVision
+
+**🛋️ RoomVision** (Creativity, `#/roomvision`, `web/apps/roomvision/`) furnishes an apartment on its floorplan. The
+rules are in `roomvision-core.js`; how each piece looks from above is in `roomvision-draw.js`.
+
+- **A floorplan:** a photo, a screenshot or a PDF (its first page, read by pdf.js). There can be several plans, each
+  with a name.
+- **📏 Scale,** set once: draw a line along a wall or dimension you know and type its length. Lengths can be typed as
+  12' 6", 12'6, 12 ft 6 in, 150", 3.8 m, 380 cm, or a bare number in the plan's unit (ft or m). Setting the scale
+  again keeps every piece's real size.
+- **＋ Add** from a catalog of standard sizes, with a drawing of each:
+  - **Living:** sofa, loveseat, L sectional, armchair, coffee and side tables, TV stand, bookshelf and more.
+  - **Bedroom:** king, queen, full, twin and twin XL beds, nightstand, dresser, wardrobe, crib.
+  - **Dining:** tables for 4, 6 and 8, a round table, chairs, stools, a buffet. Tables show their chairs pulled out,
+    faintly: the room they need.
+  - **Kitchen:** counters (25" deep, any length), a corner counter, an island, sink, range, fridge, dishwasher,
+    pantry.
+  - **Bath:** tub, shower, toilet, single and double vanities.
+  - **Office**, **laundry** (washer, dryer, water heater), rugs, plants, a piano, a door swing and a custom box.
+- **Placing pieces:**
+  - New pieces go in the middle of the view, or the nearest clear spot.
+  - **Drag** to move. Edges line up with nearby pieces, with a pink guide.
+  - **Turn** with the round handle (snapped near every 15°) or ⟲ ⟳ 90°.
+  - **Width and depth** can be typed (⇄ swaps them), and each piece can be renamed, copied, recolored or removed.
+- **What fits:** pieces in each other's way turn **red** and say so (rugs and door swings don't count). The status
+  line shows how many pieces there are and their floor area.
+- **📐 Measure** anything. Pan with a finger, pinch or scroll to zoom, ⤢ to fit.
+- **Layouts:** ＋ Layout copies the current one, to try another arrangement without losing it. Tap the current layout
+  to rename or delete it.
+- **💾 Save a picture:** a PNG of the plan with its furniture (shared, or downloaded).
+- Kept on the phone (IndexedDB: the plans and their pictures). On screen, the look comes from the stylesheet, since
+  the app's CSP allows no inline styles; a saved picture carries its style inside.
+
+Tests: `test/roomvision.test.js` (lengths, scale, corners, overlaps, clashes, snapping, free spots, the catalog drawn)
+and `test/browser/roomvision.e2e.js` (a plan, its scale, a bed at its real size turned and resized, a clash, a second
+layout, a measurement, kept, a picture saved, nothing blocked by the CSP).
+
 ## Trade Desk
 
 **Trade Desk** opens the LHS Fantasy Football trade analyzer (position-adjusted trade values, suggested

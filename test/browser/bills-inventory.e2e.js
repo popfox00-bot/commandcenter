@@ -74,7 +74,7 @@ test('Bills: add from a starter and your own, ✓ Paid moves it on, autopay pays
 test('Inventory: add with a photo and a warranty, find it, rooms, its page, report and CSV', async () => {
   const { context, page, errors } = await open('#/inventory');
   await page.getByRole('button', { name: '＋ Add' }).click();
-  await page.getByLabel('Name').fill('TV'); await page.getByLabel('Room').fill('Living room'); await page.getByLabel('Kind').selectOption('electronics');
+  await page.getByLabel('Name').fill('TV'); await page.getByLabel('Room', { exact: true }).fill('Living room'); await page.getByLabel('Kind').selectOption('electronics');
   await page.getByLabel('Value each').fill('799.99'); await page.getByLabel('Brand').fill('Sony'); await page.getByLabel('Model').fill('Bravia 55'); await page.getByLabel('Serial number').fill('SN-4471');
   await page.getByLabel('Bought').fill(shift(-350)); await page.getByRole('button', { name: '1 year' }).click();
   // A photo (a small PNG made here).
@@ -83,7 +83,7 @@ test('Inventory: add with a photo and a warranty, find it, rooms, its page, repo
   await page.locator('.inv-ok', { hasText: '✓ Photo' }).waitFor();
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: '＋ Add' }).click();
-  await page.getByLabel('Name').fill('Dining chair'); await page.getByLabel('Room').fill('Dining room'); await page.getByLabel('Kind').selectOption('furniture'); await page.getByLabel('Value each').fill('120'); await page.getByLabel('How many').fill('4');
+  await page.getByLabel('Name').fill('Dining chair'); await page.getByLabel('Room', { exact: true }).fill('Dining room'); await page.getByLabel('Kind').selectOption('furniture'); await page.getByLabel('Value each').fill('120'); await page.getByLabel('How many').fill('4');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   assert.match(await page.locator('.inv-sum').textContent(), /Worth in all\$1,279\.99.*Things5.*Under warranty1/);
   assert.match(await page.locator('.inv-alert').textContent(), /Warranty ending soon: TV \(1[45] days\)/);

@@ -149,6 +149,35 @@ test('Checklists: a ready-made list ticked off and started over; a list of your 
   await context.close();
 });
 
+test('Checklists → 🧳 Packing: a flight trip for 5 days (one pair of socks a day and a spare), counted down, more of something, and the trip put in Calendar', async () => {
+  const { context, page, errors } = await phone();
+  await page.goto(`${origin}${BASE}index.html#/checklists`);
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  await page.getByRole('button', { name: '✈️ Flight trip' }).click();
+  await page.getByLabel('Trip starts').fill(day(3)); await page.getByLabel('Trip ends').fill(day(7));
+  await page.getByRole('button', { name: 'Make the Flight trip list' }).click();
+  const list = page.getByRole('region', { name: 'Checklist' }); await list.getByRole('heading', { name: '✈️ Flight trip' }).waitFor();
+  assert.match(await list.locator('.cl-when').textContent(), /^5 days · in 3 days$/);
+  assert.ok((await list.locator('.cl-items label span').allTextContents()).includes('Socks ×6'));
+  // A longer trip: more of each.
+  await list.getByLabel('Trip ends').fill(day(9)); await list.getByLabel('Trip ends').dispatchEvent('change');
+  assert.ok((await list.locator('.cl-items label span').allTextContents()).includes('Socks ×8'));
+  // Edit: one more power bank; an item of its own, by the day.
+  await list.getByRole('button', { name: 'Edit' }).click();
+  await list.getByRole('button', { name: 'More Power bank' }).click();
+  await page.getByLabel('Add an item').fill('Contact lenses | 1/day'); await page.getByLabel('Add an item').press('Enter');
+  const texts = await list.locator('.cl-items label span').allTextContents();
+  assert.ok(texts.includes('Power bank ×2') && texts.includes('Contact lenses ×7'), texts.join(', '));
+  // 📅 Add to Calendar: a new all-day event, every day of the trip, filled in.
+  await list.getByRole('button', { name: '📅 Add to Calendar' }).click();
+  await page.getByLabel('Title').waitFor();
+  assert.equal(await page.getByLabel('Title').inputValue(), '✈️ Flight trip');
+  assert.equal(await page.locator('dialog input[name="date"]').inputValue(), day(3));
+  assert.equal(await page.getByLabel('Repeat', { exact: true }).inputValue(), 'daily'); assert.equal(await page.getByLabel('Repeat until').inputValue(), day(9));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Daily Grid: today\'s 5×5 solved square by square (the lines glowing as they match); kept solved after a reload', async () => {
   const { context, page, errors } = await phone();
   await page.goto(`${origin}${BASE}index.html#/dailygrid`);

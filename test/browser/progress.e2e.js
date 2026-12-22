@@ -38,8 +38,6 @@ test('a change: the pill says Saving…, then Saved; its details say when, and t
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(context, '#/notes');
   await page.getByRole('button', { name: '+ Note' }).waitFor();
-  // (Opening may still be saving what it set up, on a slow machine: waited for, until it says Saved.)
-  await page.waitForFunction(() => /Saved/.test(document.querySelector('#save-pill')?.textContent ?? ''));
   assert.match(await pill(page).textContent(), /Saved/);
   await page.evaluate(() => localStorage.setItem('cc.progress-test-change', '1'));
   await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saving');

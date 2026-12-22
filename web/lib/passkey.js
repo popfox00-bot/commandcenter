@@ -91,3 +91,9 @@ export async function usePasskey(area) {
   }
   return { ok: true, secret };
 }
+
+/** The secret a passkey keeps for `area` let go (it's out of date: the key it kept was replaced); Face ID still opens the area. */
+export function forgetPasskeySecret(area) {
+  const k = read(area); if (!k?.wrapped) return;
+  try { localStorage.setItem(keyOf(area), JSON.stringify({ ...k, wrapped: null, prf: false })); } catch { /* private mode */ }
+}

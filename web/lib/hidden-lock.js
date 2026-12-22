@@ -3,6 +3,8 @@
 // once, it stays open until this tab is closed (session storage) or it's locked again. A few wrong tries
 // in a row: a short wait before the next.
 
+import { unlockWithPassword, unlockWithSecret, forget } from './vault-key.js';
+
 const ROUNDS = 210_000;
 
 const b64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
@@ -17,7 +19,7 @@ async function derive(password, salt, rounds = ROUNDS) {
  * A password lock kept under `key` (localStorage: its salted hash), open in this tab while `openKey`
  * (sessionStorage) says so. The hidden area's is one; Socials has its own.
  */
-export function makeLock(key, openKey) {
+export function makeLock(key, openKey, hooks = {}) {
   const read = () => { try { const v = JSON.parse(localStorage.getItem(key)); return v?.salt && v?.hash ? v : null; } catch { return null; } };
   const open = () => { try { sessionStorage.setItem(openKey, '1'); } catch { /* private mode */ } };
   let fails = 0; let waitUntil = 0;
@@ -27,16 +29,16 @@ export function makeLock(key, openKey) {
     hasPassword: () => !!read(),
     /** Whether it's open in this tab. */
     isOpen: () => { try { return sessionStorage.getItem(openKey) === '1'; } catch { return false; } },
-    lock: () => { try { sessionStorage.removeItem(openKey); } catch { /* private mode */ } },
-    /** Opened by its passkey (Face ID: web/lib/passkey.js) instead of the password. */
-    openWithPasskey: () => open(),
+    lock: () => { try { sessionStorage.removeItem(openKey); } catch { /* private mode */ } hooks.onLock?.(); },
+    /** Opened by its passkey (Face ID: web/lib/passkey.js) instead of the password; `secret`: what the passkey kept, if anything. */
+    openWithPasskey: (secret = null) => { open(); if (secret) hooks.onSecret?.(secret); },
     /** The password set (4 characters at least), and the lock opened. */
     async setPassword(password) {
       if (String(password).length < 4) throw new Error('Use at least 4 characters.');
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hash = await derive(password, salt);
       localStorage.setItem(key, JSON.stringify({ v: 1, salt: b64(salt), hash: b64(hash), rounds: ROUNDS }));
-      open();
+      open(); await hooks.onPassword?.(String(password));
     },
     /** Seconds to wait before another try (0: none). */
     waitLeft,
@@ -47,7 +49,7 @@ export function makeLock(key, openKey) {
       const got = await derive(String(password), unb64(v.salt), v.rounds ?? ROUNDS);
       const want = unb64(v.hash);
       let diff = got.length ^ want.length; for (let i = 0; i < Math.min(got.length, want.length); i++) diff |= got[i] ^ want[i];
-      if (diff === 0) { fails = 0; open(); return true; }
+      if (diff === 0) { fails = 0; open(); await hooks.onPassword?.(String(password)); return true; }
       // (Five wrong in a row: 30 seconds before the next try.)
       if (++fails >= 5) { fails = 0; waitUntil = now + 30_000; }
       return false;
@@ -55,5 +57,10 @@ export function makeLock(key, openKey) {
   };
 }
 
-const hidden = makeLock('cc.hidden.lock', 'cc.hidden.open');
+// (The Vault's: its data key (vault-key.js) opened with it, and forgotten when it's locked.)
+const hidden = makeLock('cc.hidden.lock', 'cc.hidden.open', {
+  onPassword: (pw) => unlockWithPassword(pw).catch(() => false),
+  onSecret: (s) => unlockWithSecret(s),
+  onLock: () => forget(),
+});
 export const { hasPassword, isOpen, lock, setPassword, waitLeft, tryPassword, openWithPasskey } = hidden;

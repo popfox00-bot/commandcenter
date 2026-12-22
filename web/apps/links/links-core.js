@@ -2,7 +2,10 @@
 // sites about their links; links.js is the screen).
 
 /** @typedef {{ id: string, n: number, url: string, title: string, site: string, kind: string, duration: number|null,
- *   cover: string, opens: number, lastOpened: number, fav: boolean, notes: string, added: number, titled: boolean }} Link */
+ *   cover: string, opens: number, lastOpened: number, fav: boolean, notes: string, added: number, titled: boolean,
+ *   folders: string[], stars: string[] }} Link */
+/** @typedef {{ id: string, name: string }} Folder */
+/** @typedef {{ id: string, name: string, color: string }} Star */
 
 /** A pasted address made a link: https added when it has no scheme; the tracking tags (utm_…, fbclid…) taken off. Null if it isn't one. */
 export function cleanUrl(input) {
@@ -50,7 +53,7 @@ export function kindOf(url) {
 export function newLink(url, list, now = Date.now()) {
   const n = list.reduce((m, l) => Math.max(m, l.n ?? 0), 0) + 1;
   const { kind } = kindOf(url);
-  return { id: `l${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, n, url, title: `Link #${n}`, site: siteOf(url), kind, duration: null, cover: '', opens: 0, lastOpened: 0, fav: false, notes: '', added: now, titled: false };
+  return { id: `l${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, n, url, title: `Link #${n}`, site: siteOf(url), kind, duration: null, cover: '', opens: 0, lastOpened: 0, fav: false, notes: '', added: now, titled: false, folders: [], stars: [] };
 }
 
 /** 1:02:03, 4:05, 0:09. */
@@ -72,9 +75,9 @@ export function isoDuration(t) {
  * (by title), 'last' (the latest opened). Favorites first when `favsFirst`. `q` filters by title, site, address or notes;
  * `onlyFavs` keeps only favorites.
  */
-export function ordered(list, { sort = 'views', favsFirst = true, q = '', onlyFavs = false } = {}) {
+export function ordered(list, { sort = 'views', favsFirst = true, q = '', onlyFavs = false, folder = '', star = '' } = {}) {
   const needle = q.trim().toLowerCase();
-  let out = list.filter((l) => (!onlyFavs || l.fav) && (!needle || [l.title, l.site, l.url, l.notes].some((t) => String(t ?? '').toLowerCase().includes(needle))));
+  let out = list.filter((l) => (!onlyFavs || l.fav) && (!folder || (folder === '-' ? !(l.folders ?? []).length : (l.folders ?? []).includes(folder))) && (!star || (l.stars ?? []).includes(star)) && (!needle || [l.title, l.site, l.url, l.notes].some((t) => String(t ?? '').toLowerCase().includes(needle))));
   const by = {
     views: (a, b) => b.opens - a.opens || b.lastOpened - a.lastOpened || b.added - a.added,
     recent: (a, b) => b.added - a.added,
@@ -86,11 +89,78 @@ export function ordered(list, { sort = 'views', favsFirst = true, q = '', onlyFa
 }
 
 /**
- * How a link is opened, by the choice in its settings: 'firefox' (a private tab in Firefox), 'focus' (Firefox Focus,
- * always private), 'tab' (a new tab of this browser). The address to go to.
+ * The browsers a link can be opened in: [id, name, private]. Firefox's private tab and Firefox Focus are private; the
+ * others open a normal tab (no app can open Safari, Chrome or Brave in private browsing).
  */
+export const BROWSERS = [
+  ['firefox', 'Firefox (private tab)', true],
+  ['focus', 'Firefox Focus (always private)', true],
+  ['safari', 'Safari', false],
+  ['chrome', 'Chrome', false],
+  ['brave', 'Brave', false],
+  ['edge', 'Edge', false],
+  ['tab', 'This browser', false],
+];
+
+/** The address to go to, to open `url` in a browser (BROWSERS): its app's own link scheme, or the link itself. */
 export function openAddress(url, how) {
+  const rest = url.replace(/^https?:\/\//i, ''); const secure = /^https:/i.test(url);
   if (how === 'firefox') return `firefox://open-url?url=${encodeURIComponent(url)}&private=true`;
   if (how === 'focus') return `firefox-focus://open-url?url=${encodeURIComponent(url)}`;
+  if (how === 'safari') return `x-safari-${secure ? 'https' : 'http'}://${rest}`;
+  if (how === 'chrome') return `${secure ? 'googlechromes' : 'googlechrome'}://${rest}`;
+  if (how === 'brave') return `brave://open-url?url=${encodeURIComponent(url)}`;
+  if (how === 'edge') return `microsoft-edge-${secure ? 'https' : 'http'}://${rest}`;
   return url;
 }
+
+/** Initials for a name (a star's or a folder's): "Watch later" WL, "Funny" FU, at most 2. */
+export function initialsOf(name) {
+  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '?';
+  const s = words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2);
+  return s.toUpperCase();
+}
+
+/** The colors a star can be. */
+export const STAR_COLORS = ['#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#3b82f6', '#06b6d4', '#10b981', '#84cc16'];
+
+/** A new folder or star, its id unique among `list`. */
+export function newTag(name, list, extra = {}) {
+  let id; do { id = `t${Math.random().toString(36).slice(2, 8)}`; } while (list.some((t) => t.id === id));
+  return { id, name: String(name).trim().slice(0, 40), ...extra };
+}
+
+/** @typedef {{ links: Link[], folders: Folder[], stars: Star[], gone: Record<string, number>, at: number }} State */
+
+/** A state, filled in where an older one had less. */
+export function normalState(s) {
+  const st = { links: [], folders: [], stars: [], gone: {}, at: 0, ...(s ?? {}) };
+  st.links = (st.links ?? []).map((l) => ({ folders: [], stars: [], ...l, edited: l.edited ?? l.added ?? 0 }));
+  st.folders = (st.folders ?? []).map((f) => ({ edited: 0, ...f })); st.stars = (st.stars ?? []).map((t) => ({ edited: 0, ...t }));
+  return st;
+}
+
+/**
+ * Two copies of the links (this phone's and another device's, from Saved Files) made one: each link, folder and star
+ * as it was edited last (its `edited` time), those deleted (`gone`, with when) left out unless edited again after.
+ */
+export function mergeStates(a, b) {
+  const A = normalState(a); const B = normalState(b);
+  const gone = { ...A.gone }; for (const [k, t] of Object.entries(B.gone)) gone[k] = Math.max(gone[k] ?? 0, t);
+  const merge = (x, y) => {
+    const by = new Map();
+    for (const it of [...x, ...y]) { const had = by.get(it.id); if (!had || (it.edited ?? 0) > (had.edited ?? 0)) by.set(it.id, it); }
+    return [...by.values()].filter((it) => !(gone[it.id] >= (it.edited ?? 0)));
+  };
+  // (A folder or star deleted: taken off the links too.)
+  const folders = merge(A.folders, B.folders); const stars = merge(A.stars, B.stars);
+  const fid = new Set(folders.map((f) => f.id)); const sid = new Set(stars.map((s) => s.id));
+  const links = merge(A.links, B.links).map((l) => ({ ...l, folders: (l.folders ?? []).filter((x) => fid.has(x)), stars: (l.stars ?? []).filter((x) => sid.has(x)) }));
+  // (Kept in the order they were added, newest first, numbered as they were.)
+  links.sort((p, q) => q.added - p.added);
+  return { links, folders, stars, gone, at: Math.max(A.at, B.at) };
+}
+
+/** Whether two states hold the same (to tell whether a merge changed anything). */
+export const sameState = (a, b) => JSON.stringify({ ...normalState(a), at: 0 }) === JSON.stringify({ ...normalState(b), at: 0 });

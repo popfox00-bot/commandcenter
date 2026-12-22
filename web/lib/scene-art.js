@@ -31,6 +31,7 @@ export const SCENE_ART = {
   meals: ["utensils", "salad", "apple", "shopping-basket"],
   inventory: ["package", "box", "shield-check", "receipt"],
   mcbehavior: ["pickaxe", "box", "sword", "sparkles"],
+  mcwiki: ["book-open", "pickaxe", "type", "search"],
   mcpacks: ["paintbrush", "box", "grid-3x3", "pickaxe"],
   minecraft: ["pickaxe", "box", "sword", "trees"],
   events: ["ticket", "music", "calendar", "map-pin"],

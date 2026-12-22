@@ -81,6 +81,7 @@ export const APPS = [
   { id: 'farms', name: 'Farms', icon: '🌾', tint: 'amber', note: 'Farm designs in 3D · Supply lists', href: 'apps/worldatlas/tutorials/index.html', parent: 'minecraft', home: false },
   { id: 'mcdesign', name: 'Design', icon: '🎨', tint: 'pink', note: 'A photo made into block art', href: '#/mcdesign', parent: 'minecraft', home: false, load: () => import('./minecraft/design.js') },
   { id: 'mcpacks', name: 'Resource Packs', icon: '🎨', tint: 'green', note: 'Build packs · Draw your own · Popular packs', href: '#/mcpacks', parent: 'minecraft', home: false, load: () => import('./minecraft/packs.js') },
+  { id: 'mcwiki', name: 'Wiki', icon: '📖', tint: 'green', note: 'Formatting codes · Commands · Mobs · Ores · Search', href: '#/mcwiki', parent: 'minecraft', home: false, load: () => import('./minecraft/wiki.js') },
   { id: 'mcbehavior', name: 'Behavior Packs', icon: '📜', tint: 'amber', note: 'Requests for behavior pack changes', href: '#/mcbehavior', parent: 'minecraft', home: false, load: () => import('./minecraft/behavior.js') },
   { id: 'mapart', name: 'Map Art Builder', icon: '🧱', tint: 'blue', note: 'Block art into a Bedrock add-on', href: '#/mapart', parent: 'minecraft', home: false, load: () => import('./minecraft/mapart.js') },
   { id: 'tradedesk', name: 'Trade Desk', icon: '🏈', tint: 'blue', note: 'LHS fantasy trades', href: 'apps/tradedesk/index.html', cat: 'creativity' },

@@ -33,6 +33,7 @@ export const SCENES = {
   meals: { tag: 'The week\'s meals · One grocery list' },
   inventory: { tag: 'What you own · Warranties' },
   mcbehavior: { tag: 'Requests for your behavior pack' },
+  mcwiki: { tag: 'Formatting codes · Commands · Mobs · Search' },
   mcpacks: { tag: 'Build packs · Draw your own · Java and Bedrock' },
   events: { tag: 'Tickets · Compare prices across sites' },
   mail: { tag: 'Your Gmail · Read-only' },

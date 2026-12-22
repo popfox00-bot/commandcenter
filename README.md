@@ -1102,6 +1102,35 @@ gaps kept; a line drawn finds the letters it touches, whole; words told from noi
 in `test/browser/face.e2e.js` (the text read and listed, left in, drawn along, taken off, the stripes behind it
 rebuilt, undone; a box taking one word and not the other; an example crop finding text like it, kept).
 
+## Background Remover
+
+**✂️ Background Remover** is a way of the Vault's Editor (`#/cutout`, `web/apps/cutout/`). It cuts a photo's subject
+out of its background by itself and makes it a sticker, all on the phone. (Files → Photo Editor → Cutout is the
+other kind: you trace around something by hand.) The rules are in `web/tools/editor/cutout-core.js`.
+
+- **Finding the subject** (`web/tools/editor/cutout-worker.js`): a background-removal model run on the phone by the
+  bundled Transformers.js, on the graphics chip with WebGPU where there is one, else WebAssembly. There are two
+  models to choose from:
+  - **⚡ Quick:** ORMBG, Apache 2.0, about 44 MB quantized. Good on people, pets and things.
+  - **💎 Best:** BiRefNet lite, MIT, about 115 MB. Sharper on hair and fine edges.
+
+  Each downloads from Hugging Face once, after you tap to allow it, and is kept by the browser, so it works offline
+  after. The worker's network is fenced in to that model's own files (the Socials AI guard) and to nothing once it's
+  here, so the photo never leaves the phone. Photos are worked on at up to 1,600 px.
+- **🖌 Touch up:** 🖌 Keep and ✖ Erase brushes (soft-edged, any size; a fast drag leaves no gaps), shown over the
+  photo faintly so what to bring back shows. ↶ Undo (20 steps), and ↺ As found.
+- **✨ Sticker:**
+  - an **outline** in white, black, yellow, pink, sky or lime, any width, round at corners (from a distance
+    transform);
+  - a soft **shadow**;
+  - **trim to the subject**;
+  - a clear, white or colored **background**;
+  - the edge moved in or out (exactly, by distance) and made sharper or softer.
+- **💾 Save PNG** (the share sheet, so Save Image or Messages, or a download) or **📋 Copy** to paste as a sticker.
+
+Tests: `test/sticker-cutout.test.js` (brush, edges moved exactly, bounds, outline distances, the sticker's layers)
+and the Background Remover browser test in `test/browser/face.e2e.js`, with the model stood in for.
+
 ## FM (FaceMask)
 
 Everything for faces, an app of its own on the home screen (`web/apps/fm/`: the photo editor with only

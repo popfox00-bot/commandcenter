@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "f869bac5f7c4",
+  "version": "98308fed41de",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -645,10 +645,10 @@ const PRECACHE = {
     "apps/calculator/calculator.js": "8119baa62578",
     "apps/calendar/calendar-core.js": "84093f5fc466",
     "apps/calendar/calendar.css": "e3ae10e633d0",
-    "apps/calendar/calendar.js": "ac8dfc71a29a",
-    "apps/checklists/checklists-core.js": "3d9eb140036f",
-    "apps/checklists/checklists.css": "050529de75ae",
-    "apps/checklists/checklists.js": "56b4f6633cba",
+    "apps/calendar/calendar.js": "90ce417705ca",
+    "apps/checklists/checklists-core.js": "5ec27f3e4f89",
+    "apps/checklists/checklists.css": "2fa833b3dfb0",
+    "apps/checklists/checklists.js": "cab07a310426",
     "apps/clock/clock.css": "f86134223ebd",
     "apps/clock/clock.js": "9efef14c6d29",
     "apps/clock/scenes.js": "d058a2ce9353",
@@ -1250,8 +1250,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "f1b2b15889cc",
-    "version.js": "3562f8a50527"
+    "version-now.js": "8bd118e45ad5",
+    "version.js": "2ce3558baef2"
   },
   "lazy": {
     "version": "a3513d30d414",

@@ -2848,6 +2848,15 @@ fills; ✓ All done), then **↺ Start over** unticks them all. Start one of you
 🚪 Leaving the house, ✈️ Travel day, 🌙 Before bed). **Edit**: rename it, change its icon, move items ↑ ↓, remove
 them, or delete the list.
 
+**🧳 Packing** lists are for trips: ✈️ Flight trip, 🧳 Weekend away, 🏖️ Beach, ⛷️ Ski trip, 💼 Work trip and 🏕️ Camping.
+- **Dates and numbers:** give the trip's dates and how many of each to pack follows its length (Socks ×6 for 5 days:
+  one a day and a spare; pants one every three days; a swimsuit 2).
+- **Countdown:** the list says how long the trip is and how soon ("5 days · in 3 days", "day 2 of 5").
+- **Editing:** − and + set a number by hand, and an item of your own can carry its rule (`Contact lenses | 1/day`).
+  Any list can have numbers.
+- **📅 Add to Calendar** opens a new all-day event, filled in: the trip's name, its first day, repeating daily until
+  its last. Calendar now takes a pre-filled event from another app.
+
 Recipes, Budget, Workouts, Plants and Checklists are part of your layout, so they're on your other devices too
 (through Saved Files, when it's set up).
 

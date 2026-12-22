@@ -48,8 +48,9 @@ export function mount(host) {
       el('p', { class: 'muted small', text: 'Events are kept on this phone only and work offline.' }));
   }
 
-  function edit(existing, date) {
-    const e = existing ? { ...existing } : newEvent({ id: uid(), date });
+  /** `preset`: fields filled in for a new event (from another app: a trip from Checklists). */
+  function edit(existing, date, preset = null) {
+    const e = existing ? { ...existing } : { ...newEvent({ id: uid(), date }), ...(preset ?? {}) };
     const f = (name, attrs = {}) => el('input', { name, ...attrs });
     const titleIn = f('title', { value: e.title, placeholder: 'Title', 'aria-label': 'Title', maxlength: '200', required: true });
     const dateIn = f('date', { type: 'date', value: e.date, 'aria-label': 'Date', required: true });
@@ -118,6 +119,8 @@ export function mount(host) {
   root.append(el('p', { class: 'muted center', text: 'Loading…' }));
   idb.get(EVENTS_KEY).then((list) => { events = (list ?? []).map(normalizeEvent).filter(Boolean); render();
     // (From a home-screen shortcut: a new event, today.)
-    if (takeIntent('calendar')?.action === 'event') edit(null, dayKey()); });
+    // (Or from another app, filled in: a trip's dates from Checklists.)
+    const it = takeIntent('calendar');
+    if (it?.action === 'event') edit(null, it.event?.date && /^\d{4}-\d{2}-\d{2}$/.test(it.event.date) ? it.event.date : dayKey(), it.event ?? null); });
   return () => document.removeEventListener('visibilitychange', onVisible);
 }

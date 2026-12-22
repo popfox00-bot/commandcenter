@@ -92,3 +92,22 @@ test('Quick Tap: the wait, a rating, the average, the best kept', () => {
   assert.equal(average([200, 300]), 250);
   const k = keepResult(keepResult(null, 300, 1), 250, 2); assert.equal(k.best, 250); assert.deepEqual(k.history.map((h) => h.avg), [250, 300]);
 });
+
+import { PACKING, parseSpec, qtyFor, newPackingList, tripDays, tripWhen, shownText } from '../web/apps/checklists/checklists-core.js';
+
+test('Checklists → packing: items by the day (and a spare) or a set number; the trip\'s length and how soon', () => {
+  assert.deepEqual(parseSpec('Socks | 1/day +1'), { text: 'Socks', qty: 0, perDay: 1, extra: 1 });
+  assert.deepEqual(parseSpec('Pants | 1/3day'), { text: 'Pants', qty: 0, perDay: 1 / 3, extra: 0 });
+  assert.deepEqual(parseSpec('Swimsuit | 2'), { text: 'Swimsuit', qty: 2, perDay: 0, extra: 0 });
+  assert.deepEqual(parseSpec('Charger'), { text: 'Charger', qty: 0, perDay: 0, extra: 0 });
+  assert.equal(qtyFor(parseSpec('Socks | 1/day +1'), 5), 6); assert.equal(qtyFor(parseSpec('Pants | 1/3day'), 5), 2); assert.equal(qtyFor(parseSpec('Pants | 1/3day'), 1), 1);
+  assert.equal(qtyFor(parseSpec('Socks | 1/day +1'), 0), 0, 'no dates: no number');
+  assert.equal(tripDays({ start: '2027-03-28', end: '2027-04-02' }), 6, 'across a month (and the clocks changing)');
+  assert.equal(tripDays({ start: '2027-01-10' }), 0);
+  const trip = { start: '2027-01-10', end: '2027-01-14' };
+  assert.deepEqual(['2027-01-05', '2027-01-09', '2027-01-10', '2027-01-12', '2027-01-15'].map((d) => tripWhen(trip, d)), ['in 5 days', 'tomorrow', 'today: day 1 of 5', 'day 3 of 5', 'over']);
+  const l = newPackingList(PACKING.find((p) => p[1] === 'Flight trip'), trip);
+  assert.equal(l.kind, 'packing');
+  assert.ok(l.items.map((i) => shownText(i, 5)).includes('Socks ×6'));
+  assert.ok(l.items.map((i) => shownText(i, 5)).includes('Boarding pass'));
+});

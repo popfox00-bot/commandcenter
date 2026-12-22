@@ -16,3 +16,10 @@
 .cl-items li.done label span { color: var(--muted); text-decoration: line-through; }
 .cl-acts { display: flex; gap: 2px; }
 .cl-danger { color: var(--danger, #c92a2a); }
+.cl-trip { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 8px; }
+.cl-trip label { display: grid; gap: 2px; margin: 0; }
+.cl-trip input[type=date] { font: inherit; font-size: 16px; min-height: 40px; }
+.cl-tripbar { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: var(--idle-bg, transparent); margin-bottom: 8px; }
+.cl-tripbar p { margin: 0; }
+.cl-tripbar .btn { justify-self: start; }
+.cl-when { font-weight: 600; }

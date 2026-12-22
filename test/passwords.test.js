@@ -21,8 +21,8 @@ test('codes match RFC 4226 and RFC 6238\'s test vectors (SHA-1, SHA-256, SHA-512
 });
 
 test('setup links: otpauth:// (issuer from the label or the parameter); Google Authenticator\'s export, several at once', () => {
-  assert.deepEqual(parseOtpauth('otpauth://totp/Example:alice@google.com?secret=JBSWY3DPEHPK3PXP&issuer=Example'), { type: 'totp', issuer: 'Example', account: 'alice@google.com', secret: 'JBSWY3DPEHPK3PXP', digits: 6, period: 30, algorithm: 'SHA1', counter: 0 });
-  assert.equal(parseOtpauth('otpauth://totp/ACME%20Co:john?secret=JBSWY3DPEHPK3PXP&algorithm=SHA256&digits=8&period=60').issuer, 'ACME Co');
+  assert.deepEqual(parseOtpauth('otpauth://totp/Example:alice@google.com?secret=JBSWY3DPEHPK3PXP&issuer=Example'), { type: 'totp', issuer: 'Example', account: 'alice@google.com', secret: 'JBSWY3DPEHPK3PXP', digits: 6, period: 30, algorithm: 'SHA1', counter: 0 }); // (the documentation's example key) secret-scan:allow
+  assert.equal(parseOtpauth('otpauth://totp/ACME%20Co:john?secret=JBSWY3DPEHPK3PXP&algorithm=SHA256&digits=8&period=60').issuer, 'ACME Co'); // secret-scan:allow
   assert.equal(parseOtpauth('otpauth://totp/x?secret=!!'), null);
   // A migration payload: two accounts (secret "Hello!", name, issuer, SHA1, 6 digits, TOTP).
   const enc = (f, bytes) => [f * 8 + 2, bytes.length, ...bytes];

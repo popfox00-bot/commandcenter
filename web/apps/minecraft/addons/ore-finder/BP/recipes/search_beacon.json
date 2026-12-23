@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "orefinder:search_beacon"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BDB",
+      "DSD",
+      "BDB"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:blaze_rod"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:nether_star"
+      }
+    ],
+    "result": {
+      "item": "orefinder:search_beacon"
+    }
+  }
+}

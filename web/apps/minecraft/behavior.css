@@ -8,3 +8,10 @@
 .bp-list { list-style: none; padding: 0; margin: 0; display: grid; }
 .bp-row { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
 .bp-body { flex: 1; display: grid; gap: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bp-ready { margin: 4px 0 0; }
+.bp-addon { display: grid; gap: 8px; }
+.bp-addon h3 { margin: 0; }
+.bp-more summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+.bp-more ul, .bp-steps { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.bp-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.bp-icon { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 6px; background: rgb(0 0 0 / .06); padding: 2px; }

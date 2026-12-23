@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "6046bbb8da83",
+  "version": "ed019c9e8d04",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1044,10 +1044,10 @@ const PRECACHE = {
     "lib/color-match.js": "ffc2fe957050",
     "lib/desk-sky.js": "b6d85d42de46",
     "lib/desk.css": "9ec43018e400",
-    "lib/desk.js": "07046798a42f",
+    "lib/desk.js": "e8b16f0c0be0",
     "lib/diag.js": "a299e7f2b0f1",
     "lib/dock.js": "25e80aa19e4e",
-    "lib/dom.js": "8fd78b47adc1",
+    "lib/dom.js": "0cc7579908fe",
     "lib/drag-sort.js": "953b7cf66270",
     "lib/emoji-icons.js": "1f6207c3575f",
     "lib/emoji-map.js": "d30075be2052",
@@ -1063,9 +1063,9 @@ const PRECACHE = {
     "lib/hidden-lock.js": "7836ce4a05b0",
     "lib/home-extras.js": "abdc571bec84",
     "lib/home-folders.js": "ddd7241184eb",
-    "lib/icon-names.json": "d251d71702d7",
+    "lib/icon-names.json": "c0968e4ee1f0",
     "lib/icon.js": "fb41830f9be5",
-    "lib/icons.js": "87081fc93c1e",
+    "lib/icons.js": "b784626aee39",
     "lib/idb.js": "1ee546a287d1",
     "lib/image.js": "8665cc4d844f",
     "lib/intents.js": "ed0acbc682fe",
@@ -1118,7 +1118,7 @@ const PRECACHE = {
     "lib/zip.js": "6bdfee5ef3d4",
     "lib/zoom.js": "48718f659258",
     "manifest.webmanifest": "aa16221ee43d",
-    "styles.css": "04d10819a92f",
+    "styles.css": "5c31ddf47464",
     "theme.js": "ec3ded397998",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "62060639aede",
@@ -1145,7 +1145,7 @@ const PRECACHE = {
     "tools/editor/clothing.js": "b59f0ae894f3",
     "tools/editor/cutout-core.js": "3f141a55d899",
     "tools/editor/cutout-worker.js": "4430d275a95c",
-    "tools/editor/editor.js": "8fce64d8c1c9",
+    "tools/editor/editor.js": "ab083e38e49e",
     "tools/editor/enhance.js": "d847e8582616",
     "tools/editor/expand-ui.js": "bd11bb66934a",
     "tools/editor/expand-worker.js": "3422aff5ff75",
@@ -1178,8 +1178,8 @@ const PRECACHE = {
     "tools/editor/text-ocr.js": "4aede9d9e11b",
     "tools/editor/text-ui.js": "d217a4386131",
     "tools/fashion/fashion-core.js": "29c3659abf67",
-    "tools/pdfwrite/annotate.js": "94e84152da97",
-    "tools/pdfwrite/pdfwrite.js": "ceb615a98b3f",
+    "tools/pdfwrite/annotate.js": "4ed16831d6cb",
+    "tools/pdfwrite/pdfwrite.js": "734833c60b8f",
     "tools/pdfwrite/signature.js": "6af6bddf4e2e",
     "tools/qr/link-check.js": "091d099e8dee",
     "tools/qr/qr-cards-core.js": "8190d3698427",
@@ -1270,8 +1270,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "e477641f56f3",
-    "version.js": "98a06e2b2bf4"
+    "version-now.js": "2982ad3ce51a",
+    "version.js": "a31854dc20ba"
   },
   "lazy": {
     "version": "a3513d30d414",

@@ -212,6 +212,10 @@ in `web/lib/`.
 
 Modeled on the iPhone Photos editor; edits are non-destructive and the original is never changed.
 
+On a computer (or any wide window) the photo sits on the left, as tall as the window, and every tool is in a column
+beside it: the quick actions, the Adjust / Filters / Crop / Markup / Clean Up tabs and their controls, all with line
+icons and nothing to scroll. Moving it from a Desk monitor to full screen carries on with the same photo.
+
 - **Adjust**: Auto, Exposure, Brilliance, Highlights, Shadows, Contrast, Brightness, Black Point,
   Saturation, Vibrance, Warmth, Tint, Sharpness, Definition, Noise Reduction, Vignette.
   Double-tap a slider or chip to reset it.
@@ -478,6 +482,9 @@ instead of drawing.
 
 - **Saved signature and initials**: draw them once; after that each tap places them (drag to move).
   They're kept on this device only; **Redraw** replaces them and **Forget saved** removes them.
+- **Rotate page**: the ↻ button on each page's corner turns it a quarter clockwise (press again for more); what you've
+  added to it turns with it, undo takes it back, and it's saved into the PDF as the page's rotation (nothing re-drawn).
+- **On a computer**: the pages scroll in their own column and every tool sits in a column beside them, with line icons.
 - **➕ Add**: another PDF (its pages go at the end: two PDFs combined into one), or an image on the page
   in view (a logo, a stamp, a photo): drag it to move it, drag its corner to size it, Eraser removes it;
   it's saved into the PDF (PNG transparency kept).

@@ -25,8 +25,8 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 /** A 200x100 test photo: left half red, right half blue, made in the page. */
-async function openEditor() {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+async function openEditor(viewport = { width: 390, height: 844 }) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -428,4 +428,30 @@ test('phones: a thin scroll bar on the right scrolls the page past the photo (wh
   await p2.waitForTimeout(150);
   assert.equal(await p2.isVisible('.scroll-rail'), false);
   await desk.close();
+});
+
+test('on a computer: the photo on the left as tall as the window, every tool beside it with line icons; the page doesn\'t scroll', async () => {
+  const { context, page, errors } = await openEditor({ width: 1280, height: 800 });
+  await page.waitForSelector('.ed-layout.wide');
+  const look = async () => page.evaluate(() => {
+    const main = document.querySelector('.ed-main').getBoundingClientRect(); const side = document.querySelector('.ed-side').getBoundingClientRect();
+    const canvas = document.querySelector('.ed-canvas').getBoundingClientRect();
+    const seen = (sel) => [...document.querySelectorAll(sel)].every((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.bottom <= innerHeight && r.right <= innerWidth; });
+    return {
+      beside: side.left >= main.right - 1, tall: canvas.height > innerHeight * 0.5,
+      toolsSeen: seen('.ed-quick button') && seen('.ed-modes .seg') && seen('.ed-panel .chip'),
+      tabIcons: [...document.querySelectorAll('.ed-modes .seg')].every((t) => t.querySelector('svg')),
+      symbols: /[±✧◐◑◧☀●◍✺◒△▦▒◎↶↷]/.test(document.querySelector('.ed-layout').textContent),
+      pageFits: document.scrollingElement.scrollHeight <= innerHeight + 1,
+    };
+  });
+  assert.deepEqual(await look(), { beside: true, tall: true, toolsSeen: true, tabIcons: true, symbols: false, pageFits: true });
+  // Every tab's panel fits beside the photo too.
+  for (const name of ['Filters', 'Crop', 'Markup', 'Clean Up']) {
+    await page.getByRole('tab', { name }).click();
+    const fits = await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight + 1 && document.querySelector('.ed-side').getBoundingClientRect().bottom <= innerHeight);
+    assert.ok(fits, `${name} fits`);
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
 });

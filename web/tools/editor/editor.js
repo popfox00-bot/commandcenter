@@ -1,5 +1,6 @@
 // Photo Editor UI. Everything runs on this device; the original photo is never modified.
-import { el, store } from '../../lib/dom.js';
+import { icon as lineIcon } from '../../lib/icon.js';
+import { el, store, carriedOn } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, encodeCanvas } from '../../lib/image.js';
 import { renderEdited, loadFullRenderer } from './render-file.js';
@@ -36,6 +37,11 @@ const SAVE_KEY = 'editor.session';
 const PREFS_KEY = 'cc.editor.prefs';
 // FaceMask ('face') is the FM app's (the same editor mounted with `fm`: only the face tools), not one here.
 const MODES = [['adjust', 'Adjust'], ['filters', 'Filters'], ['crop', 'Crop'], ['markup', 'Markup'], ['cleanup', 'Clean Up']];
+/** Line icons (lib/icons.js) for the editing tabs and the adjustments, in place of symbols. */
+const MODE_ICON = { adjust: 'sliders-horizontal', filters: 'swatch-book', crop: 'crop', markup: 'pen-line', cleanup: 'eraser' };
+const ADJUST_ICON = { exposure: 'aperture', brilliance: 'sparkle', highlights: 'sun', shadows: 'moon', contrast: 'contrast', brightness: 'sun-medium', blackPoint: 'circle', saturation: 'droplet', vibrance: 'flower-2', warmth: 'thermometer', tint: 'pipette', sharpness: 'triangle', definition: 'grid-2x2', noise: 'waves', vignette: 'circle-dot' };
+/** A button's icon and words. */
+const labelled = (name, text) => [lineIcon(name, { size: 16, stroke: 2 }), el('span', { text })];
 // The FM app's own: its face tools. The Reverse Fill app's: just Reverse Fill.
 const FM_MODES = [['face', '🎭 Faces']];
 const REFILL_MODES = [['rfill', '🎨 Reverse Fill']];
@@ -218,16 +224,16 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       host.replaceChildren(el('p', { class: 'bad-text', text: err.message }));
       return;
     }
-    undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', text: '↶', onclick: () => { if (history.undo()) changed(); } });
-    redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', text: '↷', onclick: () => { if (history.redo()) changed(); } });
-    const compare = el('button', { class: oneTool ? 'btn small-btn ed-before' : 'icon-btn', 'aria-label': 'Hold to compare with the original', title: 'Hold to compare', text: oneTool ? '◑ Before' : '◑' });
+    undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', title: 'Undo (Ctrl+Z)', onclick: () => { if (history.undo()) changed(); } }, lineIcon('undo-2', { size: 18, stroke: 2 }));
+    redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', title: 'Redo (Ctrl+Shift+Z)', onclick: () => { if (history.redo()) changed(); } }, lineIcon('redo-2', { size: 18, stroke: 2 }));
+    const compare = el('button', { class: oneTool ? 'btn small-btn ed-before' : 'icon-btn', 'aria-label': 'Hold to compare with the original', title: 'Hold to compare' }, ...(oneTool ? labelled('square-split-horizontal', 'Before') : [lineIcon('square-split-horizontal', { size: 18, stroke: 2 })]));
     const startCompare = (e) => { e.preventDefault(); comparing = true; schedule(); };
     const endCompare = () => { comparing = false; schedule(); };
     compare.addEventListener('pointerdown', startCompare);
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) compare.addEventListener(ev, endCompare);
 
     const top = el('div', { class: 'ed-top' },
-      el('button', { class: 'icon-btn', 'aria-label': 'Close photo', text: '✕', onclick: closePhoto }),
+      el('button', { class: 'icon-btn', 'aria-label': 'Close photo', title: 'Close photo', onclick: closePhoto }, lineIcon('x', { size: 18, stroke: 2 })),
       el('div', { class: 'ed-top-mid' }, undoBtn, redoBtn, compare),
       el('button', { class: 'btn primary small-btn', text: 'Done', onclick: openExport }));
     panel = el('div', { class: 'ed-panel' });
@@ -241,7 +247,26 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       // (Another image laid over this photo, in layers: Collage's Free / Superimpose, this photo at the bottom.)
       onOverlay ? el('button', { class: 'btn', text: '🖼 Overlay image', onclick: async () => { const f = await unmount.currentPhoto(); if (f) onOverlay(f); } }) : null,
       quickNote);
-    host.replaceChildren(top, stage, quick, modeBar, panel);
+    // (Wide (a computer, or a big tablet): the photo on the left as tall as the window, the tools beside it, so nothing
+    // needs scrolling; narrow: one column, as on a phone.)
+    const layout = el('div', { class: 'ed-layout' }, el('div', { class: 'ed-main' }, top, stage), el('aside', { class: 'ed-side', 'aria-label': 'Editing tools' }, quick, modeBar, panel));
+    host.replaceChildren(layout);
+    const fit = () => {
+      const wide = layout.clientWidth >= 760;
+      layout.classList.toggle('wide', wide);
+      if (wide) {
+        // (As tall as the room left below it: in the window, or in a Desk monitor's screen.)
+        const box = layout.closest('.dscreen');
+        // (Else the window, less what's kept below the page: the view's and the body's bottom padding, which clear the dock.)
+        const pad = (n) => (n ? parseFloat(getComputedStyle(n).paddingBottom) || 0 : 0);
+        const bottom = box ? box.getBoundingClientRect().bottom : innerHeight - pad(layout.closest('.view')) - pad(document.body);
+        layout.style.height = `${Math.max(420, Math.floor(bottom - layout.getBoundingClientRect().top - (box ? 12 : 0)))}px`;
+      } else layout.style.height = '';
+      schedule();
+    };
+    const ro = new ResizeObserver(() => fit()); ro.observe(layout);
+    cleanups.push(() => ro.disconnect());
+    requestAnimationFrame(fit);
     bindPointer();
     renderModes();
     renderPanel();
@@ -265,7 +290,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     const modes = faceApp ? FM_MODES : refillApp ? REFILL_MODES : blemishApp ? BLEMISH_MODES : textApp ? TEXT_MODES : MODES;
     modeBar.hidden = modes.length < 2;
     modeBar.replaceChildren(...modes.map(([id, label]) => el('button', {
-      class: `seg${mode === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(mode === id), text: label,
+      class: `seg${mode === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(mode === id), ...(MODE_ICON[id] ? {} : { text: label }),
       onclick: () => {
         if (placing && id !== 'face') return;
         mode = id; drag = null; draft = null; cleanStroke = null;
@@ -273,7 +298,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
         copyMode = false; copyFrom = null; cleanNote = '';
         renderModes(); renderPanel(); schedule();
       },
-    })));
+    }, ...(MODE_ICON[id] ? labelled(MODE_ICON[id], label) : []))));
   }
 
   /** Call after the state changed. push=false when the history already holds it (undo/redo). */
@@ -320,7 +345,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     const { W, H } = orientedSize(source.width, source.height, vs.rotate);
     const out = outputPixelSize(vs, source.width, source.height);
     const maxCssW = stage.clientWidth || 360;
-    const maxCssH = Math.min(window.innerHeight * 0.56, 620);
+    const maxCssH = stage.closest('.ed-layout.wide') ? Math.max(200, stage.clientHeight) : Math.min(window.innerHeight * 0.56, 620);
     const scale = Math.min(maxCssW / out.width, maxCssH / out.height);
     const cssW = Math.max(1, Math.floor(out.width * scale));
     const cssH = Math.max(1, Math.floor(out.height * scale));
@@ -775,10 +800,9 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
       el('button', { class: 'chip', text: '✨ Auto', onclick: autoEnhance }),
       ...ADJUSTMENTS.map((a) => el('button', {
         class: `chip${a.id === activeAdjust ? ' active' : ''}${s.adjust[a.id] ? ' changed' : ''}`,
-        text: `${a.icon} ${a.label}`,
         onclick: () => { activeAdjust = a.id; renderPanel(); },
         ondblclick: () => commit({ ...state(), adjust: { ...state().adjust, [a.id]: 0 } }),
-      })));
+      }, ...(ADJUST_ICON[a.id] ? labelled(ADJUST_ICON[a.id], a.label) : [el('span', { text: `${a.icon} ${a.label}` })]))));
     const before = { value: null };
     const sl = slider({
       min, max: 100, value: Math.round(s.adjust[activeAdjust] * 100), label: def.label,
@@ -1886,7 +1910,8 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
 
   // ---------- start ----------
   if (initialFile) openFile(initialFile);
-  else idb.get(sessionKey).then((saved) => showStart(saved?.blob ? saved : null));
+  // (Moved from a Desk monitor to full screen: the photo that was open there carries on, without asking.)
+  else { const carry = carriedOn(); idb.get(sessionKey).then((saved) => (saved?.blob && carry ? openFile(saved.blob, saved.name, normalizeState(saved.state)) : showStart(saved?.blob ? saved : null))); }
 
   const unmount = () => {
     if (history && file) persist(true);

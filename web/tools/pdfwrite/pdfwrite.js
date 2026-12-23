@@ -2,12 +2,13 @@
 // white-out. ➕ Add: another PDF's pages at the end (combined into one), or an image laid on a page (moved
 // and sized by hand). Pages are shown with pdf.js; saving writes into the original PDF with pdf-lib, so the
 // existing content is not rasterized. Everything stays on this device.
-import { el, store } from '../../lib/dom.js';
+import { el, store, carriedOn } from '../../lib/dom.js';
+import { icon as lineIcon } from '../../lib/icon.js';
 import { idb } from '../../lib/idb.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes, renameExt } from '../../lib/files.js';
 import { openPdf, closePdf } from '../../lib/pdf-reader.js';
 import { createHistory } from '../editor/state.js';
-import { drawPage, hitTest, applyToPdf, displaySize, moveItem, FONT_STACK, onImageReady, imageHandle } from './annotate.js';
+import { drawPage, hitTest, applyToPdf, displaySize, moveItem, FONT_STACK, onImageReady, imageHandle, turnOf, rotatePage } from './annotate.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas } from '../../lib/image.js';
 import { KINDS, loadSignature, drawSignature, signItem } from './signature.js';
 
@@ -19,6 +20,9 @@ const TOOLS = [
   ['cross', '✗', 'Cross'], ['box', '▭', 'Box'], ['highlight', '▮', 'Highlight'], ['whiteout', '⬜', 'White-out'], ['eraser', '⌫', 'Eraser'],
 ];
 const DRAWING = new Set(['ink', 'box', 'highlight', 'whiteout']);
+/** Line icons for the tools (lib/icons.js), in place of symbols. */
+const TOOL_ICON = { scroll: 'hand', text: 'type', signature: 'signature', initials: 'pen-tool', ink: 'pen-line', check: 'check', cross: 'x', box: 'square', highlight: 'highlighter', whiteout: 'paint-bucket', eraser: 'eraser' };
+const ic = (name, size = 18) => lineIcon(name, { size, stroke: 2 });
 
 let pdfLibPromise;
 const loadPdfLib = () => (pdfLibPromise ??= import('../../vendor/pdf-lib/pdf-lib.esm.min.js'));
@@ -31,7 +35,7 @@ export function mount(host, { file: initialFile } = {}) {
   let file = null; let fileName = 'document.pdf'; let bytes = null;
   let doc = null; let pages = []; // [{ info, node, base, overlay, rendered }]
   let history = null; let saveTimer = 0; let observer = null;
-  let drag = null; let draft = null;
+  let drag = null; let draft = null; let layoutWatch = null;
   let toolbar; let undoBtn; let redoBtn; let pagesBox; let scroller; let zoomLabel;
   let zoom = 1; let pinch = null; let zoomTimer = 0;
   const touches = new Map(); // pointerId -> {x, y} for two-finger zoom
@@ -84,21 +88,41 @@ export function mount(host, { file: initialFile } = {}) {
   // ---------- layout ----------
 
   async function build() {
-    undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', text: '↶', onclick: () => { if (history.undo()) changed(); } });
-    redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', text: '↷', onclick: () => { if (history.redo()) changed(); } });
+    undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', title: 'Undo', onclick: () => { if (history.undo()) changed(); } }, ic('undo-2'));
+    redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', title: 'Redo', onclick: () => { if (history.redo()) changed(); } }, ic('redo-2'));
     toolbar = el('div', { class: 'pw-toolbar' });
     pagesBox = el('div', { class: 'pw-pages' });
     scroller = el('div', { class: 'pw-scroll' }, pagesBox);
     bindZoom();
-    host.replaceChildren(
-      el('div', { class: 'ed-top' },
-        el('button', { class: 'icon-btn', 'aria-label': 'Close PDF', text: '✕', onclick: closeDoc }),
-        el('div', { class: 'ed-top-mid' }, undoBtn, redoBtn),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn small-btn', text: '➕ Add', 'aria-label': 'Add a PDF or an image', onclick: openAdd }),
-          el('button', { class: 'btn primary small-btn', text: 'Done', onclick: openExport }))),
-      el('p', { class: 'muted small pw-name', text: `${fileName} · ${doc.numPages} page${doc.numPages === 1 ? '' : 's'}` }),
-      toolbar, scroller);
+    // (Wide: the pages in their own scrolling column, the tools in one beside them, the page itself still; narrow: one
+    // column, as on a phone.)
+    const layout = el('div', { class: 'pw-layout' },
+      el('div', { class: 'pw-main' },
+        el('div', { class: 'ed-top' },
+          el('button', { class: 'icon-btn', 'aria-label': 'Close PDF', title: 'Close PDF', onclick: closeDoc }, ic('x')),
+          el('div', { class: 'ed-top-mid' }, undoBtn, redoBtn),
+          el('div', { class: 'row' },
+            el('button', { class: 'btn small-btn', 'aria-label': 'Add a PDF or an image', onclick: openAdd }, ic('plus', 16), el('span', { text: 'Add' })),
+            el('button', { class: 'btn primary small-btn', text: 'Done', onclick: openExport }))),
+        el('p', { class: 'muted small pw-name', text: `${fileName} · ${doc.numPages} page${doc.numPages === 1 ? '' : 's'}` }),
+        scroller),
+      el('aside', { class: 'pw-side', 'aria-label': 'Tools' }, toolbar));
+    host.replaceChildren(layout);
+    const fit = () => {
+      const wide = layout.clientWidth >= 760;
+      layout.classList.toggle('wide', wide);
+      if (wide) {
+        const box = layout.closest('.dscreen');
+        // (Else the window, less what's kept below the page: the view's and the body's bottom padding, which clear the dock.)
+        const pad = (n) => (n ? parseFloat(getComputedStyle(n).paddingBottom) || 0 : 0);
+        const bottom = box ? box.getBoundingClientRect().bottom : innerHeight - pad(layout.closest('.view')) - pad(document.body);
+        layout.style.height = `${Math.max(420, Math.floor(bottom - layout.getBoundingClientRect().top - (box ? 12 : 0)))}px`;
+      } else layout.style.height = '';
+      rerenderVisible();
+    };
+    layoutWatch?.disconnect(); layoutWatch = new ResizeObserver(fit); layoutWatch.observe(layout);
+    scroller.addEventListener('scroll', () => { clearTimeout(zoomTimer); zoomTimer = setTimeout(rerenderVisible, 120); }, { passive: true });
+    requestAnimationFrame(fit);
     zoom = 1;
     applyZoom(1);
     renderToolbar();
@@ -111,10 +135,12 @@ export function mount(host, { file: initialFile } = {}) {
       const info = { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rotate: page.rotate };
       const base = el('canvas', { class: 'pw-base' });
       const overlay = el('canvas', { class: 'pw-overlay' });
-      const node = el('div', { class: 'pw-page', 'data-page': String(n - 1) }, base, overlay, el('span', { class: 'pw-num small', text: String(n) }));
+      // (⟳ turns this page a quarter clockwise; its marks turn with it; undo takes it back.)
+      const rot = el('button', { type: 'button', class: 'pw-rot', 'aria-label': `Rotate page ${n}`, title: 'Rotate page', onclick: () => commit(rotatePage(items(), n - 1)) }, ic('rotate-cw'));
+      const node = el('div', { class: 'pw-page', 'data-page': String(n - 1) }, base, overlay, el('span', { class: 'pw-num small', text: String(n) }), rot);
       node.style.aspectRatio = `${vp.width} / ${vp.height}`;
       pagesBox.append(node);
-      pages.push({ index: n - 1, info, node, base, overlay, rendered: 0 });
+      pages.push({ index: n - 1, info, baseRotate: page.rotate, node, base, overlay, rendered: 0 });
       bindPointer(pages[n - 1]);
     }
     observer?.disconnect();
@@ -146,10 +172,10 @@ export function mount(host, { file: initialFile } = {}) {
       initials: saved ? 'Tap where your initials go. Drag placed initials to move them.' : 'Tap "Draw initials" once; it is saved on this phone.',
     }[prefs.tool];
     toolbar.replaceChildren(...[
-      el('div', { class: 'chips' }, ...TOOLS.map(([id, icon, label]) => el('button', {
-        class: `chip${prefs.tool === id ? ' active' : ''}`, text: `${icon} ${label}`,
+      el('div', { class: 'chips pw-tools', role: 'toolbar', 'aria-label': 'Tools' }, ...TOOLS.map(([id, , label]) => el('button', {
+        class: `chip${prefs.tool === id ? ' active' : ''}`, 'aria-pressed': String(prefs.tool === id), title: label,
         onclick: () => { prefs.tool = id; savePrefs(); renderToolbar(); updateTouch(); },
-      }))),
+      }, ic(TOOL_ICON[id], 16), el('span', { text: label })))),
       ['text', 'ink', 'check', 'cross', 'box', 'signature', 'initials'].includes(prefs.tool) ? el('div', { class: 'ed-row' },
         el('div', { class: 'swatches' }, ...COLORS.map((c) => el('button', {
           class: `swatch${prefs.color === c ? ' active' : ''}`, style: { background: c }, 'aria-label': `Color ${c}`,
@@ -162,9 +188,9 @@ export function mount(host, { file: initialFile } = {}) {
       el('div', { class: 'ed-row' },
         el('p', { class: 'muted small pw-hint', text: hint }),
         el('div', { class: 'pw-zoom' },
-          el('button', { class: 'icon-btn small-btn', 'aria-label': 'Zoom out', text: '−', onclick: () => stepZoom(-1) }),
+          el('button', { class: 'icon-btn small-btn', 'aria-label': 'Zoom out', onclick: () => stepZoom(-1) }, ic('zoom-out', 16)),
           zoomLabel = el('button', { class: 'linkish small', 'aria-label': 'Fit width', text: `${Math.round(zoom * 100)}%`, onclick: () => setZoom(1) }),
-          el('button', { class: 'icon-btn small-btn', 'aria-label': 'Zoom in', text: '+', onclick: () => stepZoom(1) }))),
+          el('button', { class: 'icon-btn small-btn', 'aria-label': 'Zoom in', onclick: () => stepZoom(1) }, ic('zoom-in', 16)))),
     ].filter(Boolean));
   }
 
@@ -187,11 +213,11 @@ export function mount(host, { file: initialFile } = {}) {
     p.rendered = cssW;
     try {
       const page = await doc.getPage(p.index + 1);
-      const vp1 = page.getViewport({ scale: 1 });
+      const vp1 = page.getViewport({ scale: 1, rotation: p.info.rotate });
       // Sharp at the current zoom, but within iOS canvas limits (4096 px wide, 16.7 MP).
       let scale = Math.min(cssW * dpr, 4096) / vp1.width;
       scale = Math.min(scale, Math.sqrt(16e6 / (vp1.width * vp1.height)));
-      const vp = page.getViewport({ scale });
+      const vp = page.getViewport({ scale, rotation: p.info.rotate });
       const c = p.base;
       c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
       await page.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
@@ -204,15 +230,19 @@ export function mount(host, { file: initialFile } = {}) {
 
   function applyZoom(z, focus) {
     const old = { w: pagesBox.offsetWidth, h: pagesBox.offsetHeight };
-    const top = pagesBox.getBoundingClientRect().top + window.scrollY;
+    // (The pages scroll in their own column when wide; else with the page.)
+    const inner = scroller.closest('.pw-layout.wide') ? scroller : null;
+    const sy = () => (inner ? inner.scrollTop : window.scrollY);
+    const top = pagesBox.getBoundingClientRect().top + sy();
     // Keep the content under the fingers (or the screen center) where it is.
     const fx = focus ? (scroller.scrollLeft + focus.x - scroller.getBoundingClientRect().left) / (old.w || 1) : null;
-    const fy = focus ? (window.scrollY + focus.y - top) / (old.h || 1) : null;
+    const fy = focus ? (sy() + focus.y - top) / (old.h || 1) : null;
     zoom = z;
     pagesBox.style.width = `${z * 100}%`;
     if (focus && old.w) {
       scroller.scrollLeft = fx * pagesBox.offsetWidth - (focus.x - scroller.getBoundingClientRect().left);
-      window.scrollTo(window.scrollX, top + fy * pagesBox.offsetHeight - focus.y);
+      const y = top + fy * pagesBox.offsetHeight - focus.y;
+      if (inner) inner.scrollTop = y; else window.scrollTo(window.scrollX, y);
     }
     if (zoomLabel) zoomLabel.textContent = `${Math.round(z * 100)}%`;
     clearTimeout(zoomTimer);
@@ -278,6 +308,14 @@ export function mount(host, { file: initialFile } = {}) {
   function changed(save = true) {
     undoBtn.disabled = !history.canUndo;
     redoBtn.disabled = !history.canRedo;
+    // (A page turned, or turned back by undo: shown at its new angle, its shape swapped when it lies sideways.)
+    for (const p of pages) {
+      const r = (p.baseRotate + turnOf(items(), p.index)) % 360;
+      if (r === p.info.rotate) continue;
+      p.info = { ...p.info, rotate: r };
+      const { w, h } = displaySize(p.info); p.node.style.aspectRatio = `${w} / ${h}`;
+      p.rendered = 0; renderPage(p);
+    }
     for (const p of pages) if (p.rendered) drawOverlay(p);
     if (save) persist();
   }
@@ -547,7 +585,8 @@ export function mount(host, { file: initialFile } = {}) {
   window.addEventListener('resize', onResize);
 
   if (initialFile) open(initialFile);
-  else idb.get(SAVE_KEY).then((saved) => showStart(saved?.blob ? saved : null));
+  // (Moved from a Desk monitor to full screen: the PDF that was open there carries on, without asking.)
+  else { const carry = carriedOn(); idb.get(SAVE_KEY).then((saved) => (saved?.blob && carry ? open(saved.blob, saved.name, saved.items) : showStart(saved?.blob ? saved : null))); }
 
   const unmount = () => {
     if (history && file) persist(true);

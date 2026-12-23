@@ -70,24 +70,24 @@ test('type, sign and check on a PDF, then save a real PDF with the original text
   const { page, errors } = await openPdfTab(context);
   let b = await pageBox(page, 0);
 
-  await page.getByRole('button', { name: /Text/ }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
   await page.mouse.click(b.x + b.w * 0.45, b.y + b.h * 0.11);
   await page.fill('.ed-textarea', 'Pat Example');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-  await page.getByRole('button', { name: '✍ Draw', exact: true }).click();
+  await page.getByRole('button', { name: 'Draw', exact: true }).click();
   b = await pageBox(page, 0);
   await page.mouse.move(b.x + b.w * 0.2, b.y + b.h * 0.5);
   await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + b.w * (0.2 + i * 0.04), b.y + b.h * (0.5 + (i % 2 ? 0.02 : -0.02)));
   await page.mouse.up();
 
-  await page.getByRole('button', { name: /Check/ }).click();
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
   const b2 = await pageBox(page, 1);
   await page.mouse.click(b2.x + b2.w * 0.1, b2.y + b2.h * 0.3);
 
   // Edit the text by tapping it with the Text tool.
-  await page.getByRole('button', { name: /Text/ }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
   b = await pageBox(page, 0);
   await page.mouse.click(b.x + b.w * 0.47, b.y + b.h * 0.115);
   await page.waitForSelector('.ed-dialog');
@@ -153,7 +153,7 @@ test('a PDF made in Convert can be sent to the PDF tab', async () => {
 test('signature: draw once, stamp twice, drag, and it is remembered', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openPdfTab(context);
-  await page.getByRole('button', { name: /✒️ Signature/ }).click();
+  await page.getByRole('button', { name: 'Signature', exact: true }).click();
   await page.getByRole('button', { name: 'Draw signature' }).click();
   const pad = await page.$eval('.sig-pad', (c) => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   await page.mouse.move(pad.x + 30, pad.y + 120);
@@ -207,7 +207,7 @@ test('zoom: buttons and a two-finger pinch enlarge pages and re-render them shar
   await page.waitForFunction((w) => document.querySelector('.pw-page').clientWidth === w, w1.css);
 
   // Pinch out with two fingers while a drawing tool is active: zooms, draws nothing.
-  await page.getByRole('button', { name: '✍ Draw', exact: true }).click();
+  await page.getByRole('button', { name: 'Draw', exact: true }).click();
   const b = await pageBox(page, 0); // measure after the tap, which may scroll
   const cx = b.x + b.w / 2; const cy = 520; // middle of the screen, on the page
   const cdp = await context.newCDPSession(page);
@@ -220,7 +220,7 @@ test('zoom: buttons and a two-finger pinch enlarge pages and re-render them shar
   assert.ok(w3.css > w1.css * 2, `pinch zoomed ${w1.css} -> ${w3.css}`);
   const saved = await page.evaluate(async () => (await new Promise((r) => { const q = indexedDB.open('command-center'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('pdfwrite.session'); g.onsuccess = () => r(g.result); }; })).items);
   assert.equal(saved.length, 0, 'the pinch did not leave a stroke');
-  await page.getByRole('button', { name: /T Text/ }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
   await page.getByRole('button', { name: 'Fit width' }).click();
   const b2 = await pageBox(page, 0);
   const t = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: b2.x + 150 - d, y: 520, id: 1 }, { x: b2.x + 150 + d, y: 520, id: 2 }] });
@@ -260,6 +260,56 @@ test('➕ Add: a second PDF\'s pages combined at the end, and an image laid on a
   const saved = await lib.PDFDocument.load(out);
   const xobj = saved.getPages()[0].node.Resources().lookup(lib.PDFName.of('XObject'));
   assert.ok(xobj && xobj.keys().length >= 1, 'the image is in the first page');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('↻ Rotate page: a page turned (shown sideways, its mark turned with it), undone and redone; saved with the page\'s rotation, the original text intact', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const { page, errors } = await openPdfTab(context);
+  const ratio = (n) => page.$eval(`.pw-page[data-page="${n}"]`, (e) => { const r = e.getBoundingClientRect(); return Math.round((r.width / r.height) * 100) / 100; });
+  assert.ok(await ratio(1) < 1, 'upright first');
+  // A box on page 2, then the page turned: it lies sideways, the box with it.
+  await page.getByRole('button', { name: 'Box', exact: true }).click();
+  let b = await pageBox(page, 1);
+  await page.mouse.move(b.x + b.w * 0.1, b.y + b.h * 0.1); await page.mouse.down(); await page.mouse.move(b.x + b.w * 0.3, b.y + b.h * 0.2, { steps: 4 }); await page.mouse.up();
+  const box = () => page.evaluate(async () => { const { idb } = await import('./lib/idb.js'); await new Promise((r) => setTimeout(r, 500)); return (await idb.get('pdfwrite.session')).items; });
+  const before = (await box()).find((i) => i.type === 'box');
+  await page.getByRole('button', { name: 'Rotate page 2' }).click();
+  await page.waitForFunction(() => { const r = document.querySelector('.pw-page[data-page="1"]').getBoundingClientRect(); return r.width > r.height; });
+  assert.ok(await ratio(0) < 1, 'page 1 untouched');
+  const after = await box();
+  const turned = after.find((i) => i.type === 'box');
+  assert.equal(after.find((i) => i.type === 'rotate')?.turn, 90);
+  assert.ok(Math.abs(turned.u1 - (1 - before.v2)) < 1e-6 && Math.abs(turned.v1 - before.u1) < 1e-6, 'the box turned with its page');
+  // Undo: upright again, the box back; redo: turned.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.waitForFunction(() => { const r = document.querySelector('.pw-page[data-page="1"]').getBoundingClientRect(); return r.width < r.height; });
+  await page.getByRole('button', { name: 'Redo' }).click();
+  await page.waitForFunction(() => { const r = document.querySelector('.pw-page[data-page="1"]').getBoundingClientRect(); return r.width > r.height; });
+  // Saved: page 2 carries a 90° rotation; its text is still real text.
+  await page.getByRole('button', { name: 'Done' }).click();
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  const out = await readFile(await (await dl).path());
+  const saved = await lib.PDFDocument.load(out);
+  assert.deepEqual(saved.getPages().map((p) => p.getRotation().angle), [0, 90]);
+  assert.match((await textOf(out)).text, /Form page 2/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('on a computer: the pages in their own column and every tool beside them (icons, no symbols); the page itself doesn\'t scroll', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${origin}${BASE}#/files/pdf`);
+  await page.setInputFiles('#pw-file', pdfPath);
+  await page.waitForSelector('.pw-layout.wide .pw-side .pw-tools');
+  const look = await page.evaluate(() => {
+    const side = document.querySelector('.pw-side').getBoundingClientRect(); const main = document.querySelector('.pw-main').getBoundingClientRect();
+    return { beside: side.left >= main.right - 1, toolsSeen: [...document.querySelectorAll('.pw-tools .chip')].every((c) => { const r = c.getBoundingClientRect(); return r.bottom <= innerHeight && r.width > 0; }), icons: document.querySelectorAll('.pw-tools .chip svg').length, symbols: /[✋✒✍▭▮⬜⌫]/.test(document.querySelector('.pw-tools').textContent), scrolls: getComputedStyle(document.querySelector('.pw-scroll')).overflowY };
+  });
+  assert.deepEqual(look, { beside: true, toolsSeen: true, icons: 11, symbols: false, scrolls: 'auto' });
   assert.deepEqual(errors, []);
   await context.close();
 });

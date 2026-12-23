@@ -63,6 +63,32 @@ export function moveItem(item, du, dv) {
   return { ...item, u: item.u + du, v: item.v + dv };
 }
 
+/**
+ * A page's own turn added here (0, 90, 180, 270, clockwise), from its { type: 'rotate', page, turn } entry in the items:
+ * kept with the marks, so undo takes it back with them.
+ */
+export function turnOf(items, page) { return items.find((it) => it.type === 'rotate' && it.page === page)?.turn ?? 0; }
+
+/**
+ * A mark turned with its page by `by` degrees clockwise (a multiple of 90), in display-normalized units: lines, boxes
+ * and images exactly (each point or corner turned); text and check marks by their anchor, staying upright.
+ */
+export function rotateItem(item, by) {
+  const k = (((by / 90) % 4) + 4) % 4; if (!k || item.type === 'rotate') return item;
+  const P = ([u, v]) => { let a = u; let b = v; for (let i = 0; i < k; i++) [a, b] = [1 - b, a]; return [a, b]; };
+  if (item.type === 'sign') return { ...item, strokes: item.strokes.map((s) => s.map(P)) };
+  if (item.type === 'ink') return { ...item, points: item.points.map(P) };
+  if ('u1' in item) { const [a1, b1] = P([item.u1, item.v1]); const [a2, b2] = P([item.u2, item.v2]); return { ...item, u1: Math.min(a1, a2), v1: Math.min(b1, b2), u2: Math.max(a1, a2), v2: Math.max(b1, b2) }; }
+  const [u, v] = P([item.u, item.v]); return { ...item, u, v };
+}
+
+/** The items with page `page` turned once more by 90° clockwise: its marks turned with it, its turn noted. */
+export function rotatePage(items, page) {
+  const turn = (turnOf(items, page) + 90) % 360;
+  const rest = items.filter((it) => !(it.type === 'rotate' && it.page === page)).map((it) => (it.page === page ? rotateItem(it, 90) : it));
+  return turn ? [...rest, { type: 'rotate', page, turn }] : rest;
+}
+
 export function textLines(item) {
   return String(item.text).split('\n');
 }
@@ -214,9 +240,11 @@ export async function applyToPdf(lib, bytes, items) {
     }
     return embedded.get(src);
   };
+  // (Pages turned here: their rotation set first, so the marks are drawn on them as they're shown.)
+  for (const it of items) if (it.type === 'rotate' && pages[it.page]) pages[it.page].setRotation(lib.degrees((pages[it.page].getRotation().angle + it.turn) % 360));
   for (const it of items) {
     const page = pages[it.page];
-    if (!page) continue;
+    if (!page || it.type === 'rotate') continue;
     const info = pageInfoFromLib(page);
     const rot = lib.degrees(info.rotate);
     const color = it.color ? hexToRgb(lib, it.color) : undefined;

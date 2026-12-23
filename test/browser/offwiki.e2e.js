@@ -139,9 +139,11 @@ test('📚 Wiki → 🩺 On this phone: a guide downloaded from Kiwix into the p
   await page.getByRole('button', { name: '‹ Back' }).click(); await page.waitForSelector('.ow-title >> text=Bleeding');
   await page.getByRole('button', { name: '‹ Back' }).click(); await page.waitForSelector('.ow-title >> text=Medical test library');
   const pdf = page.waitForEvent('popup'); await page.click('.ow-article a[href="#zim:manuals/first-aid.pdf"]');
-  // (A new tab starts as about:blank before it reaches the PDF: waited for.)
-  const tab = await pdf; await tab.waitForURL(/^blob:/, { timeout: 10000 });
-  assert.match(tab.url(), /^blob:/, 'the PDF opened from the library');
+  // (A new tab, which shows the PDF where the browser has a PDF viewer, or saves it where it hasn't, as the headless
+  // browser CI uses: either way it came from the library.)
+  const tab = await pdf;
+  const how = await Promise.race([tab.waitForURL(/^blob:/, { timeout: 15000 }).then(() => 'shown'), tab.waitForEvent('download', { timeout: 15000 }).then((d) => (/^blob:/.test(d.url()) ? 'saved' : 'other'))]);
+  assert.ok(['shown', 'saved'].includes(how), `the PDF opened from the library (${how})`);
   await page.getByRole('button', { name: '‹ Guides' }).click();
   // ➕ A .zim from Files: brought in, listed, opens.
   await page.setInputFiles('#owp-add', { name: 'my_guide_2026-01.zim', mimeType: 'application/octet-stream', buffer: zim });

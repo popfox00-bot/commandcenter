@@ -1756,3 +1756,42 @@ body:not([data-scene]):not(.desk-on) { background:
   /* (Dialogs fit the short screen and scroll inside.) */
   dialog[open] { max-height: calc(calc(100 * var(--dvh, 1dvh)) - 16px); overflow: auto; }
 }
+.char-grid > p { grid-column: 1 / -1; }
+
+/* ---------- Files tools (Video, Convert, Scan): two columns wherever they have the room ----------
+   The work on the left (the video, the files, the pages), what to do with it beside it, kept in view as the left side
+   scrolls. By the room the tool itself has (a window, the Desk's full screen, a tablet sideways), not the screen. */
+.fx-wrap { container-type: inline-size; }
+@container (min-width: 760px) {
+  .fx-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
+  .fx-right { position: sticky; top: 72px; display: grid; gap: 10px; align-content: start; }
+  .fx-right > h3:first-child { margin-top: 0; }
+  .fx-left .scan-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .fx-left .vid-player { width: 100%; max-height: calc(70 * var(--vh, 1vh)); }
+}
+/* (A computer's window: these tools get the room for their two columns.) */
+@media (min-width: 960px) {
+  body:not(.desk-on) #app-host:has(.fx-wrap) { max-width: 1240px; }
+}
+@container (min-width: 760px) {
+  .fx-split > * { min-width: 0; }
+  /* (Its own scroll when it's long, kept beside the work: the page itself doesn't scroll for it.) */
+  .fx-right { max-height: calc(100 * var(--vh, 1vh) - 150px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+  .fx-right .segmented { flex-wrap: wrap; }
+  .fx-right .segmented .seg { flex: 1 1 auto; }
+}
+.scan-dialog { max-width: min(780px, calc(96 * var(--vw, 1vw))); margin: auto; }
+@container (min-width: 760px) {
+  .fx-right { grid-template-columns: minmax(0, 1fr); }
+  .fx-right > * { min-width: 0; }
+  .fx-right .segmented { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+}
+@container (min-width: 760px) {
+  .fx-left .vid-player { max-height: calc(100 * var(--vh, 1vh) - 360px); min-height: 220px; background: #000; }
+}
+/* (A video open: the box to choose one shrinks to its button, and the options column fits the room below it.) */
+.drop:has(~ .fx-wrap:not([hidden])) { padding: 6px; }
+.drop:has(~ .fx-wrap:not([hidden])) > p { display: none; }
+@container (min-width: 760px) {
+  .fx-right { max-height: calc(100 * var(--vh, 1vh) - 290px); }
+}

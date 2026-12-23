@@ -1368,9 +1368,12 @@ export function removeIcons(sample, W, H, box, opts = {}) {
   const z = Math.min(Math.round(W * cfg.zone), Math.floor(box.height / 2), Math.floor(box.width / 2));
   if (z < rMin * 3) return [];
   const right = box.x + box.width - z; const bottom = box.y + box.height - z;
-  const patches = [];
+  const patches = []; const done = []; // (each shape filled: { x1, x2, cy, R } in frame pixels)
   // Fill a shape found at zone-relative coordinates, copying background from within the media only.
   const fill = (zx, zy, x1, x2, cy, R) => {
+    const at = { x1: zx + x1, x2: zx + x2, cy: zy + cy, R };
+    if (done.some((d) => Math.abs(d.cy - at.cy) < d.R + at.R && Math.min(d.x2 + d.R, at.x2 + at.R) > Math.max(d.x1 - d.R, at.x1 - at.R))) return; // (filled already)
+    done.push(at);
     // Room for the farthest copy the fill may try (1.7× the shape and its band, in any direction).
     const ext = R + 1 + Math.max(4, Math.round(R * 0.35));
     const m = Math.ceil(1.7 * (2 * ext + (x2 - x1)) + ext) + 4;
@@ -1393,6 +1396,15 @@ export function removeIcons(sample, W, H, box, opts = {}) {
     for (const c of findIcons(px, z, z, { ...cfg, rMin, rMax })) if (!found.some((o) => Math.hypot(o.cx - c.cx, o.cy - c.cy) < o.r + c.r)) found.push(c);
     // A disc fitted to its edge needs the usual margin; one placed from its symbol alone a little more.
     for (const c of found) fill(zx, zy, c.cx, c.cx, c.cy, fillRadius(c.r, cfg) + (c.fitted === false ? Math.round(c.r * 0.06) : 0));
+  }
+  // The overlays found along the photo's sides (findOverlays: by their white symbol or "n/m" text, whatever the
+  // background, dark as the pill or not), filled too where they're in the media: the box's corners can miss them
+  // (a box that's the whole screenshot, or a little too tall).
+  for (const o of cfg.overlays ?? []) {
+    if (o.top < box.y - 2 || o.bottom > box.y + box.height + 2) continue;
+    const sh = o.shape;
+    if (sh?.rho != null) fill(0, 0, sh.x1, sh.x2, sh.cy, fillRadius(sh.rho, cfg));
+    else if (sh?.r != null) fill(0, 0, sh.cx, sh.cx, sh.cy, fillRadius(sh.r, cfg) + (o.fitted === false ? Math.round(sh.r * 0.06) : 0));
   }
   return patches;
 }

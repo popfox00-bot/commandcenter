@@ -29,13 +29,14 @@ export function mount(host, { onEdit, onWrite } = {}) {
   const progress = el('div', { class: 'progress', hidden: true }, el('div', { class: 'progress-bar' }), el('span', { class: 'small muted progress-label' }));
   const resultsBox = el('section', { class: 'results', hidden: true });
 
-  host.append(
-    drop, inputList,
-    el('h3', { text: 'Convert to' }), formatBar, optionsBox,
-    convertBtn, progress, resultsBox,
-    el('a', { class: 'btn ghost block cv-video', href: '#/files/video', text: '🎬 Videos? Trim, crop, combine or make 3D in Video Editor' }),
-    about('Converted on this phone; nothing is uploaded. Location and camera details are removed from converted files.'),
-  );
+  // (Wide: the files on the left, what to convert them to beside it; narrow: one column. styles.css .fx-split.)
+  host.append(el('div', { class: 'fx-wrap' }, el('div', { class: 'fx-split' },
+    el('div', { class: 'fx-left' }, drop, inputList),
+    el('div', { class: 'fx-right' },
+      el('h3', { text: 'Convert to' }), formatBar, optionsBox,
+      convertBtn, progress, resultsBox,
+      el('a', { class: 'btn ghost block cv-video', href: '#/files/video', text: '🎬 Videos? Trim, crop, combine or make 3D in Video Editor' }),
+      about('Converted on this phone; nothing is uploaded. Location and camera details are removed from converted files.')))));
   host.append(fileInput);
 
   // ---------- inputs ----------

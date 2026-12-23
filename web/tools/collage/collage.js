@@ -5,6 +5,8 @@
 //           the corner handle); 🧽 erase parts of a layer to show what's under it (🖌 restore brings
 //           them back), and a Layers list to pick, hide or reorder them. From Edit, 🖼 Overlay image
 //           puts the photo being edited at the bottom and an image over it.
+import { splitLayout, stageRoom, iconButton } from '../editor/split-layout.js';
+import { toPx } from '../../lib/screen-fit.js';
 import { el, store } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, encodeCanvas, MAX_CANVAS_PIXELS } from '../../lib/image.js';
@@ -293,7 +295,7 @@ export function mount(host, { onEdit, file: initialFile } = {}) {
     if (!canvas?.isConnected) return;
     const a = canvasAspect();
     const maxW = canvas.parentElement.clientWidth || 360;
-    const maxH = Math.min(window.innerHeight * 0.55, 620);
+    const maxH = stageRoom(canvas.parentElement, Math.min(toPx(window.innerHeight) * 0.55, 620));
     const cssW = Math.floor(Math.min(maxW, maxH * a)); const cssH = Math.floor(cssW / a);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = `${cssW}px`; canvas.style.height = `${cssH}px`;
@@ -303,21 +305,23 @@ export function mount(host, { onEdit, file: initialFile } = {}) {
 
   // ---------- layout ----------
 
+  let split = null;
   function build() {
     canvas = el('canvas', { class: 'cl-canvas', 'aria-label': 'Collage' });
     panel = el('div', { class: 'ed-panel' });
-    undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', text: '↶', onclick: () => { if (history.undo()) changed(); } });
-    redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', text: '↷', onclick: () => { if (history.redo()) changed(); } });
-    host.replaceChildren(
-      el('div', { class: 'ed-top' },
-        el('button', { class: 'icon-btn', 'aria-label': 'Start over', text: '✕', onclick: () => { if (window.confirm('Start a new collage? This one will be discarded.')) { history.reset(defaultState()); selected = null; idb.del(SAVE_KEY); changed(); } } }),
+    undoBtn = iconButton('undo-2', 'Undo', () => { if (history.undo()) changed(); });
+    redoBtn = iconButton('redo-2', 'Redo', () => { if (history.redo()) changed(); });
+    // (Wide: the collage on the left, its tools beside it; narrow: one column. See split-layout.js.)
+    const top = el('div', { class: 'ed-top' },
+        iconButton('x', 'Start over', () => { if (window.confirm('Start a new collage? This one will be discarded.')) { history.reset(defaultState()); selected = null; idb.del(SAVE_KEY); changed(); } }),
         el('div', { class: 'ed-top-mid' }, undoBtn, redoBtn),
-        el('button', { class: 'btn primary small-btn', text: 'Done', onclick: openExport })),
-      el('div', { class: 'segmented', role: 'tablist' }, ...[['grid', 'Grid'], ['free', 'Free / Superimpose']].map(([id, label]) => el('button', {
+        el('button', { class: 'btn primary small-btn', text: 'Done', onclick: openExport }));
+    const modes = el('div', { class: 'segmented', role: 'tablist' }, ...[['grid', 'Grid'], ['free', 'Free / Superimpose']].map(([id, label]) => el('button', {
         class: `seg cl-mode${st().mode === id ? ' active' : ''}`, role: 'tab', 'aria-selected': String(st().mode === id), text: label, 'data-mode': id,
         onclick: () => { selected = null; commit({ ...st(), mode: id, aspect: id === 'free' && st().base ? 'base' : st().aspect === 'base' ? '1:1' : st().aspect }); },
-      }))),
-      el('div', { class: 'ed-stage cl-stage' }, canvas), panel, picker);
+      })));
+    split?.stop(); split = splitLayout(host, [top, el('div', { class: 'ed-stage cl-stage' }, canvas)], [modes, panel, picker], { label: 'Collage tools', onFit: () => draw() });
+
     bindPointer();
     changed();
   }
@@ -642,7 +646,7 @@ export function mount(host, { onEdit, file: initialFile } = {}) {
   const addLayerFile = async (blob) => { await ready; placeImages([await addImage(blob)], { kind: 'layer' }); };
   if (initialFile) addLayerFile(initialFile);
 
-  const unmount = () => { window.removeEventListener('resize', draw); clearTimeout(saveTimer); persist(); };
+  const unmount = () => { window.removeEventListener('resize', draw); split?.stop(); clearTimeout(saveTimer); persist(); };
   unmount.openFile = (blob) => { addLayerFile(blob); return true; };
   /** A photo from the editor: into the first empty frame of the grid (more frames if they're all full). */
   unmount.placeInGrid = async (blob) => {

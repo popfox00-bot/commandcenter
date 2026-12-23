@@ -170,7 +170,7 @@ test('cutout: smart edges bring a loose trace in to the object; a trace added in
   assert.ok(smart >= 150 && smart <= 180, `cut to the ball: ${smart} px wide`);
 
   // A trace added inside: the middle of the ball is left out.
-  await page.getByRole('radio', { name: '➕ Add to trace' }).click();
+  await page.getByRole('radio', { name: 'Add to trace' }).click();
   await traceCircle(25 * k);
   await page.getByRole('button', { name: 'Preview cutout' }).click();
   const centre = await page.$eval('.co-canvas', (c) => [...c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data]);
@@ -178,7 +178,7 @@ test('cutout: smart edges bring a loose trace in to the object; a trace added in
   await page.getByRole('button', { name: 'Show photo' }).click();
 
   // Remove trace: tap the small trace's line, it's gone; undo brings it back, redo removes it again.
-  await page.getByRole('radio', { name: '🗑 Remove trace' }).click();
+  await page.getByRole('radio', { name: 'Remove trace' }).click();
   const b2 = await canvasBox(page, '.co-canvas');
   await page.mouse.click(b2.x + b2.w / 2 + 25 * k, b2.y + b2.h / 2);
   const middle = async () => { await page.getByRole('button', { name: 'Preview cutout' }).click(); const p = await page.$eval('.co-canvas', (c) => [...c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data]); await page.getByRole('button', { name: 'Show photo' }).click(); return p[0] > 200 && p[1] < 60; };
@@ -189,7 +189,7 @@ test('cutout: smart edges bring a loose trace in to the object; a trace added in
   assert.equal(await middle(), true);
 
   // Patch fix.
-  await page.getByRole('radio', { name: '🩹 Patch fix' }).click();
+  await page.getByRole('radio', { name: 'Patch fix' }).click();
   assert.equal(await page.isVisible('[aria-label="Patch size"]'), true);
   const b3 = await canvasBox(page, '.co-canvas');
   await page.mouse.click(b3.x + b3.w / 2 + 75 * k, b3.y + b3.h / 2);
@@ -198,7 +198,7 @@ test('cutout: smart edges bring a loose trace in to the object; a trace added in
   assert.ok(patched >= 150 && patched <= 180, `still cut to the ball: ${patched} px wide`);
 
   // Brush (cut away): paint across the middle, it's left out. Wand (keep): tap it, the ball's red comes back.
-  await page.getByRole('radio', { name: '🖌 Brush' }).click();
+  await page.getByRole('radio', { name: 'Brush' }).click();
   // Auto by default; Cut away for the next stroke.
   assert.match(await page.textContent('.co-dir .seg.active'), /Auto/);
   await page.locator('.co-dir').getByRole('radio', { name: '✂️ Cut away' }).click();
@@ -211,21 +211,21 @@ test('cutout: smart edges bring a loose trace in to the object; a trace added in
   await page.waitForSelector('text=/Cut away [\\d,]+ pixels/');
   assert.equal(await middle(), false, 'brushed out');
   assert.match(await page.textContent('.co-dir .seg.active'), /Auto/, 'back to Auto after the stroke');
-  await page.getByRole('radio', { name: '🪄 Wand' }).click();
+  await page.getByRole('radio', { name: 'Wand' }).click();
   await page.locator('.co-dir').getByRole('radio', { name: '↩︎ Keep' }).click();
   const b5 = await canvasBox(page, '.co-canvas');
   await page.mouse.click(b5.x + b5.w / 2, b5.y + b5.h / 2);
   await page.waitForSelector('text=/Brought back [\\d,]+ pixels/');
   assert.equal(await middle(), true, 'the wand brought it back');
   // Remove trace: tap the wand's dot, the fix is gone (the middle is out again); undo.
-  await page.getByRole('radio', { name: '🗑 Remove trace' }).click();
+  await page.getByRole('radio', { name: 'Remove trace' }).click();
   const b6 = await canvasBox(page, '.co-canvas');
   await page.mouse.click(b6.x + b6.w / 2, b6.y + b6.h / 2);
   assert.equal(await middle(), false, 'the wand fix removed');
   await page.getByRole('button', { name: 'Undo' }).click();
   assert.equal(await middle(), true);
   // The patch fix's directions.
-  await page.getByRole('radio', { name: '🩹 Patch fix' }).click();
+  await page.getByRole('radio', { name: 'Patch fix' }).click();
   assert.deepEqual(await page.$$eval('.co-dir .seg', (els) => els.map((e) => e.textContent)), ['✨ Auto', '✂️ Cut away', '↩︎ Keep']);
   // ✨ Refine whole edge: one step along the whole outline (already on the ball here: little or nothing).
   await page.getByRole('button', { name: '✨ Refine whole edge' }).click();

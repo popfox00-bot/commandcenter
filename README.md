@@ -40,6 +40,10 @@ Editor and PDF tool beside their tools. Tablets get the wider layouts, and compu
 100%, a TV) are scaled up as a whole (1.25× to 2.5×, a TV a step more, as it's seen from the couch) so they read
 as an ordinary computer would. A test opens every app on a small phone, a phone held sideways, an iPad and a 4K
 screen and checks that nothing runs off the side (`test/browser/devices.e2e.js`).
+**A TV's remote** (`web/lib/spatial-nav.js`): on a TV the arrow keys move to the nearest button or link that way (a row
+first, then the next), OK/Enter opens it, Back closes a dialog or goes back a screen; what's chosen shows with a thick
+bright ring. On any screen the arrow keys move between the home screen's tiles and the Dock. Text boxes, sliders and
+apps that use the arrows themselves (games, readers) keep them.
 
 **The Dock.** Along the bottom of every screen of the app's own (Home, each app, Jobs), a short bar: in its
 middle a rounded square (the app's icon) that goes back to the home screen, and two **Favorites** on each side,
@@ -496,8 +500,11 @@ instead of drawing.
 
 - **Saved signature and initials**: draw them once; after that each tap places them (drag to move).
   They're kept on this device only; **Redraw** replaces them and **Forget saved** removes them.
-- **Rotate page**: the ↻ button on each page's corner turns it a quarter clockwise (press again for more); what you've
-  added to it turns with it, undo takes it back, and it's saved into the PDF as the page's rotation (nothing re-drawn).
+- **Page tools**: each page's corner has a small bar: **Move page up** / **Move page down**, **Rotate page** (a
+  quarter clockwise each time; what you've added turns with it), and **Remove page**. Pages are numbered as shown; undo
+  takes any of it back; saving writes the pages in that order, turned and taken out (copied as they are, not re-drawn).
+- **Extract pages**: in **Save PDF**, "Only these" with pages like `1-3, 5` (numbered as shown; `4-` runs to the end)
+  saves just those as a PDF of their own.
 - **On a computer**: the pages scroll in their own column and every tool sits in a column beside them, with line icons.
 - **➕ Add**: another PDF (its pages go at the end: two PDFs combined into one), or an image on the page
   in view (a logo, a stamp, a photo): drag it to move it, drag its corner to size it, Eraser removes it;

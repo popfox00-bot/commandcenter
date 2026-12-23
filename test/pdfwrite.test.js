@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as lib from 'pdf-lib';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { applyToPdf, toPdf, hitTest, displaySize, rotatePage, rotateItem, turnOf } from '../web/tools/pdfwrite/annotate.js';
+import { applyToPdf, toPdf, hitTest, displaySize, rotatePage, rotateItem, turnOf, pageOrder, movePage, removePage, parseRanges } from '../web/tools/pdfwrite/annotate.js';
 
 async function samplePdf() {
   const doc = await lib.PDFDocument.create();
@@ -133,4 +133,43 @@ test('rotate page: a quarter turn each time, marks turned with the page, four tu
   const out = await applyToPdf(lib, await samplePdf(), rotatePage([box], 1));
   const doc = await lib.PDFDocument.load(out.bytes);
   assert.deepEqual(doc.getPages().map((p) => p.getRotation().angle).slice(0, 2), [0, 180], 'added to the page\'s own 90°');
+});
+
+test('page order: moved up and down, taken out (never the last), pages added later at the end; no entry when back as it was', () => {
+  let items = [{ page: 2, type: 'check', u: 0.5, v: 0.5, size: 12 }];
+  assert.deepEqual(pageOrder(items, 4), [0, 1, 2, 3]);
+  items = movePage(items, 4, 2, -1); assert.deepEqual(pageOrder(items, 4), [0, 2, 1, 3]);
+  items = movePage(items, 4, 2, -1); assert.deepEqual(pageOrder(items, 4), [2, 0, 1, 3]);
+  assert.equal(movePage(items, 4, 2, -1), items, 'the first can\'t go up');
+  items = removePage(items, 4, 1); assert.deepEqual(pageOrder(items, 4), [2, 0, 3]);
+  assert.deepEqual(pageOrder(items, 6), [2, 0, 3, 4, 5], 'pages added since go at the end');
+  assert.equal(items.filter((i) => i.type === 'check').length, 1, 'marks kept, on their own page');
+  let one = [];
+  for (const i of [0, 1, 2]) one = removePage(one, 4, i);
+  assert.deepEqual(pageOrder(one, 4), [3]); assert.equal(removePage(one, 4, 3), one, 'the last page stays');
+  assert.equal(movePage(movePage([], 3, 0, 1), 3, 0, -1).length, 0, 'back as it was: no entry left');
+});
+
+test('page ranges: "1-3, 5", open ends, backwards, each once; anything off is refused', () => {
+  assert.deepEqual(parseRanges('1-3, 5', 6), [0, 1, 2, 4]);
+  assert.deepEqual(parseRanges('4-', 6), [3, 4, 5]);
+  assert.deepEqual(parseRanges('-2', 6), [0, 1]);
+  assert.deepEqual(parseRanges('3-1', 6), [2, 1, 0]);
+  assert.deepEqual(parseRanges('2,2,1', 6), [1, 0]);
+  for (const bad of ['', '0', '7', '1-9', 'a', '1--2', ',']) assert.equal(parseRanges(bad, 6), null, bad);
+});
+
+test('saving pages in a new order, one taken out, or only some extracted: the right pages, in order, marks on their own', async () => {
+  const doc = await lib.PDFDocument.create(); const font = await doc.embedFont(lib.StandardFonts.Helvetica);
+  for (const t of ['Alpha', 'Bravo', 'Charlie']) doc.addPage([612, 792]).drawText(`Page ${t}`, { x: 72, y: 700, size: 20, font });
+  const src = await doc.save();
+  const texts = async (bytes) => { const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs'); const task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false }); const d = await task.promise; const out = []; for (let n = 1; n <= d.numPages; n++) out.push((await (await d.getPage(n)).getTextContent()).items.map((i) => i.str).join(' ')); await task.destroy(); return out; };
+  let items = [{ page: 2, type: 'text', u: 0.1, v: 0.5, text: 'Note on C', size: 12, color: '#111111' }];
+  items = movePage(items, 3, 2, -1); items = movePage(items, 3, 2, -1); items = removePage(items, 3, 1); // C, A (B out)
+  const saved = await applyToPdf(lib, src, items);
+  assert.equal(saved.pages, 2);
+  const t = await texts(saved.bytes);
+  assert.match(t[0], /Page Charlie/); assert.match(t[0], /Note on C/); assert.match(t[1], /Page Alpha/); assert.doesNotMatch(t.join('|'), /Bravo/);
+  const only = await applyToPdf(lib, src, items, { only: [1] });
+  assert.deepEqual((await texts(only.bytes)).map((x) => x.trim()), ['Page Alpha'], 'the second shown page only');
 });

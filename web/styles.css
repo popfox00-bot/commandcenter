@@ -1709,8 +1709,14 @@ body:not([data-scene]):not(.desk-on) { background:
 .ed-modes .seg .ic, .ed-panel .chip .ic { flex: none; }
 .ed-top .icon-btn { display: inline-grid; place-items: center; }
 /* PDF: each page's rotate button, on its corner. */
-.pw-rot { position: absolute; top: 6px; right: 6px; z-index: 2; width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgb(0 0 0 / .15); background: rgb(255 255 255 / .92); color: #111; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / .18); font-size: 1.1rem; }
-.pw-rot:hover { background: #fff; }
+.pw-pagebar { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(255 255 255 / .94); border: 1px solid rgb(0 0 0 / .14); box-shadow: 0 2px 8px rgb(0 0 0 / .18); }
+.pw-pb { width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: #1b1f27; display: grid; place-items: center; cursor: pointer; }
+.pw-pb:hover:not(:disabled) { background: rgb(0 0 0 / .07); }
+.pw-pb:disabled { opacity: .3; cursor: default; }
+.pw-pb.pw-del { color: #c4211a; }
+.pw-pages-pick { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; display: grid; gap: 6px; }
+.pw-pages-pick .row { gap: 8px; align-items: center; flex-wrap: wrap; }
+.pw-which { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; width: 10em; }
 /* PDF: wide (a computer or a big tablet): the pages in their own scrolling column, the tools in a column beside them. */
 .pw-layout.wide { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 26%, 320px); gap: 14px; min-height: 0; }
 .pw-layout.wide .pw-main { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; min-width: 0; }
@@ -1795,3 +1801,10 @@ body:not([data-scene]):not(.desk-on) { background:
 @container (min-width: 760px) {
   .fx-right { max-height: calc(100 * var(--vh, 1vh) - 290px); }
 }
+
+/* ---------- a TV (lib/screen-fit.js): seen from across the room, moved around with a remote (lib/spatial-nav.js) ----------
+   What's chosen shows plainly: a thick bright ring, a lift. */
+html[data-device="tv"] :focus-visible, html[data-device="tv"] :focus { outline: 4px solid #4da3ff; outline-offset: 4px; box-shadow: 0 0 0 8px rgb(77 163 255 / .25); border-radius: 12px; }
+html[data-device="tv"] .app-tile:focus, html[data-device="tv"] .dock-fav:focus, html[data-device="tv"] .dock-home:focus { transform: scale(1.08); transition: transform .12s; }
+/* (On any screen, the arrow keys among the home tiles show where they are.) */
+#view-home .app-tile:focus-visible, #dock a:focus-visible, #dock button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 14px; }

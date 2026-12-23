@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "4271a3bfc7f8",
+  "version": "dfb3e5170738",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -464,6 +464,7 @@ const PRECACHE = {
     "lib/scenes.js",
     "lib/screen-fit.js",
     "lib/sha256.js",
+    "lib/spatial-nav.js",
     "lib/split-dialog.js",
     "lib/split-file.js",
     "lib/spotlight-core.js",
@@ -644,7 +645,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "e4303265f554",
+    "app.js": "b82608bce850",
     "apps/bills/bills-core.js": "190388d0da06",
     "apps/bills/bills.css": "8078d02a4d03",
     "apps/bills/bills.js": "0b379cddbdf0",
@@ -1098,6 +1099,7 @@ const PRECACHE = {
     "lib/scenes.js": "fcd64018dab7",
     "lib/screen-fit.js": "701f0cb8e6b3",
     "lib/sha256.js": "a2a3e2196162",
+    "lib/spatial-nav.js": "551b5a1eacc8",
     "lib/split-dialog.js": "0f68524e5eb9",
     "lib/split-file.js": "c4b6d46456bb",
     "lib/spotlight-core.js": "4ad858e3453e",
@@ -1121,7 +1123,7 @@ const PRECACHE = {
     "lib/zip.js": "6bdfee5ef3d4",
     "lib/zoom.js": "04707e82be40",
     "manifest.webmanifest": "aa16221ee43d",
-    "styles.css": "9a9e0b081abd",
+    "styles.css": "8407f57e1193",
     "theme.js": "ec3ded397998",
     "tools/collage/collage-core.js": "51cd4d76b03b",
     "tools/collage/collage.js": "d19e504cd95e",
@@ -1182,8 +1184,8 @@ const PRECACHE = {
     "tools/editor/text-ocr.js": "4aede9d9e11b",
     "tools/editor/text-ui.js": "d217a4386131",
     "tools/fashion/fashion-core.js": "29c3659abf67",
-    "tools/pdfwrite/annotate.js": "4ed16831d6cb",
-    "tools/pdfwrite/pdfwrite.js": "974336c0c27e",
+    "tools/pdfwrite/annotate.js": "f3cdeb4a8f5e",
+    "tools/pdfwrite/pdfwrite.js": "843db50aaba2",
     "tools/pdfwrite/signature.js": "6af6bddf4e2e",
     "tools/qr/link-check.js": "091d099e8dee",
     "tools/qr/qr-cards-core.js": "8190d3698427",
@@ -1274,8 +1276,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "90e960089405",
-    "version.js": "9d5684761187"
+    "version-now.js": "405aae49854a",
+    "version.js": "0b2cc6fb0908"
   },
   "lazy": {
     "version": "a3513d30d414",

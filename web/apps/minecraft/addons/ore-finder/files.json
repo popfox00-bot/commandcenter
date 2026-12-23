@@ -1,0 +1,176 @@
+{
+  "name": "Ore Finder & Spawner Locator",
+  "file": "Ore-Finder-and-Spawner-Locator.mcaddon",
+  "version": "1.0.0",
+  "minGame": "1.26.50",
+  "uses": 10,
+  "radius": 32,
+  "seconds": 30,
+  "items": [
+    "orefinder:coal_finder",
+    "orefinder:iron_finder",
+    "orefinder:copper_finder",
+    "orefinder:gold_finder",
+    "orefinder:nether_gold_finder",
+    "orefinder:redstone_finder",
+    "orefinder:lapis_finder",
+    "orefinder:diamond_finder",
+    "orefinder:emerald_finder",
+    "orefinder:quartz_finder",
+    "orefinder:debris_finder",
+    "orefinder:search_beacon",
+    "orefinder:spawner_locator",
+    "orefinder:zombie_spawner_locator",
+    "orefinder:skeleton_spawner_locator",
+    "orefinder:spider_spawner_locator",
+    "orefinder:cave_spider_spawner_locator",
+    "orefinder:blaze_spawner_locator",
+    "orefinder:magma_cube_spawner_locator"
+  ],
+  "finders": [
+    {
+      "id": "orefinder:coal_finder",
+      "name": "Coal Ore Finder",
+      "drop": "minecraft:coal"
+    },
+    {
+      "id": "orefinder:iron_finder",
+      "name": "Iron Ore Finder",
+      "drop": "minecraft:raw_iron"
+    },
+    {
+      "id": "orefinder:copper_finder",
+      "name": "Copper Ore Finder",
+      "drop": "minecraft:raw_copper"
+    },
+    {
+      "id": "orefinder:gold_finder",
+      "name": "Gold Ore Finder",
+      "drop": "minecraft:raw_gold"
+    },
+    {
+      "id": "orefinder:nether_gold_finder",
+      "name": "Nether Gold Ore Finder",
+      "drop": "minecraft:gold_nugget"
+    },
+    {
+      "id": "orefinder:redstone_finder",
+      "name": "Redstone Ore Finder",
+      "drop": "minecraft:redstone"
+    },
+    {
+      "id": "orefinder:lapis_finder",
+      "name": "Lapis Ore Finder",
+      "drop": "minecraft:lapis_lazuli"
+    },
+    {
+      "id": "orefinder:diamond_finder",
+      "name": "Diamond Ore Finder",
+      "drop": "minecraft:diamond"
+    },
+    {
+      "id": "orefinder:emerald_finder",
+      "name": "Emerald Ore Finder",
+      "drop": "minecraft:emerald"
+    },
+    {
+      "id": "orefinder:quartz_finder",
+      "name": "Nether Quartz Ore Finder",
+      "drop": "minecraft:quartz"
+    },
+    {
+      "id": "orefinder:debris_finder",
+      "name": "Ancient Debris Finder",
+      "drop": "minecraft:ancient_debris"
+    }
+  ],
+  "locators": [
+    {
+      "id": "orefinder:zombie_spawner_locator",
+      "name": "Zombie Spawner Locator"
+    },
+    {
+      "id": "orefinder:skeleton_spawner_locator",
+      "name": "Skeleton Spawner Locator"
+    },
+    {
+      "id": "orefinder:spider_spawner_locator",
+      "name": "Spider Spawner Locator"
+    },
+    {
+      "id": "orefinder:cave_spider_spawner_locator",
+      "name": "Cave Spider Spawner Locator"
+    },
+    {
+      "id": "orefinder:blaze_spawner_locator",
+      "name": "Blaze Spawner Locator"
+    },
+    {
+      "id": "orefinder:magma_cube_spawner_locator",
+      "name": "Magma Cube Spawner Locator"
+    }
+  ],
+  "files": [
+    "BP/items/blaze_spawner_locator.json",
+    "BP/items/cave_spider_spawner_locator.json",
+    "BP/items/coal_finder.json",
+    "BP/items/copper_finder.json",
+    "BP/items/debris_finder.json",
+    "BP/items/diamond_finder.json",
+    "BP/items/emerald_finder.json",
+    "BP/items/gold_finder.json",
+    "BP/items/iron_finder.json",
+    "BP/items/lapis_finder.json",
+    "BP/items/magma_cube_spawner_locator.json",
+    "BP/items/nether_gold_finder.json",
+    "BP/items/quartz_finder.json",
+    "BP/items/redstone_finder.json",
+    "BP/items/search_beacon.json",
+    "BP/items/skeleton_spawner_locator.json",
+    "BP/items/spawner_locator.json",
+    "BP/items/spider_spawner_locator.json",
+    "BP/items/zombie_spawner_locator.json",
+    "BP/manifest.json",
+    "BP/pack_icon.png",
+    "BP/recipes/coal_finder.json",
+    "BP/recipes/copper_finder.json",
+    "BP/recipes/debris_finder.json",
+    "BP/recipes/diamond_finder.json",
+    "BP/recipes/emerald_finder.json",
+    "BP/recipes/gold_finder.json",
+    "BP/recipes/iron_finder.json",
+    "BP/recipes/lapis_finder.json",
+    "BP/recipes/nether_gold_finder.json",
+    "BP/recipes/quartz_finder.json",
+    "BP/recipes/redstone_finder.json",
+    "BP/recipes/search_beacon.json",
+    "BP/recipes/spawner_locator.json",
+    "BP/scripts/data.js",
+    "BP/scripts/logic.js",
+    "BP/scripts/main.js",
+    "RP/manifest.json",
+    "RP/pack_icon.png",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json",
+    "RP/textures/item_texture.json",
+    "RP/textures/items/blaze_spawner_locator.png",
+    "RP/textures/items/cave_spider_spawner_locator.png",
+    "RP/textures/items/coal_finder.png",
+    "RP/textures/items/copper_finder.png",
+    "RP/textures/items/debris_finder.png",
+    "RP/textures/items/diamond_finder.png",
+    "RP/textures/items/emerald_finder.png",
+    "RP/textures/items/gold_finder.png",
+    "RP/textures/items/iron_finder.png",
+    "RP/textures/items/lapis_finder.png",
+    "RP/textures/items/magma_cube_spawner_locator.png",
+    "RP/textures/items/nether_gold_finder.png",
+    "RP/textures/items/quartz_finder.png",
+    "RP/textures/items/redstone_finder.png",
+    "RP/textures/items/search_beacon.png",
+    "RP/textures/items/skeleton_spawner_locator.png",
+    "RP/textures/items/spawner_locator.png",
+    "RP/textures/items/spider_spawner_locator.png",
+    "RP/textures/items/zombie_spawner_locator.png"
+  ]
+}

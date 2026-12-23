@@ -1,0 +1,150 @@
+// Build the Ore Finder & Spawner Locator add-on's files from its data (web/apps/minecraft/addons/ore-finder): the
+// items, recipes, manifests, language file and item icons (16 × 16 pixel art), and files.json (what the Minecraft
+// app zips into a .mcaddon to download). Run: node scripts/build-ore-finder.mjs
+import { writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, dirname } from 'node:path';
+import { deflateSync, crc32 } from 'node:zlib';
+import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/data.js';
+
+const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
+const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
+const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+// (Fixed, so an update replaces the pack rather than adding a second one.)
+const UUID = {
+  bp: '6f0c2a6e-3b1d-4c5e-9a71-2d8e4f0b9c11', bpData: '8a4d1f73-5e2b-4b9c-8f06-7c1e3d2a5b42', bpScript: 'c3e9b2a4-1d7f-4e68-a5c0-9b2f6e4d8a73',
+  rp: 'd1b7e5c8-9a3f-4f21-b6d4-0e8c2a7f5b94', rpRes: 'e4a2c9f6-7b1d-4d3e-8c5a-1f9b6e0d2c85',
+};
+const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(o, null, 2)}\n`); };
+
+// ---------- manifests ----------
+
+json(join(BP, 'manifest.json'), {
+  format_version: 2,
+  header: { name: 'Ore Finder & Spawner Locator', description: 'Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner of their kind. Turn on the Beta APIs experiment.', uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  modules: [
+    { type: 'data', uuid: UUID.bpData, version: VERSION },
+    { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION },
+  ],
+  dependencies: [
+    { uuid: UUID.rp, version: VERSION },
+    { module_name: '@minecraft/server', version: '2.10.0' },
+    { module_name: '@minecraft/server-ui', version: '2.0.0' },
+    { module_name: '@minecraft/debug-utilities', version: '1.0.0-beta' },
+  ],
+  metadata: { authors: ['Command Center'] },
+});
+json(join(RP, 'manifest.json'), {
+  format_version: 2,
+  header: { name: 'Ore Finder & Spawner Locator', description: 'Item icons for the Ore Finder & Spawner Locator behavior pack.', uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
+  modules: [{ type: 'resources', uuid: UUID.rpRes, version: VERSION }],
+  dependencies: [{ uuid: UUID.bp, version: VERSION }],
+});
+
+// ---------- items ----------
+
+const items = [];
+const item = (id, name, extra = {}) => { items.push(id); json(join(BP, 'items', `${id}.json`), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: `${NS}:${id}`, menu_category: { category: 'equipment' } }, components: { 'minecraft:icon': `${NS}_${id}`, 'minecraft:display_name': { value: name }, 'minecraft:max_stack_size': 1, ...extra } } }); };
+for (const f of FINDERS) item(f.id, f.name, { 'minecraft:glint': true, 'minecraft:rarity': 'uncommon' });
+item('search_beacon', 'Search Beacon', { 'minecraft:glint': true, 'minecraft:rarity': 'epic', 'minecraft:max_stack_size': 16 });
+item('spawner_locator', 'Spawner Locator (unassigned)', { 'minecraft:rarity': 'rare' });
+for (const m of SPAWNER_MOBS) item(`${m.mob}_spawner_locator`, `${m.name} Spawner Locator`, { 'minecraft:rarity': 'epic', 'minecraft:glint': true });
+
+// ---------- recipes ----------
+
+const recipe = (id, body) => json(join(BP, 'recipes', `${id}.json`), { format_version: '1.20.10', ...body });
+for (const f of FINDERS) {
+  recipe(f.id, { 'minecraft:recipe_shaped': {
+    description: { identifier: `${NS}:${f.id}` }, tags: ['crafting_table'],
+    pattern: ['###', '#C#', '###'], key: { '#': { item: f.drop }, C: { item: 'minecraft:compass' } },
+    unlock: [{ item: f.drop }], result: { item: `${NS}:${f.id}` },
+  } });
+}
+recipe('search_beacon', { 'minecraft:recipe_shaped': {
+  description: { identifier: `${NS}:search_beacon` }, tags: ['crafting_table'],
+  pattern: ['BDB', 'DSD', 'BDB'], key: { B: { item: 'minecraft:blaze_rod' }, D: { item: 'minecraft:diamond' }, S: { item: 'minecraft:nether_star' } },
+  unlock: [{ item: 'minecraft:nether_star' }], result: { item: `${NS}:search_beacon` },
+} });
+recipe('spawner_locator', { 'minecraft:recipe_shapeless': {
+  description: { identifier: `${NS}:spawner_locator` }, tags: ['crafting_table'],
+  ingredients: [{ item: `${NS}:search_beacon` }, { item: 'minecraft:compass' }],
+  unlock: [{ item: `${NS}:search_beacon` }], result: { item: `${NS}:spawner_locator` },
+} });
+
+// ---------- textures (16 × 16 pixel art) ----------
+
+const hex = (h, a = 255) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), a];
+const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
+function canvas(n = 16) {
+  const px = new Uint8Array(n * n * 4);
+  const set = (x, y, c) => { if (x < 0 || y < 0 || x >= n || y >= n || !c) return; const i = (y * n + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = c[3] ?? 255; };
+  const disc = (cx, cy, r, c) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) set(x, y, typeof c === 'function' ? c(x, y) : c); };
+  const line = (x0, y0, x1, y1, c) => { const dx = Math.abs(x1 - x0); const dy = -Math.abs(y1 - y0); const sx = x0 < x1 ? 1 : -1; const sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (;;) { set(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } };
+  return { px, n, set, disc, line };
+}
+function png({ px, n }) {
+  const raw = Buffer.alloc((n * 4 + 1) * n);
+  for (let y = 0; y < n; y++) { raw[y * (n * 4 + 1)] = 0; Buffer.from(px.buffer, y * n * 4, n * 4).copy(raw, y * (n * 4 + 1) + 1); }
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(td) >>> 0); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(n, 0); ihdr.writeUInt32BE(n, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+/** A compass: a metal rim, a face (painted by `face`), and a needle pointing up-right (`tip`) with a pale tail. */
+function compass({ rim = '#8f8f8f', rimDark = '#3b3b3b', rimLight = '#d6d6d6', face, tip, tail = '#e8e8e8', gem }) {
+  const c = canvas();
+  c.disc(7.5, 7.5, 7.4, hex(rimDark));
+  c.disc(7.5, 7.5, 6.5, (x, y) => (x + y < 12 ? hex(rimLight) : hex(rim)));
+  c.disc(7.5, 7.5, 5.2, face);
+  // (Glass glint.)
+  c.set(5, 4, [255, 255, 255, 140]); c.set(4, 5, [255, 255, 255, 110]);
+  c.line(8, 7, 11, 4, hex(tip)); c.line(8, 8, 11, 5, mix(hex(tip), [0, 0, 0, 255], 0.3));
+  c.line(7, 8, 5, 10, hex(tail)); c.set(7, 7, hex('#1a1a1a')); c.set(8, 8, hex('#1a1a1a'));
+  if (gem) { c.set(7, 0, hex(gem)); c.set(8, 0, hex(gem)); c.set(7, 1, mix(hex(gem), [255, 255, 255, 255], 0.4)); c.set(8, 1, hex(gem)); }
+  return c;
+}
+const tex = {};
+const save = (name, c) => { const p = join(RP, 'textures', 'items', `${name}.png`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); tex[`${NS}_${name}`] = { textures: `textures/items/${name}` }; };
+
+// Ore Finders: a stone face speckled with the ore, its needle and set gem in the ore's color.
+for (const f of FINDERS) {
+  const speck = new Set(['5,9', '6,10', '9,10', '10,9', '4,7', '10,11', '6,6']);
+  const stone = f.id === 'quartz_finder' || f.id === 'nether_gold_finder' ? '#6b2d2d' : f.id === 'debris_finder' ? '#4a3b33' : '#7a7a7a';
+  save(f.id, compass({ face: (x, y) => (speck.has(`${x},${y}`) ? hex(f.gem) : (x + y) % 5 === 0 ? mix(hex(stone), [0, 0, 0, 255], 0.2) : hex(stone)), tip: f.gem, gem: f.gem }));
+}
+// Spawner Locators: a spawner's cage on the face, in each mob's colors.
+const cage = (bg, bar) => (x, y) => (x % 3 === 1 || y % 3 === 1 ? hex(bar) : hex(bg));
+save('spawner_locator', compass({ rim: '#b08d2e', rimLight: '#e3c35a', rimDark: '#4a3a10', face: cage('#1d2228', '#4a5560'), tip: '#9aa3ad' }));
+for (const m of SPAWNER_MOBS) {
+  const c = compass({ rim: m.body, rimLight: m.accent, rimDark: '#1a1a1a', face: cage(mix(hex(m.body), [0, 0, 0, 255], 0.45).map((v, i) => (i < 3 ? v : 255)).reduce((s, v, i) => (i < 3 ? s + v.toString(16).padStart(2, '0') : s), '#'), m.accent), tip: m.needle });
+  if (m.mob === 'spider' || m.mob === 'cave_spider') { c.set(6, 9, hex('#ff2a2a')); c.set(9, 9, hex('#ff2a2a')); }
+  if (m.mob === 'blaze') { c.set(5, 10, hex('#fff27a')); c.set(10, 10, hex('#fff27a')); }
+  if (m.mob === 'magma_cube') { c.set(6, 10, hex('#ffd23a')); c.set(9, 10, hex('#ffd23a')); }
+  save(`${m.mob}_spawner_locator`, c);
+}
+// Search Beacon: a nether star in a beacon's glow, diamonds around it, blaze rods at the corners.
+{
+  const c = canvas();
+  for (let y = 1; y < 15; y++) for (let x = 1; x < 15; x++) c.set(x, y, hex('#1b1430'));
+  c.disc(7.5, 7.5, 5.5, (x, y) => mix(hex('#7ef7ff'), hex('#1b1430'), Math.hypot(x - 7.5, y - 7.5) / 6));
+  for (const [x, y] of [[7, 4], [8, 4], [7, 11], [8, 11], [4, 7], [4, 8], [11, 7], [11, 8]]) c.set(x, y, hex('#4ee6e6'));
+  for (const [x, y] of [[7, 6], [8, 6], [6, 7], [7, 7], [8, 7], [9, 7], [6, 8], [7, 8], [8, 8], [9, 8], [7, 9], [8, 9]]) c.set(x, y, hex('#ffffff'));
+  for (const [x, y] of [[1, 1], [2, 2], [13, 13], [14, 14], [14, 1], [13, 2], [1, 14], [2, 13]]) c.set(x, y, hex('#f5b81b'));
+  save('search_beacon', c);
+}
+json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: 'orefinder', texture_name: 'atlas.items', texture_data: tex });
+
+// Pack icons: the diamond finder, four times the size.
+for (const dir of [BP, RP]) {
+  const big = canvas(64); const small = compass({ face: (x, y) => (['5,9', '6,10', '9,10', '10,9', '4,7'].includes(`${x},${y}`) ? hex('#4ee6e6') : hex('#7a7a7a')), tip: '#4ee6e6', gem: '#4ee6e6' });
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = ((y >> 2) * 16 + (x >> 2)) * 4; big.set(x, y, [small.px[i], small.px[i + 1], small.px[i + 2], small.px[i + 3]]); }
+  writeFileSync(join(dir, 'pack_icon.png'), png(big));
+}
+
+// ---------- language, and what's in the add-on ----------
+
+mkdirSync(join(RP, 'texts'), { recursive: true });
+writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), `pack.name=Ore Finder & Spawner Locator\npack.description=Item icons for the Ore Finder & Spawner Locator behavior pack.\n`);
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
+json(join(ROOT, 'files.json'), { name: 'Ore Finder & Spawner Locator', file: 'Ore-Finder-and-Spawner-Locator.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), uses: USES, radius: RADIUS, seconds: HIGHLIGHT_SECONDS, items: items.map((i) => `${NS}:${i}`), finders: FINDERS.map((f) => ({ id: `${NS}:${f.id}`, name: f.name, drop: f.drop })), locators: SPAWNER_MOBS.map((m) => ({ id: locatorId(m.mob), name: `${m.name} Spawner Locator` })), files });
+console.log(`ore-finder: ${items.length} items, ${files.length} files`);

@@ -1,0 +1,63 @@
+{
+  "resource_pack_name": "orefinder",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "orefinder_coal_finder": {
+      "textures": "textures/items/coal_finder"
+    },
+    "orefinder_iron_finder": {
+      "textures": "textures/items/iron_finder"
+    },
+    "orefinder_copper_finder": {
+      "textures": "textures/items/copper_finder"
+    },
+    "orefinder_gold_finder": {
+      "textures": "textures/items/gold_finder"
+    },
+    "orefinder_nether_gold_finder": {
+      "textures": "textures/items/nether_gold_finder"
+    },
+    "orefinder_redstone_finder": {
+      "textures": "textures/items/redstone_finder"
+    },
+    "orefinder_lapis_finder": {
+      "textures": "textures/items/lapis_finder"
+    },
+    "orefinder_diamond_finder": {
+      "textures": "textures/items/diamond_finder"
+    },
+    "orefinder_emerald_finder": {
+      "textures": "textures/items/emerald_finder"
+    },
+    "orefinder_quartz_finder": {
+      "textures": "textures/items/quartz_finder"
+    },
+    "orefinder_debris_finder": {
+      "textures": "textures/items/debris_finder"
+    },
+    "orefinder_spawner_locator": {
+      "textures": "textures/items/spawner_locator"
+    },
+    "orefinder_zombie_spawner_locator": {
+      "textures": "textures/items/zombie_spawner_locator"
+    },
+    "orefinder_skeleton_spawner_locator": {
+      "textures": "textures/items/skeleton_spawner_locator"
+    },
+    "orefinder_spider_spawner_locator": {
+      "textures": "textures/items/spider_spawner_locator"
+    },
+    "orefinder_cave_spider_spawner_locator": {
+      "textures": "textures/items/cave_spider_spawner_locator"
+    },
+    "orefinder_blaze_spawner_locator": {
+      "textures": "textures/items/blaze_spawner_locator"
+    },
+    "orefinder_magma_cube_spawner_locator": {
+      "textures": "textures/items/magma_cube_spawner_locator"
+    },
+    "orefinder_search_beacon": {
+      "textures": "textures/items/search_beacon"
+    }
+  }
+}

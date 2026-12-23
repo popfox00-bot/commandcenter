@@ -1,0 +1,50 @@
+// Minecraft → Behavior Packs → Ready to download: the Ore Finder & Spawner Locator add-on's card, and its .mcaddon (both
+// packs, as Minecraft imports them).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, resolve, extname } from 'node:path';
+import { chromium } from 'playwright';
+
+const WEB = resolve(import.meta.dirname, '../../web');
+const BASE = '/commandcenter/web/';
+const TYPES = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+let server; let browser; let origin;
+before(async () => {
+  server = createServer(async (req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const rel = path.startsWith(BASE) ? path.slice(BASE.length) || 'index.html' : null;
+    try { res.writeHead(200, { 'content-type': TYPES[extname(rel)] ?? 'application/octet-stream' }).end(await readFile(join(WEB, rel))); } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
+});
+after(async () => { await browser?.close(); server?.close(); });
+import { readZip } from '../../web/lib/zip.js';
+
+test('Behavior Packs: the Ore Finder & Spawner Locator card (recipes, how to use, install); Download gives a .mcaddon with both packs', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'Ore Finder & Spawner Locator' });
+  await card.waitFor();
+  await card.getByText('Recipes (crafting table)').click();
+  await card.getByText(/a nether star in the middle, diamonds above, below, left and right, blaze rods in the corners/).waitFor();
+  await card.getByText('Install and turn it on').click();
+  await card.getByText(/Beta APIs/).waitFor();
+  const dl = page.waitForEvent('download');
+  await card.getByRole('button', { name: /Download \.mcaddon/ }).click();
+  const file = await dl;
+  assert.equal(file.suggestedFilename(), 'Ore-Finder-and-Spawner-Locator.mcaddon');
+  const entries = await readZip(new Uint8Array(await readFile(await file.path())));
+  const names = entries.map((e) => e.name);
+  for (const need of ['Ore Finder BP/manifest.json', 'Ore Finder RP/manifest.json', 'Ore Finder BP/scripts/main.js', 'Ore Finder BP/recipes/search_beacon.json', 'Ore Finder RP/textures/items/zombie_spawner_locator.png', 'Ore Finder BP/items/diamond_finder.json']) assert.ok(names.includes(need), need);
+  const bp = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Ore Finder BP/manifest.json').bytes));
+  assert.equal(bp.header.name, 'Ore Finder & Spawner Locator');
+  await card.getByText(/saved: open it to add both packs/).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});

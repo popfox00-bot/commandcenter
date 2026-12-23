@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orefinder:redstone_finder",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orefinder_redstone_finder",
+      "minecraft:display_name": {
+        "value": "Redstone Ore Finder"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:glint": true,
+      "minecraft:rarity": "uncommon"
+    }
+  }
+}

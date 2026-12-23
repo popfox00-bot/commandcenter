@@ -3206,6 +3206,29 @@ pack should add or change (mobs, items, recipes, commands, game rules). Each req
 **`Command Center/Minecraft behavior pack requests.md`** (`- [ ] date (id): request` a line, the whole file replaced each
 time), so they're read and built the next time the app is worked on (CLAUDE.md).
 
+
+**Ready to download** (`web/apps/minecraft/addons.js`): add-ons built from requests, each zipped in the app into one
+`.mcaddon` (a behavior pack and its resource pack: open it and Minecraft imports both).
+
+- **Ore Finder & Spawner Locator** (Bedrock 1.26.50+, world experiment **Beta APIs** on). Files in
+  `web/apps/minecraft/addons/ore-finder/` (`BP/`, `RP/`), built from `BP/scripts/data.js` by
+  `node scripts/build-ore-finder.mjs` (items, recipes, manifests, 16 × 16 icons, `files.json`).
+  - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
+    lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching
+    ore block within a 32-block sphere, its own cube, through walls (debug shapes, for that player only), for 30
+    seconds. 10 uses (kept on the item, shown in its tooltip); a search that finds nothing spends none.
+  - **Search Beacon:** a nether star, four diamonds beside it and four blaze rods in the corners. With a compass: the
+    **Spawner Locator (unassigned)**. Hit or use it on a monster spawner (not a Trial Chamber's) and it becomes
+    that mob's locator. The mob is worked out from where the spawner is: a Nether fortress means Blaze, a bastion
+    Magma Cube, a mineshaft Cave Spider. At a dungeon, it's what spawns there (zombie, skeleton or spider); if
+    nothing has spawned after a minute, it asks.
+  - **Zombie, Skeleton, Spider, Cave Spider, Blaze and Magma Cube Spawner Locators** (unlimited, each in its mob's
+    colors): held, they point to the nearest known spawner of their kind with a marker on the locator bar, an arrow
+    aimed at the block, and the distance and height. Spawners are learned within 48 blocks as you go and kept with
+    the world. A dungeon's spawner is known once you've seen what it spawns (a spawner only spawns with a player
+    within 16 blocks); a nearer one not yet identified is mentioned.
+  - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
+    `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
 ### WorldAtlas
 
 **WorldAtlas** opens the Minecraft Bedrock world map (Overworld biomes from the seed, your own markers,

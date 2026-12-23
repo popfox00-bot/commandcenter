@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "orefinder:nether_gold_finder",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "orefinder_nether_gold_finder",
+      "minecraft:display_name": {
+        "value": "Nether Gold Ore Finder"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:glint": true,
+      "minecraft:rarity": "uncommon"
+    }
+  }
+}

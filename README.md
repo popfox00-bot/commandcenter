@@ -222,6 +222,10 @@ Modeled on the iPhone Photos editor; edits are non-destructive and the original 
 On a computer (or any wide window) the photo sits on the left, as tall as the window, and every tool is in a column
 beside it: the quick actions, the Adjust / Filters / Crop / Markup / Clean Up tabs and their controls, all with line
 icons and nothing to scroll. Moving it from a Desk monitor to full screen carries on with the same photo.
+The rest of Files does the same on a computer: **Collage** and **Cutout** (the collage or photo on the left, their
+tools beside it), **Video** (the video left, what to do with it beside it, in its own scroll), **Convert** (the files
+left, format and options beside them) and **Scan** (the pages left, page size and Make PDF beside them), all with
+line icons; a phone keeps one column (`web/tools/editor/split-layout.js`, `.fx-split` in styles.css).
 
 - **Adjust**: Auto, Exposure, Brilliance, Highlights, Shadows, Contrast, Brightness, Black Point,
   Saturation, Vibrance, Warmth, Tint, Sharpness, Definition, Noise Reduction, Vignette.
@@ -345,6 +349,9 @@ else offered with the crop handles on it.
 filled in without cropping. On a screenshot the media is found first (as Auto-Crop would) only to know where the
 icons are and where to copy background from; on a photo that's already just the media, its corners are used.
 Auto-Crop still removes them as part of its crop.
+Icons are also looked for along both sides of the whole photo, by their white symbol or "n/m" text (which stays high
+contrast even where the see-through pill or button matches a dark photo around it), and filled wherever they are, so
+a media box that's the whole screenshot or a little off no longer leaves them in (`test/pills-dark.test.js`).
 
 **Overlay icons:** the buttons apps draw on the media are removed, each looked for in its own corner:
 the **person** (tagged people) button bottom left, the **sound** button bottom right, and the carousel

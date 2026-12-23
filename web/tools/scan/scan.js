@@ -1,4 +1,6 @@
 // Scan: photograph paper, straighten it, clean it up, and make a PDF (then sign it in the PDF tab).
+import { toPx } from '../../lib/screen-fit.js';
+import { icon } from '../../lib/icon.js';
 import { el, store, about } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
@@ -26,12 +28,15 @@ export function mount(host, { onWrite } = {}) {
   const library = el('input', { type: 'file', accept: 'image/*,.heic,.heif', multiple: true, class: 'visually-hidden', id: 'sc-files' });
   for (const input of [camera, library]) input.addEventListener('change', () => { addFiles([...input.files]); input.value = ''; });
 
-  host.append(
-    el('div', { class: 'row wrap scan-add' },
-      el('label', { class: 'btn primary', for: 'sc-camera', text: '📷 Take photo' }),
-      el('label', { class: 'btn', for: 'sc-files', text: 'Choose photos' })),
-    about('Lay the page on a darker surface for the best automatic edges. Each photo becomes one page.'),
-    list, footer, output, camera, library);
+  // (Wide: the pages on the left, making the PDF beside them; narrow: one column. styles.css .fx-split.)
+  host.append(el('div', { class: 'fx-wrap' }, el('div', { class: 'fx-split' },
+    el('div', { class: 'fx-left' },
+      el('div', { class: 'row wrap scan-add' },
+        el('label', { class: 'btn primary', for: 'sc-camera', text: '📷 Take photo' }),
+        el('label', { class: 'btn', for: 'sc-files', text: 'Choose photos' })),
+      about('Lay the page on a darker surface for the best automatic edges. Each photo becomes one page.'),
+      list),
+    el('div', { class: 'fx-right' }, footer, output))), camera, library);
 
   const write = () => idb.set(SAVE_KEY, { pages: pages.map(({ id, blob, name, corners, filter, rotate }) => ({ id, blob, name, corners, filter, rotate })), savedAt: Date.now() });
   const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(write, 300); };
@@ -112,10 +117,10 @@ export function mount(host, { onWrite } = {}) {
         }))),
         el('div', { class: 'row wrap' },
           el('button', { class: 'btn small-btn', text: 'Edges', onclick: () => editCorners(p) }),
-          el('button', { class: 'btn small-btn', text: '⟳', 'aria-label': 'Rotate page', onclick: () => { p.rotate = (p.rotate + 90) % 360; processAndRender(p); } }),
-          el('button', { class: 'btn small-btn ghost', text: '↑', 'aria-label': 'Move up', disabled: i === 0, onclick: () => { [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; renderList(); persist(); } }),
-          el('button', { class: 'btn small-btn ghost', text: '↓', 'aria-label': 'Move down', disabled: i === pages.length - 1, onclick: () => { [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]]; renderList(); persist(); } }),
-          el('button', { class: 'btn small-btn ghost', text: '✕', 'aria-label': `Remove page ${i + 1}`, onclick: () => { pages.splice(i, 1); renderList(); persist(); } }))))));
+          el('button', { class: 'btn small-btn', 'aria-label': 'Rotate page', title: 'Rotate page', onclick: () => { p.rotate = (p.rotate + 90) % 360; processAndRender(p); } }, icon('rotate-cw', { size: 16, stroke: 2 })),
+          el('button', { class: 'btn small-btn ghost', 'aria-label': 'Move up', title: 'Move up', disabled: i === 0, onclick: () => { [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; renderList(); persist(); } }, icon('arrow-up', { size: 16, stroke: 2 })),
+          el('button', { class: 'btn small-btn ghost', 'aria-label': 'Move down', title: 'Move down', disabled: i === pages.length - 1, onclick: () => { [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]]; renderList(); persist(); } }, icon('arrow-down', { size: 16, stroke: 2 })),
+          el('button', { class: 'btn small-btn ghost', 'aria-label': `Remove page ${i + 1}`, title: 'Remove page', onclick: () => { pages.splice(i, 1); renderList(); persist(); } }, icon('x', { size: 16, stroke: 2 })))))));
     footer.replaceChildren(...(pages.length ? [
       el('label', { class: 'field' }, el('span', { text: 'Page size' }), select(prefs.pageSize, [['letter', 'US Letter'], ['a4', 'A4'], ['fit', 'Same as scan']], (v) => { prefs.pageSize = v; savePrefs(); })),
       el('button', { class: 'btn primary block', text: `Make PDF (${pages.length} page${pages.length === 1 ? '' : 's'})`, disabled: pages.some((p) => p.busy), onclick: makePdf }),
@@ -146,8 +151,10 @@ export function mount(host, { onWrite } = {}) {
           el('button', { class: 'btn primary', text: 'Done', onclick: () => dlg.close('done') }))));
       const draw = () => {
         if (!image) return;
-        const maxW = Math.min(canvas.parentElement.clientWidth || 340, 640);
-        const maxH = window.innerHeight * 0.55;
+        // (The sheet's inside, less its padding: the canvas never pushes the buttons out of the dialog.)
+        const sheet = canvas.parentElement; const cs = getComputedStyle(sheet);
+        const maxW = Math.min((sheet.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || 340, 720);
+        const maxH = toPx(window.innerHeight) * 0.6;
         const k = Math.min(maxW / image.width, maxH / image.height);
         const dpr = window.devicePixelRatio || 1;
         canvas.style.width = `${image.width * k}px`; canvas.style.height = `${image.height * k}px`;

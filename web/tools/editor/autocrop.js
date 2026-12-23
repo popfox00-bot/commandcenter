@@ -768,7 +768,7 @@ export function detectAutoCrop(renderer, state, opts = {}) {
   const bars = { top: box.y, bottom: box.y + box.height, foundTop: found && box.y > 0, foundBottom: found && box.y + box.height < H };
   const identity = !state.rotate && !state.flipH && !state.flipV && !state.straighten;
   const media = found ? { x: 0, y: box.y, width: W, height: box.height } : { x: 0, y: 0, width: W, height: H };
-  const patches = opts.icons !== false && identity ? removeIcons(sample, W, H, media) : [];
+  const patches = opts.icons !== false && identity ? removeIcons(sample, W, H, media, { overlays }) : [];
   let note = found ? describeBars(box, W, H) : describeBars(null);
   if (patches.length) note += ` · removed ${patches.length} icon${patches.length === 1 ? '' : 's'}`;
   if (found && box.method === 'overlay-anchor') note += ' · placed by the post\'s icons';
@@ -791,6 +791,6 @@ export function detectPills(renderer, state, opts = {}) {
   const overlays = findOverlays(sample, W, H);
   const box = detectMedia(A, sample, W, H, { ...opts, overlays });
   const media = box.method !== 'none' && box.confidence >= AUTO_CROP_DEFAULTS.sure ? { x: 0, y: box.y, width: W, height: box.height } : { x: 0, y: 0, width: W, height: H };
-  const patches = removeIcons(sample, W, H, media);
+  const patches = removeIcons(sample, W, H, media, { overlays });
   return { patches, note: patches.length ? `Removed ${patches.length} icon${patches.length === 1 ? '' : 's'} (not cropped)` : 'No pills or buttons found on the photo' };
 }

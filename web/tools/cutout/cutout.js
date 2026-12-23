@@ -4,6 +4,9 @@
 // cut it away, or a part cut off to bring it back) and Brush (paint it exactly), each set to cut away
 // or keep, with a magnifier under the finger. Save it as a transparent PNG, keep it as a "Character"
 // for later, or place it onto another photo (Collage tab).
+import { icon } from '../../lib/icon.js';
+import { splitLayout, stageRoom, iconButton } from '../editor/split-layout.js';
+import { toPx } from '../../lib/screen-fit.js';
 import { el, store, fill } from '../../lib/dom.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas, canvasToBlob } from '../../lib/image.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes, renameExt } from '../../lib/files.js';
@@ -164,18 +167,19 @@ export function mount(host, { onPlace, file: initialFile } = {}) {
     }
   }
 
-  let canvas; let panel;
+  let canvas; let panel; let split = null;
   function buildEditor() {
     canvas = el('canvas', { class: 'co-canvas', 'aria-label': 'Trace around the object' });
     panel = el('div', { class: 'ed-panel' });
-    host.replaceChildren(
-      el('div', { class: 'ed-top' },
-        el('button', { class: 'icon-btn', 'aria-label': 'Close photo', text: '✕', onclick: () => { if (!traces.length || window.confirm('Discard this cutout?')) showStart(); } }),
-        el('div', { class: 'ed-top-mid' },
-          el('button', { class: 'icon-btn', 'aria-label': 'Undo', text: '↶', onclick: () => { if (past.length) { redo.push(traces); traces = past.pop(); refresh(); } } }),
-          el('button', { class: 'icon-btn', 'aria-label': 'Redo', text: '↷', onclick: () => { if (redo.length) { past.push(traces); traces = redo.pop(); refresh(); } } })),
-        el('button', { class: 'btn primary small-btn', text: 'Done', onclick: finish })),
-      el('div', { class: 'ed-stage co-stage' }, el('div', { class: 'co-zoom' }, canvas)), panel);
+    // (Wide: the photo on the left, the tracing tools beside it; narrow: one column. See split-layout.js.)
+    const top = el('div', { class: 'ed-top' },
+      iconButton('x', 'Close photo', () => { if (!traces.length || window.confirm('Discard this cutout?')) showStart(); }),
+      el('div', { class: 'ed-top-mid' },
+        iconButton('undo-2', 'Undo', () => { if (past.length) { redo.push(traces); traces = past.pop(); refresh(); } }),
+        iconButton('redo-2', 'Redo', () => { if (redo.length) { past.push(traces); traces = redo.pop(); refresh(); } })),
+      el('button', { class: 'btn primary small-btn', text: 'Done', onclick: finish }));
+    split?.stop();
+    split = splitLayout(host, [top, el('div', { class: 'ed-stage co-stage' }, el('div', { class: 'co-zoom' }, canvas))], [panel], { label: 'Cutout tools', onFit: () => { if (image) draw(); } });
     // Two fingers zoom within the photo for fine tracing and fixing; one finger keeps tracing.
     zoomable(canvas.closest('.co-stage'), canvas.parentElement, { onGesture: () => { drawing = null; loupe = null; aim = null; stroke = null; draw(); } });
     bindPointer();
@@ -192,10 +196,10 @@ export function mount(host, { onPlace, file: initialFile } = {}) {
     fRange.addEventListener('input', () => { feather = Number(fRange.value); if (preview) draw(); });
     fill(panel,
       el('div', { class: 'segmented co-modes', role: 'radiogroup' },
-        ...[['add', '✏️ Trace'], ['sub', '➕ Add to trace'], ['patch', '🩹 Patch fix'], ['wand', '🪄 Wand'], ['brush', '🖌 Brush'], ['delete', '🗑 Remove trace']].map(([id, label]) => el('button', {
-          class: `seg${mode === id ? ' active' : ''}`, role: 'radio', 'aria-checked': String(mode === id), text: label,
+        ...[['add', 'pen-line', 'Trace'], ['sub', 'plus', 'Add to trace'], ['patch', 'bandage', 'Patch fix'], ['wand', 'wand-sparkles', 'Wand'], ['brush', 'brush', 'Brush'], ['delete', 'trash-2', 'Remove trace']].map(([id, ic, label]) => el('button', {
+          class: `seg${mode === id ? ' active' : ''}`, role: 'radio', 'aria-checked': String(mode === id),
           onclick: () => { mode = id; patchNote = ''; refresh(); },
-        }))),
+        }, icon(ic, { size: 16, stroke: 2 }), el('span', { text: label })))),
       el('p', { class: 'muted small', text: {
         add: 'Draw all the way around what you want to keep. Lift your finger to close the outline; trace again to add more.',
         sub: 'Trace inside your outline around a part to leave out, like the sky under a basket\'s handle or the gap between an arm and a body.',
@@ -240,7 +244,7 @@ export function mount(host, { onPlace, file: initialFile } = {}) {
 
   function fitCanvas() {
     const maxW = canvas.closest('.co-stage').clientWidth || 360;
-    const maxH = Math.min(window.innerHeight * 0.58, 640);
+    const maxH = stageRoom(canvas.closest('.co-stage'), Math.min(toPx(window.innerHeight) * 0.58, 640));
     const k = Math.min(maxW / image.width, maxH / image.height);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = `${Math.floor(image.width * k)}px`; canvas.style.height = `${Math.floor(image.height * k)}px`;
@@ -662,7 +666,7 @@ export function mount(host, { onPlace, file: initialFile } = {}) {
   }
 
   if (initialFile) open(initialFile); else showStart();
-  const unmount = () => { window.removeEventListener('resize', draw); for (const u of urls) URL.revokeObjectURL(u); };
+  const unmount = () => { window.removeEventListener('resize', draw); split?.stop(); for (const u of urls) URL.revokeObjectURL(u); };
   unmount.openFile = (blob, name) => { if (traces.length && !window.confirm('Discard the current cutout?')) return false; open(blob, name); return true; };
   unmount.show = () => draw();
   return unmount;

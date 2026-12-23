@@ -9,7 +9,7 @@ import { picker, field, group, select, toggle, segmented, progressBar, secs, res
 const CROPS = [['', 'No crop'], ['1:1', 'Square 1:1'], ['9:16', 'Tall 9:16'], ['16:9', 'Wide 16:9'], ['4:5', 'Portrait 4:5'], ['4:3', '4:3']];
 const SIZES = [[0, 'Original'], [1920, '1920 px'], [1280, '1280 px'], [1080, '1080 px'], [720, '720 px'], [480, '480 px']];
 const ROTATE = [[0, 'None'], [90, '90° right'], [180, '180°'], [270, '90° left']];
-const MODES = [['edit', '✂️ Edit'], ['gif', '🎞 GIF'], ['reverse', '⏪ Reverse'], ['combine', '➕ Combine'], ['sound', '🎵 Sound only']];
+const MODES = [['edit', '✂️ Edit'], ['gif', '🎞 GIF'], ['reverse', '⏪ Reverse'], ['combine', '➕ Combine'], ['sound', '🎵 Sound only']]; // (their emoji shown as line icons: lib/emoji-icons.js)
 const SPEEDS = [[0.25, '¼× (slow motion)'], [0.5, '½× (slower)'], [0.75, '¾×'], [1, 'Normal speed'], [1.5, '1.5×'], [2, '2× (faster)'], [4, '4× (much faster)']];
 const TEXT_POS = [['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']];
 const TEXT_SIZE = [['S', 'Small'], ['M', 'Medium'], ['L', 'Large']];
@@ -42,7 +42,8 @@ export function mount(host) {
   const go = el('button', { type: 'button', class: 'btn primary block', onclick: () => run() });
   const progress = progressBar();
   const out = el('div', {});
-  const work = el('div', { hidden: true }, player, info, modes, panel, go, progress, out);
+  // (Wide: the video on the left, what to do with it beside it; narrow: one column. styles.css .fx-split.)
+  const work = el('div', { class: 'fx-wrap', hidden: true }, el('div', { class: 'fx-split' }, el('div', { class: 'fx-left' }, player, info), el('div', { class: 'fx-right' }, modes, panel, go, progress, out)));
   host.append(el('h2', { class: 'vid-title', text: '🎬 Video Editor' }), status, pick, work,
     about('Edited on this phone with its own video encoder; nothing is uploaded. Files are saved as MP4 (H.264 video, AAC sound), which plays everywhere. Sound that\'s already AAC is copied as it is; trimming, combining and reversing re-encode the picture.'));
 

@@ -354,7 +354,7 @@ test('faces: ➕ Character lined up by its own eyes and mouth; with two faces, p
     await page.mouse.move(...pts[0]); await page.mouse.down(); for (const p of pts.slice(1)) await page.mouse.move(...p, { steps: 2 }); await page.mouse.move(...pts[0], { steps: 2 }); await page.mouse.up();
     await page.waitForTimeout(300);
   }
-  await page.getByRole('radio', { name: '🩹 Patch fix' }).click();
+  await page.getByRole('radio', { name: 'Patch fix' }).click();
   const co = await page.$eval('.co-canvas', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, e.width / r.width]; });
   const px = co[0] + co[2] * 0.3; const py = co[1] + co[3] * 0.85;
   await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px + 20, py, { steps: 4 });

@@ -183,6 +183,8 @@ function mountAdmin(host, { open = '' } = {}) {
       if (!alive) return;
       store.set(DRIVE_KEY, JSON.stringify({ media: r.driveMedia, at: Date.now() }));
       if (edits === editsAt) store.set(DIRTY_KEY, '');
+      // (Whether this device had an account yet: a new device opening the copy from Drive shows it once it's here.)
+      const hadAccount = state.accounts.length > 0;
       // (Anything changed here while it ran is kept: merged again over what came back.)
       state = mergeStates(state, r.state);
       // (Photos and videos fetched from Drive (one this device had lost, too) put in, by their ids.)
@@ -194,7 +196,8 @@ function mountAdmin(host, { open = '' } = {}) {
       if (posting) { showUp(posting === 'drafts' ? 'Drafts ✓ Saved to Saved Files' : 'Posted ✓ Saved to Saved Files', 1, true); posting = false; hideUp(2600); }
       if (r.recoveryKey) sync.pendingKey = r.recoveryKey;
       // (Shown again only where nothing's being typed or picked: a post being made, a comment, a form stay as they are.)
-      if (['feed', 'profile', 'people', 'inbox'].includes(view.name) || (sync.pendingKey && ['settings', 'explore'].includes(view.name))) draw(); else { drawStatus(); drawBars(); }
+      // (The first account arrived (from another device): its Socials shown, not the empty "Make an account" form.)
+      if ((!hadAccount && state.accounts.length) || ['feed', 'profile', 'people', 'inbox'].includes(view.name) || (sync.pendingKey && ['settings', 'explore'].includes(view.name))) { if (!hadAccount && state.accounts.length && !['feed', 'profile', 'people', 'inbox'].includes(view.name)) view = { name: 'feed' }; draw(); } else { drawStatus(); drawBars(); }
     } catch (e) {
       if (posting) { showUp(posting === 'drafts' ? 'Drafts kept on this phone ✓ They upload to Saved Files when they can.' : 'Posted on this phone ✓ It uploads to Saved Files when it can.', 1, true); posting = false; hideUp(4000); }
       sync.ok = false; sync.wrong = e instanceof WrongPassword;

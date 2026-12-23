@@ -64,6 +64,14 @@ test('the Dock: Home in the middle, four Favorites; open an app, go Home, change
   await page.close();
 });
 
+
+/** Whether the Dock shows, once it has settled (it slides and fades over 0.22s, after the app starts): waits up to 3s
+ * for `want`, then says what it is. */
+async function dockSettles(page, want) {
+  try { await page.locator('#dock').waitFor({ state: want ? 'visible' : 'hidden', timeout: 3000 }); } catch { /* reported below */ }
+  return page.locator('#dock').isVisible();
+}
+
 test('the Dock in Private Socials: tucked away behind the logo at the bottom left (above its tab bar); the logo opens it and closes it, remembered per app; Settings chooses for each app (not the Vault\'s)', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.context().addInitScript(() => { try { sessionStorage.setItem('cc.hidden.open', '1'); } catch { /* private mode */ } }); // (Private Socials: in the Vault, open here)
@@ -73,25 +81,24 @@ test('the Dock in Private Socials: tucked away behind the logo at the bottom lef
   await page.getByRole('button', { name: 'Set password' }).click();
   await page.getByLabel('Username', { exact: true }).fill('owner.me'); await page.getByRole('button', { name: 'Create account' }).click();
   const dock = page.locator('#dock'); const logo = page.locator('.dock-toggle');
-  await page.waitForTimeout(300);
-  assert.equal(await dock.isVisible(), false, 'tucked away in Private Socials');
+  assert.equal(await dockSettles(page, false), false, 'tucked away in Private Socials');
   assert.equal(await logo.getAttribute('aria-label'), 'Show the Dock');
   const tabs = await page.locator('.so-tabs').boundingBox(); const lb = await logo.boundingBox();
   assert.ok(Math.abs(tabs.y + tabs.height - 844) < 1.5, 'its tab bar at the bottom');
   assert.ok(lb.x < 20 && lb.y + lb.height <= tabs.y, 'the logo at the left, above the tab bar');
-  await logo.click(); await page.waitForTimeout(300);
-  assert.equal(await dock.isVisible(), true, 'opened'); assert.equal(await logo.getAttribute('aria-expanded'), 'true');
+  await logo.click(); assert.equal(await dockSettles(page, true), true, 'opened'); await page.waitForTimeout(400); // (its slide finished)
+  assert.equal(await logo.getAttribute('aria-expanded'), 'true');
   const tabs2 = await page.locator('.so-tabs').boundingBox(); const db = await dock.boundingBox();
   assert.ok(Math.abs(tabs2.y + tabs2.height - db.y) < 1.5, 'the tab bar just above the Dock');
   const lb2 = await logo.boundingBox(); assert.ok(lb2.y + lb2.height <= tabs2.y && lb2.x < 20, 'the logo floats above (not in) the Dock and the tab bar');
-  await logo.click(); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), false, 'closed again');
+  await logo.click(); assert.equal(await dockSettles(page, false), false, 'closed again');
   // Elsewhere it's shown; the logo there tucks it away, for that app only.
-  await page.goto(`${origin}${BASE}index.html#/clock`); await page.waitForTimeout(300);
-  assert.equal(await dock.isVisible(), true, 'shown in the Clock');
+  await page.goto(`${origin}${BASE}index.html#/clock`);
+  assert.equal(await dockSettles(page, true), true, 'shown in the Clock'); await page.waitForTimeout(400);
   const db3 = await dock.boundingBox(); const lb3 = await logo.boundingBox(); assert.ok(lb3.y + lb3.height <= db3.y, 'above the Dock in the Clock too');
-  await logo.click(); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), false);
-  await page.goto(`${origin}${BASE}index.html#/calculator`); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), true, 'still shown in the Calculator');
-  await page.goto(`${origin}${BASE}index.html#/clock`); await page.waitForTimeout(300); assert.equal(await dock.isVisible(), false, 'the Clock remembers');
+  await logo.click(); assert.equal(await dockSettles(page, false), false);
+  await page.goto(`${origin}${BASE}index.html#/calculator`); assert.equal(await dockSettles(page, true), true, 'still shown in the Calculator');
+  await page.goto(`${origin}${BASE}index.html#/clock`); assert.equal(await dockSettles(page, false), false, 'the Clock remembers');
   // Settings → Dock: each app's choice (the Vault's apps not listed); Socials (the sports news) tucked from there.
   await page.goto(`${origin}${BASE}index.html#/settings/dock`);
   assert.equal(await page.getByLabel('Dock in Clock').inputValue(), 'tucked');

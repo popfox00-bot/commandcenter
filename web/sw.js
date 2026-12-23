@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "7d2ed60d65d4",
+  "version": "6ff1f9547bf1",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -905,7 +905,7 @@ const PRECACHE = {
     "apps/socials/socials-voicepicker.js": "f269232bd40f",
     "apps/socials/socials-vsco.js": "77eaf6b78240",
     "apps/socials/socials.css": "970269d06bb4",
-    "apps/socials/socials.js": "981c8c942465",
+    "apps/socials/socials.js": "a9c4dcca516a",
     "apps/socials/voices/af-alloy.m4a": "abee5eaad76f",
     "apps/socials/voices/af-aoede-af-river.m4a": "17c2f42392e4",
     "apps/socials/voices/af-aoede.m4a": "88dab24d5b45",
@@ -1272,8 +1272,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "e2dc4e9dcd63",
-    "version.js": "3e3c9d1aa500"
+    "version-now.js": "32246678ff74",
+    "version.js": "47b40220bd09"
   },
   "lazy": {
     "version": "a3513d30d414",

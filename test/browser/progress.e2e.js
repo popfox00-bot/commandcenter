@@ -39,9 +39,13 @@ test('a change: the pill says Saving…, then Saved; its details say when, and t
   const { page, errors } = await openApp(context, '#/notes');
   await page.getByRole('button', { name: '+ Note' }).waitFor();
   assert.match(await pill(page).textContent(), /Saved/);
+  // (Every state the pill passes through, recorded as it changes: the brief Saving… isn't missed between two looks.)
+  await page.evaluate(() => {
+    const p = document.querySelector('#save-pill'); window.__pillStates = [];
+    new MutationObserver(() => { const s = p.dataset.state; if (window.__pillStates.at(-1) !== s) window.__pillStates.push(s); }).observe(p, { attributes: true, attributeFilter: ['data-state'] });
+  });
   await page.evaluate(() => localStorage.setItem('cc.progress-test-change', '1'));
-  await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saving');
-  await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saved');
+  await page.waitForFunction(() => { const s = window.__pillStates; const i = s.indexOf('saving'); return i >= 0 && s.indexOf('saved', i) > i; });
   await pill(page).click();
   const pop = page.getByRole('dialog', { name: 'Status details' });
   assert.match(await pop.textContent(), /On this phone.*saved just now.*Saved Files \(Drive\)Not set up/);

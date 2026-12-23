@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "373df2adaddf",
+  "version": "6046bbb8da83",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -815,7 +815,7 @@ const PRECACHE = {
     "apps/offwiki/offwiki-data.js": "ba4d2815a38f",
     "apps/offwiki/offwiki-dl-worker.js": "55b2b96f222c",
     "apps/offwiki/offwiki-kit.js": "4e1838cadaa6",
-    "apps/offwiki/offwiki-phone.js": "46b57535d2c2",
+    "apps/offwiki/offwiki-phone.js": "76eba9dcccce",
     "apps/offwiki/offwiki-read.js": "5f8e452bfa41",
     "apps/offwiki/offwiki.css": "60593a32cb05",
     "apps/offwiki/offwiki.js": "bbfca9ddadfc",

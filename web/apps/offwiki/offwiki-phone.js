@@ -90,7 +90,9 @@ export function phoneLibrary() {
   }
   function openBlob(c) {
     const url = URL.createObjectURL(new Blob([c.bytes], { type: c.mime || 'application/octet-stream' }));
-    reading.urls.push(url); window.open(url, '_blank', 'noopener');
+    // (No noopener here: a blob address opened that way can fail to load in some browsers; a PDF is shown by the
+    // browser's own viewer, which runs nothing of the file's.)
+    reading.urls.push(url); window.open(url, '_blank');
   }
   /** The page's pictures, read from the library (each its own blob address). */
   async function fillImages(art) {

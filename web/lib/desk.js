@@ -35,6 +35,8 @@ export function mergeStep(state, i) {
   if (span && i === owner) return { span: null, owner: null, pending: null };
   return { span, owner, pending: i };
 }
+/** sessionStorage key: set (a time) as an app moves from a monitor to full screen; see carryOn(). */
+export const CARRY_ON = 'cc.desk.carryOn';
 export const isDeskWidth = () => typeof matchMedia === 'function' && matchMedia('(min-width: 1400px) and (pointer: fine)').matches;
 
 /**
@@ -156,6 +158,9 @@ export function startDesk(o) {
   const fullBox = el('section', { class: 'desk-full', 'aria-label': 'Full screen', hidden: true });
   root.append(fullBox); let fullOff = null;
   async function fullScreen(app, hash, fromScreen = null) {
+    // (Moved from a monitor: the app is told to carry on with what was open there (the photo being edited, the PDF), not
+    // ask whether to.)
+    if (fromScreen != null) { try { sessionStorage.setItem(CARRY_ON, String(Date.now())); } catch { /* private mode */ } }
     if (fromScreen != null) { const s = screens[fromScreen]; s.mounted?.unmount?.(); s.mounted = null; st.screens[fromScreen] = null; launcher(s); }
     fullOff?.(); fullOff = null;
     const host = el('div', { class: 'desk-full-host' });

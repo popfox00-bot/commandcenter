@@ -63,3 +63,11 @@ export function safeLink(url, text) {
 export function about(text, label = 'ⓘ About') {
   return el('details', { class: 'about' }, el('summary', { text: label }), el('p', { text }));
 }
+
+/**
+ * Whether the app was just moved from a Desk monitor to full screen (lib/desk.js): it then carries on with its saved work
+ * without asking. Read once: the mark is cleared.
+ */
+export function carriedOn() {
+  try { const t = Number(sessionStorage.getItem('cc.desk.carryOn')); sessionStorage.removeItem('cc.desk.carryOn'); return t > 0 && Date.now() - t < 15000; } catch { return false; }
+}

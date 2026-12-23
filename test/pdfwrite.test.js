@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as lib from 'pdf-lib';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { applyToPdf, toPdf, hitTest, displaySize } from '../web/tools/pdfwrite/annotate.js';
+import { applyToPdf, toPdf, hitTest, displaySize, rotatePage, rotateItem, turnOf } from '../web/tools/pdfwrite/annotate.js';
 
 async function samplePdf() {
   const doc = await lib.PDFDocument.create();
@@ -112,4 +112,25 @@ test('saved signatures are normalized once and stamped as one item that saves as
   assert.equal(hitTest([item], 0, 0.9, 0.9, info), -1);
   const { bytes } = await applyToPdf(lib, await samplePdf(), [item]);
   assert.equal((await lib.PDFDocument.load(bytes)).getPageCount(), 2);
+});
+
+test('rotate page: a quarter turn each time, marks turned with the page, four turns back to none; saved as the page\'s rotation', async () => {
+  const box = { page: 1, type: 'box', u1: 0.1, v1: 0.2, u2: 0.3, v2: 0.25, color: '#111111' };
+  const text = { page: 0, type: 'text', u: 0.5, v: 0.5, text: 'Hi', size: 12, color: '#111111' };
+  let items = [text, box];
+  items = rotatePage(items, 1);
+  assert.equal(turnOf(items, 1), 90); assert.equal(turnOf(items, 0), 0);
+  const b = items.find((i) => i.type === 'box');
+  // (A point (u, v) on the page lands at (1 - v, u) once it's turned clockwise.)
+  assert.deepEqual([b.u1, b.v1, b.u2, b.v2].map((x) => Math.round(x * 100) / 100), [0.75, 0.1, 0.8, 0.3]);
+  assert.deepEqual(items.find((i) => i.type === 'text'), text, 'the other page untouched');
+  for (let i = 0; i < 3; i++) items = rotatePage(items, 1);
+  assert.equal(turnOf(items, 1), 0); assert.equal(items.some((i) => i.type === 'rotate'), false);
+  const back = items.find((i) => i.type === 'box');
+  assert.deepEqual([back.u1, back.v1, back.u2, back.v2].map((x) => Math.round(x * 1e6) / 1e6), [0.1, 0.2, 0.3, 0.25]);
+  assert.deepEqual(rotateItem({ type: 'ink', page: 0, points: [[0, 0], [1, 0]] }, 180).points, [[1, 1], [0, 1]]);
+  // Saved: the page carries the rotation, the box drawn on it.
+  const out = await applyToPdf(lib, await samplePdf(), rotatePage([box], 1));
+  const doc = await lib.PDFDocument.load(out.bytes);
+  assert.deepEqual(doc.getPages().map((p) => p.getRotation().angle).slice(0, 2), [0, 180], 'added to the page\'s own 90°');
 });

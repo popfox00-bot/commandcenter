@@ -4,7 +4,8 @@
 //   💾 My drive: open the drive's library from this phone over Wi-Fi (the computer running SHARE), its address kept.
 //   🧰 Set up: the steps to build the drive (an SSD, the libraries to put on it with their real sizes and what fits, the
 //      Drive Kit to download, PREPARE while online, START offline, first-run steps, UPDATE and VERIFY), ticked off.
-//   🩺 Small guides: the medical and repair libraries small enough to keep, their sizes, and what can live where.
+//   🩺 On this phone: the small medical guides downloaded from Kiwix onto this phone and read here offline
+//      (offwiki-phone.js, lib/zim.js); their sizes, and what could live in the repo.
 // The libraries themselves (up to ~120 GB) go on the drive, downloaded from Kiwix by the kit: never stored here.
 
 import { css, el } from '../../lib/dom.js';
@@ -191,20 +192,21 @@ export function mount(host) {
   function guidesTab() {
     const small = LIBRARIES.filter((l) => l.group === 'medical' || l.file.startsWith('ifixit'));
     const verdict = (b) => (b < 95e6 ? ['✅', 'Fits: one file under GitHub\'s 100 MB limit'] : b < 600e6 ? ['⚠️', 'Possible split into 100 MB parts, but it eats most of the site\'s 1 GB'] : ['❌', 'Too big for the repo (over GitHub Pages\' 1 GB site limit)']);
+    // (The phone library is made once and kept, so a download carries on while you look at other tabs.)
     return [
-      el('p', { text: 'The medical guides and iFixit, by size, and whether each could be kept in Command Center\'s own repo (GitHub Pages: 100 MB per file, about 1 GB for the whole site).' }),
+      phoneEl(),
+      el('details', { class: 'ow-card' }, el('summary', { text: 'Sizes, and whether each could live in Command Center\'s repo' }),
+        el('p', { class: 'small', text: 'GitHub Pages takes files of up to 100 MB and about 1 GB for the whole site.' }),
       el('div', { class: 'ow-tablewrap' }, el('table', { class: 'ow-table' },
         el('thead', {}, el('tr', {}, ...['Guide', 'Size', 'In the repo?'].map((h) => el('th', { text: h })))),
-        el('tbody', {}, ...[...small].sort((a, b) => a.bytes - b.bytes).map((l) => { const [icon, why] = verdict(l.bytes); return el('tr', {}, el('td', {}, el('strong', { text: l.name }), el('span', { class: 'small muted', text: ` ${l.date}` })), el('td', { class: 'ow-num', text: GB(l.bytes) }), el('td', { text: `${icon} ${why}` })); })))),
-      el('section', { class: 'ow-card' }, el('h3', { text: 'The realistic way' }),
-        el('p', { text: 'Even the small ones are better not kept in the repo: every new version would stay in its history forever, and each deploy would carry them. Two better homes:' }),
-        el('ul', {}, el('li', { text: 'On the drive (the kit): any size, read with START or the Kiwix apps.' }),
-          el('li', { text: 'On this phone: downloaded straight from Kiwix into the app\'s own storage, with a reader built into Command Center. Kiwix\'s server allows this (it answers other sites\' requests). This would be a next step: the small medical set (NHS medicines, first-aid manuals, military medicine, WikiMed intros: about 330 MB) would suit a phone well.' }))),
+        el('tbody', {}, ...[...small].sort((a, b) => a.bytes - b.bytes).map((l) => { const [icon, why] = verdict(l.bytes); return el('tr', {}, el('td', {}, el('strong', { text: l.name }), el('span', { class: 'small muted', text: ` ${l.date}` })), el('td', { class: 'ow-num', text: GB(l.bytes) }), el('td', { text: `${icon} ${why}` })); }))))),
     ];
   }
+  let phone = null;
+  function phoneEl() { if (!phone) { phone = { promise: import('./offwiki-phone.js').then((m) => { phone.lib = m.phoneLibrary(); phone.slot.replaceWith(phone.lib.el); phone.slot = phone.lib.el; }), slot: el('p', { class: 'muted', text: 'Opening…' }) }; } return phone.lib?.el ?? phone.slot; }
 
   // ---------- drawing ----------
-  const TABS = [['read', '🌐 Read'], ['drive', '💾 My drive'], ['setup', '🧰 Set up'], ['guides', '🩺 Small guides']];
+  const TABS = [['read', '🌐 Read'], ['drive', '💾 My drive'], ['setup', '🧰 Set up'], ['guides', '🩺 On this phone']];
   function draw() {
     if (!alive) return;
     const body = st.tab === 'drive' ? driveTab() : st.tab === 'setup' ? setupTab() : st.tab === 'guides' ? guidesTab() : readTab();
@@ -217,5 +219,5 @@ export function mount(host) {
   const onNet = () => { if (st.tab === 'read' && !view) draw(); };
   window.addEventListener('online', onNet); window.addEventListener('offline', onNet);
   draw();
-  return () => { alive = false; ctl?.abort(); window.removeEventListener('popstate', onPop); window.removeEventListener('online', onNet); window.removeEventListener('offline', onNet); };
+  return () => { alive = false; ctl?.abort(); phone?.lib?.stop(); window.removeEventListener('popstate', onPop); window.removeEventListener('online', onNet); window.removeEventListener('offline', onNet); };
 }

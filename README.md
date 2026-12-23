@@ -3375,9 +3375,24 @@ downloaded from Kiwix onto the drive by the kit, never stored here.
   - `UPDATE-*`: download and check a newer version before removing the old one.
   - `VERIFY-*`: recheck every file against the manifest.
   - `READ ME FIRST.txt`: one plain page.
-- **🩺 Small guides:** the medical guides and iFixit by size, and whether each could live in this repo. GitHub
-  allows 100 MB per file and about 1 GB per Pages site. The answer is no for the large ones, and better not even for
-  the small ones; on the drive, or downloaded straight from Kiwix to the phone (a possible next step), instead.
+- **🩺 On this phone** (`offwiki-phone.js`, `offwiki-dl-worker.js`, `lib/zim.js`; the streaming `lib/sha256.js` that Downloads uses too): the medical
+  guides, downloaded from Kiwix straight onto the phone and read with no internet.
+  - **⬇ First-aid essentials** (about 320 MB) picks four at once: NHS Medicines, military medicine, the first-aid
+    manuals and WikiMed intros. Any medical guide can also be downloaded alone.
+  - **Downloading:** a worker writes into the browser's private storage (OPFS) as the file arrives, never holding it
+    whole. It resumes with HTTP Range after a stop, and puts every byte through a streaming SHA-256 checked against
+    Kiwix's own `.sha256`; a damaged download is removed. It asks the browser to keep the files (`storage.persist`).
+  - **➕ Add a .zim from Files** brings in one saved by the browser, for when a mirror won't let the app download
+    directly (each guide's link is listed for that).
+  - **The reader** is Command Center's own ZIM reader (`lib/zim.js`). It reads only the pieces needed straight from
+    storage, finds entries by path or by title (the front-articles title list), and unpacks Zstandard clusters with
+    `vendor/fzstd` (MIT). The older xz compression is refused with a clear message. It has the guide's home page,
+    title search, a random page, links within the guide and back.
+  - **Pages:** pictures load from the guide as blob URLs, PDFs open full-screen, and outside links leave the app.
+    Every page is cleaned by the same allowlist as Wikipedia articles.
+  - Under it: the sizes table, and whether each could live in this repo (GitHub: 100 MB a file, about 1 GB a site).
+    Only the four smallest could, and every version would stay in the repo's history forever, so they're kept on
+    the phone or the drive instead.
 
 **Tried here** (Linux, kiwix-serve 3.5.0 from Ubuntu, a test ZIM made with zimwriterfs):
 - Search, autocomplete and articles through kiwix-serve.
@@ -3395,9 +3410,11 @@ downloaded from Kiwix onto the drive by the kit, never stored here.
 The drive's own Go app from the project plan (Essentials, favorites, notes, status, Quit) is the next phase. Until
 then the kit uses Kiwix's own reader page.
 
-Tests: `test/offwiki.test.js` (the catalog data, the kit's files, modes and safety, zip modes, the reader's helpers)
-and `test/browser/offwiki.e2e.js` (search, read, nothing in an article running, keep and read offline, full-text
-results; the drive address; what fits; the kit's contents; the small guides table).
+Tests: `test/offwiki.test.js` (the catalog data, the kit's files, modes and safety, zip modes, the reader's helpers,
+the ZIM reader on `test/fixtures/web/medical-test.zim` (made with zimwriterfs: articles, a picture, a PDF), streaming
+SHA-256) and `test/browser/offwiki.e2e.js` (search, read, nothing in an article running, keep and read offline,
+full-text results; the drive address; what fits; the kit's contents; a guide downloaded and checked, a damaged one
+caught, read offline with its search, links, picture and PDF, one added from Files, all kept after a reload).
 
 ## RoomVision
 

@@ -48,3 +48,41 @@ test('zips keep a script runnable (Unix mode); search excerpts only mark matches
   assert.equal(safeSrc('//upload.wikimedia.org/a.png'), 'https://upload.wikimedia.org/a.png');
   assert.equal(safeSrc('https://evil.example/a.png'), ''); assert.equal(safeSrc('javascript:alert(1)'), '');
 });
+
+import { openAsBlob, readFileSync } from 'node:fs';
+import { resolve as resolvePathFs } from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { openZim, resolvePath } from '../web/lib/zim.js';
+import { Sha256 } from '../web/lib/sha256.js';
+import { PHONE, ESSENTIALS } from '../web/apps/offwiki/offwiki-phone.js';
+
+const FIXTURE = resolvePathFs(import.meta.dirname, 'fixtures/web/medical-test.zim');
+
+test('the ZIM reader: header, metadata, main page (through its redirect), entries by path, title search, pictures and PDFs, paths resolved', async () => {
+  const z = await openZim(await openAsBlob(FIXTURE));
+  assert.equal(z.head.major, 6); assert.equal(await z.title(), 'Medical test library');
+  const main = await z.content(await z.mainPage());
+  assert.equal(main.entry.path, 'index.html'); assert.match(new TextDecoder().decode(main.bytes), /Start here/);
+  assert.deepEqual((await z.searchTitles('b')).map((t) => t.title), ['Bleeding', 'Burns']);
+  assert.deepEqual((await z.searchTitles('DEH')).map((t) => t.title), ['Dehydration'], 'any case');
+  assert.deepEqual(await z.searchTitles('zzz'), []);
+  const img = await z.content(await z.get('images/bandage.png'));
+  assert.equal(img.mime, 'image/png'); assert.deepEqual([...img.bytes.subarray(1, 4)], [80, 78, 71]);
+  assert.equal((await z.get('manuals/first-aid.pdf')).mime, 'application/pdf');
+  assert.equal(await z.get('missing.html'), null);
+  assert.ok(/html/.test((await z.random()).mime));
+  await assert.rejects(openZim(new Blob([new Uint8Array(100)])), /isn't a ZIM/);
+  assert.equal(resolvePath('wiki/Burns', '../images/a%20b.png#x'), 'images/a b.png');
+  assert.equal(resolvePath('a/b/c.html', './d.html'), 'a/b/d.html');
+});
+
+test('the app\'s SHA-256 a piece at a time (as the download worker uses it) matches the whole thing; the phone set is the small medical guides', () => {
+  for (const n of [0, 1, 55, 56, 64, 1000, 70001]) {
+    const b = randomBytes(n); const h = new Sha256(); for (let i = 0; i < n; i += 333) h.update(b.subarray(i, i + 333));
+    assert.equal(h.hex(), createHash('sha256').update(b).digest('hex'), `${n} bytes`);
+  }
+  const f = readFileSync(FIXTURE); const whole = new Sha256(); whole.update(f); assert.equal(whole.hex(), createHash('sha256').update(f).digest('hex'));
+  assert.ok(PHONE.every((l) => l.group === 'medical')); assert.ok(PHONE[0].bytes <= PHONE[PHONE.length - 1].bytes);
+  assert.ok(ESSENTIALS.every((f2) => PHONE.some((l) => l.file === f2)));
+  assert.ok(PHONE.filter((l) => ESSENTIALS.includes(l.file)).reduce((a, l) => a + l.bytes, 0) < 400e6, 'the essentials under 400 MB');
+});

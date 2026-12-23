@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.67', date: '2026-12-23', notes: 'Auto-Crop: no longer crops to the next post when the one you shared is a short, wide photo near the top (the tab bar was being taken for its icons); an ad\'s "Learn more" bar under the photo is cut off; a photo whose top fades into the app\'s color keeps its top.' },
   { v: '4.66', date: '2026-12-23', notes: 'PDF: move pages up and down, remove pages, and save only some pages (like 1-3, 5) as a PDF of their own; all undoable, saved into the PDF. A TV\'s remote: the arrow keys move between buttons, OK opens, Back closes or goes back, with a clear ring on what\'s chosen; the arrow keys also move between the home screen\'s tiles and the Dock on any screen.' },
   { v: '4.65', date: '2026-12-23', notes: 'Files on a computer: Collage, Cutout, Video, Convert and Scan in two columns too (the work on the left, its tools beside it), with line icons; the Scan corners dialog keeps its buttons inside. Remove Pills: the counter pill and the person and sound buttons are found by their white text and symbols along the whole photo and filled wherever they are, dark post or not.' },
   { v: '4.64', date: '2026-12-23', notes: 'Socials on a new device: once your account arrives from Drive it\'s shown right away (it could stay on "Make an account" until you tapped elsewhere). Steadier tests for the Dock, the Desk window, the Saved pill and Socials on two devices.' },

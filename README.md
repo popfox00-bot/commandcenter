@@ -310,6 +310,13 @@ social post (Instagram/Threads-style feed) and crops it to just the post's photo
 bar or banners, account header, carousel dots, action bar, caption, floating tab bar, or the next post
 peeking in. It's deterministic (no ML), in `web/tools/editor/autocrop.js`:
 
+Tuned on feed screenshots laid out as Instagram's (`test/autocrop-feed.test.js`): the app's bottom tab bar isn't taken
+for a post's action icons (its icons are spread across, a post's are grouped at the left), so a short, wide photo
+near the top isn't swapped for the next post's photo filling the screen below; each post shown whole (a header with
+its action bar the right distance below) is paired, and the one across the middle wins. An ad's call-to-action bar
+under its media ("Learn more ›": one even color, text at the left, a chevron at the right) is cut off. A photo whose
+top fades into the app's color is cropped where its header puts the top, not where the fade ends.
+
 0. **Letterbox first**: a photo shown full width between two plain bands (black, white, gray, any colour, and
    the top and bottom can differ). Each band's colour is what fills the top and bottom 3% of the screen; the
    bands run in from the edges while nearly every pixel of a row is that colour (a status bar's clock or a home

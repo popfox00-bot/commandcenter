@@ -48,6 +48,10 @@ export const AUTO_CROP_DEFAULTS = Object.freeze({
   dominantDelta: 12,      // row statistic: share of pixels within this distance of the row's dominant color
   mergeGap: 0.01,         // content runs separated by less than 1% of the height merge (thin lines in media)
   minRun: 0.15,           // runs shorter than 15% of the height are not media (banners, buttons)
+  ctaMin: 0.05, ctaMax: 0.14, // an ad's call-to-action bar under its media is this tall (share of the width)...
+  ctaNear: 20, ctaInk: 0.3,   // ...one color (within this RGB distance) on all but this share of each row (its text)
+  fadeLine: 0.6,          // an edge deeper in than the header puts it, and straight across less than this, is a fade
+  actionGroup: 0.36,      // an action bar's first three icons sit within this share of the width (a tab bar's are spread out)
   anchorSpan: [0.4, 1.6], // a header and an action bar are one post's only this far apart (× width: 1.91:1 to 4:5 media)
   edgeMin: 12,            // color step (RGB distance) that counts as an edge when scoring straightness
   sure: 0.6,              // below this confidence the crop is offered for checking, not applied
@@ -387,7 +391,9 @@ export function findAnchors(A, mask, stats, cfg = AUTO_CROP_DEFAULTS) {
       const sizes = icons.map(bh).sort((p, q) => p - q);
       const med = sizes[Math.floor(sizes.length / 2)];
       const similar = icons.filter((b) => Math.abs(bh(b) - med) <= med * 0.4);
-      if (similar.length >= 3) { out.push({ type: 'action', top: Math.min(...similar.map((b) => b.y0)), bottom: Math.max(...similar.map((b) => b.y1)), size: med }); continue; }
+      // (The post's icons are grouped at the left (like, comment, share: their first three within about a quarter
+      // of the width); the app's tab bar spreads its icons evenly across the whole width: not an action bar.)
+      if (similar.length >= 3 && similar[2].x1 - similar[0].x0 <= w * cfg.actionGroup) { out.push({ type: 'action', top: Math.min(...similar.map((b) => b.y0)), bottom: Math.max(...similar.map((b) => b.y1)), size: med }); continue; }
     }
     // Header: a round avatar at the left (a circle fills ~79% of its box), then the name.
     const a = blobs[0];
@@ -400,20 +406,21 @@ export function findAnchors(A, mask, stats, cfg = AUTO_CROP_DEFAULTS) {
   // peeking in above or below are left out.
   const mid = h / 2;
   const headers = out.filter((b) => b.type === 'header'); const actions = out.filter((b) => b.type === 'action');
+  const spanOk = (hd, ac) => { const span = (ac.top - hd.bottom) / w; return span >= cfg.anchorSpan[0] && span <= cfg.anchorSpan[1]; };
+  // (Nothing of another post between them: no header or action bar in the gap.)
+  const alone = (hd, ac) => !headers.some((o) => o.top > hd.bottom && o.bottom <= ac.top) && !actions.some((o) => o.top >= hd.bottom && o.bottom < ac.top);
+  // Every post shown whole: a header with the next action bar after it, the right distance apart for one post's
+  // media. The one across the middle (where the post being shared is), else the one nearest it.
+  const pairs = [];
+  for (const hd of headers) { const ac = actions.find((b) => b.top > hd.bottom); if (ac && spanOk(hd, ac) && alone(hd, ac)) pairs.push({ header: hd, action: ac }); }
+  const reach = (p) => (mid < p.header.bottom ? p.header.bottom - mid : mid > p.action.top ? mid - p.action.top : 0);
+  if (pairs.length) return pairs.reduce((a, b) => (reach(b) < reach(a) ? b : a));
+  // No whole post: the nearest header above the middle, or action bar below it (a post cut off at the top or bottom
+  // of the screenshot), each alone.
   let header = headers.filter((b) => b.bottom <= mid).at(-1) ?? null;
   let action = actions.find((b) => b.top >= mid) ?? null;
-  // The middle in a caption or a header: the post whose photo is nearest the middle.
   if (!header && !action) return null;
-  if (header && action && action.top - header.bottom < h * cfg.minRun) {
-    if (mid - header.bottom < action.top - mid) action = null; else header = null;
-  }
-  if (header && !action) action = actions.find((b) => b.top - header.bottom >= h * cfg.minRun && !headers.some((o) => o.top > header.bottom && o.bottom <= b.top)) ?? null;
-  if (action && !header) header = headers.filter((b) => action.top - b.bottom >= h * cfg.minRun && !actions.some((o) => o.top >= b.bottom && o.bottom < action.top)).at(-1) ?? null;
-  // A header with another post's action bar between it and this one's (or the other way): not a pair.
-  // A header and an action bar the wrong distance apart for one post's media (not where the layout puts them,
-  // relative to each other): not anchors at all, so neither is used.
-  if (header && action) { const span = (action.top - header.bottom) / w; if (span < cfg.anchorSpan[0] || span > cfg.anchorSpan[1]) return null; }
-  if (header && action && (headers.some((o) => o.top > header.bottom && o.bottom <= action.top) || actions.some((o) => o.top >= header.bottom && o.bottom < action.top))) return null;
+  if (header && action) { if (mid - header.bottom < action.top - mid) action = null; else header = null; }
   return { header, action };
 }
 
@@ -492,7 +499,37 @@ export function detectMedia(A, sample, W, H, opts = {}) {
   // (A photo between plain bands is that, whatever the app: no header or action icons are looked for.)
   const lb = byBands(A, sample, W, H, cfg); if (lb) return lb;
   const { box, anchors } = byChrome(A, sample, W, H, opts, cfg);
-  return withShapes(withOverlays(box, anchors, opts.overlays, A, sample, W, H, cfg), anchors, opts.overlays, A, sample, W, H, cfg);
+  return withoutCta(withShapes(withOverlays(box, anchors, opts.overlays, A, sample, W, H, cfg), anchors, opts.overlays, A, sample, W, H, cfg), sample, W, H, cfg);
+}
+
+/**
+ * An ad's call-to-action bar ("Learn more ›", "Shop now ›") attached under its media: the box's last rows one even
+ * color that isn't the photo's, a clear line above them, a short line of text at the left and a chevron at the far
+ * right with nothing between. It's the app's, so it's cut off. → the box, its bottom raised when one is there.
+ */
+export function withoutCta(box, sample, W, H, cfg = AUTO_CROP_DEFAULTS) {
+  if (box.method === 'none' || box.method === 'letterbox') return box;
+  const maxH = Math.round(W * cfg.ctaMax); const minH = Math.round(W * cfg.ctaMin);
+  const bottom = box.y + box.height; const top0 = Math.max(box.y, bottom - maxH - 4); const n = bottom - top0;
+  if (n < minH + 4 || box.height < W * 0.3) return box;
+  const px = sample(0, top0, W, n);
+  const at = (y, x) => (y * W + x) * 4;
+  const dist = (a, b) => Math.abs(px[a] - b[0]) + Math.abs(px[a + 1] - b[1]) + Math.abs(px[a + 2] - b[2]);
+  // (The band's color: the median of its bottom few rows' pixels.)
+  const pick = []; for (let y = n - 6; y < n - 1; y++) for (let x = 0; x < W; x += 7) { const i = at(y, x); pick.push([px[i], px[i + 1], px[i + 2]]); }
+  const med = [0, 1, 2].map((k) => pick.map((c) => c[k]).sort((p, q) => p - q)[pick.length >> 1]);
+  const off = (y, x0, x1) => { let o = 0; for (let x = x0; x < x1; x++) if (dist(at(y, x), med) > cfg.ctaNear) o++; return o / Math.max(1, x1 - x0); };
+  // Up from the bottom while the rows are the band's color (but for their text): its top.
+  let y = n - 1; while (y > 0 && off(y, 0, W) <= cfg.ctaInk) y--;
+  const band = n - 1 - y; if (band < minH || band > maxH) return box;
+  // A clear line above it: the row there is mostly something else.
+  if (off(y, 0, W) < 0.6) return box;
+  // Text at the left and a chevron at the far right, nothing between: an app's bar, not a flat part of the photo.
+  let left = 0; let mid = 0; let right = 0;
+  for (let r = y + 1; r < n; r++) { left += off(r, Math.round(W * 0.02), Math.round(W * 0.5)); mid += off(r, Math.round(W * 0.5), Math.round(W * 0.88)); right += off(r, Math.round(W * 0.88), Math.round(W * 0.98)); }
+  left /= band; mid /= band; right /= band;
+  if (!(left > 0.004 && right > 0.004 && mid < 0.0015)) return box;
+  return { ...box, height: box.height - band, note: 'ad bar below cut' };
 }
 
 /**
@@ -657,6 +694,9 @@ function byChrome(A, sample, W, H, opts, cfg) {
       return line(e) ? e : { at: Math.round(expected * sy), straight: null };
     };
     if (fitted.top) top = inRange(ranges.top, top, anchors.header.bottom + cfg.headerAt * A.w) ?? top;
+    // (A top that's only a fade, deeper in than the header puts the media (a photo whose top fades into the app's
+    // color): where the header says, not where the fade ends.)
+    if (fitted.top) { const at = Math.round((anchors.header.bottom + cfg.headerAt * A.w) * sy); if (top.at - at > W * 0.006 && (top.straight ?? 0) < cfg.fadeLine) { const e = snapRows(sample, W, H, 0, W, at, cfg); top = (e.straight ?? 0) >= cfg.lineMin ? e : { at, straight: null }; } }
     if (fitted.bottom) bottom = inRange(ranges.bottom, bottom, anchors.action.top - cfg.actionAt * A.w) ?? bottom;
     const edgeScore = (e) => (e.straight == null ? 0.6 : clamp((e.straight - 0.35) / 0.5, 0, 1));
     const edges = [top, bottom].map(edgeScore);

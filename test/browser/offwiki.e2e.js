@@ -138,12 +138,12 @@ test('📚 Wiki → 🩺 On this phone: a guide downloaded from Kiwix into the p
   await page.click('.ow-article a[href="#zim:Burns.html"]'); await page.waitForSelector('.ow-title >> text=Burns');
   await page.getByRole('button', { name: '‹ Back' }).click(); await page.waitForSelector('.ow-title >> text=Bleeding');
   await page.getByRole('button', { name: '‹ Back' }).click(); await page.waitForSelector('.ow-title >> text=Medical test library');
-  const pdf = page.waitForEvent('popup'); await page.click('.ow-article a[href="#zim:manuals/first-aid.pdf"]');
-  // (A new tab, which shows the PDF where the browser has a PDF viewer, or saves it where it hasn't, as the headless
-  // browser CI uses: either way it came from the library.)
-  const tab = await pdf;
-  const how = await Promise.race([tab.waitForURL(/^blob:/, { timeout: 15000 }).then(() => 'shown'), tab.waitForEvent('download', { timeout: 15000 }).then((d) => (/^blob:/.test(d.url()) ? 'saved' : 'other'))]);
-  assert.ok(['shown', 'saved'].includes(how), `the PDF opened from the library (${how})`);
+  // The PDF: opened in a new tab from the library (what's opened read back: a PDF, as stored in the guide).
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
+  await page.click('.ow-article a[href="#zim:manuals/first-aid.pdf"]');
+  await page.waitForFunction(() => window.__opened.length === 1);
+  const pdf = await page.evaluate(async () => { const u = window.__opened[0]; const b = await (await fetch(u)).blob(); return { url: u, type: b.type, head: new TextDecoder().decode((await b.arrayBuffer()).slice(0, 5)) }; });
+  assert.match(pdf.url, /^blob:/); assert.equal(pdf.type, 'application/pdf'); assert.equal(pdf.head, '%PDF-', 'the PDF opened from the library');
   await page.getByRole('button', { name: '‹ Guides' }).click();
   // ➕ A .zim from Files: brought in, listed, opens.
   await page.setInputFiles('#owp-add', { name: 'my_guide_2026-01.zim', mimeType: 'application/octet-stream', buffer: zim });

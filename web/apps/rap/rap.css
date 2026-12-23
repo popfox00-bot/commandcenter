@@ -1,6 +1,6 @@
 /* rap: its styles, loaded when it opens (split from styles.css; the shared ones stay there). */
 .rap-tabs .seg { display: grid; place-items: center; text-decoration: none; }
-.rap-create { display: flex; flex-direction: column; gap: 8px; height: calc(100dvh - 190px); min-height: 420px; }
+.rap-create { display: flex; flex-direction: column; gap: 8px; height: calc(calc(100 * var(--dvh, 1dvh)) - 190px); min-height: 420px; }
 .rap-work { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .rap-work > .rap-stage, .rap-work > .rap-dock { flex: 1 1 50%; min-height: 0; }
 .rap-dock[data-pane="lines"] .rap-pane-rhymes, .rap-dock[data-pane="rhymes"] .rap-pane-lines { display: none; }
@@ -16,7 +16,7 @@
 }
 .rap-new { display: grid; gap: 10px; }
 @media (min-width: 900px) {
-  .rap-create { height: calc(100dvh - 170px); }
+  .rap-create { height: calc(calc(100 * var(--dvh, 1dvh)) - 170px); }
   .rap-work { display: grid; grid-template-columns: 1.15fr 1fr; }
   .rap-work > .rap-stage, .rap-work > .rap-dock { height: 100%; }
   .rap-pane-tabs { display: none; }

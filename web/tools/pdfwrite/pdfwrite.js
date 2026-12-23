@@ -2,6 +2,7 @@
 // white-out. ➕ Add: another PDF's pages at the end (combined into one), or an image laid on a page (moved
 // and sized by hand). Pages are shown with pdf.js; saving writes into the original PDF with pdf-lib, so the
 // existing content is not rasterized. Everything stays on this device.
+import { toPx, uiZoom } from '../../lib/screen-fit.js';
 import { el, store, carriedOn } from '../../lib/dom.js';
 import { icon as lineIcon } from '../../lib/icon.js';
 import { idb } from '../../lib/idb.js';
@@ -115,8 +116,9 @@ export function mount(host, { file: initialFile } = {}) {
         const box = layout.closest('.dscreen');
         // (Else the window, less what's kept below the page: the view's and the body's bottom padding, which clear the dock.)
         const pad = (n) => (n ? parseFloat(getComputedStyle(n).paddingBottom) || 0 : 0);
-        const bottom = box ? box.getBoundingClientRect().bottom : innerHeight - pad(layout.closest('.view')) - pad(document.body);
-        layout.style.height = `${Math.max(420, Math.floor(bottom - layout.getBoundingClientRect().top - (box ? 12 : 0)))}px`;
+        const bottom = box ? box.getBoundingClientRect().bottom : innerHeight - (pad(layout.closest('.view')) + pad(document.body)) * uiZoom();
+        // (Measured on the screen, set in the page's pixels; at least enough for the tools, even on a phone held sideways.)
+        layout.style.height = `${Math.max(240, Math.floor(toPx(bottom - layout.getBoundingClientRect().top) - (box ? 12 : 0)))}px`;
       } else layout.style.height = '';
       rerenderVisible();
     };

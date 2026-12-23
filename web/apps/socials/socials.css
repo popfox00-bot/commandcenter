@@ -75,14 +75,14 @@
 .so-ptab { flex: 1; min-height: 44px; background: none; border: 0; border-top: 1px solid transparent; margin-top: -1px; color: var(--muted); font-size: 1.15rem; cursor: pointer; }
 .so-tile { position: relative; }
 .so-tile-badge { position: absolute; top: 6px; right: 6px; color: #fff; font-size: .9rem; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-.so-vid video { width: 100%; max-height: 80vh; display: block; background: #000; }
+.so-vid video { width: 100%; max-height: calc(80 * var(--vh, 1vh)); display: block; background: #000; }
 .so-novideo { display: grid; place-items: center; min-height: 220px; color: #fff; text-align: center; }
 .so-novideo span { grid-area: 1 / 1; padding: 16px; font-size: .9rem; }
-.so-reels { height: calc(100dvh - 56px - env(safe-area-inset-bottom) - var(--so-reels-top, 150px)); overflow-y: auto; scroll-snap-type: y mandatory; background: #000; overscroll-behavior: contain; scrollbar-width: none; }
+.so-reels { height: calc(calc(100 * var(--dvh, 1dvh)) - 56px - env(safe-area-inset-bottom) - var(--so-reels-top, 150px)); overflow-y: auto; scroll-snap-type: y mandatory; background: #000; overscroll-behavior: contain; scrollbar-width: none; }
 .so-reel { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; overflow: hidden; }
 .so-reel-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 .so-reel-missing { color: #fff; text-align: center; padding: 20px; display: grid; gap: 8px; justify-items: center; }
-.so-reel-missing img { max-width: 70%; max-height: 50vh; opacity: .5; }
+.so-reel-missing img { max-width: 70%; max-height: calc(50 * var(--vh, 1vh)); opacity: .5; }
 .so-reel-side { position: absolute; right: 8px; bottom: 90px; display: grid; gap: 14px; }
 .so-reel-btn { display: grid; justify-items: center; gap: 2px; background: none; border: 0; color: #fff; cursor: pointer; min-width: 48px; min-height: 48px; text-shadow: 0 1px 6px rgba(0,0,0,.6); font: inherit; }
 .so-reel-btn .so-reel-icon, .so-reel-sound { font-size: 1.7rem; line-height: 1; }
@@ -90,7 +90,7 @@
 .so-reel-info { position: absolute; left: 12px; right: 72px; bottom: 16px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); display: grid; gap: 6px; }
 .so-reel-by { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: #fff; font: inherit; cursor: pointer; padding: 0; justify-self: start; min-height: 44px; }
 .so-reel-cap { margin: 0; font-size: .92rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 5.5em; overflow: hidden; }
-.so-chat-wrap { display: flex; flex-direction: column; height: calc(100dvh - var(--so-reels-top, 150px)); }
+.so-chat-wrap { display: flex; flex-direction: column; height: calc(calc(100 * var(--dvh, 1dvh)) - var(--so-reels-top, 150px)); }
 .so-chat-who { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; font: inherit; color: var(--text); cursor: pointer; min-height: 44px; min-width: 0; }
 .so-chat-as { margin-left: auto; font-size: .85rem; white-space: nowrap; }
 .so-chat { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -108,9 +108,9 @@
 .so-tag, .so-mention { color: var(--accent, #0095f6); font-weight: 600; }
 .so-chip { font: inherit; font-size: .88rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; min-height: 36px; padding: 0 12px; cursor: pointer; }
 .so-tagpick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.so-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; background: rgba(20,20,24,.92); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: .9rem; max-width: 90vw; text-align: center; }
+.so-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; background: rgba(20,20,24,.92); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: .9rem; max-width: calc(90 * var(--vw, 1vw)); text-align: center; }
 .so-bubble-post { padding: 6px; }
-.so-shared { display: grid; gap: 6px; position: relative; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 8px; font: inherit; text-align: left; cursor: pointer; width: min(240px, 60vw); }
+.so-shared { display: grid; gap: 6px; position: relative; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 8px; font: inherit; text-align: left; cursor: pointer; width: min(240px, calc(60 * var(--vw, 1vw))); }
 .so-shared-by { display: inline-flex; align-items: center; gap: 6px; }
 .so-shared-cap { font-size: .82rem; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .so-shared-badge { position: absolute; right: 16px; top: 48px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
@@ -239,7 +239,7 @@
 .sp-empty-big { font-weight: 700; font-size: 1.1rem; }
 .sp-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .45); display: grid; align-items: end; }
 .sp-sheet[hidden] { display: none; }
-.sp-sheet-card { background: var(--bg); border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 10px; max-width: 560px; width: 100%; margin: 0 auto; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+.sp-sheet-card { background: var(--bg); border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 10px; max-width: 560px; width: 100%; margin: 0 auto; max-height: calc(88 * var(--dvh, 1dvh)); overflow-y: auto; overscroll-behavior: contain; }
 .sp-sheet-head { display: flex; justify-content: space-between; align-items: center; }
 .sp-sheet-h { margin: 4px 0 0; font-size: .9rem; color: var(--muted); }
 .sp-toggles { display: grid; }
@@ -282,7 +282,7 @@
 .so-vbox { position: relative; }
 .so-vfit { overflow: hidden; aspect-ratio: var(--a); }
 .so-vid-fit { cursor: pointer; }
-.so-vid-fit .so-vfit { width: min(100%, calc(80vh * var(--a))); }
+.so-vid-fit .so-vfit { width: min(100%, calc(calc(80 * var(--vh, 1vh)) * var(--a))); }
 .so-vplay { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 2.6rem; text-shadow: 0 2px 10px rgb(0 0 0 / .6); pointer-events: none; }
 .so-vmute { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; font-size: 1rem; cursor: pointer; }
 .so-reel { container-type: size; }

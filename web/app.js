@@ -13,6 +13,7 @@ import { mountDock, dockFavorites, setFavorite, dockChoices } from './lib/dock.j
 import { loadBg, showBg } from './lib/bg-image.js';
 import { startEmojiIcons } from './lib/emoji-icons.js';
 import { setupAppBar, showAppBar } from './lib/app-bar.js';
+import { startScreenFit, toPx, uiZoom } from './lib/screen-fit.js';
 import { startWide } from './lib/wide.js';
 import { startProgressUI } from './lib/progress-ui.js';
 import { getConfig as savedFilesConfig } from './lib/saved-files.js';
@@ -24,6 +25,8 @@ startWide($('#app-host'));
 // (The Saved pill in the top bar and the work panel above the Dock: lib/progress-ui.js.)
 startProgressUI({ savedFilesSetUp: () => !!savedFilesConfig() });
 
+// (Fitted to the screen it's on, automatically: lib/screen-fit.js.)
+startScreenFit();
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
 let mountedApp = null;
 // (The Dock along the bottom: Home in the middle, two Favorites each side.)
@@ -167,7 +170,7 @@ function saveHomeFromScreen() {
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) { const wasMenu = press.menu; cancelPress(); if (wasMenu) { closeQuick(); setEditing(true); } }
     if (!drag) return;
     e.preventDefault();
-    drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
+    drag.ghost.style.transform = `translate(${toPx(e.clientX - drag.dx)}px, ${toPx(e.clientY - drag.dy)}px)`;
     const over = tileAt(e.clientX, e.clientY); if (!over || over === drag.tile) return;
     if (over.classList.contains('app-tile')) {
       const r = over.getBoundingClientRect(); const rx = (e.clientX - r.left) / r.width; const ry = (e.clientY - r.top) / r.height;
@@ -198,7 +201,7 @@ function saveHomeFromScreen() {
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) setEditing(false); });
   function startDrag(t, e) {
     e.preventDefault(); const r = t.getBoundingClientRect();
-    const ghost = t.cloneNode(true); ghost.classList.add('home-ghost'); Object.assign(ghost.style, { width: `${r.width}px`, left: '0px', top: '0px', transform: `translate(${r.left}px, ${r.top}px)` }); document.body.append(ghost);
+    const ghost = t.cloneNode(true); ghost.classList.add('home-ghost'); Object.assign(ghost.style, { width: `${toPx(r.width)}px`, left: '0px', top: '0px', transform: `translate(${toPx(r.left)}px, ${toPx(r.top)}px)` }); document.body.append(ghost);
     t.classList.add('dragging'); drag = { tile: t, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, hover: null, target: null };
   }
 })();
@@ -219,8 +222,8 @@ async function quickMenu(t) {
     item('Edit Home Screen', 'layout-grid', () => { closeQuick(); setEditing(true); }, items.length || !app ? 'sep' : ''),
     app ? item('Hide from Home', 'x', () => { closeQuick(); setHidden(app.id, true); }, 'danger') : null);
   box.append(card); box.addEventListener('click', (e) => { if (e.target === box) closeQuick(); }); document.body.append(box);
-  const w = 240; const left = Math.min(Math.max(12, r.left), innerWidth - w - 12); const below = r.bottom + 8; const h = card.offsetHeight || 200;
-  card.style.setProperty('left', `${left}px`); card.style.setProperty('top', `${below + h > innerHeight - 20 ? Math.max(12, r.top - h - 8) : below}px`);
+  const w = 240 * uiZoom(); const left = Math.min(Math.max(12, r.left), innerWidth - w - 12); const below = r.bottom + 8; const h = (card.offsetHeight || 200) * uiZoom(); // (on the screen's pixels)
+  card.style.setProperty('left', `${toPx(left)}px`); card.style.setProperty('top', `${toPx(below + h > innerHeight - 20 ? Math.max(12, r.top - h - 8) : below)}px`);
 }
 
 /**
@@ -253,7 +256,7 @@ function openFolder(id, from) {
       edit ? el('button', { type: 'button', class: 'btn primary home-folder-done', text: 'Done', onclick: () => { edit = false; draw(); } }) : el('p', { class: 'home-folder-hint small', text: 'Hold an app to take it out' })));
   }
   draw(); document.body.append(box);
-  if (from) { const r = from.getBoundingClientRect(); box.style.setProperty('--ox', `${r.left + r.width / 2}px`); box.style.setProperty('--oy', `${r.top + r.height / 3}px`); }
+  if (from) { const r = from.getBoundingClientRect(); box.style.setProperty('--ox', `${toPx(r.left + r.width / 2)}px`); box.style.setProperty('--oy', `${toPx(r.top + r.height / 3)}px`); }
 }
 
 import { startUsage, enterApp, notePageOpen, byUse, sortByUse, setSortByUse } from './lib/usage.js';
@@ -496,8 +499,8 @@ for (const type of ['contextmenu', 'selectstart']) document.addEventListener(typ
     rail.hidden = !show;
     document.body.classList.toggle('has-rail', show);
     if (!show) return;
-    thumb.style.height = `${th}px`;
-    thumb.style.transform = `translateY(${max ? (scrollY / max) * track : 0}px)`;
+    thumb.style.height = `${toPx(th)}px`;
+    thumb.style.transform = `translateY(${toPx(max ? (scrollY / max) * track : 0)}px)`;
   };
   const soon = () => { if (!raf) raf = requestAnimationFrame(layout); };
   addEventListener('scroll', soon, { passive: true });

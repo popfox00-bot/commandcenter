@@ -17,7 +17,7 @@
 .ck-edit-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--bg); }
 .ck-edit-name { text-align: left; background: none; border: 0; color: var(--text); padding: 8px 4px; min-height: 44px; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .ck-search { width: 100%; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 8px; }
-.ck-results { list-style: none; margin: 0; padding: 0; max-height: 55vh; overflow: auto; }
+.ck-results { list-style: none; margin: 0; padding: 0; max-height: calc(55 * var(--vh, 1vh)); overflow: auto; }
 .ck-result { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 10px 4px; min-height: 44px; color: var(--text); font: inherit; cursor: pointer; }
 .ck-timer, .ck-sw { display: grid; gap: 14px; justify-items: center; }
 .ck-nums { display: flex; gap: 10px; justify-content: center; }
@@ -25,7 +25,7 @@
 .ck-num { width: 4.2em; font-size: 2rem; text-align: center; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; }
 .ck-presets { justify-content: center; flex-wrap: wrap; }
 .ck-go { width: 100%; }
-.ck-ring-wrap { position: relative; width: min(240px, 70vw); aspect-ratio: 1; }
+.ck-ring-wrap { position: relative; width: min(240px, calc(70 * var(--vw, 1vw))); aspect-ratio: 1; }
 .ck-ring { width: 100%; height: 100%; }
 .ck-ring-track { fill: none; stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 10; }
 .ck-ring-fill { fill: none; stroke: #f59e0b; stroke-width: 10; stroke-linecap: round; }
@@ -38,7 +38,7 @@
 .ck-best { color: #16a34a; }
 .ck-worst { color: #dc2626; }
 .ck-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-.ck-seg { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 4px; border: 0; border-left: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: clamp(.78rem, 3.4vw, .95rem); font-weight: 600; white-space: nowrap; cursor: pointer; min-width: 0; }
+.ck-seg { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 4px; border: 0; border-left: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: clamp(.78rem, calc(3.4 * var(--vw, 1vw)), .95rem); font-weight: 600; white-space: nowrap; cursor: pointer; min-width: 0; }
 .ck-seg:first-child { border-left: 0; }
 .ck-seg.on { background: var(--text); color: var(--bg); }
 .ck-seg-tx { overflow: hidden; text-overflow: ellipsis; }
@@ -52,6 +52,6 @@
 .ck-card .ck-sub, .ck-card .ck-sub.muted { color: rgba(255, 255, 255, .9); font-weight: 500; }
 .ck-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .ck-num-wrap { min-width: 0; }
-.ck-num { width: 100%; box-sizing: border-box; font-size: clamp(1.4rem, 7vw, 2rem); padding: 8px 2px; }
+.ck-num { width: 100%; box-sizing: border-box; font-size: clamp(1.4rem, calc(7 * var(--vw, 1vw)), 2rem); padding: 8px 2px; }
 .ck-timer, .ck-sw { width: 100%; box-sizing: border-box; overflow: hidden; }
 .ck-btns { flex-wrap: wrap; }

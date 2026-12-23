@@ -4,12 +4,12 @@
 .fc-timer.fc-short, .fc-timer.fc-long { --fc: #0d9488; }
 .fc-phase { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fc); }
 .fc-dots { display: inline-flex; gap: 4px; } .fc-dots span { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--fc) 22%, transparent); } .fc-dots span.on { background: var(--fc); }
-.fc-dial { position: relative; width: min(220px, 62vw); aspect-ratio: 1; }
+.fc-dial { position: relative; width: min(220px, calc(62 * var(--vw, 1vw))); aspect-ratio: 1; }
 .fc-ring { width: 100%; height: 100%; display: block; }
 .fc-ring-bg { fill: none; stroke: color-mix(in srgb, var(--fc) 14%, transparent); stroke-width: 10; }
 .fc-ring-fg { fill: none; stroke: var(--fc); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
 .fc-dial-in { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; }
-.fc-time { font-size: clamp(2.2rem, 11vw, 3rem); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.fc-time { font-size: clamp(2.2rem, calc(11 * var(--vw, 1vw)), 3rem); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .fc-task { width: 100%; max-width: 360px; text-align: left; }
 .fc-btns { justify-content: center; }
 .fc-msg { margin: 0; color: #2f9e44; font-weight: 600; }

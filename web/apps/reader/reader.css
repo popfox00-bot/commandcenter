@@ -22,9 +22,9 @@
 .rd-name { display: grid; min-width: 0; }
 .rd-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .rd-empty { padding: 18px 8px; text-align: center; }
-.rd-movelist { display: grid; gap: 6px; max-height: 60dvh; overflow-y: auto; }
+.rd-movelist { display: grid; gap: 6px; max-height: calc(60 * var(--dvh, 1dvh)); overflow-y: auto; }
 .rd-export-out { display: grid; gap: 8px; }
-.rd-viewer { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
+.rd-viewer { width: calc(100 * var(--vw, 1vw)); max-width: calc(100 * var(--vw, 1vw)); height: calc(100 * var(--dvh, 1dvh)); max-height: calc(100 * var(--dvh, 1dvh)); margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
 .rd-viewer::backdrop { background: #000; }
 .rd-viewer[open] { display: grid; grid-template-rows: auto 1fr auto; }
 .rd-view-top { display: flex; align-items: center; gap: 6px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: rgba(20,20,20,.9); }
@@ -40,5 +40,5 @@
 .rd-view-acts { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(20,20,20,.9); justify-content: center; }
 .rd-tabs { margin: 0; }
 .rd-drive { display: grid; gap: 10px; }
-.rd-pkg-list { max-height: 50dvh; overflow-y: auto; }
+.rd-pkg-list { max-height: calc(50 * var(--dvh, 1dvh)); overflow-y: auto; }
 .rd-open:disabled { opacity: .6; cursor: default; }

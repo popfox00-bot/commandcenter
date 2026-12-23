@@ -6,6 +6,7 @@
 // 🧰 Loadouts (the season's suggestions, and the best five slots from what you've picked up), ℹ️ Season (Runs,
 // Infinite rarity, healing, Sprites, what's vaulted, sources). Unofficial: not made or endorsed by Epic Games. The map
 // picture is fortnite-api.com's (Epic's art), downloaded once and kept on this device.
+import { toPx } from '../../lib/screen-fit.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { SEASON, SOURCES, CLASSES, WEAPONS, ITEMS, BOSSES, SYSTEMS } from './fortnite-data.js';
 import { KEY, KINDS, ONE, kindOf, MINE, loadState, placesFrom, seasonPlaces, extrasOn, shownPlaces, findWeapons, STYLES, SUGGESTED, itemById, bestLoadout, slotName, CHOOSABLE } from './fortnite-core.js';
@@ -58,14 +59,14 @@ export function mount(host) {
     frame.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId) || !start) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size >= 2 && start.pts.size >= 2) { const [a, b] = [...pts.values()]; const [a0, b0] = [...start.pts.values()]; const r = frame.getBoundingClientRect(); const d = Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, Math.hypot(a0[0] - b0[0], a0[1] - b0[1])); const cx = (a0[0] + b0[0]) / 2 - r.left; const cy = (a0[1] + b0[1]) / 2 - r.top; const k = Math.min(8, Math.max(1, start.k * d)); view.x = cx - (cx - start.x) * (k / start.k); view.y = cy - (cy - start.y) * (k / start.k); view.k = k; moved = true; place(); return; }
-      const p0 = start.pts.get(e.pointerId); if (!p0) return; const dx = e.clientX - p0[0]; const dy = e.clientY - p0[1]; if (!moved && Math.hypot(dx, dy) <= 4) return; if (!moved) { moved = true; try { frame.setPointerCapture(e.pointerId); } catch { /* gone */ } } view.x = start.x + dx; view.y = start.y + dy; place();
+      const p0 = start.pts.get(e.pointerId); if (!p0) return; const dx = e.clientX - p0[0]; const dy = e.clientY - p0[1]; if (!moved && Math.hypot(dx, dy) <= 4) return; if (!moved) { moved = true; try { frame.setPointerCapture(e.pointerId); } catch { /* gone */ } } view.x = start.x + toPx(dx); view.y = start.y + toPx(dy); place();
     });
     const up = (e) => {
       if (!moved && adding && pts.size === 1) { const r = stage.getBoundingClientRect(); const u = ((e.clientX - r.left) / r.width) * SIZE; const v = ((e.clientY - r.top) / r.height) * SIZE; const m = { id: `m${Date.now().toString(36)}`, kind: adding, name: `${ONE[adding]} ${st.marks.filter((x) => x.kind === adding).length + 1}`, u, v, note: '' }; st.marks.push(m); save(); adding = null; picked = { ...m, label: m.name, mine: true }; pts.delete(e.pointerId); draw(); return; }
       pts.delete(e.pointerId); start = pts.size ? { ...view, pts: new Map(pts) } : null;
     };
     frame.addEventListener('pointerup', up); frame.addEventListener('pointerleave', (e) => { if (!frame.hasPointerCapture?.(e.pointerId)) { pts.delete(e.pointerId); if (!pts.size) start = null; } }); frame.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); start = null; });
-    frame.addEventListener('wheel', (e) => { e.preventDefault(); const r = frame.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    frame.addEventListener('wheel', (e) => { e.preventDefault(); const r = frame.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, toPx(e.clientX - r.left), toPx(e.clientY - r.top)); }, { passive: false });
     const search = el('input', { type: 'search', class: 'fn-search', value: q, 'aria-label': 'Search places', placeholder: 'Search places, bosses…' });
     search.addEventListener('input', () => { q = search.value; draw(); requestAnimationFrame(() => { const s = root.querySelector('.fn-search'); s?.focus(); s?.setSelectionRange(s.value.length, s.value.length); }); });
     const groups = [['map', 'The island'], ['season', 'This season'], ['mine', 'Your markers']];

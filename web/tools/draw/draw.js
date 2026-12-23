@@ -4,6 +4,7 @@
 // this phone (My drawings) and saved out as PNG to Photos, or to Saved Files (your Google Drive,
 // through the Files app's Saved Files) when that's set up. Nothing else leaves the phone.
 
+import { toPx } from '../../lib/screen-fit.js';
 import { css, el, about } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
 import { canvasToBlob } from '../../lib/image.js';
@@ -118,7 +119,7 @@ export function mount(host) {
     // Fit the page into the stage.
     const fit = () => {
       // The page and all the controls fit on the screen without scrolling (the controls take ~330 px).
-      const w = stage.clientWidth || 360; const h = Math.max(240, Math.min(window.innerHeight - 330, 900));
+      const w = stage.clientWidth || 360; const h = Math.max(240, Math.min(toPx(window.innerHeight) - 330, 900));
       stage.style.height = `${h}px`;
       view.k = Math.min(w / doc.w, h / doc.h) * 0.96;
       view.x = (w - doc.w * view.k) / 2; view.y = (h - doc.h * view.k) / 2;

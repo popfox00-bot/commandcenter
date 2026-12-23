@@ -16,7 +16,7 @@
 .rv-tools .btn { min-width: 0; padding-inline: 10px; white-space: nowrap; overflow: hidden; }
 .rv-tools .btn.active { outline: 2px solid var(--ac, var(--accent)); }
 .rv-stage { border-radius: 14px; border: 1px solid var(--border); overflow: hidden; background: #f8fafc; }
-.rv-svg { display: block; width: 100%; height: auto; max-height: 62vh; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.rv-svg { display: block; width: 100%; height: auto; max-height: calc(62 * var(--vh, 1vh)); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .rv-tool-scale .rv-svg, .rv-tool-measure .rv-svg { cursor: crosshair; }
 .rv-svg .rv-item { cursor: move; }
 .rv-svg .rv-sel > :first-child { filter: drop-shadow(0 0 2px #2563eb); }
@@ -42,7 +42,7 @@
 .rv-color.on { outline: 3px solid var(--ac, var(--accent)); outline-offset: 2px; }
 .rv-cats { flex-wrap: nowrap; }
 .rv-cats .chip { white-space: nowrap; }
-.rv-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 46vh; overflow-y: auto; }
+.rv-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: calc(46 * var(--vh, 1vh)); overflow-y: auto; }
 .rv-cat-item { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--idle-bg, transparent); color: var(--text); font: inherit; cursor: pointer; text-align: center; }
 .rv-cat-name { font-size: .8rem; font-weight: 600; line-height: 1.15; }
 .rv-thumb { width: 54px; height: 54px; }

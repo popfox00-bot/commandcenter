@@ -7,6 +7,7 @@
 // screenshot. Untitled songs get a title from what they're about. Songs are kept on this phone.
 // Everything works offline (dictation uses the phone's speech recognition). Routes: #/rap, #/rap/songs.
 
+import { toPx } from '../../lib/screen-fit.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { parseWords, tokens, syllables, rhymesFor, buildModel, nextWords, completeLine, nextLines, rhymeLetters, schemeName, rhymeOptions, rhymeScheme, themesOf, smartTitle } from './rap-core.js';
 import { importLyrics, IMPORT_ACCEPT } from './rap-import.js';
@@ -464,7 +465,7 @@ export function mount(host) {
       if (!box?.isConnected) { vv?.removeEventListener('resize', place); vv?.removeEventListener('scroll', place); window.removeEventListener('resize', place); return; }
       const visible = vv ? vv.height + vv.offsetTop : window.innerHeight;
       const top = box.getBoundingClientRect().top;
-      box.style.height = `${Math.max(360, visible - Math.max(0, top) - 8)}px`;
+      box.style.height = `${Math.max(360, toPx(visible - Math.max(0, top)) - 8)}px`;
       focusLine(false);
     };
     vv?.addEventListener('resize', place); vv?.addEventListener('scroll', place); window.addEventListener('resize', place);

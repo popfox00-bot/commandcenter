@@ -10,6 +10,7 @@
 //   onChange(view) - the zoom changed ({ z, tx, ty }): e.g. draw at more detail
 //   max        - the most it zooms in (default 8×)
 
+import { toPx } from './screen-fit.js';
 import { el } from './dom.js';
 
 /** The view after a pinch: scale z (1..max) and translation t (px), keeping the content under the fingers there. */
@@ -42,7 +43,7 @@ export function zoomable(stage, layer, { enabled = () => true, onGesture = () =>
   function set(v) {
     view = clampView({ ...v, ...size() });
     if (view.z < 1.01) view = { z: 1, tx: 0, ty: 0 };
-    layer.style.transform = view.z === 1 ? '' : `translate(${view.tx}px, ${view.ty}px) scale(${view.z})`;
+    layer.style.transform = view.z === 1 ? '' : `translate(${toPx(view.tx)}px, ${toPx(view.ty)}px) scale(${view.z})`; // (view in the screen's pixels)
     fit.hidden = view.z === 1;
     stage.classList.toggle('zoomed', view.z > 1);
     onChange(view);

@@ -1,4 +1,5 @@
 // Photo Editor UI. Everything runs on this device; the original photo is never modified.
+import { toPx, uiZoom } from '../../lib/screen-fit.js';
 import { icon as lineIcon } from '../../lib/icon.js';
 import { el, store, carriedOn } from '../../lib/dom.js';
 import { idb } from '../../lib/idb.js';
@@ -259,8 +260,9 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
         const box = layout.closest('.dscreen');
         // (Else the window, less what's kept below the page: the view's and the body's bottom padding, which clear the dock.)
         const pad = (n) => (n ? parseFloat(getComputedStyle(n).paddingBottom) || 0 : 0);
-        const bottom = box ? box.getBoundingClientRect().bottom : innerHeight - pad(layout.closest('.view')) - pad(document.body);
-        layout.style.height = `${Math.max(420, Math.floor(bottom - layout.getBoundingClientRect().top - (box ? 12 : 0)))}px`;
+        const bottom = box ? box.getBoundingClientRect().bottom : innerHeight - (pad(layout.closest('.view')) + pad(document.body)) * uiZoom();
+        // (Measured on the screen, set in the page's pixels; at least enough for the tools, even on a phone held sideways.)
+        layout.style.height = `${Math.max(240, Math.floor(toPx(bottom - layout.getBoundingClientRect().top) - (box ? 12 : 0)))}px`;
       } else layout.style.height = '';
       schedule();
     };
@@ -345,7 +347,7 @@ export function mount(host, { file: initialFile, fm: faceApp = false, refill: re
     const { W, H } = orientedSize(source.width, source.height, vs.rotate);
     const out = outputPixelSize(vs, source.width, source.height);
     const maxCssW = stage.clientWidth || 360;
-    const maxCssH = stage.closest('.ed-layout.wide') ? Math.max(200, stage.clientHeight) : Math.min(window.innerHeight * 0.56, 620);
+    const maxCssH = stage.closest('.ed-layout.wide') ? Math.max(200, stage.clientHeight) : Math.min(toPx(window.innerHeight) * 0.56, 620);
     const scale = Math.min(maxCssW / out.width, maxCssH / out.height);
     const cssW = Math.max(1, Math.floor(out.width * scale));
     const cssH = Math.max(1, Math.floor(out.height * scale));

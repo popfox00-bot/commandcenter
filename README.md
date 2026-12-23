@@ -34,6 +34,13 @@ brings them back); **Jobs** is opened from Settings. **Recent edits** (unfinishe
 to continue) are shown in the apps they belong to: Files (all of its own), the Photo Editor (its other
 parts': a collage in progress, seen from Edit), and the Vault (FM, Reverse Fill, Fashion).
 
+**Any screen, fitted automatically** (`web/lib/screen-fit.js`, no setting). A phone held sideways gets a slimmer
+top bar and Dock (about a quarter of the height between them), dialogs that fit and scroll inside, and the Photo
+Editor and PDF tool beside their tools. Tablets get the wider layouts, and computers the Desk. Big screens (a 2560 × 1440 or 4K monitor at
+100%, a TV) are scaled up as a whole (1.25× to 2.5×, a TV a step more, as it's seen from the couch) so they read
+as an ordinary computer would. A test opens every app on a small phone, a phone held sideways, an iPad and a 4K
+screen and checks that nothing runs off the side (`test/browser/devices.e2e.js`).
+
 **The Dock.** Along the bottom of every screen of the app's own (Home, each app, Jobs), a short bar: in its
 middle a rounded square (the app's icon) that goes back to the home screen, and two **Favorites** on each side,
 each opening its app in one tap (the one you're in outlined). To start: Notes and Clock on the left, Socials and

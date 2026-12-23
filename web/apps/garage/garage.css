@@ -34,7 +34,7 @@
 .gar-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .gar-find input { margin: 0; }
 .gar-stage { position: relative; padding: 0; overflow: hidden; }
-.gar-canvas { display: block; width: 100%; height: min(64vw, 400px); background: radial-gradient(ellipse at 50% 35%, var(--surface), var(--idle-bg)); touch-action: none; }
+.gar-canvas { display: block; width: 100%; height: min(calc(64 * var(--vw, 1vw)), 400px); background: radial-gradient(ellipse at 50% 35%, var(--surface), var(--idle-bg)); touch-action: none; }
 .gar-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
 .gar-stage-foot { margin: 0; padding: 8px 12px; border-top: 1px solid var(--border); }
 .gar-part { display: grid; gap: 6px; }

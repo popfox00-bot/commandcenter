@@ -84,3 +84,5 @@
 .fn-season h2 { font-size: 1.5rem; background: var(--infinite); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fn-sources { margin: 0 0 8px; padding-left: 1.2em; display: grid; gap: 4px; font-size: .88rem; }
 body.desk-on .fn { margin: 0; border-radius: 18px; }
+/* (Small phones: the app's own margin is 10px, so the map's edge-to-edge pull is too.) */
+@media (max-width: 379px) { .fn { margin-left: -10px; margin-right: -10px; } }

@@ -2,6 +2,7 @@
 // the row where it goes; the others make room as it passes. On the keyboard (or a screen reader), the
 // focused handle moves its row with ↑ / ↓. `onMove(from, to)` is told where a row went (indices).
 
+import { toPx } from './screen-fit.js';
 import { el } from './dom.js';
 
 /** A ☰ handle for a row of `name`. */
@@ -35,7 +36,7 @@ export function sortable(list, onMove) {
   list.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y0;
-    drag.row.style.transform = `translateY(${dy}px)`;
+    drag.row.style.transform = `translateY(${toPx(dy)}px)`;
     const y = drag.mids[drag.from] + dy;
     let to = drag.from;
     // (It takes a row's place once it's past halfway to that row's middle.)
@@ -46,7 +47,7 @@ export function sortable(list, onMove) {
     drag.all.forEach((r, i) => {
       if (r === drag.row) return;
       const shift = drag.from < to && i > drag.from && i <= to ? -drag.gap : drag.from > to && i >= to && i < drag.from ? drag.gap : 0;
-      r.style.transform = shift ? `translateY(${shift}px)` : '';
+      r.style.transform = shift ? `translateY(${toPx(shift)}px)` : '';
     });
   });
   const end = (e) => {

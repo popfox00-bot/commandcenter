@@ -32,10 +32,10 @@
     background:var(--bg);
     color:var(--ink);
     font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-    min-height:100vh;
+    min-height:calc(100 * var(--vh, 1vh));
     padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
-  #app{ max-width:460px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+  #app{ max-width:460px; margin:0 auto; min-height:calc(100 * var(--vh, 1vh)); display:flex; flex-direction:column; }
   .page{ flex:1; padding:26px 20px 100px; display:none; }
   .page.active{ display:block; }
 
@@ -181,7 +181,7 @@
     background:#F7F5F0; box-shadow:0 2px 4px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(0,0,0,0.10);
     display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start;
     padding:6% 0 0 9%; box-sizing:border-box;
-    font-weight:800; font-size:clamp(10px,3vw,14px); cursor:pointer; user-select:none; -webkit-user-select:none;
+    font-weight:800; font-size:clamp(10px,calc(3 * var(--vw, 1vw)),14px); cursor:pointer; user-select:none; -webkit-user-select:none;
     line-height:1.05; transition:box-shadow .12s ease;
   }
   .sol-card .sol-suit{ font-size:1.15em; margin-top:1px; }
@@ -294,7 +294,7 @@
     position:absolute; width:31%; aspect-ratio:1.1547/1;
     clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
     display:flex; align-items:center; justify-content:center;
-    font-size:clamp(18px,6.2vw,26px); font-weight:800;
+    font-size:clamp(18px,calc(6.2 * var(--vw, 1vw)),26px); font-weight:800;
     cursor:pointer; user-select:none; -webkit-user-select:none;
   }
   .bee-cell.center{ background:#F7C948; color:#3A2C00; }
@@ -418,7 +418,7 @@
     position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden;
     background:#FFF3D6;
     display:flex; align-items:center; justify-content:center;
-    font-size:clamp(22px,7vw,36px); cursor:pointer; user-select:none; -webkit-user-select:none;
+    font-size:clamp(22px,calc(7 * var(--vw, 1vw)),36px); cursor:pointer; user-select:none; -webkit-user-select:none;
     transition:box-shadow .15s ease;
   }
   .tm-tile.hidden{ box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }

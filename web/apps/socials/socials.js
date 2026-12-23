@@ -9,6 +9,7 @@
 // With Saved Files set up, it's also kept in your own Google Drive, encrypted with that password on the
 // phone first, so your other devices open the same Socials with the same password (socials-sync.js).
 
+import { toPx } from '../../lib/screen-fit.js';
 import { css, el, fill, store } from '../../lib/dom.js';
 import { loadState, saveState, unlockData, lockData, rewrapData, resetData, dataKey, dataEncrypted, voiceStore } from './socials-store.js';
 import { makeLock } from '../../lib/hidden-lock.js';
@@ -2015,7 +2016,7 @@ function mountAdmin(host, { open = '' } = {}) {
   let chatOn = false; let chatAtEnd = true; // (whether you were at the latest message: kept there as it resizes)
   const fitChat = () => {
     const vv = globalThis.visualViewport; const h = vv ? vv.height : globalThis.innerHeight; const top = vv ? vv.offsetTop : 0;
-    document.documentElement.style.setProperty('--so-vvh', `${Math.round(h)}px`); document.documentElement.style.setProperty('--so-vvtop', `${Math.round(top)}px`);
+    document.documentElement.style.setProperty('--so-vvh', `${Math.round(toPx(h))}px`); document.documentElement.style.setProperty('--so-vvtop', `${Math.round(toPx(top))}px`);
     const list = main.querySelector('.so-chat'); if (list && chatAtEnd) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
   };
   function chatScreen(on) {
@@ -2043,7 +2044,7 @@ function mountAdmin(host, { open = '' } = {}) {
     // (Out of the chat: replies still waiting to play by themselves are dropped, and one playing stops.)
     if (v.name !== 'chat' && (autoBusy || autoQ.length)) { autoQ.length = 0; stopSpeaking(); }
     // (Reels and a chat fill the screen below the bars: how far down they start.)
-    if (v.name === 'reels' || v.name === 'chat') root.style.setProperty('--so-reels-top', `${Math.round(main.getBoundingClientRect().top + (globalThis.scrollY || 0))}px`);
+    if (v.name === 'reels' || v.name === 'chat') root.style.setProperty('--so-reels-top', `${Math.round(toPx(main.getBoundingClientRect().top) + (globalThis.scrollY || 0))}px`);
     fill(main, v.name === 'settings' ? settings() : v.name === 'reels' ? reels() : v.name === 'inbox' ? inbox() : v.name === 'chat' ? (groupById(state, v.id) ? groupChat(v.id) : chat(v.id)) : v.name === 'newgroup' ? newGroup() : v.name === 'editpost' ? editPostView(v.id) : v.name === 'tag' ? tagView(v.tag) : v.name === 'explore' ? explore() : v.name === 'new' ? newPost() : v.name === 'profile' ? profile(v.id ?? state.me)
       : v.name === 'post' ? onePost(v.id) : v.name === 'accounts' ? accounts() : v.name === 'newaccount' ? newAccount() : v.name === 'edit' ? edit() : v.name === 'people' ? people(v.id, v.kind) : v.name === 'fromsaved' ? fromSavedView() : feed());
   }

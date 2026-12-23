@@ -78,7 +78,7 @@
 .ls-badge { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; border-radius: 10px; border: 1px dashed var(--border); }
 .ls-badge.got { border: 2px solid var(--text); }
 .ls-badge-ico { font-size: 1.4rem; text-align: center; }
-.ls-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--surface); font-weight: 600; text-align: center; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+.ls-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: min(calc(92 * var(--vw, 1vw)), 420px); padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--surface); font-weight: 600; text-align: center; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
 /* The course: where each module stands, its steps, Continue, and on to the next module. */
 .ls-continue { gap: 10px; }
 .ls-next-up { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }

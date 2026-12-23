@@ -50,3 +50,14 @@
 .ow-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .ow-table th, .ow-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .ow-num { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+/* 🩺 On this phone */
+.owp { display: grid; gap: 8px; } .owp p { margin: 0; }
+.owp-list { display: grid; gap: 6px; }
+.owp-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.owp-card.got { border-color: #16a34a; }
+.owp-text { display: grid; gap: 3px; min-width: 0; }
+.owp-actions { display: flex; gap: 4px; }
+.owp-progress { display: grid; gap: 2px; margin-top: 4px; }
+.owp-libname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.owp-links { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.owp-add .btn { justify-self: start; }

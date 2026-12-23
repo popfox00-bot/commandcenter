@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.64', date: '2026-12-23', notes: 'Socials on a new device: once your account arrives from Drive it\'s shown right away (it could stay on "Make an account" until you tapped elsewhere). Steadier tests for the Dock, the Desk window, the Saved pill and Socials on two devices.' },
   { v: '4.63', date: '2026-12-23', notes: 'Fits any screen by itself: phones held sideways get a slimmer top bar and dock (and dialogs that fit); big monitors and TVs are scaled up so everything reads as on an ordinary computer; Crafting\'s recipe grids and Fortnite\'s map no longer run off small screens. A test opens every app on a small phone, a sideways phone, an iPad and a 4K screen.' },
   { v: '4.62', date: '2026-12-23', notes: 'Files on a computer: the photo editor and Write on PDF laid out in two columns (the photo or pages on the left, every tool beside them, nothing to scroll), with line icons in place of emoji and symbols; moving one from a Desk monitor to full screen keeps what was open. PDF: rotate any page (its marks turn with it; saved into the PDF).' },
   { v: '4.61', date: '2026-12-23', notes: 'Wiki → 🩺 On this phone: download the small medical guides (NHS medicines, first-aid manuals, military medicine, WikiMed and more) straight onto your phone, checked as they arrive, and read them with no internet at all: search, links, pictures and PDFs. ⬇ First-aid essentials gets four at once (about 320 MB). A guide saved to Files can be added too.' },

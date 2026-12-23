@@ -108,7 +108,8 @@ test('Desk: the window shows the sky now and Weather\'s news; the phone on its s
   assert.equal(await page.getByRole('menu').count(), 0, 'the question closed once picked');
   await page.getByRole('link', { name: /^Desk calendar/ }).click(); assert.equal(await monOf('Updates'), 3, 'the calendar: the right monitor');
   await page.getByRole('link', { name: 'Calculator (opens Calculator)' }).click(); assert.equal(await monOf('Calculator'), 3, 'the calculator, in front of the right monitor');
-  await page.locator('.desk-window').click({ position: { x: 600, y: 30 } }); await page.waitForFunction(() => location.hash === '#/updates/weather'); assert.equal(await monOf('Updates'), 2, 'the window: the middle monitor');
+  // (From the top of the page, where nothing floats over the window: the sticky top bar, the live-activity pill.)
+  await page.evaluate(() => scrollTo(0, 0)); await page.locator('.desk-window').click({ position: { x: 600, y: 60 } }); await page.waitForFunction(() => location.hash === '#/updates/weather'); assert.equal(await monOf('Updates'), 2, 'the window: the middle monitor');
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -14,6 +14,7 @@ import { loadBg, showBg } from './lib/bg-image.js';
 import { startEmojiIcons } from './lib/emoji-icons.js';
 import { setupAppBar, showAppBar } from './lib/app-bar.js';
 import { startScreenFit, toPx, uiZoom } from './lib/screen-fit.js';
+import { startSpatialNav } from './lib/spatial-nav.js';
 import { startWide } from './lib/wide.js';
 import { startProgressUI } from './lib/progress-ui.js';
 import { getConfig as savedFilesConfig } from './lib/saved-files.js';
@@ -27,6 +28,8 @@ startProgressUI({ savedFilesSetUp: () => !!savedFilesConfig() });
 
 // (Fitted to the screen it's on, automatically: lib/screen-fit.js.)
 startScreenFit();
+// (A TV's remote, and the arrow keys on the home screen and Dock: lib/spatial-nav.js.)
+startSpatialNav();
 const views = { home: $('#view-home'), app: $('#view-app'), jobs: $('#view-jobs') };
 let mountedApp = null;
 // (The Dock along the bottom: Home in the middle, two Favorites each side.)

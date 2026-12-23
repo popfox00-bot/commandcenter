@@ -313,3 +313,41 @@ test('on a computer: the pages in their own column and every tool beside them (i
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('page tools: a page moved up, one taken out (undo brings it back), saved in that order; some pages extracted into a PDF of their own', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const { page, errors } = await openPdfTab(context);
+  // (The form has 2 pages: one more added from another PDF, so there are three.)
+  const other = await lib.PDFDocument.create(); const font = await other.embedFont(lib.StandardFonts.Helvetica);
+  other.addPage([612, 792]).drawText('Appendix page', { x: 72, y: 700, size: 14, font });
+  const otherPath = join(await mkdtemp(join(tmpdir(), 'cc-pdfw3-')), 'appendix.pdf'); await writeFile(otherPath, await other.save());
+  await page.getByRole('button', { name: 'Add a PDF or an image' }).click();
+  await page.setInputFiles('#pw-add-pdf', otherPath);
+  await page.waitForFunction(() => document.querySelectorAll('.pw-page').length === 3);
+  const shown = () => page.$$eval('.pw-page:not([hidden])', (n) => n.map((p) => `${p.dataset.page}:${p.querySelector('.pw-num').textContent}`));
+  assert.deepEqual(await shown(), ['0:1', '1:2', '2:3']);
+  // The appendix (shown 3rd) up one: 1, 3, 2.
+  await page.getByRole('button', { name: 'Move page 3 up' }).click();
+  assert.deepEqual(await shown(), ['0:1', '2:2', '1:3']);
+  assert.equal(await page.getByRole('button', { name: 'Move page 1 up' }).isDisabled(), true, 'the first can\'t go up');
+  // The first taken out; undo brings it back, redo takes it out again.
+  await page.getByRole('button', { name: 'Remove page 1' }).click();
+  assert.deepEqual(await shown(), ['2:1', '1:2']);
+  assert.match(await page.locator('.pw-name').textContent(), /2 pages \(1 taken out\)/);
+  await page.getByRole('button', { name: 'Undo' }).click(); assert.deepEqual(await shown(), ['0:1', '2:2', '1:3']);
+  await page.getByRole('button', { name: 'Redo' }).click(); assert.deepEqual(await shown(), ['2:1', '1:2']);
+  // Saved: the appendix, then form page 2.
+  await page.getByRole('button', { name: 'Done' }).click();
+  let dl = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save', exact: true }).click();
+  let out = await readFile(await (await dl).path()); let t = await textOf(out);
+  assert.equal(t.pages, 2); assert.match(t.text, /Appendix page.*Form page 2/); assert.doesNotMatch(t.text, /Form page 1/);
+  // Only page 2 (as shown): a PDF of its own.
+  await page.getByRole('radio', { name: /Only these/ }).check();
+  await page.getByRole('textbox', { name: 'Pages to save' }).fill('2');
+  await page.waitForFunction(() => /1 page ·/.test(document.querySelector('dialog[open] .sheet')?.textContent ?? ''));
+  dl = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save', exact: true }).click();
+  out = await readFile(await (await dl).path()); t = await textOf(out);
+  assert.equal(t.pages, 1); assert.match(t.text, /Form page 2/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

@@ -89,6 +89,60 @@ export function rotatePage(items, page) {
   return turn ? [...rest, { type: 'rotate', page, turn }] : rest;
 }
 
+/**
+ * The pages in the order they're shown and saved, as indices of the file's own pages (0-based), from the items'
+ * { type: 'pages', order, removed } entry (one at most): its order first, then any page it doesn't mention (added
+ * since, from another PDF) at the end; removed ones left out. With no entry: 0..n-1.
+ */
+export function pageOrder(items, n) {
+  const e = items.find((it) => it.type === 'pages');
+  const removed = new Set((e?.removed ?? []).filter((i) => i < n));
+  const out = (e?.order ?? []).filter((i) => i >= 0 && i < n && !removed.has(i));
+  const seen = new Set(out);
+  for (let i = 0; i < n; i++) if (!seen.has(i) && !removed.has(i)) out.push(i);
+  return out;
+}
+
+/** The items with the pages shown in `order` (file page indices) and `removed` taken out (undoable with the rest). */
+export function withPages(items, n, order, removed) {
+  const rest = items.filter((it) => it.type !== 'pages');
+  const ident = removed.length === 0 && order.length === n && order.every((v, i) => v === i);
+  return ident ? rest : [...rest, { type: 'pages', order: [...order], removed: [...new Set(removed)].sort((a, b) => a - b) }];
+}
+
+/** Page `at` (a file page index) moved `by` places (−1 up, +1 down) among the shown pages. */
+export function movePage(items, n, at, by) {
+  const order = pageOrder(items, n); const i = order.indexOf(at); const j = i + by;
+  if (i < 0 || j < 0 || j >= order.length) return items;
+  [order[i], order[j]] = [order[j], order[i]];
+  return withPages(items, n, order, items.find((it) => it.type === 'pages')?.removed ?? []);
+}
+
+/** Page `at` taken out (the last one shown stays). */
+export function removePage(items, n, at) {
+  const order = pageOrder(items, n); if (order.length <= 1 || !order.includes(at)) return items;
+  const removed = [...(items.find((it) => it.type === 'pages')?.removed ?? []), at];
+  return withPages(items, n, order.filter((i) => i !== at), removed);
+}
+
+/**
+ * Which shown pages "1-3, 5, 8-" means (1-based, as numbered on screen; an open end runs to the last page), in the
+ * order written, each once. → 0-based positions, or null when it can't be read or names a page that isn't there.
+ */
+export function parseRanges(text, count) {
+  const out = []; const t = String(text ?? '').replace(/\s+/g, '');
+  if (!t) return null;
+  for (const part of t.split(',')) {
+    if (!part) continue;
+    const m = part.match(/^(\d+)?(?:([-–])(\d+)?)?$/); if (!m || (!m[1] && !m[3])) return null;
+    const a = m[1] ? Number(m[1]) : 1; const b = m[2] ? (m[3] ? Number(m[3]) : count) : a;
+    if (a < 1 || b < 1 || a > count || b > count) return null;
+    const step = a <= b ? 1 : -1;
+    for (let k = a; k !== b + step; k += step) if (!out.includes(k - 1)) out.push(k - 1);
+  }
+  return out.length ? out : null;
+}
+
 export function textLines(item) {
   return String(item.text).split('\n');
 }
@@ -223,10 +277,11 @@ export function pageInfoFromLib(page) {
 }
 
 /**
- * Write `items` into the PDF `bytes` and return the new bytes. `lib` is the pdf-lib module.
- * Returns { bytes, replacedChars }.
+ * Write `items` into the PDF `bytes` (`lib`: the pdf-lib module): everything added, not rasterized; its pages turned,
+ * put in order and taken out as set in the items. `only`: positions among the shown pages to keep (some extracted into
+ * a PDF of their own). → { bytes, replacedChars, pages }.
  */
-export async function applyToPdf(lib, bytes, items) {
+export async function applyToPdf(lib, bytes, items, { only = null } = {}) {
   const doc = await lib.PDFDocument.load(bytes); // throws EncryptedPDFError for protected files
   const font = await doc.embedFont(lib.StandardFonts.Helvetica);
   const pages = doc.getPages();
@@ -244,7 +299,7 @@ export async function applyToPdf(lib, bytes, items) {
   for (const it of items) if (it.type === 'rotate' && pages[it.page]) pages[it.page].setRotation(lib.degrees((pages[it.page].getRotation().angle + it.turn) % 360));
   for (const it of items) {
     const page = pages[it.page];
-    if (!page || it.type === 'rotate') continue;
+    if (!page || it.type === 'rotate' || it.type === 'pages') continue;
     const info = pageInfoFromLib(page);
     const rot = lib.degrees(info.rotate);
     const color = it.color ? hexToRgb(lib, it.color) : undefined;
@@ -283,5 +338,12 @@ export async function applyToPdf(lib, bytes, items) {
       });
     }
   }
-  return { bytes: await doc.save(), replacedChars };
+  // (Pages in their order, some taken out, or only those picked: copied, as they are, into a PDF of their own.)
+  const order = pageOrder(items, pages.length); const keep = only ? only.map((i) => order[i]).filter((i) => i != null) : order;
+  if (keep.length !== pages.length || keep.some((v, i) => v !== i)) {
+    const out = await lib.PDFDocument.create();
+    for (const pg of await out.copyPages(doc, keep)) out.addPage(pg);
+    return { bytes: await out.save(), replacedChars, pages: keep.length };
+  }
+  return { bytes: await doc.save(), replacedChars, pages: keep.length };
 }

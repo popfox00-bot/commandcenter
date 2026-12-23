@@ -9,7 +9,7 @@ import { idb } from '../../lib/idb.js';
 import { shareFiles, canShareFiles, downloadBlob, formatBytes, renameExt } from '../../lib/files.js';
 import { openPdf, closePdf } from '../../lib/pdf-reader.js';
 import { createHistory } from '../editor/state.js';
-import { drawPage, hitTest, applyToPdf, displaySize, moveItem, FONT_STACK, onImageReady, imageHandle, turnOf, rotatePage } from './annotate.js';
+import { drawPage, hitTest, applyToPdf, displaySize, moveItem, FONT_STACK, onImageReady, imageHandle, turnOf, rotatePage, pageOrder, movePage, removePage, parseRanges } from './annotate.js';
 import { sniffType, decodeImage, fitSize, drawToCanvas } from '../../lib/image.js';
 import { KINDS, loadSignature, drawSignature, signItem } from './signature.js';
 
@@ -36,7 +36,7 @@ export function mount(host, { file: initialFile } = {}) {
   let file = null; let fileName = 'document.pdf'; let bytes = null;
   let doc = null; let pages = []; // [{ info, node, base, overlay, rendered }]
   let history = null; let saveTimer = 0; let observer = null;
-  let drag = null; let draft = null; let layoutWatch = null;
+  let drag = null; let draft = null; let layoutWatch = null; let nameLine = null; let shownOrder = '';
   let toolbar; let undoBtn; let redoBtn; let pagesBox; let scroller; let zoomLabel;
   let zoom = 1; let pinch = null; let zoomTimer = 0;
   const touches = new Map(); // pointerId -> {x, y} for two-finger zoom
@@ -89,6 +89,7 @@ export function mount(host, { file: initialFile } = {}) {
   // ---------- layout ----------
 
   async function build() {
+    shownOrder = ''; // (a new document: its pages laid out afresh)
     undoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Undo', title: 'Undo', onclick: () => { if (history.undo()) changed(); } }, ic('undo-2'));
     redoBtn = el('button', { class: 'icon-btn', 'aria-label': 'Redo', title: 'Redo', onclick: () => { if (history.redo()) changed(); } }, ic('redo-2'));
     toolbar = el('div', { class: 'pw-toolbar' });
@@ -105,7 +106,7 @@ export function mount(host, { file: initialFile } = {}) {
           el('div', { class: 'row' },
             el('button', { class: 'btn small-btn', 'aria-label': 'Add a PDF or an image', onclick: openAdd }, ic('plus', 16), el('span', { text: 'Add' })),
             el('button', { class: 'btn primary small-btn', text: 'Done', onclick: openExport }))),
-        el('p', { class: 'muted small pw-name', text: `${fileName} · ${doc.numPages} page${doc.numPages === 1 ? '' : 's'}` }),
+        nameLine = el('p', { class: 'muted small pw-name', text: `${fileName} · ${doc.numPages} page${doc.numPages === 1 ? '' : 's'}` }),
         scroller),
       el('aside', { class: 'pw-side', 'aria-label': 'Tools' }, toolbar));
     host.replaceChildren(layout);
@@ -138,8 +139,16 @@ export function mount(host, { file: initialFile } = {}) {
       const base = el('canvas', { class: 'pw-base' });
       const overlay = el('canvas', { class: 'pw-overlay' });
       // (⟳ turns this page a quarter clockwise; its marks turn with it; undo takes it back.)
-      const rot = el('button', { type: 'button', class: 'pw-rot', 'aria-label': `Rotate page ${n}`, title: 'Rotate page', onclick: () => commit(rotatePage(items(), n - 1)) }, ic('rotate-cw'));
-      const node = el('div', { class: 'pw-page', 'data-page': String(n - 1) }, base, overlay, el('span', { class: 'pw-num small', text: String(n) }), rot);
+      // (Its own little bar on the corner: move it up or down, turn it a quarter clockwise, take it out. Undo takes any
+      // of them back; they're saved into the PDF.)
+      const i0 = n - 1; const N = doc.numPages;
+      const pb = (name, label, act, cls = '') => el('button', { type: 'button', class: `pw-pb${cls}`, 'aria-label': label.replace('page', `page ${n}`), 'data-label': label, title: label, onclick: () => { commit(act()); if (/Move/.test(label)) pages[i0]?.node.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, ic(name, 16)); // (a page moved: followed into view)
+      const bar = el('div', { class: 'pw-pagebar', role: 'group', 'aria-label': 'Page' },
+        pb('arrow-up', 'Move page up', () => movePage(items(), N, i0, -1), ' pw-up'),
+        pb('arrow-down', 'Move page down', () => movePage(items(), N, i0, 1), ' pw-down'),
+        pb('rotate-cw', 'Rotate page', () => rotatePage(items(), i0), ' pw-rot'),
+        pb('trash-2', 'Remove page', () => removePage(items(), N, i0), ' pw-del'));
+      const node = el('div', { class: 'pw-page', 'data-page': String(i0) }, base, overlay, el('span', { class: 'pw-num small', text: String(n) }), bar);
       node.style.aspectRatio = `${vp.width} / ${vp.height}`;
       pagesBox.append(node);
       pages.push({ index: n - 1, info, baseRotate: page.rotate, node, base, overlay, rendered: 0 });
@@ -310,6 +319,19 @@ export function mount(host, { file: initialFile } = {}) {
   function changed(save = true) {
     undoBtn.disabled = !history.canUndo;
     redoBtn.disabled = !history.canRedo;
+    // (The pages in their order, those taken out hidden; numbered as shown, each one's buttons as far as they go.)
+    const order = pageOrder(items(), pages.length); const key = order.join(',');
+    if (key !== shownOrder) {
+      shownOrder = key;
+      for (const p of pages) p.node.hidden = !order.includes(p.index);
+      for (const i of order) pagesBox.append(pages[i].node);
+      order.forEach((i, k) => {
+        const nd = pages[i].node; nd.querySelector('.pw-num').textContent = String(k + 1);
+        for (const b of nd.querySelectorAll('.pw-pb')) b.setAttribute('aria-label', b.dataset.label.replace('page', `page ${k + 1}`));
+        nd.querySelector('.pw-up').disabled = k === 0; nd.querySelector('.pw-down').disabled = k === order.length - 1; nd.querySelector('.pw-del').disabled = order.length === 1;
+      });
+      if (nameLine) nameLine.textContent = `${fileName} · ${order.length} page${order.length === 1 ? '' : 's'}${order.length < pages.length ? ` (${pages.length - order.length} taken out)` : ''}`;
+    }
     // (A page turned, or turned back by undo: shown at its new angle, its shape swapped when it lies sideways.)
     for (const p of pages) {
       const r = (p.baseRotate + turnOf(items(), p.index)) % 360;
@@ -545,34 +567,56 @@ export function mount(host, { file: initialFile } = {}) {
   }
 
   function openExport() {
+    const count = pageOrder(items(), pages.length).length;
     const status = el('p', { class: 'muted small', text: 'Preparing…' });
     const shareBtn = el('button', { class: 'btn primary', text: 'Share', disabled: true });
     const saveBtn = el('button', { class: 'btn', text: 'Save', disabled: true });
+    // (All the pages, or some of them into a PDF of their own: "1-3, 5", numbered as shown.)
+    const which = el('input', { type: 'text', class: 'pw-which', placeholder: `e.g. 1-${Math.min(3, count)}${count > 3 ? ', 5' : ''}`, 'aria-label': 'Pages to save', inputmode: 'numeric', disabled: true });
+    const all = el('input', { type: 'radio', name: 'pw-pages', value: 'all', checked: true });
+    const some = el('input', { type: 'radio', name: 'pw-pages', value: 'some' });
+    const pick = count > 1 ? el('fieldset', { class: 'pw-pages-pick' }, el('legend', { class: 'small', text: 'Pages' }),
+      el('label', { class: 'row' }, all, el('span', { text: `All ${count}` })),
+      el('label', { class: 'row' }, some, el('span', { text: 'Only these (a PDF of their own):' }), which)) : null;
     const dlg = el('dialog', { class: 'ed-dialog' }, el('div', { class: 'sheet' },
-      el('h2', { text: 'Save PDF' }), status,
+      el('h2', { text: 'Save PDF' }), pick, status,
       el('div', { class: 'row end' }, el('button', { class: 'btn ghost', text: 'Close', onclick: () => dlg.close() }), saveBtn, shareBtn)));
     dlg.addEventListener('close', () => dlg.remove());
     document.body.append(dlg);
     dlg.showModal();
-    loadPdfLib()
-      .then((lib) => applyToPdf(lib, bytes, items()))
-      .then(({ bytes: out, replacedChars }) => {
-        const name = renameExt(fileName, 'pdf', '-signed');
-        const blob = new Blob([out], { type: 'application/pdf' });
-        const f = new File([blob], name, { type: 'application/pdf' });
-        status.textContent = `${name} · ${formatBytes(blob.size)}${replacedChars ? ` · ${replacedChars} character(s) the PDF font can't show were replaced with "?"` : ''}`;
-        saveBtn.disabled = false;
-        saveBtn.onclick = () => downloadBlob(blob, name);
-        shareBtn.hidden = !canShareFiles([f]);
-        shareBtn.disabled = false;
-        shareBtn.onclick = () => shareFiles([f], name).catch((e) => { status.textContent = e.message; });
-      })
-      .catch((err) => {
-        status.textContent = /encrypt/i.test(err.message)
-          ? 'This PDF is password-protected and can\'t be saved with changes. Remove the password, then try again.'
-          : `Could not save: ${err.message}`;
-        status.className = 'bad-text small';
-      });
+    let run = 0;
+    const make = () => {
+      const only = some.checked ? parseRanges(which.value, count) : null;
+      saveBtn.disabled = true; shareBtn.disabled = true; status.className = 'muted small';
+      if (some.checked && !only) { status.textContent = `Which pages? Numbers from 1 to ${count}, like 1-3, 5.`; return; }
+      const mine = ++run; status.textContent = 'Preparing…';
+      loadPdfLib()
+        .then((lib) => applyToPdf(lib, bytes, items(), { only }))
+        .then(({ bytes: out, replacedChars, pages: n }) => {
+          if (mine !== run) return;
+          const name = renameExt(fileName, 'pdf', only ? `-pages-${which.value.replace(/[^0-9,-]+/g, '').replace(/,/g, '_')}` : '-signed');
+          const blob = new Blob([out], { type: 'application/pdf' });
+          const f = new File([blob], name, { type: 'application/pdf' });
+          status.textContent = `${name} · ${n} page${n === 1 ? '' : 's'} · ${formatBytes(blob.size)}${replacedChars ? ` · ${replacedChars} character(s) the PDF font can't show were replaced with "?"` : ''}`;
+          saveBtn.disabled = false;
+          saveBtn.onclick = () => downloadBlob(blob, name);
+          shareBtn.hidden = !canShareFiles([f]);
+          shareBtn.disabled = false;
+          shareBtn.onclick = () => shareFiles([f], name).catch((e) => { status.textContent = e.message; });
+        })
+        .catch((err) => {
+          if (mine !== run) return;
+          status.textContent = /encrypt/i.test(err.message)
+            ? 'This PDF is password-protected and can\'t be saved with changes. Remove the password, then try again.'
+            : `Could not save: ${err.message}`;
+          status.className = 'bad-text small';
+        });
+    };
+    let t = 0;
+    all.addEventListener('change', () => { which.disabled = true; make(); });
+    some.addEventListener('change', () => { which.disabled = false; which.focus(); make(); });
+    which.addEventListener('input', () => { clearTimeout(t); t = setTimeout(make, 350); });
+    make();
   }
 
   function teardown() {

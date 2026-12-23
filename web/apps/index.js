@@ -41,6 +41,7 @@ export const APPS = [
   { id: 'sell', name: 'Sell', icon: '🏷️', tint: 'teal', note: 'eBay · Amazon · Facebook · Etsy listings', href: '#/sell', cat: 'productivity', load: () => import('./sell/sell.js') },
   { id: 'flashcards', name: 'Flash Cards', icon: '🗂️', tint: 'blue', note: 'Study decks · Import notes', href: '#/flashcards', cat: 'productivity', load: () => import('./flashcards/flashcards.js') },
   { id: 'checklists', name: 'Checklists', icon: '✅', tint: 'teal', note: 'Lists to use again', href: '#/checklists', cat: 'productivity', load: () => import('./checklists/checklists.js') },
+  { id: 'offwiki', name: 'Wiki', icon: '📚', tint: 'ink', note: 'Wikipedia · Offline Library drive', href: '#/offwiki', cat: 'productivity', load: () => import('./offwiki/offwiki.js') },
   // Game of Life (Habit Ledger): copied from the gameoflife repository (2026-12-07); kept and changed only here now.
   { id: 'gameoflife', name: 'Game of Life', icon: '🌱', tint: 'green', note: 'Habits · Streaks · Points', href: 'apps/gameoflife/index.html', cat: 'productivity' },
   { id: 'bills', name: 'Bills', icon: '🧾', tint: 'amber', note: 'Bills · Subscriptions · Due dates', href: '#/bills', cat: 'productivity', load: () => import('./bills/bills.js') },

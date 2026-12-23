@@ -3335,6 +3335,70 @@ Minecraft, activate its pack on the world with cheats on. **How to use it in Min
   ticking areas, loading a tile by hand). It's an item in a one-block structure (`mystructure:mapart_manual`) loaded
   where you stand; with several Map Art packs on one world, the first registers `/manual` and they share the book.
 
+## Wiki (the Offline Library)
+
+**📚 Wiki** (Productivity, `#/offwiki`, `web/apps/offwiki/`; not the Minecraft Wiki) is Command Center's home for the
+Offline Knowledge Drive: an SSD that reads Wikipedia and other references with no internet, through Kiwix's ZIM files.
+Command Center holds the guide, the kit and the live reader. The libraries themselves (up to ~120 GB each) are
+downloaded from Kiwix onto the drive by the kit, never stored here.
+
+- **🌐 Read** (`offwiki-read.js`), with internet:
+  - Search Wikipedia as you type, with full-text results (matches marked); its public REST API needs no key.
+  - The reader has text size, back, and links between articles. Recent reads are kept.
+  - ★ **Keep offline** saves an article's text on this phone, and offline the search and list show those.
+  - **Article HTML is untrusted.** It's parsed into an inert `<template>` (`on…=` attributes stripped first), then
+    rebuilt from an allowlist of tags and attributes: no scripts, styles, frames or handlers. Links to other articles
+    stay in the app; others open outside. Images only come from Wikimedia, and the CSP's `img-src` now allows
+    `upload.wikimedia.org` and `wikimedia.org`.
+- **💾 My drive:** opens the drive's library from a phone on the same Wi-Fi (the computer running SHARE). It adds
+  `http://` and port 8400 if left out, and remembers the address. It opens in its own tab, because an https page
+  can't load an http address on the local network inside itself.
+- **🧰 Set up:** six steps, each ticked off as you go:
+  1. **Get a drive:** an SSD formatted exFAT. The user formats it; the kit never does.
+  2. **Choose libraries:** 23 real Kiwix files in five groups, with exact sizes and dates from Kiwix's catalog
+    (`offwiki-data.js`, read 2026-12-22). A meter shows what fits on 256 GB, 512 GB, 1 TB or 2 TB (about 93% usable).
+  3. **Download the Drive Kit.**
+  4. **Fill the drive (PREPARE),** with the download time worked out for your internet speed.
+  5. **Try it** with the internet off, including the first-run SmartScreen and Gatekeeper steps.
+  6. **Keep it fresh:** UPDATE and VERIFY.
+- **The Drive Kit** (`offwiki-kit.js`) is a zip built on the phone with `lib/zip.js`, which now keeps Unix modes so
+  `.command` and `.sh` files run after unzipping:
+  - `START-Windows.bat`, `START-Mac.command`, `START-Linux.sh`: run kiwix-serve from the drive on `127.0.0.1` with
+    `--blockexternal` (and `--attachToProcess` on Mac and Linux, so closing the window leaves nothing running). They
+    use the first free port from 8400, skip macOS `._*` files, open the browser, and say plainly what's wrong if
+    something is missing.
+  - `SHARE-*`: the same, on every address, showing the computer's Wi-Fi address for phones.
+  - `PREPARE-*` (`tools/prepare.sh`, `tools/prepare.ps1`): fetch kiwix-serve for Windows, both Macs and Linux, the
+    fallback Kiwix apps and the chosen libraries. They check free space first, ask before large downloads, resume,
+    check each file against Kiwix's SHA-256 before naming it `.zim`, and write `manifest.json`. They run only where
+    `OFFLINE-DRIVE.txt` is, and write only to the drive's own folders.
+  - `UPDATE-*`: download and check a newer version before removing the old one.
+  - `VERIFY-*`: recheck every file against the manifest.
+  - `READ ME FIRST.txt`: one plain page.
+- **🩺 Small guides:** the medical guides and iFixit by size, and whether each could live in this repo. GitHub
+  allows 100 MB per file and about 1 GB per Pages site. The answer is no for the large ones, and better not even for
+  the small ones; on the drive, or downloaded straight from Kiwix to the phone (a possible next step), instead.
+
+**Tried here** (Linux, kiwix-serve 3.5.0 from Ubuntu, a test ZIM made with zimwriterfs):
+- Search, autocomplete and articles through kiwix-serve.
+- PREPARE against a stand-in mirror: download, checksum, manifest, and builds the mirror lacks skipped.
+- VERIFY catching a damaged file.
+- START moving to the next port when 8400 was taken, ignoring `._` files, and leaving no process after stopping.
+- UPDATE replacing a library only after the new one checked out.
+
+**Not yet tried:**
+- The kit on real Windows or Mac hardware.
+- Kiwix's Mac and Windows builds, and the fallback apps' download names. Kiwix's listing sits behind a host this
+  environment can't reach.
+- The live reader against real Wikipedia (stood in for in tests).
+
+The drive's own Go app from the project plan (Essentials, favorites, notes, status, Quit) is the next phase. Until
+then the kit uses Kiwix's own reader page.
+
+Tests: `test/offwiki.test.js` (the catalog data, the kit's files, modes and safety, zip modes, the reader's helpers)
+and `test/browser/offwiki.e2e.js` (search, read, nothing in an article running, keep and read offline, full-text
+results; the drive address; what fits; the kit's contents; the small guides table).
+
 ## RoomVision
 
 **🛋️ RoomVision** (Creativity, `#/roomvision`, `web/apps/roomvision/`) furnishes an apartment on its floorplan. The

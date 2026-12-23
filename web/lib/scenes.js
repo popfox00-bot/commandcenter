@@ -34,6 +34,7 @@ export const SCENES = {
   inventory: { tag: 'What you own · Warranties' },
   mcbehavior: { tag: 'Requests for your behavior pack' },
   mcwiki: { tag: 'Formatting codes · Commands · Mobs · Search' },
+  offwiki: { tag: 'Wikipedia · Offline Library drive' },
   roomvision: { tag: 'Floorplans · Furniture at its real size' },
   cutout: { tag: 'Cut out the subject · Stickers' },
   passwords: { tag: 'Logins · Two-factor codes · Encrypted' },

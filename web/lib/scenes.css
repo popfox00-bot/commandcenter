@@ -68,6 +68,7 @@ body[data-scene] { background:
 [data-scene="minecraft"] { --scene-tint: #4f772d; --veil: 58%; --scene-bg: linear-gradient(#5d9c3c 0 70px, transparent 70px), conic-gradient(#8b5a2b 0 25%, #7a4e25 0 50%, #8b5a2b 0 75%, #95633a 0) 0 0 / 28px 28px; }
 [data-scene="mcbehavior"] { --scene-tint: #9a3412; --veil: 60%; --scene-bg: linear-gradient(#a16207 0 70px, transparent 70px), repeating-linear-gradient(#e7d8b4 0 26px, #d8c59a 26px 28px); }
 [data-scene="mcwiki"] { --scene-tint: #166534; --veil: 60%; --scene-bg: linear-gradient(#3f6212 0 70px, transparent 70px), repeating-linear-gradient(#efe3c4 0 26px, #e2d2a8 26px 28px); }
+[data-scene="offwiki"] { --scene-tint: #334155; --veil: 62%; --scene-bg: linear-gradient(#334155 0 70px, transparent 70px), repeating-linear-gradient(90deg, #f8fafc 0 30px, #e2e8f0 30px 31px), #f8fafc; }
 [data-scene="roomvision"] { --scene-tint: #9a3412; --veil: 60%; --scene-bg: linear-gradient(#9a3412 0 70px, transparent 70px), repeating-linear-gradient(0deg, #fff7ed 0 39px, #fed7aa 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, #fed7aa 39px 40px), #fff7ed; }
 [data-scene="cutout"] { --scene-tint: #0f766e; --veil: 62%; --scene-bg: repeating-conic-gradient(#ccfbf1 0 25%, #f0fdfa 0 50%) 0 0 / 28px 28px; }
 [data-scene="passwords"] { --scene-tint: #78350f; --veil: 62%; --scene-bg: radial-gradient(circle at 80% 10%, #fbbf2433, transparent 40%), linear-gradient(160deg, #1c1917, #292524 60%, #44403c); }
@@ -134,6 +135,7 @@ body[data-scene="hidden"] #view-app > .back { color: #e9ecef; }
 [data-scene="inventory"] { --ac: #92400e; --ac2: #a16207; --ac-hi: #fcd34d; --scene-tint: #92400e; }
 [data-scene="mcbehavior"] { --ac: #3f6212; --ac2: #15803d; --ac-hi: #bef264; --scene-tint: #3f6212; }
 [data-scene="mcwiki"] { --ac: #166534; --ac2: #3f6212; --ac-hi: #86efac; --scene-tint: #166534; }
+[data-scene="offwiki"] { --ac: #1d4ed8; --ac2: #334155; --ac-hi: #93c5fd; --scene-tint: #334155; }
 [data-scene="roomvision"] { --ac: #c2410c; --ac2: #9a3412; --ac-hi: #fdba74; --scene-tint: #9a3412; }
 [data-scene="cutout"] { --ac: #0f766e; --ac2: #115e59; --ac-hi: #5eead4; --scene-tint: #0f766e; }
 [data-scene="passwords"] { --ac: #b45309; --ac2: #78350f; --ac-hi: #fcd34d; --scene-tint: #78350f; }

@@ -24,8 +24,9 @@ function dosDateTime(d) {
 }
 
 /**
- * files: [{ name, bytes: Uint8Array, deflated?: Uint8Array (the same, deflate-raw compressed: written so) }]. Names are
- * made unique ("a.jpg", "a (2).jpg").
+ * files: [{ name, bytes: Uint8Array, deflated?: Uint8Array (the same, deflate-raw compressed: written so), mode?: a
+ * Unix file mode (0o755: a script that runs when double-clicked once unzipped on a Mac or Linux) }]. Names are made
+ * unique ("a.jpg", "a (2).jpg").
  */
 export function createZip(files, now = new Date()) {
   const enc = new TextEncoder();
@@ -57,7 +58,8 @@ export function createZip(files, now = new Date()) {
 
     const cd = new DataView(new ArrayBuffer(46));
     cd.setUint32(0, 0x02014b50, true);
-    cd.setUint16(4, 20, true);
+    // (Made by: Unix (3) when a mode is given, so unzippers keep it; else MS-DOS, as before.)
+    cd.setUint16(4, f.mode ? (3 << 8) | 20 : 20, true);
     cd.setUint16(6, 20, true);
     cd.setUint16(8, 0x0800, true);
     cd.setUint16(10, method, true);
@@ -67,6 +69,7 @@ export function createZip(files, now = new Date()) {
     cd.setUint32(20, csize, true);
     cd.setUint32(24, size, true);
     cd.setUint16(28, nameBytes.length, true);
+    if (f.mode) cd.setUint32(38, ((0o100000 | f.mode) << 16) >>> 0, true); // (external attributes: a regular file, its mode)
     cd.setUint32(42, offset, true);
     central.push(new Uint8Array(cd.buffer), nameBytes);
     offset += 30 + nameBytes.length + csize;

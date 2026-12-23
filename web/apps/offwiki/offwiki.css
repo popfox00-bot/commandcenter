@@ -1,0 +1,52 @@
+/* 📚 Wiki (the Offline Library). */
+.ow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ow label { margin-bottom: 0; }
+.ow input[type=checkbox] { width: 20px; height: 20px; min-width: 0; min-height: 0; flex: none; margin: 0; }
+.ow-tabs { flex-wrap: nowrap; } .ow-tabs .chip { white-space: nowrap; }
+.ow-search, .ow-input { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
+.ow-sugg, .ow-results, .ow-kept { display: grid; gap: 4px; }
+.ow-results h3, .ow-kept h3 { margin: 6px 0 2px; font-size: 1rem; }
+.ow-row { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; width: 100%; }
+.ow-row-text { display: grid; gap: 2px; min-width: 0; }
+.ow-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex: none; background: var(--idle-bg); }
+.ow-nothumb { display: grid; place-items: center; font-weight: 800; color: var(--muted); }
+.ow-ex mark { background: color-mix(in srgb, #facc15 45%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.ow-note { margin: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ac, var(--accent)) 10%, var(--surface)); }
+.ow-busy { margin: 0; font-weight: 600; }
+.ow-readbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--bg, var(--surface)); }
+.ow-readbar .btn.active { outline: 2px solid var(--ac, var(--accent)); }
+.ow-title { margin: 4px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; }
+.ow-article { font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; overflow-wrap: anywhere; }
+.ow-size-0 { font-size: .92rem; } .ow-size-1 { font-size: 1.05rem; } .ow-size-2 { font-size: 1.25rem; }
+.ow-article img { max-width: 100%; height: auto; border-radius: 4px; }
+.ow-article figure { margin: 10px 0; } .ow-article figcaption { font-size: .85em; color: var(--muted); }
+.ow-article table { display: block; overflow-x: auto; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: .85em; max-width: 100%; }
+.ow-article td, .ow-article th { border: 1px solid var(--border); padding: 4px 6px; vertical-align: top; }
+.ow-article h2, .ow-article h3 { font-family: system-ui, sans-serif; border-bottom: 1px solid var(--border); padding-bottom: 2px; margin-top: 1.2em; }
+.ow-article a { color: var(--ac, var(--accent)); }
+.ow-article sup { line-height: 0; font-size: .7em; }
+.ow-card, .ow-step { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+.ow-card h3, .ow-step p, .ow-card p { margin: 0; }
+.ow-step.done { border-color: #16a34a; }
+.ow-step.done .ow-step-head strong { text-decoration: line-through; opacity: .7; }
+.ow-step-head { display: flex; gap: 10px; align-items: center; cursor: pointer; font-size: 1.05rem; }
+.ow-step details summary, .ow-card summary { cursor: pointer; color: var(--ac, var(--accent)); font-weight: 600; }
+.ow-step details { display: grid; gap: 6px; } .ow-step details p { margin: 6px 0 0; }
+.ow-warn { color: #b45309; font-weight: 600; }
+.ow-steps-simple { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.ow-rowin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.ow-fit { display: grid; gap: 6px; }
+.ow-meter { height: 12px; border-radius: 6px; background: var(--idle-bg); overflow: hidden; }
+.ow-meter span { display: block; height: 100%; background: var(--ac, var(--accent)); border-radius: 6px; }
+.ow-meter span.over { background: #dc2626; }
+.ow-group h4 { margin: 8px 0 4px; }
+.ow-group { display: grid; gap: 4px; }
+.ow-lib { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+.ow-lib.on { border-color: var(--ac, var(--accent)); background: color-mix(in srgb, var(--ac, var(--accent)) 8%, var(--surface)); }
+.ow-lib-text { display: grid; gap: 2px; min-width: 0; }
+.ow-lib-size { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ow-speed { display: grid; gap: 2px; max-width: 220px; }
+.ow-tablewrap { overflow-x: auto; }
+.ow-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ow-table th, .ow-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ow-num { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }

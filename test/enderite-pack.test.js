@@ -25,7 +25,7 @@ test('manifests: data and a script (stable modules only, no experiment), and the
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   // (Its version in its name, and what changed in each version in its details, so copies can be told apart.)
-  assert.match(bp.header.name, /^Superheroes v2\.1\.0$/); assert.match(bp.header.description, /Changes: 2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
+  assert.match(bp.header.name, /^Superheroes v2\.1\.1$/); assert.match(bp.header.description, /Changes: 2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
 });
 
 test('every tier: all five tools and four armor pieces, each with an icon, and armor with how it looks worn; the app\'s card shows real icons', async () => {
@@ -163,11 +163,13 @@ test('Fortune (as for diamonds), beacons (pyramid levels, a Vibranium 3 × 3, do
   assert.deepEqual([doubled(0), doubled(1)], [1, 3], 'I → II, II → IV');
   const north = { x: 0, y: 0, z: -1 };
   const ahead = flightVelocity({ x: 0, y: 1 }, north, false, false, false); assert.ok(ahead.z < 0 && Math.abs(ahead.x) < 1e-9);
-  const right = flightVelocity({ x: 1, y: 0 }, north, false, false, false); assert.ok(right.x > 0, 'facing north, right is east');
+  const right = flightVelocity({ x: -1, y: 0 }, north, false, false, false); assert.ok(right.x > 0, 'facing north, right (Bedrock\'s input: -x) is east');
+  assert.ok(flightVelocity({ x: 1, y: 0 }, north, false, false, false).x < 0, 'and left west');
   assert.ok(flightVelocity({ x: 0, y: 0 }, north, true, false, false).y > 0 && flightVelocity({ x: 0, y: 0 }, north, false, true, false).y < 0);
   // Hovering stays put: no push at the held height, back down if drifted above it, up if below.
   assert.equal(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0).y, 0);
   assert.ok(flightVelocity({ x: 0, y: 0 }, north, false, false, false, -0.4).y < 0 && flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.4).y > 0);
+  assert.equal(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.1).y, 0, 'a small drift left alone');
 });
 
 // ---------- the script, in a stand-in for Minecraft ----------

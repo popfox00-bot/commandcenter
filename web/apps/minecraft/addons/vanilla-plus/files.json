@@ -1,7 +1,7 @@
 {
   "name": "Vanilla Plus",
   "file": "Vanilla-Plus.mcaddon",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minGame": "1.26.50",
   "items": [
     "vplus:iron_hammer",
@@ -144,6 +144,7 @@
     "BP/recipes/trash_can.json",
     "BP/recipes/waystone.json",
     "BP/scripts/data.js",
+    "BP/scripts/icons.js",
     "BP/scripts/logic.js",
     "BP/scripts/main.js",
     "RP/blocks.json",

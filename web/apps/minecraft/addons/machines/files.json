@@ -1,7 +1,7 @@
 {
   "name": "Machines",
   "file": "Machines.mcaddon",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minGame": "1.26.50",
   "items": [
     "machines:raw_material_filament"
@@ -58,13 +58,14 @@
     "RP/blocks.json",
     "RP/entity/printer_memory.entity.json",
     "RP/manifest.json",
+    "RP/models/blocks/cable.geo.json",
     "RP/models/entity/nothing.geo.json",
     "RP/pack_icon.png",
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
     "RP/textures/blocks/battery_side.png",
     "RP/textures/blocks/battery_top.png",
-    "RP/textures/blocks/cable.png",
+    "RP/textures/blocks/cable_wire.png",
     "RP/textures/blocks/collector_side.png",
     "RP/textures/blocks/collector_top.png",
     "RP/textures/blocks/generator.png",

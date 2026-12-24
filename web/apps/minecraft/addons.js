@@ -6,6 +6,7 @@ import { el } from '../../lib/dom.js';
 import { icon } from '../../lib/icon.js';
 import { createZip } from '../../lib/zip.js';
 import { downloadBlob } from '../../lib/files.js';
+import { mixPacks } from './addon-mix.js';
 
 export const ADDONS = [
   {
@@ -113,28 +114,28 @@ export const ADDONS = [
       'Tool swap: when the tool in your hand breaks, the next one of its kind in your inventory comes to hand.',
       'Building wand: use it on a block to lay a 3 × 3 of that block on the face you clicked (sneak: 5 × 5), only over blocks of the same kind, from your inventory.',
       'Hammers and excavators: mine 3 × 3 across the face you look at (hammers what a pickaxe digs, excavators what a shovel does); sneak to mine one block.',
-      'Magnet ring: anywhere in your inventory, drops and experience within 8 blocks come to you; sneak to pause it.',
+      'Magnet ring: use it to switch it on or off (its description says which). While it\'s on and in your inventory or off hand, drops and experience within 8 blocks come to you; sneak to pause it. In a chest or backpack it does nothing.',
       'Death chest: when you die, what you drop goes into a chest where you fell; when you respawn a marker on the locator bar leads to it, gone when you get there.',
       'Backpacks: use one from your hand, anywhere, to open its menu: tap an item to take it out, or Put in… to move things in (one at a time, or everything but your hotbar). The Backpack holds 27 stacks, the Large Backpack 54. What\'s inside is kept whole (enchantments, durability, names, even a shulker box\'s contents), and the backpack shows how full it is.',
       'Waystones: name one when you place it; use one to pick any other and travel there for 1 to 5 levels (by distance; 5 to another dimension).',
       'Elevators: stand on one and jump to go up to the next elevator above (two free blocks over it), sneak to go down; up to 32 blocks.',
       'Coordinates: hold a compass for your position, facing and biome; a clock in the other hand adds the day and time.',
       'Armor stands: sneak and use one with an empty hand to swap all your armor with its. (Holding something, sneak-use still poses it.)',
-      'Animal feeder: give it wheat, carrots, seeds and the like; every 10 seconds it breeds two adults nearby of an animal that eats what it holds (up to 16 of a kind).',
+      'Animal feeder: give it wheat, carrots, seeds and the like; every 10 seconds it breeds two adults within 5 blocks of an animal that eats what it holds (up to 16 of a kind).',
       'Quick stack: sneak and use a chest or barrel with an empty hand: everything in your inventory (not your hotbar) of the kinds already in it goes in.',
       'Experience Bank: use it to put levels in (all, or 10) and take them out (10, or all), exactly, on the game\'s curve; it\'s your own account, the same at every bank. Fill bottles: turns your empty glass bottles into bottles o\' enchanting, 10 banked points each.',
-      'Chunk Loader: place it and its whole chunk keeps running while you\'re away (farms, furnaces); the chunk\'s border lights up for 5 seconds, and again whenever you use the loader. Break it to let the chunk go. The game allows 10 at once.',
+      'Chunk Loader: place it and its whole chunk keeps running while you\'re away (farms, furnaces); the chunk\'s border lights up for 10 seconds, and again whenever you use the loader. Break it to let the chunk go. The game allows 10 at once.',
       'Sickle: harvest a ripe crop with it and every ripe crop in the 5 × 5 round it is harvested and replanted too (a use each).',
       'The Spider King: lay his rune on flat ground, 5 × 5: a diamond block in each corner; redstone dust on the four blocks next to the middle; string on the four diagonals next to the middle and on the middle of each edge (nothing on the other spots). Then place a cobweb in the middle. He wakes two seconds later: 300 health, poison bites, cave spider broods, webs at your feet. Defeated, he drops the Spawner Pickaxe (and string, spider eyes and diamonds).',
-      'Spawner Pickaxe: mine a monster spawner to lift it whole (its mob kept) as a Captured Spawner; use that on a block to set the spawner down there. 16 uses.',
-      'Repellent Lantern: no monster spawns of itself within 32 blocks of one (any height); animals, spawners and spawn eggs are left alone. Lights like a lantern too.',
+      'Spawner Pickaxe: mine a monster spawner to lift it whole (its mob kept) as a Captured Spawner; use that on a block to set the spawner down there. 16 uses. (A Captured Spawner from the Creative inventory has no spawner in it: it sets down a plain one; use a spawn egg on it to choose its mob.)',
+      'Repellent Lantern: no monster spawns of itself within 32 blocks of one (any height; the edge of that circle lights up for 10 seconds when you place it); animals, spawners and spawn eggs are left alone. Lights like a lantern too.',
       'Grappling Hook: use it aimed at a block up to 32 away to be pulled there; falls in the 3 seconds after don\'t hurt. 120 uses.',
       'Mining Charge: use it on a block close by; a second later it blasts a 3 × 3 tunnel 8 deep the way you look. Ores drop as items; stone and dirt are cleared; chests, barrels, spawners and the unbreakable are left alone.',
       'Seed Planter: use it on farmland to sow the 5 × 5 round it from seeds you carry (the off hand\'s first): wheat, beetroot, carrots, potatoes, melon and pumpkin seeds; nether wart on soul sand.',
       'Sprinklers: every 5 seconds each crop within reach (Sprinkler 9 × 9, Golden 13 × 13, a block up or down too) may grow a stage. Wheat, carrots, potatoes, beetroot, nether wart and melon and pumpkin stems.',
       'Trash Can: use it holding something to destroy that; with an empty hand to take back the last thing you threw away (until you leave).',
       'Ender Pouch: use it anywhere to open your ender chest (the backpack\'s menu).',
-      'Full-bright: use the Full-Bright Lens to switch it on or off (remembered): everything lit as by day, by night vision that never runs low. (A behavior pack can\'t change the game\'s brightness setting, and lighting texture tricks don\'t work with every graphics mode, so this is the dependable way.)',
+      'Full-bright: use the Full-Bright Lens to switch it on or off (remembered): everything lit as by day, by night vision that never runs low, but only while the lens is in your inventory or off hand (put it in a chest and the light goes). (A behavior pack can\'t change the game\'s brightness setting, and lighting texture tricks don\'t work with every graphics mode, so this is the dependable way.)',
       'Mob net: use it on an animal (not monsters) to catch it, everything about it kept; use it on a block to let it out there.',
     ],
     install: [
@@ -185,10 +186,10 @@ export const ADDONS = [
       ['Mob Farm Collector', 'iron ingots round the top and bottom, a diamond sword at the top middle, hoppers at the sides, a block of redstone in the middle'],
     ],
     howTo: [
-      'Filament: use the printer holding Raw Material Filament to load it (up to 1024).',
+      'Filament: hold Raw Material Filament (a block of coal surrounded by eight string makes 16) and use the printer with it (right-click, or press and hold on a phone or tablet): the whole stack goes in, up to 1024. Use the printer with an empty hand to see how much it holds.',
       'The original: use the printer holding what you want copied: it keeps one as the original (you need one to copy it). Use it with an empty hand to print, or to take the original back.',
-      'Power: a Generator powers the machines against it (above, below or any side), or along Power Cables from it (up to 128). Redstone doesn\'t power them. A Generator only works with a Battery against it that has charge, and every job takes power from it.',
-      'Charging a Battery (holds 20,000): use it, or its Generator, holding fuel: coal or charcoal 80, a block of coal 800, a blaze rod 120, a lava bucket 1,000 (you get the bucket back), a dried kelp block 200, wood 15. Solar Panels against a battery charge it in daylight under open sky (4 each every 2 seconds). Use a battery with an empty hand to see its charge. Breaking a battery loses its charge.',
+      'Power: a Generator powers the machines against it (above, below or any side), or along Power Cables from it (up to 128). Redstone doesn\'t power them. A Generator only works with a charged Battery, against it or joined to it by Power Cables, and every job takes power from it. Cables are thin wires: their arms reach whatever they join.',
+      'Charging a Battery (holds 20,000): use it, or its Generator, holding fuel: coal or charcoal 80, a block of coal 800, a blaze rod 120, a lava bucket 1,000 (you get the bucket back), a dried kelp block 200, wood 15. A Solar Panel set right on top of a battery charges it in daylight under open sky (4 every 2 seconds). Use a battery with an empty hand to see its charge. Breaking a battery loses its charge.',
       'Power each job takes: a copy from the printer as much as its filament; an item smelted 2; a block quarried 3; a mob 8.',
       'Printing: 1, 8 or a stack at a time, copies coming out on top. Each copy takes filament by how rare the item is: dirt, stone, wood and the like 1; most things 2; iron 4, gold 6, emeralds 12, diamonds 16, netherite 64, blocks of them nine times that, totems 128, and so on.',
       'Can\'t be printed: nether stars, enchanted golden apples, enchanted books, beacons, the dragon egg, elytra, any armor, tool, weapon or other gear (anything that wears out), anything enchanted, and shulker boxes and bundles (they\'d copy what\'s inside).',
@@ -215,6 +216,39 @@ export async function buildAddon(a, base = new URL(`./addons/${a.dir}/`, import.
   return { blob: new Blob([createZip(files)], { type: 'application/zip' }), name: info.file, info };
 }
 
+
+// ---------- one pack from several (the owner's choice, made at download time) ----------
+
+/** The chosen add-ons fetched and made into one .mcaddon. */
+export async function buildMix(chosen) {
+  const packs = await Promise.all(chosen.map(async (a) => {
+    const base = new URL(`./addons/${a.dir}/`, import.meta.url);
+    const info = await (await fetch(new URL('files.json', base))).json();
+    const files = await Promise.all(info.files.map(async (f) => { const r = await fetch(new URL(f, base)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return { path: f, bytes: new Uint8Array(await r.arrayBuffer()) }; }));
+    return { a, info, files };
+  }));
+  const entries = await mixPacks(packs);
+  return { blob: new Blob([createZip(entries)], { type: 'application/zip' }), name: 'Command-Center-Mix.mcaddon' };
+}
+/** The card to choose packs and download them as one. */
+export function mixCard(list) {
+  const KEY = 'cc.mcbehavior.mix'; let saved; try { saved = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { saved = null; }
+  const boxes = list.map((a) => el('input', { type: 'checkbox', value: a.dir, checked: saved ? saved.includes(a.dir) : true, 'aria-label': a.title }));
+  const status = el('p', { class: 'small muted', 'aria-live': 'polite' });
+  const btn = el('button', { type: 'button', class: 'btn primary', onclick: async () => {
+    const chosen = list.filter((a, i) => boxes[i].checked);
+    if (!chosen.length) { status.textContent = 'Tick at least one pack.'; return; }
+    try { localStorage.setItem(KEY, JSON.stringify(chosen.map((a) => a.dir))); } catch { /* private mode */ }
+    btn.disabled = true; status.textContent = 'Packing…';
+    try { const { blob, name } = await buildMix(chosen); downloadBlob(blob, name); status.textContent = `${name} saved (${chosen.map((a) => a.title).join(', ')}): open it, then in a world add "Command Center Mix" only. Take the separate packs off that world, or their effects happen twice.`; } catch (e) { status.textContent = `Couldn't pack them: ${e.message}`; }
+    btn.disabled = false;
+  } }, icon('download', { size: 16 }), el('span', { text: ' Download as one .mcaddon' }));
+  return el('section', { class: 'card bp-addon bp-mix', 'aria-label': 'One pack from several' },
+    el('h3', { text: 'One pack from several' }),
+    el('p', { class: 'small', text: 'Tick the packs you want and download them together as a single behavior pack (and its resource pack), so a world needs just one to have them all. It\'s made from your choice when you download it; the same choice again updates it.' }),
+    el('div', { class: 'bp-mix-list' }, ...list.map((a, i) => el('label', { class: 'row small' }, boxes[i], el('span', { text: ` ${a.title}` })))),
+    el('div', { class: 'row' }, btn), status);
+}
 
 /** The card: what it does, how to set it up, and the download. */
 export function addonCard(a) {

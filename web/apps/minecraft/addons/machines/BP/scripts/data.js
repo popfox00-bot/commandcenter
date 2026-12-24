@@ -83,3 +83,6 @@ export const ANIMALS = ['minecraft:cow', 'minecraft:mooshroom', 'minecraft:pig',
 /** Experience it keeps for a mob (as the game gives about). */
 export const MOB_XP = { 'minecraft:blaze': 10, 'minecraft:enderman': 5, 'minecraft:witch': 5, 'minecraft:guardian': 10, 'minecraft:slime': 2, 'minecraft:magma_cube': 2 };
 export const MOB_XP_HOSTILE = 5; export const MOB_XP_ANIMAL = 2;
+
+/** A cable's arms (block states), by side. */
+export const CABLE_ARMS = { north: 'machines:north', south: 'machines:south', east: 'machines:east', west: 'machines:west', up: 'machines:up', down: 'machines:down' };

@@ -47,7 +47,7 @@ export const FEED = {
   'minecraft:pig': ['minecraft:carrot', 'minecraft:potato', 'minecraft:beetroot'], 'minecraft:chicken': ['minecraft:wheat_seeds', 'minecraft:beetroot_seeds', 'minecraft:melon_seeds', 'minecraft:pumpkin_seeds'],
   'minecraft:rabbit': ['minecraft:carrot', 'minecraft:golden_carrot', 'minecraft:dandelion'], 'minecraft:horse': ['minecraft:golden_carrot', 'minecraft:golden_apple'],
 };
-export const FEEDER_RANGE = 8; export const FEEDER_CAP = 16;
+export const FEEDER_RANGE = 5; export const FEEDER_CAP = 16;
 
 /** Mobs the net won't take (bosses, hostiles are refused by family too). */
 export const NET_REFUSES = ['minecraft:player', 'minecraft:ender_dragon', 'minecraft:wither', 'minecraft:warden', 'minecraft:elder_guardian'];

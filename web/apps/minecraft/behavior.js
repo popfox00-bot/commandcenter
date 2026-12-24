@@ -4,7 +4,7 @@
 import { css, el } from '../../lib/dom.js';
 import { icon } from '../../lib/icon.js';
 import { requests as R } from './behavior-core.js';
-import { ADDONS, addonCard } from './addons.js';
+import { ADDONS, addonCard, mixCard } from './addons.js';
 
 css(new URL('./behavior.css', import.meta.url));
 
@@ -35,7 +35,7 @@ export function mount(host) {
   }
   host.append(el('div', { class: 'bp' },
     // (Built packs, ready for Minecraft: each a .mcaddon to download.)
-    el('h3', { class: 'bp-ready', text: 'Ready to download' }), ...ADDONS.map(addonCard),
+    el('h3', { class: 'bp-ready', text: 'Ready to download' }), mixCard(ADDONS), ...ADDONS.map(addonCard),
     el('section', { class: 'card bp-new', 'aria-label': 'New request' },
       el('h3', { text: 'What should your behavior pack do?' }),
       el('p', { class: 'small muted', text: 'New mobs, items, recipes, commands or game rules, or changes to how something works. Each one is saved on this phone (works offline) and copied to your Drive when Saved Files is connected, so it can be built into a behavior pack in a later update.' }),

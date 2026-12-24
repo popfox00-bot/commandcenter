@@ -72,3 +72,33 @@ test('together: a Spawner Locator is set on a fortress spawner while wearing End
   const ev = { hurtEntity: p, damageSource: { cause: 'entityAttack' }, damage: 10, cancel: false }; world.beforeEvents.entityHurt.fire(ev);
   assert.ok(Math.abs(ev.damage - 10 / 1.15) < 1e-9, 'the armor still resists');
 });
+
+// ---------- one pack from several (Behavior Packs → "One pack from several") ----------
+import { mixPacks } from '../web/apps/minecraft/addon-mix.js';
+
+test('one pack from several: the chosen packs merged into one behavior and one resource pack (scripts each in a folder, started by one main.js; texture lists, block sounds and names merged; new manifests, the same ids for the same choice); every pack\'s script running from it', async () => {
+  const load = (dir) => { const info = read(dir, 'files.json'); return { a: { dir, title: info.name }, info, files: info.files.map((f) => ({ path: f, bytes: new Uint8Array(readFileSync(join(ADDONS, dir, f))) })) }; };
+  const all = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines'].map(load);
+  const entries = await mixPacks(all); const byName = new Map(entries.map((e) => [e.name, e.bytes])); const txt = (n) => new TextDecoder().decode(byName.get(n));
+  const bp = JSON.parse(txt('Command Center Mix BP/manifest.json')); const rp = JSON.parse(txt('Command Center Mix RP/manifest.json'));
+  assert.equal(bp.dependencies[0].uuid, rp.header.uuid); assert.equal(rp.dependencies[0].uuid, bp.header.uuid);
+  assert.deepEqual(bp.dependencies.slice(1).map((d) => d.module_name).sort(), ['@minecraft/debug-utilities', '@minecraft/server', '@minecraft/server-ui']);
+  assert.match(bp.header.description, /Ore Finder .*Machines \d/);
+  const mine = new Set(all.flatMap((x) => ['BP', 'RP'].flatMap((k) => { const m = read(x.a.dir, `${k}/manifest.json`); return [m.header.uuid, ...m.modules.map((y) => y.uuid)]; })));
+  assert.ok([bp.header.uuid, rp.header.uuid].every((u) => !mine.has(u)), 'its own ids');
+  const again = JSON.parse(new TextDecoder().decode((await mixPacks(all)).find((e) => e.name.endsWith('BP/manifest.json')).bytes)); assert.equal(again.header.uuid, bp.header.uuid, 'the same choice: the same pack');
+  const two = JSON.parse(new TextDecoder().decode((await mixPacks(all.slice(2, 4))).find((e) => e.name.endsWith('BP/manifest.json')).bytes)); assert.notEqual(two.header.uuid, bp.header.uuid, 'another choice: another pack');
+  assert.equal(txt('Command Center Mix BP/scripts/main.js').match(/^import '\.\/[a-z-]+\/main\.js';$/gm).length, 5);
+  const items = JSON.parse(txt('Command Center Mix RP/textures/item_texture.json')).texture_data;
+  for (const x of all) for (const k of Object.keys(read(x.a.dir, 'RP/textures/item_texture.json').texture_data)) assert.ok(k in items, k);
+  assert.ok('machines:power_cable' in JSON.parse(txt('Command Center Mix RP/blocks.json')) && 'vplus:sprinkler' in JSON.parse(txt('Command Center Mix RP/blocks.json')));
+  assert.match(txt('Command Center Mix RP/texts/en_US.lang'), /tile\.machines:generator\.name=Generator/); assert.equal(txt('Command Center Mix RP/texts/en_US.lang').match(/^pack\.name=/gm).length, 1);
+  assert.ok(byName.has('Command Center Mix BP/blocks/power_cable.json') && byName.has('Command Center Mix BP/scripts/vanilla-plus/icons.js'));
+  // Its scripts, written out and started (in a process of their own, with the stand-in): all five load from one main.js.
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { dirname } = await import('node:path'); const { execFileSync } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'cc-mix-'));
+  for (const [n, b] of byName) if (n.startsWith('Command Center Mix BP/scripts/')) { const f = join(dir, n.slice('Command Center Mix BP/'.length)); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, b); }
+  const run = `import { register } from 'node:module'; register('data:text/javascript,' + encodeURIComponent('export async function resolve(s, c, n) { if (s.startsWith("@minecraft/")) return { url: ${JSON.stringify(fakeUrl)}, shortCircuit: true }; return n(s, c); }')); const mc = await import(${JSON.stringify(fakeUrl)}); await import(${JSON.stringify(pathToFileURL(join(dir, 'scripts/main.js')).href)}); console.log('started', mc.system.intervals.length);`;
+  const said = execFileSync(process.execPath, ['--input-type=module', '-e', run], { encoding: 'utf8', timeout: 60000 });
+  assert.match(said, /^started \d+/m); assert.ok(Number(said.match(/started (\d+)/)[1]) > 10, 'every pack\'s timers running');
+});

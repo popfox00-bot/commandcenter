@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.1\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.2\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -96,7 +96,7 @@ test('the power rules: fuel by worth, what smelts and what a quarry gets, genera
 test('power: a generator needs a battery; fuel charges it (a lava bucket gives its bucket back); along cables a generator powers a printer away from it; each copy draws power', async () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 2 }); const at = { x: 0, y: 64, z: 0 };
   dim.setBlock(0, 64, 0, PRINTER); dim.setBlock(1, 64, 0, CABLE); dim.setBlock(2, 64, 0, CABLE); dim.setBlock(3, 64, 0, GENERATOR);
-  const coal = new ItemStack('minecraft:coal_block', 2); coal.dur = undefined; use(p, dim, { x: 3, y: 64, z: 0 }, coal); assert.match(p.bar.at(-1), /needs a Battery against it/);
+  const coal = new ItemStack('minecraft:coal_block', 2); coal.dur = undefined; use(p, dim, { x: 3, y: 64, z: 0 }, coal); assert.match(p.bar.at(-1), /needs a Battery: against it, or joined to it by Power Cables/);
   place(p, dim, 3, 65, 0, BATTERY);
   const lava = new ItemStack('minecraft:lava_bucket'); lava.dur = undefined; use(p, dim, { x: 3, y: 65, z: 0 }, lava); assert.equal(p.hand.typeId, 'minecraft:bucket'); assert.equal(charge(dim, { x: 3, y: 65, z: 0 }), 1000);
   const cob = new ItemStack('minecraft:cobblestone', 10); cob.dur = undefined; use(p, dim, at, new ItemStack(FILAMENT, 64)); use(p, dim, at, cob);
@@ -108,11 +108,12 @@ test('power: a generator needs a battery; fuel charges it (a lava bucket gives i
   assert.ok(BATTERY_MAX >= 10000);
 });
 
-test('solar panels charge the batteries against them, in daylight under open sky only', () => {
+test('solar panels charge the battery they sit right on top of, in daylight under open sky only (one beside it does nothing)', () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 2 }); place(p, dim, 0, 64, 0, BATTERY); place(p, dim, 0, 65, 0, SOLAR); place(p, dim, 1, 64, 0, SOLAR);
-  world.time = 6000; system.tick(40); assert.equal(charge(dim, { x: 0, y: 64, z: 0 }), 8, 'two panels');
-  dim.setBlock(1, 70, 0, 'minecraft:stone'); system.tick(40); assert.equal(charge(dim, { x: 0, y: 64, z: 0 }), 12, 'one under a roof');
-  world.time = 15000; system.tick(40); assert.equal(charge(dim, { x: 0, y: 64, z: 0 }), 12, 'night'); world.time = 0;
+  world.time = 6000; system.tick(40); assert.equal(charge(dim, { x: 0, y: 64, z: 0 }), 4, 'only the one on top');
+  dim.setBlock(0, 70, 0, 'minecraft:stone'); system.tick(40); assert.equal(charge(dim, { x: 0, y: 64, z: 0 }), 4, 'under a roof');
+  dim.setBlock(0, 70, 0, 'minecraft:air'); world.time = 15000; system.tick(40); assert.equal(charge(dim, { x: 0, y: 64, z: 0 }), 4, 'night'); world.time = 0;
+  use(p, dim, { x: 1, y: 64, z: 0 }, undefined); assert.match(p.bar.at(-1), /must sit right on top of a Battery/);
 });
 
 test('the Auto-Smelter: a stack in, smelted with power into a hopper under it, or kept to take; the Quarry: its chunk dug from under it into a chest, round bedrock, done at the bottom', async () => {
@@ -156,4 +157,28 @@ test('the Mob Farm Collector: monsters round it killed with power (not animals u
   system.tick(40); assert.equal(cow.dead, true);
   use(p, dim, { x: 0, y: 64, z: 0 }, undefined); const before = p.getTotalXp(); await menuAnswer(0); assert.equal(p.getTotalXp() - before, 7);
   for (const e of [named, far]) e.remove();
+});
+
+// ---------- 1.2.0: cables link batteries too, and are thin wires ----------
+import { CABLE_ARMS } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { batteriesBy, cableSides } from '../web/apps/minecraft/addons/machines/BP/scripts/logic.js';
+
+test('cables carry a battery\'s power to a generator away from it; a cable\'s arms reach what it joins (block states), and its model has the six arms', async () => {
+  const t = { '0,0,0': GENERATOR, '1,0,0': CABLE, '2,0,0': CABLE, '3,0,0': BATTERY, '0,1,0': BATTERY };
+  const at = (x, y, z) => t[`${x},${y},${z}`] ?? 'minecraft:air';
+  assert.deepEqual(batteriesBy({ x: 0, y: 0, z: 0 }, at, BATTERY, CABLE).map((b) => `${b.x},${b.y},${b.z}`).sort(), ['0,1,0', '3,0,0']);
+  assert.deepEqual(cableSides({ x: 1, y: 0, z: 0 }, at, [CABLE, GENERATOR, BATTERY]), { north: false, south: false, east: true, west: true, up: false, down: false });
+  // In the world: a printer, its generator, and a battery 3 cables off; placing the cables shapes them.
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 3 });
+  dim.setBlock(0, 64, 0, PRINTER); dim.setBlock(1, 64, 0, GENERATOR); place(p, dim, 5, 64, 0, BATTERY);
+  for (const x of [2, 3, 4]) place(p, dim, x, 64, 0, CABLE);
+  assert.deepEqual([dim.states.get('2,64,0')?.[CABLE_ARMS.west], dim.states.get('2,64,0')?.[CABLE_ARMS.east], dim.states.get('2,64,0')?.[CABLE_ARMS.north]], [true, true, false]);
+  world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:5,64,0`]: 300 }));
+  use(p, dim, { x: 0, y: 64, z: 0 }, undefined); assert.match(forms.at(-1).b, /Power: §a300 in the batteries/); await menuAnswer(9);
+  dim.setBlock(3, 64, 0, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 3, y: 64, z: 0 }), brokenBlockPermutation: { type: { id: CABLE } } });
+  assert.equal(dim.states.get('2,64,0')?.[CABLE_ARMS.east], false, 'the arm drawn back');
+  use(p, dim, { x: 0, y: 64, z: 0 }, undefined); assert.match(forms.at(-1).b, /Battery \(against it or along cables\)/); await menuAnswer(9);
+  const block = read('BP/blocks/power_cable.json')['minecraft:block']; assert.deepEqual(Object.keys(block.description.states).sort(), Object.values(CABLE_ARMS).sort());
+  assert.equal(block.components['minecraft:geometry'].bone_visibility.north, `q.block_state('${CABLE_ARMS.north}')`);
+  const geo = read('RP/models/blocks/cable.geo.json')['minecraft:geometry'][0]; assert.deepEqual(geo.bones.map((b) => b.name).sort(), ['down', 'east', 'node', 'north', 'south', 'up', 'west']);
 });

@@ -14,7 +14,7 @@
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
-import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, tierIdOf } from './logic.js';
+import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); const PLATING = K('plating'); const IS_DOOM_BOW = K('doom_bow');
@@ -197,8 +197,12 @@ system.runInterval(() => {
     if (p.isOnGround && down) { flying.set(p.id, { until: system.currentTick + 20 }); say(p, '§7Landed'); continue; }
     // (The height to hold: wherever you were last rising or sinking, or took off.)
     if (up || down || f.holdY == null) f.holdY = p.location.y;
-    const v = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, f.holdY - p.location.y);
-    try { p.applyKnockback({ x: v.x, z: v.z }, v.y); } catch { /* left */ }
+    const want = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, f.holdY - p.location.y);
+    const v = easeVelocity(f.v, want); f.v = v;
+    // (Slow falling holds you up while you hover, so gravity isn't fought every tick; the push only when it's wanted.)
+    try { if ((p.getEffect('slow_falling')?.duration ?? 0) < 10) p.addEffect('slow_falling', 30, { showParticles: false }); } catch { /* left */ }
+    const still = Math.hypot(v.x, v.z) < 0.02 && Math.abs(v.y) < 0.02;
+    if (!still) { try { p.applyKnockback({ x: v.x, z: v.z }, v.y); } catch { /* left */ } }
     f.until = system.currentTick + 60;
   }
 }, 1);

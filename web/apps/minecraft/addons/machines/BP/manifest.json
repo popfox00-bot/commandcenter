@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Machines v1.1.0",
-    "description": "The 3D Printer, Auto-Smelter, Quarry and Mob Farm Collector, and the Generators, Batteries, Solar Panels and Power Cables that power them. v1.1.0 (Command Center). Changes: 1.1.0: power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector; 1.0.0: first release: the 3D Printer, Raw Material Filament, and the Generator that powers it.",
+    "name": "Machines v1.2.0",
+    "description": "The 3D Printer, Auto-Smelter, Quarry and Mob Farm Collector, and the Generators, Batteries, Solar Panels and Power Cables that power them. v1.2.0 (Command Center). Changes: 1.2.0: power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on; 1.1.0: power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector; 1.0.0: first release: the 3D Printer, Raw Material Filament, and the Generator that powers it.",
     "uuid": "4c9e1a7b-3f2d-4e8a-b6c1-9d5f0a3e7b81",
     "version": [
       1,
-      1,
+      2,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "7e3b5d9f-1c4a-4b2e-8f6d-2a9c7e1b5d02",
       "version": [
         1,
-        1,
+        2,
         0
       ]
     },
@@ -32,7 +32,7 @@
       "entry": "scripts/main.js",
       "version": [
         1,
-        1,
+        2,
         0
       ]
     }
@@ -42,7 +42,7 @@
       "uuid": "c6e2a8f4-9b1d-4f3c-a7e5-3d8b1f6c2e04",
       "version": [
         1,
-        1,
+        2,
         0
       ]
     },

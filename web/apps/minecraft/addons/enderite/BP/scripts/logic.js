@@ -170,9 +170,15 @@ export const doubled = (amplifier) => 2 * (amplifier + 1) - 1;
 export function flightVelocity(move, view, up, down, fast, drift = 0) {
   const h = Math.hypot(view.x, view.z) || 1; const f = { x: view.x / h, z: view.z / h };
   const r = { x: -f.z, z: f.x }; // (to the right of facing; +x east, +z south)
+  // (Bedrock's movement input counts left as +x, so the strafe is turned round to go the way you press.)
+  const side = -move.x;
   const speed = fast ? 1.0 : 0.55;
-  return { x: (f.x * move.y + r.x * move.x) * speed, y: up ? 0.5 : down ? -0.5 : Math.max(-0.25, Math.min(0.25, drift * 0.5)), z: (f.z * move.y + r.z * move.x) * speed };
+  // (Hovering, it holds its height only past a small drift, gently: no bobbing.)
+  const hold = Math.abs(drift) < 0.2 ? 0 : Math.max(-0.2, Math.min(0.2, drift * 0.35));
+  return { x: (f.x * move.y + r.x * side) * speed, y: up ? 0.45 : down ? -0.45 : hold, z: (f.z * move.y + r.z * side) * speed };
 }
+/** Eased toward the wanted velocity (so flying starts, turns and stops smoothly). */
+export const easeVelocity = (was, want, k = 0.35) => (was ? { x: was.x + (want.x - was.x) * k, y: was.y + (want.y - was.y) * 0.7, z: was.z + (want.z - was.z) * k } : want);
 
 /** Ant-Man's sizes, in turn: normal → small → giant → normal. */
 export const nextSize = (size) => ({ normal: 'small', small: 'giant', giant: 'normal' }[size ?? 'normal']);

@@ -116,6 +116,13 @@ export function chunkOutline({ x0, z0, x1, z1 }, ys) {
   return out;
 }
 
+/** A circle's outline round `c` (radius r) at each height in ys: a point about every block. */
+export function circleOutline(c, r, ys) {
+  const out = []; const n = Math.max(8, Math.round(2 * Math.PI * r));
+  for (const y of ys) for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI; out.push({ x: c.x + 0.5 + Math.cos(a) * r, y, z: c.z + 0.5 + Math.sin(a) * r }); }
+  return out;
+}
+
 /** Whether the Spider King's rune lies round `center` (the cobweb), and its blocks. → { ok, blocks: [{x,y,z}] } */
 export function runeAt(center, typeAt) {
   const blocks = [];

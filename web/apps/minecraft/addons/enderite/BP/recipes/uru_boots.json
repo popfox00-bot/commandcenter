@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:uru_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:uru_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:uru_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:uru_boots",
+      "count": 1
+    }
+  }
+}

@@ -50,6 +50,7 @@ export class Dimension {
   spawnItem(item, at) { this.items.push({ item, at }); return {}; }
   getPlayers() { return world.players.filter((p) => p.dimension === this); }
   spawnParticle(id, at) { (this.particles ??= []).push({ id, at }); }
+  spawnEntity(type, at) { (this.spawned ??= []).push({ type, at }); return { typeId: type, location: at }; }
   playSound(id) { (this.sounds ??= []).push(id); }
   /** Creatures near a point (the stand-in's Players, a mob being one with another typeId). */
   getEntities({ location, maxDistance = Infinity, excludeTypes = [] } = {}) {
@@ -89,7 +90,7 @@ export class Player {
     if (name === 'minecraft:equippable') return { getEquipment: (s) => (s === 'Mainhand' ? this.hand : this.gear[s]), setEquipment: (s, it) => { if (s === 'Mainhand') this.hand = it; else this.gear[s] = it; } };
     if (name === 'minecraft:inventory') return { container: { size: 36, addItem: (it) => this.bag.push(it), getItem: (i) => this.inv[i], setItem: (i, it) => { this.inv[i] = it; } } };
     if (name === 'minecraft:movement') return this.movement;
-    if (name === 'minecraft:health') return { currentValue: this.hp ?? 20, effectiveMax: 20 };
+    if (name === 'minecraft:health') return { currentValue: this.hp ?? 20, effectiveMax: 20, setCurrentValue: (v) => { this.hp = v; } };
     return undefined;
   }
   getGameMode() { return this.mode; }
@@ -107,6 +108,8 @@ export class Player {
   getBlockFromViewDirection() { return undefined; }
   applyDamage(n, o = {}) { this.damage = (this.damage ?? 0) + n; (this.hitBy ??= []).push(o.damagingEntity); return true; }
   removeEffect(t) { this.effects.delete(t); }
+  runCommand(c) { (this.commands ??= []).push(c); return { successCount: 1 }; }
+  teleport(at, o = {}) { this.location = { ...at }; if (o.dimension) this.dimension = o.dimension; }
   getHeadLocation() { return { x: this.location.x, y: this.location.y + 1.62, z: this.location.z }; }
   getViewDirection() { return this.view; }
   playSound(id) { this.sounds.push(id); }

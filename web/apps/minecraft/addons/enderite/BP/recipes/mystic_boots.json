@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:mystic_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:mystic_cloth"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:mystic_cloth"
+      }
+    ],
+    "result": {
+      "item": "enderite:mystic_boots",
+      "count": 1
+    }
+  }
+}

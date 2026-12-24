@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderite:hellfire_chain"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:iron_chain"
+      },
+      {
+        "item": "minecraft:blaze_powder"
+      },
+      {
+        "item": "minecraft:soul_sand"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:iron_chain"
+      }
+    ],
+    "result": {
+      "item": "enderite:hellfire_chain",
+      "count": 2
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:hellfire_boots",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_hellfire_boots",
+      "minecraft:display_name": {
+        "value": "Ghost Rider Boots"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 691
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 22
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "minecraft:trimmable_armors"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "enderite:hellfire_chain"
+            ],
+            "repair_amount": 173
+          }
+        ]
+      }
+    }
+  }
+}

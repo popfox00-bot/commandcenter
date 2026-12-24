@@ -3249,7 +3249,15 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   - **Captain America**: leather armor dyed red, white and blue (all four, both red and blue) plus **Captain America's
     Shield** (Vibranium in a shield's shape, an iron ingot on top; off hand allowed): Strength II, Resistance II,
     Speed; the shield thrown (use) ricochets to up to three foes; sneaking with it blocks from the front (anyone).
-  - Tested in `test/superheroes.test.js` against the stand-in API.
+  - **Second wave (2.1.0):** **Thor** (Uru: a Nether ore, blast furnace; Mjölnir: flight in hand, sneak-swing
+    lightning, thrown; immune to lightning), **Spider-Man** (Spider Silk: wall climbing, web-swing, web traps,
+    spider-sense, no fall damage), **Hulk** (Gamma Trousers: a full green body by its own model,
+    `RP/models/entity/hulk.geo.json`; rage strength, SMASH shockwave), **Ant-Man** (Pym Particles: three sizes shown
+    by animations scaling the player's `root` bone, `RP/animations/superheroes.animation.json`; the hitbox can't
+    change), **Doctor Strange** (Mystic Cloth; the Cloak of Levitation flies, Sling Ring portals, the Eye of Agamotto
+    rewinds 5 s), **Ghost Rider** (Hellfire Chain: fireproof, chain lash, Penance Stare, fire trail), **Aquaman**
+    (Atlantean Scale: water powers, calls dolphins and axolotls).
+  - Tested in `test/superheroes.test.js` and `test/superheroes-2.test.js` against the stand-in API.
 - **Enderite, Doom & Vibranium** (the base of Superheroes; Bedrock 1.26.50+, no experiments). Files in `web/apps/minecraft/addons/enderite/`,
   built from `BP/scripts/data.js` by `node scripts/build-enderite.mjs` (blocks, ore features, items, recipes, armor
   attachables and textures, icons, the HUD layer, `files.json`).

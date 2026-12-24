@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:hellfire_chain",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_hellfire_chain",
+      "minecraft:display_name": {
+        "value": "Hellfire Chain"
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

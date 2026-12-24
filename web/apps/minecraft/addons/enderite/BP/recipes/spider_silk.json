@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderite:spider_silk"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:web"
+      },
+      {
+        "item": "minecraft:string"
+      },
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:web"
+      }
+    ],
+    "result": {
+      "item": "enderite:spider_silk",
+      "count": 2
+    }
+  }
+}

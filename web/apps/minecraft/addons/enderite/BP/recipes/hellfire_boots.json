@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:hellfire_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:hellfire_chain"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:hellfire_chain"
+      }
+    ],
+    "result": {
+      "item": "enderite:hellfire_boots",
+      "count": 1
+    }
+  }
+}

@@ -25,7 +25,7 @@ test('manifests: data and a script (stable modules only, no experiment), and the
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   // (Its version in its name, and what changed in each version in its details, so copies can be told apart.)
-  assert.match(bp.header.name, /^Superheroes v2\.0\.0$/); assert.match(bp.header.description, /Changes: 2\.0\.0: .*1\.0\.0: first release/);
+  assert.match(bp.header.name, /^Superheroes v2\.1\.0$/); assert.match(bp.header.description, /Changes: 2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
 });
 
 test('every tier: all five tools and four armor pieces, each with an icon, and armor with how it looks worn; the app\'s card shows real icons', async () => {
@@ -107,10 +107,10 @@ test('the colored armor bar: a HUD layer reading the hidden title, the game\'s o
   assert.equal(hud.namespace, 'hud');
   // (The whole row drawn while this armor is worn: per icon the game's empty one, and its two half-points each filled
   // from the game's full icon, tinted per tier or white for other armor.)
-  const bar = hud.enderite_armor_bar; assert.equal(bar.controls.length, 10 * (1 + 2 * 6));
+  const bar = hud.enderite_armor_bar; assert.equal(bar.controls.length, 10 * (1 + 2 * 12));
   const ctl = bar.controls.map((c) => Object.values(c)[0]);
   assert.deepEqual([...new Set(ctl.map((c) => c.texture))].sort(), ['textures/ui/armor_empty', 'textures/ui/armor_full']);
-  assert.equal(new Set(ctl.filter((c) => c.color).map((c) => JSON.stringify(c.color))).size, 6, 'five tiers and white');
+  assert.equal(new Set(ctl.filter((c) => c.color).map((c) => JSON.stringify(c.color))).size, 12, 'eleven tiers and white');
   const halves = ctl.filter((c) => c.uv); assert.deepEqual([...new Set(halves.map((c) => `${c.uv[0]}:${c.uv_size[0]}`))].sort(), ['0:4', '4:5'], 'columns 0–3 and 4–8, as the game halves it');
   // (The first letter taken alone: '%.0s' isn't empty, which left the first icon out.)
   const first = halves.find((c) => c.offset[0] === 0).bindings[0].source_property_name; assert.match(first, /^\(\('%\.1s' \*/);

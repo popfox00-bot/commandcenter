@@ -31,11 +31,21 @@ export const TIERS = [
 export const ARMOR_ONLY = [
   { id: 'adamantium', name: 'Adamantium', factor: 1.15 * 1.25 * 1.15, durability: 2, ingot: `${NS}:adamantium_ingot`, bar: '#c9d3df' },
   { id: 'hyperforged', name: 'Hyperforged Steel', factor: 1.15 * 1.25 * 1.15, ingot: `${NS}:hyperforged_ingot`, bar: '#d8352e' },
+  // (The second wave: each hero's suit from its own material.)
+  { id: 'uru', name: 'Uru', factor: 1.15 * 1.25 * 1.15, ingot: `${NS}:uru_ingot`, bar: '#9fb4d8' },
+  { id: 'spider', name: 'Spider Silk', factor: 1.15, ingot: `${NS}:spider_silk`, bar: '#d8312e' },
+  { id: 'pym', name: 'Pym', factor: 1.15, ingot: `${NS}:pym_particles`, bar: '#c8262c' },
+  { id: 'mystic', name: 'Mystic', factor: 1.15, ingot: `${NS}:mystic_cloth`, bar: '#2f4fa8' },
+  { id: 'hellfire', name: 'Hellfire', factor: 1.15 * 1.25, ingot: `${NS}:hellfire_chain`, bar: '#ff7a1a' },
+  { id: 'atlantean', name: 'Atlantean', factor: 1.15, ingot: `${NS}:atlantean_scale`, bar: '#f08a1c' },
 ];
 /** Every armor tier: the tool tiers' and the armor-only ones. */
 export const ARMOR_TIERS = [...TIERS, ...ARMOR_ONLY];
 /** The hero a full suit makes (Captain America: a full red, white and blue leather suit, with his shield). */
-export const HEROES = { doom: 'Doctor Doom', vibranium: 'Black Panther', adamantium: 'Wolverine', hyperforged: 'Iron Man', captain: 'Captain America' };
+export const HEROES = {
+  doom: 'Doctor Doom', vibranium: 'Black Panther', adamantium: 'Wolverine', hyperforged: 'Iron Man', captain: 'Captain America',
+  uru: 'Thor', spider: 'Spider-Man', pym: 'Ant-Man', mystic: 'Doctor Strange', hellfire: 'Ghost Rider', atlantean: 'Aquaman', hulk: 'Hulk',
+};
 export const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'];
 export const ARMOR = ['helmet', 'chestplate', 'leggings', 'boots'];
 export const SLOT_OF = { helmet: 'Head', chestplate: 'Chest', leggings: 'Legs', boots: 'Feet' };
@@ -59,6 +69,10 @@ export const ARMORED_ELYTRA = id('enderite_armored_elytra'); // (crafted as this
 export const DOOM_BOW = id('doom_bow'); //                       (crafted as this; becomes a real bow, Infinity and Flame)
 export const DOOM_CAPE = id('doom_cape');
 
+export const MJOLNIR = id('mjolnir'); //                        (Thor's: Uru)
+export const GAMMA_TROUSERS = id('gamma_trousers'); //          (Hulk's: worn, they make you the Hulk)
+export const CLOAK = id('cloak_of_levitation'); //              (Doctor Strange's chestplate, a red cloak)
+export const SLING_RING = id('sling_ring'); export const EYE_OF_AGAMOTTO = id('eye_of_agamotto');
 export const CAP_SHIELD = id('captain_shield'); //              (Captain America's: Vibranium)
 export const HYPERFORGED_BLOCK = id('hyperforged_steel_block');
 export const ADAMANTIUM_BLOCK = id('adamantium_block');
@@ -68,6 +82,7 @@ export const ORES = {
   enderite: { block: id('enderite_ore'), drop: id('enderite_nugget'), replaces: 'minecraft:end_stone' },
   vibranium: { block: id('vibranium_ore'), drop: id('raw_vibranium'), replaces: 'minecraft:amethyst_block' },
   adamantium: { block: id('adamantium_ore'), drop: id('raw_adamantium'), replaces: 'minecraft:deepslate' },
+  uru: { block: id('uru_ore'), drop: id('raw_uru'), replaces: 'minecraft:netherrack' },
 };
 /** The pickaxes that can mine vibranium ore (Enderite or better). */
 export const VIBRANIUM_PICKS = TIERS.map((t) => gear(t.id, 'pickaxe'));

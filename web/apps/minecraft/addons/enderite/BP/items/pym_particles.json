@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:pym_particles",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_pym_particles",
+      "minecraft:display_name": {
+        "value": "Pym Particles"
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

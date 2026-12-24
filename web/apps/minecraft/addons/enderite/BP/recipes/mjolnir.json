@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:mjolnir"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "UUU",
+      "UUU",
+      " S "
+    ],
+    "key": {
+      "U": {
+        "item": "enderite:uru_ingot"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:uru_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:mjolnir",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.enderite.size_small": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": 0.4
+        }
+      }
+    },
+    "animation.enderite.size_giant": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": 1.8
+        }
+      }
+    },
+    "animation.enderite.size_normal": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": 1
+        }
+      }
+    }
+  }
+}

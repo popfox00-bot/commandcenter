@@ -6,6 +6,9 @@
   "enderite:vibranium_ore": {
     "sound": "amethyst_block"
   },
+  "enderite:uru_ore": {
+    "sound": "nether_gold_ore"
+  },
   "enderite:adamantium_ore": {
     "sound": "deepslate"
   },

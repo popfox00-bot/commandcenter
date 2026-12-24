@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:gamma_trousers"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WGW",
+      "W W",
+      "W W"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:purple_wool"
+      },
+      "G": {
+        "item": "minecraft:glowstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:purple_wool"
+      }
+    ],
+    "result": {
+      "item": "enderite:gamma_trousers",
+      "count": 1
+    }
+  }
+}

@@ -6,16 +6,17 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import * as ART from './enderite-art.mjs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
-import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY, CAP_SHIELD, HYPERFORGED_BLOCK, ADAMANTIUM_BLOCK } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
+import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY, CAP_SHIELD, HYPERFORGED_BLOCK, ADAMANTIUM_BLOCK, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
-for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers']) rmSync(join(RP, d), { recursive: true, force: true });
+for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [2, 0, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [2, 1, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
+  ['2.1.0', 'seven more heroes: Thor (Uru, a Nether ore, and Mjölnir), Spider-Man, Hulk, Ant-Man, Doctor Strange (the Cloak, Sling Ring and Eye of Agamotto), Ghost Rider and Aquaman'],
   ['2.0.0', 'Superheroes: Doctor Doom, Black Panther (Vibranium, now dark), Wolverine (Adamantium, a new ore) and Iron Man (Hyperforged Steel) suits with their powers; Captain America\'s Shield for a red, white and blue leather suit'],
   ['1.4.0', 'new art throughout: shaded icons, its own armor on the player, metal blocks; the armor bar drawn whole and lined up'],
   ['1.3.0', 'flight holds its height when you let go'],
@@ -35,7 +36,7 @@ const short = (full) => full.split(':')[1];
 // ---------- manifests ----------
 json(join(BP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Superheroes ${V}`, description: `Fan-made hero suits on new metals: Enderite, Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), and Captain America's Shield. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Superheroes ${V}`, description: `Fan-made hero suits on new metals: Enderite, Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), Uru (Thor), and the suits of Spider-Man, Hulk, Ant-Man, Doctor Strange, Ghost Rider and Aquaman, with Captain America's Shield. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'data', uuid: UUID.bpData, version: VERSION }, { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION }],
   dependencies: [{ uuid: UUID.rp, version: VERSION }, { module_name: '@minecraft/server', version: '2.10.0' }, { module_name: '@minecraft/server-ui', version: '2.0.0' }],
   metadata: { authors: ['Command Center'] },
@@ -51,6 +52,7 @@ json(join(RP, 'manifest.json'), {
 const BLOCKS = [
   { full: ORES.enderite.block, name: 'Enderite Ore', seconds: 6, resist: 9, light: 0, map: '#7a4fa8', sound: 'stone' },
   { full: ORES.vibranium.block, name: 'Vibranium Ore', seconds: 12, resist: 12, light: 7, map: '#2a2236', sound: 'amethyst_block' },
+  { full: ORES.uru.block, name: 'Uru Ore', seconds: 12, resist: 1200, light: 3, map: '#9fb4d8', sound: 'nether_gold_ore' },
   { full: ORES.adamantium.block, name: 'Adamantium Ore', seconds: 15, resist: 1200, light: 0, map: '#c9d3df', sound: 'deepslate' },
   { full: ENDERITE_BLOCK, name: 'Block of Enderite', seconds: 10, resist: 1200, light: 0, map: '#9b59d0', sound: 'netherite' },
   { full: id('latverian_block'), name: 'Block of Latverian Metal', seconds: 10, resist: 1200, light: 0, map: '#2e7d4a', sound: 'netherite' },
@@ -70,7 +72,7 @@ for (const b of BLOCKS) {
       // Ores: Minecraft's own stone underneath (end stone, or amethyst for Vibranium), so they match it exactly, even
       // under a texture pack; the flecks a see-through layer just over it (RP/models/blocks/enderite_ore.geo.json).
       ...(b.full.endsWith('_ore')
-        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: { [ORES.enderite.block]: 'end_stone', [ORES.vibranium.block]: 'amethyst_block', [ORES.adamantium.block]: 'deepslate' }[b.full], render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
+        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: { [ORES.enderite.block]: 'end_stone', [ORES.vibranium.block]: 'amethyst_block', [ORES.adamantium.block]: 'deepslate', [ORES.uru.block]: 'netherrack' }[b.full], render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
         : { 'minecraft:geometry': 'minecraft:geometry.full_block', 'minecraft:material_instances': { '*': { texture: `${NS}_${short(b.full)}`, render_method: 'opaque' } } }),
       // (Ores drop by script: a nugget, or raw vibranium for an Enderite-or-better pickaxe, with Fortune.)
       ...(b.full.endsWith('_ore') ? { 'minecraft:loot': 'loot_tables/empty.json' } : {}),
@@ -103,6 +105,14 @@ json(join(BP, 'feature_rules', 'adamantium_ore_rule.json'), { format_version: '1
   distribution: { iterations: 5, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [-63, -8] }, z: { distribution: 'uniform', extent: [0, 15] } },
 } });
 
+// Uru (Thor's): in the Nether's netherrack, as nether gold is, in small veins.
+json(join(BP, 'features', 'uru_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:uru_ore_feature` }, count: 4, replace_rules: [{ places_block: ORES.uru.block, may_replace: [ORES.uru.replaces] }] } });
+json(join(BP, 'feature_rules', 'uru_ore_rule.json'), { format_version: '1.13.0', 'minecraft:feature_rules': {
+  description: { identifier: `${NS}:uru_ore_rule`, places_feature: `${NS}:uru_ore_feature` },
+  conditions: { placement_pass: 'underground_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'nether' }] },
+  distribution: { iterations: 8, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [10, 117] }, z: { distribution: 'uniform', extent: [0, 15] } },
+} });
+
 // ---------- items ----------
 const items = []; const names = {};
 const item = (full, name, components, category = 'items') => {
@@ -117,6 +127,16 @@ item(id('vibranium_ingot'), 'Vibranium Ingot', { 'minecraft:rarity': 'epic' });
 item(id('raw_adamantium'), 'Raw Adamantium', { 'minecraft:rarity': 'rare' });
 item(id('adamantium_ingot'), 'Adamantium Ingot', { 'minecraft:rarity': 'epic' });
 item(id('hyperforged_ingot'), 'Hyperforged Steel Ingot', { 'minecraft:rarity': 'rare' });
+item(id('raw_uru'), 'Raw Uru', { 'minecraft:rarity': 'rare' });
+item(id('uru_ingot'), 'Uru Ingot', { 'minecraft:rarity': 'epic' });
+item(id('spider_silk'), 'Spider Silk', {});
+item(id('pym_particles'), 'Pym Particles', { 'minecraft:rarity': 'rare' });
+item(id('mystic_cloth'), 'Mystic Cloth', { 'minecraft:rarity': 'rare' });
+item(id('hellfire_chain'), 'Hellfire Chain', { 'minecraft:rarity': 'rare' });
+item(id('atlantean_scale'), 'Atlantean Scale', { 'minecraft:rarity': 'rare' });
+item(MJOLNIR, 'Mjölnir', { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:damage': { value: 11 }, 'minecraft:glint': true }, 'equipment');
+item(SLING_RING, 'Sling Ring', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'epic' }, 'equipment');
+item(EYE_OF_AGAMOTTO, 'Eye of Agamotto', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
 item(CAP_SHIELD, "Captain America's Shield", { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:damage': { value: 6 } }, 'equipment');
 const TOOL_TAG = { sword: 'minecraft:is_sword', pickaxe: 'minecraft:is_pickaxe', axe: 'minecraft:is_axe', shovel: 'minecraft:is_shovel', hoe: 'minecraft:is_hoe' };
 const DIG = { pickaxe: 'minecraft:is_pickaxe_item_destructible', axe: 'minecraft:is_axe_item_destructible', shovel: 'minecraft:is_shovel_item_destructible', hoe: 'minecraft:is_hoe_item_destructible' };
@@ -159,6 +179,9 @@ for (const t of ARMOR_TIERS) {
 }
 const doom = statsOf(TIERS[1]);
 item(DOOM_CAPE, "Doom's Cape", { 'minecraft:max_stack_size': 1, 'minecraft:wearable': { slot: 'slot.armor.chest', protection: 8 }, 'minecraft:durability': { max_durability: doom.armor.chestplate.durability + ELYTRA_DURABILITY }, 'minecraft:enchantable': { slot: 'armor_torso', value: doom.tool.enchant }, 'minecraft:rarity': 'epic', 'minecraft:tags': { tags: ['minecraft:is_armor'] }, ...repair(TIERS[1].ingot, doom.armor.chestplate.durability) }, 'equipment');
+{ const m = statsOf(ARMOR_TIERS.find((t) => t.id === 'mystic'));
+  item(CLOAK, 'Cloak of Levitation', { 'minecraft:max_stack_size': 1, 'minecraft:wearable': { slot: 'slot.armor.chest', protection: 8 }, 'minecraft:durability': { max_durability: m.armor.chestplate.durability }, 'minecraft:enchantable': { slot: 'armor_torso', value: m.tool.enchant }, 'minecraft:tags': { tags: ['minecraft:is_armor'] }, 'minecraft:rarity': 'epic' }, 'equipment'); }
+item(GAMMA_TROUSERS, 'Gamma Trousers (Hulk)', { 'minecraft:max_stack_size': 1, 'minecraft:wearable': { slot: 'slot.armor.legs', protection: 6 }, 'minecraft:durability': { max_durability: 900 }, 'minecraft:enchantable': { slot: 'armor_legs', value: 15 }, 'minecraft:tags': { tags: ['minecraft:is_armor'] }, 'minecraft:rarity': 'epic' }, 'equipment');
 item(ARMORED_ELYTRA, 'Enderite Armored Elytra', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
 item(DOOM_BOW, 'Doom Bow', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
 
@@ -184,6 +207,19 @@ json(join(BP, 'recipes', 'adamantium_ingot_smelting.json'), { format_version: '1
 shaped('hyperforged_steel_block_forged', ['INI', 'NIN', 'INI'], { I: 'minecraft:iron_ingot', N: 'minecraft:netherite_ingot' }, HYPERFORGED_BLOCK);
 // Captain America's Shield: a shield's shape in Vibranium (an iron ingot at the top, as a shield's).
 shaped('captain_shield', ['VIV', 'VVV', ' V '], { V: id('vibranium_ingot'), I: 'minecraft:iron_ingot' }, CAP_SHIELD);
+// The second wave's materials and items.
+recipes.push('uru_ingot_blasting');
+json(join(BP, 'recipes', 'uru_ingot_blasting.json'), { format_version: '1.20.10', 'minecraft:recipe_furnace': { description: { identifier: `${NS}:uru_ingot_blasting` }, tags: ['blast_furnace'], input: id('raw_uru'), output: id('uru_ingot') } });
+shapeless('spider_silk', ['minecraft:web', 'minecraft:string', 'minecraft:string'], id('spider_silk'), 2);
+shapeless('pym_particles', ['minecraft:redstone', 'minecraft:amethyst_shard', 'minecraft:glowstone_dust'], id('pym_particles'), 2);
+shapeless('mystic_cloth', ['minecraft:blue_wool', 'minecraft:lapis_lazuli', 'minecraft:ender_pearl'], id('mystic_cloth'), 2);
+shapeless('hellfire_chain', ['minecraft:iron_chain', 'minecraft:blaze_powder', 'minecraft:soul_sand'], id('hellfire_chain'), 2);
+shapeless('atlantean_scale', ['minecraft:prismarine_crystals', 'minecraft:prismarine_shard', 'minecraft:nautilus_shell'], id('atlantean_scale'), 3);
+shaped('mjolnir', ['UUU', 'UUU', ' S '], { U: id('uru_ingot'), S: 'minecraft:stick' }, MJOLNIR);
+shaped('gamma_trousers', ['WGW', 'W W', 'W W'], { W: 'minecraft:purple_wool', G: 'minecraft:glowstone' }, GAMMA_TROUSERS);
+shapeless('cloak_of_levitation', [gear('mystic', 'chestplate'), 'minecraft:red_wool', 'minecraft:phantom_membrane'], CLOAK);
+shaped('sling_ring', [' G ', 'GPG', ' G '], { G: 'minecraft:gold_ingot', P: 'minecraft:ender_pearl' }, SLING_RING);
+shaped('eye_of_agamotto', [' G ', 'GEG', ' G '], { G: 'minecraft:gold_ingot', E: 'minecraft:emerald' }, EYE_OF_AGAMOTTO);
 const TOOL_PATTERN = { sword: ['I', 'I', 'R'], pickaxe: ['III', ' R ', ' R '], axe: ['II', 'IR', ' R'], shovel: ['I', 'R', 'R'], hoe: ['II', ' R', ' R'] };
 const ARMOR_PATTERN = { helmet: ['III', 'I I'], chestplate: ['I I', 'III', 'III'], leggings: ['III', 'I I', 'I I'], boots: ['I I', 'I I'] };
 for (const t of TIERS) {
@@ -230,6 +266,13 @@ for (const t of ARMOR_TIERS) for (const piece of ARMOR) saveItem(gear(t.id, piec
 saveItem(id('adamantium_ingot'), drawn('ingot', 'adamantium')); saveItem(id('raw_adamantium'), drawn('raw', 'adamantium'));
 saveItem(id('hyperforged_ingot'), drawn('ingot', 'hyperforged'));
 saveItem(CAP_SHIELD, ART.shieldIcon());
+{ const M = ART.MATERIALS; const ic = (sh, m) => ART.icon(ART.SHAPES[sh], { m: m.metal, a: m.accent, t: m.trim, h: ART.HANDLES.wood });
+  saveItem(id('uru_ingot'), ic('ingot', M.uru)); saveItem(id('raw_uru'), ic('raw', M.uru)); saveItem(MJOLNIR, ic('hammer', M.uru));
+  saveItem(id('spider_silk'), ic('spool', M.spider)); saveItem(id('pym_particles'), ic('vial', M.pym)); saveItem(id('mystic_cloth'), ic('cloth', M.mystic));
+  saveItem(SLING_RING, ic('ring', M.mystic)); saveItem(EYE_OF_AGAMOTTO, ic('amulet', M.mystic));
+  saveItem(id('hellfire_chain'), ic('chain', M.hellfire)); saveItem(id('atlantean_scale'), ic('scale', M.atlantean));
+  saveItem(GAMMA_TROUSERS, ART.icon(ART.SHAPES.leggings, { m: ART.HERO.hulk.purple, t: ART.HERO.hulk.purple, a: ART.HERO.hulk.skin }));
+  saveItem(CLOAK, ART.icon(ART.SHAPES.cape, { m: ART.HERO.mystic.cape, t: ART.HERO.mystic.gold, a: ART.HERO.mystic.gold })); }
 saveItem(id('enderite_ingot'), drawn('ingot', 'enderite')); saveItem(id('latverian_ingot'), drawn('ingot', 'doom')); saveItem(id('vibranium_ingot'), drawn('ingot', 'vibranium'));
 saveItem(id('enderite_nugget'), drawn('nugget', 'enderite'));
 saveItem(id('raw_vibranium'), drawn('raw', 'vibranium'));
@@ -247,6 +290,7 @@ const flecks = (D, M, L) => { const c = canvas(); for (const [ox, oy, r] of FLEC
 { const r = ART.MATERIALS.enderite.metal; saveBlock(ORES.enderite.block, flecks(r[0], r[3], r[5])); }
 { const r = ART.MATERIALS.vibranium.metal; const g = ART.MATERIALS.vibranium.accent; saveBlock(ORES.vibranium.block, flecks(r[0], r[2], g[4])); }
 { const r = ART.MATERIALS.adamantium.metal; saveBlock(ORES.adamantium.block, flecks(r[1], r[4], r[5])); }
+{ const r = ART.MATERIALS.uru.metal; const g = ART.MATERIALS.uru.accent; saveBlock(ORES.uru.block, flecks(r[0], r[3], g[4])); }
 saveBlock(ADAMANTIUM_BLOCK, ART.metalBlock('adamantium')); saveBlock(HYPERFORGED_BLOCK, ART.metalBlock('hyperforged'));
 saveBlock(ENDERITE_BLOCK, ART.metalBlock('enderite')); saveBlock(id('latverian_block'), ART.metalBlock('doom')); saveBlock(id('vibranium_block'), ART.metalBlock('vibranium'));
 // Pack icon: the Doom Pickaxe, four times the size, on a dark plate.
@@ -279,6 +323,32 @@ const attach = (full, tier, piece) => json(join(RP, 'attachables', `${short(full
 // The armor worn: each tier's two layers, painted on vanilla's coverage (scripts/enderite-art.mjs).
 for (const t of ARMOR_TIERS) for (const n of [1, 2]) write(`textures/models/armor/${t.id}_${n}.png`, ART.HERO[t.id] ? ART.heroLayer(n, t.id) : ART.armorLayer(n, t.id));
 for (const t of ARMOR_TIERS) for (const piece of ARMOR) attach(gear(t.id, piece), t.id, piece);
+// Ant-Man's sizes: animations scaling the whole player model from the feet (played by the script; the hitbox keeps
+// its size: add-ons can't change a player's).
+json(join(RP, 'animations', 'superheroes.animation.json'), { format_version: '1.8.0', animations: Object.fromEntries([['small', 0.4], ['giant', 1.8], ['normal', 1]].map(([k, v]) => [`animation.${NS}.size_${k}`, { loop: true, bones: { root: { scale: v } } }])) });
+// The Cloak of Levitation: Doctor Strange's chestplate with the red cloak behind.
+write('textures/models/armor/mystic_cloak_1.png', ART.heroLayer(1, 'mystic', { cloak: true }));
+attach(CLOAK, 'mystic_cloak', 'chestplate');
+// The Hulk: his trousers bring the whole of him, a full green body (its own model, a little bigger than the player's).
+write('textures/models/armor/hulk.png', ART.heroLayer(1, 'hulk', { full: true }));
+{ const bone = (name, pivot, origin, size, uv, extra = {}) => ({ name, pivot, cubes: [{ origin, size, uv, inflate: 0.55 }], ...extra });
+  json(join(RP, 'models', 'entity', 'hulk.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
+    description: { identifier: `geometry.${NS}.hulk`, texture_width: 64, texture_height: 32, visible_bounds_width: 3, visible_bounds_height: 3, visible_bounds_offset: [0, 1.5, 0] },
+    bones: [
+      { name: 'waist', pivot: [0, 12, 0] },
+      bone('body', [0, 24, 0], [-4, 12, -2], [8, 12, 4], [16, 16], { parent: 'waist' }),
+      bone('head', [0, 24, 0], [-4, 24, -4], [8, 8, 8], [0, 0], { parent: 'body' }),
+      bone('rightArm', [-5, 22, 0], [-8, 12, -2], [4, 12, 4], [40, 16], { parent: 'body' }),
+      { ...bone('leftArm', [5, 22, 0], [4, 12, -2], [4, 12, 4], [40, 16], { parent: 'body' }), mirror: true },
+      bone('rightLeg', [-1.9, 12, 0], [-3.9, 0, -2], [4, 12, 4], [0, 16], { parent: 'body' }),
+      { ...bone('leftLeg', [1.9, 12, 0], [-0.1, 0, -2], [4, 12, 4], [0, 16], { parent: 'body' }), mirror: true },
+    ],
+  }] });
+  json(join(RP, 'attachables', 'gamma_trousers.json'), { format_version: '1.10.0', 'minecraft:attachable': { description: {
+    identifier: GAMMA_TROUSERS, materials: { default: 'armor', enchanted: 'armor_enchanted' },
+    textures: { default: 'textures/models/armor/hulk', enchanted: 'textures/misc/enchanted_actor_glint' },
+    geometry: { default: `geometry.${NS}.hulk` }, scripts: { parent_setup: 'variable.leg_layer_visible = 0.0;' }, render_controllers: ['controller.render.armor'],
+  } } }); }
 attach(DOOM_CAPE, 'doom', 'chestplate');
 
 // ---------- the colored armor bar: a HUD layer over the armor bar ----------
@@ -291,7 +361,7 @@ const ch = (k) => (k === 0 ? `('%.1s' * ${S})` : `(('%.${k + 1}s' * ${S}) - ('%.
 // While this pack's armor is worn the game's own armor row is hidden and this one drawn whole, so nothing peeks out:
 // each icon the game's empty one, with its left half-point (columns 0–3) and right half-point (4–8) filled from the
 // game's full icon: tinted for this pack's tiers, white for other armor ('n'), nothing for none ('0').
-const TINT = { E: [0.78, 0.5, 1.0], D: [0.35, 0.85, 0.48], V: [0.5, 0.36, 0.8], A: [0.72, 0.82, 1.0], H: [1.0, 0.36, 0.3], n: [1, 1, 1] };
+const TINT = { E: [0.78, 0.5, 1.0], D: [0.35, 0.85, 0.48], V: [0.5, 0.36, 0.8], A: [0.72, 0.82, 1.0], H: [1.0, 0.36, 0.3], U: [0.62, 0.72, 0.95], S: [0.95, 0.3, 0.3], P: [0.9, 0.25, 0.3], M: [0.35, 0.5, 1.0], G: [1.0, 0.55, 0.2], Q: [1.0, 0.62, 0.2], n: [1, 1, 1] };
 const icons = [];
 for (let i = 0; i < 10; i++) {
   icons.push({ [`armor_${i}_empty@hud.${NS}_armor_piece`]: { offset: [i * 8, 0], size: [9, 9], texture: 'textures/ui/armor_empty' } });

@@ -13,6 +13,9 @@
     "enderite_adamantium_ore": {
       "textures": "textures/blocks/adamantium_ore"
     },
+    "enderite_uru_ore": {
+      "textures": "textures/blocks/uru_ore"
+    },
     "enderite_adamantium_block": {
       "textures": "textures/blocks/adamantium_block"
     },

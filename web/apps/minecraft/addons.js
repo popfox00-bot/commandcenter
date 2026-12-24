@@ -81,8 +81,8 @@ export const ADDONS = [
   {
     dir: 'vanilla-plus', folder: 'Vanilla Plus',
     title: 'Vanilla Plus',
-    blurb: 'Everyday improvements that keep the game\'s feel: a vein miner, replanting, tool swap, a building wand, hammers and excavators, a magnet ring, a death chest, backpacks, waystones, elevators, a coordinates line, armor stand swaps, an animal feeder and a mob net.',
-    icons: [['iron_hammer', 'Iron Hammer'], ['diamond_hammer', 'Diamond Hammer'], ['netherite_hammer', 'Netherite Hammer'], ['diamond_excavator', 'Diamond Excavator'], ['building_wand', 'Building Wand'], ['magnet_ring', 'Magnet Ring'], ['backpack', 'Backpack'], ['large_backpack', 'Large Backpack'], ['mob_net', 'Mob Net']],
+    blurb: 'Everyday improvements that keep the game\'s feel: full-bright, a vein miner, replanting, tool swap, a building wand, hammers and excavators, a magnet ring, a death chest, backpacks, waystones, elevators, a coordinates line, armor stand swaps, an animal feeder and a mob net.',
+    icons: [['iron_hammer', 'Iron Hammer'], ['diamond_hammer', 'Diamond Hammer'], ['netherite_hammer', 'Netherite Hammer'], ['diamond_excavator', 'Diamond Excavator'], ['building_wand', 'Building Wand'], ['magnet_ring', 'Magnet Ring'], ['backpack', 'Backpack'], ['large_backpack', 'Large Backpack'], ['mob_net', 'Mob Net'], ['full_bright_lens', 'Full-Bright Lens']],
     recipes: [
       ['Hammer (iron, diamond)', 'three blocks of iron or diamond across the top, two sticks down the middle (a pickaxe\'s shape in blocks). Netherite: a diamond hammer and a netherite ingot'],
       ['Excavator (iron, diamond)', 'a block of iron or diamond over two sticks (a shovel\'s shape in blocks). Netherite: a diamond excavator and a netherite ingot'],
@@ -91,6 +91,7 @@ export const ADDONS = [
       ['Backpack', 'leather all round a chest, string at the top middle'],
       ['Large Backpack', 'a chest in the middle, gold ingots at the four sides, leather in the corners'],
       ['Mob Net', 'six string over a stick'],
+      ['Full-Bright Lens', 'glowstone with a gold nugget on each side (a plus shape)'],
       ['Waystone', 'stone bricks all round, an eye of ender at the top middle and a block of lapis in the centre'],
       ['Elevator', 'eight white wool round an ender pearl'],
       ['Animal Feeder', 'planks in a bowl (top corners and the bottom two rows) round a hay bale'],
@@ -109,6 +110,7 @@ export const ADDONS = [
       'Coordinates: hold a compass for your position, facing and biome; a clock in the other hand adds the day and time.',
       'Armor stands: sneak and use one with an empty hand to swap all your armor with its. (Holding something, sneak-use still poses it.)',
       'Animal feeder: give it wheat, carrots, seeds and the like; every 10 seconds it breeds two adults nearby of an animal that eats what it holds (up to 16 of a kind).',
+      'Full-bright: use the Full-Bright Lens to switch it on or off (remembered): everything lit as by day, by night vision that never runs low. (A behavior pack can\'t change the game\'s brightness setting, and lighting texture tricks don\'t work with every graphics mode, so this is the dependable way.)',
       'Mob net: use it on an animal (not monsters) to catch it, everything about it kept; use it on a block to let it out there.',
     ],
     install: [

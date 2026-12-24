@@ -1,7 +1,7 @@
 {
   "name": "Vanilla Plus",
   "file": "Vanilla-Plus.mcaddon",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minGame": "1.26.50",
   "items": [
     "vplus:iron_hammer",
@@ -14,7 +14,8 @@
     "vplus:magnet_ring",
     "vplus:backpack",
     "vplus:large_backpack",
-    "vplus:mob_net"
+    "vplus:mob_net",
+    "vplus:full_bright_lens"
   ],
   "names": {
     "vplus:iron_hammer": "Iron Hammer",
@@ -27,7 +28,8 @@
     "vplus:magnet_ring": "Magnet Ring",
     "vplus:backpack": "Backpack",
     "vplus:large_backpack": "Large Backpack",
-    "vplus:mob_net": "Mob Net"
+    "vplus:mob_net": "Mob Net",
+    "vplus:full_bright_lens": "Full-Bright Lens"
   },
   "blocks": [
     "vplus:waystone",
@@ -45,6 +47,7 @@
     "magnet_ring",
     "backpack",
     "large_backpack",
+    "full_bright_lens",
     "mob_net",
     "waystone",
     "elevator",
@@ -59,6 +62,7 @@
     "BP/items/building_wand.json",
     "BP/items/diamond_excavator.json",
     "BP/items/diamond_hammer.json",
+    "BP/items/full_bright_lens.json",
     "BP/items/iron_excavator.json",
     "BP/items/iron_hammer.json",
     "BP/items/large_backpack.json",
@@ -74,6 +78,7 @@
     "BP/recipes/diamond_excavator.json",
     "BP/recipes/diamond_hammer.json",
     "BP/recipes/elevator.json",
+    "BP/recipes/full_bright_lens.json",
     "BP/recipes/iron_excavator.json",
     "BP/recipes/iron_hammer.json",
     "BP/recipes/large_backpack.json",
@@ -103,6 +108,7 @@
     "RP/textures/items/building_wand.png",
     "RP/textures/items/diamond_excavator.png",
     "RP/textures/items/diamond_hammer.png",
+    "RP/textures/items/full_bright_lens.png",
     "RP/textures/items/iron_excavator.png",
     "RP/textures/items/iron_hammer.png",
     "RP/textures/items/large_backpack.png",

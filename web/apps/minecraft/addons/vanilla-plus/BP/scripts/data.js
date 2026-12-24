@@ -35,6 +35,7 @@ export const BACKPACK = id('backpack'); export const LARGE_BACKPACK = id('large_
 /** Slots in each backpack (its contents kept in a hidden container, saved as a structure between openings). */
 export const BACKPACK_SLOTS = { [BACKPACK]: 27, [LARGE_BACKPACK]: 54 };
 export const NET = id('mob_net');
+export const LENS = id('full_bright_lens'); // (full-bright: night vision kept up while it's on)
 export const WAYSTONE = id('waystone'); export const ELEVATOR = id('elevator'); export const FEEDER = id('animal_feeder');
 export const MAGNET_RANGE = 8; export const ELEVATOR_RANGE = 32;
 /** Waystone travel: levels by distance (1 a 500 blocks, at least 1, at most 5; across dimensions 5). */

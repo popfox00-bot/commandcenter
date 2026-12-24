@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "vplus:full_bright_lens"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " G ",
+      "GLG",
+      " G "
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:gold_nugget"
+      },
+      "L": {
+        "item": "minecraft:glowstone"
+      }
+    },
+    "result": {
+      "item": "vplus:full_bright_lens",
+      "count": 1
+    }
+  }
+}

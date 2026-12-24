@@ -5,16 +5,16 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, id, BIG_TOOLS, WAND, MAGNET, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { NS, id, BIG_TOOLS, WAND, MAGNET, LENS, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/vanilla-plus/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const HISTORY = [['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -80,6 +80,7 @@ saveItem(WAND, ART.icon(SH.wand, { a: MET.diamond.a, h: wood }));
 saveItem(MAGNET, ART.icon(ART.SHAPES.ring, { m: R({ h: 0, s: 0.7, l: 0.45 }), a: R({ h: 215, s: 0.1, l: 0.75 }) }));
 saveItem(BACKPACK, ART.icon(SH.backpack, { m: R({ h: 28, s: 0.5, l: 0.4 }), t: R({ h: 25, s: 0.4, l: 0.25 }), a: R({ h: 44, s: 0.7, l: 0.55 }) }));
 saveItem(LARGE_BACKPACK, ART.icon(SH.backpack, { m: R({ h: 150, s: 0.35, l: 0.32 }), t: R({ h: 28, s: 0.45, l: 0.28 }), a: R({ h: 44, s: 0.75, l: 0.58 }) }));
+saveItem(LENS, ART.icon(ART.SHAPES.amulet, { m: R({ h: 40, s: 0.65, l: 0.5 }), t: R({ h: 35, s: 0.5, l: 0.35 }), a: R({ h: 52, s: 0.95, l: 0.75 }) }));
 saveItem(NET, ART.icon(SH.net, { t: R({ h: 30, s: 0.25, l: 0.55 }), s: ART.HANDLES.string, h: wood }));
 
 // Blocks: a waystone (stone bricks carved with a glowing glyph), an elevator (wool, arrows up and down), a feeder (a
@@ -180,6 +181,7 @@ item(MAGNET, 'Magnet Ring', { 'minecraft:max_stack_size': 1, 'minecraft:allow_of
 item(BACKPACK, 'Backpack', { 'minecraft:max_stack_size': 1 });
 item(LARGE_BACKPACK, 'Large Backpack', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'uncommon' });
 item(NET, 'Mob Net', { 'minecraft:max_stack_size': 1 });
+item(LENS, 'Full-Bright Lens', { 'minecraft:max_stack_size': 1, 'minecraft:glint': true, 'minecraft:rarity': 'uncommon' });
 
 // ---------- recipes ----------
 const recipes = [];
@@ -193,6 +195,7 @@ shaped('building_wand', ['  D', ' S ', 'S  '], { D: 'minecraft:diamond', S: 'min
 shaped('magnet_ring', [' I ', 'RLR', ' I '], { I: 'minecraft:iron_ingot', R: 'minecraft:redstone', L: 'minecraft:lapis_lazuli' }, MAGNET);
 shaped('backpack', ['LSL', 'LCL', 'LLL'], { L: 'minecraft:leather', S: 'minecraft:string', C: 'minecraft:chest' }, BACKPACK);
 shaped('large_backpack', ['LGL', 'GBG', 'LGL'], { L: 'minecraft:leather', G: 'minecraft:gold_ingot', B: 'minecraft:chest' }, LARGE_BACKPACK);
+shaped('full_bright_lens', [' G ', 'GLG', ' G '], { G: 'minecraft:gold_nugget', L: 'minecraft:glowstone' }, LENS);
 shaped('mob_net', ['SSS', 'SSS', ' T '], { S: 'minecraft:string', T: 'minecraft:stick' }, NET);
 shaped('waystone', ['SES', 'SAS', 'SSS'], { S: 'minecraft:stone_bricks', E: 'minecraft:ender_eye', A: 'minecraft:lapis_block' }, WAYSTONE);
 shaped('elevator', ['WWW', 'WPW', 'WWW'], { W: 'minecraft:white_wool', P: 'minecraft:ender_pearl' }, ELEVATOR);

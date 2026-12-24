@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.79', date: '2026-12-24', notes: 'Vanilla Plus 1.2.0: full-bright, switched on and off with a Full-Bright Lens (glowstone and gold nuggets), remembered, and never flickering.' },
   { v: '4.78', date: '2026-12-24', notes: 'Vanilla Plus 1.1.0: backpacks open from your hand, anywhere, as a menu (take out, put in, or everything but your hotbar), everything inside kept whole; and a Large Backpack with 54 slots.' },
   { v: '4.77', date: '2026-12-24', notes: 'Minecraft → Behavior Packs: a third add-on, Vanilla Plus: a vein miner, replanting and right-click harvest, tool swap, a building wand, hammers and excavators, a magnet ring, a death chest with a marker, backpacks, waystones, elevators, a coordinates line with a compass, armor stand swaps, an animal feeder and a mob net.' },
   { v: '4.76', date: '2026-12-24', notes: 'Superheroes 2.1.0: seven more heroes, each drawn as themselves with their powers: Thor (Uru from the Nether, and Mjölnir: flight, lightning, a throw), Spider-Man (wall climbing, web-swinging, web traps, spider-sense), the Hulk (gamma trousers that make you him: rage and SMASH), Ant-Man (small and giant), Doctor Strange (the Cloak of Levitation, Sling Ring portals, the Eye of Agamotto), Ghost Rider (fireproof, chain lash, Penance Stare) and Aquaman (water powers, the sea answers).' },

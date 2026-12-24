@@ -6,7 +6,7 @@
 // time with a clock), swapping armor with an armor stand, the animal feeder, and the mob net.
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
-import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
+import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
 import { itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
@@ -446,5 +446,20 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     put(p, EquipmentSlot.Mainhand, new ItemStack(NET)); say(p, `§7Let out: ${net.getDynamicProperty(K('what')) ?? 'it'}`);
   });
 });
+
+// ---------- full-bright: the lens switches it on and off (remembered); night vision kept up, never flickering ----------
+
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== LENS || p?.typeId !== 'minecraft:player') return;
+  const on = !p.getDynamicProperty(K('bright')); p.setDynamicProperty(K('bright'), on || undefined);
+  if (!on) { try { if ((p.getEffect('night_vision')?.duration ?? 0) <= 400) p.removeEffect('night_vision'); } catch { /* left */ } }
+  say(p, on ? '§eFull-bright on' : '§7Full-bright off'); try { p.playSound(on ? 'random.orb' : 'random.click'); } catch { /* left */ }
+});
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    if (!p.getDynamicProperty?.(K('bright'))) continue;
+    try { if ((p.getEffect('night_vision')?.duration ?? 0) < 300) p.addEffect('night_vision', 400, { showParticles: false }); } catch { /* left */ }
+  }
+}, 20);
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { held.delete(playerId); hasMagnet.delete(playerId); deathMarks.delete(playerId); });

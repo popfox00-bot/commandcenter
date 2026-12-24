@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { NS, BIG_TOOLS, WAND, MAGNET, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, id } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { NS, BIG_TOOLS, WAND, MAGNET, LENS, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, id } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
 import { veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, facing, hudLine, clockOf, feederPick, isOre, isLog } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js';
 
 const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/vanilla-plus');
@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.1\.0$/); assert.match(bp.header.description, /Changes: 1\.1\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.2\.0$/); assert.match(bp.header.description, /Changes: 1\.2\.0: .*1\.1\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -229,4 +229,12 @@ test('alongside the other packs: its own pack ids and namespace, no item, block 
   }
   const { ADDONS } = await import('../web/apps/minecraft/addons.js');
   for (const [file] of ADDONS.find((a) => a.dir === 'vanilla-plus').icons) assert.ok(info.files.includes(`RP/textures/items/${file}.png`), file);
+});
+
+test('full-bright: the lens switches it on (night vision kept up, never running low) and off; remembered', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack(LENS);
+  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); assert.match(p.bar.at(-1), /Full-bright on/);
+  system.tick(20); assert.equal(p.getEffect('night_vision').duration, 400);
+  p.effects.set('night_vision', { duration: 250, amplifier: 0 }); system.tick(20); assert.equal(p.getEffect('night_vision').duration, 400, 'topped up before it flickers');
+  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); assert.equal(p.getEffect('night_vision'), undefined); system.tick(20); assert.equal(p.getEffect('night_vision'), undefined);
 });

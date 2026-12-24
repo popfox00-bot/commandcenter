@@ -11,7 +11,8 @@ const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui']) rmSync(join(RP, d), { recursive: true, force: true });
-const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50];
+// (Raise VERSION with every change, or Minecraft may keep the copy it has.)
+const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
 const UUID = {
   bp: '3a7c1e94-6b2d-4f85-9c10-5e8a2d4b7f31', bpData: '7d2e9f40-1c8b-4a63-b5e7-2f9c0a6d1e52', bpScript: 'b8f4a2c6-9e1d-4b7a-8c35-0d6e2f9a4b13',
   rp: 'e6c3b9a1-4d7f-4e28-9a05-6b1f8c3d2e74', rpRes: '1f9d5c27-8a3e-4b61-a7c4-9e2b0d5f8a96',

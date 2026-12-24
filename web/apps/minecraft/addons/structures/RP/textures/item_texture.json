@@ -4,6 +4,9 @@
   "texture_data": {
     "structs_builders_wand": {
       "textures": "textures/items/builders_wand"
+    },
+    "structs_blueprint": {
+      "textures": "textures/items/blueprint"
     }
   }
 }

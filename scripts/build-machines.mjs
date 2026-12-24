@@ -4,15 +4,15 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/machines/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 const UUID = {
@@ -23,7 +23,7 @@ const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSy
 const short = (f) => f.split(':')[1];
 json(join(BP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Machines ${V}`, description: `The 3D Printer (copies an item from Raw Material Filament) and the Generator that powers it. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Machines ${V}`, description: `The 3D Printer, Auto-Smelter, Quarry and Mob Farm Collector, and the Generators, Batteries, Solar Panels and Power Cables that power them. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'data', uuid: UUID.bpData, version: VERSION }, { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION }],
   dependencies: [{ uuid: UUID.rp, version: VERSION }, { module_name: '@minecraft/server', version: '2.10.0' }, { module_name: '@minecraft/server-ui', version: '2.0.0' }],
   metadata: { authors: ['Command Center'] },
@@ -74,7 +74,26 @@ const block = (full, title, faces, light, map) => json(join(BP, 'blocks', `${sho
 } });
 block(PRINTER, '3D Printer', { '*': 'printer_side', north: 'printer_front', south: 'printer_front', up: 'printer_top' }, 0, '#8a929c');
 block(GENERATOR, 'Generator', { '*': 'generator' }, 10, '#b02a20');
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', [PRINTER]: { sound: 'metal' }, [GENERATOR]: { sound: 'metal' } });
+// 1.1.0's blocks.
+const copper = R({ h: 22, s: 0.6, l: 0.5 }); const green = R({ h: 130, s: 0.7, l: 0.45 }); const navy = R({ h: 222, s: 0.6, l: 0.3 }); const fire = R({ h: 20, s: 0.95, l: 0.5 }); const dark = R({ h: 220, s: 0.08, l: 0.22 }); const blood = R({ h: 355, s: 0.7, l: 0.4 });
+const frame = (x, y) => x <= 0 || x >= 15 || y <= 0 || y >= 15;
+saveBlock('battery_side', art((x, y) => { if (frame(x, y)) return steel[x <= 0 || y <= 0 ? 4 : 1]; if (x >= 4 && x <= 11 && y >= 2 && y <= 13) { const lvl = 13 - y; return lvl < 7 ? green[lvl % 3 === 0 ? 3 : 4] : dark[2]; } return copper[Math.round(2.5 + hashN(x, y, 4))]; }));
+saveBlock('battery_top', art((x, y) => (frame(x, y) ? steel[4] : Math.hypot(x - 5, y - 7.5) < 2 ? red[4] : Math.hypot(x - 10.5, y - 7.5) < 2 ? dark[4] : copper[3])));
+saveBlock('solar_top', art((x, y) => (frame(x, y) ? steel[3] : (x % 5 === 0 || y % 5 === 0) ? steel[4] : navy[(x + y) % 4 === 0 ? 5 : 3])));
+saveBlock('solar_side', art((x, y) => (y < 3 ? navy[3] : frame(x, y) ? steel[1] : steel[Math.round(2.5 + hashN(x, y, 5))])));
+saveBlock('cable', art((x, y) => (y >= 5 && y <= 10 ? (x % 4 === 0 ? copper[1] : copper[(y === 5 ? 5 : 3)]) : dark[Math.round(1.5 + hashN(x, y, 6))])));
+saveBlock('smelter_front', art((x, y) => { if (frame(x, y)) return steel[x <= 0 || y <= 0 ? 4 : 1]; if (x >= 4 && x <= 11 && y >= 7 && y <= 12) return fire[Math.round(2 + 3 * hashN(x, y, 7))]; if (y === 4 && x >= 3 && x <= 12) return dark[2]; return steel[Math.round(2.4 + hashN(x, y, 8))]; }));
+saveBlock('quarry_side', art((x, y) => { if (frame(x, y)) return steel[x <= 0 || y <= 0 ? 4 : 1]; if ((x + y) % 6 < 2 && y > 9) return amber[4]; if (Math.abs(x - 7.5) < 1.5 && y >= 3 && y <= 12) return steel[5]; return dark[Math.round(2 + hashN(x, y, 9) * 1.5)]; }));
+saveBlock('quarry_bottom', art((x, y) => (frame(x, y) ? steel[4] : Math.hypot(x - 7.5, y - 7.5) < 4 ? (Math.floor(Math.atan2(y - 7.5, x - 7.5) * 3) % 2 ? steel[5] : steel[2]) : dark[3])));
+saveBlock('collector_side', art((x, y) => { if (frame(x, y)) return steel[x <= 0 || y <= 0 ? 4 : 1]; if (y >= 3 && y <= 12 && x % 3 === 1) return dark[1]; if (y === 13 && x >= 5 && x <= 10) return blood[4]; return steel[Math.round(2.2 + hashN(x, y, 10))]; }));
+saveBlock('collector_top', art((x, y) => (frame(x, y) ? steel[4] : Math.hypot(x - 7.5, y - 7.5) < 5 ? (Math.hypot(x - 7.5, y - 7.5) < 2 ? dark[0] : (x + y) % 2 ? steel[1] : dark[2]) : steel[3])));
+block(BATTERY, 'Battery', { '*': 'battery_side', up: 'battery_top', down: 'battery_top' }, 0, '#c06a35');
+block(SOLAR, 'Solar Panel', { '*': 'solar_side', up: 'solar_top' }, 0, '#22325c');
+block(CABLE, 'Power Cable', { '*': 'cable' }, 0, '#c06a35');
+block(SMELTER, 'Auto-Smelter', { '*': 'printer_side', north: 'smelter_front', south: 'smelter_front', up: 'printer_top' }, 7, '#8a929c');
+block(QUARRY, 'Quarry', { '*': 'quarry_side', down: 'quarry_bottom', up: 'printer_top' }, 0, '#3a3e46');
+block(COLLECTOR, 'Mob Farm Collector', { '*': 'collector_side', up: 'collector_top' }, 0, '#8a929c');
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries([PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR].map((b) => [b, { sound: 'metal' }])) });
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrain });
 // Raw Material Filament: a spool of black filament.
 const SPOOL = [
@@ -97,10 +116,16 @@ const recipes = [];
 const shaped = (n, pattern, key, result, count = 1) => { recipes.push(n); json(join(BP, 'recipes', `${n}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${n}` }, tags: ['crafting_table'], pattern, key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, { item: v }])), result: { item: result, count } } }); };
 shaped('raw_material_filament', ['SSS', 'SCS', 'SSS'], { S: 'minecraft:string', C: 'minecraft:coal_block' }, FILAMENT, 16);
 shaped('generator', ['IRI', 'RNR', 'IRI'], { I: 'minecraft:iron_block', R: 'minecraft:redstone_block', N: 'minecraft:nether_star' }, GENERATOR);
+shaped('battery', ['ICI', 'CRC', 'ICI'], { I: 'minecraft:iron_ingot', C: 'minecraft:copper_block', R: 'minecraft:redstone_block' }, BATTERY);
+shaped('solar_panel', ['GGG', 'LDL', 'III'], { G: 'minecraft:glass', L: 'minecraft:lapis_lazuli', D: 'minecraft:daylight_detector', I: 'minecraft:iron_ingot' }, SOLAR);
+shaped('power_cable', ['CCC', 'RRR', 'CCC'], { C: 'minecraft:copper_ingot', R: 'minecraft:redstone' }, CABLE, 16);
+shaped('auto_smelter', ['III', 'IFI', 'IRI'], { I: 'minecraft:iron_ingot', F: 'minecraft:blast_furnace', R: 'minecraft:redstone_block' }, SMELTER);
+shaped('quarry', ['IHI', 'IPI', 'IRI'], { I: 'minecraft:iron_block', H: 'minecraft:hopper', P: 'minecraft:diamond_pickaxe', R: 'minecraft:redstone_block' }, QUARRY);
+shaped('mob_collector', ['ISI', 'HRH', 'III'], { I: 'minecraft:iron_ingot', S: 'minecraft:diamond_sword', H: 'minecraft:hopper', R: 'minecraft:redstone_block' }, COLLECTOR);
 shaped('3d_printer', ['IGI', 'IDI', 'IRI'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass', D: 'minecraft:dispenser', R: 'minecraft:redstone' }, PRINTER);
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `tile.${BATTERY}.name=Battery`, `tile.${SOLAR}.name=Solar Panel`, `tile.${CABLE}.name=Power Cable`, `tile.${SMELTER}.name=Auto-Smelter`, `tile.${QUARRY}.name=Quarry`, `tile.${COLLECTOR}.name=Mob Farm Collector`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
 // The pack icon: the printer's front, four times the size.
 for (const dir of [BP, RP]) {
   const big = ART.canvas(64);
@@ -109,5 +134,5 @@ for (const dir of [BP, RP]) {
 }
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT], names: { [FILAMENT]: 'Raw Material Filament' }, blocks: [PRINTER, GENERATOR], recipes, files });
-console.log(`machines: 1 item, 2 blocks, ${recipes.length} recipes, ${files.length} files`);
+json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT], names: { [FILAMENT]: 'Raw Material Filament' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR], recipes, files });
+console.log(`machines: 1 item, 8 blocks, ${recipes.length} recipes, ${files.length} files`);

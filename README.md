@@ -3231,21 +3231,29 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Machines** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
+- **Machines** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
   3D Printer takes Raw Material Filament (16 from a coal block in eight string) and an original (one of the item, kept
   whole in a hidden one-slot container high above the printer, so copies are exact), and with a Generator (iron and
   redstone blocks round a nether star, as TNT is laid out) against one of its six faces prints copies for filament by
-  rarity (`filamentFor`: 1 for common building blocks to 576 for a netherite block). Never printed (`cantPrint`): gear
+  rarity (`filamentFor`: 1 for common building blocks to 576 for a netherite block). 1.1.0: a Generator powers the machines against it or
+  along Power Cables (`generatorsFor`, up to 128 cables) only while a Battery against it has charge (`draw`; 20,000 at
+  most), charged with fuel (`fuelOf`) or by Solar Panels in daylight under open sky; and the Auto-Smelter (`smeltOf`, into
+  a hopper or chest under it), Quarry (its chunk from under it down, `nextDig`/`digOf`, into a chest against it) and Mob
+  Farm Collector (monsters, optionally farm animals; drops into a chest, experience kept). Never printed (`cantPrint`): gear
   (anything with durability, by kind or component), enchanted things, nether stars, enchanted golden apples,
   enchanted books, beacons, the dragon egg, elytra, shulker boxes and bundles. Tested in `test/machines-pack.test.js`.
-- **Structures** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
+- **Structures** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
   the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
   a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design
   there, turned any quarter, with `StructureAnimationMode.Layers` (it builds up from the bottom, half a second a
   layer). Creative places the design exactly; Survival needs every block in the inventory (`needs()`: doors and beds
   once, liquids from buckets, unobtainables left out), a clear spot, and builds from a copy made with `createEmpty` +
   `setBlockPermutation` so containers come empty and signs blank (no duplication). Redstone settings are block states
-  and are kept. Tested in `test/structures-pack.test.js` against the stand-in API.
+  and are kept. 1.1.0: mirroring (`StructureMirrorAxis`) and a green outline while you decide; Survival also takes blocks
+  from chests and barrels within 5 blocks; undo (the spot saved with `createFromWorld` before each build, put back,
+  and in Survival the blocks still standing returned); Blueprint papers carrying a design (an item dynamic property);
+  and a library of ready-made designs (`LIBRARY`, made with `createEmpty` the first time). Tested in
+  `test/structures-pack.test.js` against the stand-in API.
 - **Vanilla Plus** (pack 1.4.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap

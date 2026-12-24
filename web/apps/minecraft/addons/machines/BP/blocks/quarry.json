@@ -1,0 +1,38 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "machines:quarry",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:map_color": "#3a3e46",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "machines_quarry_side",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "machines_quarry_bottom",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "machines_printer_top",
+          "render_method": "opaque"
+        }
+      }
+    }
+  }
+}

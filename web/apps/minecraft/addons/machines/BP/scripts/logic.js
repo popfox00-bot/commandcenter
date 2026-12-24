@@ -29,3 +29,60 @@ export const copiesFor = (filament, each, wanted) => Math.max(0, Math.min(wanted
 export function powered(at, typeAt, generator) {
   return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([dx, dy, dz]) => typeAt(at.x + dx, at.y + dy, at.z + dz) === generator);
 }
+
+// ---------- 1.1.0: power ----------
+import { FUEL, FUEL_LIKE, SMELT, SMELT_LIKE, DIG_DROP, DIG_SKIP, CABLE_REACH, MOB_XP, MOB_XP_HOSTILE, MOB_XP_ANIMAL, HOSTILE } from './data.js';
+export const SIDES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const nb = (l) => SIDES.map(([dx, dy, dz]) => ({ x: l.x + dx, y: l.y + dy, z: l.z + dz }));
+/** Power a fuel gives (0: not a fuel). */
+export function fuelOf(typeId) {
+  if (typeId in FUEL) return FUEL[typeId];
+  for (const [r, v] of FUEL_LIKE) if (r.test(typeId)) return v;
+  return 0;
+}
+/** What an item smelts into (undefined: nothing). */
+export function smeltOf(typeId) { if (typeId in SMELT) return SMELT[typeId]; for (const [r, v] of SMELT_LIKE) if (r.test(typeId)) return v; return undefined; }
+/** What the Quarry gets from a block: [item, count], or null to leave it. */
+export function digOf(typeId) {
+  if (!typeId || DIG_SKIP.some((r) => r.test(typeId))) return null;
+  return DIG_DROP[typeId] ?? [typeId, 1];
+}
+/** Experience kept for a mob. */
+export const xpOf = (typeId) => MOB_XP[typeId] ?? (HOSTILE.includes(typeId) ? MOB_XP_HOSTILE : MOB_XP_ANIMAL);
+/**
+ * The generators that power a machine at `at`: those against it, and those along cables from it (up to CABLE_REACH
+ * cables). → [{ x, y, z }]
+ */
+export function generatorsFor(at, typeAt, { generator, cable }) {
+  const key = (l) => `${l.x},${l.y},${l.z}`; const seen = new Set([key(at)]); const gens = []; const queue = [at]; let cables = 0;
+  while (queue.length) {
+    const here = queue.shift();
+    for (const n of nb(here)) {
+      const k = key(n); if (seen.has(k)) continue; seen.add(k);
+      const t = typeAt(n.x, n.y, n.z);
+      if (t === generator) gens.push(n);
+      else if (t === cable && cables < CABLE_REACH) { cables++; queue.push(n); }
+    }
+  }
+  return gens;
+}
+/** The batteries against a generator. */
+export const batteriesBy = (gen, typeAt, battery) => nb(gen).filter((n) => typeAt(n.x, n.y, n.z) === battery);
+/**
+ * Takes `amount` from the batteries a machine can reach (charges: key → power, changed in place). → true if it could,
+ * false (taking nothing) if they hold too little.
+ */
+export function draw(amount, batteryKeys, charges) {
+  const keys = [...new Set(batteryKeys)]; const have = keys.reduce((a, k) => a + (charges[k] ?? 0), 0);
+  if (have < amount) return false;
+  let left = amount; for (const k of keys) { const take = Math.min(left, charges[k] ?? 0); charges[k] = (charges[k] ?? 0) - take; left -= take; if (!left) break; }
+  return true;
+}
+/** Daylight (time of day 0–24000, where 0 is sunrise): solar panels work till dusk. */
+export const daylight = (time) => { const t = ((time % 24000) + 24000) % 24000; return t < 12500 || t > 23500; };
+/** A quarry's next block: its chunk dug from just under it down, row by row; → the spot, or null when done. */
+export function nextDig(at, step, minY) {
+  const cx = Math.floor(at.x / 16) * 16; const cz = Math.floor(at.z / 16) * 16; const perLayer = 256;
+  const layer = Math.floor(step / perLayer); const y = at.y - 1 - layer; if (y < minY) return null;
+  const i = step % perLayer; return { x: cx + (i % 16), y, z: cz + Math.floor(i / 16) };
+}

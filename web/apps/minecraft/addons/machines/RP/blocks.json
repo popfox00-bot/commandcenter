@@ -5,5 +5,23 @@
   },
   "machines:generator": {
     "sound": "metal"
+  },
+  "machines:battery": {
+    "sound": "metal"
+  },
+  "machines:solar_panel": {
+    "sound": "metal"
+  },
+  "machines:power_cable": {
+    "sound": "metal"
+  },
+  "machines:auto_smelter": {
+    "sound": "metal"
+  },
+  "machines:quarry": {
+    "sound": "metal"
+  },
+  "machines:mob_collector": {
+    "sound": "metal"
   }
 }

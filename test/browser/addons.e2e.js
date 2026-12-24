@@ -107,10 +107,10 @@ test('Behavior Packs: the Machines card; its .mcaddon has both packs (the printe
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto(`${origin}${BASE}#/mcbehavior`);
   const card = page.getByRole('region', { name: 'Machines' });
-  await card.waitFor(); await card.getByText('How to use').click(); await card.getByText(/only a Generator directly against the printer/).waitFor();
+  await card.waitFor(); await card.getByText('How to use').click(); await card.getByText(/only works with a Battery against it/).waitFor();
   const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download \.mcaddon/ }).click(); const file = await dl;
   assert.equal(file.suggestedFilename(), 'Machines.mcaddon');
   const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
-  for (const need of ['Machines BP/manifest.json', 'Machines RP/manifest.json', 'Machines BP/scripts/main.js', 'Machines BP/blocks/3d_printer.json', 'Machines BP/blocks/generator.json', 'Machines BP/recipes/raw_material_filament.json']) assert.ok(names.includes(need), need);
+  for (const need of ['Machines BP/manifest.json', 'Machines RP/manifest.json', 'Machines BP/scripts/main.js', 'Machines BP/blocks/3d_printer.json', 'Machines BP/blocks/generator.json', 'Machines BP/recipes/raw_material_filament.json', 'Machines BP/blocks/battery.json', 'Machines BP/blocks/quarry.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []); await context.close();
 });

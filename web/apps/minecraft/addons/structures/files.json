@@ -1,18 +1,21 @@
 {
   "name": "Structures",
   "file": "Structures.mcaddon",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minGame": "1.26.50",
   "items": [
-    "structs:builders_wand"
+    "structs:builders_wand",
+    "structs:blueprint"
   ],
   "names": {
-    "structs:builders_wand": "Builder's Wand"
+    "structs:builders_wand": "Builder's Wand",
+    "structs:blueprint": "Blueprint"
   },
   "recipes": [
     "builders_wand"
   ],
   "files": [
+    "BP/items/blueprint.json",
     "BP/items/builders_wand.json",
     "BP/manifest.json",
     "BP/pack_icon.png",
@@ -25,6 +28,7 @@
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
     "RP/textures/item_texture.json",
+    "RP/textures/items/blueprint.png",
     "RP/textures/items/builders_wand.png"
   ]
 }

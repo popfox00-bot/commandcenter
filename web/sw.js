@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "53f72ad81126",
+  "version": "9d62c0de337a",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1043,7 +1043,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/BP/items/vibranium_shovel.json": "3714d851f272",
     "apps/minecraft/addons/enderite/BP/items/vibranium_sword.json": "46d528948b4c",
     "apps/minecraft/addons/enderite/BP/loot_tables/empty.json": "af73bfdbddd3",
-    "apps/minecraft/addons/enderite/BP/manifest.json": "5e261026ff86",
+    "apps/minecraft/addons/enderite/BP/manifest.json": "5b9744e24be2",
     "apps/minecraft/addons/enderite/BP/pack_icon.png": "23b4afaa238a",
     "apps/minecraft/addons/enderite/BP/recipes/doom_axe.json": "ccf200ecbef6",
     "apps/minecraft/addons/enderite/BP/recipes/doom_boots.json": "35f3e539e7df",
@@ -1102,7 +1102,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/RP/attachables/vibranium_helmet.json": "16da668a76c3",
     "apps/minecraft/addons/enderite/RP/attachables/vibranium_leggings.json": "ac61dff941ae",
     "apps/minecraft/addons/enderite/RP/blocks.json": "4d779921dfd3",
-    "apps/minecraft/addons/enderite/RP/manifest.json": "26069ff95380",
+    "apps/minecraft/addons/enderite/RP/manifest.json": "e17e625fa034",
     "apps/minecraft/addons/enderite/RP/pack_icon.png": "23b4afaa238a",
     "apps/minecraft/addons/enderite/RP/texts/en_US.lang": "8d01f3243a1d",
     "apps/minecraft/addons/enderite/RP/texts/languages.json": "f2986903ad07",
@@ -1161,7 +1161,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/RP/textures/ui/enderite_armor_half_enderite.png": "2f5194017590",
     "apps/minecraft/addons/enderite/RP/textures/ui/enderite_armor_half_vibranium.png": "91a4b302ecc0",
     "apps/minecraft/addons/enderite/RP/ui/hud_screen.json": "01d2e3025450",
-    "apps/minecraft/addons/enderite/files.json": "ffb89ccd34f7",
+    "apps/minecraft/addons/enderite/files.json": "d54dca41bb69",
     "apps/minecraft/addons/ore-finder/BP/items/blaze_spawner_locator.json": "7434f9d93811",
     "apps/minecraft/addons/ore-finder/BP/items/cave_spider_spawner_locator.json": "205a2771e646",
     "apps/minecraft/addons/ore-finder/BP/items/coal_finder.json": "df39e38eb39a",

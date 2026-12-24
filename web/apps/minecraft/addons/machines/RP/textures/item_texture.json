@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "machines",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "machines_raw_material_filament": {
+      "textures": "textures/items/raw_material_filament"
+    }
+  }
+}

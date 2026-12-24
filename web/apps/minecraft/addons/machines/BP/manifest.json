@@ -1,0 +1,63 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Machines v1.0.0",
+    "description": "The 3D Printer (copies an item from Raw Material Filament) and the Generator that powers it. v1.0.0 (Command Center). Changes: 1.0.0: first release: the 3D Printer, Raw Material Filament, and the Generator that powers it.",
+    "uuid": "4c9e1a7b-3f2d-4e8a-b6c1-9d5f0a3e7b81",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7e3b5d9f-1c4a-4b2e-8f6d-2a9c7e1b5d02",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "a1d7f3c9-5e2b-4c8d-9a4f-6b0e3d7c1a93",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "c6e2a8f4-9b1d-4f3c-a7e5-3d8b1f6c2e04",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Command Center"
+    ]
+  }
+}

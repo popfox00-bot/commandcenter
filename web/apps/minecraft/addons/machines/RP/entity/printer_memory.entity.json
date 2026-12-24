@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "machines:printer_memory",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/generator"
+      },
+      "geometry": {
+        "default": "geometry.machines.nothing"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

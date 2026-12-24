@@ -3231,6 +3231,13 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
+- **Machines** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
+  3D Printer takes Raw Material Filament (16 from a coal block in eight string) and an original (one of the item, kept
+  whole in a hidden one-slot container high above the printer, so copies are exact), and with a Generator (iron and
+  redstone blocks round a nether star, as TNT is laid out) against one of its six faces prints copies for filament by
+  rarity (`filamentFor`: 1 for common building blocks to 576 for a netherite block). Never printed (`cantPrint`): gear
+  (anything with durability, by kind or component), enchanted things, nether stars, enchanted golden apples,
+  enchanted books, beacons, the dragon egg, elytra, shulker boxes and bundles. Tested in `test/machines-pack.test.js`.
 - **Structures** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
   the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
   a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design

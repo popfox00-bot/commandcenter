@@ -165,6 +165,30 @@ export const ADDONS = [
       'Works alongside the other packs.',
     ],
   },
+  {
+    dir: 'machines', folder: 'Machines',
+    title: 'Machines',
+    blurb: 'The 3D Printer: give it one of something and Raw Material Filament, power it with a Generator, and it prints copies (rarer things take more filament).',
+    icons: [['raw_material_filament', 'Raw Material Filament']],
+    recipes: [
+      ['Raw Material Filament', 'a block of coal surrounded by eight string: 16'],
+      ['Generator', 'a nether star in the middle, blocks of iron in the corners, blocks of redstone at the sides (as TNT is laid out)'],
+      ['3D Printer', 'iron ingots down both sides, glass at the top middle, a dispenser in the middle, redstone at the bottom middle'],
+    ],
+    howTo: [
+      'Filament: use the printer holding Raw Material Filament to load it (up to 1024).',
+      'The original: use the printer holding what you want copied: it keeps one as the original (you need one to copy it). Use it with an empty hand to print, or to take the original back.',
+      'Power: only a Generator directly against the printer (above, below or any side) powers it; redstone doesn\'t.',
+      'Printing: 1, 8 or a stack at a time, copies coming out on top. Each copy takes filament by how rare the item is: dirt, stone, wood and the like 1; most things 2; iron 4, gold 6, emeralds 12, diamonds 16, netherite 64, blocks of them nine times that, totems 128, and so on.',
+      'Can\'t be printed: nether stars, enchanted golden apples, enchanted books, beacons, the dragon egg, elytra, any armor, tool, weapon or other gear (anything that wears out), anything enchanted, and shulker boxes and bundles (they\'d copy what\'s inside).',
+      'Break a printer and its original and filament drop.',
+    ],
+    install: [
+      'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
+      'In a world\'s Behavior Packs add "Machines v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
+      'Works alongside the other packs.',
+    ],
+  },
 ];
 
 /** The add-on's files, zipped as a .mcaddon (its two packs as folders). → { blob, name, info }. */

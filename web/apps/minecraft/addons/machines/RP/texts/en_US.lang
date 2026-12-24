@@ -1,0 +1,4 @@
+pack.name=Machines
+tile.machines:3d_printer.name=3D Printer
+tile.machines:generator.name=Generator
+entity.machines:printer_memory.name=Printer Memory

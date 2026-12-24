@@ -38,7 +38,10 @@ test('every tier: all five tools and four armor pieces, each with an icon, and a
     for (const piece of ARMOR) {
       const a = read(`RP/attachables/${t.id}_${piece}.json`)['minecraft:attachable'].description;
       assert.equal(a.identifier, gear(t.id, piece));
-      assert.ok(info.files.includes(`RP/${a.textures.default}.png`), a.textures.default);
+      // (The game's own iron armor, tinted by the tier's render controller: vanilla's shape, nothing copied.)
+      assert.equal(a.textures.default, `textures/models/armor/iron_${piece === 'leggings' ? 2 : 1}`);
+      const rc = read('RP/render_controllers/enderite_armor.render_controllers.json').render_controllers[a.render_controllers[0]];
+      assert.ok(rc.overlay_color.a > 0, `${t.id}: tinted`);
     }
   }
   for (const extra of [DOOM_CAPE, ARMORED_ELYTRA, DOOM_BOW, id('enderite_nugget'), id('latverian_ingot'), id('raw_vibranium')]) assert.ok(info.items.includes(extra), extra);
@@ -81,6 +84,14 @@ test('ores: Enderite in the End\'s stone (coal\'s frequency, iron\'s vein size);
   const vf = read('BP/features/vibranium_ore_feature.json')['minecraft:ore_feature']; const vr = read('BP/feature_rules/vibranium_ore_rule.json')['minecraft:feature_rules'];
   assert.deepEqual([vf.replace_rules[0].may_replace, vr.conditions.placement_pass], [['minecraft:amethyst_block'], 'final_pass']);
   assert.equal(read('BP/blocks/vibranium_ore.json')['minecraft:block'].components['minecraft:light_emission'] > 0, true, 'it glows');
+  // (The ores show the game's own stone under their flecks, so they blend in as coal does in stone.)
+  for (const [ore, stone] of [['enderite_ore', 'end_stone'], ['vibranium_ore', 'amethyst_block']]) {
+    const c = read(`BP/blocks/${ore}.json`)['minecraft:block'].components;
+    assert.equal(c['minecraft:material_instances']['*'].texture, stone); assert.equal(c['minecraft:material_instances'].flecks.render_method, 'alpha_test');
+    assert.equal(c['minecraft:geometry'], 'geometry.enderite.ore');
+  }
+  const geo = read('RP/models/blocks/enderite_ore.geo.json')['minecraft:geometry'][0];
+  assert.equal(geo.description.identifier, 'geometry.enderite.ore'); assert.equal(geo.bones[0].cubes[1].uv.up.material_instance, 'flecks');
   // (Every block as Mojang writes its own, with nothing that needs an experiment: item_specific_speeds does, and the
   // game then drops the block and the ore features placing it.)
   for (const f of info.files.filter((x) => x.startsWith('BP/blocks/'))) {
@@ -90,11 +101,16 @@ test('ores: Enderite in the End\'s stone (coal\'s frequency, iron\'s vein size);
   }
 });
 
-test('the colored armor bar: a HUD layer reading the hidden title, with an icon per tier, full and half', () => {
+test('the colored armor bar: a HUD layer reading the hidden title, the game\'s own icons tinted per tier, beside its armor row', () => {
   const hud = read('RP/ui/hud_screen.json');
   assert.equal(hud.namespace, 'hud');
   const bar = hud.enderite_armor_bar; assert.equal(bar.controls.length, 10 * 3 * 2);
-  for (const t of TIERS) for (const k of ['full', 'half']) assert.ok(info.files.includes(`RP/textures/ui/enderite_armor_${k}_${t.id}.png`));
+  // (The game's own armor icons, tinted per tier, so they cover the vanilla ones exactly.)
+  const tex = new Set(bar.controls.map((c) => Object.values(c)[0].texture)); assert.deepEqual([...tex].sort(), ['textures/ui/armor_full', 'textures/ui/armor_half']);
+  assert.equal(new Set(bar.controls.map((c) => JSON.stringify(Object.values(c)[0].color))).size, 3, 'a color per tier');
+  // (Beside the game's own armor row, at its offset, in each HUD layout.)
+  assert.deepEqual([bar.anchor_from, bar.offset], ['bottom_left', [-1, -40]]);
+  for (const k of ['centered_gui_elements_at_bottom_middle', 'centered_gui_elements_at_bottom_middle_touch', 'not_centered_gui_elements']) assert.ok(hud[k].modifications, k);
   assert.ok(JSON.stringify(hud.hud_title_text).includes('ENDARMOR:'), 'the carrying title is hidden');
 });
 

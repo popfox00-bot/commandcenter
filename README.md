@@ -3255,6 +3255,10 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     Jump Boost II, Regeneration and Speed II at 50 blocks, by itself.
   - **Flight** is steered by script (Bedrock add-ons can't grant creative flight): double-tap jump, steer as you walk,
     jump rises, sneak lowers, sneak on the ground lands.
+  - **Looks:** worn armor uses the game's own iron armor texture, tinted per tier by a render controller
+    (`overlay_color`); the armor bar overlay uses the game's `armor_full`/`armor_half` icons tinted per tier, placed in
+    Mojang's armor-row panels; the ores are two layers (`RP/models/blocks/enderite_ore.geo.json`): the game's own end
+    stone or amethyst texture and the flecks just over it. No Mojang art is copied into the pack.
   - Ore features use Mojang's `replace_rules` layout, and blocks are written as Mojang's own (pickaxe blocks by the
     `minecraft:is_pickaxe_item_destructible` tag): nothing that needs an experiment, or the game drops the file.
   - Tested in Node against the stand-in script API (`test/enderite-pack.test.js`); first tried in game in 4.70 (ore generation fixed).

@@ -63,7 +63,7 @@ test('Behavior Packs: the Enderite, Doom & Vibranium card; its .mcaddon has both
   const file = await dl;
   assert.equal(file.suggestedFilename(), 'Enderite-Doom-and-Vibranium.mcaddon');
   const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
-  for (const need of ['Enderite BP/manifest.json', 'Enderite RP/manifest.json', 'Enderite BP/scripts/main.js', 'Enderite BP/blocks/vibranium_ore.json', 'Enderite BP/feature_rules/enderite_ore_rule.json', 'Enderite RP/attachables/doom_chestplate.json', 'Enderite RP/ui/hud_screen.json', 'Enderite RP/textures/models/armor/vibranium_1.png']) assert.ok(names.includes(need), need);
+  for (const need of ['Enderite BP/manifest.json', 'Enderite RP/manifest.json', 'Enderite BP/scripts/main.js', 'Enderite BP/blocks/vibranium_ore.json', 'Enderite BP/feature_rules/enderite_ore_rule.json', 'Enderite RP/attachables/doom_chestplate.json', 'Enderite RP/ui/hud_screen.json', 'Enderite RP/render_controllers/enderite_armor.render_controllers.json', 'Enderite RP/models/blocks/enderite_ore.geo.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []);
   await context.close();
 });

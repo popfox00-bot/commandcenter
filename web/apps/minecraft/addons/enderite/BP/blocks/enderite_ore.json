@@ -17,11 +17,15 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 9
       },
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.enderite.ore",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_enderite_ore",
+          "texture": "end_stone",
           "render_method": "opaque"
+        },
+        "flecks": {
+          "texture": "enderite_enderite_ore",
+          "render_method": "alpha_test"
         }
       },
       "minecraft:loot": "loot_tables/empty.json",

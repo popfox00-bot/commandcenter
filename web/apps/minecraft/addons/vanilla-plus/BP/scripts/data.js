@@ -51,3 +51,22 @@ export const FEEDER_RANGE = 8; export const FEEDER_CAP = 16;
 
 /** Mobs the net won't take (bosses, hostiles are refused by family too). */
 export const NET_REFUSES = ['minecraft:player', 'minecraft:ender_dragon', 'minecraft:wither', 'minecraft:warden', 'minecraft:elder_guardian'];
+
+// ---------- 1.3.0: quick stack, the experience bank, the chunk loader, the Spider King and his spawner pickaxe, the sickle ----------
+/** Containers quick stack fills (sneak and use one with an empty hand). */
+export const STACKABLE_CONTAINERS = ['minecraft:chest', 'minecraft:trapped_chest', 'minecraft:barrel'];
+export const XP_BANK = id('experience_bank');
+/** Experience points one bottle o' enchanting takes from the bank (a thrown bottle gives 3–11, 7 on average). */
+export const XP_PER_BOTTLE = 10;
+export const CHUNK_LOADER = id('chunk_loader');
+/** Bedrock keeps at most 10 ticking areas in a world. */
+export const MAX_LOADERS = 10;
+export const SPAWNER_PICKAXE = id('spawner_pickaxe'); export const CAPTURED_SPAWNER = id('captured_spawner');
+export const SICKLE = id('sickle');
+export const SPIDER_KING = id('spider_king');
+/**
+ * The Spider King's rune, laid on the ground and woken by a cobweb placed in its middle: diamond blocks at the
+ * corners, redstone dust in a ring round the middle, string (tripwire) round that.
+ */
+export const RUNE = ['D.S.D', '.SRS.', 'SRCRS', '.SRS.', 'D.S.D'];
+export const RUNE_KEY = { D: 'minecraft:diamond_block', S: 'minecraft:trip_wire', R: 'minecraft:redstone_wire', C: 'minecraft:web' };

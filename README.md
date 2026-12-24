@@ -3231,7 +3231,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Vanilla Plus** (pack 1.2.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.3.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,
@@ -3242,7 +3242,12 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   Waystones (a menu, 1–5 levels), Elevator blocks (jump up, sneak down), a coordinates line while holding a compass
   (and the time with a clock), armor swap with an armor stand (sneak, empty hand), the Animal Feeder (breeds two adults
   that eat what it holds, up to 16), and the Mob Net (the whole creature kept in a structure); full-bright with the Full-Bright Lens (a remembered
-  toggle; night vision kept above 15 s so it never flickers). Tested in
+  toggle; night vision kept above 15 s so it never flickers).
+  1.3.0: quick stack (sneak-use a chest or barrel), the Experience Bank (a per-player account in points on the game's
+  curve; fills glass bottles, 10 points each), the Chunk Loader (a `/tickingarea` per chunk, 10 at most; its border
+  traced in particles for 5 s), the Sickle (5 × 5 ripe crops), and the Spider King (summoned by a 5 × 5 rune of
+  diamond blocks, redstone and string woken by a cobweb; the game's spider model and cave spider coat at 2.6×, a boss
+  bar, poison, broods, webs) who drops the Spawner Pickaxe (a spawner lifted whole through the structure API). Tested in
   `test/vanilla-plus-pack.test.js` against the stand-in API.
 - **Superheroes** (pack 2.0.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
   over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume

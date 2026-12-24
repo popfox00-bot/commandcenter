@@ -3,11 +3,13 @@
 // Vein miner (sneak to take a whole ore vein or tree), auto-replant and right-click harvest, tool swap when a tool
 // breaks, the building wand, hammers and excavators (3 × 3), the magnet ring, a death chest with a waypoint, a
 // backpack opened from your hand (a menu; its contents kept whole), waystones, elevator blocks, a coordinates line while holding a compass (and the
-// time with a clock), swapping armor with an armor stand, the animal feeder, and the mob net.
+// time with a clock), swapping armor with an armor stand, the animal feeder, the mob net, full-bright, quick stack,
+// the experience bank, the chunk loader, the crop sickle, and the Spider King (summoned by a rune) with his spawner
+// pickaxe.
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
-import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
-import { itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
+import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, STACKABLE_CONTAINERS, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
+import { xpForLevel, levelForXp, chunkOf, chunkOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const eq = (p) => p.getComponent('minecraft:equippable');
@@ -63,6 +65,8 @@ world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPer
   // Auto-replant: a ripe crop harvested is planted again from what it dropped.
   const crop = ripe(type, (s) => { try { return perm.getState(s); } catch { return undefined; } });
   if (crop) system.runTimeout(() => replant(dim, at, type, crop), 1);
+  // The sickle: every ripe crop in the 5 × 5 round it harvested and replanted too.
+  if (crop && tid === SICKLE) put(p, EquipmentSlot.Mainhand, reap(p, dim, at, tool));
 });
 
 /** Plant `type` again at `at`, taking one seed from the drops lying there (or the nearest player's pockets). */
@@ -90,8 +94,22 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   if (!crop) return;
   ev.cancel = true;
   const dim = block.dimension; const at = { x: block.location.x, y: block.location.y, z: block.location.z };
+  if (itemStack?.typeId === SICKLE) { system.run(() => { destroy(dim, at); system.runTimeout(() => replant(dim, at, type, crop), 1); put(p, EquipmentSlot.Mainhand, reap(p, dim, at, itemStack)); }); return; }
   system.run(() => { destroy(dim, at); system.runTimeout(() => replant(dim, at, type, crop), 1); try { p.playSound('item.bone_meal.use'); } catch { /* left */ } });
 });
+
+/** The sickle's sweep: ripe crops in the 5 × 5 round `at` (its own row) harvested and replanted; → the sickle, worn. */
+function reap(p, dim, at, tool) {
+  let t = tool;
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+    if (!dx && !dz) continue;
+    const q = { x: at.x + dx, y: at.y, z: at.z + dz }; let b; try { b = dim.getBlock(q); } catch { continue; }
+    const type = b?.typeId; const c = ripe(type, (s) => { try { return b.permutation.getState(s); } catch { return undefined; } });
+    if (!c) continue;
+    destroy(dim, q); system.runTimeout(() => replant(dim, q, type, c), 1); t = wear(p, t, 1); if (!t) break;
+  }
+  return t;
+}
 
 // ---------- tool swap: a tool breaking brings up the next of its kind from your inventory ----------
 
@@ -461,5 +479,174 @@ system.runInterval(() => {
     try { if ((p.getEffect('night_vision')?.duration ?? 0) < 300) p.addEffect('night_vision', 400, { showParticles: false }); } catch { /* left */ }
   }
 }, 20);
+
+// ---------- quick stack: sneak and use a chest or barrel with an empty hand: in goes all you carry of what's in it ----------
+
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  const { player: p, block } = ev;
+  if (!STACKABLE_CONTAINERS.includes(block?.typeId) || !p.isSneaking || ev.itemStack || !ev.isFirstEvent) return;
+  ev.cancel = true;
+  system.run(() => {
+    let box; try { box = block.getComponent('minecraft:inventory').container; } catch { return; }
+    const mine = inv(p); if (!box || !mine) return;
+    const have = []; for (let i = 0; i < box.size; i++) have.push(box.getItem(i));
+    const kinds = kindsIn(have); let moved = 0; let full = false;
+    for (let i = 9; i < mine.size; i++) { const it = mine.getItem(i); if (!it || !kinds.has(it.typeId)) continue; const before = it.amount; const left = moveInto(mine, i, box, box.size); moved += before - left; if (left) full = true; }
+    say(p, moved ? `§7Quick stack: ${moved} item${moved === 1 ? '' : 's'} put away${full ? ' (it\'s full)' : ''}` : '§7Nothing you carry matches what\'s in it (your hotbar is left alone)');
+    if (moved) { try { p.playSound('random.pop'); } catch { /* left */ } }
+  });
+});
+
+// ---------- the experience bank: put levels in, take them out, fill bottles o' enchanting (your account, any bank) ----------
+
+const BANKED = K('xp');
+const banked = (p) => Number(p.getDynamicProperty(BANKED) ?? 0);
+const total = (p) => { try { return p.getTotalXp(); } catch { return xpForLevel(p.level ?? 0); } };
+const setTotal = (p, pts) => { try { p.resetLevel(); if (pts > 0) p.addExperience(pts); } catch { /* left */ } };
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== XP_BANK || !ev.isFirstEvent) return;
+  ev.cancel = true; const p = ev.player;
+  system.run(() => bankMenu(p));
+});
+function bankMenu(p) {
+  const has = banked(p); const mine = total(p); const lv = levelForXp(mine);
+  const form = new ActionFormData().title('Experience Bank').body(`Banked: ${has} points (${levelForXp(has)} levels' worth from nothing)\nYou: level ${lv} (${mine} points)`);
+  const acts = [
+    ['Put in all your levels', () => { p.setDynamicProperty(BANKED, has + mine); setTotal(p, 0); }],
+    ['Put in 10 levels', () => { const keep = xpForLevel(Math.max(0, lv - 10)); p.setDynamicProperty(BANKED, has + (mine - keep)); setTotal(p, keep); }],
+    ['Take out 10 levels', () => { const want = Math.min(has, xpForLevel(lv + 10) - mine); p.setDynamicProperty(BANKED, has - want); setTotal(p, mine + want); }],
+    ['Take out everything', () => { p.setDynamicProperty(BANKED, 0); setTotal(p, mine + has); }],
+    [`Fill bottles (${XP_PER_BOTTLE} points each, from your empty glass bottles)`, () => fillBottles(p)],
+  ];
+  for (const [label] of acts) form.button(label);
+  form.show(p).then((r) => {
+    if (r.canceled || r.selection == null) return;
+    acts[r.selection][1](); try { p.playSound('random.orb'); } catch { /* left */ }
+    bankMenu(p);
+  }).catch(() => {});
+}
+function fillBottles(p) {
+  const c = inv(p); if (!c) return; let made = 0; let has = banked(p);
+  for (let i = 0; i < c.size && has >= XP_PER_BOTTLE; i++) {
+    const it = c.getItem(i); if (it?.typeId !== 'minecraft:glass_bottle') continue;
+    const n = Math.min(it.amount, Math.floor(has / XP_PER_BOTTLE)); has -= n * XP_PER_BOTTLE; made += n;
+    if (n === it.amount) c.setItem(i, undefined); else { it.amount -= n; c.setItem(i, it); }
+    let left = n; while (left > 0) { const k = Math.min(64, left); const rest = c.addItem(new ItemStack('minecraft:experience_bottle', k)); if (rest) p.dimension.spawnItem(rest, p.location); left -= k; }
+  }
+  p.setDynamicProperty(BANKED, has);
+  say(p, made ? `§7Filled ${made} bottle${made === 1 ? '' : 's'}` : '§7Needs empty glass bottles, and at least 10 points banked');
+}
+
+// ---------- the chunk loader: keeps its chunk running (a ticking area); its border lit up when placed or used ----------
+
+const LOADERS = K('loaders');
+const areaName = (dim, c) => `vplus_cl_${dim.id.split(':').pop()}_${c.x0}_${c.z0}`;
+const outlines = []; // { dim, points, until }
+function showChunk(dim, at) {
+  const c = chunkOf(at.x, at.z);
+  outlines.push({ dim, points: chunkOutline(c, [at.y, at.y + 4, at.y + 8]), until: system.currentTick + 100 });
+}
+system.runInterval(() => {
+  for (let i = outlines.length - 1; i >= 0; i--) {
+    const o = outlines[i];
+    if (o.until < system.currentTick) { outlines.splice(i, 1); continue; }
+    for (const q of o.points) { try { o.dim.spawnParticle('minecraft:endrod', q); } catch { /* unloaded */ } }
+  }
+}, 10);
+world.afterEvents.playerPlaceBlock.subscribe(({ player: p, block }) => {
+  if (block.typeId !== CHUNK_LOADER) return;
+  const dim = block.dimension; const at = { x: block.location.x, y: block.location.y, z: block.location.z }; const c = chunkOf(at.x, at.z);
+  const list = readJSON(LOADERS, []); const name = areaName(dim, c);
+  if (!list.includes(name)) {
+    if (list.length >= MAX_LOADERS) { say(p, `§cThe game allows ${MAX_LOADERS} loaded areas: this one won't load (break another loader first)`); showChunk(dim, at); return; }
+    let ok = false; try { ok = (dim.runCommand(`tickingarea add ${c.x0} ${dim.heightRange?.min ?? -64} ${c.z0} ${c.x1} ${(dim.heightRange?.max ?? 320) - 1} ${c.z1} ${name}`)?.successCount ?? 0) > 0; } catch { ok = false; }
+    if (!ok) { say(p, '§cCouldn\'t keep this chunk loaded'); showChunk(dim, at); return; }
+    list.push(name); writeJSON(LOADERS, list);
+  }
+  say(p, `§aChunk kept loaded: ${c.x0}, ${c.z0} to ${c.x1}, ${c.z1} (${list.length}/${MAX_LOADERS})`); showChunk(dim, at);
+});
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== CHUNK_LOADER || !ev.isFirstEvent) return;
+  ev.cancel = true; const dim = ev.block.dimension; const at = { x: ev.block.location.x, y: ev.block.location.y, z: ev.block.location.z };
+  system.run(() => showChunk(dim, at));
+});
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => {
+  if (brokenBlockPermutation?.type?.id !== CHUNK_LOADER) return;
+  const dim = block.dimension; const c = chunkOf(block.location.x, block.location.z); const name = areaName(dim, c);
+  try { dim.runCommand(`tickingarea remove ${name}`); } catch { /* gone */ }
+  writeJSON(LOADERS, readJSON(LOADERS, []).filter((n) => n !== name));
+});
+
+// ---------- the spawner pickaxe: mine a monster spawner and keep it (its mob too), then set it down elsewhere ----------
+
+world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+  const { player: p, block, itemStack } = ev;
+  if (itemStack?.typeId !== SPAWNER_PICKAXE || block?.typeId !== 'minecraft:mob_spawner') return;
+  ev.cancel = true;
+  const dim = block.dimension; const at = { x: block.location.x, y: block.location.y, z: block.location.z };
+  system.run(() => {
+    const name = `${NS}:spawner_${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+    try { world.structureManager.createFromWorld(name, dim, at, at, { includeBlocks: true, includeEntities: false, saveMode: StructureSaveMode.World }); } catch { say(p, '§cCouldn\'t lift this spawner'); return; }
+    try { dim.getBlock(at).setType('minecraft:air'); } catch { return; }
+    const item = new ItemStack(CAPTURED_SPAWNER); item.setDynamicProperty(K('spawner'), name); item.setLore(['§7A monster spawner, its mob and all', '§8Use it on a block to set it down']);
+    const left = inv(p)?.addItem(item); if (left) dim.spawnItem(left, at);
+    put(p, EquipmentSlot.Mainhand, wear(p, get(p, EquipmentSlot.Mainhand), 1));
+    try { p.playSound('random.anvil_use'); } catch { /* left */ }
+  });
+});
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  const it = ev.itemStack; if (it?.typeId !== CAPTURED_SPAWNER || !ev.isFirstEvent) return;
+  ev.cancel = true;
+  const p = ev.player; const dim = ev.block.dimension; const n = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] }[ev.blockFace] ?? [0, 1, 0];
+  const at = { x: ev.block.location.x + n[0], y: ev.block.location.y + n[1], z: ev.block.location.z + n[2] };
+  system.run(() => {
+    if (typeAtIn(dim)(at.x, at.y, at.z) !== 'minecraft:air') { say(p, '§7No room there'); return; }
+    const name = it.getDynamicProperty(K('spawner'));
+    try { world.structureManager.place(name, dim, at, { includeBlocks: true, includeEntities: false }); world.structureManager.delete(name); } catch { say(p, '§cCouldn\'t set it down here'); return; }
+    put(p, EquipmentSlot.Mainhand, undefined); try { p.playSound('random.anvil_land'); } catch { /* left */ }
+  });
+});
+
+// ---------- the Spider King: lay his rune and wake it with a cobweb; he drops the spawner pickaxe ----------
+
+world.afterEvents.playerPlaceBlock.subscribe(({ player: p, block }) => {
+  if (block.typeId !== 'minecraft:web') return;
+  const dim = block.dimension; const center = { x: block.location.x, y: block.location.y, z: block.location.z };
+  const rune = runeAt(center, typeAtIn(dim)); if (!rune.ok) return;
+  for (const q of rune.blocks) { try { dim.getBlock(q).setType('minecraft:air'); } catch { /* left */ } }
+  try { dim.playSound('mob.wither.spawn', center); } catch { /* left */ }
+  for (const q of rune.blocks) { try { dim.spawnParticle('minecraft:dragon_breath_trail', { x: q.x + 0.5, y: q.y + 0.5, z: q.z + 0.5 }); } catch { /* left */ } }
+  say(p, '§4The Spider King wakes…');
+  system.runTimeout(() => {
+    try { const king = dim.spawnEntity(SPIDER_KING, { x: center.x + 0.5, y: center.y, z: center.z + 0.5 }); king.nameTag = 'Spider King'; } catch { /* unloaded */ }
+  }, 40);
+});
+const kingsIn = (dim) => { try { return dim.getEntities({ type: SPIDER_KING }); } catch { return []; } };
+system.runInterval(() => {
+  for (const id of ['minecraft:overworld', 'minecraft:nether', 'minecraft:the_end']) {
+    const dim = world.getDimension(id); if (!dim) continue;
+    for (const king of kingsIn(dim)) {
+      // His brood: cave spiders, while fewer than six are about.
+      let brood = 0; try { brood = dim.getEntities({ location: king.location, maxDistance: 16, type: 'minecraft:cave_spider' }).length; } catch { /* none */ }
+      if (brood < 6 && system.currentTick % 120 === 0) for (let k = 0; k < 2; k++) { try { dim.spawnEntity('minecraft:cave_spider', { x: king.location.x + (k ? 2 : -2), y: king.location.y, z: king.location.z + 1 }); } catch { /* left */ } }
+      // His web: the nearest player within 16 caught in a cobweb (gone again after 5 seconds).
+      let target = null; try { target = dim.getPlayers({ location: king.location, maxDistance: 16, closest: 1 })[0]; } catch { /* none */ }
+      if (target && system.currentTick % 80 === 0) {
+        const f = floor(target.location);
+        try { const b = dim.getBlock(f); if (b?.typeId === 'minecraft:air') { b.setType('minecraft:web'); system.runTimeout(() => { try { if (dim.getBlock(f)?.typeId === 'minecraft:web') dim.getBlock(f).setType('minecraft:air'); } catch { /* left */ } }, 100); } } catch { /* left */ }
+      }
+    }
+  }
+}, 40);
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: king, hitEntity: e }) => {
+  if (king?.typeId !== SPIDER_KING) return;
+  try { e.addEffect('poison', 100, { amplifier: 1 }); e.addEffect('slowness', 60, { amplifier: 1 }); } catch { /* gone */ }
+});
+world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
+  if (e?.typeId !== SPIDER_KING) return;
+  const at = e.location; const dim = e.dimension;
+  for (const [t, n] of [[SPAWNER_PICKAXE, 1], ['minecraft:string', 32], ['minecraft:spider_eye', 8], ['minecraft:diamond', 4]]) { try { dim.spawnItem(new ItemStack(t, n), at); } catch { /* left */ } }
+  for (const p of dim.getPlayers?.({ location: at, maxDistance: 48 }) ?? []) say(p, '§6The Spider King has fallen: he dropped the Spawner Pickaxe');
+});
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { held.delete(playerId); hasMagnet.delete(playerId); deathMarks.delete(playerId); });

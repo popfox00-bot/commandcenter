@@ -1,5 +1,8 @@
 pack.name=Vanilla Plus
 tile.vplus:waystone.name=Waystone
 tile.vplus:elevator.name=Elevator
+tile.vplus:experience_bank.name=Experience Bank
+tile.vplus:chunk_loader.name=Chunk Loader
 tile.vplus:animal_feeder.name=Animal Feeder
 entity.vplus:backpack_entity.name=Backpack
+entity.vplus:spider_king.name=Spider King

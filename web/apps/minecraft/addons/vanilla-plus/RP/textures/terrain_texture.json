@@ -18,6 +18,15 @@
     },
     "vplus_feeder_top": {
       "textures": "textures/blocks/feeder_top"
+    },
+    "vplus_xp_bank_side": {
+      "textures": "textures/blocks/xp_bank_side"
+    },
+    "vplus_xp_bank_top": {
+      "textures": "textures/blocks/xp_bank_top"
+    },
+    "vplus_chunk_loader": {
+      "textures": "textures/blocks/chunk_loader"
     }
   }
 }

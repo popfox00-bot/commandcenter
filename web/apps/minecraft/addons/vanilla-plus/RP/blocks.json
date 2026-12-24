@@ -1,5 +1,11 @@
 {
   "format_version": "1.21.60",
+  "vplus:experience_bank": {
+    "sound": "metal"
+  },
+  "vplus:chunk_loader": {
+    "sound": "stone"
+  },
   "vplus:waystone": {
     "sound": "stone"
   },

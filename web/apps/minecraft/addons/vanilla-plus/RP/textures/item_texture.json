@@ -35,6 +35,15 @@
     "vplus_full_bright_lens": {
       "textures": "textures/items/full_bright_lens"
     },
+    "vplus_sickle": {
+      "textures": "textures/items/sickle"
+    },
+    "vplus_spawner_pickaxe": {
+      "textures": "textures/items/spawner_pickaxe"
+    },
+    "vplus_captured_spawner": {
+      "textures": "textures/items/captured_spawner"
+    },
     "vplus_mob_net": {
       "textures": "textures/items/mob_net"
     }

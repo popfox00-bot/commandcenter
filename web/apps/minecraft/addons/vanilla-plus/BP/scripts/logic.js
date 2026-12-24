@@ -1,5 +1,5 @@
 // Vanilla Plus: the reckoning, apart from the game (plain values in and out, so it's tested in Node).
-import { ORE_EXTRAS, VEIN_CAP, CROPS, WAYSTONE_COST, FEED, FEEDER_CAP } from './data.js';
+import { ORE_EXTRAS, VEIN_CAP, CROPS, WAYSTONE_COST, FEED, FEEDER_CAP, RUNE, RUNE_KEY } from './data.js';
 
 export const isOre = (t) => !!t && (t.endsWith('_ore') || ORE_EXTRAS.includes(t));
 export const isLog = (t) => !!t && (t.endsWith('_log') || t.endsWith('_stem') || t.endsWith('_wood') || t.endsWith('_hyphae')) && !t.includes('stripped');
@@ -95,3 +95,38 @@ export function fitInto(size, amount, slotAt, fits) {
   for (let i = 0; i < size && left > 0; i++) if (!slotAt(i)) { out.push({ slot: i, count: left }); left = 0; }
   return out;
 }
+
+/** Experience points it takes to reach `level` from nothing (the game's curve). */
+export function xpForLevel(level) {
+  const L = Math.max(0, Math.floor(level));
+  if (L <= 16) return L * L + 6 * L;
+  if (L <= 31) return Math.round(2.5 * L * L - 40.5 * L + 360);
+  return Math.round(4.5 * L * L - 162.5 * L + 2220);
+}
+/** The level a total of points reaches. */
+export function levelForXp(points) { let L = 0; while (xpForLevel(L + 1) <= points) L++; return L; }
+
+/** The chunk a block is in: its corners (16 × 16, the dimension's whole height). */
+export function chunkOf(x, z) { const x0 = Math.floor(x / 16) * 16; const z0 = Math.floor(z / 16) * 16; return { x0, z0, x1: x0 + 15, z1: z0 + 15 }; }
+/** Points along a chunk's border, for its outline: the four edges at heights `ys`, and the corner posts between. */
+export function chunkOutline({ x0, z0, x1, z1 }, ys) {
+  const out = []; const top = Math.max(...ys); const bottom = Math.min(...ys);
+  for (const y of ys) for (let t = 0; t <= 16; t++) out.push({ x: x0 + t, y, z: z0 }, { x: x0 + t, y, z: z1 + 1 }, { x: x0, y, z: z0 + t }, { x: x1 + 1, y, z: z0 + t });
+  for (let y = bottom; y <= top; y++) for (const [x, z] of [[x0, z0], [x1 + 1, z0], [x0, z1 + 1], [x1 + 1, z1 + 1]]) out.push({ x, y, z });
+  return out;
+}
+
+/** Whether the Spider King's rune lies round `center` (the cobweb), and its blocks. → { ok, blocks: [{x,y,z}] } */
+export function runeAt(center, typeAt) {
+  const blocks = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const k = RUNE[r][c]; if (k === '.') continue;
+    const at = { x: center.x + c - 2, y: center.y, z: center.z + r - 2 };
+    if (typeAt(at.x, at.y, at.z) !== RUNE_KEY[k]) return { ok: false, blocks: [] };
+    blocks.push(at);
+  }
+  return { ok: true, blocks };
+}
+
+/** How many of an item go where: merged onto matching stacks first. (For quick stack: only kinds the container has.) */
+export const kindsIn = (items) => new Set(items.filter(Boolean).map((i) => i.typeId));

@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "structs:blueprint",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "structs_blueprint",
+      "minecraft:display_name": {
+        "value": "Blueprint"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:allow_off_hand": true
+    }
+  }
+}

@@ -4,15 +4,15 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, WAND } from '../web/apps/minecraft/addons/structures/BP/scripts/data.js';
+import { NS, WAND, BLUEPRINT } from '../web/apps/minecraft/addons/structures/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/structures/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
+const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -49,7 +49,14 @@ const WAND_ART = [
   '.hhh............', 'hhh.............', 'hh..............', '................'];
 const icon = ART.icon(WAND_ART, { a: R({ h: 140, s: 0.75, l: 0.5 }), t: R({ h: 44, s: 0.7, l: 0.52 }), m: R({ h: 30, s: 0.4, l: 0.5 }), h: R({ h: 260, s: 0.2, l: 0.22 }) });
 mkdirSync(join(RP, 'textures', 'items'), { recursive: true }); writeFileSync(join(RP, 'textures', 'items', 'builders_wand.png'), png(icon));
-json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_builders_wand`]: { textures: 'textures/items/builders_wand' } } });
+// The blueprint: a blue sheet with white lines, rolled at the top.
+const PAPER = [
+  '................', '..tttttttttttt..', '..tmmmmmmmmmmt..', '..mmmmmmmmmmmm..', '..mmaaaaaaaamm..', '..mmammmmmamm..', '..mmamaaammamm..', '..mmamammmamm..',
+  '..mmamaaaaamm..', '..mmammmmmamm..', '..mmaaaaaaaamm..', '..mmmmmmmmmmmm..', '..mmmmmmmmmmmm..', '..tmmmmmmmmmmt..', '..tttttttttttt..', '................'].map((r) => r.padEnd(16, '.').slice(0, 16));
+const paper = ART.icon(PAPER, { m: R({ h: 215, s: 0.65, l: 0.42 }), t: R({ h: 215, s: 0.4, l: 0.6 }), a: R({ h: 210, s: 0.2, l: 0.9, spread: 0.3 }) });
+writeFileSync(join(RP, 'textures', 'items', 'blueprint.png'), png(paper));
+json(join(BP, 'items', 'blueprint.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: BLUEPRINT, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_blueprint`, 'minecraft:display_name': { value: 'Blueprint' }, 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true } } });
+json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_builders_wand`]: { textures: 'textures/items/builders_wand' }, [`${NS}_blueprint`]: { textures: 'textures/items/blueprint' } } });
 json(join(BP, 'items', 'builders_wand.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: WAND, menu_category: { category: 'equipment' } }, components: { 'minecraft:icon': `${NS}_builders_wand`, 'minecraft:display_name': { value: "Builder's Wand" }, 'minecraft:max_stack_size': 1, 'minecraft:glint': true, 'minecraft:rarity': 'uncommon' } } });
 json(join(BP, 'recipes', 'builders_wand.json'), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:builders_wand` }, tags: ['crafting_table'], pattern: ['  E', ' G ', 'S  '], key: { E: { item: 'minecraft:emerald' }, G: { item: 'minecraft:gold_ingot' }, S: { item: 'minecraft:stick' } }, result: { item: WAND, count: 1 } } });
 mkdirSync(join(RP, 'texts'), { recursive: true });
@@ -62,5 +69,5 @@ for (const dir of [BP, RP]) {
 }
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Structures', file: 'Structures.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [WAND], names: { [WAND]: "Builder's Wand" }, recipes: ['builders_wand'], files });
+json(join(ROOT, 'files.json'), { name: 'Structures', file: 'Structures.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [WAND, BLUEPRINT], names: { [WAND]: "Builder's Wand", [BLUEPRINT]: 'Blueprint' }, recipes: ['builders_wand'], files });
 console.log(`structures: 1 item, 1 recipe, ${files.length} files`);

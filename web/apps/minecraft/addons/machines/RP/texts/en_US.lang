@@ -1,4 +1,10 @@
 pack.name=Machines
 tile.machines:3d_printer.name=3D Printer
 tile.machines:generator.name=Generator
+tile.machines:battery.name=Battery
+tile.machines:solar_panel.name=Solar Panel
+tile.machines:power_cable.name=Power Cable
+tile.machines:auto_smelter.name=Auto-Smelter
+tile.machines:quarry.name=Quarry
+tile.machines:mob_collector.name=Mob Farm Collector
 entity.machines:printer_memory.name=Printer Memory

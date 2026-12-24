@@ -15,6 +15,36 @@
     },
     "machines_generator": {
       "textures": "textures/blocks/generator"
+    },
+    "machines_battery_side": {
+      "textures": "textures/blocks/battery_side"
+    },
+    "machines_battery_top": {
+      "textures": "textures/blocks/battery_top"
+    },
+    "machines_solar_top": {
+      "textures": "textures/blocks/solar_top"
+    },
+    "machines_solar_side": {
+      "textures": "textures/blocks/solar_side"
+    },
+    "machines_cable": {
+      "textures": "textures/blocks/cable"
+    },
+    "machines_smelter_front": {
+      "textures": "textures/blocks/smelter_front"
+    },
+    "machines_quarry_side": {
+      "textures": "textures/blocks/quarry_side"
+    },
+    "machines_quarry_bottom": {
+      "textures": "textures/blocks/quarry_bottom"
+    },
+    "machines_collector_side": {
+      "textures": "textures/blocks/collector_side"
+    },
+    "machines_collector_top": {
+      "textures": "textures/blocks/collector_top"
     }
   }
 }

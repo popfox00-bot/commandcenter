@@ -18,6 +18,7 @@ export const system = {
   /** A step a tick away runs at once (as the next tick would); a longer delay waits for the ticks. */
   timeouts: [], runTimeout(f, t = 1) { if (t <= 1) f(); else this.timeouts.push({ at: this.currentTick + t, f }); },
   runInterval(f, t) { this.intervals.push({ f, t }); return this.intervals.length; },
+  clearRun(id) { const iv = this.intervals[id - 1]; if (iv) iv.f = () => {}; },
   /** Advance n ticks, running intervals when due. */
   tick(n = 1) { for (let i = 0; i < n; i++) { this.currentTick++; for (const iv of this.intervals) if (this.currentTick % iv.t === 0) iv.f(); const due = this.timeouts.filter((d) => d.at <= this.currentTick); this.timeouts = this.timeouts.filter((d) => d.at > this.currentTick); for (const d of due) d.f(); } },
 };
@@ -30,9 +31,11 @@ export const StructureSaveMode = { World: 'World', Memory: 'Memory' };
 /** Structures: creatures inside a box kept by name, placed back elsewhere (the stand-in's mobs are Players). */
 export const StructureRotation = { None: 'None', Rotate90: 'Rotate90', Rotate180: 'Rotate180', Rotate270: 'Rotate270' };
 export const StructureAnimationMode = { None: 'None', Layers: 'Layers', Blocks: 'Blocks' };
+export const StructureMirrorAxis = { None: 'None', X: 'X', Z: 'Z', XZ: 'XZ' };
 /** A block as a structure keeps it: its kind, its states, and the item that makes it. */
 const ITEM_OF = { 'minecraft:redstone_wire': 'minecraft:redstone', 'minecraft:wheat': 'minecraft:wheat_seeds' };
 const permOf = (type, states = {}) => ({ type: { id: type }, states, getState: (n) => states[n], getItemStack: (n = 1) => (/bedrock|barrier|water|lava/.test(type) ? undefined : new ItemStack(ITEM_OF[type] ?? type, n)) });
+export class BlockPermutation { static resolve(type, states = {}) { return permOf(type, states); } }
 class FakeStructure {
   constructor(size) { this.size = { ...size }; this.blocks = new Map(); this.entities = []; this.isValid = true; }
   getBlockPermutation({ x, y, z }) { const b = this.blocks.get(`${x},${y},${z}`); return b ? permOf(b.type, b.states) : permOf('minecraft:air'); }
@@ -49,7 +52,7 @@ world.structureManager = {
     const inBox = (e) => e.dimension === dim && ['x', 'y', 'z'].every((k) => Math.floor(e.location[k]) >= lo[k] && Math.floor(e.location[k]) <= hi[k]);
     if (opts.includeEntities !== false) st.entities = [...world.players, ...(dim.drops ?? [])].filter(inBox).map((e) => ({ e, off: { x: e.location.x - lo.x, y: e.location.y - lo.y, z: e.location.z - lo.z } }));
     if (opts.includeBlocks !== false) for (let x = lo.x; x <= hi.x; x++) for (let y = lo.y; y <= hi.y; y++) for (let z = lo.z; z <= hi.z; z++) {
-      const t = dim.typeAt(x, y, z); if (t !== 'minecraft:air') st.blocks.set(`${x - lo.x},${y - lo.y},${z - lo.z}`, { type: t, states: dim.states.get(`${x},${y},${z}`) ?? {} });
+      const t = dim.typeAt(x, y, z); if (t === 'minecraft:air') (st.air ??= new Set()).add(`${x - lo.x},${y - lo.y},${z - lo.z}`); else st.blocks.set(`${x - lo.x},${y - lo.y},${z - lo.z}`, { type: t, states: dim.states.get(`${x},${y},${z}`) ?? {} });
     }
     this.saved.set(name, st); return st;
   },
@@ -60,6 +63,8 @@ world.structureManager = {
     const st = this.saved.get(name); if (!st) throw new Error('none');
     this.placed.push({ name, dim, at, opts });
     for (const { e, off } of st.entities) { e.dimension = dim; e.location = { x: at.x + off.x, y: at.y + off.y, z: at.z + off.z }; e.removed = false; if (e.typeId === 'minecraft:item') (dim.drops ??= []).push(e); else if (!world.players.includes(e)) world.players.push(e); }
+    // (Air saved from the world is placed too, as in the game: it clears what's there.)
+    if (opts.includeBlocks !== false) for (const k of st.air ?? []) { const [x, y, z] = k.split(',').map(Number); dim.setBlock(at.x + x, at.y + y, at.z + z, 'minecraft:air'); }
     if (opts.includeBlocks !== false) for (const [k, b] of st.blocks) { const [x, y, z] = k.split(',').map(Number); dim.setBlock(at.x + x, at.y + y, at.z + z, b.type); if (Object.keys(b.states).length) dim.states.set(`${at.x + x},${at.y + y},${at.z + z}`, b.states); }
   },
 };
@@ -70,6 +75,8 @@ export class Thing {
   getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : undefined; }
   remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }
   teleport(at) { this.location = { ...at }; }
+  /** Killed: gone, and its `loot` (items) dropped where it was. */
+  kill() { this.removed = true; this.dead = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); for (const it of this.loot ?? []) this.dimension.spawnItem(it, this.location); return true; }
 }
 /** A container of slots (a chest, a backpack). */
 export class Container {
@@ -105,10 +112,10 @@ export class Dimension {
       typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId),
       hasTag: (t) => (t === 'minecraft:is_pickaxe_item_destructible' && stone) || (t === 'minecraft:is_shovel_item_destructible' && shovel),
       setType: (tt) => { dim.setBlock(x, y, z, tt); states.delete(key); },
-      permutation: { type: { id: typeId }, getState: (n) => states.get(key)?.[n], withState: (n, v) => ({ type: { id: typeId }, states: { ...(states.get(key) ?? {}), [n]: v } }) },
+      permutation: { type: { id: typeId }, getItemStack: (n = 1) => (/air$/.test(typeId) ? undefined : permOf(typeId).getItemStack(n)), getState: (n) => states.get(key)?.[n], withState: (n, v) => ({ type: { id: typeId }, states: { ...(states.get(key) ?? {}), [n]: v } }) },
       setPermutation: (perm) => { dim.setBlock(x, y, z, perm.type.id); if (perm.states) states.set(key, perm.states); },
       getItemStack: (n = 1) => new ItemStack(typeId, n),
-      getComponent: (n) => (n === 'minecraft:inventory' && /chest/.test(typeId) ? { container: ((this.containers ??= new Map()).get(key) ?? (this.containers.set(key, new Container(27)), this.containers.get(key))) } : undefined),
+      getComponent: (n) => (n === 'minecraft:inventory' && /chest|barrel|hopper/.test(typeId) ? { container: ((this.containers ??= new Map()).get(key) ?? (this.containers.set(key, new Container(27)), this.containers.get(key))) } : undefined),
     };
   }
   runCommand(c) { this.commands.push(c); const m = c.match(/^setblock (-?\d+) (-?\d+) (-?\d+) (\S+)/); if (m) this.setBlock(+m[1], +m[2], +m[3], m[4].includes(':') ? m[4] : `minecraft:${m[4]}`); return { successCount: 1 }; }
@@ -118,6 +125,8 @@ export class Dimension {
     d.remove = () => { d.removed = true; this.drops = (this.drops ?? []).filter((x) => x !== d); }; (this.drops ??= []).push(d); return d;
   }
   getBiome() { return { id: this.biome ?? 'minecraft:plains' }; }
+  /** The highest block that isn't air at x, z (of those set). */
+  getTopmostBlock({ x, z }) { let top; for (const [k, t] of this.blocks) { const [bx, by, bz] = k.split(',').map(Number); if (bx === x && bz === z && t !== 'minecraft:air' && (top === undefined || by > top)) top = by; } return top === undefined ? undefined : this.getBlock({ x, y: top, z }); }
   getPlayers({ location, maxDistance = Infinity, closest } = {}) {
     let out = world.players.filter((p) => p instanceof Player && p.dimension === this && (!location || Math.hypot(p.location.x - location.x, p.location.y - location.y, p.location.z - location.z) <= maxDistance));
     if (location) out.sort((a, b) => Math.hypot(a.location.x - location.x, a.location.z - location.z) - Math.hypot(b.location.x - location.x, b.location.z - location.z));

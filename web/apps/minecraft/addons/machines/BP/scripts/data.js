@@ -25,3 +25,61 @@ export const COST = {
 /** Common building stuff: a filament each. */
 export const CHEAP = [/^minecraft:(dirt|grass_block|cobblestone|stone|sand|red_sand|gravel|netherrack|end_stone|deepslate|cobbled_deepslate|andesite|diorite|granite|tuff|calcite|clay_ball|snowball|stick|wheat_seeds|kelp|bamboo|cactus|sugar_cane|string|feather|bone|rotten_flesh|gunpowder)$/, /_(planks|log|wood|leaves|sapling|wool|carpet|terracotta|concrete_powder)$/, /^minecraft:(glass|glass_pane)$/];
 export const MUSIC_DISC = 32; export const HEADS = 32; export const SPAWN_EGG = 48; export const SMITHING_TEMPLATE = 64;
+
+// ---------- 1.1.0: power, and more machines ----------
+export const BATTERY = id('battery'); export const SOLAR = id('solar_panel'); export const CABLE = id('power_cable');
+export const SMELTER = id('auto_smelter'); export const QUARRY = id('quarry'); export const COLLECTOR = id('mob_collector');
+export const MACHINES = [PRINTER, SMELTER, QUARRY, COLLECTOR];
+/** Power a battery holds at most. */
+export const BATTERY_MAX = 20000;
+/** Power from a sunlit solar panel against a battery, every 2 seconds. */
+export const SOLAR_RATE = 4;
+/** Cables followed from a machine to a generator, at most. */
+export const CABLE_REACH = 128;
+/** Power one fuel item gives a battery (by what it's worth in a furnace, ten to an item smelted). */
+export const FUEL = {
+  'minecraft:coal': 80, 'minecraft:charcoal': 80, 'minecraft:coal_block': 800, 'minecraft:blaze_rod': 120, 'minecraft:lava_bucket': 1000,
+  'minecraft:dried_kelp_block': 200, 'minecraft:stick': 5, 'minecraft:bamboo': 2, 'minecraft:scaffolding': 2, 'minecraft:bookshelf': 15, 'minecraft:crafting_table': 15,
+};
+export const FUEL_LIKE = [[/_(log|wood|stem|hyphae)$/, 15], [/^minecraft:stripped_/, 15], [/_planks$/, 15], [/_sapling$/, 5], [/_slab$/, 7], [/_(stairs|fence|fence_gate|trapdoor|door)$/, 15], [/_wool$/, 5], [/_carpet$/, 3]];
+/** What comes back when a fuel is used up. */
+export const FUEL_LEFT = { 'minecraft:lava_bucket': 'minecraft:bucket' };
+/** Power each job takes: a copy (times its filament), an item smelted, a block dug, a mob. */
+export const COST_POWER = { print: 1, smelt: 2, dig: 3, mob: 8 };
+/** The Auto-Smelter's recipes. */
+export const SMELT = {
+  'minecraft:raw_iron': 'minecraft:iron_ingot', 'minecraft:raw_gold': 'minecraft:gold_ingot', 'minecraft:raw_copper': 'minecraft:copper_ingot',
+  'minecraft:iron_ore': 'minecraft:iron_ingot', 'minecraft:deepslate_iron_ore': 'minecraft:iron_ingot', 'minecraft:gold_ore': 'minecraft:gold_ingot', 'minecraft:deepslate_gold_ore': 'minecraft:gold_ingot',
+  'minecraft:copper_ore': 'minecraft:copper_ingot', 'minecraft:deepslate_copper_ore': 'minecraft:copper_ingot', 'minecraft:ancient_debris': 'minecraft:netherite_scrap', 'minecraft:nether_gold_ore': 'minecraft:gold_ingot',
+  'minecraft:diamond_ore': 'minecraft:diamond', 'minecraft:deepslate_diamond_ore': 'minecraft:diamond', 'minecraft:emerald_ore': 'minecraft:emerald', 'minecraft:coal_ore': 'minecraft:coal', 'minecraft:lapis_ore': 'minecraft:lapis_lazuli', 'minecraft:redstone_ore': 'minecraft:redstone', 'minecraft:nether_quartz_ore': 'minecraft:quartz',
+  'minecraft:sand': 'minecraft:glass', 'minecraft:red_sand': 'minecraft:glass', 'minecraft:cobblestone': 'minecraft:stone', 'minecraft:stone': 'minecraft:smooth_stone', 'minecraft:cobbled_deepslate': 'minecraft:deepslate',
+  'minecraft:clay_ball': 'minecraft:brick', 'minecraft:clay': 'minecraft:hardened_clay', 'minecraft:netherrack': 'minecraft:netherbrick', 'minecraft:cactus': 'minecraft:green_dye', 'minecraft:sea_pickle': 'minecraft:lime_dye',
+  'minecraft:kelp': 'minecraft:dried_kelp', 'minecraft:wet_sponge': 'minecraft:sponge', 'minecraft:chorus_fruit': 'minecraft:popped_chorus_fruit', 'minecraft:potato': 'minecraft:baked_potato',
+  'minecraft:beef': 'minecraft:cooked_beef', 'minecraft:porkchop': 'minecraft:cooked_porkchop', 'minecraft:chicken': 'minecraft:cooked_chicken', 'minecraft:mutton': 'minecraft:cooked_mutton', 'minecraft:rabbit': 'minecraft:cooked_rabbit',
+  'minecraft:cod': 'minecraft:cooked_cod', 'minecraft:salmon': 'minecraft:cooked_salmon', 'minecraft:quartz_block': 'minecraft:smooth_quartz', 'minecraft:sandstone': 'minecraft:smooth_sandstone', 'minecraft:red_sandstone': 'minecraft:smooth_red_sandstone',
+  'minecraft:stone_bricks': 'minecraft:cracked_stone_bricks', 'minecraft:basalt': 'minecraft:smooth_basalt',
+};
+export const SMELT_LIKE = [[/_log$|_wood$/, 'minecraft:charcoal']];
+/** Items an Auto-Smelter holds to smelt at once, and items smelted every half second. */
+export const SMELT_HOLD = 256; export const SMELT_RATE = 2;
+/** What the Quarry gets from a block (as a pickaxe would; anything not listed: the block itself). */
+export const DIG_DROP = {
+  'minecraft:stone': ['minecraft:cobblestone', 1], 'minecraft:deepslate': ['minecraft:cobbled_deepslate', 1], 'minecraft:grass_block': ['minecraft:dirt', 1], 'minecraft:mycelium': ['minecraft:dirt', 1], 'minecraft:podzol': ['minecraft:dirt', 1],
+  'minecraft:coal_ore': ['minecraft:coal', 1], 'minecraft:deepslate_coal_ore': ['minecraft:coal', 1], 'minecraft:iron_ore': ['minecraft:raw_iron', 1], 'minecraft:deepslate_iron_ore': ['minecraft:raw_iron', 1],
+  'minecraft:copper_ore': ['minecraft:raw_copper', 3], 'minecraft:deepslate_copper_ore': ['minecraft:raw_copper', 3], 'minecraft:gold_ore': ['minecraft:raw_gold', 1], 'minecraft:deepslate_gold_ore': ['minecraft:raw_gold', 1],
+  'minecraft:redstone_ore': ['minecraft:redstone', 4], 'minecraft:deepslate_redstone_ore': ['minecraft:redstone', 4], 'minecraft:lit_redstone_ore': ['minecraft:redstone', 4], 'minecraft:lit_deepslate_redstone_ore': ['minecraft:redstone', 4],
+  'minecraft:lapis_ore': ['minecraft:lapis_lazuli', 5], 'minecraft:deepslate_lapis_ore': ['minecraft:lapis_lazuli', 5], 'minecraft:diamond_ore': ['minecraft:diamond', 1], 'minecraft:deepslate_diamond_ore': ['minecraft:diamond', 1],
+  'minecraft:emerald_ore': ['minecraft:emerald', 1], 'minecraft:deepslate_emerald_ore': ['minecraft:emerald', 1], 'minecraft:nether_quartz_ore': ['minecraft:quartz', 1], 'minecraft:nether_gold_ore': ['minecraft:gold_nugget', 4],
+  'minecraft:gravel': ['minecraft:gravel', 1], 'minecraft:clay': ['minecraft:clay_ball', 4], 'minecraft:glowstone': ['minecraft:glowstone_dust', 3], 'minecraft:amethyst_cluster': ['minecraft:amethyst_shard', 4],
+};
+/** What the Quarry leaves (it goes round them). */
+export const DIG_SKIP = [/^minecraft:(air|cave_air|void_air|bedrock|barrier|water|flowing_water|lava|flowing_lava|mob_spawner|trial_spawner|vault|end_portal_frame|end_portal|portal|reinforced_deepslate|command_block|structure_block|budding_amethyst)$/, /chest|barrel|shulker_box|hopper|furnace|dispenser|dropper/, /^machines:/];
+/** Blocks dug every half second. */
+export const DIG_RATE = 4;
+/** How far round it the Mob Farm Collector reaches (blocks). */
+export const COLLECT_REACH = 8;
+export const HOSTILE = ['minecraft:zombie', 'minecraft:husk', 'minecraft:drowned', 'minecraft:zombie_villager', 'minecraft:skeleton', 'minecraft:stray', 'minecraft:bogged', 'minecraft:creeper', 'minecraft:spider', 'minecraft:cave_spider', 'minecraft:witch', 'minecraft:slime', 'minecraft:magma_cube', 'minecraft:blaze', 'minecraft:enderman', 'minecraft:endermite', 'minecraft:silverfish', 'minecraft:phantom', 'minecraft:guardian', 'minecraft:pillager', 'minecraft:vindicator', 'minecraft:zombie_pigman', 'minecraft:piglin', 'minecraft:hoglin', 'minecraft:zoglin', 'minecraft:wither_skeleton', 'minecraft:ghast', 'minecraft:breeze', 'minecraft:shulker'];
+export const ANIMALS = ['minecraft:cow', 'minecraft:mooshroom', 'minecraft:pig', 'minecraft:sheep', 'minecraft:chicken', 'minecraft:rabbit', 'minecraft:goat', 'minecraft:salmon', 'minecraft:cod', 'minecraft:tropicalfish', 'minecraft:pufferfish', 'minecraft:squid', 'minecraft:glow_squid', 'minecraft:turtle'];
+/** Experience it keeps for a mob (as the game gives about). */
+export const MOB_XP = { 'minecraft:blaze': 10, 'minecraft:enderman': 5, 'minecraft:witch': 5, 'minecraft:guardian': 10, 'minecraft:slime': 2, 'minecraft:magma_cube': 2 };
+export const MOB_XP_HOSTILE = 5; export const MOB_XP_ANIMAL = 2;

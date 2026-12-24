@@ -27,6 +27,21 @@
     },
     "vplus_chunk_loader": {
       "textures": "textures/blocks/chunk_loader"
+    },
+    "vplus_repellent": {
+      "textures": "textures/blocks/repellent"
+    },
+    "vplus_sprinkler": {
+      "textures": "textures/blocks/sprinkler"
+    },
+    "vplus_golden_sprinkler": {
+      "textures": "textures/blocks/golden_sprinkler"
+    },
+    "vplus_trash_side": {
+      "textures": "textures/blocks/trash_side"
+    },
+    "vplus_trash_top": {
+      "textures": "textures/blocks/trash_top"
     }
   }
 }

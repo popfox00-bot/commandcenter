@@ -130,3 +130,26 @@ export function runeAt(center, typeAt) {
 
 /** How many of an item go where: merged onto matching stacks first. (For quick stack: only kinds the container has.) */
 export const kindsIn = (items) => new Set(items.filter(Boolean).map((i) => i.typeId));
+
+/** The tunnel a mining charge blasts: 3 × 3, `depth` deep from `start`, along the axis nearest the look. */
+export function tunnel(start, view, depth = 8) {
+  const ax = Math.abs(view.x); const ay = Math.abs(view.y); const az = Math.abs(view.z);
+  const d = ay >= ax && ay >= az ? [0, Math.sign(view.y), 0] : ax >= az ? [Math.sign(view.x), 0, 0] : [0, 0, Math.sign(view.z)];
+  const out = [];
+  for (let k = 0; k < depth; k++) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const off = d[1] ? [i, 0, j] : d[0] ? [0, i, j] : [i, j, 0];
+    out.push({ x: start.x + d[0] * k + off[0], y: start.y + d[1] * k + off[1], z: start.z + d[2] * k + off[2] });
+  }
+  return out;
+}
+/** The 5 × 5 a seed planter sows round `at` (the ground clicked): ground of the right kind with air above. */
+export function sowSpots(at, ground, typeAt) {
+  const out = [];
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+    const g = { x: at.x + dx, y: at.y, z: at.z + dz };
+    if (typeAt(g.x, g.y, g.z) === ground && typeAt(g.x, g.y + 1, g.z) === 'minecraft:air') out.push({ x: g.x, y: g.y + 1, z: g.z });
+  }
+  return out;
+}
+/** Whether `at` is within a repellent's reach (horizontally, any height). */
+export const repelled = (at, lanterns, range = 32) => lanterns.some((l) => l.dim === at.dim && Math.hypot(at.x - l.x, at.z - l.z) <= range);

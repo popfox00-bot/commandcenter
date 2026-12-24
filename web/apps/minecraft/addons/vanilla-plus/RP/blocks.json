@@ -1,5 +1,17 @@
 {
   "format_version": "1.21.60",
+  "vplus:repellent_lantern": {
+    "sound": "lantern"
+  },
+  "vplus:sprinkler": {
+    "sound": "copper"
+  },
+  "vplus:golden_sprinkler": {
+    "sound": "metal"
+  },
+  "vplus:trash_can": {
+    "sound": "metal"
+  },
   "vplus:experience_bank": {
     "sound": "metal"
   },

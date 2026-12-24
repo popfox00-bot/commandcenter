@@ -44,6 +44,18 @@
     "vplus_captured_spawner": {
       "textures": "textures/items/captured_spawner"
     },
+    "vplus_grappling_hook": {
+      "textures": "textures/items/grappling_hook"
+    },
+    "vplus_mining_charge": {
+      "textures": "textures/items/mining_charge"
+    },
+    "vplus_seed_planter": {
+      "textures": "textures/items/seed_planter"
+    },
+    "vplus_ender_pouch": {
+      "textures": "textures/items/ender_pouch"
+    },
     "vplus_mob_net": {
       "textures": "textures/items/mob_net"
     }

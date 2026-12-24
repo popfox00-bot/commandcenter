@@ -85,8 +85,8 @@ export class Dimension {
       typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId),
       hasTag: (t) => (t === 'minecraft:is_pickaxe_item_destructible' && stone) || (t === 'minecraft:is_shovel_item_destructible' && shovel),
       setType: (tt) => { dim.setBlock(x, y, z, tt); states.delete(key); },
-      permutation: { type: { id: typeId }, getState: (n) => states.get(key)?.[n] },
-      setPermutation: (perm) => dim.setBlock(x, y, z, perm.type.id),
+      permutation: { type: { id: typeId }, getState: (n) => states.get(key)?.[n], withState: (n, v) => ({ type: { id: typeId }, states: { ...(states.get(key) ?? {}), [n]: v } }) },
+      setPermutation: (perm) => { dim.setBlock(x, y, z, perm.type.id); if (perm.states) states.set(key, perm.states); },
       getItemStack: (n = 1) => new ItemStack(typeId, n),
       getComponent: (n) => (n === 'minecraft:inventory' && /chest/.test(typeId) ? { container: ((this.containers ??= new Map()).get(key) ?? (this.containers.set(key, new Container(27)), this.containers.get(key))) } : undefined),
     };
@@ -146,6 +146,7 @@ export class Player {
     if (name === 'minecraft:equippable') return { getEquipment: (s) => (s === 'Mainhand' ? this.hand : this.gear[s]), setEquipment: (s, it) => { if (s === 'Mainhand') this.hand = it; else this.gear[s] = it; } };
     if (name === 'minecraft:inventory') return { container: { size: 36, addItem: (it) => this.bag.push(it), getItem: (i) => this.inv[i], setItem: (i, it) => { this.inv[i] = it; } } };
     if (name === 'minecraft:movement') return this.movement;
+    if (name === 'minecraft:ender_inventory') return { container: (this.ender ??= new Container(27)) };
     if (name === 'minecraft:health') return { currentValue: this.hp ?? 20, effectiveMax: 20, setCurrentValue: (v) => { this.hp = v; } };
     return undefined;
   }

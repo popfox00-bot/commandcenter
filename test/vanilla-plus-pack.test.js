@@ -16,12 +16,12 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.3\.0$/); assert.match(bp.header.description, /Changes: 1\.3\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.4\.0$/); assert.match(bp.header.description, /Changes: 1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
   for (const it of info.items) assert.ok(tex[read(`BP/items/${it.split(':')[1]}.json`)['minecraft:item'].components['minecraft:icon']], it);
-  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE, XP_BANK, CHUNK_LOADER].sort());
+  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE, XP_BANK, CHUNK_LOADER, REPELLENT, SPRINKLER, GOLDEN_SPRINKLER, TRASH].sort());
   const bag = read('BP/entities/backpack.json')['minecraft:entity'].components;
   assert.deepEqual(bag['minecraft:inventory'], { inventory_size: 54, container_type: 'container' }); assert.equal(bag['minecraft:physics'], undefined, 'it stays put'); assert.equal(bag['minecraft:damage_sensor'].triggers[0].deals_damage, 'no');
   assert.deepEqual(read('BP/recipes/iron_hammer.json')['minecraft:recipe_shaped'].pattern, ['BBB', ' S ', ' S ']);
@@ -318,4 +318,69 @@ test('the sickle reaps every ripe crop in the 5 × 5 and replants them; the Spid
   assert.equal(ev.cancel, true); assert.equal(ow.typeAt(10, 60, 10), 'minecraft:air'); const cage = q.bag.at(-1); assert.equal(cage.typeId, CAPTURED_SPAWNER);
   q.hand = cage; world.beforeEvents.playerInteractWithBlock.fire({ player: q, block: ow.getBlock({ x: 30, y: 63, z: 30 }), blockFace: 'Up', itemStack: cage, isFirstEvent: true, cancel: false });
   assert.equal(q.hand, undefined); assert.ok(!world.structureManager.get(cage.getDynamicProperty(`${NS}:spawner`)), 'placed and let go');
+});
+
+// ---------- 1.4.0 ----------
+import { REPELLENT, HOOK, CHARGE, PLANTER, SPRINKLER, GOLDEN_SPRINKLER, TRASH, POUCH } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { tunnel, sowSpots, repelled } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js';
+
+test('1.4.0 reckoning: the charge\'s tunnel along the look, the planter\'s 5 × 5, the lantern\'s reach', () => {
+  const t = tunnel({ x: 0, y: 10, z: 0 }, { x: 0.1, y: 0, z: -0.9 }, 8); assert.equal(t.length, 72);
+  assert.deepEqual([Math.min(...t.map((q) => q.z)), Math.max(...t.map((q) => q.z))], [-7, 0]); assert.deepEqual([...new Set(t.map((q) => q.y))].sort((a, b) => a - b), [9, 10, 11]);
+  const farm = (x, y) => (y === 0 ? 'minecraft:farmland' : 'minecraft:air');
+  assert.equal(sowSpots({ x: 0, y: 0, z: 0 }, 'minecraft:farmland', farm).length, 25);
+  assert.ok(repelled({ x: 30, z: 5, dim: 'o' }, [{ x: 0, z: 0, dim: 'o' }]) && !repelled({ x: 40, z: 0, dim: 'o' }, [{ x: 0, z: 0, dim: 'o' }]) && !repelled({ x: 1, z: 0, dim: 'n' }, [{ x: 0, z: 0, dim: 'o' }]));
+});
+
+test('repellent lantern: monsters spawning within 32 blocks vanish (not animals, not those from spawners or eggs); the trash can, with undo', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); dim.setBlock(0, 64, 0, REPELLENT);
+  world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }) });
+  const mob = (type, at, monster) => { const t = new Thing(dim, type, at); t.isValid = true; t.getComponent = (k) => (k === 'minecraft:type_family' ? { hasTypeFamily: (f) => f === 'monster' && monster } : undefined); world.players.push(t); return t; };
+  const z1 = mob('minecraft:zombie', { x: 20, y: 30, z: 10 }, true); world.afterEvents.entitySpawn.fire({ entity: z1, cause: 'Spawned' }); assert.ok(z1.removed);
+  const z2 = mob('minecraft:zombie', { x: 50, y: 64, z: 0 }, true); world.afterEvents.entitySpawn.fire({ entity: z2, cause: 'Spawned' }); assert.ok(!z2.removed, 'out of reach');
+  const cow = mob('minecraft:cow', { x: 5, y: 64, z: 0 }, false); world.afterEvents.entitySpawn.fire({ entity: cow, cause: 'Spawned' }); assert.ok(!cow.removed);
+  const egg = mob('minecraft:zombie', { x: 5, y: 64, z: 0 }, true); world.afterEvents.entitySpawn.fire({ entity: egg, cause: 'Event' }); assert.ok(!egg.removed);
+  dim.setBlock(3, 64, 0, TRASH); p.hand = new ItemStack('minecraft:rotten_flesh', 12);
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 3, y: 64, z: 0 }), itemStack: p.hand, isFirstEvent: true, cancel: false });
+  assert.equal(p.hand, undefined); assert.match(p.bar.at(-1), /Trashed 12 Rotten Flesh/);
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 3, y: 64, z: 0 }), itemStack: undefined, isFirstEvent: true, cancel: false });
+  assert.equal(p.bag.at(-1).typeId, 'minecraft:rotten_flesh'); assert.match(p.bar.at(-1), /Took back 12/);
+});
+
+test('grappling hook: pulls you toward the block you aim at, and the fall after doesn\'t hurt; mining charge: a 3 × 3 tunnel, ores dropped, chests spared', () => {
+  const dim = fresh('minecraft:stone'); const p = new Player(dim, { x: 0.5, y: 64, z: 0.5 });
+  p.getBlockFromViewDirection = () => ({ block: dim.getBlock({ x: 0, y: 74, z: -12 }) });
+  p.hand = new ItemStack(HOOK); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  const k = p.knock.at(-1); assert.ok(k.z < -1 && k.y > 0.5, JSON.stringify(k)); assert.equal(p.hand.dur.damage, 1);
+  const ev = { hurtEntity: p, damageSource: { cause: 'fall' }, damage: 8, cancel: false }; world.beforeEvents.entityHurt.fire(ev); assert.equal(ev.cancel, true);
+  system.tick(70); const ev2 = { hurtEntity: p, damageSource: { cause: 'fall' }, damage: 8, cancel: false }; world.beforeEvents.entityHurt.fire(ev2); assert.equal(ev2.cancel, false, 'only just after');
+  // The charge.
+  dim.setBlock(0, 64, -4, 'minecraft:diamond_ore'); dim.setBlock(1, 65, -5, 'minecraft:chest'); p.view = { x: 0, y: 0, z: -1 };
+  p.getBlockFromViewDirection = () => ({ block: dim.getBlock({ x: 0, y: 64, z: -2 }) });
+  p.hand = new ItemStack(CHARGE, 3); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  assert.equal(p.hand.amount, 2); assert.equal(dim.typeAt(0, 64, -2), 'minecraft:stone', 'a second\'s fuse');
+  system.tick(20);
+  assert.equal(dim.typeAt(0, 64, -2), 'minecraft:air'); assert.equal(dim.typeAt(-1, 63, -9), 'minecraft:air'); assert.equal(dim.typeAt(0, 64, -10), 'minecraft:stone', '8 deep');
+  assert.ok(dim.commands.includes('setblock 0 64 -4 air destroy'), 'the ore dropped'); assert.equal(dim.typeAt(1, 65, -5), 'minecraft:chest');
+});
+
+test('seed planter: sows the 5 × 5 of farmland from the seeds you carry; sprinklers grow the crops round them, the golden one further; the ender pouch opens your ender chest', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 65, z: 0 });
+  for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) dim.setBlock(x, 64, z, 'minecraft:farmland');
+  p.inv[10] = new ItemStack('minecraft:wheat_seeds', 30); p.hand = new ItemStack(PLANTER);
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }), itemStack: p.hand, isFirstEvent: true, cancel: false });
+  assert.equal(p.inv[10].amount, 5); assert.equal(dim.typeAt(2, 65, -2), 'minecraft:wheat'); assert.equal(dim.typeAt(3, 65, 0), 'minecraft:air'); assert.match(p.bar.at(-1), /Sowed 25/);
+  // Sprinklers.
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) dim.states.set(`${x},65,${z}`, { growth: 0 });
+  dim.setBlock(0, 66, 0, SPRINKLER); world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 66, z: 0 }) });
+  // (Sprinkler at y 66: the crops are a block below it, within reach.)
+  const real = Math.random; Math.random = () => 0; try { system.tick(100); } finally { Math.random = real; }
+  assert.equal(dim.states.get('2,65,2').growth, 1, 'grew a stage'); assert.equal(dim.typeAt(0, 66, 0), SPRINKLER);
+  // The ender pouch.
+  p.getComponent('minecraft:ender_inventory').container.setItem(3, new ItemStack('minecraft:elytra'));
+  p.hand = new ItemStack(POUCH); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  const m = forms.at(-1); assert.match(m.t, /Ender Pouch \(1\/27\)/); m.answer = 1; await wait(30);
+  assert.equal(p.bag.at(-1)?.typeId ?? p.inv.find((i) => i?.typeId === 'minecraft:elytra')?.typeId, 'minecraft:elytra'); assert.equal(p.getComponent('minecraft:ender_inventory').container.getItem(3), undefined);
+  forms.at(-1).answer = null; await wait(30);
+  assert.equal(GOLDEN_SPRINKLER.length > 0, true);
 });

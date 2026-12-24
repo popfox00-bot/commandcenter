@@ -26,6 +26,12 @@ export const MATERIALS = {
   vibranium: { metal: ramp({ h: 262, s: 0.14, l: 0.24, spread: 0.85 }), accent: ramp({ h: 268, s: 0.75, l: 0.62 }), trim: ramp({ h: 220, s: 0.08, l: 0.66 }) },
   adamantium: { metal: ramp({ h: 212, s: 0.12, l: 0.64, spread: 1.05, shift: 6 }), accent: ramp({ h: 205, s: 0.35, l: 0.78 }), trim: ramp({ h: 215, s: 0.1, l: 0.4 }) },
   hyperforged: { metal: ramp({ h: 200, s: 0.06, l: 0.42 }), accent: ramp({ h: 2, s: 0.7, l: 0.45 }), trim: ramp({ h: 42, s: 0.7, l: 0.52 }) },
+  uru: { metal: ramp({ h: 218, s: 0.22, l: 0.56 }), accent: ramp({ h: 205, s: 0.85, l: 0.7 }), trim: ramp({ h: 30, s: 0.4, l: 0.32 }) },
+  spider: { metal: ramp({ h: 40, s: 0.05, l: 0.85, spread: 0.6 }), accent: ramp({ h: 358, s: 0.75, l: 0.45 }), trim: ramp({ h: 224, s: 0.6, l: 0.4 }) },
+  pym: { metal: ramp({ h: 355, s: 0.75, l: 0.48 }), accent: ramp({ h: 200, s: 0.9, l: 0.7 }), trim: ramp({ h: 215, s: 0.1, l: 0.7 }) },
+  mystic: { metal: ramp({ h: 222, s: 0.55, l: 0.36 }), accent: ramp({ h: 140, s: 0.8, l: 0.55 }), trim: ramp({ h: 44, s: 0.75, l: 0.55 }) },
+  hellfire: { metal: ramp({ h: 220, s: 0.08, l: 0.55 }), accent: ramp({ h: 28, s: 0.95, l: 0.55 }), trim: ramp({ h: 15, s: 0.1, l: 0.2 }) },
+  atlantean: { metal: ramp({ h: 28, s: 0.85, l: 0.52 }), accent: ramp({ h: 150, s: 0.6, l: 0.4 }), trim: ramp({ h: 44, s: 0.75, l: 0.55 }) },
 };
 /** The heroes' colors, for their armor worn and in the inventory. */
 export const HERO = {
@@ -33,6 +39,13 @@ export const HERO = {
   vibranium: { suit: ramp({ h: 262, s: 0.12, l: 0.16, spread: 0.55 }), weave: ramp({ h: 262, s: 0.14, l: 0.24, spread: 0.55 }), silver: ramp({ h: 220, s: 0.08, l: 0.74 }), eye: ramp({ h: 210, s: 0.2, l: 0.88, spread: 0.3 }), glow: ramp({ h: 268, s: 0.8, l: 0.62 }) },
   adamantium: { yellow: ramp({ h: 47, s: 0.85, l: 0.55 }), blue: ramp({ h: 222, s: 0.58, l: 0.38 }), dark: ramp({ h: 228, s: 0.2, l: 0.13, spread: 0.5 }), red: ramp({ h: 356, s: 0.65, l: 0.42 }), silver: ramp({ h: 212, s: 0.12, l: 0.7 }), eye: ramp({ h: 50, s: 0.1, l: 0.92, spread: 0.2 }) },
   hyperforged: { red: ramp({ h: 2, s: 0.7, l: 0.38 }), gold: ramp({ h: 42, s: 0.72, l: 0.52 }), dark: ramp({ h: 220, s: 0.1, l: 0.12, spread: 0.4 }), glow: ramp({ h: 188, s: 0.95, l: 0.72, spread: 0.45 }) },
+  uru: { navy: ramp({ h: 226, s: 0.32, l: 0.2, spread: 0.7 }), silver: ramp({ h: 214, s: 0.1, l: 0.7 }), cape: ramp({ h: 356, s: 0.7, l: 0.38 }), leather: ramp({ h: 28, s: 0.3, l: 0.25 }), gold: ramp({ h: 44, s: 0.7, l: 0.52 }) },
+  spider: { red: ramp({ h: 358, s: 0.75, l: 0.42 }), blue: ramp({ h: 224, s: 0.62, l: 0.36 }), web: ramp({ h: 0, s: 0.5, l: 0.15, spread: 0.3 }), eye: ramp({ h: 200, s: 0.1, l: 0.92, spread: 0.2 }) },
+  pym: { red: ramp({ h: 355, s: 0.72, l: 0.42 }), dark: ramp({ h: 225, s: 0.12, l: 0.14, spread: 0.45 }), silver: ramp({ h: 212, s: 0.1, l: 0.72 }), glow: ramp({ h: 10, s: 0.95, l: 0.6, spread: 0.45 }) },
+  mystic: { blue: ramp({ h: 224, s: 0.5, l: 0.3 }), hair: ramp({ h: 25, s: 0.2, l: 0.14, spread: 0.45 }), gray: ramp({ h: 220, s: 0.05, l: 0.7 }), gold: ramp({ h: 44, s: 0.75, l: 0.55 }), eye: ramp({ h: 140, s: 0.85, l: 0.6, spread: 0.45 }), sash: ramp({ h: 18, s: 0.45, l: 0.33 }), tan: ramp({ h: 30, s: 0.4, l: 0.45 }), cape: ramp({ h: 356, s: 0.72, l: 0.4 }) },
+  hellfire: { bone: ramp({ h: 45, s: 0.15, l: 0.82, spread: 0.6 }), dark: ramp({ h: 20, s: 0.1, l: 0.1, spread: 0.4 }), fire: ramp({ h: 28, s: 0.98, l: 0.58, spread: 0.9, shift: 20 }), leather: ramp({ h: 15, s: 0.12, l: 0.16, spread: 0.6 }), chain: ramp({ h: 214, s: 0.06, l: 0.66 }) },
+  atlantean: { orange: ramp({ h: 28, s: 0.85, l: 0.5 }), scale: ramp({ h: 36, s: 0.9, l: 0.58 }), green: ramp({ h: 145, s: 0.55, l: 0.3 }), gold: ramp({ h: 44, s: 0.78, l: 0.55 }), hair: ramp({ h: 40, s: 0.55, l: 0.52 }) },
+  hulk: { skin: ramp({ h: 105, s: 0.45, l: 0.38 }), shade: ramp({ h: 115, s: 0.45, l: 0.28 }), hair: ramp({ h: 140, s: 0.25, l: 0.1, spread: 0.4 }), purple: ramp({ h: 275, s: 0.5, l: 0.34 }), eye: ramp({ h: 100, s: 0.5, l: 0.85, spread: 0.3 }), dark: ramp({ h: 120, s: 0.3, l: 0.1, spread: 0.3 }) },
 };
 /** The colors an armor icon of each tier takes (metal, trim, accent). */
 export const ARMOR_ICON = {
@@ -40,6 +53,12 @@ export const ARMOR_ICON = {
   vibranium: (H = HERO.vibranium) => ({ m: H.suit, t: H.silver, a: H.glow }),
   adamantium: (H = HERO.adamantium) => ({ m: H.yellow, t: H.blue, a: H.red }),
   hyperforged: (H = HERO.hyperforged) => ({ m: H.red, t: H.gold, a: H.glow }),
+  uru: (H = HERO.uru) => ({ m: H.navy, t: H.silver, a: H.cape }),
+  spider: (H = HERO.spider) => ({ m: H.red, t: H.blue, a: H.eye }),
+  pym: (H = HERO.pym) => ({ m: H.red, t: H.dark, a: H.silver }),
+  mystic: (H = HERO.mystic) => ({ m: H.blue, t: H.sash, a: H.gold }),
+  hellfire: (H = HERO.hellfire) => ({ m: H.leather, t: H.chain, a: H.fire }),
+  atlantean: (H = HERO.atlantean) => ({ m: H.orange, t: H.green, a: H.gold }),
 };
 export const HANDLES = { wood: ramp({ h: 30, s: 0.42, l: 0.4, spread: 0.9 }), blaze: ramp({ h: 40, s: 0.92, l: 0.58, spread: 0.9, shift: 16 }), string: ramp({ h: 40, s: 0.05, l: 0.75, spread: 0.6 }) };
 
@@ -116,6 +135,28 @@ function bowShape() {
   return r;
 }
 
+function hammerShape() {
+  const r = grid(); onHandle(r, 2, 7);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const a = x - y - 6.5; const c = x + y - 13.5; // (the head: a block across the handle's end)
+    if (Math.abs(a) <= 2.8 && Math.abs(c) <= 5.2) put(r, x, y, a <= -1.5 ? 'M' : 'm');
+  }
+  put(r, 1, 13, 't'); put(r, 0, 14, 't'); put(r, 2, 12, 't'); put(r, 0, 15, 't'); // (the leather strap)
+  return r;
+}
+function ringShape() {
+  const r = grid();
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 8.5); if (d >= 3.6 && d <= 6) put(r, x, y, d < 4.6 && x < 7 && y < 8 ? 'M' : 'm'); }
+  for (const [x, y] of [[6, 2], [7, 2], [8, 2], [9, 2], [7, 1], [8, 1]]) put(r, x, y, 'a'); // (the gem)
+  return r;
+}
+function amuletShape() {
+  const r = grid();
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 8.5); if (d <= 6) put(r, x, y, d < 2.6 ? 'a' : d < 3.4 ? 't' : 'm'); }
+  for (const x of [6, 7, 8, 9]) put(r, x, 1, 't');
+  return r;
+}
+
 export const SHAPES = {
   sword: [
     '.............mmm', '............mMmm', '...........mMmm.', '..........mMmm..', '.........mMmm...', '........mMmm....',
@@ -164,6 +205,29 @@ export const SHAPES = {
     '................', '...tttttttttt...', '..mmmmmmmmmmmm..', '..mMmmmaammmmm..', '.mMmmmmaammmmmm.', '.mMmmmmmmmmmmmm.',
     '.mmmmmmmmmmmmmm.', '.mmmmmmmmmmmmmm.', 'mmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmm', 'mmmmmmmmmmmmmmmm',
     'mmm.mmmmmmmm.mmm', 'mm...mmmmmm...mm', '.....mmmmmm.....', '................'],
+  spool: [
+    '................', '................', '...mmmmmmmmmm...', '...mmmmmmmmmm...', '....tttttttt....', '....tTtttttt....',
+    '....tttttttt....', '....tTtttttt....', '....tttttttt....', '....tTtttttt....', '....tttttttt....', '...mmmmmmmmmm...',
+    '...mmmmmmmmmm...', '................', '................', '................'],
+  cloth: [
+    '................', '................', '................', '...mmmmmmmmmm...', '..mMMmmmmmmmmm..', '..mMmmmmmmmmmm..',
+    '..mmmmmmmmmmmm..', '..tttttttttttt..', '..mmmmmmaammmm..', '..mmmmmmaammmm..', '..mmmmmmmmmmmm..', '..tttttttttttt..',
+    '..mmmmmmmmmmmm..', '...mmmmmmmmmm...', '................', '................'],
+  chain: [
+    '................', '..mmmm..........', '.mm..mm.........', '.m....m.........', '.mm..mmaa.......', '..mmmmaaaa......',
+    '......aa..aa....', '......a....a....', '......aa..aammm.', '.......aaaamm.mm', '........aamm..mm', '...........m...m',
+    '...........mm.mm', '............mmm.', '................', '................'],
+  vial: [
+    '................', '......tttt......', '......tttt......', '.......mm.......', '.......mm.......', '......mmmm......',
+    '.....maaaam.....', '....maAaaaam....', '....maaaaaam....', '....maaaaaam....', '....maaaaaam....', '.....maaaam.....',
+    '......mmmm......', '................', '................', '................'],
+  scale: [
+    '................', '.......mm.......', '......mmmm......', '.....mMMmmm.....', '....mMmmmmmm....', '....mmmmmmmm....',
+    '...mmmmaammmm...', '...mmmmaammmm...', '...mmmmmmmmmm...', '....mmmmmmmm....', '....tmmmmmmt....', '.....tmmmmt.....',
+    '......tttt......', '................', '................', '................'],
+  hammer: hammerShape(),
+  ring: ringShape(),
+  amulet: amuletShape(),
   elytra: [
     '................', '.tttttt..tttttt.', 'mmMMmmmmmmmmmmmm', 'mMmmmmmaammmmmmm', 'mMmmmmmaammmmmmm', 'mmmmmmm..mmmmmmm',
     'mmmmmmm..mmmmmmm', '.mmmmmm..mmmmmm.', '.mmmmmm..mmmmmm.', '..mmmmm..mmmmm..', '..mmmmm..mmmmm..', '...mmmm..mmmm...',
@@ -261,7 +325,7 @@ export function metalBlock(tier) {
 // ---------- the heroes' suits ----------
 // Each hero's design says, for a pixel on a face of the armor's boxes, which part of the costume is there (a color
 // role: a ramp of HERO[hero]) or nothing. Masked heroes cover the whole face; sleeves run the whole arm.
-const GLOWS = new Set(['eye', 'glow']);
+const GLOWS = new Set(['eye', 'glow', 'fire']);
 const side = (face) => face !== 'top' && face !== 'bottom';
 const DESIGNS = {
   // Doctor Doom: a steel mask (eye slits, a grille for a mouth) in a green hood; a green tunic over steel, a leather
@@ -364,9 +428,163 @@ const DESIGNS = {
     }
     return 'red';
   },
+  // Thor: a silver winged helmet (the face open), dark plate with silver discs, a red cape, silver bracers.
+  uru: ({ box, face, lx, ly, n, cloak }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') return ly <= 1 || ((lx === 0 || lx === 7) && ly <= 4) ? 'silver' : null;
+      if (face === 'left' || face === 'right') { if (ly <= 4) return (ly + lx) % 3 === 0 && lx > 3 ? 'gold' : 'silver'; return null; } // (wings sweep back)
+      return face === 'top' || ly <= 4 ? 'silver' : null;
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (face === 'back' && n === 1) return 'cape';
+      if (face === 'front' && n === 1 && (lx === 1 || lx === 2 || lx === 5 || lx === 6) && [1, 2, 4, 5, 7, 8].includes(ly)) return 'silver';
+      if (n === 1 && ly === 10) return 'leather';
+      return 'navy';
+    }
+    if (box === 'arm') return ly >= 8 ? 'silver' : ly <= 1 ? 'cape' : 'navy';
+    if (box === 'leg') return n === 1 ? (ly === 7 || ly === 10 ? 'leather' : 'navy') : 'navy';
+    return 'navy';
+  },
+  // Spider-Man: a red mask with web lines and big white eyes; a red chest with a black spider, blue sides; red
+  // shoulders and gloves, blue between; blue legs, red boots.
+  spider: ({ box, face, lx, ly, n }) => {
+    const webbed = (r) => (r === 'red' && (lx % 3 === 1 || ly % 3 === 2) ? 'web' : r);
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') {
+        if ((ly === 2 || ly === 3) && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'eye';
+        if ((ly === 2 || ly === 3) && (lx === 0 || lx === 3 || lx === 4 || lx === 7)) return 'web';
+      }
+      return webbed('red');
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (face === 'front' && n === 1 && ((lx === 3 || lx === 4) && ly >= 2 && ly <= 4 || ((lx === 2 || lx === 5) && (ly === 2 || ly === 4)))) return 'web';
+      if (face === 'back' && n === 1 && (lx === 3 || lx === 4) && ly >= 3 && ly <= 7) return 'web';
+      if (face === 'front' && (lx <= 1 || lx >= 6) && ly >= 4) return 'blue';
+      if ((face === 'left' || face === 'right') && ly >= 4) return 'blue';
+      return n === 2 ? 'blue' : webbed('red');
+    }
+    if (box === 'arm') return ly <= 2 || ly >= 9 ? webbed('red') : 'blue';
+    if (box === 'leg') return n === 1 ? webbed('red') : 'blue';
+    return 'red';
+  },
+  // Ant-Man: a silver helmet with big red eyes and a breathing grille; a red suit with black panels and a silver belt.
+  pym: ({ box, face, lx, ly, n }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') {
+        if ((ly === 2 || ly === 3) && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'glow';
+        if ((ly === 5 || ly === 6) && lx >= 2 && lx <= 5) return lx % 2 ? 'dark' : 'silver';
+        return 'silver';
+      }
+      if (face === 'top' && (lx === 1 || lx === 6) && ly <= 2) return 'red'; // (antennae)
+      return ly >= 5 ? 'red' : 'silver';
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (n === 1 && ly === 9) return 'silver';
+      if (face === 'front' && (lx === 1 || lx === 6)) return 'dark';
+      if (face === 'front' && n === 1 && ly >= 2 && ly <= 4 && lx >= 3 && lx <= 4) return 'dark';
+      return 'red';
+    }
+    if (box === 'arm') return ly >= 9 ? 'dark' : lx === 1 && face === 'left' ? 'dark' : 'red';
+    if (box === 'leg') return n === 1 ? 'dark' : (lx === 1 && face === 'front' ? 'dark' : 'red');
+    return 'red';
+  },
+  // Doctor Strange: dark hair greying at the temples (the face open); a blue tunic, the Eye of Agamotto on a gold
+  // amulet, a wrapped sash; tan gloves and boots; the Cloak of Levitation red behind, its collar high.
+  mystic: ({ box, face, lx, ly, n, cloak }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') return ly === 0 ? 'hair' : (lx === 0 || lx === 7) && ly <= 2 ? 'gray' : null;
+      if ((face === 'left' || face === 'right') && ly >= 1 && ly <= 3 && lx >= 4) return 'gray';
+      return face === 'top' || ly <= 4 ? 'hair' : null;
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (cloak && face === 'back' && n === 1) return 'cape';
+      if (cloak && n === 1 && ly === 0 && (lx <= 1 || lx >= 6)) return 'cape'; // (the collar)
+      if (face === 'front' && n === 1 && (ly === 1 || ly === 2) && (lx === 3 || lx === 4)) return ly === 1 && lx === 3 ? 'eye' : 'gold';
+      if (n === 1 && ly >= 7 && ly <= 9) return ly === 8 ? 'gold' : 'sash';
+      return 'blue';
+    }
+    if (box === 'arm') { if (cloak && ly <= 1) return 'cape'; return ly >= 8 ? 'tan' : 'blue'; }
+    if (box === 'leg') return n === 1 ? 'tan' : 'blue';
+    return 'blue';
+  },
+  // Ghost Rider: a flaming skull (bone, dark sockets and teeth, fire for hair); a black leather jacket crossed by
+  // silver chains, studded shoulders; leather trousers and boots.
+  hellfire: ({ box, face, lx, ly, n }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') {
+        if (ly <= 1) return 'fire';
+        if (ly === 3 && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'dark';
+        if (ly === 4 && (lx === 3 || lx === 4)) return 'dark';
+        if (ly === 6 && lx >= 1 && lx <= 6) return lx % 2 ? 'dark' : 'bone';
+        return 'bone';
+      }
+      return face === 'top' || ly <= 3 || (face === 'back' && ly <= 5) ? 'fire' : 'bone';
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (n === 1 && face === 'front' && (lx === ly || lx === ly - 4)) return 'chain';
+      if (n === 1 && face === 'back' && (7 - lx === ly || 7 - lx === ly - 4)) return 'chain';
+      return 'leather';
+    }
+    if (box === 'arm') return ly <= 1 && (lx + ly) % 2 === 0 ? 'chain' : ly === 8 ? 'chain' : 'leather';
+    if (box === 'leg') return n === 1 && ly === 8 ? 'chain' : 'leather';
+    return 'leather';
+  },
+  // Aquaman: a gold circlet in long blond hair (the face open); orange scales, a gold belt; green gauntlets with fins,
+  // green scaled legs and boots.
+  atlantean: ({ box, face, lx, ly, n }) => {
+    const scales = (lx + (ly % 2)) % 2 === 0 ? 'scale' : 'orange';
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') return ly === 0 ? 'gold' : (lx === 0 || lx === 7) && ly <= 5 ? 'hair' : null;
+      if (face === 'back' || face === 'top') return 'hair';
+      return ly === 0 ? 'gold' : ly <= 6 ? 'hair' : null;
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (n === 1 && (ly === 9 || ly === 10)) return 'gold';
+      return n === 2 ? 'green' : scales;
+    }
+    if (box === 'arm') return ly >= 6 ? (face === 'left' && ly <= 8 && lx >= 2 ? 'orange' : 'green') : scales;
+    if (box === 'leg') return 'green';
+    return 'orange';
+  },
+  // The Hulk (his trousers bring the rest): green skin, dark hair, a scowl; torn purple trousers, bare feet.
+  hulk: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'top' || face === 'back') return 'hair';
+      if (face === 'bottom') return 'skin';
+      if (face === 'front') {
+        if (ly === 0) return 'hair';
+        if (ly === 2 && lx >= 1 && lx <= 6 && lx !== 3 && lx !== 4) return 'dark';
+        if (ly === 3 && (lx === 2 || lx === 5)) return 'eye';
+        if (ly === 3 && (lx === 1 || lx === 6)) return 'dark';
+        if (ly === 6 && lx >= 2 && lx <= 5) return 'dark';
+        return 'skin';
+      }
+      return ly <= 1 ? 'hair' : 'skin';
+    }
+    if (box === 'body') {
+      if (face === 'front' && (ly === 3 || (ly >= 6 && ly <= 9 && (lx === 3 || lx === 4 || ly === 7)))) return 'shade';
+      return ly >= 11 ? 'purple' : 'skin';
+    }
+    if (box === 'arm') return ly === 4 && face === 'front' ? 'shade' : 'skin';
+    if (box === 'leg') { if (ly <= 8) return 'purple'; if (ly === 9) return (lx + (face === 'front' ? 0 : 1)) % 2 ? 'purple' : 'skin'; return 'skin'; }
+    return 'skin';
+  },
 };
 /** Which pixels a hero's suit may fill: vanilla's coverage, plus the whole face (masks) and the whole arms (sleeves). */
-function heroCover(n, x, y) {
+function heroCover(n, x, y, full) {
+  if (full) return !!faceAt(x, y);
   if ((COVER[n][y]?.[x] ?? '.') === '#') return true;
   if (n !== 1) return false;
   const f = faceAt(x, y); if (!f) return false;
@@ -374,12 +592,13 @@ function heroCover(n, x, y) {
 }
 
 /** One armor layer of a hero's suit. */
-export function heroLayer(n, hero) {
+export function heroLayer(n, hero, { cloak = false, full = false } = {}) {
   const H = HERO[hero]; const design = DESIGNS[hero]; const c = canvas(64, 32);
-  const roleAt = (x, y) => { if (!heroCover(n, x, y)) return null; const f = faceAt(x, y); return f ? design({ ...f, n }) : null; };
+  const roleAt = (x, y) => { if (!heroCover(n, x, y, full)) return null; const f = faceAt(x, y); return f ? design({ ...f, n, cloak }) : null; };
   for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
     const role = roleAt(x, y); if (!role) continue;
     const f = faceAt(x, y); const { face, lx, ly, fw, fh } = f; const r = H[role];
+    if (role === 'fire') { c.set(x, y, r[clamp(Math.round(2 + (fh - ly) / fh * 3 + (hash(x, y, 21) - 0.5) * 1.6), 1, 5)]); continue; }
     if (GLOWS.has(role)) { c.set(x, y, r[(lx + ly) % 3 === 0 ? 5 : 4]); continue; }
     const cut = (dx, dy) => { const g = faceAt(x + dx, y + dy); return !g || g.face !== face || g.box !== f.box || !roleAt(x + dx, y + dy); };
     const other = (dx, dy) => !cut(dx, dy) && roleAt(x + dx, y + dy) !== role;

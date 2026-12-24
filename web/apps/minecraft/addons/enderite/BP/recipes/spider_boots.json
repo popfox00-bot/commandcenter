@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:spider_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:spider_silk"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:spider_silk"
+      }
+    ],
+    "result": {
+      "item": "enderite:spider_boots",
+      "count": 1
+    }
+  }
+}

@@ -15,6 +15,7 @@ export function suitOf(worn) {
     const t = worn[piece]; if (!t) continue;
     if (t === 'armored_elytra') out.push({ piece, tier: 'enderite', elytra: true });
     else if (t === 'enderite:doom_cape') out.push({ piece, tier: 'doom', cape: true });
+    else if (t === 'enderite:cloak_of_levitation') out.push({ piece, tier: 'mystic', cape: true });
     else if (t === `enderite:${tierIdOf(t)}_${piece}`) out.push({ piece, tier: tierIdOf(t) });
   }
   return out;
@@ -63,8 +64,9 @@ export function captainColors(colors) {
  * The hero a full suit makes: 'doom', 'vibranium' (Black Panther), 'adamantium' (Wolverine), 'hyperforged' (Iron
  * Man), 'captain' (a red, white and blue leather suit with his shield in hand), or null.
  */
-export function heroOf(suit, { leather = [], shield = false } = {}) {
-  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged']) if (fullSet(suit, t)) return t;
+export function heroOf(suit, { leather = [], shield = false, trousers = false } = {}) {
+  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged', 'uru', 'spider', 'pym', 'mystic', 'hellfire', 'atlantean']) if (fullSet(suit, t)) return t;
+  if (trousers) return 'hulk'; // (the Hulk: his gamma trousers, whatever else)
   if (shield && captainColors(leather)) return 'captain';
   return null;
 }
@@ -83,7 +85,7 @@ export function alongRay(from, dir, at) {
  * Enderite, Doom, Vibranium, 'n' for any other armor.
  */
 export function armorBar(suit, otherPoints = {}) {
-  const letters = { enderite: 'E', doom: 'D', vibranium: 'V', adamantium: 'A', hyperforged: 'H' };
+  const letters = { enderite: 'E', doom: 'D', vibranium: 'V', adamantium: 'A', hyperforged: 'H', uru: 'U', spider: 'S', pym: 'P', mystic: 'M', hellfire: 'G', atlantean: 'Q' };
   let out = '';
   for (const piece of ARMOR) {
     const s = suit.find((o) => o.piece === piece);
@@ -170,4 +172,14 @@ export function flightVelocity(move, view, up, down, fast, drift = 0) {
   const r = { x: -f.z, z: f.x }; // (to the right of facing; +x east, +z south)
   const speed = fast ? 1.0 : 0.55;
   return { x: (f.x * move.y + r.x * move.x) * speed, y: up ? 0.5 : down ? -0.5 : Math.max(-0.25, Math.min(0.25, drift * 0.5)), z: (f.z * move.y + r.z * move.x) * speed };
+}
+
+/** Ant-Man's sizes, in turn: normal → small → giant → normal. */
+export const nextSize = (size) => ({ normal: 'small', small: 'giant', giant: 'normal' }[size ?? 'normal']);
+
+/** Where the Eye of Agamotto takes you back to: the recorded moment about `ticks` ago (or the oldest kept). */
+export function rewindTo(history, now, ticks = 100) {
+  let best = null;
+  for (const h of history) if (h.tick <= now - ticks && (!best || h.tick > best.tick)) best = h;
+  return best ?? history[0] ?? null;
 }

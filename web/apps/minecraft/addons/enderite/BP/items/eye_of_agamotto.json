@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:eye_of_agamotto",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_eye_of_agamotto",
+      "minecraft:display_name": {
+        "value": "Eye of Agamotto"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:allow_off_hand": true,
+      "minecraft:rarity": "epic",
+      "minecraft:glint": true
+    }
+  }
+}

@@ -107,6 +107,78 @@
     "enderite_hyperforged_boots": {
       "textures": "textures/items/hyperforged_boots"
     },
+    "enderite_uru_helmet": {
+      "textures": "textures/items/uru_helmet"
+    },
+    "enderite_uru_chestplate": {
+      "textures": "textures/items/uru_chestplate"
+    },
+    "enderite_uru_leggings": {
+      "textures": "textures/items/uru_leggings"
+    },
+    "enderite_uru_boots": {
+      "textures": "textures/items/uru_boots"
+    },
+    "enderite_spider_helmet": {
+      "textures": "textures/items/spider_helmet"
+    },
+    "enderite_spider_chestplate": {
+      "textures": "textures/items/spider_chestplate"
+    },
+    "enderite_spider_leggings": {
+      "textures": "textures/items/spider_leggings"
+    },
+    "enderite_spider_boots": {
+      "textures": "textures/items/spider_boots"
+    },
+    "enderite_pym_helmet": {
+      "textures": "textures/items/pym_helmet"
+    },
+    "enderite_pym_chestplate": {
+      "textures": "textures/items/pym_chestplate"
+    },
+    "enderite_pym_leggings": {
+      "textures": "textures/items/pym_leggings"
+    },
+    "enderite_pym_boots": {
+      "textures": "textures/items/pym_boots"
+    },
+    "enderite_mystic_helmet": {
+      "textures": "textures/items/mystic_helmet"
+    },
+    "enderite_mystic_chestplate": {
+      "textures": "textures/items/mystic_chestplate"
+    },
+    "enderite_mystic_leggings": {
+      "textures": "textures/items/mystic_leggings"
+    },
+    "enderite_mystic_boots": {
+      "textures": "textures/items/mystic_boots"
+    },
+    "enderite_hellfire_helmet": {
+      "textures": "textures/items/hellfire_helmet"
+    },
+    "enderite_hellfire_chestplate": {
+      "textures": "textures/items/hellfire_chestplate"
+    },
+    "enderite_hellfire_leggings": {
+      "textures": "textures/items/hellfire_leggings"
+    },
+    "enderite_hellfire_boots": {
+      "textures": "textures/items/hellfire_boots"
+    },
+    "enderite_atlantean_helmet": {
+      "textures": "textures/items/atlantean_helmet"
+    },
+    "enderite_atlantean_chestplate": {
+      "textures": "textures/items/atlantean_chestplate"
+    },
+    "enderite_atlantean_leggings": {
+      "textures": "textures/items/atlantean_leggings"
+    },
+    "enderite_atlantean_boots": {
+      "textures": "textures/items/atlantean_boots"
+    },
     "enderite_adamantium_ingot": {
       "textures": "textures/items/adamantium_ingot"
     },
@@ -118,6 +190,42 @@
     },
     "enderite_captain_shield": {
       "textures": "textures/items/captain_shield"
+    },
+    "enderite_uru_ingot": {
+      "textures": "textures/items/uru_ingot"
+    },
+    "enderite_raw_uru": {
+      "textures": "textures/items/raw_uru"
+    },
+    "enderite_mjolnir": {
+      "textures": "textures/items/mjolnir"
+    },
+    "enderite_spider_silk": {
+      "textures": "textures/items/spider_silk"
+    },
+    "enderite_pym_particles": {
+      "textures": "textures/items/pym_particles"
+    },
+    "enderite_mystic_cloth": {
+      "textures": "textures/items/mystic_cloth"
+    },
+    "enderite_sling_ring": {
+      "textures": "textures/items/sling_ring"
+    },
+    "enderite_eye_of_agamotto": {
+      "textures": "textures/items/eye_of_agamotto"
+    },
+    "enderite_hellfire_chain": {
+      "textures": "textures/items/hellfire_chain"
+    },
+    "enderite_atlantean_scale": {
+      "textures": "textures/items/atlantean_scale"
+    },
+    "enderite_gamma_trousers": {
+      "textures": "textures/items/gamma_trousers"
+    },
+    "enderite_cloak_of_levitation": {
+      "textures": "textures/items/cloak_of_levitation"
     },
     "enderite_enderite_ingot": {
       "textures": "textures/items/enderite_ingot"

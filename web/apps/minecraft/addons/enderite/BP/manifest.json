@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Superheroes v2.0.0",
-    "description": "Fan-made hero suits on new metals: Enderite, Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), and Captain America's Shield. v2.0.0 (Command Center). Changes: 2.0.0: Superheroes: Doctor Doom, Black Panther (Vibranium, now dark), Wolverine (Adamantium, a new ore) and Iron Man (Hyperforged Steel) suits with their powers; Captain America's Shield for a red, white and blue leather suit; 1.4.0: new art throughout: shaded icons, its own armor on the player, metal blocks; the armor bar drawn whole and lined up; 1.3.0: flight holds its height when you let go; 1.2.0: ores blend into end stone; full-size icons; armor bar icons; 1.1.0: ore generates (fixed); Enderite twice as common; Fortune on nuggets; 1.0.0: first release.",
+    "name": "Superheroes v2.1.0",
+    "description": "Fan-made hero suits on new metals: Enderite, Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), Uru (Thor), and the suits of Spider-Man, Hulk, Ant-Man, Doctor Strange, Ghost Rider and Aquaman, with Captain America's Shield. v2.1.0 (Command Center). Changes: 2.1.0: seven more heroes: Thor (Uru, a Nether ore, and Mjölnir), Spider-Man, Hulk, Ant-Man, Doctor Strange (the Cloak, Sling Ring and Eye of Agamotto), Ghost Rider and Aquaman; 2.0.0: Superheroes: Doctor Doom, Black Panther (Vibranium, now dark), Wolverine (Adamantium, a new ore) and Iron Man (Hyperforged Steel) suits with their powers; Captain America's Shield for a red, white and blue leather suit; 1.4.0: new art throughout: shaded icons, its own armor on the player, metal blocks; the armor bar drawn whole and lined up; 1.3.0: flight holds its height when you let go; 1.2.0: ores blend into end stone; full-size icons; armor bar icons; 1.1.0: ore generates (fixed); Enderite twice as common; Fortune on nuggets; 1.0.0: first release.",
     "uuid": "3a7c1e94-6b2d-4f85-9c10-5e8a2d4b7f31",
     "version": [
       2,
-      0,
+      1,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "7d2e9f40-1c8b-4a63-b5e7-2f9c0a6d1e52",
       "version": [
         2,
-        0,
+        1,
         0
       ]
     },
@@ -32,7 +32,7 @@
       "entry": "scripts/main.js",
       "version": [
         2,
-        0,
+        1,
         0
       ]
     }
@@ -42,7 +42,7 @@
       "uuid": "e6c3b9a1-4d7f-4e28-9a05-6b1f8c3d2e74",
       "version": [
         2,
-        0,
+        1,
         0
       ]
     },

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:hellfire_helmet",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_hellfire_helmet",
+      "minecraft:display_name": {
+        "value": "Ghost Rider Helmet"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 585
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_head",
+        "value": 22
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "minecraft:trimmable_armors"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "enderite:hellfire_chain"
+            ],
+            "repair_amount": 146
+          }
+        ]
+      }
+    }
+  }
+}

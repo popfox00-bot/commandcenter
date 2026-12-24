@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:mystic_chestplate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "III",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:mystic_cloth"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:mystic_cloth"
+      }
+    ],
+    "result": {
+      "item": "enderite:mystic_chestplate",
+      "count": 1
+    }
+  }
+}

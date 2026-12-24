@@ -13,8 +13,8 @@
 // An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
-import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, tierIdOf } from './logic.js';
+import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
+import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, tierIdOf } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); const PLATING = K('plating'); const IS_DOOM_BOW = K('doom_bow');
@@ -48,8 +48,9 @@ function refresh(p) {
   // (Captain America: the four leather pieces' dye colors, and his shield in either hand.)
   const leather = ARMOR.map((piece) => { const it = get(p, EquipmentSlot[SLOT_OF[piece]]); if (!it?.typeId?.startsWith('minecraft:leather_')) return null; try { return it.getComponent('minecraft:dyeable')?.color ?? null; } catch { return null; } });
   const shield = [get(p, EquipmentSlot.Mainhand), get(p, EquipmentSlot.Offhand)].some((it) => it?.typeId === CAP_SHIELD);
-  const hero = heroOf(suit, { leather, shield });
-  const st = state.get(p.id) ?? {}; Object.assign(st, { worn, suit, hero, shield }); state.set(p.id, st);
+  const hero = heroOf(suit, { leather, shield, trousers: worn.leggings === GAMMA_TROUSERS });
+  const mjolnir = get(p, EquipmentSlot.Mainhand)?.typeId === MJOLNIR;
+  const st = state.get(p.id) ?? {}; Object.assign(st, { worn, suit, hero, shield, mjolnir }); state.set(p.id, st);
   return st;
 }
 
@@ -116,6 +117,11 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   }
   // Captain America's Shield, held while sneaking: blocks a blow or a shot from in front.
   if (st.shield && p.isSneaking && (cause === 'entityAttack' || cause === 'projectile') && facing(p, ev.damageSource.damagingEntity)) { ev.cancel = true; system.run(() => { try { p.playSound('item.shield.block'); } catch { /* gone */ } }); return; }
+  // Thor's lightning, Ghost Rider's fire: they don't burn them.
+  if ((st.hero === 'uru' && cause === 'lightning') || (st.hero === 'hellfire' && (cause === 'fire' || cause === 'fireTick' || cause === 'lava' || cause === 'magma'))) { ev.cancel = true; return; }
+  // Ant-Man small: hard to hit (half from blows and shots).
+  if (st.hero === 'pym' && st.size === 'small' && (cause === 'entityAttack' || cause === 'projectile')) ev.damage *= 0.5;
+  if (cause === 'fall' && (st.hero === 'spider' || st.hero === 'hulk')) { ev.cancel = true; return; }
   if (cause === 'fall' && (st.worn.boots === gear('doom', 'boots') || st.worn.boots === gear('vibranium', 'boots') || (flying.get(p.id)?.until ?? 0) > system.currentTick)) { ev.cancel = true; return; }
   if (ARMOR_CAUSES.has(cause) && st.suit.length) ev.damage *= damageFactor(st.suit);
 });
@@ -173,7 +179,7 @@ world.afterEvents.projectileHitEntity.subscribe((ev) => {
 
 // ---------- flight: Doom's Cape, Iron Man's suit (double-tap jump; jump rises, sneak lowers) ----------
 
-const canFly = (st) => !!st && (st.worn.chestplate === DOOM_CAPE || st.hero === 'hyperforged');
+const canFly = (st) => !!st && (st.worn.chestplate === DOOM_CAPE || st.hero === 'hyperforged' || (st.hero === 'uru' && st.mjolnir) || st.worn.chestplate === CLOAK);
 const lastJump = new Map();
 world.afterEvents.playerButtonInput.subscribe(({ player: p, button, newButtonState }) => {
   if (button !== 'Jump' || newButtonState !== 'Pressed' || !canFly(state.get(p.id))) return;
@@ -231,7 +237,7 @@ system.runInterval(() => {
     const held = [get(p, EquipmentSlot.Mainhand), get(p, EquipmentSlot.Offhand)].some((it) => tierIdOf(it?.typeId) === 'vibranium');
     setLight(p, held || suit.some((s) => s.tier === 'vibranium'));
     // The armor bar in color (a hidden title the HUD layer reads).
-    const bar = armorBar(suit, otherPoints(worn)); const show = /[EDVAH]/.test(bar);
+    const bar = armorBar(suit, otherPoints(worn)); const show = /[EDVAHUSPMGQ]/.test(bar);
     if (show || st.bar) {
       // (None of this armor now: the title cleared, and the game's own armor row is back.)
       if (!show) { try { p.onScreenDisplay.clearTitle(); } catch { /* left */ } }
@@ -338,6 +344,13 @@ const POWERS = {
   adamantium: [['resistance', 0]],
   hyperforged: [['fire_resistance', 0], ['night_vision', 0]],
   captain: [['strength', 1], ['resistance', 1], ['speed', 0]],
+  uru: [['strength', 1], ['resistance', 0], ['fire_resistance', 0]],
+  spider: [['speed', 0], ['jump_boost', 1]],
+  hulk: [['jump_boost', 2], ['resistance', 0]],
+  pym: [],
+  mystic: [['slow_falling', 0]],
+  hellfire: [['fire_resistance', 0], ['strength', 0]],
+  atlantean: [['water_breathing', 0], ['conduit_power', 0]],
 };
 const SUITED = {
   doom: 'Doctor Doom: Resistance and Fire Resistance; sneak and swing an empty hand for a Doom Bolt',
@@ -345,6 +358,13 @@ const SUITED = {
   adamantium: 'Wolverine: healing factor, poison-proof; your bare hands strike with adamantium claws',
   hyperforged: 'Iron Man: double-tap jump to fly; swing an empty hand while flying or sneaking to fire a repulsor',
   captain: 'Captain America: Strength and Resistance; use the shield to throw it, sneak with it to block',
+  uru: 'Thor: hold Mjölnir to fly (double-tap jump); sneak and swing it to call lightning; use it to throw it',
+  spider: 'Spider-Man: climb walls; swing an empty hand to web-swing, sneak and swing to web a foe; spider-sense',
+  hulk: 'Hulk: the angrier (the more hurt) the stronger; sneak and swing an empty hand on the ground to SMASH',
+  pym: 'Ant-Man: sneak and swing an empty hand to change size: normal, small (fast, hard to hit), giant (strong)',
+  mystic: 'Doctor Strange: the Cloak flies (double-tap jump); Sling Ring portals; the Eye of Agamotto turns back time',
+  hellfire: 'Ghost Rider: fireproof; swing an empty hand to lash your chain, sneak and swing for the Penance Stare',
+  atlantean: 'Aquaman: breathe and see underwater, swim fast; sneak and swing an empty hand in water to call the sea',
 };
 const keep = (p, effect, amplifier) => { try { if ((p.getEffect(effect)?.duration ?? 0) < (effect === 'night_vision' ? 260 : 40)) p.addEffect(effect, effect === 'night_vision' ? 400 : 80, { amplifier, showParticles: false }); } catch { /* left */ } };
 function heroEffects(p, st) {
@@ -355,6 +375,16 @@ function heroEffects(p, st) {
     keep(p, 'regeneration', low ? 2 : 1);
     for (const bad of ['poison', 'wither']) { try { if (p.getEffect(bad)) p.removeEffect(bad); } catch { /* left */ } }
   }
+  if (st.hero === 'hulk') {
+    // (Rage: Strength II at full health, up to IV near death.)
+    let rage = 0; try { const h = p.getComponent('minecraft:health'); rage = Math.min(2, Math.floor((1 - h.currentValue / h.effectiveMax) * 3)); } catch { /* left */ }
+    keep(p, 'strength', 1 + rage);
+  }
+  if (st.hero === 'pym') {
+    if (st.size === 'small') { keep(p, 'speed', 1); keep(p, 'jump_boost', 1); }
+    if (st.size === 'giant') { keep(p, 'strength', 2); keep(p, 'resistance', 0); keep(p, 'slowness', 0); }
+  } else if (st.size && st.size !== 'normal') setSize(p, st, 'normal');
+  if (st.hero === 'atlantean' && p.isInWater) { keep(p, 'dolphins_grace', 0); keep(p, 'night_vision', 0); keep(p, 'strength', 1); }
   // Single pieces: Iron Man's and Black Panther's helmets see in the dark; Wolverine's chestplate heals.
   if (st.worn.helmet === gear('hyperforged', 'helmet') || st.worn.helmet === gear('vibranium', 'helmet')) keep(p, 'night_vision', 0);
   if (st.worn.chestplate === gear('adamantium', 'chestplate') && st.hero !== 'adamantium') keep(p, 'regeneration', 0);
@@ -389,7 +419,31 @@ world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack }) => {
     cooldown.set(p.id, now + 12); beam(p, { range: 24, damage: 9, particle: 'minecraft:electric_spark_particle', sound: 'beacon.power' });
   } else if (st?.hero === 'doom' && p.isSneaking) {
     cooldown.set(p.id, now + 20); beam(p, { range: 20, damage: 8, fire: 3, particle: 'minecraft:villager_happy', sound: 'mob.evocation_illager.cast_spell' });
+  } else if (st?.hero === 'spider') {
+    cooldown.set(p.id, now + 10);
+    if (p.isSneaking) { const t = beam(p, { range: 20, damage: 1, particle: 'minecraft:snowflake_particle', sound: 'mob.spider.say', knock: 0 }); if (t) web(t); }
+    else swing(p);
+  } else if (st?.hero === 'hulk' && p.isSneaking && p.isOnGround) {
+    cooldown.set(p.id, now + 40); smash(p);
+  } else if (st?.hero === 'pym' && p.isSneaking) {
+    cooldown.set(p.id, now + 10); setSize(p, st, nextSize(st.size));
+  } else if (st?.hero === 'hellfire') {
+    cooldown.set(p.id, now + 14);
+    if (p.isSneaking) { const t = beam(p, { range: 16, damage: 6, particle: 'minecraft:soul_particle', sound: 'mob.wither.ambient', knock: 1.2 }); if (t) { try { t.addEffect('weakness', 200, { amplifier: 1 }); t.addEffect('slowness', 200, { amplifier: 1 }); } catch { /* gone */ } } }
+    else { const t = beam(p, { range: 10, damage: 7, fire: 4, particle: 'minecraft:basic_flame_particle', sound: 'random.anvil_land', knock: -1.2 }); if (t) say(p, '§6Chain lash'); }
+  } else if (st?.hero === 'atlantean' && p.isSneaking && p.isInWater) {
+    cooldown.set(p.id, now + 600); callTheSea(p);
   }
+});
+// Thor: Mjölnir swung while sneaking calls lightning down where you look.
+world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack }) => {
+  if (heldItemStack?.typeId !== MJOLNIR || !p.isSneaking) return;
+  const st = state.get(p.id); const now = system.currentTick;
+  if (st?.hero !== 'uru' || (cooldown.get(p.id) ?? 0) > now) return; cooldown.set(p.id, now + 30);
+  let at = null; try { const hit = p.getBlockFromViewDirection({ maxDistance: 40 }); if (hit?.block) at = { x: hit.block.location.x + 0.5, y: hit.block.location.y + 1, z: hit.block.location.z + 0.5 }; } catch { /* none */ }
+  if (!at) { try { const e = p.getEntitiesFromViewDirection({ maxDistance: 40 }).find((h) => h.entity.id !== p.id)?.entity; if (e) at = e.location; } catch { /* none */ } }
+  if (!at) return;
+  try { p.dimension.spawnEntity('minecraft:lightning_bolt', at); } catch { /* unloaded */ }
 });
 // Wolverine's claws (a bare hand); Black Panther's stored energy, released on a strike.
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
@@ -397,6 +451,10 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }
   const st = state.get(p.id); if (!st) return;
   if (st.hero === 'adamantium' && !get(p, EquipmentSlot.Mainhand)) {
     try { e.applyDamage(9, { cause: 'entityAttack', damagingEntity: p }); p.dimension.spawnParticle('minecraft:critical_hit_emitter', e.location); p.playSound('item.trident.hit'); } catch { /* gone */ }
+  }
+  if (st.hero === 'pym' && (st.size === 'small' || st.size === 'giant')) {
+    const big = st.size === 'giant'; const d = { x: e.location.x - p.location.x, z: e.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
+    try { e.applyDamage(big ? 6 : 4, { cause: 'entityAttack', damagingEntity: p }); e.applyKnockback({ x: (d.x / l) * (big ? 2.5 : 1), z: (d.z / l) * (big ? 2.5 : 1) }, big ? 0.7 : 0.3); } catch { /* gone */ }
   }
   if (st.hero === 'vibranium' && (st.kinetic ?? 0) >= 8) {
     const burst = Math.round(st.kinetic * 0.6); st.kinetic = 0;
@@ -409,6 +467,119 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }
     say(p, `§5Kinetic burst: ${burst}`);
   }
 });
+// Mjölnir thrown (Thor only: "whosoever holds this hammer, if he be worthy"); the Sling Ring; the Eye of Agamotto.
+const history = new Map(); // player id → [{ tick, at, dim, hp }] (Doctor Strange's last few seconds)
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (p?.typeId !== 'minecraft:player') return;
+  const type = itemStack?.typeId; if (type !== MJOLNIR && type !== SLING_RING && type !== EYE_OF_AGAMOTTO) return;
+  const st = refresh(p); const now = system.currentTick;
+  if (type === MJOLNIR) {
+    if (st.hero !== 'uru') { say(p, '§7Only the worthy (a full Uru suit) can wield its power'); return; }
+    if ((cooldown.get(p.id) ?? 0) > now) return; cooldown.set(p.id, now + 20);
+    beam(p, { range: 24, damage: 12, particle: 'minecraft:electric_spark_particle', sound: 'item.trident.throw', knock: 1.4 });
+    try { p.playSound('item.trident.return'); } catch { /* left */ }
+    return;
+  }
+  if (st.hero !== 'mystic') { say(p, '§7Only Doctor Strange (a full Mystic suit) can use it'); return; }
+  if (type === SLING_RING) {
+    const ring = itemStack;
+    if (p.isSneaking) {
+      ring.setDynamicProperty(K('portal'), JSON.stringify({ x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension.id }));
+      put(p, EquipmentSlot.Mainhand, ring); circle(p.dimension, p.location); say(p, '§6Portal point set here: use the Sling Ring to open a way back'); return;
+    }
+    let to = null; try { to = JSON.parse(ring.getDynamicProperty(K('portal')) ?? 'null'); } catch { to = null; }
+    if (!to) { say(p, '§7Sneak and use the Sling Ring to set where its portal opens'); return; }
+    const from = { x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension.id };
+    circle(p.dimension, p.location);
+    try { p.teleport({ x: to.x, y: to.y, z: to.z }, { dimension: world.getDimension(to.dim) }); } catch { /* left */ }
+    ring.setDynamicProperty(K('portal'), JSON.stringify(from)); put(p, EquipmentSlot.Mainhand, ring); // (and back the other way next time)
+    say(p, '§6Through the portal (use again to go back)'); return;
+  }
+  if ((cooldown.get(`${p.id}:eye`) ?? 0) > now) { say(p, `§7The Eye of Agamotto rests (${Math.ceil(((cooldown.get(`${p.id}:eye`)) - now) / 20)} s)`); return; }
+  const back = rewindTo(history.get(p.id) ?? [], now, 100); if (!back) return;
+  cooldown.set(`${p.id}:eye`, now + 600);
+  try { p.teleport(back.at, { dimension: world.getDimension(back.dim) }); } catch { /* left */ }
+  try { p.getComponent('minecraft:health').setCurrentValue(back.hp); } catch { /* left */ }
+  try { p.dimension.spawnParticle('minecraft:totem_particle', p.location); } catch { /* left */ }
+  say(p, '§aTime turned back five seconds');
+});
+function circle(dim, at) { for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; try { dim.spawnParticle('minecraft:basic_flame_particle', { x: at.x + Math.cos(a) * 1.2, y: at.y + 1 + Math.sin(a) * 1.2, z: at.z }); } catch { /* unloaded */ } } }
+
+// Spider-Man's webs: a sling toward where you look; a trapped foe slowed in a cobweb.
+function swing(p) {
+  let hit = null; try { hit = p.getBlockFromViewDirection({ maxDistance: 32 }); } catch { /* none */ }
+  if (!hit?.block) { say(p, '§7Nothing to web to'); return; }
+  const to = hit.block.location; const d = { x: to.x + 0.5 - p.location.x, y: to.y - p.location.y, z: to.z + 0.5 - p.location.z }; const l = Math.hypot(d.x, d.y, d.z) || 1;
+  const pull = Math.min(2.5, 0.6 + l * 0.08);
+  for (let k = 1; k < l; k += 1.5) { try { p.dimension.spawnParticle('minecraft:snowflake_particle', { x: p.location.x + (d.x / l) * k, y: p.location.y + 1.5 + (d.y / l) * k, z: p.location.z + (d.z / l) * k }); } catch { /* unloaded */ } }
+  try { p.applyKnockback({ x: (d.x / l) * pull, z: (d.z / l) * pull }, Math.max(0.4, (d.y / l) * pull + 0.4)); p.playSound('mob.spider.step'); } catch { /* left */ }
+}
+function web(t) {
+  try { t.addEffect('slowness', 100, { amplifier: 3 }); } catch { /* gone */ }
+  try { const b = t.dimension.getBlock({ x: Math.floor(t.location.x), y: Math.floor(t.location.y), z: Math.floor(t.location.z) }); if (b?.typeId === 'minecraft:air') b.setType('minecraft:web'); } catch { /* unloaded */ }
+}
+// The Hulk's smash: everything within 6 blocks takes a blow and is thrown up and away.
+function smash(p) {
+  let rage = 0; try { const h = p.getComponent('minecraft:health'); rage = Math.round((1 - h.currentValue / h.effectiveMax) * 8); } catch { /* left */ }
+  try { p.dimension.spawnParticle('minecraft:huge_explosion_emitter', p.location); p.dimension.playSound('random.explode', p.location); } catch { /* left */ }
+  let near = []; try { near = p.dimension.getEntities({ location: p.location, maxDistance: 6, excludeTypes: ['minecraft:item', 'minecraft:xp_orb'] }); } catch { /* none */ }
+  for (const e of near) {
+    if (e.id === p.id || !e.getComponent?.('minecraft:health')) continue;
+    const d = { x: e.location.x - p.location.x, z: e.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
+    try { e.applyDamage(10 + rage, { cause: 'entityAttack', damagingEntity: p }); e.applyKnockback({ x: (d.x / l) * 1.6, z: (d.z / l) * 1.6 }, 0.8); } catch { /* gone */ }
+  }
+  say(p, '§2HULK SMASH!');
+}
+// Ant-Man's size: how he looks (an animation scales him), and what each size does (above, and in damage and hits).
+function setSize(p, st, size) {
+  st.size = size;
+  try { p.runCommand(`playanimation @s animation.${NS}.size_${size} none 0 "0" ${NS}_size`); } catch { /* left */ }
+  try { p.playSound(size === 'small' ? 'random.pop' : size === 'giant' ? 'mob.ravager.roar' : 'random.orb'); } catch { /* left */ }
+  if (st.hero === 'pym') say(p, `§cAnt-Man: ${size}`);
+  if (size !== 'giant') { for (const e of ['strength', 'slowness']) { try { p.removeEffect(e); } catch { /* left */ } } }
+}
+// Aquaman calls the sea: dolphins and axolotls (they hunt what swims) come to his side.
+function callTheSea(p) {
+  for (const [type, n] of [['minecraft:dolphin', 2], ['minecraft:axolotl', 2]]) for (let i = 0; i < n; i++) {
+    try { p.dimension.spawnEntity(type, { x: p.location.x + (i ? 1.5 : -1.5), y: p.location.y, z: p.location.z + (type.includes('dolphin') ? 1.5 : -1.5) }); } catch { /* unloaded */ }
+  }
+  say(p, '§bThe sea answers');
+}
+// Wall-climbing (Spider-Man), Ghost Rider's fire trail, and Doctor Strange's memory of the last seconds.
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    const st = state.get(p.id); if (!st?.hero) continue;
+    if (st.hero === 'spider') {
+      let move = { x: 0, y: 0 }; try { move = p.inputInfo.getMovementVector(); } catch { /* left */ }
+      if (move.y > 0.3) {
+        const v = p.getViewDirection(); const h = Math.hypot(v.x, v.z) || 1;
+        const ahead = { x: Math.floor(p.location.x + (v.x / h) * 0.8), y: Math.floor(p.location.y + 0.5), z: Math.floor(p.location.z + (v.z / h) * 0.8) };
+        let wall = false; try { const b = p.dimension.getBlock(ahead); wall = !!b && b.typeId !== 'minecraft:air' && !b.isLiquid; } catch { /* unloaded */ }
+        if (wall) { try { p.applyKnockback({ x: 0, z: 0 }, 0.3); } catch { /* left */ } }
+      }
+    }
+    if (st.hero === 'hellfire' && p.isSprinting) {
+      try { p.dimension.spawnParticle('minecraft:basic_flame_particle', p.location); } catch { /* unloaded */ }
+      let near = []; try { near = p.dimension.getEntities({ location: p.location, maxDistance: 1.8, excludeTypes: ['minecraft:item', 'minecraft:xp_orb'] }); } catch { /* none */ }
+      for (const e of near) if (e.id !== p.id) { try { e.setOnFire(3, true); } catch { /* gone */ } }
+    }
+  }
+}, 2);
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    const st = state.get(p.id);
+    if (st?.hero === 'mystic') {
+      let hp = 20; try { hp = p.getComponent('minecraft:health').currentValue; } catch { /* left */ }
+      const h = history.get(p.id) ?? []; h.push({ tick: system.currentTick, at: { ...p.location }, dim: p.dimension.id, hp }); if (h.length > 14) h.shift(); history.set(p.id, h);
+    }
+    if (st?.hero === 'spider') {
+      // (Spider-sense: what's hostile close by.)
+      let n = 0; try { n = p.dimension.getEntities({ location: p.location, maxDistance: 12, families: ['monster'] }).length; } catch { /* none */ }
+      if (n && n !== st.sense) say(p, `§cSpider-sense: ${n} nearby`); st.sense = n;
+    }
+  }
+}, 10);
+
 // Captain America's Shield: used, it's thrown along your look and ricochets to two more foes nearby.
 world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   if (itemStack?.typeId !== CAP_SHIELD || p?.typeId !== 'minecraft:player') return;

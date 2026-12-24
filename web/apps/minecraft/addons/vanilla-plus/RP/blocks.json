@@ -1,0 +1,12 @@
+{
+  "format_version": "1.21.60",
+  "vplus:waystone": {
+    "sound": "stone"
+  },
+  "vplus:elevator": {
+    "sound": "cloth"
+  },
+  "vplus:animal_feeder": {
+    "sound": "wood"
+  }
+}

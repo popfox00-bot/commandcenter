@@ -1,0 +1,211 @@
+// Build the Vanilla Plus add-on's files from its data (web/apps/minecraft/addons/vanilla-plus): items, blocks, the
+// backpack entity, recipes, manifests, language file, art (drawn with scripts/enderite-art.mjs), and files.json (what
+// the Minecraft app zips into a .mcaddon). Run: node scripts/build-vanilla-plus.mjs
+import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { join, relative, dirname } from 'node:path';
+import { deflateSync, crc32 } from 'node:zlib';
+import * as ART from './enderite-art.mjs';
+import { NS, id, BIG_TOOLS, WAND, MAGNET, BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+
+const ROOT = new URL('../web/apps/minecraft/addons/vanilla-plus/', import.meta.url).pathname;
+const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
+for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
+for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
+// (Raise VERSION with every change, or Minecraft may keep the copy it has.)
+const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50];
+// What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
+const HISTORY = [['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const V = `v${VERSION.join('.')}`;
+const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
+// (Fixed, so an update replaces the pack rather than adding a second one.)
+const UUID = {
+  bp: '9b2e4c71-6d3a-4f8e-a1c5-3e7d9b0f2a61', bpData: '1c8f3a5e-7b2d-4e9a-b6c4-5d0e8f1a3b72', bpScript: '4e6a9c2f-8d1b-4a7e-9c3f-6b2d0e5a8c83',
+  rp: '7d3f1b8e-2c6a-4b9d-8e5f-0a4c7e2d9b94', rpRes: 'a5c2e8f1-3d7b-4c6a-9f2e-8b1d4a7c0e15',
+};
+const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(o, null, 2)}\n`); };
+const short = (full) => full.split(':')[1];
+
+json(join(BP, 'manifest.json'), {
+  format_version: 2,
+  header: { name: `Vanilla Plus ${V}`, description: `Everyday improvements: vein miner, replanting, tool swap, building wand, hammers, magnet ring, death chest, backpacks, waystones, elevators and more. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  modules: [{ type: 'data', uuid: UUID.bpData, version: VERSION }, { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION }],
+  dependencies: [{ uuid: UUID.rp, version: VERSION }, { module_name: '@minecraft/server', version: '2.10.0' }, { module_name: '@minecraft/server-ui', version: '2.0.0' }],
+  metadata: { authors: ['Command Center'] },
+});
+json(join(RP, 'manifest.json'), {
+  format_version: 2,
+  header: { name: `Vanilla Plus ${V}`, description: `Art for the Vanilla Plus behavior pack. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
+  modules: [{ type: 'resources', uuid: UUID.rpRes, version: VERSION }],
+  dependencies: [{ uuid: UUID.bp, version: VERSION }],
+});
+
+// ---------- art ----------
+function png(c) {
+  const { w, h, px } = c; const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) Buffer.from(px.buffer, px.byteOffset + y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1);
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const k = Buffer.alloc(4); k.writeUInt32BE(crc32(td) >>> 0); return Buffer.concat([l, td, k]); };
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+const write = (rel, c) => { const p = join(RP, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); };
+const itemTex = {}; const terrainTex = {};
+const saveItem = (full, c) => { write(`textures/items/${short(full)}.png`, c); itemTex[`${NS}_${short(full)}`] = { textures: `textures/items/${short(full)}` }; };
+const saveBlock = (name, c) => { write(`textures/blocks/${name}.png`, c); terrainTex[`${NS}_${name}`] = { textures: `textures/blocks/${name}` }; };
+const R = ART.ramp;
+const MET = {
+  iron: { m: R({ h: 210, s: 0.06, l: 0.68 }), a: R({ h: 0, s: 0.6, l: 0.45 }), t: R({ h: 210, s: 0.06, l: 0.4 }) },
+  diamond: { m: R({ h: 182, s: 0.62, l: 0.6 }), a: R({ h: 190, s: 0.7, l: 0.75 }), t: R({ h: 190, s: 0.3, l: 0.35 }) },
+  netherite: { m: R({ h: 290, s: 0.08, l: 0.3 }), a: R({ h: 30, s: 0.5, l: 0.45 }), t: R({ h: 290, s: 0.08, l: 0.2 }) },
+};
+const wood = ART.HANDLES.wood;
+const SH = {
+  wand: [
+    '.............aa.', '............aAaa', '...........aaaa.', '..........hhaa..', '.........hhh....', '........hhh.....',
+    '.......hhh......', '......hhh.......', '.....hhh........', '....hhh.........', '...hhh..........', '..hhh...........',
+    '.hhh............', 'hhh.............', 'hh..............', '................'],
+  backpack: [
+    '................', '.....tttttt.....', '....t......t....', '...mmmmmmmmmm...', '..mMMmmmmmmmmm..', '..mMmmmmmmmmmm..',
+    '..mmmmmaammmmm..', '..mmmmmaammmmm..', '..tttttttttttt..', '..mmmmmmmmmmmm..', '..mmmttttttmmm..', '..mmmtmmmmtmmm..',
+    '..mmmtmmmmtmmm..', '..mmmmmmmmmmmm..', '...mmmmmmmmmm...', '................'],
+  net: [
+    '......tttt......', '....tt....tt....', '...t.s.s.s..t...', '..t.s.s.s.s..t..', '..ts.s.s.s.s.t..', '..t.s.s.s.s..t..',
+    '...ts.s.s.s.t...', '....tt.s.stt....', '......tttt......', '.......hh.......', '......hh........', '.....hh.........',
+    '....hh..........', '...hh...........', '..hh............', '................'],
+};
+for (const t of BIG_TOOLS) {
+  const tier = t.id.split('_')[0];
+  saveItem(id(t.id), ART.icon(t.kind === 'pickaxe' ? ART.SHAPES.hammer : ART.SHAPES.shovel, { ...MET[tier], h: wood }));
+}
+saveItem(WAND, ART.icon(SH.wand, { a: MET.diamond.a, h: wood }));
+saveItem(MAGNET, ART.icon(ART.SHAPES.ring, { m: R({ h: 0, s: 0.7, l: 0.45 }), a: R({ h: 215, s: 0.1, l: 0.75 }) }));
+saveItem(BACKPACK, ART.icon(SH.backpack, { m: R({ h: 28, s: 0.5, l: 0.4 }), t: R({ h: 25, s: 0.4, l: 0.25 }), a: R({ h: 44, s: 0.7, l: 0.55 }) }));
+saveItem(NET, ART.icon(SH.net, { t: R({ h: 30, s: 0.25, l: 0.55 }), s: ART.HANDLES.string, h: wood }));
+
+// Blocks: a waystone (stone bricks carved with a glowing glyph), an elevator (wool, arrows up and down), a feeder (a
+// wooden trough of hay).
+const hashN = (x, y, k) => { let n = (x * 374761393 + y * 668265263 + k * 2147483647) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+function blockArt(paint) { const c = ART.canvas(16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, paint(x, y)); return c; }
+const stone = R({ h: 220, s: 0.04, l: 0.48 }); const glyph = R({ h: 270, s: 0.8, l: 0.62 });
+saveBlock('waystone_side', blockArt((x, y) => {
+  const mortar = y % 8 === 0 || (x + (y < 8 ? 0 : 8)) % 16 === 0; if (mortar) return stone[1];
+  const g = (x >= 6 && x <= 9 && y >= 3 && y <= 12) && ((x === 7 || x === 8) || y === 5 || y === 10);
+  return g ? glyph[(y % 3) + 3] : stone[Math.round(2.6 + hashN(x, y, 1) * 1.4)];
+}));
+saveBlock('waystone_top', blockArt((x, y) => (x === 0 || y === 0 || x === 15 || y === 15 ? stone[1] : (Math.abs(x - 7.5) + Math.abs(y - 7.5) < 3 ? glyph[4] : stone[Math.round(3 + hashN(x, y, 2))]))));
+const wool = R({ h: 40, s: 0.05, l: 0.82, spread: 0.6 }); const arrow = R({ h: 200, s: 0.6, l: 0.5 });
+saveBlock('elevator', blockArt((x, y) => {
+  const up = y <= 6 && Math.abs(x - 7.5) <= y - 0.5 && y >= 2; const down = y >= 9 && Math.abs(x - 7.5) <= 13.5 - y;
+  if (up || down) return arrow[3 + (x < 8 ? 1 : 0)];
+  return x === 0 || y === 0 || x === 15 || y === 15 ? wool[2] : wool[Math.round(3 + hashN(x, y, 3) * 1.5)];
+}));
+const plank = R({ h: 32, s: 0.42, l: 0.42 }); const hay = R({ h: 48, s: 0.7, l: 0.55 });
+saveBlock('feeder_side', blockArt((x, y) => (y < 3 ? hay[Math.round(3 + hashN(x, y, 4) * 2)] : y % 4 === 3 ? plank[1] : x === 0 || x === 15 ? plank[2] : plank[Math.round(3 + hashN(x, y, 5))])));
+saveBlock('feeder_top', blockArt((x, y) => (x <= 1 || y <= 1 || x >= 14 || y >= 14 ? plank[x <= 1 || y <= 1 ? 4 : 2] : hay[Math.round(2.5 + hashN(x, y, 6) * 2.5)])));
+// The backpack as set down: leather, a flap and buckle (its own small model).
+{ const L = R({ h: 28, s: 0.5, l: 0.4 }); const T = R({ h: 25, s: 0.4, l: 0.25 }); const G = R({ h: 44, s: 0.7, l: 0.55 });
+  const c = ART.canvas(32, 32);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, (x + y) % 7 === 0 ? L[2] : L[3 + Math.round(hashN(x, y, 7))]);
+  for (let x = 0; x < 32; x++) { c.set(x, 6, T[2]); c.set(x, 7, T[3]); }
+  for (const [x, y] of [[8, 12], [9, 12], [8, 13], [9, 13]]) c.set(x, y, G[4]);
+  write('textures/entity/backpack.png', c); }
+
+// ---------- blocks ----------
+const blocks = [];
+const block = (full, name, faces, extra = {}) => {
+  blocks.push([full, name]);
+  json(join(BP, 'blocks', `${short(full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
+    description: { identifier: full, menu_category: { category: 'construction' } },
+    components: {
+      'minecraft:tags': [extra.tag ?? 'minecraft:is_pickaxe_item_destructible'],
+      'minecraft:destructible_by_mining': { seconds_to_destroy: extra.seconds ?? 2 },
+      'minecraft:destructible_by_explosion': { explosion_resistance: extra.resist ?? 6 },
+      'minecraft:geometry': 'minecraft:geometry.full_block',
+      'minecraft:material_instances': Object.fromEntries(Object.entries(faces).map(([k, v]) => [k, { texture: `${NS}_${v}`, render_method: 'opaque' }])),
+      'minecraft:map_color': extra.map ?? '#888888',
+      ...(extra.light ? { 'minecraft:light_emission': extra.light } : {}),
+    },
+  } });
+};
+block(WAYSTONE, 'Waystone', { '*': 'waystone_side', up: 'waystone_top', down: 'waystone_top' }, { seconds: 3, resist: 1200, light: 6, map: '#6e6a7a' });
+block(ELEVATOR, 'Elevator', { '*': 'elevator' }, { seconds: 0.8, tag: 'minecraft:is_shears_item_destructible', map: '#dcdcdc' });
+block(FEEDER, 'Animal Feeder', { '*': 'feeder_side', up: 'feeder_top', down: 'feeder_side' }, { seconds: 1.5, tag: 'minecraft:is_axe_item_destructible', map: '#a07a40' });
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', [WAYSTONE]: { sound: 'stone' }, [ELEVATOR]: { sound: 'cloth' }, [FEEDER]: { sound: 'wood' } });
+
+// ---------- the backpack entity (set down, it opens like a chest minecart; hit, the script packs it up) ----------
+json(join(BP, 'entities', 'backpack.json'), { format_version: '1.21.60', 'minecraft:entity': {
+  description: { identifier: BACKPACK_ENTITY, is_spawnable: false, is_summonable: true, is_experimental: false },
+  components: {
+    'minecraft:inventory': { inventory_size: 27, container_type: 'minecart_chest' },
+    'minecraft:health': { value: 1000, max: 1000 },
+    'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] },
+    'minecraft:collision_box': { width: 0.6, height: 0.7 },
+    'minecraft:physics': {}, 'minecraft:persistent': {}, 'minecraft:knockback_resistance': { value: 1 },
+    'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false },
+    'minecraft:type_family': { family: ['inanimate', 'backpack'] },
+  },
+} });
+json(join(RP, 'entity', 'backpack.entity.json'), { format_version: '1.10.0', 'minecraft:client_entity': { description: {
+  identifier: BACKPACK_ENTITY, materials: { default: 'entity_alphatest' }, textures: { default: 'textures/entity/backpack' },
+  geometry: { default: `geometry.${NS}.backpack` }, render_controllers: ['controller.render.default'],
+} } });
+json(join(RP, 'models', 'entity', 'backpack.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
+  description: { identifier: `geometry.${NS}.backpack`, texture_width: 32, texture_height: 32, visible_bounds_width: 1, visible_bounds_height: 1.5, visible_bounds_offset: [0, 0.5, 0] },
+  bones: [{ name: 'bag', pivot: [0, 0, 0], cubes: [{ origin: [-4, 0, -2.5], size: [8, 10, 5], uv: [0, 0] }, { origin: [-4.2, 6, -2.8], size: [8.4, 4.5, 2], uv: [0, 16] }, { origin: [-3, 1, -3.5], size: [6, 4, 1], uv: [16, 20] }] }],
+}] });
+
+// ---------- items ----------
+const items = []; const names = {};
+const item = (full, name, components = {}, category = 'equipment') => {
+  items.push(full); names[full] = name;
+  json(join(BP, 'items', `${short(full)}.json`), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: full, menu_category: { category } }, components: { 'minecraft:icon': `${NS}_${short(full)}`, 'minecraft:display_name': { value: name }, ...components } } });
+};
+const TIERTAG = { iron: 'minecraft:iron_tier', diamond: 'minecraft:diamond_tier', netherite: 'minecraft:netherite_tier' };
+const REPAIR = { iron: 'minecraft:iron_ingot', diamond: 'minecraft:diamond', netherite: 'minecraft:netherite_ingot' };
+for (const t of BIG_TOOLS) {
+  const tier = t.id.split('_')[0]; const tag = t.kind === 'pickaxe' ? 'minecraft:is_pickaxe_item_destructible' : 'minecraft:is_shovel_item_destructible';
+  item(id(t.id), t.name, {
+    'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true,
+    'minecraft:durability': { max_durability: t.durability },
+    'minecraft:damage': { value: t.damage - 1 },
+    'minecraft:enchantable': { slot: t.kind, value: tier === 'iron' ? 14 : tier === 'diamond' ? 10 : 15 },
+    'minecraft:digger': { use_efficiency: true, destroy_speeds: [{ block: { tags: `q.any_tag('${tag}')` }, speed: t.speed }] },
+    'minecraft:tags': { tags: [t.kind === 'pickaxe' ? 'minecraft:is_pickaxe' : 'minecraft:is_shovel', 'minecraft:is_tool', TIERTAG[tier]] },
+    'minecraft:repairable': { repair_items: [{ items: [REPAIR[tier]], repair_amount: Math.round(t.durability / 4) }] },
+  });
+}
+item(WAND, 'Building Wand', { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'uncommon' });
+item(MAGNET, 'Magnet Ring', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'uncommon' });
+item(BACKPACK, 'Backpack', { 'minecraft:max_stack_size': 1 });
+item(NET, 'Mob Net', { 'minecraft:max_stack_size': 1 });
+
+// ---------- recipes ----------
+const recipes = [];
+const shaped = (name, pattern, key, result, count = 1) => { recipes.push(name); json(join(BP, 'recipes', `${name}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${name}` }, tags: ['crafting_table'], pattern, key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, typeof v === 'string' ? { item: v } : v])), result: { item: result, count } } }); };
+const shapeless = (name, ingredients, result, count = 1) => { recipes.push(name); json(join(BP, 'recipes', `${name}.json`), { format_version: '1.20.10', 'minecraft:recipe_shapeless': { description: { identifier: `${NS}:${name}` }, tags: ['crafting_table'], ingredients: ingredients.map((i) => ({ item: i })), result: { item: result, count } } }); };
+for (const t of BIG_TOOLS) {
+  if (t.upgrade) { shapeless(t.id, [id(t.upgrade), 'minecraft:netherite_ingot'], id(t.id)); continue; }
+  shaped(t.id, t.kind === 'pickaxe' ? ['BBB', ' S ', ' S '] : ['B', 'S', 'S'], { B: t.material, S: 'minecraft:stick' }, id(t.id));
+}
+shaped('building_wand', ['  D', ' S ', 'S  '], { D: 'minecraft:diamond', S: 'minecraft:stick' }, WAND);
+shaped('magnet_ring', [' I ', 'RLR', ' I '], { I: 'minecraft:iron_ingot', R: 'minecraft:redstone', L: 'minecraft:lapis_lazuli' }, MAGNET);
+shaped('backpack', ['LSL', 'LCL', 'LLL'], { L: 'minecraft:leather', S: 'minecraft:string', C: 'minecraft:chest' }, BACKPACK);
+shaped('mob_net', ['SSS', 'SSS', ' T '], { S: 'minecraft:string', T: 'minecraft:stick' }, NET);
+shaped('waystone', ['SES', 'SAS', 'SSS'], { S: 'minecraft:stone_bricks', E: 'minecraft:ender_eye', A: 'minecraft:lapis_block' }, WAYSTONE);
+shaped('elevator', ['WWW', 'WPW', 'WWW'], { W: 'minecraft:white_wool', P: 'minecraft:ender_pearl' }, ELEVATOR);
+shaped('animal_feeder', ['P P', 'PHP', 'PPP'], { P: { tag: 'minecraft:planks' }, H: 'minecraft:hay_block' }, FEEDER);
+
+// ---------- language, texture lists, pack icon, files ----------
+json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: itemTex });
+json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });
+mkdirSync(join(RP, 'texts'), { recursive: true });
+writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Vanilla Plus`, ...blocks.map(([b, n]) => `tile.${b}.name=${n}`), `entity.${BACKPACK_ENTITY}.name=Backpack`].join('\n') + '\n');
+for (const dir of [BP, RP]) {
+  const small = ART.icon(ART.SHAPES.hammer, { ...MET.diamond, h: wood }); const big = ART.canvas(64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = small.get(x >> 2, y >> 2); big.set(x, y, c[3] ? c : [34, 40, 46, 255]); }
+  writeFileSync(join(dir, 'pack_icon.png'), png(big));
+}
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
+json(join(ROOT, 'files.json'), { name: 'Vanilla Plus', file: 'Vanilla-Plus.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: blocks.map(([b]) => b), recipes, files });
+console.log(`vanilla-plus: ${items.length} items, ${blocks.length} blocks, ${recipes.length} recipes, ${files.length} files`);

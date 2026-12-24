@@ -1,0 +1,220 @@
+// The Vanilla Plus add-on (web/apps/minecraft/addons/vanilla-plus): its files are a valid pack, its reckoning is
+// right, and each feature works, run against a stand-in for Minecraft's script API (test/helpers/fake-minecraft.js).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { NS, BIG_TOOLS, WAND, MAGNET, BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, id } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, facing, hudLine, clockOf, feederPick, isOre, isLog } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js';
+
+const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/vanilla-plus');
+const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+const info = read('files.json');
+
+test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack that opens like a chest minecart, the recipes', () => {
+  const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
+  assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.0\.0$/); assert.match(bp.header.description, /Changes: 1\.0\.0/);
+  assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
+  for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
+  const tex = read('RP/textures/item_texture.json').texture_data;
+  for (const it of info.items) assert.ok(tex[read(`BP/items/${it.split(':')[1]}.json`)['minecraft:item'].components['minecraft:icon']], it);
+  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE].sort());
+  const bag = read('BP/entities/backpack.json')['minecraft:entity'].components;
+  assert.deepEqual(bag['minecraft:inventory'], { inventory_size: 27, container_type: 'minecart_chest' }); assert.equal(bag['minecraft:damage_sensor'].triggers[0].deals_damage, 'no');
+  assert.deepEqual(read('BP/recipes/iron_hammer.json')['minecraft:recipe_shaped'].pattern, ['BBB', ' S ', ' S ']);
+  assert.deepEqual(read('BP/recipes/netherite_hammer.json')['minecraft:recipe_shapeless'].ingredients.map((i) => i.item).sort(), [id('diamond_hammer'), 'minecraft:netherite_ingot'].sort());
+  assert.deepEqual(read('BP/recipes/animal_feeder.json')['minecraft:recipe_shaped'].key.P, { tag: 'minecraft:planks' });
+  for (const t of BIG_TOOLS) assert.ok(read(`BP/items/${t.id}.json`)['minecraft:item'].components['minecraft:durability'].max_durability > 0);
+});
+
+test('the reckoning: veins (touching every way, capped), the 3 × 3, ripe crops, the wand\'s spots, elevators, waystone costs, the coordinates line, the feeder\'s pick', () => {
+  const ore = new Set(['0,0,0', '1,1,0', '2,1,1', '5,5,5']);
+  const at = (x, y, z) => (ore.has(`${x},${y},${z}`) ? 'minecraft:coal_ore' : 'minecraft:stone');
+  assert.equal(veinFrom({ x: 0, y: 0, z: 0 }, 'minecraft:coal_ore', at).length, 2, 'diagonals join; the far one doesn\'t');
+  const big = (x, y, z) => (Math.abs(x) < 10 && Math.abs(y) < 10 && Math.abs(z) < 10 ? 'minecraft:oak_log' : 'minecraft:air');
+  assert.equal(veinFrom({ x: 0, y: 0, z: 0 }, 'minecraft:oak_log', big).length, 64, 'capped');
+  assert.ok(isOre('minecraft:deepslate_diamond_ore') && isOre('minecraft:ancient_debris') && isLog('minecraft:crimson_stem') && !isLog('minecraft:stripped_oak_log'));
+  assert.ok(square({ x: 0, y: 5, z: 0 }, { x: 0, y: -1, z: 0 }).every((q) => q.y === 5));
+  assert.ok(ripe('minecraft:wheat', () => 7) && !ripe('minecraft:wheat', () => 6) && ripe('minecraft:nether_wart', () => 3));
+  const floor = (x, y, z) => (y === 0 && Math.abs(x) <= 2 && Math.abs(z) <= 2 ? 'minecraft:stone' : 'minecraft:air');
+  assert.equal(wandSpots({ x: 0, y: 0, z: 0 }, 'Up', 1, floor).length, 9); assert.equal(wandSpots({ x: 0, y: 0, z: 0 }, 'Up', 2, floor).length, 25);
+  assert.ok(wandSpots({ x: 0, y: 0, z: 0 }, 'Up', 1, floor).every((q) => q.y === 1));
+  const shaft = (x, y, z) => (y === 0 || y === 10 ? ELEVATOR : y === 20 ? ELEVATOR : y === 21 ? 'minecraft:stone' : 'minecraft:air');
+  assert.equal(nextElevator(0, 0, 0, 1, shaft, ELEVATOR), 10); assert.equal(nextElevator(0, 10, 0, 1, shaft, ELEVATOR), null, 'one with no room above is skipped');
+  assert.equal(nextElevator(0, 10, 0, -1, shaft, ELEVATOR), 0);
+  assert.deepEqual([waystoneCost({ x: 0, z: 0, dim: 'o' }, { x: 100, z: 0, dim: 'o' }), waystoneCost({ x: 0, z: 0, dim: 'o' }, { x: 2100, z: 0, dim: 'o' }), waystoneCost({ x: 0, z: 0, dim: 'o' }, { x: 9e4, z: 0, dim: 'o' }), waystoneCost({ x: 0, z: 0, dim: 'o' }, { x: 0, z: 0, dim: 'n' })], [1, 5, 5, 5]);
+  assert.deepEqual([facing({ x: 0, z: -1 }), facing({ x: 1, z: 0 }), facing({ x: 0, z: 1 }), facing({ x: -1, z: 0 })], ['North', 'East', 'South', 'West']);
+  assert.match(hudLine({ x: -3.4, y: 64.9, z: 12 }, { x: 0, z: -1 }, 'Dark Forest', null), /X -4 {2}Y 64 {2}Z 12.*North · Dark Forest/);
+  assert.equal(clockOf(6000, 2), 'Day 2 12:00');
+  assert.deepEqual(feederPick({ 'minecraft:cow': { adults: 2, all: 3 } }, { 'minecraft:wheat': 4 }), { type: 'minecraft:cow', food: 'minecraft:wheat' });
+  assert.equal(feederPick({ 'minecraft:cow': { adults: 1, all: 1 } }, { 'minecraft:wheat': 4 }), null, 'two adults needed');
+  assert.equal(feederPick({ 'minecraft:cow': { adults: 2, all: 16 } }, { 'minecraft:wheat': 4 }), null, 'up to 16');
+  assert.equal(feederPick({ 'minecraft:pig': { adults: 2, all: 2 } }, { 'minecraft:wheat': 4 }), null, 'its own food');
+});
+
+// ---------- the features, in a stand-in for Minecraft ----------
+
+const fakeUrl = pathToFileURL(resolve(import.meta.dirname, 'helpers/fake-minecraft.js')).href;
+register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { if (s.startsWith('@minecraft/')) return { url: ${JSON.stringify(fakeUrl)}, shortCircuit: true }; return n(s, c); }`)}`);
+const mc = await import(fakeUrl);
+await import(pathToFileURL(join(ROOT, 'BP/scripts/main.js')).href);
+const { world, system, Dimension, Player, ItemStack, Thing, forms } = mc;
+let n = 0;
+const fresh = (fill = 'minecraft:air') => { world.players.length = 0; world.props.clear(); return new Dimension(`vp-${n++}`, fill); };
+const brk = (p, dim, at, type, tool, states) => { dim.setBlock(at.x, at.y, at.z, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock(at), brokenBlockPermutation: { type: { id: type }, getState: (s) => states?.[s] }, itemStackBeforeBreak: tool }); };
+const destroyed = (dim) => dim.commands.filter((c) => c.endsWith('air destroy')).length;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('vein miner: sneaking with a pickaxe on an ore takes the vein (each block a use); not sneaking, just the one; an axe on a log, the tree', () => {
+  const d2 = fresh('minecraft:stone'); const q = new Player(d2, { x: 0, y: 0, z: 0 });
+  for (const [x, y, z] of [[1, 0, 0], [2, 0, 0], [2, 1, 1], [3, 2, 1]]) d2.setBlock(x, y, z, 'minecraft:iron_ore');
+  const pk = new ItemStack('minecraft:iron_pickaxe'); q.hand = pk; q.isSneaking = true;
+  brk(q, d2, { x: 0, y: 0, z: 1 }, 'minecraft:iron_ore', pk); d2.setBlock(0, 0, 1, 'minecraft:air');
+  assert.equal(destroyed(d2), 4); assert.equal(pk.dur.damage, 4, 'a use each');
+  const d3 = fresh('minecraft:stone'); const r = new Player(d3, { x: 0, y: 0, z: 0 }); d3.setBlock(1, 0, 0, 'minecraft:iron_ore');
+  r.hand = new ItemStack('minecraft:iron_pickaxe'); brk(r, d3, { x: 0, y: 0, z: 0 }, 'minecraft:iron_ore', r.hand); assert.equal(destroyed(d3), 0, 'not sneaking');
+  const d4 = fresh(); const s = new Player(d4, { x: 5, y: 0, z: 0 }); for (let y = 1; y < 6; y++) d4.setBlock(0, y, 0, 'minecraft:oak_log');
+  s.isSneaking = true; s.hand = new ItemStack('minecraft:iron_axe'); brk(s, d4, { x: 0, y: 0, z: 0 }, 'minecraft:oak_log', s.hand);
+  assert.equal(destroyed(d4), 5);
+});
+
+test('hammers and excavators: the 3 × 3 across the face (not bedrock, not what the tool doesn\'t dig); sneaking, one block', () => {
+  const dim = fresh('minecraft:stone'); const p = new Player(dim, { x: 0, y: 1, z: 0 }); p.view = { x: 0, y: -1, z: 0 };
+  dim.setBlock(1, 0, 1, 'minecraft:bedrock'); dim.setBlock(-1, 0, 1, 'minecraft:oak_planks');
+  const ham = new ItemStack(id('iron_hammer')); p.hand = ham;
+  brk(p, dim, { x: 0, y: 0, z: 0 }, 'minecraft:stone', ham);
+  assert.equal(destroyed(dim), 6, '8 round it less bedrock and planks'); assert.equal(dim.typeAt(1, 0, 1), 'minecraft:bedrock');
+  const d2 = fresh('minecraft:dirt'); const q = new Player(d2, { x: 0, y: 1, z: 0 }); q.view = { x: 0, y: -1, z: 0 }; q.hand = new ItemStack(id('diamond_excavator'));
+  brk(q, d2, { x: 0, y: 0, z: 0 }, 'minecraft:dirt', q.hand); assert.equal(destroyed(d2), 8);
+  q.isSneaking = true; d2.commands.length = 0; brk(q, d2, { x: 5, y: 0, z: 5 }, 'minecraft:dirt', q.hand); assert.equal(destroyed(d2), 0);
+});
+
+test('farming: a ripe crop harvested is planted again from its own seeds; right-clicking one harvests it in place; an unripe one is left be', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 1, z: 2 });
+  dim.spawnItem(new ItemStack('minecraft:wheat_seeds', 3), { x: 0.5, y: 1.2, z: 0.5 });
+  brk(p, dim, { x: 0, y: 1, z: 0 }, 'minecraft:wheat', undefined, { growth: 7 });
+  assert.equal(dim.typeAt(0, 1, 0), 'minecraft:wheat'); assert.equal(dim.drops.find((d) => d.getComponent('minecraft:item').itemStack.typeId === 'minecraft:wheat_seeds').getComponent('minecraft:item').itemStack.amount, 2, 'one seed planted');
+  // Right-click: ripe carrots harvested (destroy) and replanted.
+  dim.setBlock(3, 1, 0, 'minecraft:carrots'); dim.states.set('3,1,0', { growth: 7 }); dim.spawnItem(new ItemStack('minecraft:carrot', 2), { x: 3.5, y: 1.2, z: 0.5 });
+  const ev = { player: p, block: dim.getBlock({ x: 3, y: 1, z: 0 }), itemStack: undefined, isFirstEvent: true, cancel: false };
+  world.beforeEvents.playerInteractWithBlock.fire(ev);
+  assert.equal(ev.cancel, true); assert.ok(dim.commands.includes('setblock 3 1 0 air destroy')); assert.equal(dim.typeAt(3, 1, 0), 'minecraft:carrots');
+  dim.setBlock(6, 1, 0, 'minecraft:wheat'); dim.states.set('6,1,0', { growth: 3 });
+  const ev2 = { player: p, block: dim.getBlock({ x: 6, y: 1, z: 0 }), isFirstEvent: true, cancel: false }; world.beforeEvents.playerInteractWithBlock.fire(ev2); assert.equal(ev2.cancel, false);
+});
+
+test('tool swap: when the held tool breaks, the next of its kind comes to hand (the same tool first)', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
+  const old = new ItemStack('minecraft:diamond_pickaxe'); old.dur.damage = 499; p.inv[0] = old;
+  p.inv[4] = new ItemStack('minecraft:iron_pickaxe'); p.inv[7] = new ItemStack('minecraft:diamond_pickaxe');
+  system.tick(2); p.inv[0] = undefined; system.tick(2);
+  assert.equal(p.inv[0]?.typeId, 'minecraft:diamond_pickaxe'); assert.equal(p.inv[7], undefined); assert.ok(p.inv[4], 'the iron one left');
+  p.inv[0] = undefined; system.tick(2); assert.equal(p.inv[0], undefined, 'a fresh tool put away isn\'t replaced');
+});
+
+test('building wand: a 3 × 3 (sneak: 5 × 5) of the block clicked on its face, from your inventory', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 2, z: 4 });
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) dim.setBlock(x, 0, z, 'minecraft:stone');
+  p.inv[1] = new ItemStack('minecraft:stone', 20);
+  const ev = { player: p, block: dim.getBlock({ x: 0, y: 0, z: 0 }), blockFace: 'Up', itemStack: new ItemStack(WAND), isFirstEvent: true, cancel: false };
+  world.beforeEvents.playerInteractWithBlock.fire(ev);
+  assert.equal(ev.cancel, true); assert.equal([...dim.blocks.entries()].filter(([k, t]) => k.split(',')[1] === '1' && t === 'minecraft:stone').length, 9);
+  assert.equal(p.inv[1].amount, 11);
+  p.isSneaking = true; world.beforeEvents.playerInteractWithBlock.fire({ ...ev, block: dim.getBlock({ x: 0, y: 1, z: 0 }), cancel: false });
+  assert.equal(p.inv[1].amount, 2, 'only on its own kind: the 3 × 3 placed before'); assert.match(p.bar.at(-1), /Placed 9/);
+});
+
+test('magnet ring: anywhere in your inventory, drops and experience nearby come to you; sneaking pauses it', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.inv[20] = new ItemStack(MAGNET);
+  system.tick(20); const d = dim.spawnItem(new ItemStack('minecraft:cobblestone'), { x: 6, y: 64, z: 0 }); const far = dim.spawnItem(new ItemStack('minecraft:dirt'), { x: 30, y: 64, z: 0 });
+  p.isSneaking = true; system.tick(4); assert.equal(d.location.x, 6);
+  p.isSneaking = false; system.tick(4); assert.deepEqual(d.location, p.location); assert.equal(far.location.x, 30);
+});
+
+test('death chest: what you dropped goes into a chest where you fell; respawning, a marker leads there, gone when you reach it', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 10.4, y: 70, z: -3.2 });
+  dim.spawnItem(new ItemStack('minecraft:diamond', 5), { x: 10.6, y: 70.3, z: -3 }); dim.spawnItem(new ItemStack('minecraft:iron_sword'), { x: 11, y: 70, z: -3 });
+  world.afterEvents.entityDie.fire({ deadEntity: p });
+  assert.equal(dim.typeAt(10, 70, -4), 'minecraft:chest');
+  const c = dim.getBlock({ x: 10, y: 70, z: -4 }).getComponent('minecraft:inventory').container;
+  assert.deepEqual(c.slots.filter(Boolean).map((i) => i.typeId).sort(), ['minecraft:diamond', 'minecraft:iron_sword']); assert.equal(dim.drops.length, 0);
+  p.location = { x: 0, y: 64, z: 0 }; world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: false });
+  assert.equal(p.waypoints.length, 1); assert.match(p.bar.at(-1), /chest at 10, 70, -4/);
+  p.location = { x: 10, y: 70, z: -3 }; system.tick(40); assert.equal(p.waypoints.length, 0);
+});
+
+test('backpack: used, it\'s set down beside you (opens as a chest); hit, it packs up into the item with what\'s inside; used again, it all comes back', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack(BACKPACK);
+  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  const bag = world.players.find((e) => e.typeId === BACKPACK_ENTITY); assert.ok(bag); assert.equal(p.hand, undefined);
+  bag.container.addItem(new ItemStack('minecraft:gold_ingot', 12));
+  world.afterEvents.entityHitEntity.fire({ damagingEntity: p, hitEntity: bag });
+  assert.ok(!world.players.includes(bag)); const packed = p.bag.at(-1); assert.equal(packed.typeId, BACKPACK); assert.match(packed.getLore()[0], /1 stack inside/);
+  p.hand = packed; world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  const back = world.players.find((e) => e.typeId === BACKPACK_ENTITY); assert.equal(back.container.getItem(0).amount, 12);
+});
+
+test('waystones: placing one names it; using one lists the others and takes you there for a few levels; breaking one forgets it', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.level = 10;
+  dim.setBlock(0, 64, 0, WAYSTONE); world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }) });
+  forms.at(-1).answer = 'Home'; await wait(40);
+  dim.setBlock(1200, 70, 0, WAYSTONE); world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 1200, y: 70, z: 0 }) }); await wait(40);
+  assert.deepEqual(JSON.parse(world.props.get(`${NS}:waystones`)).map((w) => w.name), ['Home', 'Waystone 2']);
+  const ev = { player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }), isFirstEvent: true, cancel: false }; world.beforeEvents.playerInteractWithBlock.fire(ev);
+  assert.equal(ev.cancel, true); const menu = forms.at(-1); assert.match(menu.buttons[0], /Waystone 2[\s\S]*3 levels/); menu.answer = 0; await wait(40);
+  assert.deepEqual([p.location.x, p.location.y, p.level], [1200.5, 71, 7]);
+  dim.setBlock(1200, 70, 0, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 1200, y: 70, z: 0 }), brokenBlockPermutation: { type: { id: WAYSTONE }, getState: () => undefined } });
+  assert.deepEqual(JSON.parse(world.props.get(`${NS}:waystones`)).map((w) => w.name), ['Home']);
+});
+
+test('elevators: jump on one to rise to the next; sneak to go down; the coordinates line with a compass, the time with a clock', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0.5, y: 1, z: 0.5 });
+  dim.setBlock(0, 0, 0, ELEVATOR); dim.setBlock(0, 12, 0, ELEVATOR);
+  world.afterEvents.playerButtonInput.fire({ player: p, button: 'Jump', newButtonState: 'Pressed' }); assert.equal(p.location.y, 13);
+  world.afterEvents.playerButtonInput.fire({ player: p, button: 'Sneak', newButtonState: 'Pressed' }); assert.equal(p.location.y, 1);
+  p.location = { x: 5.5, y: 1, z: 0.5 }; world.afterEvents.playerButtonInput.fire({ player: p, button: 'Jump', newButtonState: 'Pressed' }); assert.equal(p.location.y, 1, 'not on one');
+  dim.biome = 'minecraft:cherry_grove'; p.location = { x: -20.2, y: 64, z: 7 }; p.hand = new ItemStack('minecraft:compass'); system.tick(10);
+  assert.match(p.bar.at(-1), /X -21 {2}Y 64 {2}Z 7.*North · Cherry Grove/);
+  world.time = 18000; world.day = 4; p.hand = new ItemStack('minecraft:clock'); system.tick(10); assert.match(p.bar.at(-1), /Day 4 00:00/);
+});
+
+test('armor stands: sneak and use one with an empty hand, and your armor and its swap', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.gear.Head = new ItemStack('minecraft:iron_helmet'); p.gear.Chest = new ItemStack('minecraft:iron_chestplate');
+  const stand = new Thing(dim, 'minecraft:armor_stand', { x: 1, y: 64, z: 0 }); const worn = { Head: new ItemStack('minecraft:diamond_helmet') };
+  stand.getComponent = (k) => (k === 'minecraft:equippable' ? { getEquipment: (s) => worn[s], setEquipment: (s, it) => { worn[s] = it; } } : undefined);
+  p.isSneaking = true; const ev = { player: p, target: stand, itemStack: undefined, cancel: false }; world.beforeEvents.playerInteractWithEntity.fire(ev);
+  assert.equal(ev.cancel, true); assert.equal(p.gear.Head.typeId, 'minecraft:diamond_helmet'); assert.equal(p.gear.Chest, undefined);
+  assert.deepEqual([worn.Head.typeId, worn.Chest.typeId], ['minecraft:iron_helmet', 'minecraft:iron_chestplate']);
+});
+
+test('animal feeder: give it food and it breeds two adults of an animal that eats it; mob net: catch a cow (all of it), let it out elsewhere; not a zombie', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); dim.setBlock(0, 64, 0, FEEDER);
+  p.hand = new ItemStack('minecraft:wheat', 10);
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }), itemStack: p.hand, isFirstEvent: true, cancel: false });
+  assert.equal(p.hand, undefined); assert.match(p.bar.at(-1), /10 wheat/);
+  const cow1 = new Thing(dim, 'minecraft:cow', { x: 3, y: 64, z: 0 }); const cow2 = new Thing(dim, 'minecraft:cow', { x: -2, y: 64, z: 1 }); world.players.push(cow1, cow2);
+  system.tick(200);
+  assert.equal(dim.spawned.at(-1).type, 'minecraft:cow<minecraft:entity_born>'); assert.equal(JSON.parse(world.props.get(`${NS}:feeders`))[`${dim.id}:0,64,0`].food['minecraft:wheat'], 8);
+  // The net.
+  p.hand = new ItemStack(NET); const ev = { player: p, target: cow1, itemStack: p.hand, cancel: false }; world.beforeEvents.playerInteractWithEntity.fire(ev);
+  assert.equal(ev.cancel, true); assert.ok(!world.players.includes(cow1)); assert.match(p.hand.getLore()[0], /Holds: cow/);
+  const ev2 = { player: p, block: dim.getBlock({ x: 20, y: 63, z: 20 }), itemStack: p.hand, isFirstEvent: true, cancel: false }; world.beforeEvents.playerInteractWithBlock.fire(ev2);
+  assert.ok(world.players.includes(cow1)); assert.deepEqual([Math.floor(cow1.location.x), Math.floor(cow1.location.y)], [20, 64]); assert.equal(p.hand.getDynamicProperty(`${NS}:caught`), undefined);
+  const zombie = new Thing(dim, 'minecraft:zombie', { x: 2, y: 64, z: 2 }); zombie.getComponent = (k) => (k === 'minecraft:type_family' ? { hasTypeFamily: (f) => f === 'monster' } : undefined); world.players.push(zombie);
+  world.beforeEvents.playerInteractWithEntity.fire({ player: p, target: zombie, itemStack: p.hand, cancel: false }); assert.ok(world.players.includes(zombie)); assert.match(p.bar.at(-1), /won't hold that/);
+});
+
+test('alongside the other packs: its own pack ids and namespace, no item, block or recipe in common; the app\'s card shows real icons', async () => {
+  const A = resolve(import.meta.dirname, '../web/apps/minecraft/addons');
+  const uuids = (a) => ['BP', 'RP'].flatMap((k) => { const m = JSON.parse(readFileSync(join(A, a, k, 'manifest.json'), 'utf8')); return [m.header.uuid, ...m.modules.map((x) => x.uuid)]; });
+  const all = ['ore-finder', 'enderite', 'vanilla-plus'].flatMap(uuids); assert.equal(new Set(all).size, all.length);
+  for (const other of ['ore-finder', 'enderite']) {
+    const o = JSON.parse(readFileSync(join(A, other, 'files.json'), 'utf8'));
+    assert.deepEqual(info.items.filter((i) => o.items.includes(i)), []); assert.ok(info.items.every((i) => i.startsWith(`${NS}:`)));
+  }
+  const { ADDONS } = await import('../web/apps/minecraft/addons.js');
+  for (const [file] of ADDONS.find((a) => a.dir === 'vanilla-plus').icons) assert.ok(info.files.includes(`RP/textures/items/${file}.png`), file);
+});

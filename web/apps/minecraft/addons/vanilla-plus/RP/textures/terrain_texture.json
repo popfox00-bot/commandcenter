@@ -1,0 +1,23 @@
+{
+  "resource_pack_name": "vplus",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "vplus_waystone_side": {
+      "textures": "textures/blocks/waystone_side"
+    },
+    "vplus_waystone_top": {
+      "textures": "textures/blocks/waystone_top"
+    },
+    "vplus_elevator": {
+      "textures": "textures/blocks/elevator"
+    },
+    "vplus_feeder_side": {
+      "textures": "textures/blocks/feeder_side"
+    },
+    "vplus_feeder_top": {
+      "textures": "textures/blocks/feeder_top"
+    }
+  }
+}

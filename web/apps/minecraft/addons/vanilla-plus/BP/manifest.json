@@ -1,0 +1,63 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Vanilla Plus v1.0.0",
+    "description": "Everyday improvements: vein miner, replanting, tool swap, building wand, hammers, magnet ring, death chest, backpacks, waystones, elevators and more. v1.0.0 (Command Center). Changes: 1.0.0: first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net.",
+    "uuid": "9b2e4c71-6d3a-4f8e-a1c5-3e7d9b0f2a61",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "1c8f3a5e-7b2d-4e9a-b6c4-5d0e8f1a3b72",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "4e6a9c2f-8d1b-4a7e-9c3f-6b2d0e5a8c83",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "7d3f1b8e-2c6a-4b9d-8e5f-0a4c7e2d9b94",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Command Center"
+    ]
+  }
+}

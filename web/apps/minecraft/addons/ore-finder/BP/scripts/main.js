@@ -11,7 +11,7 @@
 // locator bar, an arrow in front of you aimed right at the block, and how far and how far up or down. Spawners are
 // learned as you pass them (any within 48 blocks while a locator is held) and kept with the world.
 import { world, system, BlockVolume, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture } from '@minecraft/server';
-import { debugDrawer, DebugBox, DebugArrow } from '@minecraft/debug-utilities';
+import { debugDrawer, DebugBox, DebugArrow, DebugText } from '@minecraft/debug-utilities';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, RADIUS, HIGHLIGHT_SECONDS, USES, MAX_BOXES, FINDERS, SPAWNER_MOBS, SPAWNER, TRIAL_SPAWNER, LOCATOR, locatorId, PLACE_BLOCKS } from './data.js';
 import { inSphere, searchCube, placeOf, mobOf, inSpawnArea, nearestSpawner, remember, arrowFor, heightWords, toward } from './logic.js';
@@ -67,6 +67,17 @@ function useFinder(player, item, finder) {
     box.maximumRenderDistance = RADIUS * 2 + 16;
     debugDrawer.addShape(box);
     shapes.push(box);
+    // (Boxes are hidden behind blocks: a marker in the ore's color at its middle shows through them, since text can
+    // be drawn without the depth test.)
+    const mark = new DebugText({ dimension: dim, x: l.x + 0.5, y: l.y + 0.5, z: l.z + 0.5 }, '■');
+    mark.depthTest = false;
+    mark.color = rgba(finder.color);
+    mark.backgroundColorOverride = { ...rgba(finder.color), alpha: 0.55 };
+    mark.timeLeft = HIGHLIGHT_SECONDS;
+    mark.visibleTo = [player];
+    mark.maximumRenderDistance = RADIUS * 2 + 16;
+    debugDrawer.addShape(mark);
+    shapes.push(mark);
   }
   outlines.set(player.id, shapes);
 
@@ -78,14 +89,20 @@ function useFinder(player, item, finder) {
 
 function spendUse(player, item) {
   const creative = player.getGameMode() === GameMode.Creative;
-  const was = Number(item.getDynamicProperty(USES_KEY) ?? USES);
-  const left = creative ? was : was - 1;
+  // (Uses are the item's durability, so it has a tool's bar; a finder from before kept its count as a property.)
+  const dur = item.getComponent('minecraft:durability');
+  const max = dur?.maxDurability ?? USES;
+  const old = item.getDynamicProperty(USES_KEY);
+  let used = old != null ? USES - Number(old) : (dur?.damage ?? 0);
+  if (!creative) used += 1;
+  const left = Math.max(0, Math.min(USES, max) - used);
   if (left <= 0) {
     setHeld(player, undefined);
     player.playSound('random.break');
     return 0;
   }
-  item.setDynamicProperty(USES_KEY, left);
+  if (old != null) item.setDynamicProperty(USES_KEY, undefined);
+  if (dur) dur.damage = Math.round((used / USES) * max);
   item.setLore([`§7Uses left: ${left}/${USES}`, `§8Outlines ores within ${RADIUS} blocks for ${HIGHLIGHT_SECONDS} s`]);
   setHeld(player, item);
   return left;

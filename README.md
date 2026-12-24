@@ -3215,8 +3215,10 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   `node scripts/build-ore-finder.mjs` (items, recipes, manifests, 16 × 16 icons, `files.json`).
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching
-    ore block within a 32-block sphere, its own cube, through walls (debug shapes, for that player only), for 30
-    seconds. 10 uses (kept on the item, shown in its tooltip); a search that finds nothing spends none.
+    ore block within a 32-block sphere for 30 seconds, for that player only: a box round it (debug boxes are hidden
+    behind blocks) and a marker in the ore's color at its middle drawn without the depth test (`DebugText`,
+    `depthTest: false`), which shows through walls. 10 uses as the item's durability (a tool's bar; finders from
+    before carry their count over); a search that finds nothing spends none.
   - **Search Beacon:** a nether star, four diamonds beside it and four blaze rods in the corners. With a compass: the
     **Spawner Locator (unassigned)**. Hit or use it on a monster spawner (not a Trial Chamber's) and it becomes
     that mob's locator. The mob is worked out from where the spawner is: a Nether fortress means Blaze, a bastion
@@ -3254,7 +3256,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     block at your head, level 15). A beacon on a 3 × 3 of Vibranium blocks gives Haste II, Strength II, Resistance II,
     Jump Boost II, Regeneration and Speed II at 50 blocks, by itself.
   - **Flight** is steered by script (Bedrock add-ons can't grant creative flight): double-tap jump, steer as you walk,
-    jump rises, sneak lowers, sneak on the ground lands.
+    jump rises, sneak lowers, sneak on the ground lands; letting go holds the height (pulled back either way).
   - **Looks:** worn armor uses the game's own iron armor texture, tinted per tier by a render controller
     (`overlay_color`); the armor bar overlay uses the game's `armor_full`/`armor_half` icons tinted per tier, placed in
     Mojang's armor-row panels; the ores are two layers (`RP/models/blocks/enderite_ore.geo.json`): the game's own end

@@ -157,6 +157,9 @@ test('Fortune (as for diamonds), beacons (pyramid levels, a Vibranium 3 × 3, do
   const ahead = flightVelocity({ x: 0, y: 1 }, north, false, false, false); assert.ok(ahead.z < 0 && Math.abs(ahead.x) < 1e-9);
   const right = flightVelocity({ x: 1, y: 0 }, north, false, false, false); assert.ok(right.x > 0, 'facing north, right is east');
   assert.ok(flightVelocity({ x: 0, y: 0 }, north, true, false, false).y > 0 && flightVelocity({ x: 0, y: 0 }, north, false, true, false).y < 0);
+  // Hovering stays put: no push at the held height, back down if drifted above it, up if below.
+  assert.equal(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0).y, 0);
+  assert.ok(flightVelocity({ x: 0, y: 0 }, north, false, false, false, -0.4).y < 0 && flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.4).y > 0);
 });
 
 // ---------- the script, in a stand-in for Minecraft ----------
@@ -262,6 +265,10 @@ test('flight: with Doom\'s Cape, a double-tapped jump takes off; the stick steer
   p.isOnGround = false; p.view = { x: 0, y: 0, z: -1 }; p.move = { x: 0, y: 1 }; p.buttons.Jump = 'Pressed'; system.tick(1);
   const v = p.knock.at(-1); assert.ok(v.z < 0 && v.y > 0, `forward and up: ${JSON.stringify(v)}`);
   assert.equal(hurt(p, 'fall').cancel, true);
+  // Let go: it holds the height you rose to (pushed back down after drifting up, not up and up).
+  p.buttons.Jump = 'Released'; p.move = { x: 0, y: 0 }; system.tick(1);
+  p.location = { ...p.location, y: p.location.y + 0.6 }; system.tick(1);
+  assert.ok(p.knock.at(-1).y < 0, `drifted up: back down (${p.knock.at(-1).y})`);
   p.buttons.Jump = 'Released'; p.buttons.Sneak = 'Pressed'; p.isOnGround = true; system.tick(1);
   const after = p.knock.length; system.tick(5); assert.equal(p.knock.length, after, 'landed: no more steering');
 });

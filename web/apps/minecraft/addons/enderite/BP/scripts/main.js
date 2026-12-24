@@ -169,7 +169,9 @@ system.runInterval(() => {
     let up = false; let down = false; let move = { x: 0, y: 0 };
     try { up = p.inputInfo.getButtonState('Jump') === 'Pressed'; down = p.inputInfo.getButtonState('Sneak') === 'Pressed'; move = p.inputInfo.getMovementVector(); } catch { /* left */ }
     if (p.isOnGround && down) { flying.set(p.id, { until: system.currentTick + 20 }); say(p, '§7Landed'); continue; }
-    const v = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting);
+    // (The height to hold: wherever you were last rising or sinking, or took off.)
+    if (up || down || f.holdY == null) f.holdY = p.location.y;
+    const v = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, f.holdY - p.location.y);
     try { p.applyKnockback({ x: v.x, z: v.z }, v.y); } catch { /* left */ }
     f.until = system.currentTick + 60;
   }

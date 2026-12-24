@@ -43,7 +43,8 @@ test('together: an Ore Finder outlines diamonds while Doom armor works (night vi
   system.tick(10);
   world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
   assert.equal(debugDrawer.shapes.filter((s) => s.bound).length, 2, 'the finder outlined both');
-  assert.equal(p.hand.getDynamicProperty('orefinder:uses'), 9);
+  assert.equal(debugDrawer.shapes.filter((s) => s.text != null && s.depthTest === false).length, 2, 'with markers seen through stone');
+  assert.equal(p.hand.getComponent('minecraft:durability').damage, 50, 'one use worn off its bar');
   assert.ok(p.getEffect('night_vision')); assert.ok(Math.abs(p.movement.currentValue - 0.15) < 1e-9);
   assert.equal(p.titles.at(-1), `ENDARMOR:${'D'.repeat(9)}${'0'.repeat(11)}`, 'the armor bar: 9 points in Doom green (helmet 3, leggings 6)');
   // Swinging a Doom Pickaxe isn't taken for a finder; its 3 × 3 still mines.

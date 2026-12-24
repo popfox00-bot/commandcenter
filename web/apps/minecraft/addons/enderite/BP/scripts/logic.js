@@ -125,9 +125,11 @@ export const doubled = (amplifier) => 2 * (amplifier + 1) - 1;
  * The flight's next velocity from the player's input: `move` (x right, y forward, -1..1), `view` (where they look),
  * `up`/`down` (jump / sneak held), `fast` (sprinting). → { x, y, z } blocks per tick.
  */
-export function flightVelocity(move, view, up, down, fast) {
+// Hovering holds a height (`drift`: how far below it you are, + below / − above), pulled back gently either way, so
+// it stays put whatever gravity does between pushes (a fixed nudge drifted up).
+export function flightVelocity(move, view, up, down, fast, drift = 0) {
   const h = Math.hypot(view.x, view.z) || 1; const f = { x: view.x / h, z: view.z / h };
   const r = { x: -f.z, z: f.x }; // (to the right of facing; +x east, +z south)
   const speed = fast ? 1.0 : 0.55;
-  return { x: (f.x * move.y + r.x * move.x) * speed, y: up ? 0.5 : down ? -0.5 : 0.08, z: (f.z * move.y + r.z * move.x) * speed };
+  return { x: (f.x * move.y + r.x * move.x) * speed, y: up ? 0.5 : down ? -0.5 : Math.max(-0.25, Math.min(0.25, drift * 0.5)), z: (f.z * move.y + r.z * move.x) * speed };
 }

@@ -37,12 +37,14 @@ test('home screen: the arrow keys move between tiles (right along the row, down 
   await page.keyboard.press('ArrowDown'); const a2 = await at();
   assert.ok(a2.y > a1.y && Math.abs(a2.x - a1.x) < 30, `down a row: ${JSON.stringify([a1, a2])}`);
   await page.keyboard.press('ArrowUp'); assert.deepEqual(await at(), a1, 'up again');
-  // Enter opens it: an app's tile goes to the app, a folder's opens the folder.
-  const isApp = await page.evaluate(() => !!document.activeElement.dataset.app);
+  // (The home screen redrawn meanwhile (a reminder, a synced layout): the place is kept.)
+  await page.evaluate(() => window.dispatchEvent(new Event('cc-layout')));
+  assert.deepEqual(await at(), a1, 'still on the same tile after a redraw');
+  // Enter opens it: the address changes (an app, in Command Center or on a page of its own), or a folder opens.
+  const start = page.url();
   await page.keyboard.press('Enter');
-  if (isApp) await page.waitForFunction((id) => location.hash.includes(id), a1.app);
-  else await page.waitForFunction(() => !!document.querySelector('.home-folder:not([hidden]), .home-folder-card'));
-  assert.deepEqual(errors, []);
+  await Promise.race([page.waitForURL((u) => u.toString() !== start), page.waitForSelector('.home-folder')]);
+  assert.deepEqual(errors.filter((e) => !/Execution context was destroyed/.test(e)), []);
   await context.close();
 });
 

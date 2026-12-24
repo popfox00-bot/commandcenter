@@ -54,7 +54,17 @@ window.addEventListener('cc-reminders', () => { if (!$('#view-home').hidden) ren
 setTimeout(() => { import('./lib/reminders.js').then((m) => { reminders = m; m.startReminders(); }).catch(() => {}); }, 600);
 
 let editing = false;
+/**
+ * Draw the home screen, keeping keyboard focus where it was: it's redrawn now and then (reminders, a synced layout),
+ * and a TV remote's or the arrow keys' place stays on the same tile.
+ */
 function renderHome() {
+  const f = document.activeElement;
+  const was = f?.closest?.('#view-home') ? (f.dataset.app ? `[data-app="${f.dataset.app}"]` : f.dataset.folder ? `[data-folder="${f.dataset.folder}"]` : null) : null;
+  drawHome();
+  if (was) $('#view-home').querySelector(`.app-tile${was}`)?.focus({ preventScroll: true });
+}
+function drawHome() {
   let card = null; try { card = updatesCard(); } catch { card = null; }
   const searchPill = el('button', { type: 'button', class: 'home-search', 'aria-label': 'Search', onclick: () => spotlight() }, icon('search', { size: 16 }), 'Search');
   const widgetsBox = el('div', { class: 'home-widgets', 'aria-label': 'Widgets', hidden: true });

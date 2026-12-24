@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "0e2ba6cb433e",
+  "version": "0f02ac302e17",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -872,7 +872,7 @@ const PRECACHE = {
     "version.js"
   ],
   "hashes": {
-    "app.js": "b82608bce850",
+    "app.js": "359400cd867d",
     "apps/bills/bills-core.js": "190388d0da06",
     "apps/bills/bills.css": "8078d02a4d03",
     "apps/bills/bills.js": "0b379cddbdf0",
@@ -1731,7 +1731,7 @@ const PRECACHE = {
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
     "version-now.js": "372aaa2335bd",
-    "version.js": "86ee60ae9910"
+    "version.js": "0b2d9b91d0f0"
   },
   "lazy": {
     "version": "a3513d30d414",

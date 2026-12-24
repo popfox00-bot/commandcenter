@@ -10,8 +10,8 @@
 // container high above the printer (so a copy is exact: a potion's kind, a banner's pattern, a dye's colour).
 import { world, system, ItemStack, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES, DESK, CHAIR, COMPUTER, SEAT } from './data.js';
-import { openComputer } from './computer.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES, DESK, CHAIR, COMPUTER, SEAT, PHONE } from './data.js';
+import { openComputer, openPhone, phoneCharge, setPhoneCharge, PHONE_MAX } from './computer.js';
 import { cantPrint, filamentFor, copiesFor, fuelOf, smeltOf, digOf, xpOf, generatorsFor, batteriesBy, draw, daylight, nextDig, SIDES, cableSides } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
@@ -101,13 +101,14 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const t = ev.block?.typeId; if (!HANDLED.includes(t) || !ev.isFirstEvent) return;
   const item = ev.itemStack;
   // (A block in hand on a battery, cable or panel: placed against it as usual.)
-  if ([BATTERY, GENERATOR, SOLAR].includes(t) && item && !fuelOf(item.typeId)) return;
+  if ([BATTERY, GENERATOR, SOLAR].includes(t) && item && !fuelOf(item.typeId) && !(t === BATTERY && item.typeId === PHONE)) return;
   // (Sneaking at a chair: placing against it as usual.)
   if (t === CHAIR && ev.player.isSneaking) return;
   ev.cancel = true;
   const p = ev.player; const dim = ev.block.dimension; const at = { x: ev.block.location.x, y: ev.block.location.y, z: ev.block.location.z };
   system.run(() => {
     if (t === PRINTER) use(p, dim, at, item);
+    else if (t === BATTERY && item?.typeId === PHONE) chargePhone(p, dim, at);
     else if (t === BATTERY) { if (item) fuelIn(p, dim, at, item); else say(p, `§7Battery: ${fmt(charges()[keyOf(dim, at)] ?? 0)}/${fmt(BATTERY_MAX)} power`); }
     else if (t === GENERATOR) {
       const bats = batteriesBy(at, typeAtIn(dim), BATTERY, CABLE); if (!bats.length) { say(p, '§cA Generator needs a Battery: against it, or joined to it by Power Cables'); return; }
@@ -377,3 +378,20 @@ system.runInterval(() => {
     }
   }
 }, 20);
+
+// ---------- the phone: used, its home screen; used on a Battery, charged from it ----------
+const charging = new Map(); // player id → tick (so the same press doesn't open the phone too)
+function chargePhone(p, dim, at) {
+  charging.set(p.id, system.currentTick);
+  const c = charges(); const key = keyOf(dim, at); let it; try { it = p.getComponent('minecraft:equippable').getEquipment(EquipmentSlot.Mainhand); } catch { return; }
+  const now = phoneCharge(it); const room = PHONE_MAX - now; const take = Math.min(room, Math.floor(c[key] ?? 0));
+  if (room <= 0) { say(p, '§7The phone is fully charged'); return; }
+  if (take <= 0) { say(p, '§cThis battery is empty'); return; }
+  c[key] -= take; saveCharges(c); setPhoneCharge(p, now + take, it);
+  say(p, `§aPhone charged: ${Math.round(((now + take) / PHONE_MAX) * 100)}% (${fmt(take)} from the battery)`); try { p.playSound('random.orb', { pitch: 1.6 }); } catch { /* left */ }
+}
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== PHONE || p?.typeId !== 'minecraft:player') return;
+  if (system.currentTick - (charging.get(p.id) ?? -99) < 10) return;
+  openPhone(p, computerApi).catch(() => {});
+});

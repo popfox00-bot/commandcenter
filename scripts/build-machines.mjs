@@ -4,15 +4,15 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS, DESK, CHAIR, COMPUTER, SEAT } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS, DESK, CHAIR, COMPUTER, SEAT, PHONE } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/machines/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 3, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const VERSION = [1, 4, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.4.0', 'the Phone: most of the computer\'s apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos'], ['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 const UUID = {
@@ -178,10 +178,12 @@ const GLYPH = {
   timer: ['..........', '...####...', '....##....', '..######..', '.#...#..#.', '.#..#...#.', '.#......#.', '..######..', '..........', '..........'],
   terminal: ['..........', '.########.', '.#......#.', '.#.#....#.', '.#..#...#.', '.#.#.##.#.', '.#......#.', '.########.', '..........', '..........'],
   settings: ['..........', '....##....', '.#.####.#.', '..##..##..', '.##....##.', '..##..##..', '.#.####.#.', '....##....', '..........', '..........'],
+  camera: ['..........', '...###....', '.########.', '.#..##..#.', '.#.#..#.#.', '.#.#..#.#.', '.#..##..#.', '.########.', '..........', '..........'],
+  photos: ['..........', '.########.', '.#......#.', '.#....#.#.', '.#...###..', '.#.#.###..', '.#######..', '.########.', '..........', '..........'],
   grass: ['..........', '.########.', '.########.', '.#.#.##.#.', '..........', '..........', '..........', '..........', '..........', '..........'],
   search: ['..........', '..####....', '.#....#...', '.#....#...', '.#....#...', '..####....', '......##..', '.......##.', '..........', '..........'],
 };
-const TILE = { wiki: 210, recipes: 30, games: 280, mail: 0, notes: 50, todo: 120, calc: 190, waypoints: 160, machines: 15, music: 320, clock: 230, timer: 350, terminal: 100, settings: 220, grass: 105, search: 200 };
+const TILE = { camera: 260, photos: 45, wiki: 210, recipes: 30, games: 280, mail: 0, notes: 50, todo: 120, calc: 190, waypoints: 160, machines: 15, music: 320, clock: 230, timer: 350, terminal: 100, settings: 220, grass: 105, search: 200 };
 for (const [id, g] of Object.entries(GLYPH)) {
   const tile = R({ h: TILE[id], s: id === 'terminal' ? 0.15 : 0.6, l: id === 'terminal' ? 0.2 : 0.45 });
   write(`textures/machines/apps/${id}.png`, art((x, y) => {
@@ -200,7 +202,13 @@ const SPOOL = [
   '...mmmmmmmmmm...', '................', '................', '................'];
 const spool = ART.icon(SPOOL, { m: R({ h: 28, s: 0.35, l: 0.5 }), t: R({ h: 220, s: 0.1, l: 0.2, spread: 0.6 }) });
 write('textures/items/raw_material_filament.png', spool);
-json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_raw_material_filament`]: { textures: 'textures/items/raw_material_filament' } } });
+// The phone: a slim black handset with a lit screen.
+const HANDSET = [
+  '................', '.....######.....', '....#mmmmmm#....', '....#ssssss#....', '....#sbsbss#....', '....#ssssss#....', '....#sbsbss#....', '....#ssssss#....',
+  '....#sbsbss#....', '....#ssssss#....', '....#ssssss#....', '....#mmmmmm#....', '....#mmhmmm#....', '.....######.....', '................', '................'];
+write('textures/items/phone.png', ART.icon(HANDSET, { '#': R({ h: 220, s: 0.1, l: 0.12 }), m: R({ h: 220, s: 0.08, l: 0.22 }), s: R({ h: 205, s: 0.65, l: 0.55 }), b: R({ h: 45, s: 0.9, l: 0.7 }), h: R({ h: 0, s: 0, l: 0.6 }) }));
+json(join(BP, 'items', 'phone.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: PHONE, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_phone`, 'minecraft:display_name': { value: 'Phone' }, 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true } } });
+json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_raw_material_filament`]: { textures: 'textures/items/raw_material_filament' }, [`${NS}_phone`]: { textures: 'textures/items/phone' } } });
 json(join(BP, 'items', 'raw_material_filament.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: FILAMENT, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_raw_material_filament`, 'minecraft:display_name': { value: 'Raw Material Filament' }, 'minecraft:max_stack_size': 64 } } });
 // The printer's memory: a hidden one-slot container (the original), high above it.
 json(join(BP, 'entities', 'printer_memory.json'), { format_version: '1.21.60', 'minecraft:entity': {
@@ -249,6 +257,7 @@ const tagged = (n, pattern, key, result) => { recipes.push(n); json(join(BP, 're
 tagged('desk', ['PPP', 'S S', 'S S'], { P: { tag: 'minecraft:planks' }, S: { item: 'minecraft:stick' } }, DESK);
 tagged('chair', ['P  ', 'PPP', 'S S'], { P: { tag: 'minecraft:planks' }, S: { item: 'minecraft:stick' } }, CHAIR);
 shaped('computer', ['IGI', 'IRI', 'CQC'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass_pane', R: 'minecraft:redstone_block', C: 'minecraft:copper_ingot', Q: 'minecraft:quartz' }, COMPUTER);
+shaped('phone', ['CGC', 'CRC', 'CQC'], { C: 'minecraft:copper_ingot', G: 'minecraft:glass_pane', R: 'minecraft:redstone', Q: 'minecraft:quartz' }, PHONE);
 shaped('3d_printer', ['IGI', 'IDI', 'IRI'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass', D: 'minecraft:dispenser', R: 'minecraft:redstone' }, PRINTER);
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
@@ -261,5 +270,5 @@ for (const dir of [BP, RP]) {
 }
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT], names: { [FILAMENT]: 'Raw Material Filament' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, DESK, CHAIR, COMPUTER], recipes, files });
+json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT, PHONE], names: { [FILAMENT]: 'Raw Material Filament', [PHONE]: 'Phone' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, DESK, CHAIR, COMPUTER], recipes, files });
 console.log(`machines: 1 item, 11 blocks, ${recipes.length} recipes, ${files.length} files`);

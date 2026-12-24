@@ -3231,7 +3231,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Machines** (pack 1.3.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
+- **Machines** (pack 1.4.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
   3D Printer takes Raw Material Filament (16 from a coal block in eight string) and an original (one of the item, kept
   whole in a hidden one-slot container high above the printer, so copies are exact), and with a Generator (iron and
   redstone blocks round a nether star, as TNT is laid out) against one of its six faces prints copies for filament by
@@ -3250,7 +3250,12 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   2048, Tic-Tac-Toe with a minimax opponent, Minesweeper, Blackjack, Hangman, Trivia, Higher or Lower, Rock Paper
   Scissors; scores kept), Mail between the world's players, Notes, To-Do, a Calculator (its own parser, no eval),
   Waypoints (distance, direction, a sparkle trail, Nether coordinates), a Machine Manager (start or stop quarries),
-  Music, Clock & World, a Timer, a Terminal and Settings (name, colour, a PIN lock; the first user owns it). Never printed (`cantPrint`): gear
+  Music, Clock & World, a Timer, a Terminal and Settings (name, colour, a PIN lock; the first user owns it). 1.4.0: the
+  Phone (an item) opens the same desktop (`openPhone`; the apps are shared, the device's power swapped for the phone's
+  own charge, a dynamic property on the item shown in its lore, charged from a Battery) with a Camera (a photo is the
+  spot, dimension, biome, facing, block and mobs in view, and the time), Photos shared with the computer (player data;
+  sent by Mail and saved by the recipient) and teleporting to waypoints and photos (`teleportCost`: 20 + 1 per 10
+  blocks up to 200, 250 to another dimension; a 5-second cooldown). Never printed (`cantPrint`): gear
   (anything with durability, by kind or component), enchanted things, nether stars, enchanted golden apples,
   enchanted books, beacons, the dragon egg, elytra, shulker boxes and bundles. Tested in `test/machines-pack.test.js`.
 - **One pack from several** (`web/apps/minecraft/addon-mix.js`, the first card on Behavior Packs): tick any of the

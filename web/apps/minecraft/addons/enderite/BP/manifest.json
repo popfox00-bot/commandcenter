@@ -1,0 +1,63 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Enderite, Doom & Vibranium",
+    "description": "New ores, ingots, tools and armor: Enderite (the End), Doom (Latverian Metal) and Vibranium (inside amethyst geodes).",
+    "uuid": "3a7c1e94-6b2d-4f85-9c10-5e8a2d4b7f31",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7d2e9f40-1c8b-4a63-b5e7-2f9c0a6d1e52",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "b8f4a2c6-9e1d-4b7a-8c35-0d6e2f9a4b13",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "e6c3b9a1-4d7f-4e28-9a05-6b1f8c3d2e74",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Command Center"
+    ]
+  }
+}

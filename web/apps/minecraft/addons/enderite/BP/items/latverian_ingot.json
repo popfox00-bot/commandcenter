@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:latverian_ingot",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_latverian_ingot",
+      "minecraft:display_name": {
+        "value": "Latverian Metal Ingot"
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

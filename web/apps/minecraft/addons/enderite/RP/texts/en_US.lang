@@ -1,0 +1,6 @@
+pack.name=Enderite, Doom & Vibranium
+tile.enderite:enderite_ore.name=Enderite Ore
+tile.enderite:vibranium_ore.name=Vibranium Ore
+tile.enderite:enderite_block.name=Block of Enderite
+tile.enderite:latverian_block.name=Block of Latverian Metal
+tile.enderite:vibranium_block.name=Block of Vibranium

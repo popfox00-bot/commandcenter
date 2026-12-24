@@ -1,0 +1,23 @@
+{
+  "resource_pack_name": "enderite",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "enderite_enderite_ore": {
+      "textures": "textures/blocks/enderite_ore"
+    },
+    "enderite_vibranium_ore": {
+      "textures": "textures/blocks/vibranium_ore"
+    },
+    "enderite_enderite_block": {
+      "textures": "textures/blocks/enderite_block"
+    },
+    "enderite_latverian_block": {
+      "textures": "textures/blocks/latverian_block"
+    },
+    "enderite_vibranium_block": {
+      "textures": "textures/blocks/vibranium_block"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderite:latverian_ingot"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderite:enderite_ingot"
+      },
+      {
+        "item": "minecraft:netherite_ingot"
+      },
+      {
+        "item": "minecraft:netherite_upgrade_smithing_template"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "enderite:enderite_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:latverian_ingot",
+      "count": 1
+    }
+  }
+}

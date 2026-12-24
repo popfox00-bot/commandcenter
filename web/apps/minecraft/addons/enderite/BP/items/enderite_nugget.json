@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:enderite_nugget",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_enderite_nugget",
+      "minecraft:display_name": {
+        "value": "Enderite Nugget"
+      }
+    }
+  }
+}

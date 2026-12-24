@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "enderite:enderite_ore": {
+    "sound": "stone"
+  },
+  "enderite:vibranium_ore": {
+    "sound": "amethyst_block"
+  },
+  "enderite:enderite_block": {
+    "sound": "netherite"
+  },
+  "enderite:latverian_block": {
+    "sound": "netherite"
+  },
+  "enderite:vibranium_block": {
+    "sound": "netherite"
+  }
+}

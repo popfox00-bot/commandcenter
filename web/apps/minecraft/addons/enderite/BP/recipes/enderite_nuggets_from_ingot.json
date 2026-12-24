@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderite:enderite_nuggets_from_ingot"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderite:enderite_ingot"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "enderite:enderite_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:enderite_nugget",
+      "count": 9
+    }
+  }
+}

@@ -1,7 +1,7 @@
 // Enderite, Doom & Vibranium: the reckoning, apart from the game (plain values in and out, so it's tested in Node).
-import { TIERS, NETHERITE, ARMOR, LOG_SUFFIXES } from './data.js';
+import { ARMOR_TIERS, NETHERITE, ARMOR, LOG_SUFFIXES } from './data.js';
 
-const tierOf = (typeId) => TIERS.find((t) => typeId?.startsWith(`enderite:${t.id}_`)) ?? null;
+const tierOf = (typeId) => ARMOR_TIERS.find((t) => typeId?.startsWith(`enderite:${t.id}_`)) ?? null;
 export const tierIdOf = (typeId) => tierOf(typeId)?.id ?? null;
 
 /**
@@ -30,7 +30,7 @@ export function damageFactor(suit) {
   let buff = 0; let plain = 0;
   for (const s of suit) {
     const share = NETHERITE.armor[s.piece].protection / 20;
-    buff += share * (TIERS.find((t) => t.id === s.tier).factor - 1);
+    buff += share * (ARMOR_TIERS.find((t) => t.id === s.tier).factor - 1);
     if (s.elytra) plain += NETHERITE.armor.chestplate.protection * 0.04;
   }
   return (1 - plain) / (1 + buff);
@@ -38,6 +38,44 @@ export function damageFactor(suit) {
 
 /** A full Vibranium suit (all four pieces): invincible, and flight. */
 export const fullVibranium = (suit) => ARMOR.every((p) => suit.some((s) => s.piece === p && s.tier === 'vibranium'));
+/** All four pieces of one tier (Doom's Cape counts as its chestplate). */
+export const fullSet = (suit, tier) => ARMOR.every((p) => suit.some((s) => s.piece === p && s.tier === tier));
+
+/**
+ * Captain America's suit: all four pieces leather, each dyed red, white or blue, with both red and blue in it.
+ * `colors`: the four pieces' dye colors ({ red, green, blue } 0–1, or null for undyed / not leather).
+ */
+export function captainColors(colors) {
+  if (colors.length !== 4 || colors.some((c) => !c)) return false;
+  const kind = ({ red, green, blue }) => {
+    const mx = Math.max(red, green, blue); const mn = Math.min(red, green, blue); const l = (mx + mn) / 2; const sat = mx - mn;
+    if (sat < 0.18 && l > 0.6) return 'white';
+    if (sat < 0.18) return null;
+    let h = mx === red ? ((green - blue) / sat) * 60 : mx === green ? (2 + (blue - red) / sat) * 60 : (4 + (red - green) / sat) * 60;
+    if (h < 0) h += 360;
+    return h < 25 || h > 330 ? 'red' : h > 195 && h < 260 ? 'blue' : null;
+  };
+  const kinds = colors.map(kind);
+  return kinds.every(Boolean) && kinds.includes('red') && kinds.includes('blue');
+}
+
+/**
+ * The hero a full suit makes: 'doom', 'vibranium' (Black Panther), 'adamantium' (Wolverine), 'hyperforged' (Iron
+ * Man), 'captain' (a red, white and blue leather suit with his shield in hand), or null.
+ */
+export function heroOf(suit, { leather = [], shield = false } = {}) {
+  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged']) if (fullSet(suit, t)) return t;
+  if (shield && captainColors(leather)) return 'captain';
+  return null;
+}
+
+/** Where a straight shot from `from` along `dir` (unit) passes nearest `at`, and how far along: for beams. */
+export function alongRay(from, dir, at) {
+  const v = { x: at.x - from.x, y: at.y - from.y, z: at.z - from.z };
+  const t = v.x * dir.x + v.y * dir.y + v.z * dir.z;
+  const miss = Math.hypot(v.x - dir.x * t, v.y - dir.y * t, v.z - dir.z * t);
+  return { t, miss };
+}
 
 /**
  * The armor bar, 20 half-icons (10 icons of 2 points), each the tier of the piece giving those points: helmet's
@@ -45,7 +83,7 @@ export const fullVibranium = (suit) => ARMOR.every((p) => suit.some((s) => s.pie
  * Enderite, Doom, Vibranium, 'n' for any other armor.
  */
 export function armorBar(suit, otherPoints = {}) {
-  const letters = { enderite: 'E', doom: 'D', vibranium: 'V' };
+  const letters = { enderite: 'E', doom: 'D', vibranium: 'V', adamantium: 'A', hyperforged: 'H' };
   let out = '';
   for (const piece of ARMOR) {
     const s = suit.find((o) => o.piece === piece);

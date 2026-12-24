@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "enderite_doom_boots",
       "minecraft:display_name": {
-        "value": "Doom Boots"
+        "value": "Doctor Doom Boots"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {

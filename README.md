@@ -3231,7 +3231,26 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Enderite, Doom & Vibranium** (Bedrock 1.26.50+, no experiments). Files in `web/apps/minecraft/addons/enderite/`,
+- **Superheroes** (pack 2.0.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
+  over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume
+  each armor pixel is; masks cover the face, sleeves the arm). A full suit makes the hero (`heroOf` in `logic.js`), its
+  powers kept up by the script:
+  - **Doctor Doom** (Doom): steel mask in a green hood, green tunic, steel gauntlets. Resistance, Fire Resistance; sneak
+    and swing an empty hand: a Doom Bolt (a beam that strikes and burns).
+  - **Black Panther** (Vibranium, now dark: black metal, violet glow, dark ore flecks): invincible; Speed II, Strength
+    II, Jump Boost II, night vision; hits it absorbs charge kinetic energy released on the next strike. Boots alone: no
+    fall damage; helmet: night vision.
+  - **Wolverine** (Adamantium: new ore, rare in deepslate below y −8, diamond pickaxe or better, smelts in a furnace;
+    armor only, wears half as fast): yellow mask with black fins and the jaw bare, blue and yellow suit. Healing factor
+    (Regeneration, stronger below half health), poison and wither cleared, claws on bare-handed hits.
+  - **Iron Man** (Hyperforged Steel: a block from 5 iron and 4 netherite ingots in TNT's layout, 9 ingots each): red and
+    gold, glowing eyes, arc reactor and repulsors. Flight (double-tap jump), repulsor beams (empty hand while flying or
+    sneaking). Helmet alone: night vision.
+  - **Captain America**: leather armor dyed red, white and blue (all four, both red and blue) plus **Captain America's
+    Shield** (Vibranium in a shield's shape, an iron ingot on top; off hand allowed): Strength II, Resistance II,
+    Speed; the shield thrown (use) ricochets to up to three foes; sneaking with it blocks from the front (anyone).
+  - Tested in `test/superheroes.test.js` against the stand-in API.
+- **Enderite, Doom & Vibranium** (the base of Superheroes; Bedrock 1.26.50+, no experiments). Files in `web/apps/minecraft/addons/enderite/`,
   built from `BP/scripts/data.js` by `node scripts/build-enderite.mjs` (blocks, ore features, items, recipes, armor
   attachables and textures, icons, the HUD layer, `files.json`).
   - **Ores:** Enderite ore in the End's stone (60 tries a chunk, twice coal's, veins of 9 like iron), one Enderite

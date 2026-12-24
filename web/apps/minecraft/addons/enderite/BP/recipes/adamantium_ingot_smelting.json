@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "enderite:adamantium_ingot_smelting"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "enderite:raw_adamantium",
+    "output": "enderite:adamantium_ingot"
+  }
+}

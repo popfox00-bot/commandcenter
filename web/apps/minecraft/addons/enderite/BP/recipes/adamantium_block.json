@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:adamantium_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "III",
+      "III",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:adamantium_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:adamantium_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:adamantium_block",
+      "count": 1
+    }
+  }
+}

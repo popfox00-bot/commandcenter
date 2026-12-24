@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:adamantium_boots",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_adamantium_boots",
+      "minecraft:display_name": {
+        "value": "Wolverine Boots"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 1590
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 25
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "minecraft:trimmable_armors"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "enderite:adamantium_ingot"
+            ],
+            "repair_amount": 398
+          }
+        ]
+      }
+    }
+  }
+}

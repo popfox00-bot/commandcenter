@@ -1,4 +1,5 @@
-// Enderite, Doom & Vibranium: what there is (no Minecraft imports, so the pack's builder and tests read it too).
+// Superheroes (built on Enderite, Doom & Vibranium): what there is (no Minecraft imports, so the pack's builder and
+// tests read it too). Fan-made, for personal play; the heroes' looks are drawn here, nothing is copied.
 
 export const NS = 'enderite';
 
@@ -22,17 +23,30 @@ export const TIERS = [
   { id: 'doom', name: 'Doom', factor: 1.15 * 1.25, ingot: `${NS}:latverian_ingot`, rod: 'minecraft:blaze_rod', color: '#2e7d4a', light: '#6fcf8f', dark: '#123a22', bar: '#3fbf6a' },
   { id: 'vibranium', name: 'Vibranium', factor: 1.15 * 1.25 * 1.5, ingot: `${NS}:vibranium_ingot`, rod: 'minecraft:stick', color: '#dfe7ef', light: '#ffffff', dark: '#8a98a8', bar: '#f4fbff' },
 ];
+/**
+ * Armor-only metals (no tools yet): Adamantium (Wolverine), from ore deep in the overworld's deepslate; Hyperforged
+ * Steel (Iron Man), from a block of 5 iron and 4 netherite ingots. Both a step above Doom; Adamantium wears twice as
+ * slowly (it's near indestructible).
+ */
+export const ARMOR_ONLY = [
+  { id: 'adamantium', name: 'Adamantium', factor: 1.15 * 1.25 * 1.15, durability: 2, ingot: `${NS}:adamantium_ingot`, bar: '#c9d3df' },
+  { id: 'hyperforged', name: 'Hyperforged Steel', factor: 1.15 * 1.25 * 1.15, ingot: `${NS}:hyperforged_ingot`, bar: '#d8352e' },
+];
+/** Every armor tier: the tool tiers' and the armor-only ones. */
+export const ARMOR_TIERS = [...TIERS, ...ARMOR_ONLY];
+/** The hero a full suit makes (Captain America: a full red, white and blue leather suit, with his shield). */
+export const HEROES = { doom: 'Doctor Doom', vibranium: 'Black Panther', adamantium: 'Wolverine', hyperforged: 'Iron Man', captain: 'Captain America' };
 export const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'];
 export const ARMOR = ['helmet', 'chestplate', 'leggings', 'boots'];
 export const SLOT_OF = { helmet: 'Head', chestplate: 'Chest', leggings: 'Legs', boots: 'Feet' };
 
 /** A tier's numbers (rounded to what Minecraft takes: whole numbers). */
 export function statsOf(tier) {
-  const f = tier.factor; const r = (v) => Math.round(v * f);
+  const f = tier.factor; const r = (v) => Math.round(v * f); const d = tier.durability ?? 1;
   return {
     tool: { durability: r(NETHERITE.tool.durability), speed: r(NETHERITE.tool.speed), enchant: r(NETHERITE.tool.enchant) },
     damage: Object.fromEntries(TOOLS.map((t) => [t, r(NETHERITE.damage[t])])),
-    armor: Object.fromEntries(ARMOR.map((a) => [a, { protection: NETHERITE.armor[a].protection, durability: r(NETHERITE.armor[a].durability) }])),
+    armor: Object.fromEntries(ARMOR.map((a) => [a, { protection: NETHERITE.armor[a].protection, durability: Math.round(NETHERITE.armor[a].durability * f * d) }])),
     /** Damage taken by a full set, compared with Netherite's (its resistance: 1 / factor). */
     taken: 1 / f,
   };
@@ -45,12 +59,19 @@ export const ARMORED_ELYTRA = id('enderite_armored_elytra'); // (crafted as this
 export const DOOM_BOW = id('doom_bow'); //                       (crafted as this; becomes a real bow, Infinity and Flame)
 export const DOOM_CAPE = id('doom_cape');
 
+export const CAP_SHIELD = id('captain_shield'); //              (Captain America's: Vibranium)
+export const HYPERFORGED_BLOCK = id('hyperforged_steel_block');
+export const ADAMANTIUM_BLOCK = id('adamantium_block');
+/** Pickaxes that can mine adamantium ore: diamond or better (as ancient debris). */
+export const ADAMANTIUM_PICKS = ['minecraft:diamond_pickaxe', 'minecraft:netherite_pickaxe'];
 export const ORES = {
   enderite: { block: id('enderite_ore'), drop: id('enderite_nugget'), replaces: 'minecraft:end_stone' },
   vibranium: { block: id('vibranium_ore'), drop: id('raw_vibranium'), replaces: 'minecraft:amethyst_block' },
+  adamantium: { block: id('adamantium_ore'), drop: id('raw_adamantium'), replaces: 'minecraft:deepslate' },
 };
 /** The pickaxes that can mine vibranium ore (Enderite or better). */
 export const VIBRANIUM_PICKS = TIERS.map((t) => gear(t.id, 'pickaxe'));
+ADAMANTIUM_PICKS.push(...VIBRANIUM_PICKS);
 export const ENDERITE_BLOCK = id('enderite_block');
 export const VIBRANIUM_BLOCK = id('vibranium_block');
 /** A Vibranium beacon (a 3 × 3 of Vibranium blocks under it): every top beacon effect at once, at the largest range. */

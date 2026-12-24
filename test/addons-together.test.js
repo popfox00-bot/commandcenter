@@ -1,4 +1,4 @@
-// The two Bedrock add-ons side by side in one world (Ore Finder & Spawner Locator, Enderite, Doom & Vibranium): no pack
+// The two Bedrock add-ons side by side in one world (Ore Finder & Spawner Locator, Superheroes): no pack
 // ids, item, block or recipe names, files or texture keys in common; both scripts running together in the stand-in
 // for Minecraft's script API, each doing its own job without getting in the other's way.
 import { test } from 'node:test';

@@ -29,8 +29,8 @@
         }
       },
       "minecraft:loot": "loot_tables/empty.json",
-      "minecraft:map_color": "#e8f0f8",
-      "minecraft:light_emission": 10
+      "minecraft:map_color": "#2a2236",
+      "minecraft:light_emission": 7
     }
   }
 }

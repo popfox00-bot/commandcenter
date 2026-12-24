@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:adamantium_ingot",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_adamantium_ingot",
+      "minecraft:display_name": {
+        "value": "Adamantium Ingot"
+      },
+      "minecraft:rarity": "epic"
+    }
+  }
+}

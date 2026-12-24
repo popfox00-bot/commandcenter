@@ -28,6 +28,7 @@ export class ItemStack {
   constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this.lore = []; this.dp = new Map(); this.ench = []; this.dur = { damage: 0, maxDurability: 500 }; }
   getComponent(name) {
     if (name === 'minecraft:durability') return this.dur;
+    if (name === 'minecraft:dyeable') return this.typeId.startsWith('minecraft:leather_') ? { color: this.color } : undefined;
     if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e) };
     return undefined;
   }
@@ -48,6 +49,13 @@ export class Dimension {
   runCommand(c) { this.commands.push(c); const m = c.match(/^setblock (-?\d+) (-?\d+) (-?\d+) (\S+)/); if (m) this.setBlock(+m[1], +m[2], +m[3], m[4].includes(':') ? m[4] : `minecraft:${m[4]}`); return { successCount: 1 }; }
   spawnItem(item, at) { this.items.push({ item, at }); return {}; }
   getPlayers() { return world.players.filter((p) => p.dimension === this); }
+  spawnParticle(id, at) { (this.particles ??= []).push({ id, at }); }
+  playSound(id) { (this.sounds ??= []).push(id); }
+  /** Creatures near a point (the stand-in's Players, a mob being one with another typeId). */
+  getEntities({ location, maxDistance = Infinity, excludeTypes = [] } = {}) {
+    return world.players.filter((e) => e.dimension === this && !excludeTypes.includes(e.typeId) && Math.hypot(e.location.x - location.x, e.location.y - location.y, e.location.z - location.z) <= maxDistance)
+      .sort((a, b) => Math.hypot(a.location.x - location.x, a.location.z - location.z) - Math.hypot(b.location.x - location.x, b.location.z - location.z));
+  }
   getBlocks(vol, opts) {
     const inc = new Set(opts.includeTypes ?? []); const out = [];
     for (const [k, t] of this.blocks) {
@@ -81,9 +89,24 @@ export class Player {
     if (name === 'minecraft:equippable') return { getEquipment: (s) => (s === 'Mainhand' ? this.hand : this.gear[s]), setEquipment: (s, it) => { if (s === 'Mainhand') this.hand = it; else this.gear[s] = it; } };
     if (name === 'minecraft:inventory') return { container: { size: 36, addItem: (it) => this.bag.push(it), getItem: (i) => this.inv[i], setItem: (i, it) => { this.inv[i] = it; } } };
     if (name === 'minecraft:movement') return this.movement;
+    if (name === 'minecraft:health') return { currentValue: this.hp ?? 20, effectiveMax: 20 };
     return undefined;
   }
   getGameMode() { return this.mode; }
+  /** Creatures along the look (within 1 block of the line), nearest first. */
+  getEntitiesFromViewDirection({ maxDistance = 64 } = {}) {
+    const f = this.getHeadLocation(); const d = this.view; const out = [];
+    for (const e of world.players) {
+      if (e === this || e.dimension !== this.dimension) continue;
+      const c = { x: e.location.x, y: e.location.y + 1, z: e.location.z }; const v = { x: c.x - f.x, y: c.y - f.y, z: c.z - f.z };
+      const t = v.x * d.x + v.y * d.y + v.z * d.z; const miss = Math.hypot(v.x - d.x * t, v.y - d.y * t, v.z - d.z * t);
+      if (t > 0 && t <= maxDistance && miss < 1.2) out.push({ entity: e, distance: t });
+    }
+    return out.sort((a, b) => a.distance - b.distance);
+  }
+  getBlockFromViewDirection() { return undefined; }
+  applyDamage(n, o = {}) { this.damage = (this.damage ?? 0) + n; (this.hitBy ??= []).push(o.damagingEntity); return true; }
+  removeEffect(t) { this.effects.delete(t); }
   getHeadLocation() { return { x: this.location.x, y: this.location.y + 1.62, z: this.location.z }; }
   getViewDirection() { return this.view; }
   playSound(id) { this.sounds.push(id); }

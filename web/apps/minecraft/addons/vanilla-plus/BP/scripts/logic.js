@@ -82,3 +82,16 @@ export function feederPick(counts, food) {
   }
   return null;
 }
+
+/** An item's name for a menu ('minecraft:diamond_sword' → 'Diamond Sword'; a renamed item by its name). */
+export const itemName = (typeId, nameTag) => nameTag || (typeId ?? '').replace(/^[a-z_]+:/, '').split('_').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+/**
+ * Where an item goes into a container of `size` slots: onto stacks of the same kind first (`fits(slot)` → how many
+ * more that stack takes), then the first empty slot. → [{ slot, count }] covering `amount` (as much as fits).
+ */
+export function fitInto(size, amount, slotAt, fits) {
+  const out = []; let left = amount;
+  for (let i = 0; i < size && left > 0; i++) { const room = slotAt(i) ? fits(i) : 0; if (room > 0) { const n = Math.min(room, left); out.push({ slot: i, count: n }); left -= n; } }
+  for (let i = 0; i < size && left > 0; i++) if (!slotAt(i)) { out.push({ slot: i, count: left }); left = 0; }
+  return out;
+}

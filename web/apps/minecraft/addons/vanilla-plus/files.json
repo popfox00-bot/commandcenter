@@ -1,7 +1,7 @@
 {
   "name": "Vanilla Plus",
   "file": "Vanilla-Plus.mcaddon",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minGame": "1.26.50",
   "items": [
     "vplus:iron_hammer",
@@ -13,6 +13,7 @@
     "vplus:building_wand",
     "vplus:magnet_ring",
     "vplus:backpack",
+    "vplus:large_backpack",
     "vplus:mob_net"
   ],
   "names": {
@@ -25,6 +26,7 @@
     "vplus:building_wand": "Building Wand",
     "vplus:magnet_ring": "Magnet Ring",
     "vplus:backpack": "Backpack",
+    "vplus:large_backpack": "Large Backpack",
     "vplus:mob_net": "Mob Net"
   },
   "blocks": [
@@ -42,6 +44,7 @@
     "building_wand",
     "magnet_ring",
     "backpack",
+    "large_backpack",
     "mob_net",
     "waystone",
     "elevator",
@@ -58,6 +61,7 @@
     "BP/items/diamond_hammer.json",
     "BP/items/iron_excavator.json",
     "BP/items/iron_hammer.json",
+    "BP/items/large_backpack.json",
     "BP/items/magnet_ring.json",
     "BP/items/mob_net.json",
     "BP/items/netherite_excavator.json",
@@ -72,6 +76,7 @@
     "BP/recipes/elevator.json",
     "BP/recipes/iron_excavator.json",
     "BP/recipes/iron_hammer.json",
+    "BP/recipes/large_backpack.json",
     "BP/recipes/magnet_ring.json",
     "BP/recipes/mob_net.json",
     "BP/recipes/netherite_excavator.json",
@@ -100,6 +105,7 @@
     "RP/textures/items/diamond_hammer.png",
     "RP/textures/items/iron_excavator.png",
     "RP/textures/items/iron_hammer.png",
+    "RP/textures/items/large_backpack.png",
     "RP/textures/items/magnet_ring.png",
     "RP/textures/items/mob_net.png",
     "RP/textures/items/netherite_excavator.png",

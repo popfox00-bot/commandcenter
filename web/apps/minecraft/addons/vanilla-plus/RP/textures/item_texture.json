@@ -29,6 +29,9 @@
     "vplus_backpack": {
       "textures": "textures/items/backpack"
     },
+    "vplus_large_backpack": {
+      "textures": "textures/items/large_backpack"
+    },
     "vplus_mob_net": {
       "textures": "textures/items/mob_net"
     }

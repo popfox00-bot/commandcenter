@@ -38,10 +38,10 @@ test('a change: the pill says Saving…, then Saved; its details say when, and t
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(context, '#/notes');
   await page.getByRole('button', { name: '+ Note' }).waitFor();
-  assert.match(await pill(page).textContent(), /Saved/);
-  // (Settled first, so it's this change that moves it, not the page's own start-up writes. The key has no "test" in it:
-  // keys like that are bookkeeping, not changes, and don't count.)
+  // (Settled first: the page's own start-up writes hold "Saving…" a moment, so it's this change that moves it after. The
+  // key has no "test" in it: keys like that are bookkeeping, not changes, and don't count.)
   await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saved');
+  assert.match(await pill(page).textContent(), /Saved/);
   // (Every state the pill passes through, recorded as it changes: the brief Saving… isn't missed between two looks.)
   await page.evaluate(() => {
     const p = document.querySelector('#save-pill'); window.__pillStates = [];

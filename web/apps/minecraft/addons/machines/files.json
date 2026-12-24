@@ -1,13 +1,15 @@
 {
   "name": "Machines",
   "file": "Machines.mcaddon",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minGame": "1.26.50",
   "items": [
-    "machines:raw_material_filament"
+    "machines:raw_material_filament",
+    "machines:phone"
   ],
   "names": {
-    "machines:raw_material_filament": "Raw Material Filament"
+    "machines:raw_material_filament": "Raw Material Filament",
+    "machines:phone": "Phone"
   },
   "blocks": [
     "machines:3d_printer",
@@ -34,6 +36,7 @@
     "desk",
     "chair",
     "computer",
+    "phone",
     "3d_printer"
   ],
   "files": [
@@ -50,6 +53,7 @@
     "BP/blocks/solar_panel.json",
     "BP/entities/printer_memory.json",
     "BP/entities/seat.json",
+    "BP/items/phone.json",
     "BP/items/raw_material_filament.json",
     "BP/manifest.json",
     "BP/pack_icon.png",
@@ -61,6 +65,7 @@
     "BP/recipes/desk.json",
     "BP/recipes/generator.json",
     "BP/recipes/mob_collector.json",
+    "BP/recipes/phone.json",
     "BP/recipes/power_cable.json",
     "BP/recipes/quarry.json",
     "BP/recipes/raw_material_filament.json",
@@ -103,8 +108,10 @@
     "RP/textures/blocks/solar_side.png",
     "RP/textures/blocks/solar_top.png",
     "RP/textures/item_texture.json",
+    "RP/textures/items/phone.png",
     "RP/textures/items/raw_material_filament.png",
     "RP/textures/machines/apps/calc.png",
+    "RP/textures/machines/apps/camera.png",
     "RP/textures/machines/apps/clock.png",
     "RP/textures/machines/apps/games.png",
     "RP/textures/machines/apps/grass.png",
@@ -112,6 +119,7 @@
     "RP/textures/machines/apps/mail.png",
     "RP/textures/machines/apps/music.png",
     "RP/textures/machines/apps/notes.png",
+    "RP/textures/machines/apps/photos.png",
     "RP/textures/machines/apps/recipes.png",
     "RP/textures/machines/apps/search.png",
     "RP/textures/machines/apps/settings.png",

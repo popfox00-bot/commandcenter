@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.3\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.4\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -302,4 +302,43 @@ test('every app on the computer opens and works: the Wiki (packs, Minecraft page
   await app('timer'); await tap([1, 'check the furnace']); system.tick(1200); assert.match(me.messages.at(-1), /check the furnace/); await settle();
   await app('terminal'); await tap(['help']); f = await next(); assert.match(f.fields[0].label, /help, time, day/); f.answer = null;
   await settle(); assert.ok(JSON.parse(world.props.get(`${NS}:charge`))[`${dim.id}:2,65,0`] < 1000);
+});
+
+// ---------- 1.4.0: the phone ----------
+const { PHONE_APPS, PHONE_MAX, teleportCost, phoneCharge } = await import('../web/apps/minecraft/addons/machines/BP/scripts/computer.js');
+import { PHONE } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+
+test('the phone: flat until charged at a Battery (its charge on it, shown in its description); its home screen; a photo with coordinates, the same on the computer; teleporting to a waypoint or photo for charge (another dimension too), with a cooldown', async () => {
+  await settle();
+  assert.deepEqual([teleportCost({ x: 0, y: 64, z: 0 }, { x: 0, y: 64, z: 500 }, true), teleportCost({ x: 0, y: 0, z: 0 }, { x: 9000, y: 0, z: 0 }, true), teleportCost({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, false)], [70, 200, 250]);
+  for (const [app] of PHONE_APPS) assert.ok(existsSync(join(ROOT, `RP/textures/machines/apps/${app === 'phoneSettings' ? 'settings' : app}.png`)), app);
+  assert.ok(existsSync(join(ROOT, 'BP/items/phone.json')) && info.items.includes(PHONE));
+  const dim = fresh(); const nether = new Dimension('minecraft:nether', 'minecraft:air'); world.dims.set('minecraft:nether', nether); world.dims.set(dim.id, dim);
+  const me = new Player(dim, { x: 0, y: 64, z: 2 }); me.hand = new ItemStack(PHONE); me.gear.Mainhand = me.hand;
+  const openIt = () => world.afterEvents.itemUse.fire({ source: me, itemStack: me.hand });
+  openIt(); assert.match(me.bar.at(-1), /flat/);
+  // Charged from a battery: 600 of its 1000 in it.
+  place(me, dim, 5, 64, 5, BATTERY); world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:5,64,5`]: 600 }));
+  use(me, dim, { x: 5, y: 64, z: 5 }, me.hand); me.hand = me.gear.Mainhand;
+  assert.equal(phoneCharge(me.hand), 600); assert.match(me.hand.getLore()[0], /Battery: §a60%/); assert.equal(charge(dim, { x: 5, y: 64, z: 5 }), 0); assert.match(me.bar.at(-1), /Phone charged: 60%/);
+  const n0 = forms.length; openIt(); await wait(5); assert.equal(forms.length, n0, 'not opened by the same press'); system.tick(12);
+  // The camera: a photo where you stand.
+  openIt(); let d = await next(); assert.deepEqual(d.buttons, PHONE_APPS.map(([, n]) => n)); assert.match(d.labels[1], /Battery: §a60%/);
+  d.answer = 0; await wait(10); let f = await next(); assert.match(f.fields[0].label, /^0, 64, 2 · /); f.answer = [undefined, 'Spawn hut'].slice(1); await wait(10);
+  me.hand = me.gear.Mainhand; assert.equal(phoneCharge(me.hand), 599);
+  const photos = JSON.parse(me.getDynamicProperty(`${NS}:pc_photos`)); assert.deepEqual([photos[0].caption, photos[0].x, photos[0].y, photos[0].z, photos[0].dim], ['Spawn hut', 0, 64, 2, dim.id]);
+  await settle();
+  // On a computer: the same photo.
+  dim.setBlock(0, 64, 0, DESK); place(me, dim, 0, 65, 0, COMPUTER); dim.setBlock(1, 65, 0, GENERATOR); place(me, dim, 2, 65, 0, BATTERY);
+  const cc = JSON.parse(world.props.get(`${NS}:charge`)); cc[`${dim.id}:2,65,0`] = 100; world.props.set(`${NS}:charge`, JSON.stringify(cc));
+  use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([a]) => a === 'photos')); f = await next(); assert.match(f.buttons[0], /Spawn hut/); f.answer = 0; await wait(10);
+  f = await next(); assert.ok(!f.buttons.some((b) => /Teleport/.test(b)), 'no teleporting from a computer'); f.answer = null; await settle();
+  // Teleport to a waypoint in the Nether (250), then too soon again.
+  me.hand = me.gear.Mainhand; me.setDynamicProperty(`${NS}:pc_wps`, JSON.stringify([{ name: 'Fortress', x: 40, y: 70, z: -12, dim: 'minecraft:nether' }]));
+  openIt(); await tap(PHONE_APPS.findIndex(([a]) => a === 'waypoints')); await tap(1); f = await next(); const tp = f.buttons.findIndex((b) => /Teleport there \(250 battery\)/.test(b)); assert.ok(tp >= 0); f.answer = tp; await wait(10);
+  assert.equal(me.dimension, nether); assert.deepEqual(me.location, { x: 40.5, y: 70, z: -11.5 }); me.hand = me.gear.Mainhand; assert.equal(phoneCharge(me.hand), 599 - 1 - 250);
+  assert.match(me.bar.at(-1), /Teleported to Fortress/); await settle();
+  openIt(); await tap(PHONE_APPS.findIndex(([a]) => a === 'photos')); await tap(0); f = await next(); f.answer = f.buttons.findIndex((b) => /Teleport/.test(b)); await wait(10);
+  assert.match(me.bar.at(-1), /cooling down/); assert.equal(me.dimension, nether); await settle();
+  assert.equal(PHONE_MAX, 1000);
 });

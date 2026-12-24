@@ -30,6 +30,7 @@ export const MUSIC_DISC = 32; export const HEADS = 32; export const SPAWN_EGG = 
 export const BATTERY = id('battery'); export const SOLAR = id('solar_panel'); export const CABLE = id('power_cable');
 export const SMELTER = id('auto_smelter'); export const QUARRY = id('quarry'); export const COLLECTOR = id('mob_collector');
 // 1.3.0: the office.
+export const PHONE = id('phone');
 export const DESK = id('desk'); export const CHAIR = id('chair'); export const COMPUTER = id('computer'); export const SEAT = id('seat');
 export const MACHINES = [PRINTER, SMELTER, QUARRY, COLLECTOR, COMPUTER];
 /** Power a battery holds at most. */

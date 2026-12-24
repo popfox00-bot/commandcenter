@@ -2,7 +2,9 @@
 // a charged Battery, against it or along Power Cables). Everything is in the world, nothing online: a Wiki of every
 // add-on and of Minecraft, a Recipe Book, eight games, Mail between players, Notes, a To-Do list, a Calculator,
 // Waypoints with a guide trail, the Machine Manager, Music, a Clock, World Info, a Timer, a Terminal and Settings.
-import { world, system } from '@minecraft/server';
+// The Phone carries most of them, on a battery of its own (charged at a Battery), with a Camera, Photos and teleporting
+// to waypoints and photos. Photos, notes, waypoints, mail and scores are the player's own: the same on both.
+import { world, system, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { GUIDES, PAGES, RECIPES, NAMES } from './library.js';
 import * as G from './games.js';
@@ -23,10 +25,18 @@ const THEMES = [['Blue', '§9'], ['Green', '§2'], ['Purple', '§5'], ['Red', '�
 const when = (ms) => { const d = new Date(ms); return `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 export const APPS = [
-  ['wiki', 'Wiki'], ['recipes', 'Recipe Book'], ['games', 'Games'], ['mail', 'Mail'], ['notes', 'Notes'], ['todo', 'To-Do'],
+  ['wiki', 'Wiki'], ['recipes', 'Recipe Book'], ['games', 'Games'], ['mail', 'Mail'], ['photos', 'Photos'], ['notes', 'Notes'], ['todo', 'To-Do'],
   ['calc', 'Calculator'], ['waypoints', 'Waypoints'], ['machines', 'Machine Manager'], ['music', 'Music'], ['clock', 'Clock & World'],
   ['timer', 'Timer'], ['terminal', 'Terminal'], ['settings', 'Settings'],
 ];
+export const PHONE_APPS = [
+  ['camera', 'Camera'], ['photos', 'Photos'], ['waypoints', 'Waypoints & Teleport'], ['mail', 'Mail'], ['notes', 'Notes'], ['todo', 'To-Do'],
+  ['calc', 'Calculator'], ['clock', 'Clock & World'], ['music', 'Music'], ['games', 'Games'], ['wiki', 'Wiki'], ['recipes', 'Recipe Book'],
+  ['machines', 'Machine Manager'], ['timer', 'Timer'], ['phoneSettings', 'Settings'],
+];
+export const PHONE_MAX = 1000;
+/** Teleporting's cost in phone charge: by distance in the same dimension (20 to 200), 250 to another. */
+export const teleportCost = (from, to, sameDim) => (sameDim ? Math.min(200, 20 + Math.floor(Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) / 10)) : 250);
 
 /** Using a computer: power, the lock, then the desktop. api: { siteOf, saveSite, powerAt, usePower } */
 export async function openComputer(p, dim, at, api) {
@@ -42,25 +52,65 @@ export async function openComputer(p, dim, at, api) {
   // (Known players, for Mail.)
   const known = wj('pc_names', []); if (!known.includes(p.name)) { known.push(p.name); setWj('pc_names', known.slice(-200)); }
   sound(p, 'random.orb', 1.4);
-  const ctx = { p, dim, at, api };
+  const ctx = {
+    p, dim, at, api, device: 'computer', apps: APPS,
+    title: () => { const st = api.siteOf(dim, at); return `${st.theme ?? '§9'}■ §r${st.name}`; },
+    status: () => { const have = api.powerAt(dim, at).have; return `Power: ${have > 0 ? '§a' : '§c'}${fmt(have)}`; },
+    spend: (n) => api.usePower(dim, at, n, p),
+  };
+  return desktop(ctx);
+}
+// ---------- the phone: its charge is on the item (a dynamic property), shown in its description ----------
+const phoneOf = (p) => { try { const it = p.getComponent('minecraft:equippable')?.getEquipment(EquipmentSlot.Mainhand); return it?.typeId === `${NS}:phone` ? it : undefined; } catch { return undefined; } };
+export const phoneCharge = (it) => Number(it?.getDynamicProperty(K('charge')) ?? 0);
+/** Sets the held phone's charge (and its description). → false if it isn't held. */
+export function setPhoneCharge(p, n, it = phoneOf(p)) {
+  if (!it) return false; const v = Math.max(0, Math.min(PHONE_MAX, Math.round(n)));
+  it.setDynamicProperty(K('charge'), v); it.setLore([`§7Battery: ${v >= 300 ? '§a' : v >= 100 ? '§e' : '§c'}${Math.round((v / PHONE_MAX) * 100)}%§r`, '§8Use it to open; use it on a Battery to charge']);
+  try { p.getComponent('minecraft:equippable').setEquipment(EquipmentSlot.Mainhand, it); } catch { return false; }
+  return true;
+}
+/** Using a phone: its home screen, if it has charge. */
+export async function openPhone(p, api) {
+  const it = phoneOf(p); if (!it) return undefined;
+  if (phoneCharge(it) < 1) { say(p, '§cThe phone is flat: use it on a charged Battery (Machines) to charge it'); return undefined; }
+  const known = wj('pc_names', []); if (!known.includes(p.name)) { known.push(p.name); setWj('pc_names', known.slice(-200)); }
+  sound(p, 'random.orb', 1.8);
+  const ctx = {
+    p, dim: p.dimension, at: null, api, device: 'phone', apps: PHONE_APPS,
+    title: () => `${pj(p, 'phone', {}).theme ?? '§8'}▮ §r${pj(p, 'phone', {}).name ?? `${p.name}'s Phone`}`,
+    status: () => { const c = phoneCharge(phoneOf(p)); return `Battery: ${c >= 300 ? '§a' : c >= 100 ? '§e' : '§c'}${Math.round((c / PHONE_MAX) * 100)}%`; },
+    spend: (n) => { const ph = phoneOf(p); const c = phoneCharge(ph); if (!ph) { say(p, '§cHold the phone'); return false; } if (c < n) { say(p, `§cNot enough battery (${n} needed): charge it at a Battery`); return false; } return setPhoneCharge(p, c - n, ph); },
+  };
   return desktop(ctx);
 }
 
 function desktop(ctx) {
-  const { p, dim, at, api } = ctx; const site = api.siteOf(dim, at); const theme = site.theme ?? '§9';
-  const pw = api.powerAt(dim, at); const c = G.clockTime(world.getTimeOfDay()); const unread = (wj('mail', {})[p.name] ?? []).filter((m) => !m.read).length;
-  const form = new ActionFormData().title(`${theme}■ §r${site.name}`)
+  const { p } = ctx; const c = G.clockTime(world.getTimeOfDay()); const unread = (wj('mail', {})[p.name] ?? []).filter((m) => !m.read).length;
+  const form = new ActionFormData().title(ctx.title())
     .header(`${c.text} · Day ${world.getDay()} · ${c.part}`)
-    .label(`§7Power: ${pw.have > 0 ? '§a' : '§c'}${fmt(pw.have)}§7 · Signed in: §f${p.name}${unread ? ` §7· §e${unread} new mail` : ''}`).divider();
-  for (const [id, label] of APPS) form.button(id === 'mail' && unread ? `${label} §e(${unread})` : label, ICON(id));
+    .label(`§7${ctx.status()}§7 · Signed in: §f${p.name}${unread ? ` §7· §e${unread} new mail` : ''}`).divider();
+  for (const [id, label] of ctx.apps) form.button(id === 'mail' && unread ? `${label} §e(${unread})` : label, ICON(id === 'phoneSettings' ? 'settings' : id));
   return show(form, p).then((r) => {
     if (r.canceled || r.selection == null) { sound(p, 'random.click', 0.7); return undefined; }
-    if (!api.usePower(dim, at, 1, p)) return undefined; // (each app opened takes a little power)
+    if (!ctx.spend(1)) return undefined; // (each app opened takes a little power)
     sound(p, 'random.click', 1.5);
-    return APP[APPS[r.selection][0]](ctx);
+    return APP[ctx.apps[r.selection][0]](ctx);
   });
 }
 const back = (ctx) => desktop(ctx);
+/** Teleporting (the phone): to a spot, for charge; a moment's cooldown. */
+const lastJump = new Map();
+export function teleport(ctx, to, cost) {
+  const { p } = ctx; const now = system.currentTick;
+  if ((lastJump.get(p.id) ?? -999) > now - 100) { say(p, '§7The phone is cooling down: a few seconds between teleports'); return false; }
+  if (!ctx.spend(cost)) return false;
+  const dim = world.getDimension(to.dim) ?? p.dimension;
+  try { p.dimension.spawnParticle('minecraft:huge_explosion_emitter', p.location); } catch { /* unloaded */ }
+  try { p.teleport({ x: to.x + 0.5, y: to.y, z: to.z + 0.5 }, { dimension: dim }); } catch { say(p, '§cCouldn\'t teleport there'); return false; }
+  lastJump.set(p.id, now); sound(p, 'mob.endermen.portal', 1.2); say(p, `§5Teleported to ${to.name ?? `${to.x}, ${to.y}, ${to.z}`}`);
+  return true;
+}
 /** A page of text with Back (and other buttons): → the chosen index (Back is -1). */
 async function page(p, title, body, buttons = []) {
   const f = new ActionFormData().title(title).body(body); for (const [b, ic] of buttons.map((x) => (Array.isArray(x) ? x : [x]))) f.button(b, ic); f.button('§7← Back');
@@ -70,6 +120,17 @@ async function page(p, title, body, buttons = []) {
 const choose = (p, title, items, body = '') => page(p, title, body, items);
 
 const APP = {
+  // ---------- the Camera (phone): a photo of where you are and what you see ----------
+  async camera(ctx) { return takePhoto(ctx); },
+  // ---------- Photos: the same on the phone and the computer ----------
+  async photos(ctx) { return photosApp(ctx); },
+  // ---------- the phone's own settings ----------
+  async phoneSettings(ctx) {
+    const { p } = ctx; const cur = pj(p, 'phone', {});
+    const r = await show(new ModalFormData().title('Phone settings').label(`${ctx.status()}\n§7Charge it by using it on a Battery (Machines). Each app opened takes 1; teleporting 20 to 250.`).textField('Phone name', 'A name', { defaultValue: cur.name ?? `${p.name}'s Phone` }).dropdown('Colour', THEMES.map(([n]) => n), { defaultValueIndex: Math.max(0, THEMES.findIndex(([, c]) => c === (cur.theme ?? '§8'))) }).submitButton('Save'), p);
+    if (r.canceled) return back(ctx); const [name, theme] = r.formValues.filter((v) => v !== undefined);
+    setPj(p, 'phone', { name: String(name).trim().slice(0, 32) || cur.name, theme: THEMES[Number(theme)]?.[1] }); say(p, '§7Saved'); return back(ctx);
+  },
   // ---------- the Wiki: every add-on's guide, the Minecraft Wiki pages, and search ----------
   async wiki(ctx) {
     const { p } = ctx;
@@ -122,9 +183,10 @@ const APP = {
       if (i === 0) { await compose(p); continue; }
       const idx = box.length - i; const m = box[idx];
       const all = wj('mail', {}); if (all[p.name]?.[idx]) { all[p.name][idx].read = true; setWj('mail', all); }
-      const a = await page(p, `From ${m.from}`, `§8${when(m.at)}§r\n\n${m.text}`, ['Reply', '§cDelete']);
+      const a = await page(p, `From ${m.from}`, `§8${when(m.at)}§r\n\n${m.text}${m.photo ? `\n\n§lA photo: ${m.photo.caption}§r\n${photoText(m.photo)}` : ''}`, ['Reply', '§cDelete', ...(m.photo ? ['Save the photo to my Photos'] : [])]);
       if (a === null) return; if (a === 0) await compose(p, m.from);
       if (a === 1) { const w = wj('mail', {}); w[p.name] = (w[p.name] ?? []).filter((_, k) => k !== idx); setWj('mail', w); }
+      if (a === 2) { const ph = pj(p, 'pc_photos', []); ph.unshift({ ...m.photo, from: m.from }); setPj(p, 'pc_photos', ph.slice(0, 60)); say(p, '§7Saved to your Photos'); }
     }
   },
   // ---------- Notes ----------
@@ -178,10 +240,12 @@ const APP = {
         continue;
       }
       const w = wps[i - 1]; const b = G.bearing(here, w); const n = G.netherSpot(w, w.dim !== 'minecraft:nether');
-      const a = await page(p, w.name, `${w.x}, ${w.y}, ${w.z} (${w.dim.replace('minecraft:', '')})\n${w.dim === dimId ? `${fmt(b.dist)} blocks ${b.dir} of you` : 'In another dimension'}\n\n§7The same spot in the ${w.dim === 'minecraft:nether' ? 'Overworld' : 'Nether'}: ${n.x}, ${n.y}, ${n.z}`, ['Show me the way (a trail for 20 seconds)', '§cDelete']);
+      const phone = ctx.device === 'phone'; const cost = teleportCost(here, w, w.dim === dimId);
+      const a = await page(p, w.name, `${w.x}, ${w.y}, ${w.z} (${w.dim.replace('minecraft:', '')})\n${w.dim === dimId ? `${fmt(b.dist)} blocks ${b.dir} of you` : 'In another dimension'}\n\n§7The same spot in the ${w.dim === 'minecraft:nether' ? 'Overworld' : 'Nether'}: ${n.x}, ${n.y}, ${n.z}`, ['Show me the way (a trail for 20 seconds)', '§cDelete', ...(phone ? [`§5Teleport there (${cost} battery)`] : [])]);
       if (a === null) return;
       if (a === 0) { if (w.dim !== dimId) say(p, '§7That waypoint is in another dimension'); else { trail(p, w); return; } }
       if (a === 1) setPj(p, 'pc_wps', wps.filter((_, k) => k !== i - 1));
+      if (a === 2) { teleport(ctx, w, cost); return; }
     }
   },
   // ---------- the Machine Manager ----------
@@ -313,12 +377,12 @@ function recipeText(id) {
   }
   return `Makes ${count}\n\nAnywhere in the grid:\n${(loose ?? []).map((n) => `• ${nice(n)}`).join('\n')}`;
 }
-async function compose(p, to) {
+async function compose(p, to, photo) {
   const names = wj('pc_names', []).filter((n) => n !== p.name); for (const o of world.getAllPlayers()) if (o.name !== p.name && !names.includes(o.name)) names.push(o.name);
   if (!names.length) { say(p, '§7No one else has used a computer in this world yet'); return; }
   const r = await show(new ModalFormData().title('Write a message').dropdown('To', names, { defaultValueIndex: Math.max(0, names.indexOf(to)) }).textField('Message', 'Write here…', { defaultValue: '' }).submitButton('Send'), p);
   if (r.canceled) return; const [who, text] = r.formValues; const msg = String(text).trim(); if (!msg) return;
-  const all = wj('mail', {}); const name = names[Number(who)]; (all[name] ??= []).push({ from: p.name, text: msg.slice(0, 500), at: Date.now(), read: false }); all[name] = all[name].slice(-50); setWj('mail', all);
+  const all = wj('mail', {}); const name = names[Number(who)]; (all[name] ??= []).push({ from: p.name, text: msg.slice(0, 500), at: Date.now(), read: false, ...(photo ? { photo } : {}) }); all[name] = all[name].slice(-50); setWj('mail', all);
   say(p, `§7Sent to ${name}`); const o = world.getAllPlayers().find((x) => x.name === name); if (o) { say(o, `§e✉ New mail from ${p.name} (read it on a computer)`); sound(o, 'note.pling', 1.6); }
 }
 function trail(p, w) {
@@ -455,5 +519,42 @@ async function gameRPS(p) {
     const it = Math.floor(Math.random() * 3); const res = G.rpsResult(i, it);
     score(p, (s) => { if (res === 'win') s.rpsW = (s.rpsW ?? 0) + 1; if (res === 'lose') s.rpsL = (s.rpsL ?? 0) + 1; });
     say(p, `${G.RPS[i]} vs ${G.RPS[it]}: ${res === 'win' ? '§ayou win' : res === 'lose' ? '§cyou lose' : '§ea draw'}`);
+  }
+}
+
+// ---------- photos ----------
+const FACING = (v) => { const a = (Math.atan2(v.x, -v.z) * 180) / Math.PI; return ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(a / 45) % 8) + 8) % 8]; };
+export function photoText(ph) {
+  return [`${ph.x}, ${ph.y}, ${ph.z} · ${ph.dim.replace('minecraft:', '')}${ph.biome ? ` · ${nice(ph.biome)}` : ''}`, `Facing ${ph.facing}${ph.pitch ? `, looking ${ph.pitch}` : ''}`,
+    ph.block ? `In view: ${nice(ph.block)}${ph.blockAt ? ` (${ph.blockAt})` : ''}` : 'In view: open sky', ...(ph.mobs?.length ? [`Also in it: ${ph.mobs.map(nice).join(', ')}`] : []),
+    `Taken ${when(ph.at)} · ${ph.time} on day ${ph.day}${ph.from ? ` · sent by ${ph.from}` : ''}`].join('\n');
+}
+async function takePhoto(ctx) {
+  const { p } = ctx; const l = p.location; const v = p.getViewDirection(); const dim = p.dimension;
+  let block; try { block = p.getBlockFromViewDirection({ maxDistance: 96 })?.block; } catch { block = undefined; }
+  let mobs = []; try { mobs = p.getEntitiesFromViewDirection({ maxDistance: 48 }).map((h) => h.entity?.typeId).filter(Boolean); } catch { mobs = []; }
+  let biome; try { biome = dim.getBiome(l)?.id; } catch { biome = undefined; }
+  sound(p, 'camera.take_picture'); try { dim.spawnParticle('minecraft:white_smoke_particle', { x: l.x + v.x, y: l.y + 1.6 + v.y, z: l.z + v.z }); } catch { /* unloaded */ }
+  const ph = { x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z), dim: dim.id, facing: FACING(v), pitch: v.y > 0.5 ? 'up' : v.y < -0.5 ? 'down' : '', biome,
+    block: block?.typeId, blockAt: block ? `${block.location.x}, ${block.location.y}, ${block.location.z}` : '', mobs: [...new Set(mobs)].slice(0, 5), at: Date.now(), time: G.clockTime(world.getTimeOfDay()).text, day: world.getDay() };
+  const r = await show(new ModalFormData().title('Photo taken').label(photoText(ph)).textField('Caption', 'e.g. Village by the river', { defaultValue: '' }).submitButton('Save'), p);
+  ph.caption = (!r.canceled && String(r.formValues.find((x) => typeof x === 'string') ?? '').trim()) || `Photo ${pj(p, 'pc_photos', []).length + 1}`;
+  const all = pj(p, 'pc_photos', []); all.unshift(ph); setPj(p, 'pc_photos', all.slice(0, 60)); say(p, `§7Saved: ${ph.caption} (on your phone and computers)`);
+  return back(ctx);
+}
+async function photosApp(ctx) {
+  const { p } = ctx; const phone = ctx.device === 'phone';
+  for (;;) {
+    const all = pj(p, 'pc_photos', []);
+    const i = await choose(p, 'Photos', all.map((ph) => [`${ph.caption}\n§8${ph.x}, ${ph.y}, ${ph.z} · ${when(ph.at)}`, ICON('photos')]), all.length ? `${all.length} photo${all.length === 1 ? '' : 's'} (the same on your phone and every computer)` : phone ? 'No photos yet: open the Camera to take one.' : 'No photos yet: take them with a Phone, and they show here too.');
+    if (i === null) return; if (i === -1) return back(ctx);
+    const ph = all[i]; const here = p.location; const same = ph.dim === p.dimension.id; const b = G.bearing(here, ph); const cost = teleportCost(here, ph, same);
+    const a = await page(p, ph.caption, `${photoText(ph)}\n\n${same ? `${fmt(b.dist)} blocks ${b.dir} of you` : 'In another dimension'}`, ['Make it a waypoint', 'Send it by mail', 'Rename', '§cDelete', ...(phone ? [`§5Teleport there (${cost} battery)`] : [])]);
+    if (a === null) return; if (a === -1) continue;
+    if (a === 0) { const w = pj(p, 'pc_wps', []); w.push({ name: ph.caption, x: ph.x, y: ph.y, z: ph.z, dim: ph.dim }); setPj(p, 'pc_wps', w.slice(-40)); say(p, '§7Added to your waypoints'); }
+    if (a === 1) await compose(p, undefined, ph);
+    if (a === 2) { const r = await show(new ModalFormData().title('Rename').textField('Caption', '', { defaultValue: ph.caption }).submitButton('Save'), p); if (!r.canceled) { const x = pj(p, 'pc_photos', []); if (x[i]) { x[i].caption = String(r.formValues[0]).trim().slice(0, 40) || x[i].caption; setPj(p, 'pc_photos', x); } } }
+    if (a === 3) setPj(p, 'pc_photos', all.filter((_, k) => k !== i));
+    if (a === 4) { teleport(ctx, { ...ph, name: ph.caption }, cost); return; }
   }
 }

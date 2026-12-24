@@ -4,6 +4,9 @@
   "texture_data": {
     "machines_raw_material_filament": {
       "textures": "textures/items/raw_material_filament"
+    },
+    "machines_phone": {
+      "textures": "textures/items/phone"
     }
   }
 }

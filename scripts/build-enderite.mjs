@@ -6,16 +6,17 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import * as ART from './enderite-art.mjs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
-import { NS, TIERS, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
+import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY, CAP_SHIELD, HYPERFORGED_BLOCK, ADAMANTIUM_BLOCK } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 4, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [2, 0, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
+  ['2.0.0', 'Superheroes: Doctor Doom, Black Panther (Vibranium, now dark), Wolverine (Adamantium, a new ore) and Iron Man (Hyperforged Steel) suits with their powers; Captain America\'s Shield for a red, white and blue leather suit'],
   ['1.4.0', 'new art throughout: shaded icons, its own armor on the player, metal blocks; the armor bar drawn whole and lined up'],
   ['1.3.0', 'flight holds its height when you let go'],
   ['1.2.0', 'ores blend into end stone; full-size icons; armor bar icons'],
@@ -34,14 +35,14 @@ const short = (full) => full.split(':')[1];
 // ---------- manifests ----------
 json(join(BP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Enderite, Doom & Vibranium ${V}`, description: `New ores, ingots, tools and armor: Enderite (the End), Doom (Latverian Metal) and Vibranium (inside amethyst geodes). ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Superheroes ${V}`, description: `Fan-made hero suits on new metals: Enderite, Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), and Captain America's Shield. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'data', uuid: UUID.bpData, version: VERSION }, { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION }],
   dependencies: [{ uuid: UUID.rp, version: VERSION }, { module_name: '@minecraft/server', version: '2.10.0' }, { module_name: '@minecraft/server-ui', version: '2.0.0' }],
   metadata: { authors: ['Command Center'] },
 });
 json(join(RP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Enderite, Doom & Vibranium ${V}`, description: `Art, armor and the colored armor bar for the Enderite, Doom & Vibranium behavior pack. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Superheroes ${V}`, description: `Art, the heroes' suits and the colored armor bar for the Superheroes behavior pack. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'resources', uuid: UUID.rpRes, version: VERSION }],
   dependencies: [{ uuid: UUID.bp, version: VERSION }],
 });
@@ -49,10 +50,13 @@ json(join(RP, 'manifest.json'), {
 // ---------- blocks, ore generation ----------
 const BLOCKS = [
   { full: ORES.enderite.block, name: 'Enderite Ore', seconds: 6, resist: 9, light: 0, map: '#7a4fa8', sound: 'stone' },
-  { full: ORES.vibranium.block, name: 'Vibranium Ore', seconds: 12, resist: 12, light: 10, map: '#e8f0f8', sound: 'amethyst_block' },
+  { full: ORES.vibranium.block, name: 'Vibranium Ore', seconds: 12, resist: 12, light: 7, map: '#2a2236', sound: 'amethyst_block' },
+  { full: ORES.adamantium.block, name: 'Adamantium Ore', seconds: 15, resist: 1200, light: 0, map: '#c9d3df', sound: 'deepslate' },
   { full: ENDERITE_BLOCK, name: 'Block of Enderite', seconds: 10, resist: 1200, light: 0, map: '#9b59d0', sound: 'netherite' },
   { full: id('latverian_block'), name: 'Block of Latverian Metal', seconds: 10, resist: 1200, light: 0, map: '#2e7d4a', sound: 'netherite' },
-  { full: id('vibranium_block'), name: 'Block of Vibranium', seconds: 12, resist: 1200, light: 12, map: '#f4fbff', sound: 'netherite' },
+  { full: id('vibranium_block'), name: 'Block of Vibranium', seconds: 12, resist: 1200, light: 12, map: '#2a2236', sound: 'netherite' },
+  { full: ADAMANTIUM_BLOCK, name: 'Block of Adamantium', seconds: 15, resist: 1200, light: 0, map: '#c9d3df', sound: 'netherite' },
+  { full: HYPERFORGED_BLOCK, name: 'Block of Hyperforged Steel', seconds: 12, resist: 1200, light: 0, map: '#5a5f66', sound: 'netherite' },
 ];
 for (const b of BLOCKS) {
   json(join(BP, 'blocks', `${short(b.full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
@@ -66,7 +70,7 @@ for (const b of BLOCKS) {
       // Ores: Minecraft's own stone underneath (end stone, or amethyst for Vibranium), so they match it exactly, even
       // under a texture pack; the flecks a see-through layer just over it (RP/models/blocks/enderite_ore.geo.json).
       ...(b.full.endsWith('_ore')
-        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: b.full === ORES.enderite.block ? 'end_stone' : 'amethyst_block', render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
+        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: { [ORES.enderite.block]: 'end_stone', [ORES.vibranium.block]: 'amethyst_block', [ORES.adamantium.block]: 'deepslate' }[b.full], render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
         : { 'minecraft:geometry': 'minecraft:geometry.full_block', 'minecraft:material_instances': { '*': { texture: `${NS}_${short(b.full)}`, render_method: 'opaque' } } }),
       // (Ores drop by script: a nugget, or raw vibranium for an Enderite-or-better pickaxe, with Fortune.)
       ...(b.full.endsWith('_ore') ? { 'minecraft:loot': 'loot_tables/empty.json' } : {}),
@@ -91,6 +95,14 @@ json(join(BP, 'feature_rules', 'vibranium_ore_rule.json'), { format_version: '1.
   distribution: { iterations: 40, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [-58, 30] }, z: { distribution: 'uniform', extent: [0, 15] } },
 } });
 
+// Adamantium: rare, deep in the overworld's deepslate (as diamonds are), veins of 4.
+json(join(BP, 'features', 'adamantium_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:adamantium_ore_feature` }, count: 4, replace_rules: [{ places_block: ORES.adamantium.block, may_replace: [ORES.adamantium.replaces] }] } });
+json(join(BP, 'feature_rules', 'adamantium_ore_rule.json'), { format_version: '1.13.0', 'minecraft:feature_rules': {
+  description: { identifier: `${NS}:adamantium_ore_rule`, places_feature: `${NS}:adamantium_ore_feature` },
+  conditions: { placement_pass: 'underground_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }] },
+  distribution: { iterations: 5, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [-63, -8] }, z: { distribution: 'uniform', extent: [0, 15] } },
+} });
+
 // ---------- items ----------
 const items = []; const names = {};
 const item = (full, name, components, category = 'items') => {
@@ -102,6 +114,10 @@ item(id('enderite_ingot'), 'Enderite Ingot', {});
 item(id('latverian_ingot'), 'Latverian Metal Ingot', { 'minecraft:rarity': 'rare' });
 item(id('raw_vibranium'), 'Raw Vibranium', {});
 item(id('vibranium_ingot'), 'Vibranium Ingot', { 'minecraft:rarity': 'epic' });
+item(id('raw_adamantium'), 'Raw Adamantium', { 'minecraft:rarity': 'rare' });
+item(id('adamantium_ingot'), 'Adamantium Ingot', { 'minecraft:rarity': 'epic' });
+item(id('hyperforged_ingot'), 'Hyperforged Steel Ingot', { 'minecraft:rarity': 'rare' });
+item(CAP_SHIELD, "Captain America's Shield", { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:damage': { value: 6 } }, 'equipment');
 const TOOL_TAG = { sword: 'minecraft:is_sword', pickaxe: 'minecraft:is_pickaxe', axe: 'minecraft:is_axe', shovel: 'minecraft:is_shovel', hoe: 'minecraft:is_hoe' };
 const DIG = { pickaxe: 'minecraft:is_pickaxe_item_destructible', axe: 'minecraft:is_axe_item_destructible', shovel: 'minecraft:is_shovel_item_destructible', hoe: 'minecraft:is_hoe_item_destructible' };
 const SLOT = { helmet: ['slot.armor.head', 'armor_head'], chestplate: ['slot.armor.chest', 'armor_torso'], leggings: ['slot.armor.legs', 'armor_legs'], boots: ['slot.armor.feet', 'armor_feet'] };
@@ -124,9 +140,13 @@ for (const t of TIERS) {
       ...(t.id === 'vibranium' ? { 'minecraft:rarity': 'epic' } : {}),
     }, 'equipment');
   }
+}
+// Armor: every tier's (the heroes' suits named for them).
+for (const t of ARMOR_TIERS) {
+  const s = statsOf(t);
   for (const piece of ARMOR) {
     const a = s.armor[piece];
-    item(gear(t.id, piece), `${t.name} ${piece[0].toUpperCase()}${piece.slice(1)}`, {
+    item(gear(t.id, piece), `${HEROES[t.id] ?? t.name} ${piece[0].toUpperCase()}${piece.slice(1)}`, {
       'minecraft:max_stack_size': 1,
       'minecraft:wearable': { slot: SLOT[piece][0], protection: a.protection },
       'minecraft:durability': { max_durability: a.durability },
@@ -148,7 +168,7 @@ const shaped = (name, pattern, key, result, count = 1) => { recipes.push(name); 
 const shapeless = (name, ingredients, result, count = 1) => { recipes.push(name); json(join(BP, 'recipes', `${name}.json`), { format_version: '1.20.10', 'minecraft:recipe_shapeless': { description: { identifier: `${NS}:${name}` }, tags: ['crafting_table'], ingredients: ingredients.map((i) => ({ item: i })), unlock: [{ item: ingredients[0] }], result: { item: result, count } } }); };
 shaped('enderite_ingot_from_nuggets', ['NNN', 'NNN', 'NNN'], { N: id('enderite_nugget') }, id('enderite_ingot'));
 shapeless('enderite_nuggets_from_ingot', [id('enderite_ingot')], id('enderite_nugget'), 9);
-for (const [blk, ingot] of [[ENDERITE_BLOCK, id('enderite_ingot')], [id('latverian_block'), id('latverian_ingot')], [id('vibranium_block'), id('vibranium_ingot')]]) {
+for (const [blk, ingot] of [[ENDERITE_BLOCK, id('enderite_ingot')], [id('latverian_block'), id('latverian_ingot')], [id('vibranium_block'), id('vibranium_ingot')], [ADAMANTIUM_BLOCK, id('adamantium_ingot')], [HYPERFORGED_BLOCK, id('hyperforged_ingot')]]) {
   shaped(`${short(blk)}`, ['III', 'III', 'III'], { I: ingot }, blk);
   shapeless(`${short(ingot)}_from_block`, [blk], ingot, 9);
 }
@@ -157,12 +177,19 @@ for (const [blk, ingot] of [[ENDERITE_BLOCK, id('enderite_ingot')], [id('latveri
 shapeless('latverian_ingot', [id('enderite_ingot'), 'minecraft:netherite_ingot', 'minecraft:netherite_upgrade_smithing_template'], id('latverian_ingot'));
 recipes.push('raw_vibranium_blasting');
 json(join(BP, 'recipes', 'raw_vibranium_blasting.json'), { format_version: '1.20.10', 'minecraft:recipe_furnace': { description: { identifier: `${NS}:raw_vibranium_blasting` }, tags: ['blast_furnace'], input: id('raw_vibranium'), output: id('vibranium_ingot') } });
+// Raw Adamantium smelts (furnace or blast furnace) into an ingot.
+recipes.push('adamantium_ingot_smelting');
+json(join(BP, 'recipes', 'adamantium_ingot_smelting.json'), { format_version: '1.20.10', 'minecraft:recipe_furnace': { description: { identifier: `${NS}:adamantium_ingot_smelting` }, tags: ['furnace', 'blast_furnace'], input: id('raw_adamantium'), output: id('adamantium_ingot') } });
+// Hyperforged Steel: 5 iron ingots and 4 netherite ingots laid out as TNT is (iron where its gunpowder goes).
+shaped('hyperforged_steel_block_forged', ['INI', 'NIN', 'INI'], { I: 'minecraft:iron_ingot', N: 'minecraft:netherite_ingot' }, HYPERFORGED_BLOCK);
+// Captain America's Shield: a shield's shape in Vibranium (an iron ingot at the top, as a shield's).
+shaped('captain_shield', ['VIV', 'VVV', ' V '], { V: id('vibranium_ingot'), I: 'minecraft:iron_ingot' }, CAP_SHIELD);
 const TOOL_PATTERN = { sword: ['I', 'I', 'R'], pickaxe: ['III', ' R ', ' R '], axe: ['II', 'IR', ' R'], shovel: ['I', 'R', 'R'], hoe: ['II', ' R', ' R'] };
 const ARMOR_PATTERN = { helmet: ['III', 'I I'], chestplate: ['I I', 'III', 'III'], leggings: ['III', 'I I', 'I I'], boots: ['I I', 'I I'] };
 for (const t of TIERS) {
   for (const tool of TOOLS) shaped(`${t.id}_${tool}`, TOOL_PATTERN[tool], { I: t.ingot, R: t.rod }, gear(t.id, tool));
-  for (const piece of ARMOR) shaped(`${t.id}_${piece}`, ARMOR_PATTERN[piece], { I: t.ingot }, gear(t.id, piece));
 }
+for (const t of ARMOR_TIERS) for (const piece of ARMOR) shaped(`${t.id}_${piece}`, ARMOR_PATTERN[piece], { I: t.ingot }, gear(t.id, piece));
 shapeless('enderite_armored_elytra', [gear('enderite', 'chestplate'), 'minecraft:elytra'], ARMORED_ELYTRA);
 shapeless('doom_cape', [gear('doom', 'chestplate'), 'minecraft:elytra'], DOOM_CAPE);
 shaped('doom_bow', [' LS', 'L S', ' LS'], { L: id('latverian_ingot'), S: 'minecraft:string' }, DOOM_BOW);
@@ -197,8 +224,12 @@ const matsOf = (tier, handle = tier === 'doom' ? ART.HANDLES.blaze : ART.HANDLES
 const drawn = (shape, tier) => ART.icon(ART.SHAPES[shape], matsOf(tier));
 for (const t of TIERS) {
   for (const tool of TOOLS) saveItem(gear(t.id, tool), drawn(tool, t.id));
-  for (const piece of ARMOR) saveItem(gear(t.id, piece), drawn(piece, t.id));
 }
+// (Armor icons in each hero's colors.)
+for (const t of ARMOR_TIERS) for (const piece of ARMOR) saveItem(gear(t.id, piece), ART.ARMOR_ICON[t.id] ? ART.icon(ART.SHAPES[piece], { ...ART.ARMOR_ICON[t.id](), h: ART.HANDLES.wood }) : drawn(piece, t.id));
+saveItem(id('adamantium_ingot'), drawn('ingot', 'adamantium')); saveItem(id('raw_adamantium'), drawn('raw', 'adamantium'));
+saveItem(id('hyperforged_ingot'), drawn('ingot', 'hyperforged'));
+saveItem(CAP_SHIELD, ART.shieldIcon());
 saveItem(id('enderite_ingot'), drawn('ingot', 'enderite')); saveItem(id('latverian_ingot'), drawn('ingot', 'doom')); saveItem(id('vibranium_ingot'), drawn('ingot', 'vibranium'));
 saveItem(id('enderite_nugget'), drawn('nugget', 'enderite'));
 saveItem(id('raw_vibranium'), drawn('raw', 'vibranium'));
@@ -214,7 +245,9 @@ const FLECKS = [
 ];
 const flecks = (D, M, L) => { const c = canvas(); for (const [ox, oy, r] of FLECKS) c.rows(r, { D, M, L }, ox, oy); return c; };
 { const r = ART.MATERIALS.enderite.metal; saveBlock(ORES.enderite.block, flecks(r[0], r[3], r[5])); }
-{ const r = ART.MATERIALS.vibranium.metal; saveBlock(ORES.vibranium.block, flecks(r[1], r[4], r[5])); }
+{ const r = ART.MATERIALS.vibranium.metal; const g = ART.MATERIALS.vibranium.accent; saveBlock(ORES.vibranium.block, flecks(r[0], r[2], g[4])); }
+{ const r = ART.MATERIALS.adamantium.metal; saveBlock(ORES.adamantium.block, flecks(r[1], r[4], r[5])); }
+saveBlock(ADAMANTIUM_BLOCK, ART.metalBlock('adamantium')); saveBlock(HYPERFORGED_BLOCK, ART.metalBlock('hyperforged'));
 saveBlock(ENDERITE_BLOCK, ART.metalBlock('enderite')); saveBlock(id('latverian_block'), ART.metalBlock('doom')); saveBlock(id('vibranium_block'), ART.metalBlock('vibranium'));
 // Pack icon: the Doom Pickaxe, four times the size, on a dark plate.
 for (const dir of [BP, RP]) {
@@ -244,8 +277,8 @@ const attach = (full, tier, piece) => json(join(RP, 'attachables', `${short(full
   geometry: { default: GEO[piece][0] }, scripts: { parent_setup: `variable.${GEO[piece][1]} = 0.0;` }, render_controllers: ['controller.render.armor'],
 } } });
 // The armor worn: each tier's two layers, painted on vanilla's coverage (scripts/enderite-art.mjs).
-for (const t of TIERS) for (const n of [1, 2]) write(`textures/models/armor/${t.id}_${n}.png`, ART.armorLayer(n, t.id));
-for (const t of TIERS) for (const piece of ARMOR) attach(gear(t.id, piece), t.id, piece);
+for (const t of ARMOR_TIERS) for (const n of [1, 2]) write(`textures/models/armor/${t.id}_${n}.png`, ART.HERO[t.id] ? ART.heroLayer(n, t.id) : ART.armorLayer(n, t.id));
+for (const t of ARMOR_TIERS) for (const piece of ARMOR) attach(gear(t.id, piece), t.id, piece);
 attach(DOOM_CAPE, 'doom', 'chestplate');
 
 // ---------- the colored armor bar: a HUD layer over the armor bar ----------
@@ -258,7 +291,7 @@ const ch = (k) => (k === 0 ? `('%.1s' * ${S})` : `(('%.${k + 1}s' * ${S}) - ('%.
 // While this pack's armor is worn the game's own armor row is hidden and this one drawn whole, so nothing peeks out:
 // each icon the game's empty one, with its left half-point (columns 0–3) and right half-point (4–8) filled from the
 // game's full icon: tinted for this pack's tiers, white for other armor ('n'), nothing for none ('0').
-const TINT = { E: [0.78, 0.5, 1.0], D: [0.35, 0.85, 0.48], V: [0.86, 0.94, 1.0], n: [1, 1, 1] };
+const TINT = { E: [0.78, 0.5, 1.0], D: [0.35, 0.85, 0.48], V: [0.5, 0.36, 0.8], A: [0.72, 0.82, 1.0], H: [1.0, 0.36, 0.3], n: [1, 1, 1] };
 const icons = [];
 for (let i = 0; i < 10; i++) {
   icons.push({ [`armor_${i}_empty@hud.${NS}_armor_piece`]: { offset: [i * 8, 0], size: [9, 9], texture: 'textures/ui/armor_empty' } });
@@ -301,8 +334,8 @@ json(join(RP, 'ui', 'hud_screen.json'), {
 // ---------- language, and what's in the add-on ----------
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Enderite, Doom & Vibranium`, ...BLOCKS.map((b) => `tile.${b.full}.name=${b.name}`)].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Superheroes`, ...BLOCKS.map((b) => `tile.${b.full}.name=${b.name}`)].join('\n') + '\n');
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Enderite, Doom & Vibranium', file: 'Enderite-Doom-and-Vibranium.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: BLOCKS.map((b) => b.full), recipes, stats: Object.fromEntries(TIERS.map((t) => [t.id, statsOf(t)])), files });
+json(join(ROOT, 'files.json'), { name: 'Superheroes', file: 'Superheroes.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: BLOCKS.map((b) => b.full), recipes, stats: Object.fromEntries(TIERS.map((t) => [t.id, statsOf(t)])), files });
 console.log(`enderite: ${items.length} items, ${BLOCKS.length} blocks, ${recipes.length} recipes, ${files.length} files`);

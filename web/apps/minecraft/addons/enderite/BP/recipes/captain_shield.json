@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:captain_shield"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "VIV",
+      "VVV",
+      " V "
+    ],
+    "key": {
+      "V": {
+        "item": "enderite:vibranium_ingot"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:vibranium_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:captain_shield",
+      "count": 1
+    }
+  }
+}

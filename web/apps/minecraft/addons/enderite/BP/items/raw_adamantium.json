@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:raw_adamantium",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_raw_adamantium",
+      "minecraft:display_name": {
+        "value": "Raw Adamantium"
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

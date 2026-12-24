@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "enderite_doom_leggings",
       "minecraft:display_name": {
-        "value": "Doom Leggings"
+        "value": "Doctor Doom Leggings"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {

@@ -24,7 +24,7 @@
           "render_method": "opaque"
         }
       },
-      "minecraft:map_color": "#f4fbff",
+      "minecraft:map_color": "#2a2236",
       "minecraft:light_emission": 12
     }
   }

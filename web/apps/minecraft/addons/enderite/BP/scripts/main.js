@@ -1,4 +1,8 @@
-// Enderite, Doom & Vibranium (Minecraft Bedrock, Script API): what the items' own components can't do.
+// Superheroes, built on Enderite, Doom & Vibranium (Minecraft Bedrock, Script API): what the items' own components
+// can't do. A full suit makes a hero: Doctor Doom (Doom: resistance, Doom Bolts), Black Panther (Vibranium: invincible,
+// speed, strength, kinetic energy released on a strike), Wolverine (Adamantium: healing factor, claws), Iron Man
+// (Hyperforged Steel: flight, repulsor blasts), Captain America (a red, white and blue leather suit with his shield:
+// strength, resistance, a thrown shield that ricochets). Single pieces have their own effects too.
 //
 // Ores drop by hand here (a nugget for Enderite ore; raw vibranium only for an Enderite-or-better pickaxe, with
 // Fortune). Armor resists more than Netherite (each tier's buff, on top of Netherite-strength armor), and the armor
@@ -9,8 +13,8 @@
 // An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
-import { suitOf, damageFactor, fullVibranium, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, tierIdOf } from './logic.js';
+import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
+import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, tierIdOf } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); const PLATING = K('plating'); const IS_DOOM_BOW = K('doom_bow');
@@ -41,7 +45,11 @@ function wornOf(p) {
 }
 function refresh(p) {
   const worn = wornOf(p); const suit = suitOf(worn);
-  const st = state.get(p.id) ?? {}; Object.assign(st, { worn, suit }); state.set(p.id, st);
+  // (Captain America: the four leather pieces' dye colors, and his shield in either hand.)
+  const leather = ARMOR.map((piece) => { const it = get(p, EquipmentSlot[SLOT_OF[piece]]); if (!it?.typeId?.startsWith('minecraft:leather_')) return null; try { return it.getComponent('minecraft:dyeable')?.color ?? null; } catch { return null; } });
+  const shield = [get(p, EquipmentSlot.Mainhand), get(p, EquipmentSlot.Offhand)].some((it) => it?.typeId === CAP_SHIELD);
+  const hero = heroOf(suit, { leather, shield });
+  const st = state.get(p.id) ?? {}; Object.assign(st, { worn, suit, hero, shield }); state.set(p.id, st);
   return st;
 }
 
@@ -51,6 +59,7 @@ function oreDrops(type, tool) {
   const silk = level(tool, 'silk_touch') > 0;
   if (type === ORES.enderite.block) return tool?.typeId?.includes('pickaxe') ? (silk ? [[ORES.enderite.block, 1]] : [[ORES.enderite.drop, 1 + fortuneBonus(level(tool, 'fortune'))]]) : [];
   if (type === ORES.vibranium.block) return VIBRANIUM_PICKS.includes(tool?.typeId) ? (silk ? [[ORES.vibranium.block, 1]] : [[ORES.vibranium.drop, 1 + fortuneBonus(level(tool, 'fortune'))]]) : [];
+  if (type === ORES.adamantium.block) return ADAMANTIUM_PICKS.includes(tool?.typeId) ? (silk ? [[ORES.adamantium.block, 1]] : [[ORES.adamantium.drop, 1]]) : [];
   return null;
 }
 function dropAt(dim, loc, drops) { for (const [idd, n] of drops) dim.spawnItem(new ItemStack(idd, n), { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 }); }
@@ -101,10 +110,21 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   const p = ev.hurtEntity; if (p.typeId !== 'minecraft:player') return;
   const st = state.get(p.id); if (!st) return;
   const cause = ev.damageSource.cause;
-  if (fullVibranium(st.suit) && cause !== 'void' && cause !== 'selfDestruct' && cause !== 'override') { ev.cancel = true; return; }
-  if (cause === 'fall' && (st.worn.boots === gear('doom', 'boots') || (flying.get(p.id)?.until ?? 0) > system.currentTick)) { ev.cancel = true; return; }
+  if (fullVibranium(st.suit) && cause !== 'void' && cause !== 'selfDestruct' && cause !== 'override') {
+    // (Black Panther: the suit absorbs the hit and stores its energy, released on the next strike.)
+    ev.cancel = true; if (cause !== 'fall') st.kinetic = Math.min(40, (st.kinetic ?? 0) + ev.damage); return;
+  }
+  // Captain America's Shield, held while sneaking: blocks a blow or a shot from in front.
+  if (st.shield && p.isSneaking && (cause === 'entityAttack' || cause === 'projectile') && facing(p, ev.damageSource.damagingEntity)) { ev.cancel = true; system.run(() => { try { p.playSound('item.shield.block'); } catch { /* gone */ } }); return; }
+  if (cause === 'fall' && (st.worn.boots === gear('doom', 'boots') || st.worn.boots === gear('vibranium', 'boots') || (flying.get(p.id)?.until ?? 0) > system.currentTick)) { ev.cancel = true; return; }
   if (ARMOR_CAUSES.has(cause) && st.suit.length) ev.damage *= damageFactor(st.suit);
 });
+/** Whether `who` is in front of the player (within about 80° of where they look). */
+function facing(p, who) {
+  if (!who?.location) return false;
+  const v = p.getViewDirection(); const d = { x: who.location.x - p.location.x, z: who.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
+  return (v.x * d.x + v.z * d.z) / (Math.hypot(v.x, v.z) || 1) / l > 0.2;
+}
 // (A hit wears the armored elytra's plating, as it would a chestplate.)
 world.afterEvents.entityHurt.subscribe(({ hurtEntity: p, damageSource }) => {
   if (p.typeId !== 'minecraft:player' || !ARMOR_CAUSES.has(damageSource.cause)) return;
@@ -151,9 +171,9 @@ world.afterEvents.projectileHitEntity.subscribe((ev) => {
   try { ev.getEntityHit()?.entity?.addEffect('poison', 100, { amplifier: 0 }); } catch { /* gone */ }
 });
 
-// ---------- flight: Doom's Cape, a full Vibranium suit (double-tap jump; jump rises, sneak lowers) ----------
+// ---------- flight: Doom's Cape, Iron Man's suit (double-tap jump; jump rises, sneak lowers) ----------
 
-const canFly = (st) => !!st && (st.worn.chestplate === DOOM_CAPE || fullVibranium(st.suit));
+const canFly = (st) => !!st && (st.worn.chestplate === DOOM_CAPE || st.hero === 'hyperforged');
 const lastJump = new Map();
 world.afterEvents.playerButtonInput.subscribe(({ player: p, button, newButtonState }) => {
   if (button !== 'Jump' || newButtonState !== 'Pressed' || !canFly(state.get(p.id))) return;
@@ -206,11 +226,12 @@ system.runInterval(() => {
     if (mv) {
       if (worn.leggings === gear('doom', 'leggings')) { const want = mv.defaultValue * 1.5; if (Math.abs(mv.currentValue - want) > 1e-4) mv.setCurrentValue(want); st.fast = true; } else if (st.fast) { mv.resetToDefaultValue(); st.fast = false; }
     }
+    heroEffects(p, st);
     // Vibranium held or worn: light as a sea lantern's (15) where you stand.
     const held = [get(p, EquipmentSlot.Mainhand), get(p, EquipmentSlot.Offhand)].some((it) => tierIdOf(it?.typeId) === 'vibranium');
     setLight(p, held || suit.some((s) => s.tier === 'vibranium'));
     // The armor bar in color (a hidden title the HUD layer reads).
-    const bar = armorBar(suit, otherPoints(worn)); const show = /[EDV]/.test(bar);
+    const bar = armorBar(suit, otherPoints(worn)); const show = /[EDVAH]/.test(bar);
     if (show || st.bar) {
       // (None of this armor now: the title cleared, and the game's own armor row is back.)
       if (!show) { try { p.onScreenDisplay.clearTitle(); } catch { /* left */ } }
@@ -307,5 +328,103 @@ system.runInterval(() => {
     }
   }
 }, 80);
+
+// ---------- the heroes ----------
+
+/** Each full suit's lasting powers (kept up every half second), and what single pieces give. */
+const POWERS = {
+  doom: [['resistance', 0], ['fire_resistance', 0]],
+  vibranium: [['speed', 1], ['strength', 1], ['jump_boost', 1], ['night_vision', 0]],
+  adamantium: [['resistance', 0]],
+  hyperforged: [['fire_resistance', 0], ['night_vision', 0]],
+  captain: [['strength', 1], ['resistance', 1], ['speed', 0]],
+};
+const SUITED = {
+  doom: 'Doctor Doom: Resistance and Fire Resistance; sneak and swing an empty hand for a Doom Bolt',
+  vibranium: 'Black Panther: invincible, Speed, Strength, Jump Boost; hits you shrug off charge your next strike',
+  adamantium: 'Wolverine: healing factor, poison-proof; your bare hands strike with adamantium claws',
+  hyperforged: 'Iron Man: double-tap jump to fly; swing an empty hand while flying or sneaking to fire a repulsor',
+  captain: 'Captain America: Strength and Resistance; use the shield to throw it, sneak with it to block',
+};
+const keep = (p, effect, amplifier) => { try { if ((p.getEffect(effect)?.duration ?? 0) < (effect === 'night_vision' ? 260 : 40)) p.addEffect(effect, effect === 'night_vision' ? 400 : 80, { amplifier, showParticles: false }); } catch { /* left */ } };
+function heroEffects(p, st) {
+  for (const [effect, amp] of POWERS[st.hero] ?? []) keep(p, effect, amp);
+  if (st.hero === 'adamantium') {
+    // (Wolverine's healing factor: faster the more he's hurt; poison and wither don't hold.)
+    let low = false; try { const h = p.getComponent('minecraft:health'); low = h && h.currentValue < h.effectiveMax * 0.5; } catch { /* left */ }
+    keep(p, 'regeneration', low ? 2 : 1);
+    for (const bad of ['poison', 'wither']) { try { if (p.getEffect(bad)) p.removeEffect(bad); } catch { /* left */ } }
+  }
+  // Single pieces: Iron Man's and Black Panther's helmets see in the dark; Wolverine's chestplate heals.
+  if (st.worn.helmet === gear('hyperforged', 'helmet') || st.worn.helmet === gear('vibranium', 'helmet')) keep(p, 'night_vision', 0);
+  if (st.worn.chestplate === gear('adamantium', 'chestplate') && st.hero !== 'adamantium') keep(p, 'regeneration', 0);
+  if (st.hero !== st.heroWas) { if (st.hero) { say(p, `§6${SUITED[st.hero]}`); try { p.playSound('random.levelup', { pitch: 1.4 }); } catch { /* left */ } } st.heroWas = st.hero; }
+}
+
+/** A beam from the eyes: the first creature along it (before a wall) takes the blow; particles trace it. */
+const cooldown = new Map();
+function beam(p, { range, damage, particle, sound, fire = 0, knock = 0.6 }) {
+  const dim = p.dimension; const from = p.getHeadLocation(); const dir = p.getViewDirection();
+  let wall = range; try { const hit = p.getBlockFromViewDirection({ maxDistance: range }); if (hit?.block) wall = Math.max(1, alongRay(from, dir, { x: hit.block.location.x + 0.5, y: hit.block.location.y + 0.5, z: hit.block.location.z + 0.5 }).t); } catch { /* none */ }
+  let target = null; let reach = wall;
+  try {
+    for (const { entity, distance } of p.getEntitiesFromViewDirection({ maxDistance: range })) {
+      if (entity.id === p.id || distance > wall || !entity.getComponent?.('minecraft:health')) continue;
+      target = entity; reach = distance; break;
+    }
+  } catch { /* none */ }
+  for (let d = 1; d <= reach; d += 0.75) { try { dim.spawnParticle(particle, { x: from.x + dir.x * d, y: from.y + dir.y * d - 0.2, z: from.z + dir.z * d }); } catch { /* unloaded */ } }
+  try { dim.playSound(sound, from); } catch { /* left */ }
+  if (target) {
+    try { target.applyDamage(damage, { cause: 'entityAttack', damagingEntity: p }); } catch { /* gone */ }
+    try { if (fire) target.setOnFire(fire, true); target.applyKnockback({ x: dir.x * knock, z: dir.z * knock }, 0.25); } catch { /* gone */ }
+  }
+  return target;
+}
+world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack }) => {
+  if (heldItemStack) return; // (an empty hand)
+  const st = state.get(p.id); const now = system.currentTick;
+  if ((cooldown.get(p.id) ?? 0) > now) return;
+  if (st?.hero === 'hyperforged' && (p.isSneaking || flying.get(p.id)?.since)) {
+    cooldown.set(p.id, now + 12); beam(p, { range: 24, damage: 9, particle: 'minecraft:electric_spark_particle', sound: 'beacon.power' });
+  } else if (st?.hero === 'doom' && p.isSneaking) {
+    cooldown.set(p.id, now + 20); beam(p, { range: 20, damage: 8, fire: 3, particle: 'minecraft:villager_happy', sound: 'mob.evocation_illager.cast_spell' });
+  }
+});
+// Wolverine's claws (a bare hand); Black Panther's stored energy, released on a strike.
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
+  if (p?.typeId !== 'minecraft:player') return;
+  const st = state.get(p.id); if (!st) return;
+  if (st.hero === 'adamantium' && !get(p, EquipmentSlot.Mainhand)) {
+    try { e.applyDamage(9, { cause: 'entityAttack', damagingEntity: p }); p.dimension.spawnParticle('minecraft:critical_hit_emitter', e.location); p.playSound('item.trident.hit'); } catch { /* gone */ }
+  }
+  if (st.hero === 'vibranium' && (st.kinetic ?? 0) >= 8) {
+    const burst = Math.round(st.kinetic * 0.6); st.kinetic = 0;
+    try {
+      e.applyDamage(burst, { cause: 'entityAttack', damagingEntity: p });
+      const d = { x: e.location.x - p.location.x, z: e.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
+      e.applyKnockback({ x: (d.x / l) * 2, z: (d.z / l) * 2 }, 0.5);
+      p.dimension.spawnParticle('minecraft:dragon_breath_trail', e.location); p.playSound('mob.warden.sonic_boom', { volume: 0.5 });
+    } catch { /* gone */ }
+    say(p, `§5Kinetic burst: ${burst}`);
+  }
+});
+// Captain America's Shield: used, it's thrown along your look and ricochets to two more foes nearby.
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== CAP_SHIELD || p?.typeId !== 'minecraft:player') return;
+  const st = refresh(p); const now = system.currentTick;
+  if (st.hero !== 'captain') { say(p, '§7Only a full red, white and blue leather suit can throw it (sneak with it to block)'); return; }
+  if ((cooldown.get(p.id) ?? 0) > now) return; cooldown.set(p.id, now + 30);
+  let last = beam(p, { range: 20, damage: 8, particle: 'minecraft:critical_hit_emitter', sound: 'item.trident.throw', knock: 1 });
+  const hit = new Set(last ? [last.id] : []);
+  for (let i = 0; i < 2 && last; i++) {
+    let next = null; try { next = p.dimension.getEntities({ location: last.location, maxDistance: 8, excludeTypes: ['minecraft:player', 'minecraft:item', 'minecraft:xp_orb', 'minecraft:arrow'] }).find((e) => !hit.has(e.id) && e.getComponent?.('minecraft:health')); } catch { /* none */ }
+    if (!next) break;
+    for (let k = 1; k < 8; k++) { const f = k / 8; try { p.dimension.spawnParticle('minecraft:critical_hit_emitter', { x: last.location.x + (next.location.x - last.location.x) * f, y: last.location.y + 1, z: last.location.z + (next.location.z - last.location.z) * f }); } catch { /* unloaded */ } }
+    try { next.applyDamage(8, { cause: 'entityAttack', damagingEntity: p }); } catch { /* gone */ }
+    hit.add(next.id); last = next;
+  }
+  try { p.playSound('item.trident.return'); } catch { /* left */ }
+});
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { state.delete(playerId); flying.delete(playerId); lastJump.delete(playerId); lights.delete(playerId); });

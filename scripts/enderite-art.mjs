@@ -22,7 +22,24 @@ export function ramp({ h, s, l = 0.5, spread = 1, shift = 12 }) {
 export const MATERIALS = {
   enderite: { metal: ramp({ h: 272, s: 0.5, l: 0.46 }), accent: ramp({ h: 172, s: 0.62, l: 0.55 }), trim: ramp({ h: 284, s: 0.5, l: 0.27 }) },
   doom: { metal: ramp({ h: 138, s: 0.45, l: 0.4 }), accent: ramp({ h: 44, s: 0.78, l: 0.56 }), trim: ramp({ h: 160, s: 0.12, l: 0.27 }) },
-  vibranium: { metal: ramp({ h: 214, s: 0.16, l: 0.66, spread: 0.85 }), accent: ramp({ h: 252, s: 0.7, l: 0.62 }), trim: ramp({ h: 230, s: 0.35, l: 0.34 }) },
+  // (Vibranium is dark, as Black Panther's suit: near-black with a violet glow.)
+  vibranium: { metal: ramp({ h: 262, s: 0.14, l: 0.24, spread: 0.85 }), accent: ramp({ h: 268, s: 0.75, l: 0.62 }), trim: ramp({ h: 220, s: 0.08, l: 0.66 }) },
+  adamantium: { metal: ramp({ h: 212, s: 0.12, l: 0.64, spread: 1.05, shift: 6 }), accent: ramp({ h: 205, s: 0.35, l: 0.78 }), trim: ramp({ h: 215, s: 0.1, l: 0.4 }) },
+  hyperforged: { metal: ramp({ h: 200, s: 0.06, l: 0.42 }), accent: ramp({ h: 2, s: 0.7, l: 0.45 }), trim: ramp({ h: 42, s: 0.7, l: 0.52 }) },
+};
+/** The heroes' colors, for their armor worn and in the inventory. */
+export const HERO = {
+  doom: { steel: ramp({ h: 210, s: 0.07, l: 0.5 }), cloth: ramp({ h: 140, s: 0.42, l: 0.32 }), gold: ramp({ h: 44, s: 0.75, l: 0.55 }), leather: ramp({ h: 25, s: 0.35, l: 0.28 }), dark: ramp({ h: 220, s: 0.1, l: 0.12, spread: 0.4 }) },
+  vibranium: { suit: ramp({ h: 262, s: 0.12, l: 0.16, spread: 0.55 }), weave: ramp({ h: 262, s: 0.14, l: 0.24, spread: 0.55 }), silver: ramp({ h: 220, s: 0.08, l: 0.74 }), eye: ramp({ h: 210, s: 0.2, l: 0.88, spread: 0.3 }), glow: ramp({ h: 268, s: 0.8, l: 0.62 }) },
+  adamantium: { yellow: ramp({ h: 47, s: 0.85, l: 0.55 }), blue: ramp({ h: 222, s: 0.58, l: 0.38 }), dark: ramp({ h: 228, s: 0.2, l: 0.13, spread: 0.5 }), red: ramp({ h: 356, s: 0.65, l: 0.42 }), silver: ramp({ h: 212, s: 0.12, l: 0.7 }), eye: ramp({ h: 50, s: 0.1, l: 0.92, spread: 0.2 }) },
+  hyperforged: { red: ramp({ h: 2, s: 0.7, l: 0.38 }), gold: ramp({ h: 42, s: 0.72, l: 0.52 }), dark: ramp({ h: 220, s: 0.1, l: 0.12, spread: 0.4 }), glow: ramp({ h: 188, s: 0.95, l: 0.72, spread: 0.45 }) },
+};
+/** The colors an armor icon of each tier takes (metal, trim, accent). */
+export const ARMOR_ICON = {
+  doom: (H = HERO.doom) => ({ m: H.steel, t: H.cloth, a: H.gold }),
+  vibranium: (H = HERO.vibranium) => ({ m: H.suit, t: H.silver, a: H.glow }),
+  adamantium: (H = HERO.adamantium) => ({ m: H.yellow, t: H.blue, a: H.red }),
+  hyperforged: (H = HERO.hyperforged) => ({ m: H.red, t: H.gold, a: H.glow }),
 };
 export const HANDLES = { wood: ramp({ h: 30, s: 0.42, l: 0.4, spread: 0.9 }), blaze: ramp({ h: 40, s: 0.92, l: 0.58, spread: 0.9, shift: 16 }), string: ramp({ h: 40, s: 0.05, l: 0.75, spread: 0.6 }) };
 
@@ -236,6 +253,155 @@ export function metalBlock(tier) {
     else if (px + py < 6) t += 0.6;
     let r = M.metal;
     if ((x === 7 || x === 8) && (y === 7 || y === 8)) { r = M.accent; t = x === 7 && y === 7 ? 5 : 3; }
+    c.set(x, y, r[Math.round(clamp(t, 0, 5))]);
+  }
+  return c;
+}
+
+// ---------- the heroes' suits ----------
+// Each hero's design says, for a pixel on a face of the armor's boxes, which part of the costume is there (a color
+// role: a ramp of HERO[hero]) or nothing. Masked heroes cover the whole face; sleeves run the whole arm.
+const GLOWS = new Set(['eye', 'glow']);
+const side = (face) => face !== 'top' && face !== 'bottom';
+const DESIGNS = {
+  // Doctor Doom: a steel mask (eye slits, a grille for a mouth) in a green hood; a green tunic over steel, a leather
+  // belt with gold clasps; steel gauntlets and greaves.
+  doom: ({ box, face, lx, ly, fw, fh, n }) => {
+    if (box === 'head') {
+      if (face !== 'front') return face === 'bottom' ? null : 'cloth';
+      if (ly === 0 || lx === 0 || lx === 7) return 'cloth';
+      if (ly === 3 && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'dark';
+      if ((ly === 5 || ly === 6) && lx >= 2 && lx <= 5) return lx % 2 === 0 ? 'dark' : 'steel';
+      return 'steel';
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (n === 1 && ly === 8) return face === 'front' && (lx === 3 || lx === 4) ? 'gold' : 'leather';
+      if (n === 1 && face === 'front' && ly === 0 && (lx === 0 || lx === 7)) return 'gold';
+      return 'cloth';
+    }
+    if (box === 'arm') return (ly <= 1 && face !== 'bottom') ? 'cloth' : 'steel';
+    if (box === 'leg') return face === 'front' && n === 2 && (ly === 4 || ly === 5) ? 'steel' : n === 1 ? 'steel' : (ly <= 1 ? 'cloth' : 'steel');
+    return 'steel';
+  },
+  // Black Panther: black weave all over (a faint pattern of triangles), white eyes on the mask with silver lines,
+  // a silver fang necklace, violet glints of stored energy.
+  vibranium: ({ box, face, lx, ly, fw, fh, n }) => {
+    if (face === 'bottom' && box === 'head') return null;
+    const weave = (lx + ly * 2) % 5 === 0 ? 'weave' : 'suit';
+    if (box === 'head') {
+      if (face === 'front') {
+        if ((ly === 3 && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) || (ly === 2 && (lx === 1 || lx === 6))) return 'eye';
+        if ((ly === 1 && (lx === 3 || lx === 4)) || (ly === 5 && (lx === 2 || lx === 5))) return 'silver';
+        return 'suit';
+      }
+      if (face === 'top' && (ly === 0 || ly === 7) && (lx === 0 || lx === 7)) return 'silver'; // (ears)
+      return weave;
+    }
+    if (box === 'body' && face === 'front' && n === 1) {
+      if ((ly === 0 && (lx <= 1 || lx >= 6)) || (ly === 1 && (lx === 2 || lx === 5)) || (ly === 2 && (lx === 3 || lx === 4))) return 'silver';
+      if (ly === 3 && (lx === 3 || lx === 4)) return 'glow';
+    }
+    if (box === 'arm' && face === 'left' && ly >= 3 && ly <= 8 && lx === 1) return 'glow';
+    if (box === 'leg' && face === 'front' && n === 2 && ly === 5 && (lx === 1 || lx === 2)) return 'silver';
+    return side(face) || box === 'arm' ? weave : 'suit';
+  },
+  // Wolverine: a yellow mask with black fins sweeping up, white eyes, the jaw bare; yellow chest, blue sides with
+  // black tiger stripes, a red belt with a silver buckle; blue arms, black gloves; yellow legs, blue boots.
+  adamantium: ({ box, face, lx, ly, fw, fh, n }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') {
+        if (ly >= 5 && lx >= 1 && lx <= 6) return null; // (the jaw, bare)
+        if (ly <= 3 && (lx <= 1 || lx >= 6)) return 'dark';
+        if (ly === 3 && (lx === 2 || lx === 5)) return 'eye';
+        return 'yellow';
+      }
+      if (face === 'top') return lx <= 1 || lx >= 6 ? 'dark' : 'yellow';
+      if (face === 'left' || face === 'right') return ly <= 3 ? 'dark' : 'yellow';
+      return 'yellow';
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (n === 1 && ly === 9) return face === 'front' && (lx === 3 || lx === 4) ? 'silver' : 'red';
+      if (n === 2) return 'blue';
+      if (face === 'front') { if (lx >= 2 && lx <= 5) return 'yellow'; return (ly + (lx < 2 ? lx : 7 - lx)) % 3 === 0 ? 'dark' : 'blue'; }
+      if (face === 'left' || face === 'right') return (ly + lx) % 3 === 0 ? 'dark' : 'blue';
+      return 'blue';
+    }
+    if (box === 'arm') return ly >= 9 ? 'dark' : 'blue';
+    if (box === 'leg') return n === 1 ? (ly >= 11 ? 'dark' : 'blue') : (face === 'left' || face === 'right') && ly < 6 ? 'blue' : 'yellow';
+    return 'yellow';
+  },
+  // Iron Man: red plate with gold: a gold faceplate with glowing eye slits, the arc reactor glowing in the chest, gold
+  // abdomen and forearms, repulsors glowing in the palms and under the boots.
+  hyperforged: ({ box, face, lx, ly, fw, fh, n }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') {
+        if (ly === 3 && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'glow';
+        if (ly === 6 && lx >= 2 && lx <= 5) return 'dark';
+        return ly >= 2 && lx >= 1 && lx <= 6 ? 'gold' : 'red';
+      }
+      if ((face === 'left' || face === 'right') && (ly === 3 || ly === 4) && (lx === 1 || lx === 2)) return 'gold';
+      return 'red';
+    }
+    if (box === 'body') {
+      if (!side(face)) return null;
+      if (face === 'front' && n === 1) {
+        if ((ly === 3 || ly === 4) && (lx === 3 || lx === 4)) return 'glow';
+        if ((ly === 2 || ly === 5) && (lx === 3 || lx === 4)) return 'gold';
+        if ((ly === 3 || ly === 4) && (lx === 2 || lx === 5)) return 'gold';
+        if (ly >= 7 && ly <= 9 && lx >= 2 && lx <= 5) return 'gold';
+      }
+      if ((face === 'left' || face === 'right') && n === 1 && ly >= 2 && ly <= 8) return 'gold';
+      return 'red';
+    }
+    if (box === 'arm') { if (face === 'bottom') return 'glow'; return ly >= 5 && ly <= 8 ? 'gold' : 'red'; }
+    if (box === 'leg') {
+      if (n === 1) return face === 'bottom' ? 'glow' : ly === 6 ? 'gold' : 'red';
+      return face === 'front' && ly <= 4 ? 'gold' : 'red';
+    }
+    return 'red';
+  },
+};
+/** Which pixels a hero's suit may fill: vanilla's coverage, plus the whole face (masks) and the whole arms (sleeves). */
+function heroCover(n, x, y) {
+  if ((COVER[n][y]?.[x] ?? '.') === '#') return true;
+  if (n !== 1) return false;
+  const f = faceAt(x, y); if (!f) return false;
+  return (f.box === 'head' && f.face === 'front') || f.box === 'arm' || (f.box === 'body' && f.face !== 'top' && f.face !== 'bottom'); // (and the neck)
+}
+
+/** One armor layer of a hero's suit. */
+export function heroLayer(n, hero) {
+  const H = HERO[hero]; const design = DESIGNS[hero]; const c = canvas(64, 32);
+  const roleAt = (x, y) => { if (!heroCover(n, x, y)) return null; const f = faceAt(x, y); return f ? design({ ...f, n }) : null; };
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
+    const role = roleAt(x, y); if (!role) continue;
+    const f = faceAt(x, y); const { face, lx, ly, fw, fh } = f; const r = H[role];
+    if (GLOWS.has(role)) { c.set(x, y, r[(lx + ly) % 3 === 0 ? 5 : 4]); continue; }
+    const cut = (dx, dy) => { const g = faceAt(x + dx, y + dy); return !g || g.face !== face || g.box !== f.box || !roleAt(x + dx, y + dy); };
+    const other = (dx, dy) => !cut(dx, dy) && roleAt(x + dx, y + dy) !== role;
+    let t = 3 + (FACE_LIGHT[face] ?? 0) * 0.5 + (hash(x, y, 5 + n) - 0.5) * 0.6;
+    if (cut(0, -1) || cut(-1, 0)) t += 0.9;
+    if (cut(0, 1) || cut(1, 0)) t -= 1.2;
+    if (other(0, 1) || other(1, 0)) t -= 0.7; // (a little shadow where one part meets another)
+    if ((lx === 1 || lx === fw - 2) && (ly === 1 || ly === fh - 2) && fw > 3 && fh > 3 && side(face) && (role === 'steel' || role === 'gold' || role === 'red')) t = 4.8; // (rivets)
+    c.set(x, y, r[Math.round(clamp(t, 0, 5))]);
+  }
+  return c;
+}
+
+/** Captain America's shield: red and white rings round a blue centre with a white star. */
+export function shieldIcon() {
+  const c = canvas(16); const R = ramp({ h: 356, s: 0.72, l: 0.45 }); const W = ramp({ h: 220, s: 0.08, l: 0.86, spread: 0.5 }); const B = ramp({ h: 224, s: 0.65, l: 0.4 });
+  const star = new Set(['7,5', '8,5', '7,6', '8,6', '5,7', '6,7', '7,7', '8,7', '9,7', '10,7', '6,8', '7,8', '8,8', '9,8', '6,9', '9,9', '5,10', '10,10']);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const d = Math.hypot(x - 7.5, y - 7.5); if (d > 7.6) continue;
+    const r = d > 6.4 ? R : d > 5.1 ? W : d > 3.8 ? R : (star.has(`${x},${y}`) ? W : B);
+    let t = d > 7 ? 0 : 3 + ((7.5 - x) + (7.5 - y)) * 0.12 + (hash(x, y, 11) - 0.5) * 0.4;
+    if (d > 6.4 && d <= 7) t -= 0.3;
     c.set(x, y, r[Math.round(clamp(t, 0, 5))]);
   }
   return c;

@@ -10,6 +10,15 @@
     "enderite_vibranium_ore": {
       "textures": "textures/blocks/vibranium_ore"
     },
+    "enderite_adamantium_ore": {
+      "textures": "textures/blocks/adamantium_ore"
+    },
+    "enderite_adamantium_block": {
+      "textures": "textures/blocks/adamantium_block"
+    },
+    "enderite_hyperforged_steel_block": {
+      "textures": "textures/blocks/hyperforged_steel_block"
+    },
     "enderite_enderite_block": {
       "textures": "textures/blocks/enderite_block"
     },

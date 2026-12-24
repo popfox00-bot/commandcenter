@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "enderite_vibranium_chestplate",
       "minecraft:display_name": {
-        "value": "Vibranium Chestplate"
+        "value": "Black Panther Chestplate"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {

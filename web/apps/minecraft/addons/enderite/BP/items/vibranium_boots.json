@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "enderite_vibranium_boots",
       "minecraft:display_name": {
-        "value": "Vibranium Boots"
+        "value": "Black Panther Boots"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {

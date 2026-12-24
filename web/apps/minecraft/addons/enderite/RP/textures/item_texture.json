@@ -17,18 +17,6 @@
     "enderite_enderite_hoe": {
       "textures": "textures/items/enderite_hoe"
     },
-    "enderite_enderite_helmet": {
-      "textures": "textures/items/enderite_helmet"
-    },
-    "enderite_enderite_chestplate": {
-      "textures": "textures/items/enderite_chestplate"
-    },
-    "enderite_enderite_leggings": {
-      "textures": "textures/items/enderite_leggings"
-    },
-    "enderite_enderite_boots": {
-      "textures": "textures/items/enderite_boots"
-    },
     "enderite_doom_sword": {
       "textures": "textures/items/doom_sword"
     },
@@ -43,18 +31,6 @@
     },
     "enderite_doom_hoe": {
       "textures": "textures/items/doom_hoe"
-    },
-    "enderite_doom_helmet": {
-      "textures": "textures/items/doom_helmet"
-    },
-    "enderite_doom_chestplate": {
-      "textures": "textures/items/doom_chestplate"
-    },
-    "enderite_doom_leggings": {
-      "textures": "textures/items/doom_leggings"
-    },
-    "enderite_doom_boots": {
-      "textures": "textures/items/doom_boots"
     },
     "enderite_vibranium_sword": {
       "textures": "textures/items/vibranium_sword"
@@ -71,6 +47,30 @@
     "enderite_vibranium_hoe": {
       "textures": "textures/items/vibranium_hoe"
     },
+    "enderite_enderite_helmet": {
+      "textures": "textures/items/enderite_helmet"
+    },
+    "enderite_enderite_chestplate": {
+      "textures": "textures/items/enderite_chestplate"
+    },
+    "enderite_enderite_leggings": {
+      "textures": "textures/items/enderite_leggings"
+    },
+    "enderite_enderite_boots": {
+      "textures": "textures/items/enderite_boots"
+    },
+    "enderite_doom_helmet": {
+      "textures": "textures/items/doom_helmet"
+    },
+    "enderite_doom_chestplate": {
+      "textures": "textures/items/doom_chestplate"
+    },
+    "enderite_doom_leggings": {
+      "textures": "textures/items/doom_leggings"
+    },
+    "enderite_doom_boots": {
+      "textures": "textures/items/doom_boots"
+    },
     "enderite_vibranium_helmet": {
       "textures": "textures/items/vibranium_helmet"
     },
@@ -82,6 +82,42 @@
     },
     "enderite_vibranium_boots": {
       "textures": "textures/items/vibranium_boots"
+    },
+    "enderite_adamantium_helmet": {
+      "textures": "textures/items/adamantium_helmet"
+    },
+    "enderite_adamantium_chestplate": {
+      "textures": "textures/items/adamantium_chestplate"
+    },
+    "enderite_adamantium_leggings": {
+      "textures": "textures/items/adamantium_leggings"
+    },
+    "enderite_adamantium_boots": {
+      "textures": "textures/items/adamantium_boots"
+    },
+    "enderite_hyperforged_helmet": {
+      "textures": "textures/items/hyperforged_helmet"
+    },
+    "enderite_hyperforged_chestplate": {
+      "textures": "textures/items/hyperforged_chestplate"
+    },
+    "enderite_hyperforged_leggings": {
+      "textures": "textures/items/hyperforged_leggings"
+    },
+    "enderite_hyperforged_boots": {
+      "textures": "textures/items/hyperforged_boots"
+    },
+    "enderite_adamantium_ingot": {
+      "textures": "textures/items/adamantium_ingot"
+    },
+    "enderite_raw_adamantium": {
+      "textures": "textures/items/raw_adamantium"
+    },
+    "enderite_hyperforged_ingot": {
+      "textures": "textures/items/hyperforged_ingot"
+    },
+    "enderite_captain_shield": {
+      "textures": "textures/items/captain_shield"
     },
     "enderite_enderite_ingot": {
       "textures": "textures/items/enderite_ingot"

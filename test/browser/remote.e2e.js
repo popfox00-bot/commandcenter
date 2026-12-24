@@ -37,8 +37,11 @@ test('home screen: the arrow keys move between tiles (right along the row, down 
   await page.keyboard.press('ArrowDown'); const a2 = await at();
   assert.ok(a2.y > a1.y && Math.abs(a2.x - a1.x) < 30, `down a row: ${JSON.stringify([a1, a2])}`);
   await page.keyboard.press('ArrowUp'); assert.deepEqual(await at(), a1, 'up again');
+  // Enter opens it: an app's tile goes to the app, a folder's opens the folder.
+  const isApp = await page.evaluate(() => !!document.activeElement.dataset.app);
   await page.keyboard.press('Enter');
-  await page.waitForFunction((id) => location.hash.includes(id), a1.app);
+  if (isApp) await page.waitForFunction((id) => location.hash.includes(id), a1.app);
+  else await page.waitForFunction(() => !!document.querySelector('.home-folder:not([hidden]), .home-folder-card'));
   assert.deepEqual(errors, []);
   await context.close();
 });

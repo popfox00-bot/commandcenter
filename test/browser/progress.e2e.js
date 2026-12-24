@@ -39,12 +39,15 @@ test('a change: the pill says Saving…, then Saved; its details say when, and t
   const { page, errors } = await openApp(context, '#/notes');
   await page.getByRole('button', { name: '+ Note' }).waitFor();
   assert.match(await pill(page).textContent(), /Saved/);
+  // (Settled first, so it's this change that moves it, not the page's own start-up writes. The key has no "test" in it:
+  // keys like that are bookkeeping, not changes, and don't count.)
+  await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saved');
   // (Every state the pill passes through, recorded as it changes: the brief Saving… isn't missed between two looks.)
   await page.evaluate(() => {
     const p = document.querySelector('#save-pill'); window.__pillStates = [];
     new MutationObserver(() => { const s = p.dataset.state; if (window.__pillStates.at(-1) !== s) window.__pillStates.push(s); }).observe(p, { attributes: true, attributeFilter: ['data-state'] });
   });
-  await page.evaluate(() => localStorage.setItem('cc.progress-test-change', '1'));
+  await page.evaluate(() => localStorage.setItem('cc.pill-check.change', '1'));
   await page.waitForFunction(() => { const s = window.__pillStates; const i = s.indexOf('saving'); return i >= 0 && s.indexOf('saved', i) > i; });
   await pill(page).click();
   const pop = page.getByRole('dialog', { name: 'Status details' });
@@ -52,7 +55,7 @@ test('a change: the pill says Saving…, then Saved; its details say when, and t
   await page.keyboard.press('Escape'); assert.ok(await pop.isHidden());
   // (A clock that doesn't move (set by hand, or a test's): the brief Saving… still ends.)
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
-  await page.evaluate(() => localStorage.setItem('cc.progress-test-change', '2'));
+  await page.evaluate(() => localStorage.setItem('cc.pill-check.change', '2'));
   await page.waitForFunction(() => document.querySelector('#save-pill')?.dataset.state === 'saved');
   assert.deepEqual(errors, []); await context.close();
 });

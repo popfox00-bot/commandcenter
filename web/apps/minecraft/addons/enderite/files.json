@@ -1,7 +1,7 @@
 {
   "name": "Enderite, Doom & Vibranium",
   "file": "Enderite-Doom-and-Vibranium.mcaddon",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minGame": "1.26.50",
   "items": [
     "enderite:enderite_nugget",
@@ -333,7 +333,9 @@
     "RP/attachables/vibranium_leggings.json",
     "RP/blocks.json",
     "RP/manifest.json",
+    "RP/models/blocks/enderite_ore.geo.json",
     "RP/pack_icon.png",
+    "RP/render_controllers/enderite_armor.render_controllers.json",
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
     "RP/textures/blocks/enderite_block.png",
@@ -377,19 +379,7 @@
     "RP/textures/items/vibranium_pickaxe.png",
     "RP/textures/items/vibranium_shovel.png",
     "RP/textures/items/vibranium_sword.png",
-    "RP/textures/models/armor/doom_1.png",
-    "RP/textures/models/armor/doom_2.png",
-    "RP/textures/models/armor/enderite_1.png",
-    "RP/textures/models/armor/enderite_2.png",
-    "RP/textures/models/armor/vibranium_1.png",
-    "RP/textures/models/armor/vibranium_2.png",
     "RP/textures/terrain_texture.json",
-    "RP/textures/ui/enderite_armor_full_doom.png",
-    "RP/textures/ui/enderite_armor_full_enderite.png",
-    "RP/textures/ui/enderite_armor_full_vibranium.png",
-    "RP/textures/ui/enderite_armor_half_doom.png",
-    "RP/textures/ui/enderite_armor_half_enderite.png",
-    "RP/textures/ui/enderite_armor_half_vibranium.png",
     "RP/ui/hud_screen.json"
   ]
 }

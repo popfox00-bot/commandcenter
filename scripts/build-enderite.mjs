@@ -10,9 +10,9 @@ import { NS, TIERS, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMOR
 const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
-for (const d of ['textures', 'attachables', 'ui']) rmSync(join(RP, d), { recursive: true, force: true });
+for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
 const UUID = {
   bp: '3a7c1e94-6b2d-4f85-9c10-5e8a2d4b7f31', bpData: '7d2e9f40-1c8b-4a63-b5e7-2f9c0a6d1e52', bpScript: 'b8f4a2c6-9e1d-4b7a-8c35-0d6e2f9a4b13',
   rp: 'e6c3b9a1-4d7f-4e28-9a05-6b1f8c3d2e74', rpRes: '1f9d5c27-8a3e-4b61-a7c4-9e2b0d5f8a96',
@@ -52,8 +52,11 @@ for (const b of BLOCKS) {
       'minecraft:tags': ['minecraft:is_pickaxe_item_destructible'],
       'minecraft:destructible_by_mining': { seconds_to_destroy: b.seconds },
       'minecraft:destructible_by_explosion': { explosion_resistance: b.resist },
-      'minecraft:geometry': 'minecraft:geometry.full_block',
-      'minecraft:material_instances': { '*': { texture: `${NS}_${short(b.full)}`, render_method: 'opaque' } },
+      // Ores: Minecraft's own stone underneath (end stone, or amethyst for Vibranium), so they match it exactly, even
+      // under a texture pack; the flecks a see-through layer just over it (RP/models/blocks/enderite_ore.geo.json).
+      ...(b.full.endsWith('_ore')
+        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: b.full === ORES.enderite.block ? 'end_stone' : 'amethyst_block', render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
+        : { 'minecraft:geometry': 'minecraft:geometry.full_block', 'minecraft:material_instances': { '*': { texture: `${NS}_${short(b.full)}`, render_method: 'opaque' } } }),
       // (Ores drop by script: a nugget, or raw vibranium for an Enderite-or-better pickaxe, with Fortune.)
       ...(b.full.endsWith('_ore') ? { 'minecraft:loot': 'loot_tables/empty.json' } : {}),
       'minecraft:map_color': b.map,
@@ -186,19 +189,20 @@ const TOOL_ART = {
   shovel: ['..........DDD...', '.........DLMMD..', '.........DLMMD..', '..........DMMD..', '.........hDDD...', '........hH......', '.......hH.......', '......hH........', '.....hH.........', '....hH..........', '...hH...........', '..hH............', '.hH.............', 'DH..............', 'D...............', '................'],
   hoe: ['.....DDDDD......', '....DLMMMMD.....', '.....DDD.hD.....', '........hH......', '.......hH.......', '......hH........', '.....hH.........', '....hH..........', '...hH...........', '..hH............', '.hH.............', 'DH..............', 'D...............', '................', '................', '................'],
 };
+// (Full-slot shapes, about as big as vanilla armor in the inventory.)
 const ARMOR_ART = {
-  helmet: ['................', '................', '................', '....DDDDDDDD....', '...DLLMMMMMMD...', '...DLMMMMMMMD...', '...DMDDDDDDMD...', '...DMD....DMD...', '...DDD....DDD...', '................'],
-  chestplate: ['..DDD....DDD....', '.DLMD....DMMD...', '.DLMMDDDDMMMD...', '.DMMMMMMMMMMD...', '..DDMMLMMMDD....', '...DMMLMMMD.....', '...DMMMMMMD.....', '...DMMMMMMD.....', '...DMMMMMMD.....', '...DDDDDDDD.....'],
-  leggings: ['...DDDDDDDD.....', '...DLMMMMMD.....', '...DLMMMMMD.....', '...DMMDDMMD.....', '...DMD..DMD.....', '...DMD..DMD.....', '...DMD..DMD.....', '...DLD..DMD.....', '...DDD..DDD.....'],
-  boots: ['................', '................', '..DDD....DDD....', '..DLD....DMD....', '..DMD....DMD....', '.DLMD...DMMD....', '.DMMD...DMMD....', '.DDDD...DDDD....'],
+  helmet: ['................', '................', '................', '....DDDDDDDD....', '..DDLLLMMMMMDD..', '.DLLMMMMMMMMMMD.', '.DLMMMMMMMMMMMD.', '.DMMMMMMMMMMMMD.', '.DMMDDDDDDDDMMD.', '.DMMD......DMMD.', '.DMMD......DMMD.', '.DMD........DMD.', '.DDD........DDD.', '................', '................', '................'],
+  chestplate: ['................', '.DDDD......DDDD.', 'DLLMD......DMMMD', 'DLMMMDDDDDDMMMMD', 'DMMMMMMMMMMMMMMD', 'DDDMMLMMMMMMMDDD', '..DMMLMMMMMMMD..', '..DMMMMMMMMMMD..', '..DMMLMMMMMMMD..', '..DMMMMMMMMMMD..', '..DMMMMMMMMMMD..', '..DMMMMMMMMMMD..', '..DMMMMMMMMMMD..', '..DDDDDDDDDDDD..', '................', '................'],
+  leggings: ['................', '..DDDDDDDDDDDD..', '..DLLMMMMMMMMD..', '..DLMMMMMMMMMD..', '..DMMMMMMMMMMD..', '..DMMMMDDMMMMD..', '..DMMMD..DMMMD..', '..DMMMD..DMMMD..', '..DLMMD..DMMMD..', '..DLMMD..DMMMD..', '..DMMMD..DMMMD..', '..DMMMD..DMMMD..', '..DMMMD..DMMMD..', '..DMMMD..DMMMD..', '..DDDDD..DDDDD..', '................'],
+  boots: ['................', '................', '................', '................', '..DDDD....DDDD..', '..DLMD....DMLD..', '..DLMD....DMLD..', '..DMMD....DMMD..', '..DMMD....DMMD..', '.DLMMD....DMMMD.', 'DLMMMD....DMMMMD', 'DMMMMD....DMMMMD', 'DDDDDD....DDDDDD', '................', '................', '................'],
 };
 for (const t of TIERS) {
   for (const tool of TOOLS) { const c = canvas(); c.rows(TOOL_ART[tool], pal(t)); saveItem(gear(t.id, tool), c); }
-  for (const piece of ARMOR) { const c = canvas(); c.rows(ARMOR_ART[piece], pal(t), 1, 16 - ARMOR_ART[piece].length - 2); saveItem(gear(t.id, piece), c); }
+  for (const piece of ARMOR) { const c = canvas(); c.rows(ARMOR_ART[piece], pal(t)); saveItem(gear(t.id, piece), c); }
 }
-const ingotArt = ['................', '................', '................', '................', '.......DDDDDD...', '.....DDLLLLMD...', '...DDLLMMMMDD...', '..DLLMMMMMDD....', '..DMMMMMDDD.....', '..DMMMDDD.......', '..DDDD..........', '................'];
+const ingotArt = ['................', '................', '................', '................', '........DDDDDD..', '......DDLLLLMMD.', '....DDLLMMMMMMD.', '..DDLLMMMMMMMDD.', '.DLLMMMMMMMDD...', '.DLMMMMMMDD.....', '.DMMMMMDD.......', '.DDDDDD.........'];
 const tierBy = Object.fromEntries(TIERS.map((t) => [t.id, t]));
-for (const [full, t] of [[id('enderite_ingot'), tierBy.enderite], [id('latverian_ingot'), tierBy.doom], [id('vibranium_ingot'), tierBy.vibranium]]) { const c = canvas(); c.rows(ingotArt, pal(t), 0, 2); saveItem(full, c); }
+for (const [full, t] of [[id('enderite_ingot'), tierBy.enderite], [id('latverian_ingot'), tierBy.doom], [id('vibranium_ingot'), tierBy.vibranium]]) { const c = canvas(); c.rows(ingotArt, pal(t), 0, 1); saveItem(full, c); }
 { const c = canvas(); c.rows(['......DDD.......', '.....DLMMD......', '....DLMMMMD.....', '....DMMMMMD.....', '.....DMMMD......', '......DDD.......'], pal(tierBy.enderite), 1, 5); saveItem(id('enderite_nugget'), c); }
 { const c = canvas(); c.rows(['.....DDDD.......', '....DLLMMDD.....', '...DLMMMMMMD....', '...DMMLMMMMD....', '..DMMMMMMLMD....', '..DMMMMMMMD.....', '...DDMMMMD......', '.....DDDD.......'], pal(tierBy.vibranium), 2, 4); saveItem(id('raw_vibranium'), c); }
 { // Doom's Cape: a green cape with a gold clasp.
@@ -211,39 +215,17 @@ for (const [full, t] of [[id('enderite_ingot'), tierBy.enderite], [id('latverian
   const c = canvas(); c.rows(['.......DDD......', '.....DDMhK......', '....DM..h.K.....', '...DM...h..K....', '..DM....h...K...', '..DM....h...K...', '.DM.....h....K..', '.DL.....h....K..', '.DM.....h....K..', '..DM....h...K...', '..DM....h...K...', '...DM...h..K....', '....DM..h.K.....', '.....DDMhK......', '.......DDD......', '................'], { ...pal(tierBy.doom), K: hex('#e8e8e8') }); saveItem(DOOM_BOW, c);
 }
 // Blocks: ores (specks on end stone, on a pale geode-white), and the metal blocks.
-const ore = (base, baseVar, speck, glow) => { const c = canvas(); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, mix(hex(base), hex(baseVar), noise(x, y, 1))); for (const [x, y] of [[3, 3], [4, 3], [4, 4], [10, 2], [11, 3], [7, 7], [8, 7], [8, 8], [2, 11], [3, 12], [12, 10], [12, 11], [11, 11], [6, 13], [13, 6]]) c.set(x, y, mix(hex(speck), hex(glow), noise(x, y, 2) * 0.6)); return c; };
-saveBlock(ORES.enderite.block, ore('#dbdb9e', '#c9c98a', tierBy.enderite.color, tierBy.enderite.light));
-saveBlock(ORES.vibranium.block, ore('#cfc8dc', '#e6e1ee', '#f2f7ff', '#ffffff'));
+// The flecks alone (the stone is the game's own): small outlined clusters, a dark rim, the metal, a highlight.
+const FLECKS = [
+  [1, 1, ['.DD.', 'DLMD', 'DMMD', '.DD.']], [10, 1, ['DD..', 'DLD.', '.DMD', '..D.']], [6, 6, ['.DDD', 'DLMD', 'DMD.', '.D..']],
+  [12, 7, ['.D.', 'DLD', 'DMD', '.D.']], [1, 10, ['DDD.', 'DLMD', '.DMD', '..D.']], [8, 11, ['.DD', 'DLD', 'DMD', 'DD.']],
+  [4, 3, ['D']], [13, 13, ['DD']], [3, 14, ['D']],
+];
+const flecks = (dark, metal, light) => { const c = canvas(); for (const [ox, oy, r] of FLECKS) c.rows(r, { D: hex(dark), M: hex(metal), L: hex(light) }, ox, oy); return c; };
+saveBlock(ORES.enderite.block, flecks(tierBy.enderite.dark, tierBy.enderite.color, tierBy.enderite.light));
+saveBlock(ORES.vibranium.block, flecks('#7f8a99', '#e9eef5', '#ffffff'));
 const metal = (t) => { const c = canvas(); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const edge = x === 0 || y === 0 || x === 15 || y === 15; c.set(x, y, edge ? hex(t.dark) : mix(hex(t.color), hex(t.light), (x + y < 8 ? 0.5 : 0) + noise(x, y, 3) * 0.25)); } return c; };
 saveBlock(ENDERITE_BLOCK, metal(tierBy.enderite)); saveBlock(id('latverian_block'), metal(tierBy.doom)); saveBlock(id('vibranium_block'), metal(tierBy.vibranium));
-// Armor on the player: Minecraft's standard box mapping (64 × 32): each box's six faces laid out from its corner (u, v)
-// for a size w × h × d. Layer 1 (helmet, chestplate, boots): head, body, arms, legs; layer 2 (leggings): body, legs.
-// Painted in each tier's metal: fronts brightest, tops lit, a darker rim round each face.
-function faces(u, v, w, h, d) {
-  return [['top', u + d, v, w, d], ['bottom', u + d + w, v, w, d], ['side', u, v + d, d, h], ['front', u + d, v + d, w, h], ['side', u + d + w, v + d, d, h], ['back', u + 2 * d + w, v + d, w, h]];
-}
-const BOXES = { 1: [[0, 0, 8, 8, 8], [16, 16, 8, 12, 4], [40, 16, 4, 12, 4], [0, 16, 4, 12, 4]], 2: [[16, 16, 8, 12, 4], [0, 16, 4, 12, 4]] };
-const LIT = { top: 0.35, front: 0.25, side: 0, back: -0.1, bottom: -0.2 };
-for (const n of [1, 2]) {
-  for (const t of TIERS) {
-    const c = canvas(64, 32);
-    for (const box of BOXES[n]) for (const [face, fx, fy, fw, fh] of faces(...box)) {
-      for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) {
-        const rim = x === fx || y === fy || x === fx + fw - 1 || y === fy + fh - 1;
-        const lit = LIT[face] + ((x * 3 + y * 5) % 11 === 0 ? 0.35 : 0) + noise(x, y, n) * 0.15;
-        c.set(x, y, rim ? hex(t.dark) : lit >= 0 ? mix(hex(t.color), hex(t.light), lit) : mix(hex(t.color), hex(t.dark), -lit));
-      }
-    }
-    write(`textures/models/armor/${t.id}_${n}.png`, c);
-  }
-}
-// The armor bar's icons (9 × 9): full and half, in each tier's color.
-const ICON = ['.DDDDDDD.', 'DLMMMMMLD', 'DMMDDDMMD', 'DMMD.DMMD', '.DMD.DMD.', '.DMD.DMD.', '.DMD.DMD.', '..D...D..', '.........'];
-for (const t of TIERS) {
-  const p = { D: hex('#101010'), M: hex(t.bar), L: mix(hex(t.bar), [255, 255, 255, 255], 0.6) };
-  const full = canvas(9, 9); full.rows(ICON, p); write(`textures/ui/${NS}_armor_full_${t.id}.png`, full);
-  const half = canvas(9, 9); half.rows(ICON.map((r) => r.slice(0, 5)), p); write(`textures/ui/${NS}_armor_half_${t.id}.png`, half);
-}
 // Pack icon: the Doom Pickaxe, four times the size.
 for (const dir of [BP, RP]) {
   const small = canvas(); small.rows(TOOL_ART.pickaxe, pal(tierBy.doom)); const big = canvas(64);
@@ -252,15 +234,31 @@ for (const dir of [BP, RP]) {
 }
 json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: itemTex });
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });
+// The ore's two layers: the stone cube, and the flecks a hair outside it (no flicker between the two).
+const face = (m) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { uv: [0, 0], uv_size: [16, 16], ...(m ? { material_instance: m } : {}) }]));
+json(join(RP, 'models', 'blocks', 'enderite_ore.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
+  description: { identifier: `geometry.${NS}.ore`, texture_width: 16, texture_height: 16, visible_bounds_width: 2, visible_bounds_height: 2, visible_bounds_offset: [0, 0.5, 0] },
+  bones: [{ name: 'ore', pivot: [0, 0, 0], cubes: [
+    { origin: [-8, 0, -8], size: [16, 16, 16], uv: face(null) },
+    { origin: [-8, 0, -8], size: [16, 16, 16], inflate: 0.02, uv: face('flecks') },
+  ] }],
+}] });
 json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries(BLOCKS.map((b) => [b.full, { sound: b.sound }])) });
 
 // ---------- armor attachables (how it looks worn) ----------
 const GEO = { helmet: ['geometry.humanoid.armor.helmet', 'helmet_layer_visible', 1], chestplate: ['geometry.humanoid.armor.chestplate', 'chest_layer_visible', 1], leggings: ['geometry.humanoid.armor.leggings', 'leg_layer_visible', 2], boots: ['geometry.humanoid.armor.boots', 'boot_layer_visible', 1] };
 const attach = (full, tier, piece) => json(join(RP, 'attachables', `${short(full)}.json`), { format_version: '1.10.0', 'minecraft:attachable': { description: {
   identifier: full, materials: { default: 'armor', enchanted: 'armor_enchanted' },
-  textures: { default: `textures/models/armor/${tier}_${GEO[piece][2]}`, enchanted: 'textures/misc/enchanted_actor_glint' },
-  geometry: { default: GEO[piece][0] }, scripts: { parent_setup: `variable.${GEO[piece][1]} = 0.0;` }, render_controllers: ['controller.render.armor'],
+  // (The game's own iron armor, tinted the tier's color: vanilla's shape exactly, face left open; nothing copied.)
+  textures: { default: `textures/models/armor/iron_${GEO[piece][2]}`, enchanted: 'textures/misc/enchanted_actor_glint' },
+  geometry: { default: GEO[piece][0] }, scripts: { parent_setup: `variable.${GEO[piece][1]} = 0.0;` }, render_controllers: [`controller.render.${NS}_armor_${tier}`],
 } } });
+// How strongly each tier's color is laid over the iron (silver Vibranium only lightly, so it stays bright).
+const OVERLAY = { enderite: 0.62, doom: 0.66, vibranium: 0.3 };
+json(join(RP, 'render_controllers', 'enderite_armor.render_controllers.json'), { format_version: '1.8.0', render_controllers: Object.fromEntries(TIERS.map((t) => {
+  const [r, g, b] = hex(t.color).map((v) => +(v / 255).toFixed(3));
+  return [`controller.render.${NS}_armor_${t.id}`, { geometry: 'Geometry.default', materials: [{ '*': 'variable.is_enchanted ? Material.enchanted : Material.default' }], textures: ['Texture.default', 'Texture.enchanted'], overlay_color: { r, g, b, a: OVERLAY[t.id] } }];
+})) });
 for (const t of TIERS) for (const piece of ARMOR) attach(gear(t.id, piece), t.id, piece);
 attach(DOOM_CAPE, 'doom', 'chestplate');
 
@@ -270,13 +268,15 @@ attach(DOOM_CAPE, 'doom', 'chestplate');
 const P = 'ENDARMOR:';
 const S = `(#armor_text - '${P}')`;
 const ch = (k) => `(('%.${k + 1}s' * ${S}) - ('%.${k}s' * ${S}))`;
+// (The game's own armor icons, tinted: the same shapes exactly, over the vanilla ones.)
+const TINT = { enderite: [0.78, 0.5, 1.0], doom: [0.35, 0.85, 0.48], vibranium: [0.86, 0.94, 1.0] };
 const icons = [];
 for (let i = 0; i < 10; i++) {
   const a = ch(2 * i); const b = ch(2 * i + 1);
   for (const t of TIERS) {
     const L = t.id[0].toUpperCase();
     for (const [kind, vis] of [['full', `((${a} = '${L}') and (${b} = '${L}'))`], ['half', `((${a} = '${L}') and (not (${b} = '${L}')))`]]) {
-      icons.push({ [`armor_${i}_${t.id}_${kind}@hud.${NS}_armor_icon`]: { offset: [i * 8, 0], texture: `textures/ui/${NS}_armor_${kind}_${t.id}`, bindings: [{ binding_type: 'view', source_control_name: `${NS}_armor_bar`, source_property_name: vis, target_property_name: '#visible' }] } });
+      icons.push({ [`armor_${i}_${t.id}_${kind}@hud.${NS}_armor_icon`]: { offset: [i * 8, 0], texture: `textures/ui/armor_${kind}`, color: TINT[t.id], bindings: [{ binding_type: 'view', source_control_name: `${NS}_armor_bar`, source_property_name: vis, target_property_name: '#visible' }] } });
     }
   }
 }
@@ -284,14 +284,17 @@ json(join(RP, 'ui', 'hud_screen.json'), {
   namespace: 'hud',
   [`${NS}_armor_icon`]: { type: 'image', size: [9, 9], anchor_from: 'top_left', anchor_to: 'top_left', layer: 1 },
   [`${NS}_armor_bar`]: {
-    type: 'panel', size: [81, 9], anchor_from: 'bottom_middle', anchor_to: 'bottom_middle', offset: [-50, -40], layer: 31,
+    type: 'panel', size: [81, 9], anchor_from: 'bottom_left', anchor_to: 'bottom_left', offset: [-1, -40], layer: 2,
     bindings: [
       { binding_name: '#hud_title_text_string', binding_name_override: '#armor_text', binding_type: 'global' },
       { binding_type: 'view', source_property_name: `(('%.${P.length}s' * #armor_text) = '${P}')`, target_property_name: '#visible' },
     ],
     controls: icons,
   },
-  root_panel: { modifications: [{ array_name: 'controls', operation: 'insert_back', value: [{ [`${NS}_armor_bar@hud.${NS}_armor_bar`]: {} }] }] },
+  // (Placed beside the game's armor row, in each of its HUD layouts, where Mojang places it.)
+  centered_gui_elements_at_bottom_middle: { modifications: [{ array_name: 'controls', operation: 'insert_back', value: [{ [`${NS}_armor_bar@hud.${NS}_armor_bar`]: {} }] }] },
+  centered_gui_elements_at_bottom_middle_touch: { modifications: [{ array_name: 'controls', operation: 'insert_back', value: [{ [`${NS}_armor_bar@hud.${NS}_armor_bar`]: {} }] }] },
+  not_centered_gui_elements: { modifications: [{ array_name: 'controls', operation: 'insert_back', value: [{ [`${NS}_armor_bar@hud.${NS}_armor_bar`]: { anchor_from: 'top_left', anchor_to: 'top_left', offset: [2, 2] } }] }] },
   // (The title that carries it isn't shown.)
   hud_title_text: { modifications: [{ array_name: 'bindings', operation: 'insert_back', value: [{ binding_name: '#hud_title_text_string' }, { binding_type: 'view', source_property_name: `(not (('%.${P.length}s' * #hud_title_text_string) = '${P}'))`, target_property_name: '#visible' }] }] },
 });

@@ -16,13 +16,13 @@
       81,
       9
     ],
-    "anchor_from": "bottom_middle",
-    "anchor_to": "bottom_middle",
+    "anchor_from": "bottom_left",
+    "anchor_to": "bottom_left",
     "offset": [
-      -50,
+      -1,
       -40
     ],
-    "layer": 31,
+    "layer": 2,
     "bindings": [
       {
         "binding_name": "#hud_title_text_string",
@@ -42,7 +42,12 @@
             0,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -59,7 +64,12 @@
             0,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -76,7 +86,12 @@
             0,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -93,7 +108,12 @@
             0,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -110,7 +130,12 @@
             0,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -127,7 +152,12 @@
             0,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -144,7 +174,12 @@
             8,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -161,7 +196,12 @@
             8,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -178,7 +218,12 @@
             8,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -195,7 +240,12 @@
             8,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -212,7 +262,12 @@
             8,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -229,7 +284,12 @@
             8,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -246,7 +306,12 @@
             16,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -263,7 +328,12 @@
             16,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -280,7 +350,12 @@
             16,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -297,7 +372,12 @@
             16,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -314,7 +394,12 @@
             16,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -331,7 +416,12 @@
             16,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -348,7 +438,12 @@
             24,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -365,7 +460,12 @@
             24,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -382,7 +482,12 @@
             24,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -399,7 +504,12 @@
             24,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -416,7 +526,12 @@
             24,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -433,7 +548,12 @@
             24,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -450,7 +570,12 @@
             32,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -467,7 +592,12 @@
             32,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -484,7 +614,12 @@
             32,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -501,7 +636,12 @@
             32,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -518,7 +658,12 @@
             32,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -535,7 +680,12 @@
             32,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -552,7 +702,12 @@
             40,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -569,7 +724,12 @@
             40,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -586,7 +746,12 @@
             40,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -603,7 +768,12 @@
             40,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -620,7 +790,12 @@
             40,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -637,7 +812,12 @@
             40,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -654,7 +834,12 @@
             48,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -671,7 +856,12 @@
             48,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -688,7 +878,12 @@
             48,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -705,7 +900,12 @@
             48,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -722,7 +922,12 @@
             48,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -739,7 +944,12 @@
             48,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -756,7 +966,12 @@
             56,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -773,7 +988,12 @@
             56,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -790,7 +1010,12 @@
             56,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -807,7 +1032,12 @@
             56,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -824,7 +1054,12 @@
             56,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -841,7 +1076,12 @@
             56,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -858,7 +1098,12 @@
             64,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -875,7 +1120,12 @@
             64,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -892,7 +1142,12 @@
             64,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -909,7 +1164,12 @@
             64,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -926,7 +1186,12 @@
             64,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -943,7 +1208,12 @@
             64,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -960,7 +1230,12 @@
             72,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_enderite",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -977,7 +1252,12 @@
             72,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_enderite",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -994,7 +1274,12 @@
             72,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_doom",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -1011,7 +1296,12 @@
             72,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_doom",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -1028,7 +1318,12 @@
             72,
             0
           ],
-          "texture": "textures/ui/enderite_armor_full_vibranium",
+          "texture": "textures/ui/armor_full",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -1045,7 +1340,12 @@
             72,
             0
           ],
-          "texture": "textures/ui/enderite_armor_half_vibranium",
+          "texture": "textures/ui/armor_half",
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -1058,7 +1358,7 @@
       }
     ]
   },
-  "root_panel": {
+  "centered_gui_elements_at_bottom_middle": {
     "modifications": [
       {
         "array_name": "controls",
@@ -1066,6 +1366,39 @@
         "value": [
           {
             "enderite_armor_bar@hud.enderite_armor_bar": {}
+          }
+        ]
+      }
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle_touch": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "enderite_armor_bar@hud.enderite_armor_bar": {}
+          }
+        ]
+      }
+    ]
+  },
+  "not_centered_gui_elements": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "enderite_armor_bar@hud.enderite_armor_bar": {
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+                2,
+                2
+              ]
+            }
           }
         ]
       }

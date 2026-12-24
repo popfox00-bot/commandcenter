@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Vanilla Plus v1.0.0",
+    "description": "Art for the Vanilla Plus behavior pack. v1.0.0 (Command Center). Changes: 1.0.0: first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net.",
+    "uuid": "7d3f1b8e-2c6a-4b9d-8e5f-0a4c7e2d9b94",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a5c2e8f1-3d7b-4c6a-9f2e-8b1d4a7c0e15",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "9b2e4c71-6d3a-4f8e-a1c5-3e7d9b0f2a61",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

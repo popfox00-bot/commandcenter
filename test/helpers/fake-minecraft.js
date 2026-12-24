@@ -4,12 +4,13 @@
 
 const signal = () => { const hs = []; return { subscribe: (f) => { hs.push(f); return f; }, unsubscribe: () => {}, fire: (ev) => { for (const h of hs) h(ev); } }; };
 export const world = {
-  afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal() },
-  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal() },
+  afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal(), entityDie: signal(), playerSpawn: signal(), playerPlaceBlock: signal(), playerInteractWithBlock: signal() },
+  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal() },
+  time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; },
   dims: new Map(), getDimension(idd) { return this.dims.get(idd); },
   props: new Map(), players: [],
   getDynamicProperty(k) { return this.props.get(k); }, setDynamicProperty(k, v) { this.props.set(k, v); },
-  getAllPlayers() { return this.players; },
+  getAllPlayers() { return this.players.filter((p) => p instanceof Player); },
 };
 export const system = {
   currentTick: 0, intervals: [],
@@ -23,6 +24,38 @@ export class EnchantmentType { constructor(idd) { this.id = idd; } }
 export const GameMode = { Creative: 'Creative', Survival: 'Survival' };
 export const WaypointTexture = { Circle: 'minecraft:circle', SmallStar: 'minecraft:small_star' };
 
+export const StructureSaveMode = { World: 'World', Memory: 'Memory' };
+/** Structures: creatures inside a box kept by name, placed back elsewhere (the stand-in's mobs are Players). */
+world.structureManager = {
+  saved: new Map(),
+  createFromWorld(name, dim, from, to) {
+    if (this.saved.has(name)) throw new Error('exists');
+    const inBox = (e) => e.dimension === dim && [['x', 'x'], ['y', 'y'], ['z', 'z']].every(([k]) => Math.floor(e.location[k]) >= Math.min(from[k], to[k]) && Math.floor(e.location[k]) <= Math.max(from[k], to[k]));
+    const entities = [...world.players, ...(dim.drops ?? [])].filter(inBox).map((e) => ({ e, off: { x: e.location.x - from.x, y: e.location.y - from.y, z: e.location.z - from.z } }));
+    this.saved.set(name, { entities }); return {};
+  },
+  get(name) { return this.saved.get(name); },
+  delete(name) { return this.saved.delete(name); },
+  place(name, dim, at) {
+    const st = this.saved.get(name); if (!st) throw new Error('none');
+    for (const { e, off } of st.entities) { e.dimension = dim; e.location = { x: at.x + off.x, y: at.y + off.y, z: at.z + off.z }; e.removed = false; if (e.typeId === 'minecraft:item') (dim.drops ??= []).push(e); else if (!world.players.includes(e)) world.players.push(e); }
+  },
+};
+/** A creature or object that isn't a player (a backpack set down): dynamic properties, an inventory, removable. */
+export class Thing {
+  constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(27); }
+  getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { this.dp.set(k, v); }
+  getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : undefined; }
+  remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }
+  teleport(at) { this.location = { ...at }; }
+}
+/** A container of slots (a chest, a backpack). */
+export class Container {
+  constructor(size) { this.size = size; this.slots = Array(size).fill(undefined); }
+  get emptySlotsCount() { return this.slots.filter((x) => !x).length; }
+  getItem(i) { return this.slots[i]; } setItem(i, it) { this.slots[i] = it; }
+  addItem(it) { const i = this.slots.findIndex((x) => !x); if (i < 0) return it; this.slots[i] = it; return undefined; }
+}
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export class ItemStack {
   constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this.lore = []; this.dp = new Map(); this.ench = []; this.dur = { damage: 0, maxDurability: 500 }; }
@@ -44,17 +77,32 @@ export class Dimension {
   getBlock(l) {
     const x = Math.floor(l.x); const y = Math.floor(l.y); const z = Math.floor(l.z); const dim = this; const typeId = this.typeAt(x, y, z);
     const stone = /stone|ore|deepslate|granite|andesite|diorite|obsidian|netherrack/.test(typeId);
-    return { typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId), hasTag: (t) => t === 'minecraft:is_pickaxe_item_destructible' && stone, setType: (tt) => dim.setBlock(x, y, z, tt) };
+    const key = `${x},${y},${z}`; const states = (this.states ??= new Map());
+    const shovel = /dirt|grass|sand|gravel|clay|snow|mud/.test(typeId);
+    return {
+      typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId),
+      hasTag: (t) => (t === 'minecraft:is_pickaxe_item_destructible' && stone) || (t === 'minecraft:is_shovel_item_destructible' && shovel),
+      setType: (tt) => { dim.setBlock(x, y, z, tt); states.delete(key); },
+      permutation: { type: { id: typeId }, getState: (n) => states.get(key)?.[n] },
+      setPermutation: (perm) => dim.setBlock(x, y, z, perm.type.id),
+      getItemStack: (n = 1) => new ItemStack(typeId, n),
+      getComponent: (n) => (n === 'minecraft:inventory' && /chest/.test(typeId) ? { container: ((this.containers ??= new Map()).get(key) ?? (this.containers.set(key, new Container(27)), this.containers.get(key))) } : undefined),
+    };
   }
   runCommand(c) { this.commands.push(c); const m = c.match(/^setblock (-?\d+) (-?\d+) (-?\d+) (\S+)/); if (m) this.setBlock(+m[1], +m[2], +m[3], m[4].includes(':') ? m[4] : `minecraft:${m[4]}`); return { successCount: 1 }; }
-  spawnItem(item, at) { this.items.push({ item, at }); return {}; }
+  spawnItem(item, at) {
+    this.items.push({ item, at });
+    const d = new Thing(this, 'minecraft:item', at); d.getComponent = (n) => (n === 'minecraft:item' ? { itemStack: item } : undefined);
+    d.remove = () => { d.removed = true; this.drops = (this.drops ?? []).filter((x) => x !== d); }; (this.drops ??= []).push(d); return d;
+  }
+  getBiome() { return { id: this.biome ?? 'minecraft:plains' }; }
   getPlayers() { return world.players.filter((p) => p.dimension === this); }
   spawnParticle(id, at) { (this.particles ??= []).push({ id, at }); }
-  spawnEntity(type, at) { (this.spawned ??= []).push({ type, at }); return { typeId: type, location: at }; }
+  spawnEntity(type, at) { (this.spawned ??= []).push({ type, at }); const t = new Thing(this, type, at); world.players.push(t); return t; }
   playSound(id) { (this.sounds ??= []).push(id); }
   /** Creatures near a point (the stand-in's Players, a mob being one with another typeId). */
-  getEntities({ location, maxDistance = Infinity, excludeTypes = [] } = {}) {
-    return world.players.filter((e) => e.dimension === this && !excludeTypes.includes(e.typeId) && Math.hypot(e.location.x - location.x, e.location.y - location.y, e.location.z - location.z) <= maxDistance)
+  getEntities({ location, maxDistance = Infinity, excludeTypes = [], type } = {}) {
+    return [...world.players, ...(this.drops ?? [])].filter((e) => e.dimension === this && !excludeTypes.includes(e.typeId) && (!type || e.typeId === type) && Math.hypot(e.location.x - location.x, e.location.y - location.y, e.location.z - location.z) <= maxDistance)
       .sort((a, b) => Math.hypot(a.location.x - location.x, a.location.z - location.z) - Math.hypot(b.location.x - location.x, b.location.z - location.z));
   }
   getBlocks(vol, opts) {
@@ -83,7 +131,8 @@ export class Player {
     this.movement = { defaultValue: 0.1, currentValue: 0.1, setCurrentValue: (v) => { this.movement.currentValue = v; }, resetToDefaultValue: () => { this.movement.currentValue = 0.1; } };
     this.inv = Array(36).fill(undefined);
     this.onScreenDisplay = { setActionBar: (t) => this.bar.push(String(t)), setTitle: (t) => this.titles.push(String(t)), clearTitle: () => this.titles.push('') };
-    this.locatorBar = { addWaypoint: (w) => this.waypoints.push(w) };
+    this.locatorBar = { addWaypoint: (w) => this.waypoints.push(w), removeWaypoint: (w) => { this.waypoints = this.waypoints.filter((x) => x !== w); } };
+    this.selectedSlotIndex = 0; this.level = 0; this.dp = new Map();
     world.players.push(this);
   }
   getComponent(name) {
@@ -94,6 +143,8 @@ export class Player {
     return undefined;
   }
   getGameMode() { return this.mode; }
+  getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { if (v === undefined) this.dp.delete(k); else this.dp.set(k, v); }
+  addLevels(n) { this.level += n; return this.level; }
   /** Creatures along the look (within 1 block of the line), nearest first. */
   getEntitiesFromViewDirection({ maxDistance = 64 } = {}) {
     const f = this.getHeadLocation(); const d = this.view; const out = [];
@@ -136,6 +187,11 @@ export class LocationWaypoint {
 
 // ---------- @minecraft/server-ui ----------
 export const forms = [];
+export class ModalFormData {
+  constructor() { forms.push(this); this.answer = null; this.fields = []; }
+  title(t) { this.t = t; return this; } textField(label, ph, o) { this.fields.push({ label, o }); return this; }
+  show() { return new Promise((r) => setTimeout(() => r(this.answer == null ? { canceled: true } : { canceled: false, formValues: [this.answer] }), 20)); }
+}
 export class ActionFormData {
   constructor() { this.buttons = []; forms.push(this); this.answer = null; }
   title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b) { this.buttons.push(b); return this; }

@@ -1,0 +1,36 @@
+{
+  "resource_pack_name": "vplus",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "vplus_iron_hammer": {
+      "textures": "textures/items/iron_hammer"
+    },
+    "vplus_diamond_hammer": {
+      "textures": "textures/items/diamond_hammer"
+    },
+    "vplus_netherite_hammer": {
+      "textures": "textures/items/netherite_hammer"
+    },
+    "vplus_iron_excavator": {
+      "textures": "textures/items/iron_excavator"
+    },
+    "vplus_diamond_excavator": {
+      "textures": "textures/items/diamond_excavator"
+    },
+    "vplus_netherite_excavator": {
+      "textures": "textures/items/netherite_excavator"
+    },
+    "vplus_building_wand": {
+      "textures": "textures/items/building_wand"
+    },
+    "vplus_magnet_ring": {
+      "textures": "textures/items/magnet_ring"
+    },
+    "vplus_backpack": {
+      "textures": "textures/items/backpack"
+    },
+    "vplus_mob_net": {
+      "textures": "textures/items/mob_net"
+    }
+  }
+}

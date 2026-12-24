@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vplus:backpack_entity",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/backpack"
+      },
+      "geometry": {
+        "default": "geometry.vplus.backpack"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

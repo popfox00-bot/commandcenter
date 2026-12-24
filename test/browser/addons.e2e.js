@@ -67,3 +67,22 @@ test('Behavior Packs: the Superheroes card (built on Enderite, Doom & Vibranium)
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Behavior Packs: the Vanilla Plus card; its .mcaddon has both packs (the backpack entity, waystones, the script)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'Vanilla Plus' });
+  await card.waitFor();
+  await card.getByText('How to use').click();
+  await card.getByText(/Vein miner: sneak while mining/).waitFor();
+  const dl = page.waitForEvent('download');
+  await card.getByRole('button', { name: /Download \.mcaddon/ }).click();
+  const file = await dl;
+  assert.equal(file.suggestedFilename(), 'Vanilla-Plus.mcaddon');
+  const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
+  for (const need of ['Vanilla Plus BP/manifest.json', 'Vanilla Plus RP/manifest.json', 'Vanilla Plus BP/scripts/main.js', 'Vanilla Plus BP/entities/backpack.json', 'Vanilla Plus BP/blocks/waystone.json', 'Vanilla Plus RP/entity/backpack.entity.json']) assert.ok(names.includes(need), need);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

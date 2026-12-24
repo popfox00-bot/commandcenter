@@ -1,0 +1,5 @@
+pack.name=Vanilla Plus
+tile.vplus:waystone.name=Waystone
+tile.vplus:elevator.name=Elevator
+tile.vplus:animal_feeder.name=Animal Feeder
+entity.vplus:backpack_entity.name=Backpack

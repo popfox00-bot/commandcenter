@@ -1,0 +1,63 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Structures v1.0.0",
+    "description": "Select a build with the Builder's Wand, save it, and have it build itself up anywhere, layer by layer (Survival: from your inventory). v1.0.0 (Command Center). Changes: 1.0.0: first release: select a build with the Builder's Wand, save it, and have it build itself up anywhere.",
+    "uuid": "2f7a9c41-8e3d-4b6a-9d15-7c0e4a2b8f61",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "5d1b8e3f-2a6c-4f9d-8b47-1e9c3a7d5f02",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "8a4e2c9b-6f1d-4d3a-b5e8-2c7f0a9d4e13",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "b3c8f1a6-4d9e-4a2b-8f7c-5e1a9d3b6c24",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Command Center"
+    ]
+  }
+}

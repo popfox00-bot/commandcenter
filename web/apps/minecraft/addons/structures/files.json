@@ -1,0 +1,30 @@
+{
+  "name": "Structures",
+  "file": "Structures.mcaddon",
+  "version": "1.0.0",
+  "minGame": "1.26.50",
+  "items": [
+    "structs:builders_wand"
+  ],
+  "names": {
+    "structs:builders_wand": "Builder's Wand"
+  },
+  "recipes": [
+    "builders_wand"
+  ],
+  "files": [
+    "BP/items/builders_wand.json",
+    "BP/manifest.json",
+    "BP/pack_icon.png",
+    "BP/recipes/builders_wand.json",
+    "BP/scripts/data.js",
+    "BP/scripts/logic.js",
+    "BP/scripts/main.js",
+    "RP/manifest.json",
+    "RP/pack_icon.png",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json",
+    "RP/textures/item_texture.json",
+    "RP/textures/items/builders_wand.png"
+  ]
+}

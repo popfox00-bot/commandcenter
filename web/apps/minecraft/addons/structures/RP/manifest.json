@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Structures v1.0.0",
+    "description": "Art for the Structures behavior pack. v1.0.0 (Command Center). Changes: 1.0.0: first release: select a build with the Builder's Wand, save it, and have it build itself up anywhere.",
+    "uuid": "b3c8f1a6-4d9e-4a2b-8f7c-5e1a9d3b6c24",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "e6f2b9d4-1a8c-4e5b-9d3f-7a0c2e8b4f35",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "2f7a9c41-8e3d-4b6a-9d15-7c0e4a2b8f61",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -28,19 +28,39 @@ export const WaypointTexture = { Circle: 'minecraft:circle', SmallStar: 'minecra
 
 export const StructureSaveMode = { World: 'World', Memory: 'Memory' };
 /** Structures: creatures inside a box kept by name, placed back elsewhere (the stand-in's mobs are Players). */
+export const StructureRotation = { None: 'None', Rotate90: 'Rotate90', Rotate180: 'Rotate180', Rotate270: 'Rotate270' };
+export const StructureAnimationMode = { None: 'None', Layers: 'Layers', Blocks: 'Blocks' };
+/** A block as a structure keeps it: its kind, its states, and the item that makes it. */
+const ITEM_OF = { 'minecraft:redstone_wire': 'minecraft:redstone', 'minecraft:wheat': 'minecraft:wheat_seeds' };
+const permOf = (type, states = {}) => ({ type: { id: type }, states, getState: (n) => states[n], getItemStack: (n = 1) => (/bedrock|barrier|water|lava/.test(type) ? undefined : new ItemStack(ITEM_OF[type] ?? type, n)) });
+class FakeStructure {
+  constructor(size) { this.size = { ...size }; this.blocks = new Map(); this.entities = []; this.isValid = true; }
+  getBlockPermutation({ x, y, z }) { const b = this.blocks.get(`${x},${y},${z}`); return b ? permOf(b.type, b.states) : permOf('minecraft:air'); }
+  getIsWaterlogged() { return false; }
+  setBlockPermutation({ x, y, z }, perm) { this.blocks.set(`${x},${y},${z}`, { type: perm.type.id, states: perm.states ?? {} }); }
+}
+/** Structures: blocks and creatures inside a box kept by name, placed back elsewhere (the stand-in's mobs are Players). */
 world.structureManager = {
-  saved: new Map(),
-  createFromWorld(name, dim, from, to) {
+  saved: new Map(), placed: [],
+  createFromWorld(name, dim, from, to, opts = {}) {
     if (this.saved.has(name)) throw new Error('exists');
-    const inBox = (e) => e.dimension === dim && [['x', 'x'], ['y', 'y'], ['z', 'z']].every(([k]) => Math.floor(e.location[k]) >= Math.min(from[k], to[k]) && Math.floor(e.location[k]) <= Math.max(from[k], to[k]));
-    const entities = [...world.players, ...(dim.drops ?? [])].filter(inBox).map((e) => ({ e, off: { x: e.location.x - from.x, y: e.location.y - from.y, z: e.location.z - from.z } }));
-    this.saved.set(name, { entities }); return {};
+    const lo = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), z: Math.min(from.z, to.z) }; const hi = { x: Math.max(from.x, to.x), y: Math.max(from.y, to.y), z: Math.max(from.z, to.z) };
+    const st = new FakeStructure({ x: hi.x - lo.x + 1, y: hi.y - lo.y + 1, z: hi.z - lo.z + 1 });
+    const inBox = (e) => e.dimension === dim && ['x', 'y', 'z'].every((k) => Math.floor(e.location[k]) >= lo[k] && Math.floor(e.location[k]) <= hi[k]);
+    if (opts.includeEntities !== false) st.entities = [...world.players, ...(dim.drops ?? [])].filter(inBox).map((e) => ({ e, off: { x: e.location.x - lo.x, y: e.location.y - lo.y, z: e.location.z - lo.z } }));
+    if (opts.includeBlocks !== false) for (let x = lo.x; x <= hi.x; x++) for (let y = lo.y; y <= hi.y; y++) for (let z = lo.z; z <= hi.z; z++) {
+      const t = dim.typeAt(x, y, z); if (t !== 'minecraft:air') st.blocks.set(`${x - lo.x},${y - lo.y},${z - lo.z}`, { type: t, states: dim.states.get(`${x},${y},${z}`) ?? {} });
+    }
+    this.saved.set(name, st); return st;
   },
+  createEmpty(name, size) { if (this.saved.has(name)) throw new Error('exists'); const st = new FakeStructure(size); this.saved.set(name, st); return st; },
   get(name) { return this.saved.get(name); },
   delete(name) { return this.saved.delete(name); },
-  place(name, dim, at) {
+  place(name, dim, at, opts = {}) {
     const st = this.saved.get(name); if (!st) throw new Error('none');
+    this.placed.push({ name, dim, at, opts });
     for (const { e, off } of st.entities) { e.dimension = dim; e.location = { x: at.x + off.x, y: at.y + off.y, z: at.z + off.z }; e.removed = false; if (e.typeId === 'minecraft:item') (dim.drops ??= []).push(e); else if (!world.players.includes(e)) world.players.push(e); }
+    if (opts.includeBlocks !== false) for (const [k, b] of st.blocks) { const [x, y, z] = k.split(',').map(Number); dim.setBlock(at.x + x, at.y + y, at.z + z, b.type); if (Object.keys(b.states).length) dim.states.set(`${at.x + x},${at.y + y},${at.z + z}`, b.states); }
   },
 };
 /** A creature or object that isn't a player (a backpack set down): dynamic properties, an inventory, removable. */
@@ -199,14 +219,16 @@ export class LocationWaypoint {
 
 // ---------- @minecraft/server-ui ----------
 export const forms = [];
+/** A menu's answer: it waits for the test to set `answer` (null = closed), up to 1.5 s (then closed). */
+const awaitAnswer = (form, make) => new Promise((r) => { const t0 = Date.now(); const tick = () => { if (form.answer !== undefined) { r(form.answer === null ? { canceled: true } : make(form.answer)); return; } if (Date.now() - t0 > 1500) { r({ canceled: true }); return; } setTimeout(tick, 2); }; setTimeout(tick, 2); });
 export class ModalFormData {
-  constructor() { forms.push(this); this.answer = null; this.fields = []; }
+  constructor() { forms.push(this); this.answer = undefined; this.fields = []; }
   title(t) { this.t = t; return this; } textField(label, ph, o) { this.fields.push({ label, o }); return this; }
-  show() { return new Promise((r) => setTimeout(() => r(this.answer == null ? { canceled: true } : { canceled: false, formValues: [this.answer] }), 20)); }
+  show() { return awaitAnswer(this, (a) => ({ canceled: false, formValues: [a] })); }
 }
 export class ActionFormData {
-  constructor() { this.buttons = []; forms.push(this); this.answer = null; }
+  constructor() { this.buttons = []; forms.push(this); this.answer = undefined; }
   title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b) { this.buttons.push(b); return this; }
   /** Answered a moment later (as a person would): the test sets `answer` first. */
-  show() { return new Promise((r) => setTimeout(() => r(this.answer == null ? { canceled: true } : { canceled: false, selection: this.answer }), 20)); }
+  show() { return awaitAnswer(this, (a) => ({ canceled: false, selection: a })); }
 }

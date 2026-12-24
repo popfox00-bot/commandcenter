@@ -43,7 +43,7 @@ test('Behavior Packs: the Ore Finder & Spawner Locator card (recipes, how to use
   const names = entries.map((e) => e.name);
   for (const need of ['Ore Finder BP/manifest.json', 'Ore Finder RP/manifest.json', 'Ore Finder BP/scripts/main.js', 'Ore Finder BP/recipes/search_beacon.json', 'Ore Finder RP/textures/items/zombie_spawner_locator.png', 'Ore Finder BP/items/diamond_finder.json']) assert.ok(names.includes(need), need);
   const bp = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Ore Finder BP/manifest.json').bytes));
-  assert.equal(bp.header.name, 'Ore Finder & Spawner Locator');
+  assert.match(bp.header.name, /^Ore Finder & Spawner Locator v\d+\.\d+\.\d+$/, 'its version in its name');
   await card.getByText(/saved: open it to add both packs/).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
@@ -63,7 +63,7 @@ test('Behavior Packs: the Enderite, Doom & Vibranium card; its .mcaddon has both
   const file = await dl;
   assert.equal(file.suggestedFilename(), 'Enderite-Doom-and-Vibranium.mcaddon');
   const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
-  for (const need of ['Enderite BP/manifest.json', 'Enderite RP/manifest.json', 'Enderite BP/scripts/main.js', 'Enderite BP/blocks/vibranium_ore.json', 'Enderite BP/feature_rules/enderite_ore_rule.json', 'Enderite RP/attachables/doom_chestplate.json', 'Enderite RP/ui/hud_screen.json', 'Enderite RP/render_controllers/enderite_armor.render_controllers.json', 'Enderite RP/models/blocks/enderite_ore.geo.json']) assert.ok(names.includes(need), need);
+  for (const need of ['Enderite BP/manifest.json', 'Enderite RP/manifest.json', 'Enderite BP/scripts/main.js', 'Enderite BP/blocks/vibranium_ore.json', 'Enderite BP/feature_rules/enderite_ore_rule.json', 'Enderite RP/attachables/doom_chestplate.json', 'Enderite RP/ui/hud_screen.json', 'Enderite RP/textures/models/armor/vibranium_1.png', 'Enderite RP/models/blocks/enderite_ore.geo.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []);
   await context.close();
 });

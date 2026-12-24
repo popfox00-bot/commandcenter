@@ -4,8 +4,9 @@
 
 const signal = () => { const hs = []; return { subscribe: (f) => { hs.push(f); return f; }, unsubscribe: () => {}, fire: (ev) => { for (const h of hs) h(ev); } }; };
 export const world = {
-  afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal() },
-  beforeEvents: { playerInteractWithBlock: signal() },
+  afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal() },
+  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal() },
+  dims: new Map(), getDimension(idd) { return this.dims.get(idd); },
   props: new Map(), players: [],
   getDynamicProperty(k) { return this.props.get(k); }, setDynamicProperty(k, v) { this.props.set(k, v); },
   getAllPlayers() { return this.players; },
@@ -17,22 +18,36 @@ export const system = {
   /** Advance n ticks, running intervals when due. */
   tick(n = 1) { for (let i = 0; i < n; i++) { this.currentTick++; for (const iv of this.intervals) if (this.currentTick % iv.t === 0) iv.f(); } },
 };
-export const EquipmentSlot = { Mainhand: 'Mainhand' };
+export const EquipmentSlot = { Mainhand: 'Mainhand', Offhand: 'Offhand', Head: 'Head', Chest: 'Chest', Legs: 'Legs', Feet: 'Feet' };
+export class EnchantmentType { constructor(idd) { this.id = idd; } }
 export const GameMode = { Creative: 'Creative', Survival: 'Survival' };
 export const WaypointTexture = { Circle: 'minecraft:circle', SmallStar: 'minecraft:small_star' };
 
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export class ItemStack {
-  constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this.lore = []; this.dp = new Map(); }
+  constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this.lore = []; this.dp = new Map(); this.ench = []; this.dur = { damage: 0, maxDurability: 500 }; }
+  getComponent(name) {
+    if (name === 'minecraft:durability') return this.dur;
+    if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e) };
+    return undefined;
+  }
   setLore(l) { this.lore = l ?? []; } getLore() { return this.lore; }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { this.dp.set(k, v); }
 }
 
 /** A dimension: blocks by "x,y,z" (anything else is stone). */
 export class Dimension {
-  constructor(id = 'minecraft:overworld') { this.id = id; this.blocks = new Map(); this.heightRange = { min: -64, max: 320 }; }
+  constructor(id = 'minecraft:overworld', fill = 'minecraft:stone') { this.id = id; this.fill = fill; this.blocks = new Map(); this.heightRange = { min: -64, max: 320 }; this.commands = []; this.items = []; world.dims.set(id, this); }
   setBlock(x, y, z, typeId) { this.blocks.set(`${x},${y},${z}`, typeId); }
-  getBlock(l) { const x = Math.floor(l.x); const y = Math.floor(l.y); const z = Math.floor(l.z); return { typeId: this.blocks.get(`${x},${y},${z}`) ?? 'minecraft:stone', location: { x, y, z }, dimension: this, isValid: true }; }
+  typeAt(x, y, z) { return this.blocks.get(`${x},${y},${z}`) ?? this.fill; }
+  getBlock(l) {
+    const x = Math.floor(l.x); const y = Math.floor(l.y); const z = Math.floor(l.z); const dim = this; const typeId = this.typeAt(x, y, z);
+    const stone = /stone|ore|deepslate|granite|andesite|diorite|obsidian|netherrack/.test(typeId);
+    return { typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId), hasTag: (t) => t === 'minecraft:is_pickaxe_item_destructible' && stone, setType: (tt) => dim.setBlock(x, y, z, tt) };
+  }
+  runCommand(c) { this.commands.push(c); const m = c.match(/^setblock (-?\d+) (-?\d+) (-?\d+) (\S+)/); if (m) this.setBlock(+m[1], +m[2], +m[3], m[4].includes(':') ? m[4] : `minecraft:${m[4]}`); return { successCount: 1 }; }
+  spawnItem(item, at) { this.items.push({ item, at }); return {}; }
+  getPlayers() { return world.players.filter((p) => p.dimension === this); }
   getBlocks(vol, opts) {
     const inc = new Set(opts.includeTypes ?? []); const out = [];
     for (const [k, t] of this.blocks) {
@@ -52,19 +67,31 @@ export class Player {
     this.id = `p${Math.random()}`; this.typeId = 'minecraft:player'; this.isValid = true;
     this.dimension = dimension; this.location = location; this.view = { x: 0, y: 0, z: -1 }; this.mode = 'Survival';
     this.hand = undefined; this.bag = []; this.bar = []; this.sounds = []; this.waypoints = [];
-    this.onScreenDisplay = { setActionBar: (t) => this.bar.push(String(t)) };
+    this.gear = {}; this.effects = new Map(); this.titles = []; this.knock = []; this.velocity = { x: 0, y: 0, z: 0 };
+    this.isOnGround = true; this.isSneaking = false; this.isSprinting = false; this.isGliding = false; this.isInWater = false; this.isClimbing = false;
+    this.buttons = { Jump: 'Released', Sneak: 'Released' }; this.move = { x: 0, y: 0 };
+    this.inputInfo = { getButtonState: (b) => this.buttons[b], getMovementVector: () => this.move };
+    this.movement = { defaultValue: 0.1, currentValue: 0.1, setCurrentValue: (v) => { this.movement.currentValue = v; }, resetToDefaultValue: () => { this.movement.currentValue = 0.1; } };
+    this.inv = Array(36).fill(undefined);
+    this.onScreenDisplay = { setActionBar: (t) => this.bar.push(String(t)), setTitle: (t) => this.titles.push(String(t)) };
     this.locatorBar = { addWaypoint: (w) => this.waypoints.push(w) };
     world.players.push(this);
   }
   getComponent(name) {
-    if (name === 'minecraft:equippable') return { getEquipment: () => this.hand, setEquipment: (_s, it) => { this.hand = it; } };
-    if (name === 'minecraft:inventory') return { container: { addItem: (it) => this.bag.push(it) } };
+    if (name === 'minecraft:equippable') return { getEquipment: (s) => (s === 'Mainhand' ? this.hand : this.gear[s]), setEquipment: (s, it) => { if (s === 'Mainhand') this.hand = it; else this.gear[s] = it; } };
+    if (name === 'minecraft:inventory') return { container: { size: 36, addItem: (it) => this.bag.push(it), getItem: (i) => this.inv[i], setItem: (i, it) => { this.inv[i] = it; } } };
+    if (name === 'minecraft:movement') return this.movement;
     return undefined;
   }
   getGameMode() { return this.mode; }
   getHeadLocation() { return { x: this.location.x, y: this.location.y + 1.62, z: this.location.z }; }
   getViewDirection() { return this.view; }
   playSound(id) { this.sounds.push(id); }
+  addEffect(t, duration, o = {}) { this.effects.set(t, { duration, amplifier: o.amplifier ?? 0 }); }
+  getEffect(t) { return this.effects.get(t); }
+  getVelocity() { return this.velocity; }
+  applyKnockback(h, v) { this.knock.push({ x: h.x, y: v, z: h.z }); }
+  setOnFire(s) { this.fire = s; return true; }
 }
 
 // ---------- @minecraft/debug-utilities ----------
@@ -85,5 +112,6 @@ export const forms = [];
 export class ActionFormData {
   constructor() { this.buttons = []; forms.push(this); this.answer = null; }
   title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b) { this.buttons.push(b); return this; }
-  show() { return Promise.resolve(this.answer == null ? { canceled: true } : { canceled: false, selection: this.answer }); }
+  /** Answered a moment later (as a person would): the test sets `answer` first. */
+  show() { return new Promise((r) => setTimeout(() => r(this.answer == null ? { canceled: true } : { canceled: false, selection: this.answer }), 20)); }
 }

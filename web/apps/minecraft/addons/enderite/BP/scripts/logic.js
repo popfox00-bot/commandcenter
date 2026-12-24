@@ -1,0 +1,133 @@
+// Enderite, Doom & Vibranium: the reckoning, apart from the game (plain values in and out, so it's tested in Node).
+import { TIERS, NETHERITE, ARMOR, LOG_SUFFIXES } from './data.js';
+
+const tierOf = (typeId) => TIERS.find((t) => typeId?.startsWith(`enderite:${t.id}_`)) ?? null;
+export const tierIdOf = (typeId) => tierOf(typeId)?.id ?? null;
+
+/**
+ * What's worn, as [{ piece, tier }] for each armor slot holding this pack's armor (the armored elytra counts as an
+ * Enderite chestplate, Doom's Cape as a Doom one). `worn`: { helmet, chestplate, leggings, boots } item ids (or a
+ * marker 'armored_elytra' / the cape's id).
+ */
+export function suitOf(worn) {
+  const out = [];
+  for (const piece of ARMOR) {
+    const t = worn[piece]; if (!t) continue;
+    if (t === 'armored_elytra') out.push({ piece, tier: 'enderite', elytra: true });
+    else if (t === 'enderite:doom_cape') out.push({ piece, tier: 'doom', cape: true });
+    else if (t === `enderite:${tierIdOf(t)}_${piece}`) out.push({ piece, tier: tierIdOf(t) });
+  }
+  return out;
+}
+
+/**
+ * How much of the damage that gets through Netherite-strength armor is still taken, given what's worn: each piece's
+ * share of a full set's protection (helmet 3, chestplate 8, leggings 6, boots 3 of 20) times its tier's buff; a full
+ * Enderite set takes 1/1.15 of it, Doom 1/1.4375. An armored elytra also brings the chestplate's own protection
+ * (an elytra has none): `plain` is that extra share of damage stopped.
+ */
+export function damageFactor(suit) {
+  let buff = 0; let plain = 0;
+  for (const s of suit) {
+    const share = NETHERITE.armor[s.piece].protection / 20;
+    buff += share * (TIERS.find((t) => t.id === s.tier).factor - 1);
+    if (s.elytra) plain += NETHERITE.armor.chestplate.protection * 0.04;
+  }
+  return (1 - plain) / (1 + buff);
+}
+
+/** A full Vibranium suit (all four pieces): invincible, and flight. */
+export const fullVibranium = (suit) => ARMOR.every((p) => suit.some((s) => s.piece === p && s.tier === 'vibranium'));
+
+/**
+ * The armor bar, 20 half-icons (10 icons of 2 points), each the tier of the piece giving those points: helmet's
+ * first, then the chestplate's, leggings', boots' (vanilla points: 3, 8, 6, 3), '0' for none, 'E' / 'D' / 'V' for
+ * Enderite, Doom, Vibranium, 'n' for any other armor.
+ */
+export function armorBar(suit, otherPoints = {}) {
+  const letters = { enderite: 'E', doom: 'D', vibranium: 'V' };
+  let out = '';
+  for (const piece of ARMOR) {
+    const s = suit.find((o) => o.piece === piece);
+    const pts = s ? NETHERITE.armor[piece].protection : otherPoints[piece] ?? 0;
+    out += (s ? letters[s.tier] : 'n').repeat(pts);
+  }
+  return out.slice(0, 20).padEnd(20, '0');
+}
+
+/**
+ * The 3 × 3 the Doom Pickaxe mines, around block `b`, across the face the player looks at (looking up or down: a
+ * flat square; else upright, facing the way they look). → the 8 other blocks.
+ */
+export function square(b, view) {
+  const ax = Math.abs(view.x); const ay = Math.abs(view.y); const az = Math.abs(view.z);
+  const out = [];
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if (!i && !j) continue;
+    if (ay >= ax && ay >= az) out.push({ x: b.x + i, y: b.y, z: b.z + j });
+    else if (ax >= az) out.push({ x: b.x, y: b.y + i, z: b.z + j });
+    else out.push({ x: b.x + i, y: b.y + j, z: b.z });
+  }
+  return out;
+}
+
+/** Whether a block id is a log or stem (a tree's trunk), not a stripped one. */
+export const isLog = (typeId) => !!typeId && !typeId.includes('stripped') && LOG_SUFFIXES.some((s) => typeId.endsWith(s));
+
+/**
+ * A whole tree from one log: the connected logs of the same kind (touching on any side or corner), at most `cap`,
+ * found with `typeAt(x, y, z)`. A tree only if leaves touch it (so a log cabin's walls aren't felled). → the logs, or
+ * [] when it isn't a tree.
+ */
+export function treeFrom(start, kind, typeAt, isLeaf, cap = 256) {
+  const key = (p) => `${p.x},${p.y},${p.z}`;
+  const seen = new Set([key(start)]); const logs = []; const queue = [start]; let leaves = 0;
+  while (queue.length && logs.length < cap) {
+    const p = queue.shift(); logs.push(p);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      if (!dx && !dy && !dz) continue;
+      const q = { x: p.x + dx, y: p.y + dy, z: p.z + dz }; const k = key(q);
+      if (seen.has(k)) continue; seen.add(k);
+      const t = typeAt(q.x, q.y, q.z);
+      if (t === kind) queue.push(q); else if (isLeaf(t)) leaves++;
+    }
+  }
+  return leaves >= 3 ? logs : [];
+}
+
+/** Extra drops from Fortune at level `level` (Minecraft's ore formula, as for diamonds): 0 more, or more. */
+export function fortuneBonus(level, rand = Math.random) {
+  if (!level) return 0;
+  const b = Math.floor(rand() * (level + 2)) - 1;
+  return Math.max(0, b);
+}
+
+/** A beacon's pyramid levels (0-4) from `typeAt`, counting only layers wholly of `block` under (x, y, z). */
+export function pyramidLevels(x, y, z, typeAt, block) {
+  let levels = 0;
+  for (let l = 1; l <= 4; l++) {
+    for (let dx = -l; dx <= l; dx++) for (let dz = -l; dz <= l; dz++) if (typeAt(x + dx, y - l, z + dz) !== block) return levels;
+    levels = l;
+  }
+  return levels;
+}
+
+/** Whether the 3 × 3 right under a beacon at (x, y, z) is all `block` (a Vibranium beacon's base). */
+export function threeByThree(x, y, z, typeAt, block) {
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (typeAt(x + dx, y - 1, z + dz) !== block) return false;
+  return true;
+}
+
+/** A beacon effect's amplifier when its base is all Enderite: twice the level (Resistance II becomes IV). */
+export const doubled = (amplifier) => 2 * (amplifier + 1) - 1;
+
+/**
+ * The flight's next velocity from the player's input: `move` (x right, y forward, -1..1), `view` (where they look),
+ * `up`/`down` (jump / sneak held), `fast` (sprinting). → { x, y, z } blocks per tick.
+ */
+export function flightVelocity(move, view, up, down, fast) {
+  const h = Math.hypot(view.x, view.z) || 1; const f = { x: view.x / h, z: view.z / h };
+  const r = { x: -f.z, z: f.x }; // (to the right of facing; +x east, +z south)
+  const speed = fast ? 1.0 : 0.55;
+  return { x: (f.x * move.y + r.x * move.x) * speed, y: up ? 0.5 : down ? -0.5 : 0.08, z: (f.z * move.y + r.z * move.x) * speed };
+}

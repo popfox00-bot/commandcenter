@@ -1,0 +1,111 @@
+{
+  "resource_pack_name": "enderite",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "enderite_enderite_sword": {
+      "textures": "textures/items/enderite_sword"
+    },
+    "enderite_enderite_pickaxe": {
+      "textures": "textures/items/enderite_pickaxe"
+    },
+    "enderite_enderite_axe": {
+      "textures": "textures/items/enderite_axe"
+    },
+    "enderite_enderite_shovel": {
+      "textures": "textures/items/enderite_shovel"
+    },
+    "enderite_enderite_hoe": {
+      "textures": "textures/items/enderite_hoe"
+    },
+    "enderite_enderite_helmet": {
+      "textures": "textures/items/enderite_helmet"
+    },
+    "enderite_enderite_chestplate": {
+      "textures": "textures/items/enderite_chestplate"
+    },
+    "enderite_enderite_leggings": {
+      "textures": "textures/items/enderite_leggings"
+    },
+    "enderite_enderite_boots": {
+      "textures": "textures/items/enderite_boots"
+    },
+    "enderite_doom_sword": {
+      "textures": "textures/items/doom_sword"
+    },
+    "enderite_doom_pickaxe": {
+      "textures": "textures/items/doom_pickaxe"
+    },
+    "enderite_doom_axe": {
+      "textures": "textures/items/doom_axe"
+    },
+    "enderite_doom_shovel": {
+      "textures": "textures/items/doom_shovel"
+    },
+    "enderite_doom_hoe": {
+      "textures": "textures/items/doom_hoe"
+    },
+    "enderite_doom_helmet": {
+      "textures": "textures/items/doom_helmet"
+    },
+    "enderite_doom_chestplate": {
+      "textures": "textures/items/doom_chestplate"
+    },
+    "enderite_doom_leggings": {
+      "textures": "textures/items/doom_leggings"
+    },
+    "enderite_doom_boots": {
+      "textures": "textures/items/doom_boots"
+    },
+    "enderite_vibranium_sword": {
+      "textures": "textures/items/vibranium_sword"
+    },
+    "enderite_vibranium_pickaxe": {
+      "textures": "textures/items/vibranium_pickaxe"
+    },
+    "enderite_vibranium_axe": {
+      "textures": "textures/items/vibranium_axe"
+    },
+    "enderite_vibranium_shovel": {
+      "textures": "textures/items/vibranium_shovel"
+    },
+    "enderite_vibranium_hoe": {
+      "textures": "textures/items/vibranium_hoe"
+    },
+    "enderite_vibranium_helmet": {
+      "textures": "textures/items/vibranium_helmet"
+    },
+    "enderite_vibranium_chestplate": {
+      "textures": "textures/items/vibranium_chestplate"
+    },
+    "enderite_vibranium_leggings": {
+      "textures": "textures/items/vibranium_leggings"
+    },
+    "enderite_vibranium_boots": {
+      "textures": "textures/items/vibranium_boots"
+    },
+    "enderite_enderite_ingot": {
+      "textures": "textures/items/enderite_ingot"
+    },
+    "enderite_latverian_ingot": {
+      "textures": "textures/items/latverian_ingot"
+    },
+    "enderite_vibranium_ingot": {
+      "textures": "textures/items/vibranium_ingot"
+    },
+    "enderite_enderite_nugget": {
+      "textures": "textures/items/enderite_nugget"
+    },
+    "enderite_raw_vibranium": {
+      "textures": "textures/items/raw_vibranium"
+    },
+    "enderite_doom_cape": {
+      "textures": "textures/items/doom_cape"
+    },
+    "enderite_enderite_armored_elytra": {
+      "textures": "textures/items/enderite_armored_elytra"
+    },
+    "enderite_doom_bow": {
+      "textures": "textures/items/doom_bow"
+    }
+  }
+}

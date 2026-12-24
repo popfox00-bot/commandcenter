@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:vibranium_shovel"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I",
+      "R",
+      "R"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:vibranium_ingot"
+      },
+      "R": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:vibranium_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:vibranium_shovel",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "enderite:vibranium_ore_feature"
+    },
+    "count": 3,
+    "places_block": "enderite:vibranium_ore",
+    "may_replace": [
+      {
+        "name": "minecraft:amethyst_block"
+      }
+    ]
+  }
+}

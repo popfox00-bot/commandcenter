@@ -3229,6 +3229,36 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
+- **Enderite, Doom & Vibranium** (Bedrock 1.26.50+, no experiments). Files in `web/apps/minecraft/addons/enderite/`,
+  built from `BP/scripts/data.js` by `node scripts/build-enderite.mjs` (blocks, ore features, items, recipes, armor
+  attachables and textures, icons, the HUD layer, `files.json`).
+  - **Ores:** Enderite ore in the End's stone (30 tries a chunk like coal, veins of 9 like iron), one Enderite Nugget
+    each with any pickaxe; 9 nuggets an ingot. Vibranium ore (glowing) only in place of amethyst blocks inside
+    geodes; Raw Vibranium only for an Enderite-or-better pickaxe (one, more with Fortune as diamonds), smelted only in
+    a blast furnace.
+  - **Gear:** all five tools and four armor pieces per tier. Each tier is computed from Netherite (Enderite ×1.15, Doom
+    ×1.25 on that, Vibranium ×1.5 on that) in durability, mining speed, attack damage and enchantability. Armor
+    resistance is done in script on top of Netherite-strength armor (vanilla armor tops out at 20 points), and the
+    armor bar shows each tier's points in its color: a HUD layer (`RP/ui/hud_screen.json`) reads a hidden title the
+    script sends.
+  - **Enderite:** boots give slow falling; Enderite Chestplate + Elytra (crafting table: add-ons can't add anvil
+    recipes) → **Enderite Armored Elytra**, a real elytra that also armors like the chestplate, its plating (the
+    chestplate's durability) mending the elytra. A beacon on a pyramid wholly of Enderite blocks doubles its chosen
+    effect (chosen in a menu, paid with an ingot or gem).
+  - **Latverian Metal** (Enderite + Netherite ingot + Netherite Upgrade template; crafting table, since the smithing
+    table only upgrades armor and tools) → **Doom** gear (tools with blaze rods): night-vision helmet, +50%-speed
+    leggings, no-fall-damage boots; 3 × 3 pickaxe, tree-felling axe, a shovel that digs stone at a diamond pickaxe's
+    speed, a sword that poisons (II on a critical hit) and burns; the **Doom Bow** (a real bow with Infinity and Flame,
+    its arrows poison); **Doom's Cape** (Doom Chestplate + Elytra): flight.
+  - **Vibranium:** a full suit is invincible (all but the void) and flies; held or worn it lights the way (a light
+    block at your head, level 15). A beacon on a 3 × 3 of Vibranium blocks gives Haste II, Strength II, Resistance II,
+    Jump Boost II, Regeneration and Speed II at 50 blocks, by itself.
+  - **Flight** is steered by script (Bedrock add-ons can't grant creative flight): double-tap jump, steer as you walk,
+    jump rises, sneak lowers, sneak on the ground lands.
+  - Tested in Node against the stand-in script API (`test/enderite-pack.test.js`); not yet run inside Minecraft.
+- **Both together:** the two add-ons work in the same world. They have their own namespaces and pack ids, no shared
+  items, blocks, recipes or texture keys, only one changes the HUD, and both scripts run side by side
+  (`test/addons-together.test.js`). With both, turn on Beta APIs (the Ore Finder needs it).
 ### WorldAtlas
 
 **WorldAtlas** opens the Minecraft Bedrock world map (Overworld biomes from the seed, your own markers,

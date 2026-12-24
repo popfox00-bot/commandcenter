@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:doom_bow"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " LS",
+      "L S",
+      " LS"
+    ],
+    "key": {
+      "L": {
+        "item": "enderite:latverian_ingot"
+      },
+      "S": {
+        "item": "minecraft:string"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:latverian_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:doom_bow",
+      "count": 1
+    }
+  }
+}

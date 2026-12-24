@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:enderite_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "III",
+      "III",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:enderite_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:enderite_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:enderite_block",
+      "count": 1
+    }
+  }
+}

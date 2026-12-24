@@ -48,3 +48,22 @@ test('Behavior Packs: the Ore Finder & Spawner Locator card (recipes, how to use
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Behavior Packs: the Enderite, Doom & Vibranium card; its .mcaddon has both packs (blocks, ore generation, armor, the HUD layer)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'Enderite, Doom & Vibranium' });
+  await card.waitFor();
+  await card.getByText('How to use').click();
+  await card.getByText(/On a 3 × 3 of Vibranium blocks/).waitFor();
+  const dl = page.waitForEvent('download');
+  await card.getByRole('button', { name: /Download \.mcaddon/ }).click();
+  const file = await dl;
+  assert.equal(file.suggestedFilename(), 'Enderite-Doom-and-Vibranium.mcaddon');
+  const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
+  for (const need of ['Enderite BP/manifest.json', 'Enderite RP/manifest.json', 'Enderite BP/scripts/main.js', 'Enderite BP/blocks/vibranium_ore.json', 'Enderite BP/feature_rules/enderite_ore_rule.json', 'Enderite RP/attachables/doom_chestplate.json', 'Enderite RP/ui/hud_screen.json', 'Enderite RP/textures/models/armor/vibranium_1.png']) assert.ok(names.includes(need), need);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

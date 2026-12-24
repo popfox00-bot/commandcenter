@@ -45,6 +45,8 @@ export const HERO = {
   mystic: { blue: ramp({ h: 224, s: 0.5, l: 0.3 }), hair: ramp({ h: 25, s: 0.2, l: 0.14, spread: 0.45 }), gray: ramp({ h: 220, s: 0.05, l: 0.7 }), gold: ramp({ h: 44, s: 0.75, l: 0.55 }), eye: ramp({ h: 140, s: 0.85, l: 0.6, spread: 0.45 }), sash: ramp({ h: 18, s: 0.45, l: 0.33 }), tan: ramp({ h: 30, s: 0.4, l: 0.45 }), cape: ramp({ h: 356, s: 0.72, l: 0.4 }) },
   hellfire: { bone: ramp({ h: 45, s: 0.15, l: 0.82, spread: 0.6 }), dark: ramp({ h: 20, s: 0.1, l: 0.1, spread: 0.4 }), fire: ramp({ h: 28, s: 0.98, l: 0.58, spread: 0.9, shift: 20 }), leather: ramp({ h: 15, s: 0.12, l: 0.16, spread: 0.6 }), chain: ramp({ h: 214, s: 0.06, l: 0.66 }) },
   atlantean: { orange: ramp({ h: 28, s: 0.85, l: 0.5 }), scale: ramp({ h: 36, s: 0.9, l: 0.58 }), green: ramp({ h: 145, s: 0.55, l: 0.3 }), gold: ramp({ h: 44, s: 0.78, l: 0.55 }), hair: ramp({ h: 40, s: 0.55, l: 0.52 }) },
+  captain: { blue: ramp({ h: 222, s: 0.62, l: 0.34 }), red: ramp({ h: 356, s: 0.7, l: 0.42 }), white: ramp({ h: 220, s: 0.06, l: 0.86, spread: 0.5 }), skin: ramp({ h: 28, s: 0.38, l: 0.55 }), leather: ramp({ h: 28, s: 0.35, l: 0.28 }) },
+  titan: { gold: ramp({ h: 44, s: 0.78, l: 0.52 }), blue: ramp({ h: 224, s: 0.55, l: 0.32 }), skin: ramp({ h: 278, s: 0.28, l: 0.42 }), dark: ramp({ h: 270, s: 0.2, l: 0.16, spread: 0.45 }), eye: ramp({ h: 200, s: 0.4, l: 0.85, spread: 0.3 }) },
   hulk: { skin: ramp({ h: 105, s: 0.45, l: 0.38 }), shade: ramp({ h: 115, s: 0.45, l: 0.28 }), hair: ramp({ h: 140, s: 0.25, l: 0.1, spread: 0.4 }), purple: ramp({ h: 275, s: 0.5, l: 0.34 }), eye: ramp({ h: 100, s: 0.5, l: 0.85, spread: 0.3 }), dark: ramp({ h: 120, s: 0.3, l: 0.1, spread: 0.3 }) },
 };
 /** The colors an armor icon of each tier takes (metal, trim, accent). */
@@ -59,6 +61,7 @@ export const ARMOR_ICON = {
   mystic: (H = HERO.mystic) => ({ m: H.blue, t: H.sash, a: H.gold }),
   hellfire: (H = HERO.hellfire) => ({ m: H.leather, t: H.chain, a: H.fire }),
   atlantean: (H = HERO.atlantean) => ({ m: H.orange, t: H.green, a: H.gold }),
+  titan: (H = HERO.titan) => ({ m: H.gold, t: H.blue, a: H.skin }),
 };
 export const HANDLES = { wood: ramp({ h: 30, s: 0.42, l: 0.4, spread: 0.9 }), blaze: ramp({ h: 40, s: 0.92, l: 0.58, spread: 0.9, shift: 16 }), string: ramp({ h: 40, s: 0.05, l: 0.75, spread: 0.6 }) };
 
@@ -559,6 +562,37 @@ const DESIGNS = {
     return 'orange';
   },
   // The Hulk (his trousers bring the rest): green skin, dark hair, a scowl; torn purple trousers, bare feet.
+  // Captain America: a blue helmet with white wings and an A, a blue chest with the white star and red and white
+  // stripes below, red gloves and boots, a brown belt.
+  captain: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return 'skin';
+      if (face === 'front') { if (ly >= 4) return 'skin'; if (ly === 3 && (lx === 2 || lx === 5)) return 'white'; if (ly <= 1 && (lx === 3 || lx === 4)) return 'white'; return 'blue'; }
+      if ((face === 'left' || face === 'right') && ly >= 2 && ly <= 3 && lx >= 2 && lx <= 5) return 'white';
+      return 'blue';
+    }
+    if (box === 'body') {
+      if (face === 'front' && ly >= 1 && ly <= 4 && Math.abs(lx - 3.5) + Math.abs(ly - 2.5) <= 2) return 'white';
+      if (ly === 10) return 'leather';
+      if (face === 'front' && ly >= 6 && ly <= 9) return lx % 2 ? 'red' : 'white';
+      return 'blue';
+    }
+    if (box === 'arm') return ly >= 8 ? 'red' : 'blue';
+    if (box === 'leg') return ly >= 7 ? 'red' : 'blue';
+    return 'blue';
+  },
+  // Thanos: a gold crested helmet over a purple face, gold shoulders and chest plates on blue, gold boots.
+  titan: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'top') return lx === 3 || lx === 4 ? 'gold' : 'gold';
+      if (face === 'front') { if (ly <= 1) return 'gold'; if (ly === 3 && (lx === 2 || lx === 5)) return 'eye'; if (ly >= 2 && (lx === 0 || lx === 7)) return 'gold'; if (ly >= 5 && lx >= 2 && lx <= 5 && ly % 2) return 'dark'; return 'skin'; }
+      return 'gold';
+    }
+    if (box === 'body') { if (face === 'front' && ly <= 5 && (lx <= 2 || lx >= 5)) return 'gold'; if (ly === 6 || ly === 10) return 'gold'; return ly < 6 && face === 'front' ? 'blue' : 'blue'; }
+    if (box === 'arm') return ly <= 3 ? 'gold' : ly >= 8 ? 'skin' : 'blue';
+    if (box === 'leg') return ly >= 8 ? 'gold' : 'blue';
+    return 'blue';
+  },
   hulk: ({ box, face, lx, ly }) => {
     if (box === 'head') {
       if (face === 'top' || face === 'back') return 'hair';
@@ -623,5 +657,25 @@ export function shieldIcon() {
     if (d > 6.4 && d <= 7) t -= 0.3;
     c.set(x, y, r[Math.round(clamp(t, 0, 5))]);
   }
+  return c;
+}
+
+/**
+ * A mob's 64 × 64 skin (the player layout) in a hero's suit: the upper armor layer for head, body and arms, the lower
+ * for the legs, each drawn over every face; left limbs copied from the right. `goon`: darker, with a plain visor.
+ */
+export function heroSkin(hero, { goon = false } = {}) {
+  const top = heroLayer(1, hero, { full: true }); const low = heroLayer(2, hero, { full: true }); const c = canvas(64, 64);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
+    const leg = x < 16 && y >= 16; const src = leg ? low : top; let px = src.get(x, y);
+    if (!px[3] && leg) px = top.get(x, y);
+    if (goon && px[3]) { px = [px[0] * 0.62, px[1] * 0.62, px[2] * 0.66, 255].map(Math.round); }
+    c.set(x, y, px[3] ? px : null);
+  }
+  if (goon) { // (a dark visor with two red eyes over the face)
+    for (let y = 9; y < 14; y++) for (let x = 8; x < 16; x++) c.set(x, y, y === 11 && (x === 10 || x === 13) ? [235, 40, 40, 255] : [24, 26, 32, 255]);
+  }
+  // Left arm (32,48) and left leg (16,48) from the right ones (40,16) and (0,16).
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { c.set(32 + x, 48 + y, c.get(40 + x, 16 + y)); c.set(16 + x, 48 + y, c.get(x, 16 + y)); }
   return c;
 }

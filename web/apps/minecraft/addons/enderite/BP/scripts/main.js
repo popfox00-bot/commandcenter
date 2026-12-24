@@ -13,6 +13,7 @@
 // An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
+import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet and Lair Maps)
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
 import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
 
@@ -348,6 +349,7 @@ const POWERS = {
   adamantium: [['resistance', 0]],
   hyperforged: [['fire_resistance', 0], ['night_vision', 0]],
   captain: [['strength', 1], ['resistance', 1], ['speed', 0]],
+  titan: [['strength', 2], ['resistance', 1], ['health_boost', 2]],
   uru: [['strength', 1], ['resistance', 0], ['fire_resistance', 0]],
   spider: [['speed', 0], ['jump_boost', 1]],
   hulk: [['jump_boost', 2], ['resistance', 0]],
@@ -362,6 +364,7 @@ const SUITED = {
   adamantium: 'Wolverine: healing factor, poison-proof; your bare hands strike with adamantium claws',
   hyperforged: 'Iron Man: double-tap jump to fly; swing an empty hand while flying or sneaking to fire a repulsor',
   captain: 'Captain America: Strength and Resistance; use the shield to throw it, sneak with it to block',
+  titan: 'Thanos: great Strength, Resistance and extra hearts; set the six stones in the Infinity Gauntlet',
   uru: 'Thor: hold Mjölnir to fly (double-tap jump); sneak and swing it to call lightning; use it to throw it',
   spider: 'Spider-Man: climb walls; swing an empty hand to web-swing, sneak and swing to web a foe; spider-sense',
   hulk: 'Hulk: the angrier (the more hurt) the stronger; sneak and swing an empty hand on the ground to SMASH',

@@ -3265,6 +3265,17 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   whose UUIDs come from the choice (SHA-256), so the same choice updates the same pack, and whose version adds up the
   packs' versions. The choice is remembered (`cc.mcbehavior.mix`). Tested in `test/addons-together.test.js` (its
   scripts started together in a child process) and `addons.e2e.js`.
+- **Superheroes 3.0.0, hero lairs** (`scripts/enderite-lairs.mjs`, `BP/scripts/lairs.js`): 13 lairs (`LAIRS`), each a
+  13 × 18 × 13 `.mcstructure` written by the builder in one of four shapes (keep, temple, lab, outpost) from four blocks of
+  its own (bricks, plating, a lamp, and a core with `minecraft:tick` and the `enderite:lair_core` custom component),
+  placed by a `structure_template_feature` and a `surface_pass` feature rule in its biomes at 1 in 1,100 chunks (about
+  a village's rarity). The core wakes the boss (`enderite:hero_boss`, a variant per hero with a boss bar) and goons
+  (`enderite:goon`) once a player is within 20 blocks, then turns into a lamp; skins are drawn from each suit's armor art
+  (`heroSkin`). Bosses use a power every 2 seconds and drop the whole suit (`suitDrop`). Thanos: the Titan tier, six
+  Infinity Stones from his Sanctuary's vault chests, and the Infinity Gauntlet (teleport where you look, 30 s of Creative
+  once a Minecraft day via `setGameMode`, rewind 10 s). Lair Maps come from Cartographers (sneak-use; a menu, not a
+  replaced trade table) and build a lair at their target once a player is near (`structureManager.place`). Tested in
+  `test/superheroes-3.test.js` (the structures read back as NBT).
 - **Structures** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
   the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
   a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design
@@ -3302,7 +3313,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   both work only while carried; backpack and pouch buttons show item icons (`icons.js`: the game's own texture paths,
   written from Mojang's bedrock-samples by `scripts/build-item-icons.mjs`, no art copied). Tested in
   `test/vanilla-plus-pack.test.js` against the stand-in API.
-- **Superheroes** (pack 2.1.1, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
+- **Superheroes** (pack 3.0.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
   over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume
   each armor pixel is; masks cover the face, sleeves the arm). A full suit makes the hero (`heroOf` in `logic.js`), its
   powers kept up by the script:

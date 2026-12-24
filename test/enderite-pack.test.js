@@ -25,7 +25,7 @@ test('manifests: data and a script (stable modules only, no experiment), and the
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   // (Its version in its name, and what changed in each version in its details, so copies can be told apart.)
-  assert.match(bp.header.name, /^Superheroes v2\.1\.1$/); assert.match(bp.header.description, /Changes: 2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
+  assert.match(bp.header.name, /^Superheroes v3\.0\.0$/); assert.match(bp.header.description, /Changes: 3\.0\.0: .*2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
 });
 
 test('every tier: all five tools and four armor pieces, each with an icon, and armor with how it looks worn; the app\'s card shows real icons', async () => {

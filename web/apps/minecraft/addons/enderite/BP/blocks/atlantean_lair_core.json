@@ -1,0 +1,38 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderite:atlantean_lair_core",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 50
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600
+      },
+      "minecraft:map_color": "#7ff5e0",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderite_atlantean_lair_core",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:light_emission": 9,
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "enderite:lair_core": {}
+    }
+  }
+}

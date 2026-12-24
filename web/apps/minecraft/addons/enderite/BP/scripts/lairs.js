@@ -1,0 +1,228 @@
+// Superheroes 3.0.0 in the game: the lairs' cores wake each hero as a boss (once) with their goons; the bosses'
+// powers; a beaten boss's whole suit; Thanos's Infinity Gauntlet (its six stones socketed: 30 seconds of Creative once a
+// Minecraft day, teleporting where you look, rewinding 10 seconds); Lair Maps, sold by Cartographers (sneak and use
+// one), which lead to a hero's lair built for you far off.
+import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture } from '@minecraft/server';
+import { ActionFormData } from '@minecraft/server-ui';
+import { NS, LAIRS, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop } from './data.js';
+import { rewindTo } from './logic.js';
+
+const K = (s) => `${NS}:${s}`;
+const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* gone */ } };
+const sound = (where, s, pitch = 1) => { try { where.playSound(s, { pitch }); } catch { /* gone */ } };
+const inv = (p) => { try { return p.getComponent('minecraft:inventory')?.container; } catch { return undefined; } };
+const held = (p) => { try { return p.getComponent('minecraft:equippable')?.getEquipment(EquipmentSlot.Mainhand); } catch { return undefined; } };
+const setHeld = (p, it) => { try { p.getComponent('minecraft:equippable')?.setEquipment(EquipmentSlot.Mainhand, it); } catch { /* gone */ } };
+const lairOf = (hero) => LAIRS.find((l) => l.hero === hero);
+const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+// ---------- the lair core: a player near wakes the boss and goons; then it's a lamp ----------
+/** The boss and goons of a lair, at its core. → the boss. */
+export function wakeLair(dim, at, hero) {
+  const L = lairOf(hero); if (!L) return undefined;
+  const spot = { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 };
+  let boss; try { boss = dim.spawnEntity(BOSS, spot); boss.triggerEvent(K(`as_${hero}`)); boss.nameTag = L.boss; boss.setDynamicProperty(K('hero'), hero); } catch { return undefined; }
+  const n = L.thanos ? 6 : 4;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2; const g = { x: spot.x + Math.cos(a) * 3, y: spot.y, z: spot.z + Math.sin(a) * 3 };
+    try { const e = dim.spawnEntity(GOON, g); e.triggerEvent(K(`as_${hero}`)); e.nameTag = L.goon; e.setDynamicProperty(K('hero'), hero); } catch { /* unloaded */ }
+  }
+  try { dim.getBlock(at)?.setType(lairBlock(hero, 'lamp')); } catch { /* left */ }
+  try { dim.playSound(L.thanos ? 'mob.wither.spawn' : 'mob.evocation_illager.prepare_summon', spot); } catch { /* left */ }
+  for (const p of dim.getPlayers({ location: spot, maxDistance: 40 })) { say(p, `§c${L.boss} awakens in the ${L.name}!`); try { p.sendMessage(`§c${L.boss}§r and their ${L.goon}s guard the ${L.name}.`); } catch { /* gone */ } }
+  return boss;
+}
+const coreHero = (typeId) => { const m = /^enderite:(.+)_lair_core$/.exec(typeId ?? ''); return m ? m[1] : null; };
+export function onCoreTick({ block, dimension }) {
+  const hero = coreHero(block?.typeId); if (!hero) return;
+  const at = { x: block.location.x, y: block.location.y, z: block.location.z };
+  let players = []; try { players = dimension.getPlayers({ location: { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 }, maxDistance: 20 }); } catch { return; }
+  if (players.some((p) => { try { return String(p.getGameMode()).toLowerCase() !== 'spectator'; } catch { return true; } })) wakeLair(dimension, at, hero);
+}
+system.beforeEvents?.startup?.subscribe?.(({ blockComponentRegistry }) => {
+  try { blockComponentRegistry.registerCustomComponent(K('lair_core'), { onTick: onCoreTick }); } catch { /* registered */ }
+});
+
+// ---------- the bosses' powers (every 2 seconds, at the nearest player within 16) ----------
+const POWERS = {
+  fireball: (b, p) => shoot(b, p, 'minecraft:small_fireball', 1.2),
+  repulsor: (b, p) => { shoot(b, p, 'minecraft:small_fireball', 1.5); try { b.addEffect('levitation', 20, { amplifier: 0, showParticles: false }); } catch { /* gone */ } },
+  pounce: (b, p) => { const d = dirTo(b, p); try { b.applyImpulse({ x: d.x * 1.4, y: 0.4, z: d.z * 1.4 }); } catch { /* gone */ } },
+  regenerate: (b) => { try { const h = b.getComponent('minecraft:health'); h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 6)); b.dimension.spawnParticle('minecraft:heart_particle', { ...b.location, y: b.location.y + 2 }); } catch { /* gone */ } },
+  shield: (b, p) => { if (near(b.location, p.location) < 12) hurt(p, b, 5, 1.2); },
+  lightning: (b, p) => { try { b.dimension.spawnEntity('minecraft:lightning_bolt', p.location); } catch { /* unloaded */ } },
+  web: (b, p) => { const f = { x: Math.floor(p.location.x), y: Math.floor(p.location.y), z: Math.floor(p.location.z) }; try { const bl = p.dimension.getBlock(f); if (bl?.typeId === 'minecraft:air') { bl.setType('minecraft:web'); system.runTimeout(() => { try { if (p.dimension.getBlock(f)?.typeId === 'minecraft:web') p.dimension.getBlock(f).setType('minecraft:air'); } catch { /* left */ } }, 80); } } catch { /* left */ } },
+  swarm: (b) => { let n = 0; try { n = b.dimension.getEntities({ location: b.location, maxDistance: 12, type: 'minecraft:silverfish' }).length; } catch { /* none */ } if (n < 4) { try { b.dimension.spawnEntity('minecraft:silverfish', b.location); } catch { /* left */ } } },
+  blink: (b, p) => { const v = p.getViewDirection(); try { b.teleport({ x: p.location.x - v.x * 2, y: p.location.y, z: p.location.z - v.z * 2 }); p.addEffect('blindness', 40, { showParticles: false }); } catch { /* left */ } },
+  hellfire: (b, p) => { try { p.setOnFire(4, true); b.dimension.spawnParticle('minecraft:mobflame_single', p.location); } catch { /* gone */ } },
+  tide: (b, p) => { const d = dirTo(p, b); try { p.applyKnockback({ x: d.x * 0.8, z: d.z * 0.8 }, 0.2); p.addEffect('slowness', 60, { amplifier: 1 }); } catch { /* gone */ } },
+  smash: (b, p) => { if (near(b.location, p.location) < 6) { hurt(p, b, 6, 1.6); try { b.dimension.spawnParticle('minecraft:huge_explosion_emitter', b.location); } catch { /* left */ } } },
+  snap: (b, p) => { try { p.addEffect('wither', 80, { amplifier: 1 }); b.dimension.spawnEntity('minecraft:lightning_bolt', p.location); } catch { /* left */ } POWERS.swarmOutriders(b); },
+  swarmOutriders: (b) => { let n = 0; try { n = b.dimension.getEntities({ location: b.location, maxDistance: 16, type: GOON }).length; } catch { /* none */ } if (n < 6) { try { const e = b.dimension.spawnEntity(GOON, b.location); e.triggerEvent(K('as_titan')); e.nameTag = 'Outrider'; e.setDynamicProperty(K('hero'), 'titan'); } catch { /* left */ } } },
+};
+function dirTo(a, b) { const dx = b.location.x - a.location.x; const dz = b.location.z - a.location.z; const l = Math.hypot(dx, dz) || 1; return { x: dx / l, z: dz / l }; }
+function hurt(p, b, n, push) { try { p.applyDamage(n, { cause: 'entityAttack', damagingEntity: b }); const d = dirTo(b, p); p.applyKnockback({ x: d.x * push, z: d.z * push }, 0.35); } catch { /* gone */ } }
+function shoot(b, p, type, speed) {
+  const from = { x: b.location.x, y: b.location.y + 1.6, z: b.location.z }; const to = { x: p.location.x, y: p.location.y + 1, z: p.location.z };
+  const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }; const l = Math.hypot(d.x, d.y, d.z) || 1;
+  try { const e = b.dimension.spawnEntity(type, { x: from.x + d.x / l, y: from.y + d.y / l, z: from.z + d.z / l }); e.getComponent('minecraft:projectile')?.shoot({ x: (d.x / l) * speed, y: (d.y / l) * speed, z: (d.z / l) * speed }); } catch { /* left */ }
+}
+system.runInterval(() => {
+  for (const id of ['minecraft:overworld', 'minecraft:nether', 'minecraft:the_end']) {
+    let bosses = []; try { bosses = world.getDimension(id)?.getEntities({ type: BOSS }) ?? []; } catch { continue; }
+    for (const b of bosses) {
+      const L = lairOf(b.getDynamicProperty(K('hero'))); if (!L) continue;
+      let p; try { p = b.dimension.getPlayers({ location: b.location, maxDistance: 16, closest: 1 })[0]; } catch { p = undefined; }
+      if (p) POWERS[L.ability]?.(b, p);
+    }
+  }
+}, 40);
+
+// ---------- a beaten boss: their whole suit; goons now and then their hero's material ----------
+export function dropSuit(dim, at, hero) {
+  const d = suitDrop(hero); const out = [];
+  for (const t of d.items) { try { out.push(dim.spawnItem(new ItemStack(t), at)); } catch { /* unloaded */ } }
+  (d.leather ?? []).forEach(([red, green, blue], k) => {
+    const it = new ItemStack(['minecraft:leather_helmet', 'minecraft:leather_chestplate', 'minecraft:leather_leggings', 'minecraft:leather_boots'][k]);
+    try { it.getComponent('minecraft:dyeable').color = { red, green, blue }; } catch { /* undyed */ }
+    try { out.push(dim.spawnItem(it, at)); } catch { /* unloaded */ }
+  });
+  return out;
+}
+world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
+  if (e?.typeId !== BOSS && e?.typeId !== GOON) return;
+  let hero; let at; let dim; try { hero = e.getDynamicProperty(K('hero')); at = { ...e.location }; dim = e.dimension; } catch { return; }
+  const L = lairOf(hero); if (!L) return;
+  if (e.typeId === BOSS) {
+    dropSuit(dim, at, hero);
+    for (const p of dim.getPlayers({ location: at, maxDistance: 48 })) { say(p, `§6${L.boss} is beaten: their suit is yours`); sound(p, 'random.totem'); }
+  } else if (Math.random() < 0.3 && L.material !== 'gamma_trousers') { try { dim.spawnItem(new ItemStack(`${NS}:${L.material}`), at); } catch { /* unloaded */ } }
+});
+
+// ---------- the Infinity Gauntlet ----------
+export const STONE_KEYS = STONES.map(([k]) => k);
+export const stonesIn = (it) => { try { return JSON.parse(it?.getDynamicProperty(K('stones')) ?? '[]'); } catch { return []; } };
+function setStones(p, it, list) {
+  it.setDynamicProperty(K('stones'), JSON.stringify(list));
+  it.setLore([`§7Stones: ${list.length}/6`, ...STONES.map(([k, name]) => (list.includes(k) ? `§a◆ ${name}` : `§8◇ ${name}`)), list.length === 6 ? '§6Use: teleport where you look · sneak and use: its powers' : '§8Use it with stones in your inventory to set them']);
+  setHeld(p, it);
+}
+const history = new Map(); // player id → [{ tick, dim, x, y, z, hp }]
+const lastBlink = new Map();
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    const h = history.get(p.id) ?? []; let hp = 20; try { hp = p.getComponent('minecraft:health')?.currentValue ?? 20; } catch { /* none */ }
+    h.push({ tick: system.currentTick, dim: p.dimension.id, x: p.location.x, y: p.location.y, z: p.location.z, hp }); while (h.length > 40) h.shift(); history.set(p.id, h);
+    // (Creative from the gauntlet: back to how you were when the 30 seconds are up.)
+    const until = Number(p.getDynamicProperty(K('creative_until')) ?? 0);
+    if (until) { const left = until - system.currentTick; if (left <= 0 || left > 700) endCreative(p); else if (left % 100 < 10) say(p, `§6Creative: ${Math.ceil(left / 20)} s left`); }
+  }
+}, 10);
+function endCreative(p) {
+  const was = String(p.getDynamicProperty(K('creative_was')) ?? 'Survival');
+  try { p.setGameMode(GameMode[was] ?? was.toLowerCase()); } catch { /* left */ }
+  p.setDynamicProperty(K('creative_until'), undefined); p.setDynamicProperty(K('creative_was'), undefined); say(p, '§7The Gauntlet\'s Creative has ended');
+}
+world.afterEvents.playerSpawn.subscribe(({ player: p }) => { if (p.getDynamicProperty(K('creative_until'))) endCreative(p); });
+/** The gauntlet used: stones set; whole, a teleport where you look (or, sneaking, its powers). */
+export function useGauntlet(p, it) {
+  let list = stonesIn(it);
+  if (list.length < 6) {
+    const c = inv(p); const found = [];
+    for (let i = 0; c && i < c.size; i++) { const s = c.getItem(i); const k = STONE_KEYS.find((x) => stoneId(x) === s?.typeId); if (k && !list.includes(k) && !found.includes(k)) { found.push(k); if (s.amount > 1) { s.amount -= 1; c.setItem(i, s); } else c.setItem(i, undefined); } }
+    if (!found.length) { say(p, `§7Stones: ${list.length}/6. Missing: ${STONES.filter(([k]) => !list.includes(k)).map(([, n]) => n).join(', ')}`); return; }
+    list = [...list, ...found]; setStones(p, it, list); sound(p, 'random.anvil_use', 1.4);
+    say(p, list.length === 6 ? '§6All six stones: the Gauntlet is whole' : `§dSet ${found.length} stone${found.length === 1 ? '' : 's'} (${list.length}/6)`); return;
+  }
+  if (p.isSneaking) { powersMenu(p); return; }
+  const now = system.currentTick; if ((lastBlink.get(p.id) ?? -99) > now - 30) { say(p, '§7The Space Stone is recharging…'); return; }
+  let hit; try { hit = p.getBlockFromViewDirection({ maxDistance: 96 }); } catch { hit = undefined; }
+  if (!hit?.block) { say(p, '§7Nothing in sight to go to'); return; }
+  const b = hit.block.location; try { p.dimension.spawnParticle('minecraft:portal_reverse_particle', p.location); p.teleport({ x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 }); } catch { return; }
+  lastBlink.set(p.id, now); sound(p, 'mob.endermen.portal', 1.3);
+}
+function powersMenu(p) {
+  const day = world.getDay(); const used = Number(p.getDynamicProperty(K('creative_day')) ?? -1) === day;
+  new ActionFormData().title('§6Infinity Gauntlet').body('All six stones are set.\n\n§7Use it (not sneaking) to teleport where you look.').button(used ? '§8Creative: used today (once a Minecraft day)' : '§6Creative for 30 seconds').button('§2Rewind 10 seconds').show(p).then((r) => {
+    if (r.canceled || r.selection == null) return;
+    if (r.selection === 0) { if (used) { say(p, '§7Once a Minecraft day: try again tomorrow'); return; } startCreative(p); }
+    if (r.selection === 1) rewind(p);
+  }).catch(() => {});
+}
+export function startCreative(p) {
+  let was = 'Survival'; try { const m = String(p.getGameMode()); was = m[0].toUpperCase() + m.slice(1).toLowerCase(); } catch { /* none */ }
+  if (was === 'Creative') { say(p, '§7You\'re in Creative already'); return false; }
+  p.setDynamicProperty(K('creative_was'), was); p.setDynamicProperty(K('creative_until'), system.currentTick + 600); p.setDynamicProperty(K('creative_day'), world.getDay());
+  try { p.setGameMode(GameMode.Creative); } catch { return false; }
+  say(p, '§6Reality bends: 30 seconds of Creative'); sound(p, 'random.levelup', 0.8); return true;
+}
+export function rewind(p) {
+  const back = rewindTo(history.get(p.id) ?? [], system.currentTick, 200); if (!back) { say(p, '§7Nothing to rewind to yet'); return false; }
+  try { p.teleport({ x: back.x, y: back.y, z: back.z }, { dimension: world.getDimension(back.dim) }); p.getComponent('minecraft:health')?.setCurrentValue(Math.max(1, back.hp)); } catch { return false; }
+  sound(p, 'block.end_portal.spawn', 1.6); say(p, '§2Time turns back 10 seconds'); return true;
+}
+
+// ---------- Lair Maps: bought from a Cartographer; used, they lead to a lair built for you far away ----------
+export const MAP_PRICE = { emeralds: 12, compass: 1 };
+/** Where a map sends you: 600 to 1,200 blocks off, in a direction of its own. */
+export const mapTarget = (from, rand = Math.random) => { const a = rand() * Math.PI * 2; const d = 600 + rand() * 600; return { x: Math.floor(from.x + Math.cos(a) * d), z: Math.floor(from.z + Math.sin(a) * d) }; };
+export function makeMap(hero) {
+  const L = lairOf(hero); const it = new ItemStack(LAIR_MAP); it.setDynamicProperty(K('hero'), hero);
+  it.setLore([`§7To the ${L.name}`, `§8${L.boss}'s lair · use it to set its course`]); return it;
+}
+function useMap(p, it) {
+  const hero = it.getDynamicProperty(K('hero')); const L = lairOf(hero); if (!L) { say(p, '§7A blank map'); return; }
+  let tx = it.getDynamicProperty(K('tx')); let tz = it.getDynamicProperty(K('tz'));
+  if (tx === undefined) {
+    ({ x: tx, z: tz } = mapTarget(p.location)); it.setDynamicProperty(K('tx'), tx); it.setDynamicProperty(K('tz'), tz);
+    it.setLore([`§7To the ${L.name}`, `§8${tx}, ${tz} (Overworld)`]); setHeld(p, it);
+    const pend = pending(); pend.push({ hero, x: tx, z: tz }); setPending(pend);
+  }
+  const dx = tx - p.location.x; const dz = tz - p.location.z; const dist = Math.round(Math.hypot(dx, dz));
+  const dir = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(((Math.atan2(dx, -dz) * 180) / Math.PI) / 45) % 8) + 8) % 8];
+  say(p, `§d${L.name}: ${dist} blocks ${dir} (${tx}, ${tz})`);
+  try { p.locatorBar.addWaypoint(new LocationWaypoint({ dimension: world.getDimension('minecraft:overworld'), x: tx + 0.5, y: 80, z: tz + 0.5 }, { textureBoundsList: [{ lowerBound: 0, texture: WaypointTexture.SmallStar }] }, { red: 0.8, green: 0.3, blue: 1 })); } catch { /* locator bar off */ }
+}
+const pending = () => { try { return JSON.parse(world.getDynamicProperty(K('pending_lairs')) ?? '[]'); } catch { return []; } };
+const setPending = (v) => { try { world.setDynamicProperty(K('pending_lairs'), JSON.stringify(v)); } catch { /* full */ } };
+/** A mapped lair built once a player is near enough for the ground there to be loaded. → whether it was. */
+export function buildPending(p, entry) {
+  const dim = p.dimension; let top; try { top = dim.getTopmostBlock({ x: entry.x, z: entry.z }); } catch { top = undefined; } if (!top) return false;
+  let y = top.location.y; // (underwater lairs go on the sea floor)
+  if (lairOf(entry.hero)?.underwater) { try { while (y > -60 && /water|kelp|seagrass/.test(dim.getBlock({ x: entry.x, y, z: entry.z })?.typeId ?? '')) y--; } catch { /* left */ } }
+  try { world.structureManager.place(`${NS}:lair_${entry.hero}`, dim, { x: entry.x - 6, y: y - 3, z: entry.z - 6 }); } catch { return false; }
+  say(p, `§d${lairOf(entry.hero).name} lies ahead`); return true;
+}
+system.runInterval(() => {
+  const list = pending(); if (!list.length) return; let changed = false;
+  for (const p of world.getAllPlayers()) {
+    if (p.dimension.id !== 'minecraft:overworld') continue;
+    for (let i = list.length - 1; i >= 0; i--) { const e = list[i]; if (Math.hypot(e.x - p.location.x, e.z - p.location.z) < 80 && buildPending(p, e)) { list.splice(i, 1); changed = true; } }
+  }
+  if (changed) setPending(list);
+}, 40);
+// A Cartographer, sneaked at: Lair Maps for emeralds and a compass.
+world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+  const t = ev.target; if (t?.typeId !== 'minecraft:villager_v2' || !ev.player.isSneaking) return;
+  let v = -1; try { v = t.getComponent('minecraft:variant')?.value ?? -1; } catch { return; } if (v !== 6) return;
+  ev.cancel = true; const p = ev.player; system.run(() => mapShop(p));
+});
+function mapShop(p) {
+  const f = new ActionFormData().title('Hero Lair Maps').body(`A map to a hero's lair: §a${MAP_PRICE.emeralds} emeralds and a compass§r each.\n§7Use it to set its course; the lair is found where it leads.`);
+  for (const L of LAIRS) f.button(`${L.name}\n§8${L.boss}`);
+  f.show(p).then((r) => { if (!r.canceled && r.selection != null) buyMap(p, LAIRS[r.selection].hero); }).catch(() => {});
+}
+export function buyMap(p, hero) {
+  const c = inv(p); if (!c) return false; const count = (t) => { let n = 0; for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === t) n += c.getItem(i).amount; return n; };
+  if (count('minecraft:emerald') < MAP_PRICE.emeralds || count('minecraft:compass') < MAP_PRICE.compass) { say(p, `§cA Lair Map costs ${MAP_PRICE.emeralds} emeralds and a compass`); return false; }
+  const take = (t, n) => { for (let i = 0; i < c.size && n > 0; i++) { const it = c.getItem(i); if (it?.typeId !== t) continue; const k = Math.min(n, it.amount); n -= k; if (k === it.amount) c.setItem(i, undefined); else { it.amount -= k; c.setItem(i, it); } } };
+  take('minecraft:emerald', MAP_PRICE.emeralds); take('minecraft:compass', MAP_PRICE.compass);
+  const left = c.addItem(makeMap(hero)); if (left) p.dimension.spawnItem(left, p.location);
+  say(p, `§aBought: a map to the ${lairOf(hero).name}`); sound(p, 'random.orb'); return true;
+}
+
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
+  if (p?.typeId !== 'minecraft:player') return;
+  if (it?.typeId === GAUNTLET) useGauntlet(p, held(p) ?? it);
+  else if (it?.typeId === LAIR_MAP) useMap(p, held(p) ?? it);
+});

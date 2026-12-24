@@ -17,6 +17,8 @@ export const system = {
   currentTick: 0, intervals: [],
   run(f) { f(); },
   /** A step a tick away runs at once (as the next tick would); a longer delay waits for the ticks. */
+  /** Startup: custom block components registered here (blockComponents: name → component). */
+  beforeEvents: { startup: { subscribe(f) { f({ blockComponentRegistry: { registerCustomComponent: (n, c) => { system.blockComponents[n] = c; } }, itemComponentRegistry: { registerCustomComponent: () => {} } }); } } }, blockComponents: {},
   timeouts: [], runTimeout(f, t = 1) { if (t <= 1) f(); else this.timeouts.push({ at: this.currentTick + t, f }); },
   runInterval(f, t) { this.intervals.push({ f, t }); return this.intervals.length; },
   clearRun(id) { const iv = this.intervals[id - 1]; if (iv) iv.f = () => {}; },
@@ -78,6 +80,8 @@ export class Thing {
   getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : n === 'minecraft:rideable' && /seat/.test(this.typeId) ? this.rideable : undefined; }
   remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }
   teleport(at) { this.location = { ...at }; }
+  /** Events it was sent (a spawn event, a variant). */
+  triggerEvent(e) { (this.events ??= []).push(e); }
   /** Riders (a seat): its rideable component. */
   get rideable() { return (this._ride ??= { riders: [], addRider: (r) => { this._ride.riders.push(r); return true; }, getRiders: () => this._ride.riders }); }
   /** Killed: gone, and its `loot` (items) dropped where it was. */
@@ -95,7 +99,7 @@ export class ItemStack {
   constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this.lore = []; this.dp = new Map(); this.ench = []; this.dur = { damage: 0, maxDurability: 500 }; }
   getComponent(name) {
     if (name === 'minecraft:durability') return this.dur;
-    if (name === 'minecraft:dyeable') return this.typeId.startsWith('minecraft:leather_') ? { color: this.color } : undefined;
+    if (name === 'minecraft:dyeable') { const it = this; return this.typeId.startsWith('minecraft:leather_') ? { get color() { return it.color; }, set color(c) { it.color = c; } } : undefined; }
     if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e) };
     return undefined;
   }
@@ -185,7 +189,7 @@ export class Player {
     if (name === 'minecraft:health') return { currentValue: this.hp ?? 20, effectiveMax: 20, setCurrentValue: (v) => { this.hp = v; } };
     return undefined;
   }
-  getGameMode() { return this.mode; }
+  getGameMode() { return this.mode; } setGameMode(m) { this.mode = m; }
   sendMessage(m) { (this.messages ??= []).push(m); } playMusic(id, o) { this.music = id; } stopMusic() { this.music = undefined; }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { if (v === undefined) this.dp.delete(k); else this.dp.set(k, v); }
   addLevels(n) { this.level += n; this.xp = undefined; return this.level; }
@@ -204,7 +208,8 @@ export class Player {
     }
     return out.sort((a, b) => a.distance - b.distance);
   }
-  getBlockFromViewDirection() { return undefined; }
+  /** What's looked at: `lookAt` (a block spot) if a test set one. */
+  getBlockFromViewDirection() { return this.lookAt ? { block: this.dimension.getBlock(this.lookAt) } : undefined; }
   applyDamage(n, o = {}) { this.damage = (this.damage ?? 0) + n; (this.hitBy ??= []).push(o.damagingEntity); return true; }
   removeEffect(t) { this.effects.delete(t); }
   runCommand(c) { (this.commands ??= []).push(c); return { successCount: 1 }; }

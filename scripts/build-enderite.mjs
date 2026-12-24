@@ -10,12 +10,13 @@ import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, 
 
 const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
-for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
-for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations']) rmSync(join(RP, d), { recursive: true, force: true });
+for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
+for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [2, 1, 1]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 0, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
+  ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
   ['2.1.1', 'smoother flight (eased, slow falling while hovering), left and right the right way round'],
   ['2.1.0', 'seven more heroes: Thor (Uru, a Nether ore, and Mjölnir), Spider-Man, Hulk, Ant-Man, Doctor Strange (the Cloak, Sling Ring and Eye of Agamotto), Ghost Rider and Aquaman'],
   ['2.0.0', 'Superheroes: Doctor Doom, Black Panther (Vibranium, now dark), Wolverine (Adamantium, a new ore) and Iron Man (Hyperforged Steel) suits with their powers; Captain America\'s Shield for a red, white and blue leather suit'],
@@ -300,6 +301,10 @@ for (const dir of [BP, RP]) {
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = small.get(x >> 2, y >> 2); big.set(x, y, c[3] ? c : [24, 30, 28, 255]); }
   writeFileSync(join(dir, 'pack_icon.png'), png(big));
 }
+// ---------- 3.0.0: the lairs, their bosses and goons, Thanos's things ----------
+const D = await import('../web/apps/minecraft/addons/enderite/BP/scripts/data.js');
+const { buildLairs } = await import('./enderite-lairs.mjs');
+const LAIR = buildLairs({ BP, RP, json, write, saveBlock, saveItem, item, ART, NS, id, LAIRS: D.LAIRS, LAIR_RARITY: D.LAIR_RARITY, STONES: D.STONES, stoneId: D.stoneId, BOSS: D.BOSS, GOON: D.GOON, GAUNTLET: D.GAUNTLET, LAIR_MAP: D.LAIR_MAP, TITAN_INGOT: D.TITAN_INGOT, lairBlock: D.lairBlock, suitDrop: D.suitDrop });
 json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: itemTex });
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });
 // The ore's two layers: the stone cube, and the flecks a hair outside it (no flicker between the two).
@@ -311,7 +316,7 @@ json(join(RP, 'models', 'blocks', 'enderite_ore.geo.json'), { format_version: '1
     { origin: [-8, 0, -8], size: [16, 16, 16], inflate: 0.02, uv: face('flecks') },
   ] }],
 }] });
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries(BLOCKS.map((b) => [b.full, { sound: b.sound }])) });
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries(BLOCKS.map((b) => [b.full, { sound: b.sound }])), ...Object.fromEntries(LAIR.blocks.map((b) => [b, { sound: /lamp/.test(b) ? 'glass' : /plating/.test(b) ? 'metal' : 'stone' }])) });
 
 // ---------- armor attachables (how it looks worn) ----------
 const GEO = { helmet: ['geometry.humanoid.armor.helmet', 'helmet_layer_visible', 1], chestplate: ['geometry.humanoid.armor.chestplate', 'chest_layer_visible', 1], leggings: ['geometry.humanoid.armor.leggings', 'leg_layer_visible', 2], boots: ['geometry.humanoid.armor.boots', 'boot_layer_visible', 1] };
@@ -405,8 +410,8 @@ json(join(RP, 'ui', 'hud_screen.json'), {
 // ---------- language, and what's in the add-on ----------
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Superheroes`, ...BLOCKS.map((b) => `tile.${b.full}.name=${b.name}`)].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Superheroes`, ...BLOCKS.map((b) => `tile.${b.full}.name=${b.name}`), ...LAIR.lang].join('\n') + '\n');
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Superheroes', file: 'Superheroes.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: BLOCKS.map((b) => b.full), recipes, stats: Object.fromEntries(TIERS.map((t) => [t.id, statsOf(t)])), files });
+json(join(ROOT, 'files.json'), { name: 'Superheroes', file: 'Superheroes.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: [...BLOCKS.map((b) => b.full), ...LAIR.blocks], recipes, stats: Object.fromEntries(TIERS.map((t) => [t.id, statsOf(t)])), files });
 console.log(`enderite: ${items.length} items, ${BLOCKS.length} blocks, ${recipes.length} recipes, ${files.length} files`);

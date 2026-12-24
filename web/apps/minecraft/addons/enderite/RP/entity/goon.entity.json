@@ -1,0 +1,58 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enderite:goon",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "enable_attachables": true,
+      "textures": {
+        "v0": "textures/entity/heroes/doom_goon",
+        "v1": "textures/entity/heroes/vibranium_goon",
+        "v2": "textures/entity/heroes/adamantium_goon",
+        "v3": "textures/entity/heroes/hyperforged_goon",
+        "v4": "textures/entity/heroes/captain_goon",
+        "v5": "textures/entity/heroes/uru_goon",
+        "v6": "textures/entity/heroes/spider_goon",
+        "v7": "textures/entity/heroes/pym_goon",
+        "v8": "textures/entity/heroes/mystic_goon",
+        "v9": "textures/entity/heroes/hellfire_goon",
+        "v10": "textures/entity/heroes/atlantean_goon",
+        "v11": "textures/entity/heroes/hulk_goon",
+        "v12": "textures/entity/heroes/titan_goon"
+      },
+      "geometry": {
+        "default": "geometry.zombie"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed) * 57.3;"
+        ],
+        "animate": [
+          "look_at_target",
+          "move",
+          "bob",
+          "zombie_arms",
+          {
+            "attack": "v.attack_time > 0.0"
+          }
+        ]
+      },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.humanoid.move",
+        "bob": "animation.humanoid.bob",
+        "attack": "animation.humanoid.attack.rotations",
+        "zombie_arms": "animation.zombie.attack_bare_hand"
+      },
+      "render_controllers": [
+        "controller.render.enderite.heroes"
+      ],
+      "spawn_egg": {
+        "base_color": "#3a3a3a",
+        "overlay_color": "#aa2222"
+      }
+    }
+  }
+}

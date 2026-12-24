@@ -26,5 +26,161 @@
   },
   "enderite:hyperforged_steel_block": {
     "sound": "netherite"
+  },
+  "enderite:doom_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:doom_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:doom_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:doom_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:vibranium_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:vibranium_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:vibranium_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:vibranium_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:adamantium_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:adamantium_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:adamantium_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:adamantium_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:hyperforged_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:hyperforged_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:hyperforged_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:hyperforged_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:captain_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:captain_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:captain_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:captain_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:uru_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:uru_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:uru_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:uru_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:spider_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:spider_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:spider_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:spider_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:pym_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:pym_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:pym_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:pym_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:mystic_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:mystic_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:mystic_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:mystic_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:hellfire_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:hellfire_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:hellfire_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:hellfire_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:atlantean_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:atlantean_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:atlantean_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:atlantean_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:hulk_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:hulk_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:hulk_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:hulk_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:titan_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:titan_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:titan_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:titan_lair_core": {
+    "sound": "stone"
   }
 }

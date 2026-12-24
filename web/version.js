@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.80', date: '2026-12-24', notes: 'Vanilla Plus 1.3.0: quick stack, an Experience Bank (and bottles o\' enchanting filled from it), Chunk Loaders that light up their chunk\'s border, a crop Sickle, and the Spider King boss, summoned by a rune of diamond blocks, redstone and string woken with a cobweb, who drops the Spawner Pickaxe.' },
   { v: '4.79', date: '2026-12-24', notes: 'Vanilla Plus 1.2.0: full-bright, switched on and off with a Full-Bright Lens (glowstone and gold nuggets), remembered, and never flickering.' },
   { v: '4.78', date: '2026-12-24', notes: 'Vanilla Plus 1.1.0: backpacks open from your hand, anywhere, as a menu (take out, put in, or everything but your hotbar), everything inside kept whole; and a Large Backpack with 54 slots.' },
   { v: '4.77', date: '2026-12-24', notes: 'Minecraft → Behavior Packs: a third add-on, Vanilla Plus: a vein miner, replanting and right-click harvest, tool swap, a building wand, hammers and excavators, a magnet ring, a death chest with a marker, backpacks, waystones, elevators, a coordinates line with a compass, armor stand swaps, an animal feeder and a mob net.' },

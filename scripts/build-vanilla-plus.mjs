@@ -5,16 +5,16 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, id, BIG_TOOLS, WAND, MAGNET, LENS, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { NS, id, BIG_TOOLS, WAND, MAGNET, LENS, XP_BANK, CHUNK_LOADER, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/vanilla-plus/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 3, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const HISTORY = [['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -81,6 +81,17 @@ saveItem(MAGNET, ART.icon(ART.SHAPES.ring, { m: R({ h: 0, s: 0.7, l: 0.45 }), a:
 saveItem(BACKPACK, ART.icon(SH.backpack, { m: R({ h: 28, s: 0.5, l: 0.4 }), t: R({ h: 25, s: 0.4, l: 0.25 }), a: R({ h: 44, s: 0.7, l: 0.55 }) }));
 saveItem(LARGE_BACKPACK, ART.icon(SH.backpack, { m: R({ h: 150, s: 0.35, l: 0.32 }), t: R({ h: 28, s: 0.45, l: 0.28 }), a: R({ h: 44, s: 0.75, l: 0.58 }) }));
 saveItem(LENS, ART.icon(ART.SHAPES.amulet, { m: R({ h: 40, s: 0.65, l: 0.5 }), t: R({ h: 35, s: 0.5, l: 0.35 }), a: R({ h: 52, s: 0.95, l: 0.75 }) }));
+SH.sickle = [
+  '................', '.....mmmmm......', '...mmMMmmmmm....', '..mMm.....mmm...', '..mm.......mmm..', '.mm.........mm..',
+  '.m..........hm..', '...........hh...', '..........hhh...', '.........hhh....', '........hhh.....', '.......hhh......',
+  '......ahh.......', '.....aaa........', '......a.........', '................'];
+SH.cage = [
+  '................', '..tttttttttttt..', '..tmmtmmtmmtmt..', '..tm.t..t..tmt..', '..tt.t..t..ttt..', '..tm.t.aa.ttmt..',
+  '..tm.taaaatmmt..', '..tt.taaaattt...', '..tm.t.aa.tmmt..', '..tm.t..t..tmt..', '..tt.t..t..ttt..', '..tmmtmmtmmtmt..',
+  '..tttttttttttt..', '................', '................', '................'];
+saveItem(SICKLE, ART.icon(SH.sickle, { ...MET.iron, h: wood }));
+saveItem(SPAWNER_PICKAXE, ART.icon(ART.SHAPES.pickaxe, { m: R({ h: 270, s: 0.45, l: 0.45 }), a: R({ h: 0, s: 0.8, l: 0.45 }), t: R({ h: 270, s: 0.3, l: 0.25 }), h: ART.HANDLES.string }));
+saveItem(CAPTURED_SPAWNER, ART.icon(SH.cage, { t: R({ h: 215, s: 0.12, l: 0.3 }), m: R({ h: 215, s: 0.1, l: 0.18, spread: 0.5 }), a: R({ h: 18, s: 0.95, l: 0.55 }) }));
 saveItem(NET, ART.icon(SH.net, { t: R({ h: 30, s: 0.25, l: 0.55 }), s: ART.HANDLES.string, h: wood }));
 
 // Blocks: a waystone (stone bricks carved with a glowing glyph), an elevator (wool, arrows up and down), a feeder (a
@@ -103,6 +114,20 @@ saveBlock('elevator', blockArt((x, y) => {
 const plank = R({ h: 32, s: 0.42, l: 0.42 }); const hay = R({ h: 48, s: 0.7, l: 0.55 });
 saveBlock('feeder_side', blockArt((x, y) => (y < 3 ? hay[Math.round(3 + hashN(x, y, 4) * 2)] : y % 4 === 3 ? plank[1] : x === 0 || x === 15 ? plank[2] : plank[Math.round(3 + hashN(x, y, 5))])));
 saveBlock('feeder_top', blockArt((x, y) => (x <= 1 || y <= 1 || x >= 14 || y >= 14 ? plank[x <= 1 || y <= 1 ? 4 : 2] : hay[Math.round(2.5 + hashN(x, y, 6) * 2.5)])));
+// The experience bank: gold-trimmed with an experience orb; the chunk loader: obsidian with an ender eye.
+const gold = R({ h: 44, s: 0.75, l: 0.52 }); const emer = R({ h: 105, s: 0.75, l: 0.5 });
+saveBlock('xp_bank_side', blockArt((x, y) => {
+  if (x <= 1 || x >= 14 || y <= 1 || y >= 14) return gold[x <= 1 || y <= 1 ? 4 : 2];
+  const d = Math.hypot(x - 7.5, y - 7.5); if (d < 3.6) return emer[d < 1.6 ? 5 : d < 2.6 ? 4 : 3];
+  return R({ h: 140, s: 0.2, l: 0.2 })[Math.round(2 + hashN(x, y, 8))];
+}));
+saveBlock('xp_bank_top', blockArt((x, y) => (x <= 1 || y <= 1 || x >= 14 || y >= 14 ? gold[3] : (x + y) % 4 === 0 ? emer[4] : gold[2])));
+const obs = R({ h: 270, s: 0.35, l: 0.12, spread: 0.6 }); const eye = R({ h: 150, s: 0.6, l: 0.5 });
+saveBlock('chunk_loader', blockArt((x, y) => {
+  const d = Math.hypot(x - 7.5, y - 7.5); if (d < 2.2) return eye[d < 1 ? 1 : 4];
+  if (d < 3.4) return eye[2];
+  return obs[Math.round(2 + hashN(x, y, 9) * 2)];
+}));
 // The backpack as set down: leather, a flap and buckle (its own small model).
 { const L = R({ h: 28, s: 0.5, l: 0.4 }); const T = R({ h: 25, s: 0.4, l: 0.25 }); const G = R({ h: 44, s: 0.7, l: 0.55 });
   const c = ART.canvas(32, 32);
@@ -130,8 +155,10 @@ const block = (full, name, faces, extra = {}) => {
 };
 block(WAYSTONE, 'Waystone', { '*': 'waystone_side', up: 'waystone_top', down: 'waystone_top' }, { seconds: 3, resist: 1200, light: 6, map: '#6e6a7a' });
 block(ELEVATOR, 'Elevator', { '*': 'elevator' }, { seconds: 0.8, tag: 'minecraft:is_shears_item_destructible', map: '#dcdcdc' });
+block(XP_BANK, 'Experience Bank', { '*': 'xp_bank_side', up: 'xp_bank_top', down: 'xp_bank_top' }, { seconds: 3, resist: 1200, light: 5, map: '#3a8a3a' });
+block(CHUNK_LOADER, 'Chunk Loader', { '*': 'chunk_loader' }, { seconds: 8, resist: 1200, light: 7, map: '#1e1030' });
 block(FEEDER, 'Animal Feeder', { '*': 'feeder_side', up: 'feeder_top', down: 'feeder_side' }, { seconds: 1.5, tag: 'minecraft:is_axe_item_destructible', map: '#a07a40' });
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', [WAYSTONE]: { sound: 'stone' }, [ELEVATOR]: { sound: 'cloth' }, [FEEDER]: { sound: 'wood' } });
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', [XP_BANK]: { sound: 'metal' }, [CHUNK_LOADER]: { sound: 'stone' }, [WAYSTONE]: { sound: 'stone' }, [ELEVATOR]: { sound: 'cloth' }, [FEEDER]: { sound: 'wood' } });
 
 // ---------- the backpack's hidden container (the script loads it while its menu is open, and saves it away) ----------
 json(join(BP, 'entities', 'backpack.json'), { format_version: '1.21.60', 'minecraft:entity': {
@@ -155,6 +182,43 @@ json(join(RP, 'models', 'entity', 'backpack.geo.json'), { format_version: '1.12.
   description: { identifier: `geometry.${NS}.backpack`, texture_width: 32, texture_height: 32, visible_bounds_width: 1, visible_bounds_height: 1, visible_bounds_offset: [0, 0.5, 0] },
   bones: [{ name: 'none', pivot: [0, 0, 0] }],
 }] });
+
+// ---------- the Spider King: a giant spider of a boss (the game's own spider model and animations, its cave
+// spider's coat), its health on a boss bar; the script gives him his brood, his webs, his poison and his drops ----------
+json(join(BP, 'entities', 'spider_king.json'), { format_version: '1.21.60', 'minecraft:entity': {
+  description: { identifier: SPIDER_KING, is_spawnable: false, is_summonable: true, is_experimental: false, runtime_identifier: 'minecraft:spider' },
+  components: {
+    'minecraft:type_family': { family: ['spider', 'arthropod', 'monster', 'mob', 'boss'] },
+    'minecraft:health': { value: 300, max: 300 },
+    'minecraft:attack': { damage: 9 },
+    'minecraft:scale': { value: 2.6 },
+    'minecraft:collision_box': { width: 3.4, height: 2.2 },
+    'minecraft:boss': { should_darken_sky: false, hud_range: 55, name: 'Spider King' },
+    'minecraft:experience_reward': { on_death: '120' },
+    'minecraft:knockback_resistance': { value: 0.8 },
+    'minecraft:fire_immune': true,
+    'minecraft:persistent': {},
+    'minecraft:nameable': {},
+    'minecraft:physics': {}, 'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: true },
+    'minecraft:movement': { value: 0.33 }, 'minecraft:movement.basic': {}, 'minecraft:jump.static': {},
+    'minecraft:navigation.climb': { can_path_over_water: true }, 'minecraft:can_climb': {},
+    'minecraft:breathable': { total_supply: 15, suffocate_time: 0 },
+    'minecraft:block_movement_slowdown_immunity': { block_name: 'minecraft:web' },
+    'minecraft:behavior.float': { priority: 0 },
+    'minecraft:behavior.melee_attack': { priority: 2, speed_multiplier: 1.2, track_target: true },
+    'minecraft:behavior.hurt_by_target': { priority: 1 },
+    'minecraft:behavior.nearest_attackable_target': { priority: 2, must_see: false, within_radius: 32, entity_types: [{ filters: { test: 'is_family', subject: 'other', value: 'player' }, max_dist: 32 }] },
+    'minecraft:behavior.random_stroll': { priority: 6, speed_multiplier: 0.8 },
+    'minecraft:behavior.look_at_player': { priority: 7, look_distance: 16 },
+    'minecraft:behavior.random_look_around': { priority: 7 },
+  },
+} });
+json(join(RP, 'entity', 'spider_king.entity.json'), { format_version: '1.8.0', 'minecraft:client_entity': { description: {
+  identifier: SPIDER_KING, materials: { default: 'spider', invisible: 'spider_invisible' }, textures: { default: 'textures/entity/spider/cave_spider' },
+  geometry: { default: 'geometry.spider.v1.8' }, scripts: { scale: '2.6' },
+  animations: { default_leg_pose: 'animation.spider.default_leg_pose', look_at_target: 'animation.spider.look_at_target', walk: 'animation.spider.walk' },
+  animation_controllers: [{ move: 'controller.animation.spider.move' }], render_controllers: ['controller.render.spider'],
+} } });
 
 // ---------- items ----------
 const items = []; const names = {};
@@ -181,6 +245,9 @@ item(MAGNET, 'Magnet Ring', { 'minecraft:max_stack_size': 1, 'minecraft:allow_of
 item(BACKPACK, 'Backpack', { 'minecraft:max_stack_size': 1 });
 item(LARGE_BACKPACK, 'Large Backpack', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'uncommon' });
 item(NET, 'Mob Net', { 'minecraft:max_stack_size': 1 });
+item(SICKLE, 'Sickle', { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:durability': { max_durability: 500 }, 'minecraft:damage': { value: 3 }, 'minecraft:enchantable': { slot: 'hoe', value: 14 }, 'minecraft:repairable': { repair_items: [{ items: ['minecraft:iron_ingot'], repair_amount: 125 }] } });
+item(SPAWNER_PICKAXE, 'Spawner Pickaxe', { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:glint': true, 'minecraft:durability': { max_durability: 16 }, 'minecraft:damage': { value: 4 }, 'minecraft:digger': { use_efficiency: false, destroy_speeds: [{ block: 'minecraft:mob_spawner', speed: 30 }, { block: { tags: "q.any_tag('minecraft:is_pickaxe_item_destructible')" }, speed: 6 }] }, 'minecraft:tags': { tags: ['minecraft:is_pickaxe', 'minecraft:is_tool', 'minecraft:diamond_tier'] } });
+item(CAPTURED_SPAWNER, 'Captured Spawner', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'rare' });
 item(LENS, 'Full-Bright Lens', { 'minecraft:max_stack_size': 1, 'minecraft:glint': true, 'minecraft:rarity': 'uncommon' });
 
 // ---------- recipes ----------
@@ -196,6 +263,9 @@ shaped('magnet_ring', [' I ', 'RLR', ' I '], { I: 'minecraft:iron_ingot', R: 'mi
 shaped('backpack', ['LSL', 'LCL', 'LLL'], { L: 'minecraft:leather', S: 'minecraft:string', C: 'minecraft:chest' }, BACKPACK);
 shaped('large_backpack', ['LGL', 'GBG', 'LGL'], { L: 'minecraft:leather', G: 'minecraft:gold_ingot', B: 'minecraft:chest' }, LARGE_BACKPACK);
 shaped('full_bright_lens', [' G ', 'GLG', ' G '], { G: 'minecraft:gold_nugget', L: 'minecraft:glowstone' }, LENS);
+shaped('sickle', ['II ', '  I', ' S '], { I: 'minecraft:iron_ingot', S: 'minecraft:stick' }, SICKLE);
+shaped('experience_bank', ['GEG', 'ETE', 'OOO'], { G: 'minecraft:gold_ingot', E: 'minecraft:emerald', T: 'minecraft:enchanting_table', O: 'minecraft:obsidian' }, XP_BANK);
+shaped('chunk_loader', ['OEO', 'EDE', 'OEO'], { O: 'minecraft:obsidian', E: 'minecraft:ender_eye', D: 'minecraft:diamond_block' }, CHUNK_LOADER);
 shaped('mob_net', ['SSS', 'SSS', ' T '], { S: 'minecraft:string', T: 'minecraft:stick' }, NET);
 shaped('waystone', ['SES', 'SAS', 'SSS'], { S: 'minecraft:stone_bricks', E: 'minecraft:ender_eye', A: 'minecraft:lapis_block' }, WAYSTONE);
 shaped('elevator', ['WWW', 'WPW', 'WWW'], { W: 'minecraft:white_wool', P: 'minecraft:ender_pearl' }, ELEVATOR);
@@ -206,7 +276,7 @@ json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, textur
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Vanilla Plus`, ...blocks.map(([b, n]) => `tile.${b}.name=${n}`), `entity.${BACKPACK_ENTITY}.name=Backpack`].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Vanilla Plus`, ...blocks.map(([b, n]) => `tile.${b}.name=${n}`), `entity.${BACKPACK_ENTITY}.name=Backpack`, `entity.${SPIDER_KING}.name=Spider King`].join('\n') + '\n');
 for (const dir of [BP, RP]) {
   const small = ART.icon(ART.SHAPES.hammer, { ...MET.diamond, h: wood }); const big = ART.canvas(64);
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = small.get(x >> 2, y >> 2); big.set(x, y, c[3] ? c : [34, 40, 46, 255]); }

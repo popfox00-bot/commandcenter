@@ -1,0 +1,49 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vplus:spawner_pickaxe",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vplus_spawner_pickaxe",
+      "minecraft:display_name": {
+        "value": "Spawner Pickaxe"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:rarity": "epic",
+      "minecraft:glint": true,
+      "minecraft:durability": {
+        "max_durability": 16
+      },
+      "minecraft:damage": {
+        "value": 4
+      },
+      "minecraft:digger": {
+        "use_efficiency": false,
+        "destroy_speeds": [
+          {
+            "block": "minecraft:mob_spawner",
+            "speed": 30
+          },
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_pickaxe_item_destructible')"
+            },
+            "speed": 6
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_pickaxe",
+          "minecraft:is_tool",
+          "minecraft:diamond_tier"
+        ]
+      }
+    }
+  }
+}

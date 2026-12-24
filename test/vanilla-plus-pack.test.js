@@ -16,12 +16,12 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.2\.0$/); assert.match(bp.header.description, /Changes: 1\.2\.0: .*1\.1\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.3\.0$/); assert.match(bp.header.description, /Changes: 1\.3\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
   for (const it of info.items) assert.ok(tex[read(`BP/items/${it.split(':')[1]}.json`)['minecraft:item'].components['minecraft:icon']], it);
-  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE].sort());
+  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE, XP_BANK, CHUNK_LOADER].sort());
   const bag = read('BP/entities/backpack.json')['minecraft:entity'].components;
   assert.deepEqual(bag['minecraft:inventory'], { inventory_size: 54, container_type: 'container' }); assert.equal(bag['minecraft:physics'], undefined, 'it stays put'); assert.equal(bag['minecraft:damage_sensor'].triggers[0].deals_damage, 'no');
   assert.deepEqual(read('BP/recipes/iron_hammer.json')['minecraft:recipe_shaped'].pattern, ['BBB', ' S ', ' S ']);
@@ -237,4 +237,85 @@ test('full-bright: the lens switches it on (night vision kept up, never running 
   system.tick(20); assert.equal(p.getEffect('night_vision').duration, 400);
   p.effects.set('night_vision', { duration: 250, amplifier: 0 }); system.tick(20); assert.equal(p.getEffect('night_vision').duration, 400, 'topped up before it flickers');
   world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); assert.equal(p.getEffect('night_vision'), undefined); system.tick(20); assert.equal(p.getEffect('night_vision'), undefined);
+});
+
+// ---------- 1.3.0 ----------
+import { XP_BANK, CHUNK_LOADER, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, RUNE, RUNE_KEY } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { xpForLevel, levelForXp, chunkOf, chunkOutline, runeAt } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js';
+
+test('1.3.0 reckoning: the experience curve, a chunk and its outline, the Spider King\'s rune', () => {
+  assert.deepEqual([xpForLevel(0), xpForLevel(16), xpForLevel(17), xpForLevel(30), xpForLevel(32)], [0, 352, 394, 1395, 1628]);
+  assert.deepEqual([levelForXp(1395), levelForXp(1394), levelForXp(10)], [30, 29, 1]);
+  assert.deepEqual(chunkOf(-1, 17), { x0: -16, z0: 16, x1: -1, z1: 31 });
+  const pts = chunkOutline(chunkOf(5, 5), [64, 68]); assert.ok(pts.every((q) => q.x === 0 || q.x === 16 || q.z === 0 || q.z === 16), 'on the border');
+  const laid = new Map(); const c = { x: 10, y: 64, z: 10 };
+  RUNE.forEach((row, r) => [...row].forEach((k, col) => { if (k !== '.') laid.set(`${c.x + col - 2},64,${c.z + r - 2}`, RUNE_KEY[k]); }));
+  const at = (x, y, z) => laid.get(`${x},${y},${z}`) ?? 'minecraft:air';
+  assert.deepEqual([runeAt(c, at).ok, runeAt(c, at).blocks.length], [true, 17]);
+  laid.set('8,64,8', 'minecraft:gold_block'); assert.equal(runeAt(c, at).ok, false, 'a gold block for a diamond one won\'t do');
+});
+
+test('quick stack: sneak-use a chest with an empty hand and what you carry of its kinds goes in (not your hotbar)', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); dim.setBlock(1, 64, 0, 'minecraft:chest');
+  const box = dim.getBlock({ x: 1, y: 64, z: 0 }).getComponent('minecraft:inventory').container; box.setItem(0, new ItemStack('minecraft:cobblestone', 10)); box.setItem(1, new ItemStack('minecraft:iron_ingot', 3));
+  p.inv[12] = new ItemStack('minecraft:cobblestone', 20); p.inv[20] = new ItemStack('minecraft:iron_ingot', 5); p.inv[21] = new ItemStack('minecraft:dirt', 30); p.inv[3] = new ItemStack('minecraft:cobblestone', 64);
+  p.isSneaking = true; const ev = { player: p, block: dim.getBlock({ x: 1, y: 64, z: 0 }), itemStack: undefined, isFirstEvent: true, cancel: false };
+  world.beforeEvents.playerInteractWithBlock.fire(ev);
+  assert.equal(ev.cancel, true); assert.equal(box.getItem(0).amount, 30); assert.equal(box.getItem(1).amount, 8);
+  assert.deepEqual([p.inv[12], p.inv[20], p.inv[21]?.typeId, p.inv[3]?.amount], [undefined, undefined, 'minecraft:dirt', 64]); assert.match(p.bar.at(-1), /25 items put away/);
+});
+
+test('experience bank: put levels in, take them out (exactly, on the game\'s curve), fill empty bottles', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); dim.setBlock(0, 63, 1, XP_BANK); p.level = 30;
+  // (Each menu answered the moment it opens, as a person tapping would.)
+  const nextMenu = async (seen) => { while (forms.length <= seen) await wait(1); return forms.at(-1); };
+  const choose = async (i) => { const m = await nextMenu(forms.length - 1); m.answer = i; const seen = forms.length; return nextMenu(seen); };
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 63, z: 1 }), isFirstEvent: true, cancel: false });
+  assert.match(forms.at(-1).b, /You: level 30 \(1395 points\)/);
+  await choose(1); // 10 levels in
+  assert.equal(p.level, 20); assert.equal(p.getDynamicProperty(`${NS}:xp`), 1395 - xpForLevel(20));
+  await choose(2); assert.equal(p.level, 30); assert.equal(p.getDynamicProperty(`${NS}:xp`), 0); // 10 out
+  await choose(0); assert.equal(p.level, 0); assert.equal(p.getDynamicProperty(`${NS}:xp`), 1395); // all in
+  p.inv[5] = new ItemStack('minecraft:glass_bottle', 20);
+  await choose(4); // fill bottles
+  assert.equal(p.inv[5], undefined); assert.equal(p.bag.find((i) => i?.typeId === 'minecraft:experience_bottle')?.amount, 20); assert.equal(p.getDynamicProperty(`${NS}:xp`), 1395 - 200);
+  assert.match(p.bar.at(-1), /Filled 20 bottles/);
+  forms.at(-1).answer = null; await wait(30);
+});
+
+test('chunk loader: placed, its chunk becomes a ticking area and its border lights up for 5 seconds; broken, it\'s let go; ten at most', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); dim.setBlock(20, 64, -3, CHUNK_LOADER);
+  world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 20, y: 64, z: -3 }) });
+  assert.ok(dim.commands.some((c) => /^tickingarea add 16 -64 -16 31 319 -1 vplus_cl_/.test(c)), dim.commands.join('\n')); assert.match(p.bar.at(-1), /Chunk kept loaded: 16, -16 to 31, -1 \(1\/10\)/);
+  system.tick(10); const lit = (dim.particles ?? []).filter((q) => q.id === 'minecraft:endrod'); assert.ok(lit.length > 100);
+  assert.ok(lit.every((q) => q.at.x === 16 || q.at.x === 32 || q.at.z === -16 || q.at.z === 0));
+  const n0 = dim.particles.length; system.tick(110); const n1 = dim.particles.length; system.tick(20); assert.equal(dim.particles.length, n1, 'gone after 5 s'); assert.ok(n1 > n0);
+  dim.setBlock(20, 64, -3, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 20, y: 64, z: -3 }), brokenBlockPermutation: { type: { id: CHUNK_LOADER } } });
+  assert.ok(dim.commands.some((c) => /^tickingarea remove vplus_cl_/.test(c))); assert.deepEqual(JSON.parse(world.props.get(`${NS}:loaders`)), []);
+  world.props.set(`${NS}:loaders`, JSON.stringify(Array.from({ length: 10 }, (_, i) => `x${i}`))); dim.setBlock(100, 64, 100, CHUNK_LOADER);
+  world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 100, y: 64, z: 100 }) }); assert.match(p.bar.at(-1), /allows 10 loaded areas/);
+});
+
+test('the sickle reaps every ripe crop in the 5 × 5 and replants them; the Spider King rises from his rune, poisons, webs, and drops the Spawner Pickaxe, which lifts a spawner and sets it down elsewhere', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 65, z: 0 });
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) { dim.setBlock(x, 64, z, 'minecraft:wheat'); dim.states.set(`${x},64,${z}`, { growth: x === 2 ? 3 : 7 }); dim.spawnItem(new ItemStack('minecraft:wheat_seeds', 2), { x: x + 0.5, y: 64.2, z: z + 0.5 }); }
+  const sickle = new ItemStack(SICKLE); p.hand = sickle;
+  dim.setBlock(0, 64, 0, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }), brokenBlockPermutation: { type: { id: 'minecraft:wheat' }, getState: () => 7 }, itemStackBeforeBreak: sickle });
+  assert.equal(destroyed(dim), 19, 'the 24 round it, less the five unripe'); assert.equal(dim.typeAt(-2, 64, -2), 'minecraft:wheat'); assert.equal(sickle.dur.damage, 19);
+  // The Spider King.
+  world.players.length = 0; const ow = new Dimension('minecraft:overworld', 'minecraft:air'); const q = new Player(ow, { x: 3, y: 64, z: 3 });
+  const c = { x: 0, y: 64, z: 0 }; RUNE.forEach((row, r) => [...row].forEach((k, col) => { if (k !== '.' && k !== 'C') ow.setBlock(c.x + col - 2, 64, c.z + r - 2, RUNE_KEY[k]); }));
+  ow.setBlock(0, 64, 0, 'minecraft:web'); world.afterEvents.playerPlaceBlock.fire({ player: q, block: ow.getBlock(c) });
+  assert.equal(world.players.find((e) => e.typeId === SPIDER_KING), undefined, 'not yet: he wakes two seconds later'); assert.match(q.bar.at(-1), /Spider King wakes/);
+  system.tick(40);
+  const king = world.players.find((e) => e.typeId === SPIDER_KING); assert.ok(king); assert.equal(king.nameTag, 'Spider King'); assert.equal(ow.typeAt(-2, 64, -2), 'minecraft:air', 'the rune spent');
+  world.afterEvents.entityHitEntity.fire({ damagingEntity: king, hitEntity: q }); assert.equal(q.getEffect('poison').amplifier, 1);
+  while (system.currentTick % 240 !== 239) system.tick(1); system.tick(1); assert.equal(ow.typeAt(3, 64, 3), 'minecraft:web', 'webbed'); system.tick(100); assert.equal(ow.typeAt(3, 64, 3), 'minecraft:air', 'the web gone again'); assert.ok(ow.spawned.some((s) => s.type === 'minecraft:cave_spider'));
+  world.afterEvents.entityDie.fire({ deadEntity: king }); const pick = ow.items.find((i) => i.item.typeId === SPAWNER_PICKAXE); assert.ok(pick);
+  // The pickaxe lifts a spawner (its mob kept: it's saved whole) and sets it down.
+  ow.setBlock(10, 60, 10, 'minecraft:mob_spawner'); q.hand = new ItemStack(SPAWNER_PICKAXE);
+  const ev = { player: q, block: ow.getBlock({ x: 10, y: 60, z: 10 }), itemStack: q.hand, cancel: false }; world.beforeEvents.playerBreakBlock.fire(ev);
+  assert.equal(ev.cancel, true); assert.equal(ow.typeAt(10, 60, 10), 'minecraft:air'); const cage = q.bag.at(-1); assert.equal(cage.typeId, CAPTURED_SPAWNER);
+  q.hand = cage; world.beforeEvents.playerInteractWithBlock.fire({ player: q, block: ow.getBlock({ x: 30, y: 63, z: 30 }), blockFace: 'Up', itemStack: cage, isFirstEvent: true, cancel: false });
+  assert.equal(q.hand, undefined); assert.ok(!world.structureManager.get(cage.getDynamicProperty(`${NS}:spawner`)), 'placed and let go');
 });

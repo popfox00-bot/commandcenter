@@ -5,7 +5,7 @@
 const signal = () => { const hs = []; return { subscribe: (f) => { hs.push(f); return f; }, unsubscribe: () => {}, fire: (ev) => { for (const h of hs) h(ev); } }; };
 export const world = {
   afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal(), entityDie: signal(), playerSpawn: signal(), playerPlaceBlock: signal(), playerInteractWithBlock: signal() },
-  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal() },
+  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal(), playerBreakBlock: signal() },
   time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; },
   dims: new Map(), getDimension(idd) { return this.dims.get(idd); },
   props: new Map(), players: [],
@@ -14,10 +14,12 @@ export const world = {
 };
 export const system = {
   currentTick: 0, intervals: [],
-  run(f) { f(); }, runTimeout(f) { f(); },
+  run(f) { f(); },
+  /** A step a tick away runs at once (as the next tick would); a longer delay waits for the ticks. */
+  timeouts: [], runTimeout(f, t = 1) { if (t <= 1) f(); else this.timeouts.push({ at: this.currentTick + t, f }); },
   runInterval(f, t) { this.intervals.push({ f, t }); return this.intervals.length; },
   /** Advance n ticks, running intervals when due. */
-  tick(n = 1) { for (let i = 0; i < n; i++) { this.currentTick++; for (const iv of this.intervals) if (this.currentTick % iv.t === 0) iv.f(); } },
+  tick(n = 1) { for (let i = 0; i < n; i++) { this.currentTick++; for (const iv of this.intervals) if (this.currentTick % iv.t === 0) iv.f(); const due = this.timeouts.filter((d) => d.at <= this.currentTick); this.timeouts = this.timeouts.filter((d) => d.at > this.currentTick); for (const d of due) d.f(); } },
 };
 export const EquipmentSlot = { Mainhand: 'Mainhand', Offhand: 'Offhand', Head: 'Head', Chest: 'Chest', Legs: 'Legs', Feet: 'Feet' };
 export class EnchantmentType { constructor(idd) { this.id = idd; } }
@@ -71,7 +73,7 @@ export class ItemStack {
 
 /** A dimension: blocks by "x,y,z" (anything else is stone). */
 export class Dimension {
-  constructor(id = 'minecraft:overworld', fill = 'minecraft:stone') { this.id = id; this.fill = fill; this.blocks = new Map(); this.heightRange = { min: -64, max: 320 }; this.commands = []; this.items = []; world.dims.set(id, this); }
+  constructor(id = 'minecraft:overworld', fill = 'minecraft:stone') { this.id = id; this.fill = fill; this.blocks = new Map(); this.heightRange = { min: -64, max: 320 }; this.commands = []; this.items = []; this.states = new Map(); world.dims.set(id, this); }
   setBlock(x, y, z, typeId) { this.blocks.set(`${x},${y},${z}`, typeId); }
   typeAt(x, y, z) { return this.blocks.get(`${x},${y},${z}`) ?? this.fill; }
   getBlock(l) {
@@ -96,14 +98,18 @@ export class Dimension {
     d.remove = () => { d.removed = true; this.drops = (this.drops ?? []).filter((x) => x !== d); }; (this.drops ??= []).push(d); return d;
   }
   getBiome() { return { id: this.biome ?? 'minecraft:plains' }; }
-  getPlayers() { return world.players.filter((p) => p.dimension === this); }
+  getPlayers({ location, maxDistance = Infinity, closest } = {}) {
+    let out = world.players.filter((p) => p instanceof Player && p.dimension === this && (!location || Math.hypot(p.location.x - location.x, p.location.y - location.y, p.location.z - location.z) <= maxDistance));
+    if (location) out.sort((a, b) => Math.hypot(a.location.x - location.x, a.location.z - location.z) - Math.hypot(b.location.x - location.x, b.location.z - location.z));
+    return closest ? out.slice(0, closest) : out;
+  }
   spawnParticle(id, at) { (this.particles ??= []).push({ id, at }); }
   spawnEntity(type, at) { (this.spawned ??= []).push({ type, at }); const t = new Thing(this, type, at); world.players.push(t); return t; }
   playSound(id) { (this.sounds ??= []).push(id); }
   /** Creatures near a point (the stand-in's Players, a mob being one with another typeId). */
   getEntities({ location, maxDistance = Infinity, excludeTypes = [], type } = {}) {
-    return [...world.players, ...(this.drops ?? [])].filter((e) => e.dimension === this && !excludeTypes.includes(e.typeId) && (!type || e.typeId === type) && Math.hypot(e.location.x - location.x, e.location.y - location.y, e.location.z - location.z) <= maxDistance)
-      .sort((a, b) => Math.hypot(a.location.x - location.x, a.location.z - location.z) - Math.hypot(b.location.x - location.x, b.location.z - location.z));
+    return [...world.players, ...(this.drops ?? [])].filter((e) => e.dimension === this && !excludeTypes.includes(e.typeId) && (!type || e.typeId === type) && (!location || Math.hypot(e.location.x - location.x, e.location.y - location.y, e.location.z - location.z) <= maxDistance))
+      .sort((a, b) => (location ? Math.hypot(a.location.x - location.x, a.location.z - location.z) - Math.hypot(b.location.x - location.x, b.location.z - location.z) : 0));
   }
   getBlocks(vol, opts) {
     const inc = new Set(opts.includeTypes ?? []); const out = [];
@@ -119,6 +125,7 @@ export class Dimension {
   }
 }
 
+const xpCurve = (L) => (L <= 16 ? L * L + 6 * L : L <= 31 ? Math.round(2.5 * L * L - 40.5 * L + 360) : Math.round(4.5 * L * L - 162.5 * L + 2220));
 export class Player {
   constructor(dimension, location) {
     this.id = `p${Math.random()}`; this.typeId = 'minecraft:player'; this.isValid = true;
@@ -144,7 +151,11 @@ export class Player {
   }
   getGameMode() { return this.mode; }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { if (v === undefined) this.dp.delete(k); else this.dp.set(k, v); }
-  addLevels(n) { this.level += n; return this.level; }
+  addLevels(n) { this.level += n; this.xp = undefined; return this.level; }
+  // (Experience, on the game's curve.)
+  getTotalXp() { return this.xp ?? xpCurve(this.level); }
+  resetLevel() { this.level = 0; this.xp = 0; }
+  addExperience(n) { this.xp = this.getTotalXp() + n; let L = 0; while (xpCurve(L + 1) <= this.xp) L++; this.level = L; return this.xp; }
   /** Creatures along the look (within 1 block of the line), nearest first. */
   getEntitiesFromViewDirection({ maxDistance = 64 } = {}) {
     const f = this.getHeadLocation(); const d = this.view; const out = [];

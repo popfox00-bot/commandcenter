@@ -3231,7 +3231,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Machines** (pack 1.2.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
+- **Machines** (pack 1.3.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
   3D Printer takes Raw Material Filament (16 from a coal block in eight string) and an original (one of the item, kept
   whole in a hidden one-slot container high above the printer, so copies are exact), and with a Generator (iron and
   redstone blocks round a nether star, as TNT is laid out) against one of its six faces prints copies for filament by
@@ -3241,7 +3241,16 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   a hopper or chest under it), Quarry (its chunk from under it down, `nextDig`/`digOf`, into a chest against it) and Mob
   Farm Collector (monsters, optionally farm animals; drops into a chest, experience kept). 1.2.0: Power Cables are thin
   wires (a node and six arms shown by block states the script sets, `cableSides`) and link batteries to generators too
-  (`batteriesBy`); a Solar Panel charges only the battery it sits on. Never printed (`cantPrint`): gear
+  (`batteriesBy`); a Solar Panel charges only the battery it sits on. 1.3.0, the office: a Desk, a Chair (ridden through an invisible
+  `machines:seat` entity) and a Computer (a `minecraft:placement_filter` keeps it on desks; the chair and computer face
+  their placer through `minecraft:placement_direction`; the screen face is its own material instance) powered like the
+  machines. Its desktop (`computer.js`, the game's own forms with headers, labels and icon buttons; 16 app icons drawn in
+  code) holds a Wiki (every add-on's guide taken from these cards and the app's Minecraft Wiki pages, written into
+  `library.js` by the builder, with search), a Recipe Book (the game's 887 crafting recipes), eight games (`games.js`:
+  2048, Tic-Tac-Toe with a minimax opponent, Minesweeper, Blackjack, Hangman, Trivia, Higher or Lower, Rock Paper
+  Scissors; scores kept), Mail between the world's players, Notes, To-Do, a Calculator (its own parser, no eval),
+  Waypoints (distance, direction, a sparkle trail, Nether coordinates), a Machine Manager (start or stop quarries),
+  Music, Clock & World, a Timer, a Terminal and Settings (name, colour, a PIN lock; the first user owns it). Never printed (`cantPrint`): gear
   (anything with durability, by kind or component), enchanted things, nether stars, enchanted golden apples,
   enchanted books, beacons, the dragon egg, elytra, shulker boxes and bundles. Tested in `test/machines-pack.test.js`.
 - **One pack from several** (`web/apps/minecraft/addon-mix.js`, the first card on Behavior Packs): tick any of the

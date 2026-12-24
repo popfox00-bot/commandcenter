@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.2\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.3\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -181,4 +181,125 @@ test('cables carry a battery\'s power to a generator away from it; a cable\'s ar
   const block = read('BP/blocks/power_cable.json')['minecraft:block']; assert.deepEqual(Object.keys(block.description.states).sort(), Object.values(CABLE_ARMS).sort());
   assert.equal(block.components['minecraft:geometry'].bone_visibility.north, `q.block_state('${CABLE_ARMS.north}')`);
   const geo = read('RP/models/blocks/cable.geo.json')['minecraft:geometry'][0]; assert.deepEqual(geo.bones.map((b) => b.name).sort(), ['down', 'east', 'node', 'north', 'south', 'up', 'west']);
+});
+
+// ---------- 1.3.0: the office (desk, chair, computer) ----------
+import { DESK, CHAIR, COMPUTER, SEAT } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import * as Gm from '../web/apps/minecraft/addons/machines/BP/scripts/games.js';
+import { GUIDES, PAGES, RECIPES } from '../web/apps/minecraft/addons/machines/BP/scripts/library.js';
+const { APPS, terminal } = await import('../web/apps/minecraft/addons/machines/BP/scripts/computer.js'); // (after the stand-in is in place)
+
+test('the computer\'s games and tools: 2048, tic-tac-toe (hard never loses), minesweeper, blackjack, hangman, trivia, rock-paper-scissors, the calculator, bearings, the clock', () => {
+  const m = Gm.move2048([2, 2, 2, 2, 4, 0, 4, 0, 0, 0, 0, 0, 8, 8, 16, 0], 'left'); assert.deepEqual(m.board, [4, 4, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 16, 16, 0, 0]); assert.equal(m.gained, 32);
+  assert.equal(Gm.move2048([2, 4, 8, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'left').moved, false); assert.equal(Gm.canMove2048([2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]), false);
+  // Hard tic-tac-toe never loses, whatever X plays (every game tried).
+  const play = (b) => { const w = Gm.tttWinner(b); if (w) return w === 'X' ? 1 : 0; let lost = 0; for (let i = 0; i < 9; i++) if (!b[i]) { const n = [...b]; n[i] = 'X'; if (Gm.tttWinner(n)) { lost += Gm.tttWinner(n) === 'X' ? 1 : 0; continue; } n[Gm.tttMove(n, 'hard')] = 'O'; lost += play(n); } return lost; };
+  assert.equal(play(Array(9).fill(null)), 0, 'no game lost');
+  assert.equal(Gm.tttMove(['O', 'O', null, 'X', 'X', null, null, null, null], 'hard'), 2, 'takes the win');
+  const f = Gm.newField(6, 6, 5, 0, () => 0.99); assert.equal(f.cells.filter((c) => c.mine).length, 5); assert.ok(!f.cells[0].mine && !f.cells[1].mine && !f.cells[7].mine, 'none round the first square');
+  Gm.openCell(f, 0); assert.ok(f.cells.filter((c) => c.open).length > 1, 'an empty corner opens its neighbours');
+  for (let i = 0; i < 36; i++) if (!f.cells[i].mine) Gm.openCell(f, i); assert.equal(f.won, true);
+  assert.deepEqual([Gm.handValue([{ r: 'A' }, { r: 'K' }]), Gm.handValue([{ r: 'A' }, { r: 'A' }, { r: '9' }]), Gm.handValue([{ r: 'K' }, { r: 'Q' }, { r: '5' }])], [21, 21, 25]);
+  assert.equal(Gm.blackjackResult([{ r: 'A' }, { r: 'K' }], [{ r: '10' }, { r: '9' }]), 'blackjack'); assert.equal(Gm.blackjackResult([{ r: '10' }, { r: '8' }], [{ r: '10' }, { r: '8' }]), 'push');
+  assert.equal(Gm.newDeck(() => 0.3).length, 52); assert.ok(Gm.handValue(Gm.dealerPlays([{ r: '2' }, { r: '3' }], Gm.newDeck(() => 0.5))) >= 17);
+  assert.equal(Gm.hangmanMask('beacon', ['b', 'c']), 'B _ _ C _ _'); assert.ok(Gm.hangmanWon('ab', ['a', 'b'])); assert.ok(Gm.hangmanLost('ab', ['c', 'd', 'e', 'f', 'g', 'h', 'i']));
+  const round = Gm.triviaRound(10, () => 0.42); assert.equal(round.length, 10); assert.ok(round.every((q) => q.answers.length === 4 && q.right >= 0));
+  assert.deepEqual([Gm.rpsResult(0, 2), Gm.rpsResult(0, 1), Gm.rpsResult(1, 1)], ['win', 'lose', 'draw']); assert.equal(Gm.higherRight(50, 70, 'higher'), true);
+  assert.deepEqual([Gm.calculate('2+3*4'), Gm.calculate('(2+3)*4'), Gm.calculate('2^10'), Gm.calculate('-3+10%4'), Gm.calculate('sqrt(81)'), Gm.calculate('64*27')], [14, 20, 1024, -1, 9, 1728]);
+  assert.throws(() => Gm.calculate('1/0'), /divide by zero/); assert.throws(() => Gm.calculate('2+'), /ends too soon/); assert.throws(() => Gm.calculate('alert(1)'), /Don't know/);
+  assert.deepEqual(Gm.bearing({ x: 0, z: 0 }, { x: 0, z: -50 }), { dist: 50, dir: 'north' }); assert.equal(Gm.bearing({ x: 0, z: 0 }, { x: 30, z: 30 }).dir, 'south-east');
+  assert.deepEqual(Gm.netherSpot({ x: 800, y: 70, z: -160 }, true), { x: 100, y: 70, z: -20 });
+  assert.deepEqual([Gm.clockTime(0).text, Gm.clockTime(6000).text, Gm.clockTime(18000).text, Gm.clockTime(13000).canSleep], ['06:00', '12:00', '00:00', true]);
+});
+
+test('the office blocks: a desk, a chair and a computer that turn to face you, the computer only on a desk; a seat to ride; an icon for every app; the library holds every add-on\'s guide, the wiki pages and the recipes', () => {
+  const block = (n) => read(`BP/blocks/${n}.json`)['minecraft:block'];
+  assert.deepEqual(block('computer').components['minecraft:placement_filter'].conditions, [{ allowed_faces: ['up'], block_filter: [DESK] }]);
+  for (const n of ['chair', 'computer']) { const b = block(n); assert.deepEqual(b.description.traits['minecraft:placement_direction'].enabled_states, ['minecraft:cardinal_direction']); assert.equal(b.permutations.length, 4); }
+  assert.equal(block('computer').components['minecraft:material_instances'].screen.texture, 'machines_computer_screen');
+  assert.ok(read('RP/models/blocks/computer.geo.json')['minecraft:geometry'][0].bones[0].cubes.some((c) => c.uv.north.material_instance === 'screen'));
+  assert.equal(read('BP/entities/seat.json')['minecraft:entity'].components['minecraft:rideable'].family_types[0], 'player');
+  for (const [app] of APPS) assert.ok(existsSync(join(ROOT, `RP/textures/machines/apps/${app}.png`)), app);
+  const desk = read('BP/recipes/desk.json')['minecraft:recipe_shaped']; assert.deepEqual(desk.key.P, { tag: 'minecraft:planks' });
+  assert.deepEqual(GUIDES.map((g) => g.title), ['Ore Finder & Spawner Locator', 'Superheroes', 'Vanilla Plus', 'Structures', 'Machines']);
+  assert.ok(GUIDES.find((g) => g.title === 'Machines').howTo.some((t) => /Computer/.test(t)), 'the computer in its own guide');
+  assert.equal(PAGES.length, 18); assert.ok(PAGES.every((pg) => !JSON.stringify(pg).includes('§k')), 'no scrambling codes'); assert.deepEqual(RECIPES.torch[0], 4);
+});
+
+// (Menus answered as they open: each new one, in turn.)
+const answered = new Set();
+const next = async () => { const t0 = Date.now(); for (;;) { const f = forms.find((x) => !answered.has(x) && x.answer === undefined); if (f) { answered.add(f); return f; } if (Date.now() - t0 > 1200) throw new Error('no menu opened'); await wait(3); } };
+const tap = async (v) => { const f = await next(); f.answer = v; await wait(8); return f; };
+// (Every open menu closed, until no more open: a closed one can open another a moment later.)
+const settle = async () => { for (let quiet = 0; quiet < 3;) { let any = false; for (const f of forms) { if (!answered.has(f) || f.answer === undefined) { answered.add(f); if (f.answer === undefined) { f.answer = null; any = true; } } } quiet = any ? 0 : quiet + 1; await wait(25); } };
+
+test('the computer: dark without power; with it, a desktop of apps (each opened takes power); notes kept; mail between players; a PIN keeps others out; the terminal; a chair to sit on', async () => {
+  await settle();
+  const dim = fresh(); const me = new Player(dim, { x: 0, y: 64, z: 2 }); const pal = new Player(dim, { x: 2, y: 64, z: 2 });
+  dim.setBlock(0, 64, 0, DESK); place(me, dim, 0, 65, 0, COMPUTER);
+  use(me, dim, { x: 0, y: 65, z: 0 }, undefined); assert.match(me.bar.at(-1), /no power/);
+  dim.setBlock(1, 65, 0, GENERATOR); place(me, dim, 2, 65, 0, BATTERY); world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:2,65,0`]: 100 }));
+  use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await wait(5);
+  let d = await next(); assert.deepEqual(d.buttons.map((b) => b.replace(/ §e.*/, '')), APPS.map(([, n]) => n)); assert.deepEqual(d.icons, APPS.map(([id]) => `textures/machines/apps/${id}`));
+  assert.match(d.t, /Player\d+'s Computer/); assert.match(d.labels[1], /Power: §a100/);
+  // Notes: a new one, kept.
+  d.answer = APPS.findIndex(([id]) => id === 'notes'); await wait(10);
+  await tap(0); await tap(['Base plans', 'Iron farm by the river']); const list = await next(); assert.match(list.buttons[1], /Base plans/); list.answer = null;
+  assert.equal(JSON.parse(me.getDynamicProperty(`${NS}:pc_notes`))[0].text, 'Iron farm by the river');
+  assert.equal(JSON.parse(world.props.get(`${NS}:charge`))[`${dim.id}:2,65,0`], 99, 'one power for the app');
+  await settle();
+  // Mail: to the other player, who sees it come in.
+  use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([id]) => id === 'mail')); await tap(0);
+  const form = await next(); const to = form.fields.find((f) => f.kind === 'dropdown').items.indexOf(pal.name); form.answer = [to, 'Meet at the portal']; await wait(10);
+  assert.match(pal.bar.at(-1), new RegExp(`New mail from ${me.name}`)); await settle();
+  assert.deepEqual(JSON.parse(world.props.get(`${NS}:mail`))[pal.name].map((x) => [x.from, x.text, x.read]), [[me.name, 'Meet at the portal', false]]);
+  // Settings: a PIN (the owner only); the other player kept out without it.
+  use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([id]) => id === 'settings')); await tap(['Office PC', 3, '4321']); await settle();
+  const site = JSON.parse(world.props.get(`${NS}:sites`))[`${dim.id}:0,65,0`]; assert.deepEqual([site.name, site.theme, site.pin, site.owner], ['Office PC', '§c', '4321', me.name]);
+  use(pal, dim, { x: 0, y: 65, z: 0 }, undefined); await tap('1111'); assert.match(pal.bar.at(-1), /Wrong PIN/); await settle();
+  use(pal, dim, { x: 0, y: 65, z: 0 }, undefined); await tap('4321'); const desk2 = await next(); assert.match(desk2.labels[1], /1 new mail/); desk2.answer = null; await settle();
+  // The terminal.
+  assert.deepEqual(terminal(me, 'calc 6*7'), ['= 42']); assert.match(terminal(me, 'pos')[0], /^0 64 2 in/); assert.match(terminal(me, 'time set day')[0], /Only in Creative/);
+  me.mode = 'Creative'; assert.match(terminal(me, 'time set midnight')[0], /Time set/); assert.equal(world.getTimeOfDay(), 18000); world.time = 0; assert.match(terminal(me, 'nonsense')[0], /Unknown command/);
+  // A chair: sat on (a seat ridden), the seat gone once nobody's on it.
+  dim.setBlock(0, 64, 3, CHAIR); use(me, dim, { x: 0, y: 64, z: 3 }, undefined);
+  const seat = world.players.find((e) => e.typeId === SEAT); assert.ok(seat); assert.deepEqual(seat.rideable.getRiders(), [me]); assert.match(me.bar.at(-1), /Sitting/);
+  seat.rideable.riders.length = 0; system.tick(20); assert.equal(seat.removed, true);
+});
+
+test('every app on the computer opens and works: the Wiki (packs, Minecraft pages, search), recipes, each game, to-do, calculator, waypoints, machine manager, music, clock, timer, terminal', async () => {
+  await settle();
+  const dim = fresh(); const me = new Player(dim, { x: 0, y: 64, z: 2 });
+  dim.setBlock(0, 64, 0, DESK); place(me, dim, 0, 65, 0, COMPUTER); dim.setBlock(1, 65, 0, GENERATOR); place(me, dim, 2, 65, 0, BATTERY);
+  world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:2,65,0`]: 1000 }));
+  const app = async (id) => { await settle(); use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([a]) => a === id)); };
+  const last = () => forms.at(-1);
+  // Wiki: a pack's guide; a Minecraft page; a search.
+  await app('wiki'); await tap(0); await tap(4); await tap(0); let f = await next(); assert.match(f.t, /Machines: How to use/); assert.match(f.b, /Computer/); f.answer = null;
+  await app('wiki'); await tap(1); f = await next(); assert.ok(f.buttons.length >= 4); f.answer = 0; await wait(8); await tap(0); f = await next(); assert.ok(f.b.length > 100, 'a page of text'); f.answer = null;
+  await app('wiki'); await tap(2); await tap('brewing'); f = await next(); assert.match(f.b, /\d+ found/); f.answer = null;
+  // Recipes: a torch.
+  await app('recipes'); await tap(0); await tap('torch'); f = await next(); const ti = f.buttons.findIndex((b) => b === 'Torch'); assert.ok(ti >= 0); f.answer = ti; await wait(8); f = await next(); assert.match(f.b, /Makes 4/); assert.match(f.b, /Coal|Charcoal/); f.answer = null;
+  // Games: one move or answer in each.
+  for (const [k, moves] of [[0, [0]], [1, [1, 0]], [2, [0, [0, 0, false]]], [3, [0, 1]], [4, ['e']], [5, [0]], [6, [0]], [7, [0]]]) {
+    await app('games'); await tap(k); for (const m of moves) await tap(m);
+    f = await next(); assert.ok(f, `game ${k} carries on`); f.answer = null;
+  }
+  const sc = JSON.parse(me.getDynamicProperty(`${NS}:pc_scores`) ?? '{}'); assert.ok(sc.chips !== undefined, 'blackjack kept its chips');
+  // To-do, calculator, waypoints.
+  await app('todo'); await tap(0); await tap('Find diamonds'); f = await next(); assert.match(f.buttons[2], /Find diamonds/); f.answer = 2; await wait(8); f = await next(); assert.match(f.buttons[2], /✔/); f.answer = null;
+  await app('calc'); await tap([' 12*12 ']); f = await next(); assert.match(f.fields[0].label, /12\*12 = §f144/); f.answer = null;
+  await app('waypoints'); await tap(0); await tap('Home'); me.location = { x: 0, y: 64, z: -98 }; f = await next(); f.answer = null; await settle();
+  use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([a]) => a === 'waypoints')); f = await next(); assert.match(f.buttons[1], /Home\n§8100 blocks south/); f.answer = 1; await wait(8);
+  f = await next(); assert.match(f.b, /The same spot in the Nether: 0, 64, 0/); f.answer = 0; await wait(8); system.tick(10); assert.match(me.bar.at(-1), /Home: \d+ blocks south/); system.tick(400);
+  me.location = { x: 0, y: 64, z: 2 };
+  // The machine manager starts a quarry from the desk.
+  place(me, dim, 8, 70, 8, QUARRY); await app('machines'); f = await next(); assert.match(f.b, /1 battery: 9\d\d power/); assert.match(f.buttons[0], /Quarry at 8,70,8/); f.answer = 0; await wait(10);
+  assert.equal(JSON.parse(world.props.get(`${NS}:sites`))[`${dim.id}:8,70,8`].on, true); await settle();
+  // Music, clock, timer, terminal.
+  await app('music'); await tap(1); assert.equal(me.music, 'music.overworld'); f = await next(); f.answer = 0; await wait(8); assert.equal(me.music, undefined); await settle();
+  await app('clock'); f = await next(); assert.match(f.b, /06:00§r · Morning · Day 1/); assert.match(f.b, /Players in this world \(1\)/); f.answer = null;
+  await app('timer'); await tap([1, 'check the furnace']); system.tick(1200); assert.match(me.messages.at(-1), /check the furnace/); await settle();
+  await app('terminal'); await tap(['help']); f = await next(); assert.match(f.fields[0].label, /help, time, day/); f.answer = null;
+  await settle(); assert.ok(JSON.parse(world.props.get(`${NS}:charge`))[`${dim.id}:2,65,0`] < 1000);
 });

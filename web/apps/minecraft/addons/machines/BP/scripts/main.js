@@ -10,7 +10,8 @@
 // container high above the printer (so a copy is exact: a potion's kind, a banner's pattern, a dye's colour).
 import { world, system, ItemStack, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES } from './data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES, DESK, CHAIR, COMPUTER, SEAT } from './data.js';
+import { openComputer } from './computer.js';
 import { cantPrint, filamentFor, copiesFor, fuelOf, smeltOf, digOf, xpOf, generatorsFor, batteriesBy, draw, daylight, nextDig, SIDES, cableSides } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
@@ -95,12 +96,14 @@ function why(item) {
   return cantPrint(item?.typeId, { durability, enchanted });
 }
 
-const HANDLED = [PRINTER, BATTERY, GENERATOR, SMELTER, QUARRY, COLLECTOR, SOLAR];
+const HANDLED = [PRINTER, BATTERY, GENERATOR, SMELTER, QUARRY, COLLECTOR, SOLAR, COMPUTER, CHAIR];
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const t = ev.block?.typeId; if (!HANDLED.includes(t) || !ev.isFirstEvent) return;
   const item = ev.itemStack;
   // (A block in hand on a battery, cable or panel: placed against it as usual.)
   if ([BATTERY, GENERATOR, SOLAR].includes(t) && item && !fuelOf(item.typeId)) return;
+  // (Sneaking at a chair: placing against it as usual.)
+  if (t === CHAIR && ev.player.isSneaking) return;
   ev.cancel = true;
   const p = ev.player; const dim = ev.block.dimension; const at = { x: ev.block.location.x, y: ev.block.location.y, z: ev.block.location.z };
   system.run(() => {
@@ -115,6 +118,8 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     else if (t === SMELTER) smelterUse(p, dim, at, item);
     else if (t === QUARRY) quarryMenu(p, dim, at);
     else if (t === COLLECTOR) collectorMenu(p, dim, at);
+    else if (t === COMPUTER) openComputer(p, dim, at, computerApi).catch(() => {});
+    else if (t === CHAIR) sit(p, dim, at);
   });
 });
 function use(p, dim, at, item) {
@@ -193,7 +198,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
   delete all[key]; writeAll(all);
 });
 // ---------- the other blocks: where they are ----------
-const TRACKED = [BATTERY, SOLAR, SMELTER, QUARRY, COLLECTOR];
+const TRACKED = [BATTERY, SOLAR, SMELTER, QUARRY, COLLECTOR, COMPUTER];
 world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
   if (!TRACKED.includes(block?.typeId)) return;
   const all = sites(); all[keyOf(block.dimension, block.location)] = { kind: block.typeId }; saveSites(all);
@@ -343,3 +348,32 @@ system.runInterval(() => {
     }
   }
 }, 40);
+
+// ---------- the office: the computer's link to the rest, and chairs to sit on ----------
+const computerApi = {
+  siteOf: (dim, at) => sites()[keyOf(dim, at)] ?? { kind: COMPUTER },
+  saveSite: (dim, at, site) => { const all = sites(); all[keyOf(dim, at)] = { ...site, kind: COMPUTER }; saveSites(all); },
+  powerAt, usePower, allSites: sites, charges, patchSite: (key, f) => patch(key, f),
+};
+/** Sitting: an invisible seat on the chair, ridden. */
+function sit(p, dim, at) {
+  const mid = { x: at.x + 0.5, y: at.y + 0.35, z: at.z + 0.5 };
+  let seat; try { seat = dim.getEntities({ location: mid, maxDistance: 0.6, type: SEAT })[0]; } catch { seat = undefined; }
+  try { seat ??= dim.spawnEntity(SEAT, mid); } catch { return; }
+  seatsOut.add(seat);
+  try { if (seat.getComponent('minecraft:rideable')?.addRider(p)) say(p, '§7Sitting (jump or sneak to stand)'); } catch { /* left */ }
+}
+// Seats nobody's on, or whose chair is gone, are cleared away (those set out now, and any left from before).
+const seatsOut = new Set();
+system.runInterval(() => {
+  const found = new Set(seatsOut);
+  for (const id of ['minecraft:overworld', 'minecraft:nether', 'minecraft:the_end']) { try { for (const e of world.getDimension(id)?.getEntities({ type: SEAT }) ?? []) found.add(e); } catch { /* none */ } }
+  {
+    for (const e of found) {
+      if (!e.isValid && e.isValid !== undefined) { seatsOut.delete(e); continue; } const dim = e.dimension;
+      let riders = 0; try { riders = e.getComponent('minecraft:rideable')?.getRiders().length ?? 0; } catch { /* none */ }
+      const under = typeAtIn(dim)(Math.floor(e.location.x), Math.floor(e.location.y), Math.floor(e.location.z));
+      if (!riders || under !== CHAIR) { try { e.remove(); } catch { /* gone */ } seatsOut.delete(e); }
+    }
+  }
+}, 20);

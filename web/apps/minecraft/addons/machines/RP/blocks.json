@@ -23,5 +23,14 @@
   },
   "machines:mob_collector": {
     "sound": "metal"
+  },
+  "machines:computer": {
+    "sound": "metal"
+  },
+  "machines:desk": {
+    "sound": "wood"
+  },
+  "machines:chair": {
+    "sound": "wood"
   }
 }

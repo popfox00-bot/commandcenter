@@ -29,7 +29,9 @@ export const MUSIC_DISC = 32; export const HEADS = 32; export const SPAWN_EGG = 
 // ---------- 1.1.0: power, and more machines ----------
 export const BATTERY = id('battery'); export const SOLAR = id('solar_panel'); export const CABLE = id('power_cable');
 export const SMELTER = id('auto_smelter'); export const QUARRY = id('quarry'); export const COLLECTOR = id('mob_collector');
-export const MACHINES = [PRINTER, SMELTER, QUARRY, COLLECTOR];
+// 1.3.0: the office.
+export const DESK = id('desk'); export const CHAIR = id('chair'); export const COMPUTER = id('computer'); export const SEAT = id('seat');
+export const MACHINES = [PRINTER, SMELTER, QUARRY, COLLECTOR, COMPUTER];
 /** Power a battery holds at most. */
 export const BATTERY_MAX = 20000;
 /** Power from a sunlit solar panel against a battery, every 2 seconds. */

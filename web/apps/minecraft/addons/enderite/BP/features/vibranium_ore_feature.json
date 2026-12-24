@@ -5,10 +5,12 @@
       "identifier": "enderite:vibranium_ore_feature"
     },
     "count": 3,
-    "places_block": "enderite:vibranium_ore",
-    "may_replace": [
+    "replace_rules": [
       {
-        "name": "minecraft:amethyst_block"
+        "places_block": "enderite:vibranium_ore",
+        "may_replace": [
+          "minecraft:amethyst_block"
+        ]
       }
     ]
   }

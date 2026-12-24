@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "0f02ac302e17",
+  "version": "53f72ad81126",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -998,15 +998,15 @@ const PRECACHE = {
     "apps/meals/meals-core.js": "5dfbedd93806",
     "apps/meals/meals.css": "5b3893abf47f",
     "apps/meals/meals.js": "c9d044cf5aa6",
-    "apps/minecraft/addons/enderite/BP/blocks/enderite_block.json": "ba09c9e8010b",
-    "apps/minecraft/addons/enderite/BP/blocks/enderite_ore.json": "8ce0d78183c6",
-    "apps/minecraft/addons/enderite/BP/blocks/latverian_block.json": "1ae93b9662fd",
-    "apps/minecraft/addons/enderite/BP/blocks/vibranium_block.json": "6f4e5ad54c13",
-    "apps/minecraft/addons/enderite/BP/blocks/vibranium_ore.json": "b188506d6fa9",
-    "apps/minecraft/addons/enderite/BP/feature_rules/enderite_ore_rule.json": "4f0eac104c80",
+    "apps/minecraft/addons/enderite/BP/blocks/enderite_block.json": "062f662a24ad",
+    "apps/minecraft/addons/enderite/BP/blocks/enderite_ore.json": "83a38a4805ef",
+    "apps/minecraft/addons/enderite/BP/blocks/latverian_block.json": "a9786e60d85a",
+    "apps/minecraft/addons/enderite/BP/blocks/vibranium_block.json": "0c91762bc6db",
+    "apps/minecraft/addons/enderite/BP/blocks/vibranium_ore.json": "c120b3fae05a",
+    "apps/minecraft/addons/enderite/BP/feature_rules/enderite_ore_rule.json": "84a441120807",
     "apps/minecraft/addons/enderite/BP/feature_rules/vibranium_ore_rule.json": "890237957efb",
-    "apps/minecraft/addons/enderite/BP/features/enderite_ore_feature.json": "3076a7125922",
-    "apps/minecraft/addons/enderite/BP/features/vibranium_ore_feature.json": "4b123de0554c",
+    "apps/minecraft/addons/enderite/BP/features/enderite_ore_feature.json": "959b17664391",
+    "apps/minecraft/addons/enderite/BP/features/vibranium_ore_feature.json": "d7b137c61f24",
     "apps/minecraft/addons/enderite/BP/items/doom_axe.json": "f2dcda19642b",
     "apps/minecraft/addons/enderite/BP/items/doom_boots.json": "60ec6eccb611",
     "apps/minecraft/addons/enderite/BP/items/doom_bow.json": "f9ceb757d3e6",
@@ -1087,7 +1087,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/BP/recipes/vibranium_sword.json": "0712bed94604",
     "apps/minecraft/addons/enderite/BP/scripts/data.js": "7751e2eb47ef",
     "apps/minecraft/addons/enderite/BP/scripts/logic.js": "4732b397140a",
-    "apps/minecraft/addons/enderite/BP/scripts/main.js": "c45ff41fbe52",
+    "apps/minecraft/addons/enderite/BP/scripts/main.js": "a2a5ce9165e0",
     "apps/minecraft/addons/enderite/RP/attachables/doom_boots.json": "4e5f3ad741fe",
     "apps/minecraft/addons/enderite/RP/attachables/doom_cape.json": "b22b7dcdc273",
     "apps/minecraft/addons/enderite/RP/attachables/doom_chestplate.json": "2c078e816d4d",
@@ -1224,7 +1224,7 @@ const PRECACHE = {
     "apps/minecraft/addons/ore-finder/RP/textures/items/spider_spawner_locator.png": "88945f8014a2",
     "apps/minecraft/addons/ore-finder/RP/textures/items/zombie_spawner_locator.png": "edc6cdc1fec7",
     "apps/minecraft/addons/ore-finder/files.json": "900ace18d098",
-    "apps/minecraft/addons.js": "481d4802f9c3",
+    "apps/minecraft/addons.js": "e01897bd3601",
     "apps/minecraft/behavior-core.js": "bc8c0f270c48",
     "apps/minecraft/behavior.css": "1f89996a7351",
     "apps/minecraft/behavior.js": "ff4af4ba9031",
@@ -1730,8 +1730,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "372aaa2335bd",
-    "version.js": "0b2d9b91d0f0"
+    "version-now.js": "38beac268629",
+    "version.js": "ea4bec282138"
   },
   "lazy": {
     "version": "a3513d30d414",

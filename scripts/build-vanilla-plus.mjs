@@ -5,16 +5,16 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, id, BIG_TOOLS, WAND, MAGNET, BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { NS, id, BIG_TOOLS, WAND, MAGNET, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/vanilla-plus/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const HISTORY = [['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -79,6 +79,7 @@ for (const t of BIG_TOOLS) {
 saveItem(WAND, ART.icon(SH.wand, { a: MET.diamond.a, h: wood }));
 saveItem(MAGNET, ART.icon(ART.SHAPES.ring, { m: R({ h: 0, s: 0.7, l: 0.45 }), a: R({ h: 215, s: 0.1, l: 0.75 }) }));
 saveItem(BACKPACK, ART.icon(SH.backpack, { m: R({ h: 28, s: 0.5, l: 0.4 }), t: R({ h: 25, s: 0.4, l: 0.25 }), a: R({ h: 44, s: 0.7, l: 0.55 }) }));
+saveItem(LARGE_BACKPACK, ART.icon(SH.backpack, { m: R({ h: 150, s: 0.35, l: 0.32 }), t: R({ h: 28, s: 0.45, l: 0.28 }), a: R({ h: 44, s: 0.75, l: 0.58 }) }));
 saveItem(NET, ART.icon(SH.net, { t: R({ h: 30, s: 0.25, l: 0.55 }), s: ART.HANDLES.string, h: wood }));
 
 // Blocks: a waystone (stone bricks carved with a glowing glyph), an elevator (wool, arrows up and down), a feeder (a
@@ -131,15 +132,15 @@ block(ELEVATOR, 'Elevator', { '*': 'elevator' }, { seconds: 0.8, tag: 'minecraft
 block(FEEDER, 'Animal Feeder', { '*': 'feeder_side', up: 'feeder_top', down: 'feeder_side' }, { seconds: 1.5, tag: 'minecraft:is_axe_item_destructible', map: '#a07a40' });
 json(join(RP, 'blocks.json'), { format_version: '1.21.60', [WAYSTONE]: { sound: 'stone' }, [ELEVATOR]: { sound: 'cloth' }, [FEEDER]: { sound: 'wood' } });
 
-// ---------- the backpack entity (set down, it opens like a chest minecart; hit, the script packs it up) ----------
+// ---------- the backpack's hidden container (the script loads it while its menu is open, and saves it away) ----------
 json(join(BP, 'entities', 'backpack.json'), { format_version: '1.21.60', 'minecraft:entity': {
   description: { identifier: BACKPACK_ENTITY, is_spawnable: false, is_summonable: true, is_experimental: false },
   components: {
-    'minecraft:inventory': { inventory_size: 27, container_type: 'minecart_chest' },
+    'minecraft:inventory': { inventory_size: 54, container_type: 'container' },
     'minecraft:health': { value: 1000, max: 1000 },
     'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] },
-    'minecraft:collision_box': { width: 0.6, height: 0.7 },
-    'minecraft:physics': {}, 'minecraft:persistent': {}, 'minecraft:knockback_resistance': { value: 1 },
+    'minecraft:collision_box': { width: 0.1, height: 0.1 },
+    'minecraft:persistent': {}, 'minecraft:knockback_resistance': { value: 1 },
     'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false },
     'minecraft:type_family': { family: ['inanimate', 'backpack'] },
   },
@@ -148,9 +149,10 @@ json(join(RP, 'entity', 'backpack.entity.json'), { format_version: '1.10.0', 'mi
   identifier: BACKPACK_ENTITY, materials: { default: 'entity_alphatest' }, textures: { default: 'textures/entity/backpack' },
   geometry: { default: `geometry.${NS}.backpack` }, render_controllers: ['controller.render.default'],
 } } });
+// (Nothing to see: a model with no cubes.)
 json(join(RP, 'models', 'entity', 'backpack.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
-  description: { identifier: `geometry.${NS}.backpack`, texture_width: 32, texture_height: 32, visible_bounds_width: 1, visible_bounds_height: 1.5, visible_bounds_offset: [0, 0.5, 0] },
-  bones: [{ name: 'bag', pivot: [0, 0, 0], cubes: [{ origin: [-4, 0, -2.5], size: [8, 10, 5], uv: [0, 0] }, { origin: [-4.2, 6, -2.8], size: [8.4, 4.5, 2], uv: [0, 16] }, { origin: [-3, 1, -3.5], size: [6, 4, 1], uv: [16, 20] }] }],
+  description: { identifier: `geometry.${NS}.backpack`, texture_width: 32, texture_height: 32, visible_bounds_width: 1, visible_bounds_height: 1, visible_bounds_offset: [0, 0.5, 0] },
+  bones: [{ name: 'none', pivot: [0, 0, 0] }],
 }] });
 
 // ---------- items ----------
@@ -176,6 +178,7 @@ for (const t of BIG_TOOLS) {
 item(WAND, 'Building Wand', { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'uncommon' });
 item(MAGNET, 'Magnet Ring', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'uncommon' });
 item(BACKPACK, 'Backpack', { 'minecraft:max_stack_size': 1 });
+item(LARGE_BACKPACK, 'Large Backpack', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'uncommon' });
 item(NET, 'Mob Net', { 'minecraft:max_stack_size': 1 });
 
 // ---------- recipes ----------
@@ -189,6 +192,7 @@ for (const t of BIG_TOOLS) {
 shaped('building_wand', ['  D', ' S ', 'S  '], { D: 'minecraft:diamond', S: 'minecraft:stick' }, WAND);
 shaped('magnet_ring', [' I ', 'RLR', ' I '], { I: 'minecraft:iron_ingot', R: 'minecraft:redstone', L: 'minecraft:lapis_lazuli' }, MAGNET);
 shaped('backpack', ['LSL', 'LCL', 'LLL'], { L: 'minecraft:leather', S: 'minecraft:string', C: 'minecraft:chest' }, BACKPACK);
+shaped('large_backpack', ['LGL', 'GBG', 'LGL'], { L: 'minecraft:leather', G: 'minecraft:gold_ingot', B: 'minecraft:chest' }, LARGE_BACKPACK);
 shaped('mob_net', ['SSS', 'SSS', ' T '], { S: 'minecraft:string', T: 'minecraft:stick' }, NET);
 shaped('waystone', ['SES', 'SAS', 'SSS'], { S: 'minecraft:stone_bricks', E: 'minecraft:ender_eye', A: 'minecraft:lapis_block' }, WAYSTONE);
 shaped('elevator', ['WWW', 'WPW', 'WWW'], { W: 'minecraft:white_wool', P: 'minecraft:ender_pearl' }, ELEVATOR);

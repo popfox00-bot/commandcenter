@@ -6,24 +6,24 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { NS, BIG_TOOLS, WAND, MAGNET, BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, id } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { NS, BIG_TOOLS, WAND, MAGNET, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, id } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
 import { veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, facing, hudLine, clockOf, feederPick, isOre, isLog } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js';
 
 const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/vanilla-plus');
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
-test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack that opens like a chest minecart, the recipes', () => {
+test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.0\.0$/); assert.match(bp.header.description, /Changes: 1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.1\.0$/); assert.match(bp.header.description, /Changes: 1\.1\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
   for (const it of info.items) assert.ok(tex[read(`BP/items/${it.split(':')[1]}.json`)['minecraft:item'].components['minecraft:icon']], it);
   assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE].sort());
   const bag = read('BP/entities/backpack.json')['minecraft:entity'].components;
-  assert.deepEqual(bag['minecraft:inventory'], { inventory_size: 27, container_type: 'minecart_chest' }); assert.equal(bag['minecraft:damage_sensor'].triggers[0].deals_damage, 'no');
+  assert.deepEqual(bag['minecraft:inventory'], { inventory_size: 54, container_type: 'container' }); assert.equal(bag['minecraft:physics'], undefined, 'it stays put'); assert.equal(bag['minecraft:damage_sensor'].triggers[0].deals_damage, 'no');
   assert.deepEqual(read('BP/recipes/iron_hammer.json')['minecraft:recipe_shaped'].pattern, ['BBB', ' S ', ' S ']);
   assert.deepEqual(read('BP/recipes/netherite_hammer.json')['minecraft:recipe_shapeless'].ingredients.map((i) => i.item).sort(), [id('diamond_hammer'), 'minecraft:netherite_ingot'].sort());
   assert.deepEqual(read('BP/recipes/animal_feeder.json')['minecraft:recipe_shaped'].key.P, { tag: 'minecraft:planks' });
@@ -146,15 +146,27 @@ test('death chest: what you dropped goes into a chest where you fell; respawning
   p.location = { x: 10, y: 70, z: -3 }; system.tick(40); assert.equal(p.waypoints.length, 0);
 });
 
-test('backpack: used, it\'s set down beside you (opens as a chest); hit, it packs up into the item with what\'s inside; used again, it all comes back', () => {
-  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack(BACKPACK);
+test('backpack: used from your hand it opens a menu; put things in, close it, and it\'s all kept (whole) for next time, anywhere; take things out; the large one holds 54', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 3.5, y: 64, z: -7.2 }); p.hand = new ItemStack(BACKPACK); p.inv[0] = p.hand; // (held: its hotbar slot)
+  const sword = new ItemStack('minecraft:diamond_sword'); sword.nameTag = 'Edge'; p.inv[12] = sword; p.inv[13] = new ItemStack('minecraft:gold_ingot', 40); p.inv[2] = new ItemStack('minecraft:bread', 5);
   world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
-  const bag = world.players.find((e) => e.typeId === BACKPACK_ENTITY); assert.ok(bag); assert.equal(p.hand, undefined);
-  bag.container.addItem(new ItemStack('minecraft:gold_ingot', 12));
-  world.afterEvents.entityHitEntity.fire({ damagingEntity: p, hitEntity: bag });
-  assert.ok(!world.players.includes(bag)); const packed = p.bag.at(-1); assert.equal(packed.typeId, BACKPACK); assert.match(packed.getLore()[0], /1 stack inside/);
-  p.hand = packed; world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
-  const back = world.players.find((e) => e.typeId === BACKPACK_ENTITY); assert.equal(back.container.getItem(0).amount, 12);
+  let menu = forms.at(-1); assert.match(menu.t, /Backpack \(0\/27\)/); assert.equal(menu.buttons[0], '§2Put in…');
+  menu.answer = 0; await wait(30); // "Put in…"
+  const put = forms.at(-1); assert.match(put.buttons[0], /Everything \(not your hotbar\)/); assert.ok(put.buttons.some((b) => /Bread[\s\S]*hotbar/.test(b)));
+  put.answer = 0; await wait(30); // everything but the hotbar
+  menu = forms.at(-1); assert.match(menu.t, /\(2\/27\)/); assert.ok(menu.buttons.some((b) => b.startsWith('Edge'))); assert.equal(p.inv[12], undefined); assert.ok(p.inv[2] && p.inv[0], 'the hotbar stays');
+  menu.answer = null; await wait(30); // closed: saved
+  assert.equal(world.players.some((e) => e.typeId === BACKPACK_ENTITY && !e.removed), false, 'nothing left in the world');
+  assert.match(p.hand.getLore()[0] ?? '', /2\/27 slots used/);
+  // Somewhere else entirely: open it again, take the sword out.
+  p.location = { x: 900, y: 70, z: 900 }; world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  menu = forms.at(-1); assert.match(menu.t, /\(2\/27\)/); const at = menu.buttons.findIndex((b) => b.startsWith('Edge'));
+  menu.answer = at; await wait(30);
+  assert.equal(p.inv.find((it) => it?.nameTag === 'Edge'), sword, 'the very sword, name and all'); assert.match(forms.at(-1).t, /\(1\/27\)/);
+  forms.at(-1).answer = null; await wait(30);
+  // The large one: 54 slots.
+  p.hand = new ItemStack(LARGE_BACKPACK); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); assert.match(forms.at(-1).t, /Large Backpack \(0\/54\)/);
+  forms.at(-1).answer = null; await wait(30);
 });
 
 test('waystones: placing one names it; using one lists the others and takes you there for a few levels; breaking one forgets it', async () => {

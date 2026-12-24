@@ -43,7 +43,7 @@ world.structureManager = {
 };
 /** A creature or object that isn't a player (a backpack set down): dynamic properties, an inventory, removable. */
 export class Thing {
-  constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(27); }
+  constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(/backpack/.test(typeId) ? 54 : 27); }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { this.dp.set(k, v); }
   getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : undefined; }
   remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }

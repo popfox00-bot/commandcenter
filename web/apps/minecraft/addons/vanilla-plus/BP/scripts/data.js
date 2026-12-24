@@ -31,7 +31,9 @@ export const UNBREAKABLE = ['minecraft:bedrock', 'minecraft:barrier', 'minecraft
 
 export const WAND = id('building_wand');
 export const MAGNET = id('magnet_ring');
-export const BACKPACK = id('backpack'); export const BACKPACK_ENTITY = id('backpack_entity');
+export const BACKPACK = id('backpack'); export const LARGE_BACKPACK = id('large_backpack'); export const BACKPACK_ENTITY = id('backpack_entity');
+/** Slots in each backpack (its contents kept in a hidden container, saved as a structure between openings). */
+export const BACKPACK_SLOTS = { [BACKPACK]: 27, [LARGE_BACKPACK]: 54 };
 export const NET = id('mob_net');
 export const WAYSTONE = id('waystone'); export const ELEVATOR = id('elevator'); export const FEEDER = id('animal_feeder');
 export const MAGNET_RANGE = 8; export const ELEVATOR_RANGE = 32;

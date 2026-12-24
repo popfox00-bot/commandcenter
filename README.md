@@ -3231,12 +3231,14 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Vanilla Plus** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,
-  diamond, netherite: 3 × 3), the Magnet Ring, a death chest with a locator-bar marker, a Backpack (an entity that
-  opens like a chest minecart; packed up through the structure API so its contents stay with the item), named
+  diamond, netherite: 3 × 3), the Magnet Ring, a death chest with a locator-bar marker, Backpacks (27) and Large Backpacks
+  (54) opened from the hand as a menu (take out, put in, everything but the hotbar): the contents are a hidden
+  container entity loaded at the top of the player's column while open and saved as a structure, so items stay whole
+  (add-ons can't open the chest screen from an item), named
   Waystones (a menu, 1–5 levels), Elevator blocks (jump up, sneak down), a coordinates line while holding a compass
   (and the time with a clock), armor swap with an armor stand (sneak, empty hand), the Animal Feeder (breeds two adults
   that eat what it holds, up to 16), and the Mob Net (the whole creature kept in a structure). Tested in

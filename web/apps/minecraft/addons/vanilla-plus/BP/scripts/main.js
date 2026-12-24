@@ -2,12 +2,12 @@
 //
 // Vein miner (sneak to take a whole ore vein or tree), auto-replant and right-click harvest, tool swap when a tool
 // breaks, the building wand, hammers and excavators (3 × 3), the magnet ring, a death chest with a waypoint, a
-// backpack you set down and pick up, waystones, elevator blocks, a coordinates line while holding a compass (and the
+// backpack opened from your hand (a menu; its contents kept whole), waystones, elevator blocks, a coordinates line while holding a compass (and the
 // time with a clock), swapping armor with an armor stand, the animal feeder, and the mob net.
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
-import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
-import { isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
+import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
+import { itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const eq = (p) => p.getComponent('minecraft:equippable');
@@ -198,30 +198,104 @@ system.runInterval(() => {
   }
 }, 40);
 
-// ---------- the backpack: use it to set it down, open it like a chest, hit it to pack it up (contents kept) ----------
+// ---------- backpacks: use one from your hand to open it (a menu); what's inside is kept whole ----------
+// Add-ons can't open the chest screen from an item, so it's a menu: tap an item to take it out, "Put in…" to move
+// things in. The contents live in a hidden container (an entity), loaded at the top of your column of the world
+// while the menu is open (nothing else is up there to be caught with it) and saved as a structure when it closes,
+// so every item keeps everything about it: enchantments, durability, names, a shulker box's contents.
 
+const isBag = (t) => t === BACKPACK || t === LARGE_BACKPACK;
+const bagSpot = (p) => ({ x: Math.floor(p.location.x), y: (p.dimension.heightRange?.max ?? 320) - 2, z: Math.floor(p.location.z) });
+const open = new Map(); // player id → { e, bid, size }
+function loadBag(p, bid) {
+  const at = bagSpot(p); const name = `${NS}:bp_${bid}`;
+  try {
+    if (world.structureManager.get(name)) {
+      world.structureManager.place(name, p.dimension, at, { includeBlocks: false, includeEntities: true }); world.structureManager.delete(name);
+      const e = p.dimension.getEntities({ location: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, maxDistance: 3, type: BACKPACK_ENTITY }).find((x) => x.getDynamicProperty(K('bp')) === bid);
+      if (e) { e.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }); return e; }
+    }
+  } catch { /* a fresh one */ }
+  const e = p.dimension.spawnEntity(BACKPACK_ENTITY, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }); e.setDynamicProperty(K('bp'), bid); return e;
+}
+function saveBag(p) {
+  const o = open.get(p.id); if (!o) return; open.delete(p.id);
+  const name = `${NS}:bp_${o.bid}`; let stacks = 0;
+  try { const c = o.e.getComponent('minecraft:inventory').container; for (let i = 0; i < c.size; i++) if (c.getItem(i)) stacks++; } catch { /* gone */ }
+  try { if (world.structureManager.get(name)) world.structureManager.delete(name); } catch { /* none */ }
+  try { const l = floor(o.e.location); world.structureManager.createFromWorld(name, o.e.dimension, l, l, { includeBlocks: false, includeEntities: true, saveMode: StructureSaveMode.World }); } catch { say(p, '§cCouldn\'t save the backpack'); return; }
+  try { o.e.remove(); } catch { /* gone */ }
+  // (The backpack item shows how full it is.)
+  const c = inv(p);
+  for (let i = 0; c && i < c.size; i++) { const it = c.getItem(i); if (isBag(it?.typeId) && it.getDynamicProperty(K('bp')) === o.bid) { it.setLore([`§7${stacks}/${o.size} slots used`, '§8Use it to open']); c.setItem(i, it); break; } }
+}
+/** Move what's in slot `from` of container `a` into container `b` (its first `size` slots); → how many didn't fit. */
+function moveInto(a, from, b, size) {
+  const it = a.getItem(from); if (!it) return 0;
+  const plan = fitInto(size, it.amount, (i) => b.getItem(i), (i) => { const t = b.getItem(i); return t && t.typeId === it.typeId && (t.isStackableWith?.(it) ?? true) ? (t.maxAmount ?? 64) - t.amount : 0; });
+  let moved = 0;
+  for (const { slot, count } of plan) {
+    const there = b.getItem(slot);
+    if (there) { there.amount += count; b.setItem(slot, there); } else { const copy = it.clone ? it.clone() : it; copy.amount = count; b.setItem(slot, copy); }
+    moved += count;
+  }
+  const left = it.amount - moved;
+  if (left > 0) { it.amount = left; a.setItem(from, it); } else a.setItem(from, undefined);
+  return left;
+}
+function bagMenu(p) {
+  const o = open.get(p.id); if (!o) return;
+  const c = o.e.getComponent('minecraft:inventory').container; const slots = [];
+  for (let i = 0; i < o.size; i++) if (c.getItem(i)) slots.push(i);
+  const form = new ActionFormData().title(`${o.size > 27 ? 'Large Backpack' : 'Backpack'} (${slots.length}/${o.size})`).body(slots.length ? 'Tap an item to take it out.' : 'Empty: put things in.');
+  form.button('§2Put in…');
+  for (const i of slots) { const it = c.getItem(i); let ench = false; try { ench = (it.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []).length > 0; } catch { /* none */ } form.button(`${itemName(it.typeId, it.nameTag)}${ench ? ' §d✦' : ''}\n§8×${it.amount}`); }
+  form.show(p).then((r) => {
+    if (r.canceled || r.selection == null) { saveBag(p); return; }
+    if (r.selection === 0) { putMenu(p); return; }
+    const slot = slots[r.selection - 1]; const mine = inv(p);
+    if (mine && moveInto(c, slot, mine, mine.size) > 0) say(p, '§7Your inventory is full');
+    bagMenu(p);
+  }).catch(() => saveBag(p));
+}
+function putMenu(p) {
+  const o = open.get(p.id); if (!o) return;
+  const mine = inv(p); const bag = o.e.getComponent('minecraft:inventory').container; const slots = [];
+  for (let i = 0; mine && i < mine.size; i++) { const it = mine.getItem(i); if (it && !isBag(it.typeId)) slots.push(i); }
+  const form = new ActionFormData().title('Put in…').body('Tap an item to put it in the backpack.');
+  form.button('§2Everything (not your hotbar)'); form.button('§7Back');
+  for (const i of slots) { const it = mine.getItem(i); form.button(`${itemName(it.typeId, it.nameTag)}\n§8×${it.amount}${i < 9 ? ' · hotbar' : ''}`); }
+  form.show(p).then((r) => {
+    if (r.canceled || r.selection == null) { saveBag(p); return; }
+    if (r.selection === 0) { let full = false; for (const i of slots) if (i >= 9 && moveInto(mine, i, bag, o.size) > 0) full = true; if (full) say(p, '§7The backpack is full'); }
+    else if (r.selection >= 2 && moveInto(mine, slots[r.selection - 2], bag, o.size) > 0) say(p, '§7The backpack is full');
+    bagMenu(p);
+  }).catch(() => saveBag(p));
+}
 world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
-  if (itemStack?.typeId !== BACKPACK || p?.typeId !== 'minecraft:player') return;
-  let bid = itemStack.getDynamicProperty(K('bp')); if (!bid) bid = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const v = p.getViewDirection(); const h = Math.hypot(v.x, v.z) || 1;
-  const at = { x: p.location.x + (v.x / h) * 1.2, y: p.location.y, z: p.location.z + (v.z / h) * 1.2 };
-  const name = `${NS}:bp_${bid}`; let placed = false;
-  try { if (world.structureManager.get(name)) { world.structureManager.place(name, p.dimension, floor(at), { includeBlocks: false, includeEntities: true }); world.structureManager.delete(name); placed = true; } } catch { /* fresh */ }
-  if (!placed) { try { const e = p.dimension.spawnEntity(BACKPACK_ENTITY, at); e.setDynamicProperty(K('bp'), bid); } catch { return; } }
-  put(p, EquipmentSlot.Mainhand, undefined);
-  say(p, '§7Backpack set down: use it to open, hit it to pack it up');
+  if (!isBag(itemStack?.typeId) || p?.typeId !== 'minecraft:player' || open.has(p.id)) return;
+  let bid = itemStack.getDynamicProperty(K('bp'));
+  if (!bid) { bid = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`; itemStack.setDynamicProperty(K('bp'), bid); put(p, EquipmentSlot.Mainhand, itemStack); }
+  let e; try { e = loadBag(p, bid); } catch { say(p, '§cCouldn\'t open it here'); return; }
+  open.set(p.id, { e, bid, size: BACKPACK_SLOTS[itemStack.typeId] });
+  try { p.playSound('armor.equip_leather'); } catch { /* left */ }
+  bagMenu(p);
 });
+// (A backpack set down by the first version: hit it and it packs up into its item, contents kept.)
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
   if (p?.typeId !== 'minecraft:player' || e?.typeId !== BACKPACK_ENTITY) return;
-  const bid = e.getDynamicProperty(K('bp')) ?? `${Date.now().toString(36)}`;
-  let stacks = 0; try { const c = e.getComponent('minecraft:inventory').container; stacks = c.size - c.emptySlotsCount; } catch { /* none */ }
-  const name = `${NS}:bp_${bid}`;
+  const bid = e.getDynamicProperty(K('bp')) ?? `${Date.now().toString(36)}`; const name = `${NS}:bp_${bid}`;
   try { if (world.structureManager.get(name)) world.structureManager.delete(name); } catch { /* none */ }
-  try { const l = floor(e.location); world.structureManager.createFromWorld(name, e.dimension, l, l, { includeBlocks: false, includeEntities: true, saveMode: StructureSaveMode.World }); } catch { say(p, '§cCouldn\'t pack it up here'); return; }
+  try { const l = floor(e.location); world.structureManager.createFromWorld(name, e.dimension, l, l, { includeBlocks: false, includeEntities: true, saveMode: StructureSaveMode.World }); } catch { return; }
   try { e.remove(); } catch { /* gone */ }
-  const item = new ItemStack(BACKPACK); item.setDynamicProperty(K('bp'), bid); item.setLore([`§7${stacks} stack${stacks === 1 ? '' : 's'} inside`]);
+  const item = new ItemStack(BACKPACK); item.setDynamicProperty(K('bp'), bid); item.setLore(['§8Use it to open']);
   const left = inv(p)?.addItem(item); if (left) p.dimension.spawnItem(left, p.location);
-  say(p, '§7Backpack packed up');
+});
+// (Leaving with a backpack open: it's saved all the same.)
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  const o = open.get(playerId); if (!o) return; open.delete(playerId);
+  const name = `${NS}:bp_${o.bid}`;
+  try { if (world.structureManager.get(name)) world.structureManager.delete(name); const l = floor(o.e.location); world.structureManager.createFromWorld(name, o.e.dimension, l, l, { includeBlocks: false, includeEntities: true, saveMode: StructureSaveMode.World }); o.e.remove(); } catch { /* kept up there */ }
 });
 
 // ---------- waystones: name one when you place it; use one to travel to any other (a few levels) ----------

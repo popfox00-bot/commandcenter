@@ -1,0 +1,113 @@
+// Build the Machines add-on's files (web/apps/minecraft/addons/machines): the 3D Printer and Generator blocks, Raw
+// Material Filament, the printer's hidden memory, recipes, art, manifests, files.json. Run: node scripts/build-machines.mjs
+import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { join, relative, dirname } from 'node:path';
+import { deflateSync, crc32 } from 'node:zlib';
+import * as ART from './enderite-art.mjs';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+
+const ROOT = new URL('../web/apps/minecraft/addons/machines/', import.meta.url).pathname;
+const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
+for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
+for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
+// (Raise VERSION with every change, or Minecraft may keep the copy it has.)
+const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const V = `v${VERSION.join('.')}`;
+const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
+const UUID = {
+  bp: '4c9e1a7b-3f2d-4e8a-b6c1-9d5f0a3e7b81', bpData: '7e3b5d9f-1c4a-4b2e-8f6d-2a9c7e1b5d02', bpScript: 'a1d7f3c9-5e2b-4c8d-9a4f-6b0e3d7c1a93',
+  rp: 'c6e2a8f4-9b1d-4f3c-a7e5-3d8b1f6c2e04', rpRes: 'f9b4d2e7-6c3a-4e1f-8d9b-5a2c7f0e3b15',
+};
+const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(o, null, 2)}\n`); };
+const short = (f) => f.split(':')[1];
+json(join(BP, 'manifest.json'), {
+  format_version: 2,
+  header: { name: `Machines ${V}`, description: `The 3D Printer (copies an item from Raw Material Filament) and the Generator that powers it. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  modules: [{ type: 'data', uuid: UUID.bpData, version: VERSION }, { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION }],
+  dependencies: [{ uuid: UUID.rp, version: VERSION }, { module_name: '@minecraft/server', version: '2.10.0' }, { module_name: '@minecraft/server-ui', version: '2.0.0' }],
+  metadata: { authors: ['Command Center'] },
+});
+json(join(RP, 'manifest.json'), {
+  format_version: 2,
+  header: { name: `Machines ${V}`, description: `Art for the Machines behavior pack. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
+  modules: [{ type: 'resources', uuid: UUID.rpRes, version: VERSION }],
+  dependencies: [{ uuid: UUID.bp, version: VERSION }],
+});
+function png(c) {
+  const { w, h, px } = c; const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) Buffer.from(px.buffer, px.byteOffset + y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1);
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const k = Buffer.alloc(4); k.writeUInt32BE(crc32(td) >>> 0); return Buffer.concat([l, td, k]); };
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+const write = (rel, c) => { const p = join(RP, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); };
+const hashN = (x, y, k) => { let n = (x * 374761393 + y * 668265263 + k * 2147483647) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+const art = (paint) => { const c = ART.canvas(16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, paint(x, y)); return c; };
+const R = ART.ramp;
+const steel = R({ h: 212, s: 0.1, l: 0.5 }); const glass = R({ h: 195, s: 0.55, l: 0.62 }); const red = R({ h: 2, s: 0.85, l: 0.5 }); const amber = R({ h: 38, s: 0.95, l: 0.55 });
+const terrain = {}; const saveBlock = (n, c) => { write(`textures/blocks/${n}.png`, c); terrain[`${NS}_${n}`] = { textures: `textures/blocks/${n}` }; };
+// The printer: a steel case with a window onto the print bed and a nozzle; its top a vent grille.
+const printerFront = art((x, y) => {
+  if (x <= 0 || x >= 15 || y <= 0 || y >= 15) return steel[x <= 0 || y <= 0 ? 4 : 1];
+  if (x >= 2 && x <= 13 && y >= 2 && y <= 11) { if (x === 7 && y <= 5) return steel[2]; if (x >= 6 && x <= 8 && y === 6) return amber[4]; if (y === 11) return steel[2]; return glass[(x + y) % 5 === 0 ? 5 : 3]; }
+  if (y === 13 && x >= 3 && x <= 5) return R({ h: 120, s: 0.8, l: 0.5 })[4];
+  return steel[Math.round(2.6 + hashN(x, y, 1))];
+});
+saveBlock('printer_front', printerFront);
+saveBlock('printer_side', art((x, y) => (x <= 0 || x >= 15 || y <= 0 || y >= 15 ? steel[x <= 0 || y <= 0 ? 4 : 1] : y % 4 === 2 ? steel[2] : steel[Math.round(2.8 + hashN(x, y, 2))])));
+saveBlock('printer_top', art((x, y) => (x <= 0 || x >= 15 || y <= 0 || y >= 15 ? steel[4] : (x % 2 === 0 && y > 2 && y < 13) ? steel[1] : steel[3])));
+// The generator: an iron frame round a red core with a glowing star at its heart.
+saveBlock('generator', art((x, y) => {
+  if (x <= 1 || x >= 14 || y <= 1 || y >= 14) return steel[x <= 1 || y <= 1 ? 4 : 2];
+  const d = Math.hypot(x - 7.5, y - 7.5); if (d < 2) return R({ h: 55, s: 0.2, l: 0.92, spread: 0.3 })[4];
+  if (d < 3.4) return amber[4]; return red[Math.round(2.5 + hashN(x, y, 3) * 1.5)];
+}));
+const block = (full, title, faces, light, map) => json(join(BP, 'blocks', `${short(full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
+  description: { identifier: full, menu_category: { category: 'construction' } },
+  components: {
+    'minecraft:tags': ['minecraft:is_pickaxe_item_destructible'], 'minecraft:destructible_by_mining': { seconds_to_destroy: 3 }, 'minecraft:destructible_by_explosion': { explosion_resistance: 30 },
+    'minecraft:geometry': 'minecraft:geometry.full_block', 'minecraft:map_color': map,
+    'minecraft:material_instances': Object.fromEntries(Object.entries(faces).map(([k, v]) => [k, { texture: `${NS}_${v}`, render_method: 'opaque' }])),
+    ...(light ? { 'minecraft:light_emission': light } : {}),
+  },
+} });
+block(PRINTER, '3D Printer', { '*': 'printer_side', north: 'printer_front', south: 'printer_front', up: 'printer_top' }, 0, '#8a929c');
+block(GENERATOR, 'Generator', { '*': 'generator' }, 10, '#b02a20');
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', [PRINTER]: { sound: 'metal' }, [GENERATOR]: { sound: 'metal' } });
+json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrain });
+// Raw Material Filament: a spool of black filament.
+const SPOOL = [
+  '................', '................', '...mmmmmmmmmm...', '...mmmmmmmmmm...', '....tttttttt....', '....tTtttttt....',
+  '....tttttttt....', '....tTtttttt....', '....tttttttt....', '....tTtttttt....', '....tttttttt....', '...mmmmmmmmmm...',
+  '...mmmmmmmmmm...', '................', '................', '................'];
+const spool = ART.icon(SPOOL, { m: R({ h: 28, s: 0.35, l: 0.5 }), t: R({ h: 220, s: 0.1, l: 0.2, spread: 0.6 }) });
+write('textures/items/raw_material_filament.png', spool);
+json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_raw_material_filament`]: { textures: 'textures/items/raw_material_filament' } } });
+json(join(BP, 'items', 'raw_material_filament.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: FILAMENT, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_raw_material_filament`, 'minecraft:display_name': { value: 'Raw Material Filament' }, 'minecraft:max_stack_size': 64 } } });
+// The printer's memory: a hidden one-slot container (the original), high above it.
+json(join(BP, 'entities', 'printer_memory.json'), { format_version: '1.21.60', 'minecraft:entity': {
+  description: { identifier: HOLDER, is_spawnable: false, is_summonable: true, is_experimental: false },
+  components: { 'minecraft:inventory': { inventory_size: 1, container_type: 'container' }, 'minecraft:health': { value: 1000, max: 1000 }, 'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] }, 'minecraft:collision_box': { width: 0.1, height: 0.1 }, 'minecraft:persistent': {}, 'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false }, 'minecraft:type_family': { family: ['inanimate'] } },
+} });
+json(join(RP, 'entity', 'printer_memory.entity.json'), { format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: HOLDER, materials: { default: 'entity_alphatest' }, textures: { default: 'textures/blocks/generator' }, geometry: { default: `geometry.${NS}.nothing` }, render_controllers: ['controller.render.default'] } } });
+json(join(RP, 'models', 'entity', 'nothing.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.nothing`, texture_width: 16, texture_height: 16 }, bones: [{ name: 'none', pivot: [0, 0, 0] }] }] });
+// Recipes.
+const recipes = [];
+const shaped = (n, pattern, key, result, count = 1) => { recipes.push(n); json(join(BP, 'recipes', `${n}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${n}` }, tags: ['crafting_table'], pattern, key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, { item: v }])), result: { item: result, count } } }); };
+shaped('raw_material_filament', ['SSS', 'SCS', 'SSS'], { S: 'minecraft:string', C: 'minecraft:coal_block' }, FILAMENT, 16);
+shaped('generator', ['IRI', 'RNR', 'IRI'], { I: 'minecraft:iron_block', R: 'minecraft:redstone_block', N: 'minecraft:nether_star' }, GENERATOR);
+shaped('3d_printer', ['IGI', 'IDI', 'IRI'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass', D: 'minecraft:dispenser', R: 'minecraft:redstone' }, PRINTER);
+mkdirSync(join(RP, 'texts'), { recursive: true });
+writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
+// The pack icon: the printer's front, four times the size.
+for (const dir of [BP, RP]) {
+  const big = ART.canvas(64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) big.set(x, y, printerFront.get(x >> 2, y >> 2));
+  writeFileSync(join(dir, 'pack_icon.png'), png(big));
+}
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
+json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT], names: { [FILAMENT]: 'Raw Material Filament' }, blocks: [PRINTER, GENERATOR], recipes, files });
+console.log(`machines: 1 item, 2 blocks, ${recipes.length} recipes, ${files.length} files`);

@@ -1,0 +1,49 @@
+{
+  "name": "Machines",
+  "file": "Machines.mcaddon",
+  "version": "1.0.0",
+  "minGame": "1.26.50",
+  "items": [
+    "machines:raw_material_filament"
+  ],
+  "names": {
+    "machines:raw_material_filament": "Raw Material Filament"
+  },
+  "blocks": [
+    "machines:3d_printer",
+    "machines:generator"
+  ],
+  "recipes": [
+    "raw_material_filament",
+    "generator",
+    "3d_printer"
+  ],
+  "files": [
+    "BP/blocks/3d_printer.json",
+    "BP/blocks/generator.json",
+    "BP/entities/printer_memory.json",
+    "BP/items/raw_material_filament.json",
+    "BP/manifest.json",
+    "BP/pack_icon.png",
+    "BP/recipes/3d_printer.json",
+    "BP/recipes/generator.json",
+    "BP/recipes/raw_material_filament.json",
+    "BP/scripts/data.js",
+    "BP/scripts/logic.js",
+    "BP/scripts/main.js",
+    "RP/blocks.json",
+    "RP/entity/printer_memory.entity.json",
+    "RP/manifest.json",
+    "RP/models/entity/nothing.geo.json",
+    "RP/pack_icon.png",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json",
+    "RP/textures/blocks/generator.png",
+    "RP/textures/blocks/printer_front.png",
+    "RP/textures/blocks/printer_side.png",
+    "RP/textures/blocks/printer_top.png",
+    "RP/textures/item_texture.json",
+    "RP/textures/items/raw_material_filament.png",
+    "RP/textures/terrain_texture.json"
+  ]
+}

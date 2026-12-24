@@ -1,0 +1,20 @@
+{
+  "resource_pack_name": "machines",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "machines_printer_front": {
+      "textures": "textures/blocks/printer_front"
+    },
+    "machines_printer_side": {
+      "textures": "textures/blocks/printer_side"
+    },
+    "machines_printer_top": {
+      "textures": "textures/blocks/printer_top"
+    },
+    "machines_generator": {
+      "textures": "textures/blocks/generator"
+    }
+  }
+}

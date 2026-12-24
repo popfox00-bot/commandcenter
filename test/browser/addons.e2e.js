@@ -100,3 +100,17 @@ test('Behavior Packs: the Structures card; its .mcaddon has both packs (the wand
   for (const need of ['Structures BP/manifest.json', 'Structures RP/manifest.json', 'Structures BP/scripts/main.js', 'Structures BP/items/builders_wand.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Behavior Packs: the Machines card; its .mcaddon has both packs (the printer, the generator, the script)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'Machines' });
+  await card.waitFor(); await card.getByText('How to use').click(); await card.getByText(/only a Generator directly against the printer/).waitFor();
+  const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download \.mcaddon/ }).click(); const file = await dl;
+  assert.equal(file.suggestedFilename(), 'Machines.mcaddon');
+  const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
+  for (const need of ['Machines BP/manifest.json', 'Machines RP/manifest.json', 'Machines BP/scripts/main.js', 'Machines BP/blocks/3d_printer.json', 'Machines BP/blocks/generator.json', 'Machines BP/recipes/raw_material_filament.json']) assert.ok(names.includes(need), need);
+  assert.deepEqual(errors, []); await context.close();
+});

@@ -14,7 +14,10 @@
       },
       "minecraft:max_stack_size": 1,
       "minecraft:glint": true,
-      "minecraft:rarity": "uncommon"
+      "minecraft:rarity": "uncommon",
+      "minecraft:durability": {
+        "max_durability": 10
+      }
     }
   }
 }

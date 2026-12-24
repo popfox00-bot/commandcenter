@@ -121,14 +121,24 @@ test('an Iron Ore Finder: each iron ore block within 32 blocks outlined (its own
   const p = new Player(dim, { x: 0.5, y: 40, z: 0.5 });
   p.hand = new ItemStack(`${NS}:iron_finder`);
   world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
-  const boxes = debugDrawer.shapes;
+  const boxes = debugDrawer.shapes.filter((x) => x.bound);
   assert.equal(boxes.length, 5, 'the vein of 4 and the deepslate one');
+  // (And a marker in each, drawn without the depth test, so it shows through stone.)
+  const marks = debugDrawer.shapes.filter((x) => x.text != null);
+  assert.equal(marks.length, 5); for (const m of marks) { assert.equal(m.depthTest, false); assert.deepEqual(m.visibleTo, [p]); }
   assert.deepEqual(boxes.map((b) => [b.location.x, b.location.y, b.location.z]).sort(), [[-4.5, 30.5, 3.5], [10.5, 40.5, 0.5], [11.5, 40.5, 0.5], [11.5, 41.5, 0.5], [12.5, 41.5, 1.5]].sort(), 'centered on each block');
   for (const b of boxes) { assert.equal(b.timeLeft, 30); assert.deepEqual(b.visibleTo, [p]); assert.ok(b.bound.x >= 1 && b.bound.x < 1.05); }
-  assert.equal(p.hand.getDynamicProperty(`${NS}:uses`), 9);
+  // (Uses are its durability: a tool's bar, worn a tenth a use; 10 in the game, 500 in the stand-in.)
+  assert.equal(p.hand.getComponent('minecraft:durability').damage, 500 / USES);
   assert.match(p.hand.getLore()[0], /Uses left: 9\/10/);
   for (let i = 0; i < 9; i++) { system.tick(10); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); }
   assert.equal(p.hand, undefined, 'broken on the 10th use'); assert.ok(p.sounds.includes('random.break'));
+  // A finder from before (its count kept as a property) carries on from it, onto the bar.
+  const old = new ItemStack(`${NS}:iron_finder`); old.setDynamicProperty(`${NS}:uses`, 4); p.hand = old; system.tick(20);
+  world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
+  assert.match(p.hand.getLore()[0], /Uses left: 3\/10/); assert.equal(p.hand.getDynamicProperty(`${NS}:uses`), undefined);
+  assert.equal(p.hand.getComponent('minecraft:durability').damage, 7 * 500 / USES);
+  assert.deepEqual(JSON.parse(readFileSync(new URL('../web/apps/minecraft/addons/ore-finder/BP/items/iron_finder.json', import.meta.url), 'utf8'))['minecraft:item'].components['minecraft:durability'], { max_durability: USES });
 });
 
 test('an Ore Finder with none of its ore around: nothing outlined, no use spent; a swing and a use on the same click count once', () => {
@@ -136,11 +146,11 @@ test('an Ore Finder with none of its ore around: nothing outlined, no use spent;
   const dim = new Dimension(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
   p.hand = new ItemStack(`${NS}:diamond_finder`);
   system.tick(20); world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
-  assert.equal(debugDrawer.shapes.length, 0); assert.equal(p.hand.getDynamicProperty(`${NS}:uses`), undefined, 'still 10');
+  assert.equal(debugDrawer.shapes.length, 0); assert.equal(p.hand.getComponent('minecraft:durability').damage, 0, 'still 10');
   assert.match(p.bar.at(-1), /No diamond ore within 32 blocks/);
   dim.setBlock(3, 0, 0, 'minecraft:deepslate_diamond_ore');
   system.tick(20); world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand }); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
-  assert.equal(p.hand.getDynamicProperty(`${NS}:uses`), USES - 1, 'one use for the click');
+  assert.equal(p.hand.getComponent('minecraft:durability').damage, 500 / USES, 'one use for the click');
 });
 
 test('setting a Spawner Locator: a fortress spawner makes a Blaze one at once; a dungeon one listens and becomes what it spawns; Trial Chamber spawners are refused', async () => {

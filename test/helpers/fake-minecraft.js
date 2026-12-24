@@ -101,6 +101,7 @@ class DebugShape {
   remove() { this.removed = true; debugDrawer.shapes = debugDrawer.shapes.filter((s) => s !== this); }
 }
 export class DebugBox extends DebugShape {}
+export class DebugText extends DebugShape { constructor(loc, text) { super(loc); this.text = text; } }
 export class DebugArrow extends DebugShape { constructor(loc, end) { super(loc); this.endLocation = end; } }
 export class LocationWaypoint {
   constructor(at, texture, color) { this.at = at; this.texture = texture; this.color = color; this.isEnabled = true; }

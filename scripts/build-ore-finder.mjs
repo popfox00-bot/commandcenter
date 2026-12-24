@@ -8,7 +8,8 @@ import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId }
 
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
-const VERSION = [1, 0, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+// (Raise VERSION with every change, or Minecraft may keep the copy it has.)
+const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
 // (Fixed, so an update replaces the pack rather than adding a second one.)
 const UUID = {
   bp: '6f0c2a6e-3b1d-4c5e-9a71-2d8e4f0b9c11', bpData: '8a4d1f73-5e2b-4b9c-8f06-7c1e3d2a5b42', bpScript: 'c3e9b2a4-1d7f-4e68-a5c0-9b2f6e4d8a73',
@@ -44,7 +45,8 @@ json(join(RP, 'manifest.json'), {
 
 const items = [];
 const item = (id, name, extra = {}) => { items.push(id); json(join(BP, 'items', `${id}.json`), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: `${NS}:${id}`, menu_category: { category: 'equipment' } }, components: { 'minecraft:icon': `${NS}_${id}`, 'minecraft:display_name': { value: name }, 'minecraft:max_stack_size': 1, ...extra } } }); };
-for (const f of FINDERS) item(f.id, f.name, { 'minecraft:glint': true, 'minecraft:rarity': 'uncommon' });
+// (A tool's durability bar: one point a use.)
+for (const f of FINDERS) item(f.id, f.name, { 'minecraft:glint': true, 'minecraft:rarity': 'uncommon', 'minecraft:durability': { max_durability: USES } });
 item('search_beacon', 'Search Beacon', { 'minecraft:glint': true, 'minecraft:rarity': 'epic', 'minecraft:max_stack_size': 16 });
 item('spawner_locator', 'Spawner Locator (unassigned)', { 'minecraft:rarity': 'rare' });
 for (const m of SPAWNER_MOBS) item(`${m.mob}_spawner_locator`, `${m.name} Spawner Locator`, { 'minecraft:rarity': 'epic', 'minecraft:glint': true });

@@ -11,7 +11,7 @@ export const ADDONS = [
   {
     dir: 'ore-finder', folder: 'Ore Finder',
     title: 'Ore Finder & Spawner Locator',
-    blurb: 'Ore Finders outline every matching ore within 32 blocks, through walls, for 30 seconds (10 uses each). Spawner Locators point to the nearest spawner of their mob.',
+    blurb: 'Ore Finders mark every matching ore within 32 blocks, through walls, for 30 seconds (10 uses each, a durability bar). Spawner Locators point to the nearest spawner of their mob.',
     icons: [['coal_finder', 'Coal Ore Finder'], ['iron_finder', 'Iron Ore Finder'], ['copper_finder', 'Copper Ore Finder'], ['gold_finder', 'Gold Ore Finder'], ['nether_gold_finder', 'Nether Gold Ore Finder'], ['redstone_finder', 'Redstone Ore Finder'], ['lapis_finder', 'Lapis Ore Finder'], ['diamond_finder', 'Diamond Ore Finder'], ['emerald_finder', 'Emerald Ore Finder'], ['quartz_finder', 'Nether Quartz Ore Finder'], ['debris_finder', 'Ancient Debris Finder'], ['search_beacon', 'Search Beacon'], ['spawner_locator', 'Spawner Locator (unassigned)'], ['zombie_spawner_locator', 'Zombie Spawner Locator'], ['skeleton_spawner_locator', 'Skeleton Spawner Locator'], ['spider_spawner_locator', 'Spider Spawner Locator'], ['cave_spider_spawner_locator', 'Cave Spider Spawner Locator'], ['blaze_spawner_locator', 'Blaze Spawner Locator'], ['magma_cube_spawner_locator', 'Magma Cube Spawner Locator']],
     recipes: [
   ['Ore Finder (one for each ore)', '8 of the ore\'s drop around a compass: coal, raw iron, raw copper, raw gold, gold nuggets (Nether gold), redstone, lapis, diamonds, emeralds, quartz or ancient debris'],
@@ -19,7 +19,7 @@ export const ADDONS = [
   ['Spawner Locator (unassigned)', 'a Search Beacon and a compass, anywhere in the grid'],
     ],
     howTo: [
-      'Ore Finder: swing it (Button 1, the attack button) or use it. Each matching ore block within 32 blocks every way is outlined in its color, its own cube, through stone, for 30 seconds: only you see them. 10 uses; a search that finds nothing doesn\'t spend one.',
+      'Ore Finder: swing it (Button 1, the attack button) or use it. Each matching ore block within 32 blocks every way is marked in its color for 30 seconds, only for you: a colored marker at its middle that shows through stone, and an outline round the block once you can see it. 10 uses, shown as a durability bar like a tool\'s; a search that finds nothing doesn\'t spend one.',
       'Spawner Locator (unassigned): hit or use it on a monster spawner. In a Nether fortress it becomes a Blaze one, in a bastion a Magma Cube one, in a mineshaft a Cave Spider one; at a dungeon (zombie, skeleton or spider) it listens for what spawns, so stay close a little while; if nothing spawns in a minute it asks you. Trial Chamber spawners aren\'t taken.',
     ],
     install: [

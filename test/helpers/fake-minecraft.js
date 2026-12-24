@@ -6,7 +6,8 @@ const signal = () => { const hs = []; return { subscribe: (f) => { hs.push(f); r
 export const world = {
   afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal(), entityDie: signal(), playerSpawn: signal(), playerPlaceBlock: signal(), playerInteractWithBlock: signal() },
   beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal(), playerBreakBlock: signal() },
-  time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; },
+  time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; }, setTimeOfDay(t) { this.time = t; }, getMoonPhase() { return this.moon ?? 0; },
+  chat: [], sendMessage(m) { this.chat.push(m); },
   dims: new Map(), getDimension(idd) { return this.dims.get(idd); },
   props: new Map(), players: [],
   getDynamicProperty(k) { return this.props.get(k); }, setDynamicProperty(k, v) { this.props.set(k, v); },
@@ -74,9 +75,11 @@ world.structureManager = {
 export class Thing {
   constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(/backpack/.test(typeId) ? 54 : 27); }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { this.dp.set(k, v); }
-  getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : undefined; }
+  getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : n === 'minecraft:rideable' && /seat/.test(this.typeId) ? this.rideable : undefined; }
   remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }
   teleport(at) { this.location = { ...at }; }
+  /** Riders (a seat): its rideable component. */
+  get rideable() { return (this._ride ??= { riders: [], addRider: (r) => { this._ride.riders.push(r); return true; }, getRiders: () => this._ride.riders }); }
   /** Killed: gone, and its `loot` (items) dropped where it was. */
   kill() { this.removed = true; this.dead = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); for (const it of this.loot ?? []) this.dimension.spawnItem(it, this.location); return true; }
 }
@@ -157,9 +160,10 @@ export class Dimension {
 }
 
 const xpCurve = (L) => (L <= 16 ? L * L + 6 * L : L <= 31 ? Math.round(2.5 * L * L - 40.5 * L + 360) : Math.round(4.5 * L * L - 162.5 * L + 2220));
+let playerCount = 0;
 export class Player {
   constructor(dimension, location) {
-    this.id = `p${Math.random()}`; this.typeId = 'minecraft:player'; this.isValid = true;
+    this.id = `p${Math.random()}`; this.typeId = 'minecraft:player'; this.isValid = true; this.name = `Player${++playerCount}`;
     this.dimension = dimension; this.location = location; this.view = { x: 0, y: 0, z: -1 }; this.mode = 'Survival';
     this.hand = undefined; this.bag = []; this.bar = []; this.sounds = []; this.waypoints = [];
     this.gear = {}; this.effects = new Map(); this.titles = []; this.knock = []; this.velocity = { x: 0, y: 0, z: 0 };
@@ -182,6 +186,7 @@ export class Player {
     return undefined;
   }
   getGameMode() { return this.mode; }
+  sendMessage(m) { (this.messages ??= []).push(m); } playMusic(id, o) { this.music = id; } stopMusic() { this.music = undefined; }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { if (v === undefined) this.dp.delete(k); else this.dp.set(k, v); }
   addLevels(n) { this.level += n; this.xp = undefined; return this.level; }
   // (Experience, on the game's curve.)
@@ -234,12 +239,22 @@ export const forms = [];
 const awaitAnswer = (form, make) => new Promise((r) => { const t0 = Date.now(); const tick = () => { if (form.answer !== undefined) { r(form.answer === null ? { canceled: true } : make(form.answer)); return; } if (Date.now() - t0 > 1500) { r({ canceled: true }); return; } setTimeout(tick, 2); }; setTimeout(tick, 2); });
 export class ModalFormData {
   constructor() { forms.push(this); this.answer = undefined; this.fields = []; }
-  title(t) { this.t = t; return this; } textField(label, ph, o) { this.fields.push({ label, o }); return this; }
-  show() { return awaitAnswer(this, (a) => ({ canceled: false, formValues: [a] })); }
+  title(t) { this.t = t; return this; } textField(label, ph, o) { this.fields.push({ kind: 'text', label, o }); return this; }
+  label(t) { this.fields.push({ kind: 'label', label: t }); return this; } header(t) { this.fields.push({ kind: 'header', label: t }); return this; } divider() { this.fields.push({ kind: 'divider' }); return this; }
+  dropdown(label, items, o) { this.fields.push({ kind: 'dropdown', label, items, o }); return this; } toggle(label, o) { this.fields.push({ kind: 'toggle', label, o }); return this; }
+  slider(label, min, max, o) { this.fields.push({ kind: 'slider', label, min, max, o }); return this; } submitButton(t) { this.submit = t; return this; }
+  /** Answered with a value for the first input, or (an array) one for each input in turn (labels get undefined, as in the game). */
+  show() {
+    return awaitAnswer(this, (a) => {
+      if (!Array.isArray(a)) return { canceled: false, formValues: [a] };
+      const vals = [...a]; return { canceled: false, formValues: this.fields.map((f) => (['label', 'header', 'divider'].includes(f.kind) ? undefined : vals.shift())) };
+    });
+  }
 }
 export class ActionFormData {
   constructor() { this.buttons = []; forms.push(this); this.answer = undefined; }
   title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b, icon) { this.buttons.push(b); (this.icons ??= []).push(icon); return this; }
+  header(t) { (this.labels ??= []).push(t); return this; } label(t) { (this.labels ??= []).push(t); return this; } divider() { return this; }
   /** Answered a moment later (as a person would): the test sets `answer` first. */
   show() { return awaitAnswer(this, (a) => ({ canceled: false, selection: a })); }
 }

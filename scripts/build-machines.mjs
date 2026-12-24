@@ -4,15 +4,15 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS, DESK, CHAIR, COMPUTER, SEAT } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/machines/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const VERSION = [1, 3, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 const UUID = {
@@ -116,7 +116,82 @@ json(join(RP, 'models', 'blocks', 'cable.geo.json'), { format_version: '1.12.0',
 block(SMELTER, 'Auto-Smelter', { '*': 'printer_side', north: 'smelter_front', south: 'smelter_front', up: 'printer_top' }, 7, '#8a929c');
 block(QUARRY, 'Quarry', { '*': 'quarry_side', down: 'quarry_bottom', up: 'printer_top' }, 0, '#3a3e46');
 block(COLLECTOR, 'Mob Farm Collector', { '*': 'collector_side', up: 'collector_top' }, 0, '#8a929c');
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries([PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR].map((b) => [b, { sound: 'metal' }])) });
+// ---------- 1.3.0: the office ----------
+const wood = R({ h: 28, s: 0.45, l: 0.45 }); const darkWood = R({ h: 24, s: 0.4, l: 0.3 }); const plastic = R({ h: 220, s: 0.06, l: 0.2 }); const sky = R({ h: 205, s: 0.65, l: 0.5 });
+saveBlock('desk_top', art((x, y) => wood[(y % 4 === 0 ? 1 : 3) + (hashN(x, y, 11) > 0.8 ? 1 : 0)]));
+saveBlock('desk_leg', art((x, y) => darkWood[x % 5 === 0 ? 1 : 3]));
+saveBlock('chair', art((x, y) => (x % 8 === 0 || y % 8 === 0 ? darkWood[2] : wood[2 + (hashN(x, y, 12) > 0.85 ? 1 : 0)])));
+saveBlock('computer_case', art((x, y) => (x === 0 || y === 0 || x === 15 || y === 15 ? plastic[1] : plastic[2 + (hashN(x, y, 13) > 0.9 ? 1 : 0)])));
+// (Its screen: a desktop, a taskbar and a few app tiles.)
+saveBlock('computer_screen', art((x, y) => {
+  if (y >= 13) return y === 13 ? plastic[3] : plastic[2];
+  if (y === 14 && x < 3) return amber[4];
+  const tile = [[2, 2], [6, 2], [10, 2], [2, 6], [6, 6]].findIndex(([tx, ty]) => x >= tx && x < tx + 3 && y >= ty && y < ty + 3);
+  if (tile >= 0) return [green, amber, red, glass, copper][tile][4];
+  return sky[(x + y) % 7 === 0 ? 4 : 3];
+}));
+// Models: cubes with each face's texture mapped to its size (block models are 16 units a block; x is mirrored).
+const cube = (origin, size, screenFace) => ({ origin, size, uv: Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => { const [w, h] = f === 'north' || f === 'south' ? [size[0], size[1]] : f === 'east' || f === 'west' ? [size[2], size[1]] : [size[0], size[2]]; return [f, { uv: [0, 0], uv_size: [Math.min(16, w), Math.min(16, h)], ...(f === screenFace ? { material_instance: 'screen' } : {}) }]; })) });
+const model = (name, cubes) => json(join(RP, 'models', 'blocks', `${name}.geo.json`), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.${name}`, texture_width: 16, texture_height: 16 }, bones: [{ name: 'body', pivot: [0, 0, 0], cubes }] }] });
+model('desk', [cube([-8, 13, -8], [16, 3, 16]), cube([-7, 0, -7], [2, 13, 2]), cube([5, 0, -7], [2, 13, 2]), cube([-7, 0, 5], [2, 13, 2]), cube([5, 0, 5], [2, 13, 2])]);
+model('chair', [cube([-6, 7, -6], [12, 2, 12]), cube([-6, 9, 4], [12, 12, 2]), cube([-6, 0, -6], [2, 7, 2]), cube([4, 0, -6], [2, 7, 2]), cube([-6, 0, 4], [2, 7, 2]), cube([4, 0, 4], [2, 7, 2])]);
+model('computer', [cube([-3, 0, 1], [6, 1, 4]), cube([-1, 1, 3], [2, 4, 1]), cube([-7, 4, 1], [14, 10, 2], 'north'), cube([-6, 0, -6], [12, 1, 4])]);
+// Blocks that turn to face whoever places them.
+const FACE = { north: 0, west: 90, south: 180, east: 270 };
+const office = (full, geo, inst, extra = {}) => json(join(BP, 'blocks', `${short(full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
+  description: { identifier: full, menu_category: { category: 'construction' }, ...(extra.turns ? { traits: { 'minecraft:placement_direction': { enabled_states: ['minecraft:cardinal_direction'], y_rotation_offset: 180 } } } : {}) },
+  components: {
+    'minecraft:geometry': `geometry.${NS}.${geo}`, 'minecraft:material_instances': inst, 'minecraft:light_dampening': 0,
+    'minecraft:destructible_by_mining': { seconds_to_destroy: extra.hard ? 2 : 1 }, 'minecraft:destructible_by_explosion': { explosion_resistance: 3 }, 'minecraft:map_color': extra.map ?? '#8a6a45',
+    ...(extra.tags ? { 'minecraft:tags': extra.tags } : {}), ...(extra.box ? { 'minecraft:collision_box': extra.box, 'minecraft:selection_box': extra.box } : {}), ...(extra.light ? { 'minecraft:light_emission': extra.light } : {}),
+    ...(extra.only ? { 'minecraft:placement_filter': { conditions: [{ allowed_faces: ['up'], block_filter: [extra.only] }] } } : {}),
+  },
+  ...(extra.turns ? { permutations: Object.entries(FACE).map(([d, r]) => ({ condition: `q.block_state('minecraft:cardinal_direction') == '${d}'`, components: { 'minecraft:transformation': { rotation: [0, r, 0] } } })) } : {}),
+} });
+office(DESK, 'desk', { '*': { texture: `${NS}_desk_leg`, render_method: 'opaque' }, up: { texture: `${NS}_desk_top`, render_method: 'opaque' } }, { tags: ['minecraft:is_axe_item_destructible'] });
+office(CHAIR, 'chair', { '*': { texture: `${NS}_chair`, render_method: 'opaque' } }, { turns: true, tags: ['minecraft:is_axe_item_destructible'], box: { origin: [-6, 0, -6], size: [12, 9, 12] } });
+office(COMPUTER, 'computer', { '*': { texture: `${NS}_computer_case`, render_method: 'opaque' }, screen: { texture: `${NS}_computer_screen`, render_method: 'opaque' } }, { turns: true, hard: true, map: '#2e3440', light: 4, box: { origin: [-7, 0, -6], size: [14, 14, 12] }, only: DESK, tags: ['minecraft:is_pickaxe_item_destructible'] });
+// The seat: an invisible thing to ride on a chair.
+json(join(BP, 'entities', 'seat.json'), { format_version: '1.21.60', 'minecraft:entity': {
+  description: { identifier: SEAT, is_spawnable: false, is_summonable: true, is_experimental: false },
+  components: {
+    'minecraft:rideable': { seat_count: 1, family_types: ['player'], interact_text: 'Sit', pull_in_entities: false, seats: [{ position: [0, 0, 0] }] },
+    'minecraft:physics': { has_gravity: false, has_collision: false }, 'minecraft:collision_box': { width: 0.2, height: 0.2 }, 'minecraft:health': { value: 1000, max: 1000 },
+    'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] }, 'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false }, 'minecraft:knockback_resistance': { value: 1 },
+    'minecraft:type_family': { family: ['inanimate', 'seat'] },
+  },
+} });
+json(join(RP, 'entity', 'seat.entity.json'), { format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: SEAT, materials: { default: 'entity_alphatest' }, textures: { default: 'textures/blocks/generator' }, geometry: { default: `geometry.${NS}.nothing` }, render_controllers: ['controller.render.default'] } } });
+// The desktop's app icons (16 × 16): a coloured tile and a white sign.
+const GLYPH = {
+  wiki: ['..........', '.########.', '.#......#.', '.#.####.#.', '.#......#.', '.#.####.#.', '.#......#.', '.#.###..#.', '.########.', '..........'],
+  recipes: ['..........', '.###.###..', '.#.#.#.#..', '.###.###..', '..........', '.###.###..', '.#.#.#.#..', '.###.###..', '.......#..', '..........'],
+  games: ['..........', '..........', '.########.', '.#.#..#.#.', '.###.###..', '.#.#..#.#.', '.########.', '..........', '..........', '..........'],
+  mail: ['..........', '.########.', '.##....##.', '.#.#..#.#.', '.#..##..#.', '.#......#.', '.########.', '..........', '..........', '..........'],
+  notes: ['..........', '..######..', '..#....#..', '..#.##.#..', '..#....#..', '..#.##.#..', '..#....#..', '..######..', '..........', '..........'],
+  todo: ['..........', '.##.####..', '.##.......', '..........', '.##.####..', '.##.......', '..........', '.##.####..', '.##.......', '..........'],
+  calc: ['..........', '.########.', '.#......#.', '.########.', '.#.#.#.#..', '.########.', '.#.#.#.#..', '.########.', '..........', '..........'],
+  waypoints: ['..........', '....##....', '...####...', '..##..##..', '..##..##..', '...####...', '....##....', '....##....', '..........', '..........'],
+  machines: ['..........', '....##....', '..######..', '..##..##..', '.###..###.', '..##..##..', '..######..', '....##....', '..........', '..........'],
+  music: ['..........', '....#####.', '....#...#.', '....#...#.', '....#...#.', '..###.###.', '.####.###.', '..##......', '..........', '..........'],
+  clock: ['..........', '...####...', '..#....#..', '.#...#..#.', '.#...#..#.', '.#....#.#.', '..#....#..', '...####...', '..........', '..........'],
+  timer: ['..........', '...####...', '....##....', '..######..', '.#...#..#.', '.#..#...#.', '.#......#.', '..######..', '..........', '..........'],
+  terminal: ['..........', '.########.', '.#......#.', '.#.#....#.', '.#..#...#.', '.#.#.##.#.', '.#......#.', '.########.', '..........', '..........'],
+  settings: ['..........', '....##....', '.#.####.#.', '..##..##..', '.##....##.', '..##..##..', '.#.####.#.', '....##....', '..........', '..........'],
+  grass: ['..........', '.########.', '.########.', '.#.#.##.#.', '..........', '..........', '..........', '..........', '..........', '..........'],
+  search: ['..........', '..####....', '.#....#...', '.#....#...', '.#....#...', '..####....', '......##..', '.......##.', '..........', '..........'],
+};
+const TILE = { wiki: 210, recipes: 30, games: 280, mail: 0, notes: 50, todo: 120, calc: 190, waypoints: 160, machines: 15, music: 320, clock: 230, timer: 350, terminal: 100, settings: 220, grass: 105, search: 200 };
+for (const [id, g] of Object.entries(GLYPH)) {
+  const tile = R({ h: TILE[id], s: id === 'terminal' ? 0.15 : 0.6, l: id === 'terminal' ? 0.2 : 0.45 });
+  write(`textures/machines/apps/${id}.png`, art((x, y) => {
+    const rim = (x === 0 || x === 15 || y === 0 || y === 15); const corner = (x <= 0 || x >= 15) && (y <= 0 || y >= 15);
+    if (corner) return [0, 0, 0, 0]; if (rim) return tile[1];
+    const gx = x - 3; const gy = y - 3; if (gx >= 0 && gy >= 0 && gx < 10 && gy < 10 && g[gy][gx] === '#') return id === 'terminal' ? green[5] : [245, 245, 245, 255];
+    return tile[y < 8 ? 4 : 3];
+  }));
+}
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries([PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, COMPUTER].map((b) => [b, { sound: 'metal' }])), [DESK]: { sound: 'wood' }, [CHAIR]: { sound: 'wood' } });
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrain });
 // Raw Material Filament: a spool of black filament.
 const SPOOL = [
@@ -134,6 +209,30 @@ json(join(BP, 'entities', 'printer_memory.json'), { format_version: '1.21.60', '
 } });
 json(join(RP, 'entity', 'printer_memory.entity.json'), { format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: HOLDER, materials: { default: 'entity_alphatest' }, textures: { default: 'textures/blocks/generator' }, geometry: { default: `geometry.${NS}.nothing` }, render_controllers: ['controller.render.default'] } } });
 json(join(RP, 'models', 'entity', 'nothing.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.nothing`, texture_width: 16, texture_height: 16 }, bones: [{ name: 'none', pivot: [0, 0, 0] }] }] });
+// The computer's library: every add-on's guide (from the Behavior Packs cards), the app's Minecraft Wiki pages, and the
+// game's crafting recipes, as plain text for its menus.
+{
+  const { ADDONS } = await import('../web/apps/minecraft/addons.js');
+  const { PAGES, GROUPS } = await import('../web/apps/minecraft/wiki-pages.js');
+  const { RECIPES } = await import('../web/apps/minecraft/mc-recipes.js');
+  const { ITEMS } = await import('../web/apps/minecraft/mc-game-data.js');
+  // (A § in the text would colour or scramble it in the game's menus: shown as & instead.)
+  const plain = (t) => String(t).replace(/§/g, '&').replace(/`/g, '');
+  const blockText = (b) => {
+    if (b.p) return plain(b.p);
+    if (b.note) return `§7${plain(b.note)}§r`;
+    if (b.list) return b.list.map((x) => `• ${plain(x)}`).join('\n');
+    if (b.table) return [`§l${b.table.head.map(plain).join(' · ')}§r`, ...b.table.rows.map((r) => `• ${r.map(plain).join(' · ')}`)].join('\n');
+    return '';
+  };
+  const guides = ADDONS.map((a) => ({ title: a.title, blurb: a.blurb, recipes: a.recipes, howTo: a.howTo, install: a.install }));
+  const pages = PAGES.map((p) => ({ title: p.title, group: (GROUPS.find(([g]) => g === p.group) ?? [p.group, p.group])[1], blurb: plain(p.blurb ?? ''), sections: p.sections.map((sec) => ({ title: sec.title, text: sec.blocks.map(blockText).filter(Boolean).join('\n\n') })).filter((sec) => sec.text) }));
+  const names = Object.fromEntries(ITEMS.map(([id, n]) => [id, n]));
+  const lib = `// The computer's library (written by scripts/build-machines.mjs): add-on guides, Minecraft Wiki pages, recipes.\nexport const GUIDES = ${JSON.stringify(guides)};\nexport const PAGES = ${JSON.stringify(pages)};\nexport const RECIPES = ${JSON.stringify(RECIPES)};\nexport const NAMES = ${JSON.stringify(names)};\n`;
+  writeFileSync(join(BP, 'scripts', 'library.js'), lib);
+  console.log(`library: ${guides.length} guides, ${pages.length} pages, ${Object.keys(RECIPES).length} recipes, ${(lib.length / 1024).toFixed(0)} KB`);
+}
+
 // Recipes.
 const recipes = [];
 const shaped = (n, pattern, key, result, count = 1) => { recipes.push(n); json(join(BP, 'recipes', `${n}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${n}` }, tags: ['crafting_table'], pattern, key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, { item: v }])), result: { item: result, count } } }); };
@@ -145,10 +244,15 @@ shaped('power_cable', ['CCC', 'RRR', 'CCC'], { C: 'minecraft:copper_ingot', R: '
 shaped('auto_smelter', ['III', 'IFI', 'IRI'], { I: 'minecraft:iron_ingot', F: 'minecraft:blast_furnace', R: 'minecraft:redstone_block' }, SMELTER);
 shaped('quarry', ['IHI', 'IPI', 'IRI'], { I: 'minecraft:iron_block', H: 'minecraft:hopper', P: 'minecraft:diamond_pickaxe', R: 'minecraft:redstone_block' }, QUARRY);
 shaped('mob_collector', ['ISI', 'HRH', 'III'], { I: 'minecraft:iron_ingot', S: 'minecraft:diamond_sword', H: 'minecraft:hopper', R: 'minecraft:redstone_block' }, COLLECTOR);
+// (Desk and chair from any planks: a tag in the recipe.)
+const tagged = (n, pattern, key, result) => { recipes.push(n); json(join(BP, 'recipes', `${n}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${n}` }, tags: ['crafting_table'], pattern, key, result: { item: result } } }); };
+tagged('desk', ['PPP', 'S S', 'S S'], { P: { tag: 'minecraft:planks' }, S: { item: 'minecraft:stick' } }, DESK);
+tagged('chair', ['P  ', 'PPP', 'S S'], { P: { tag: 'minecraft:planks' }, S: { item: 'minecraft:stick' } }, CHAIR);
+shaped('computer', ['IGI', 'IRI', 'CQC'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass_pane', R: 'minecraft:redstone_block', C: 'minecraft:copper_ingot', Q: 'minecraft:quartz' }, COMPUTER);
 shaped('3d_printer', ['IGI', 'IDI', 'IRI'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass', D: 'minecraft:dispenser', R: 'minecraft:redstone' }, PRINTER);
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `tile.${BATTERY}.name=Battery`, `tile.${SOLAR}.name=Solar Panel`, `tile.${CABLE}.name=Power Cable`, `tile.${SMELTER}.name=Auto-Smelter`, `tile.${QUARRY}.name=Quarry`, `tile.${COLLECTOR}.name=Mob Farm Collector`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `tile.${BATTERY}.name=Battery`, `tile.${SOLAR}.name=Solar Panel`, `tile.${CABLE}.name=Power Cable`, `tile.${SMELTER}.name=Auto-Smelter`, `tile.${QUARRY}.name=Quarry`, `tile.${COLLECTOR}.name=Mob Farm Collector`, `tile.${DESK}.name=Desk`, `tile.${CHAIR}.name=Chair`, `tile.${COMPUTER}.name=Computer`, `entity.${SEAT}.name=Seat`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
 // The pack icon: the printer's front, four times the size.
 for (const dir of [BP, RP]) {
   const big = ART.canvas(64);
@@ -157,5 +261,5 @@ for (const dir of [BP, RP]) {
 }
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT], names: { [FILAMENT]: 'Raw Material Filament' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR], recipes, files });
-console.log(`machines: 1 item, 8 blocks, ${recipes.length} recipes, ${files.length} files`);
+json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT], names: { [FILAMENT]: 'Raw Material Filament' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, DESK, CHAIR, COMPUTER], recipes, files });
+console.log(`machines: 1 item, 11 blocks, ${recipes.length} recipes, ${files.length} files`);

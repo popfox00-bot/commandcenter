@@ -45,6 +45,21 @@
     },
     "machines_cable_wire": {
       "textures": "textures/blocks/cable_wire"
+    },
+    "machines_desk_top": {
+      "textures": "textures/blocks/desk_top"
+    },
+    "machines_desk_leg": {
+      "textures": "textures/blocks/desk_leg"
+    },
+    "machines_chair": {
+      "textures": "textures/blocks/chair"
+    },
+    "machines_computer_case": {
+      "textures": "textures/blocks/computer_case"
+    },
+    "machines_computer_screen": {
+      "textures": "textures/blocks/computer_screen"
     }
   }
 }

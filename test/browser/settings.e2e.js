@@ -386,8 +386,11 @@ test('Home: small tiles, four across; a long press starts editing; an app dragge
   assert.ok((await cat('games')).includes('Games'));
   // A long press on Games (Fox Games): editing (Done; tiles don't open while editing).
   // (Games and Productivity's last row both in sight, clear of the Dock.)
+  // (Both tiles drawn before they're measured: on a slow machine Home can still be laying them out.)
+  await page.locator('.app-tile[data-app="mail"]').waitFor({ state: 'visible' }); await page.locator('.app-tile[data-app="games"]').waitFor({ state: 'visible' });
   await page.evaluate(() => { document.querySelector('.app-tile[data-app="mail"]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); });
-  const mc = page.locator('.app-tile[data-app="games"]'); const b = await mc.boundingBox();
+  const mc = page.locator('.app-tile[data-app="games"]'); await page.waitForFunction(() => { const r = document.querySelector('.app-tile[data-app="games"]')?.getBoundingClientRect(); return r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; });
+  const b = await mc.boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.waitForTimeout(1300); await page.mouse.up();
   await page.getByRole('button', { name: 'Done' }).waitFor(); assert.match(page.url(), /index\.html$/);
   // Dragged onto Productivity (before Mail): it's a Productivity app now.

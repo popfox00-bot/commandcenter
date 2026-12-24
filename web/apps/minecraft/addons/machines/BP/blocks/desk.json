@@ -1,0 +1,35 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "machines:desk",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.machines.desk",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "machines_desk_leg",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "machines_desk_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:map_color": "#8a6a45",
+      "minecraft:tags": [
+        "minecraft:is_axe_item_destructible"
+      ]
+    }
+  }
+}

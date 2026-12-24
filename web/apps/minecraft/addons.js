@@ -172,7 +172,7 @@ export const ADDONS = [
   {
     dir: 'machines', folder: 'Machines',
     title: 'Machines',
-    blurb: 'Powered machines: the 3D Printer, Auto-Smelter, Quarry and Mob Farm Collector, run by Generators drawing on Batteries you charge with fuel or Solar Panels, joined up by Power Cables.',
+    blurb: 'Powered machines: the 3D Printer, Auto-Smelter, Quarry, Mob Farm Collector and a Computer on a Desk (with a Chair) full of apps and games, run by Generators drawing on Batteries you charge with fuel or Solar Panels, joined up by Power Cables.',
     icons: [['raw_material_filament', 'Raw Material Filament']],
     recipes: [
       ['Raw Material Filament', 'a block of coal surrounded by eight string: 16'],
@@ -184,6 +184,9 @@ export const ADDONS = [
       ['Auto-Smelter', 'iron ingots all round, a blast furnace in the middle, a block of redstone at the bottom middle'],
       ['Quarry', 'blocks of iron down both sides, a hopper at the top middle, a diamond pickaxe in the middle, a block of redstone at the bottom middle'],
       ['Mob Farm Collector', 'iron ingots round the top and bottom, a diamond sword at the top middle, hoppers at the sides, a block of redstone in the middle'],
+      ['Desk', 'planks across the top, sticks down both sides below (any planks)'],
+      ['Chair', 'a plank at the top left, planks across the middle, sticks at the bottom corners (any planks)'],
+      ['Computer', 'iron ingot, glass pane, iron ingot across the top; iron ingots either side of a block of redstone; copper ingot, quartz, copper ingot across the bottom'],
     ],
     howTo: [
       'Filament: hold Raw Material Filament (a block of coal surrounded by eight string makes 16) and use the printer with it (right-click, or press and hold on a phone or tablet): the whole stack goes in, up to 1024. Use the printer with an empty hand to see how much it holds.',
@@ -196,6 +199,8 @@ export const ADDONS = [
       'Break a printer and its original and filament drop.',
       'Auto-Smelter: use it holding something to smelt (up to 256: ores, raw metals, sand, cobblestone, food, logs into charcoal and more). It smelts 4 a second with power, no fuel, into a hopper or chest under it, or keeps them for you to take with an empty hand.',
       'Quarry: put a chest or barrel against it and use it to start. It digs out its whole chunk from just under it to the bottom, 8 blocks a second, into the chest (ores give what a pickaxe would). It goes round bedrock, liquids, spawners, containers and machines, and stops when the chest is full or the power runs out.',
+      'The office: a Desk, a Chair and a Computer. Use a chair to sit on it (jump or sneak to stand; sneak to place blocks against it). The Computer only goes on top of a Desk, and runs on power like the machines: join it to a Generator with Power Cables (or put one against it), with a charged Battery.',
+      'The Computer\'s desktop: Wiki (a guide to every Command Center add-on and the Minecraft Wiki\'s pages, with search), Recipe Book (every crafting recipe in the game, and the add-ons\'), Games (2048, Tic-Tac-Toe, Minesweeper, Blackjack, Hangman, Minecraft Trivia, Higher or Lower, Rock Paper Scissors, scores kept), Mail (messages to other players in the world), Notes, To-Do, Calculator, Waypoints (saved spots, how far and which way, a sparkle trail to follow, Nether coordinates), Machine Manager (batteries, smelters, collectors, and quarries to start or stop from your desk), Music (the game\'s soundtracks and music discs), Clock & World, Timer (a reminder in minutes), Terminal (commands; Creative players can set the time and weather) and Settings (rename it, a colour, a PIN lock: the first to use a computer owns it). Each app opened takes 1 power.',
       'Mob Farm Collector: it kills monsters within 8 blocks of it (and farm animals too if you choose, never babies, named or tamed ones), puts their drops into a chest against it, and keeps their experience: use it to take it.',
     ],
     install: [

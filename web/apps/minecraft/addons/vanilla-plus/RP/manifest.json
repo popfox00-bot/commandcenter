@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Vanilla Plus v1.3.0",
-    "description": "Art for the Vanilla Plus behavior pack. v1.3.0 (Command Center). Changes: 1.3.0: quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe; 1.2.0: full-bright: the Full-Bright Lens switches it on and off; 1.1.0: backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54); 1.0.0: first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net.",
+    "name": "Vanilla Plus v1.4.0",
+    "description": "Art for the Vanilla Plus behavior pack. v1.4.0 (Command Center). Changes: 1.4.0: the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch; 1.3.0: quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe; 1.2.0: full-bright: the Full-Bright Lens switches it on and off; 1.1.0: backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54); 1.0.0: first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net.",
     "uuid": "7d3f1b8e-2c6a-4b9d-8e5f-0a4c7e2d9b94",
     "version": [
       1,
-      3,
+      4,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "a5c2e8f1-3d7b-4c6a-9f2e-8b1d4a7c0e15",
       "version": [
         1,
-        3,
+        4,
         0
       ]
     }
@@ -31,7 +31,7 @@
       "uuid": "9b2e4c71-6d3a-4f8e-a1c5-3e7d9b0f2a61",
       "version": [
         1,
-        3,
+        4,
         0
       ]
     }

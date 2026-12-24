@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vplus:seed_planter",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vplus_seed_planter",
+      "minecraft:display_name": {
+        "value": "Seed Planter"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

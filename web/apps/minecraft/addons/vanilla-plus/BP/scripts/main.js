@@ -8,8 +8,8 @@
 // pickaxe.
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
-import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, STACKABLE_CONTAINERS, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
-import { xpForLevel, levelForXp, chunkOf, chunkOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
+import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
+import { tunnel, sowSpots, repelled, xpForLevel, levelForXp, chunkOf, chunkOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const eq = (p) => p.getComponent('minecraft:equippable');
@@ -236,8 +236,10 @@ function loadBag(p, bid) {
   } catch { /* a fresh one */ }
   const e = p.dimension.spawnEntity(BACKPACK_ENTITY, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }); e.setDynamicProperty(K('bp'), bid); return e;
 }
+const contOf = (o) => o.container ?? o.e.getComponent('minecraft:inventory').container;
 function saveBag(p) {
   const o = open.get(p.id); if (!o) return; open.delete(p.id);
+  if (o.ender) return; // (the ender chest keeps itself)
   const name = `${NS}:bp_${o.bid}`; let stacks = 0;
   try { const c = o.e.getComponent('minecraft:inventory').container; for (let i = 0; i < c.size; i++) if (c.getItem(i)) stacks++; } catch { /* gone */ }
   try { if (world.structureManager.get(name)) world.structureManager.delete(name); } catch { /* none */ }
@@ -263,9 +265,9 @@ function moveInto(a, from, b, size) {
 }
 function bagMenu(p) {
   const o = open.get(p.id); if (!o) return;
-  const c = o.e.getComponent('minecraft:inventory').container; const slots = [];
+  const c = contOf(o); const slots = [];
   for (let i = 0; i < o.size; i++) if (c.getItem(i)) slots.push(i);
-  const form = new ActionFormData().title(`${o.size > 27 ? 'Large Backpack' : 'Backpack'} (${slots.length}/${o.size})`).body(slots.length ? 'Tap an item to take it out.' : 'Empty: put things in.');
+  const form = new ActionFormData().title(`${o.label ?? (o.size > 27 ? 'Large Backpack' : 'Backpack')} (${slots.length}/${o.size})`).body(slots.length ? 'Tap an item to take it out.' : 'Empty: put things in.');
   form.button('§2Put in…');
   for (const i of slots) { const it = c.getItem(i); let ench = false; try { ench = (it.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []).length > 0; } catch { /* none */ } form.button(`${itemName(it.typeId, it.nameTag)}${ench ? ' §d✦' : ''}\n§8×${it.amount}`); }
   form.show(p).then((r) => {
@@ -278,9 +280,9 @@ function bagMenu(p) {
 }
 function putMenu(p) {
   const o = open.get(p.id); if (!o) return;
-  const mine = inv(p); const bag = o.e.getComponent('minecraft:inventory').container; const slots = [];
+  const mine = inv(p); const bag = contOf(o); const slots = [];
   for (let i = 0; mine && i < mine.size; i++) { const it = mine.getItem(i); if (it && !isBag(it.typeId)) slots.push(i); }
-  const form = new ActionFormData().title('Put in…').body('Tap an item to put it in the backpack.');
+  const form = new ActionFormData().title('Put in…').body('Tap an item to put it in.');
   form.button('§2Everything (not your hotbar)'); form.button('§7Back');
   for (const i of slots) { const it = mine.getItem(i); form.button(`${itemName(it.typeId, it.nameTag)}\n§8×${it.amount}${i < 9 ? ' · hotbar' : ''}`); }
   form.show(p).then((r) => {
@@ -647,6 +649,142 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
   const at = e.location; const dim = e.dimension;
   for (const [t, n] of [[SPAWNER_PICKAXE, 1], ['minecraft:string', 32], ['minecraft:spider_eye', 8], ['minecraft:diamond', 4]]) { try { dim.spawnItem(new ItemStack(t, n), at); } catch { /* left */ } }
   for (const p of dim.getPlayers?.({ location: at, maxDistance: 48 }) ?? []) say(p, '§6The Spider King has fallen: he dropped the Spawner Pickaxe');
+});
+
+// ---------- 1.4.0 ----------
+
+/** Blocks listed in a world property (lanterns, sprinklers): placed, they're added; broken, taken off. */
+function listed(blockId, key) {
+  world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
+    if (block.typeId !== blockId) return;
+    const all = readJSON(key, []); all.push({ x: block.location.x, y: block.location.y, z: block.location.z, dim: block.dimension.id }); writeJSON(key, all);
+  });
+  world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => {
+    if (brokenBlockPermutation?.type?.id !== blockId) return;
+    const gone = wayKey({ x: block.location.x, y: block.location.y, z: block.location.z, dim: block.dimension.id });
+    writeJSON(key, readJSON(key, []).filter((w) => wayKey(w) !== gone));
+  });
+}
+
+// The repellent lantern: no monster spawns of itself within 32 blocks of one (spawners and eggs still work).
+const LANTERNS = K('repellents'); listed(REPELLENT, LANTERNS);
+world.afterEvents.entitySpawn.subscribe(({ entity: e, cause }) => {
+  if (cause !== 'Spawned' || !e?.isValid) return;
+  let fam; try { fam = e.getComponent('minecraft:type_family'); } catch { return; }
+  if (!fam?.hasTypeFamily('monster') || fam.hasTypeFamily('boss')) return;
+  const lanterns = readJSON(LANTERNS, []); if (!lanterns.length) return;
+  if (repelled({ x: e.location.x, z: e.location.z, dim: e.dimension.id }, lanterns, REPEL_RANGE)) { try { e.remove(); } catch { /* gone */ } }
+});
+
+// The grappling hook: fired at a block, it pulls you there (no fall damage for 3 seconds after).
+const caught = new Map(); // player id → tick until which falls don't hurt
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== HOOK || p?.typeId !== 'minecraft:player') return;
+  const now = system.currentTick; if ((cooldown.get(`${p.id}:hook`) ?? 0) > now) return; cooldown.set(`${p.id}:hook`, now + 15);
+  let hit = null; try { hit = p.getBlockFromViewDirection({ maxDistance: HOOK_RANGE }); } catch { /* none */ }
+  if (!hit?.block) { say(p, '§7Out of reach'); return; }
+  const to = hit.block.location; const d = { x: to.x + 0.5 - p.location.x, y: to.y + 1 - p.location.y, z: to.z + 0.5 - p.location.z }; const l = Math.hypot(d.x, d.y, d.z) || 1;
+  const pull = Math.min(3.5, 1 + l * 0.12);
+  for (let k = 1; k < l; k += 1) { try { p.dimension.spawnParticle('minecraft:critical_hit_emitter', { x: p.location.x + (d.x / l) * k, y: p.location.y + 1.4 + (d.y / l) * k, z: p.location.z + (d.z / l) * k }); } catch { /* unloaded */ } }
+  try { p.applyKnockback({ x: (d.x / l) * pull, z: (d.z / l) * pull }, Math.max(0.5, (d.y / l) * pull + 0.5)); p.playSound('random.bow'); } catch { /* left */ }
+  caught.set(p.id, now + 60);
+  put(p, EquipmentSlot.Mainhand, wear(p, itemStack, 1));
+});
+world.beforeEvents.entityHurt.subscribe((ev) => {
+  const p = ev.hurtEntity; if (ev.damageSource?.cause !== 'fall' || (caught.get(p?.id) ?? 0) < system.currentTick) return;
+  ev.cancel = true;
+});
+const cooldown = new Map();
+
+// Mining charges: used, one is set in the block you look at; a second later it blasts a 3 × 3 tunnel 8 deep. Ores
+// drop as they would; stone and the like are cleared; chests, spawners and the unbreakable are spared.
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== CHARGE || p?.typeId !== 'minecraft:player') return;
+  let hit = null; try { hit = p.getBlockFromViewDirection({ maxDistance: CHARGE_REACH }); } catch { /* none */ }
+  if (!hit?.block) { say(p, '§7Set it against a block close by'); return; }
+  const dim = p.dimension; const start = { x: hit.block.location.x, y: hit.block.location.y, z: hit.block.location.z }; const view = p.getViewDirection();
+  if (!creative(p)) { const it = itemStack; if (it.amount > 1) { it.amount -= 1; put(p, EquipmentSlot.Mainhand, it); } else put(p, EquipmentSlot.Mainhand, undefined); }
+  try { dim.playSound('random.fuse', start); } catch { /* left */ }
+  system.runTimeout(() => {
+    const typeAt = typeAtIn(dim); let cleared = 0;
+    for (const q of tunnel(start, view, CHARGE_DEPTH)) {
+      const t = typeAt(q.x, q.y, q.z);
+      if (t === 'minecraft:air' || UNBREAKABLE.includes(t) || CHARGE_SPARES.includes(t) || /water|lava/.test(t)) continue;
+      if (isOre(t)) destroy(dim, q); else { try { dim.getBlock(q).setType('minecraft:air'); } catch { continue; } }
+      cleared++;
+    }
+    try { dim.spawnParticle('minecraft:huge_explosion_emitter', start); dim.playSound('random.explode', start); } catch { /* left */ }
+    say(p, `§7Blasted ${cleared} blocks`);
+  }, 20);
+});
+
+// The seed planter: use it on farmland (or soul sand) to sow the 5 × 5 round it from seeds you carry (the off hand's first).
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.itemStack?.typeId !== PLANTER || !ev.isFirstEvent) return;
+  ev.cancel = true;
+  const p = ev.player; const dim = ev.block.dimension; const at = { x: ev.block.location.x, y: ev.block.location.y, z: ev.block.location.z }; const ground = ev.block.typeId;
+  system.run(() => {
+    const c = inv(p); const off = get(p, EquipmentSlot.Offhand);
+    const fits = (it) => it && SEEDS[it.typeId]?.[1] === ground;
+    let seed = fits(off) ? off.typeId : null;
+    for (let i = 0; !seed && c && i < c.size; i++) if (fits(c.getItem(i))) seed = c.getItem(i).typeId;
+    if (!seed) { say(p, ground === 'minecraft:farmland' || ground === 'minecraft:soul_sand' ? '§7No seeds for this ground in your inventory' : '§7Use it on farmland (or soul sand for nether wart)'); return; }
+    let have = 0; if (fits(off)) have += off.amount; for (let i = 0; c && i < c.size; i++) if (c.getItem(i)?.typeId === seed) have += c.getItem(i).amount;
+    const spots = sowSpots(at, ground, typeAtIn(dim)); const n = creative(p) ? spots.length : Math.min(have, spots.length);
+    for (let k = 0; k < n; k++) { try { dim.getBlock(spots[k]).setType(SEEDS[seed][0]); } catch { /* left */ } }
+    let left = creative(p) ? 0 : n;
+    if (left && fits(off)) { const take = Math.min(left, off.amount); left -= take; if (take === off.amount) put(p, EquipmentSlot.Offhand, undefined); else { off.amount -= take; put(p, EquipmentSlot.Offhand, off); } }
+    for (let i = 0; c && left > 0 && i < c.size; i++) { const it = c.getItem(i); if (it?.typeId !== seed) continue; const take = Math.min(left, it.amount); left -= take; if (take === it.amount) c.setItem(i, undefined); else { it.amount -= take; c.setItem(i, it); } }
+    say(p, n ? `§7Sowed ${n}` : '§7Nowhere free to sow');
+    if (n) { try { p.playSound('item.bone_meal.use'); } catch { /* left */ } }
+  });
+});
+
+// Sprinklers: every 5 seconds, each crop in reach (9 × 9; golden 13 × 13; a block up or down too) may grow a stage.
+const SPRINKLERS = K('sprinklers'); listed(SPRINKLER, SPRINKLERS); listed(GOLDEN_SPRINKLER, SPRINKLERS);
+const GROWS = { ...Object.fromEntries(Object.entries(CROPS).map(([k, v]) => [k, [v.state, v.max]])), 'minecraft:melon_stem': ['growth', 7], 'minecraft:pumpkin_stem': ['growth', 7] };
+system.runInterval(() => {
+  for (const sp of readJSON(SPRINKLERS, [])) {
+    const dim = world.getDimension(sp.dim); if (!dim) continue;
+    let kind; try { kind = dim.getBlock(sp)?.typeId; } catch { continue; }
+    const cfg = SPRINKLE[kind]; if (!cfg) continue;
+    for (let dx = -cfg.reach; dx <= cfg.reach; dx++) for (let dz = -cfg.reach; dz <= cfg.reach; dz++) for (let dy = -1; dy <= 1; dy++) {
+      if (Math.random() >= cfg.chance) continue;
+      let b; try { b = dim.getBlock({ x: sp.x + dx, y: sp.y + dy, z: sp.z + dz }); } catch { continue; }
+      const g = GROWS[b?.typeId]; if (!g) continue;
+      let v; try { v = b.permutation.getState(g[0]); } catch { continue; }
+      if (typeof v !== 'number' || v >= g[1]) continue;
+      try { b.setPermutation(b.permutation.withState(g[0], v + 1)); } catch { /* left */ }
+    }
+    try { dim.spawnParticle('minecraft:villager_happy', { x: sp.x + 0.5, y: sp.y + 1.2, z: sp.z + 0.5 }); } catch { /* unloaded */ }
+  }
+}, 100);
+
+// The trash can: use it holding something to destroy that; with an empty hand, to take back the last thing you threw away.
+const lastTrash = new Map();
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== TRASH || !ev.isFirstEvent) return;
+  ev.cancel = true; const p = ev.player; const item = ev.itemStack;
+  system.run(() => {
+    if (item) {
+      lastTrash.set(p.id, item); put(p, EquipmentSlot.Mainhand, undefined);
+      say(p, `§7Trashed ${item.amount} ${itemName(item.typeId, item.nameTag)} (use it with an empty hand to undo)`); try { p.playSound('random.fizz', { volume: 0.5 }); } catch { /* left */ }
+      return;
+    }
+    const back = lastTrash.get(p.id); if (!back) { say(p, '§7Nothing to undo'); return; }
+    lastTrash.delete(p.id); const left = inv(p)?.addItem(back); if (left) p.dimension.spawnItem(left, p.location);
+    say(p, `§7Took back ${back.amount} ${itemName(back.typeId, back.nameTag)}`);
+  });
+});
+
+// The ender pouch: your ender chest, opened from your hand (the backpack's menu).
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== POUCH || p?.typeId !== 'minecraft:player' || open.has(p.id)) return;
+  let container; try { container = p.getComponent('minecraft:ender_inventory').container; } catch { container = undefined; }
+  if (!container) { say(p, '§cCouldn\'t reach your ender chest'); return; }
+  open.set(p.id, { container, size: container.size, label: 'Ender Pouch', ender: true });
+  try { p.playSound('random.enderchestopen'); } catch { /* left */ }
+  bagMenu(p);
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { held.delete(playerId); hasMagnet.delete(playerId); deathMarks.delete(playerId); });

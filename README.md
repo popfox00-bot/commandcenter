@@ -3231,7 +3231,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Vanilla Plus** (pack 1.3.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.4.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,
@@ -3247,7 +3247,12 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   curve; fills glass bottles, 10 points each), the Chunk Loader (a `/tickingarea` per chunk, 10 at most; its border
   traced in particles for 5 s), the Sickle (5 × 5 ripe crops), and the Spider King (summoned by a 5 × 5 rune of
   diamond blocks, redstone and string woken by a cobweb; the game's spider model and cave spider coat at 2.6×, a boss
-  bar, poison, broods, webs) who drops the Spawner Pickaxe (a spawner lifted whole through the structure API). Tested in
+  bar, poison, broods, webs) who drops the Spawner Pickaxe (a spawner lifted whole through the structure API).
+  1.4.0: the Repellent Lantern (natural monster spawns within 32 blocks removed on `entitySpawn`), the Grappling Hook
+  (a pull toward the block aimed at; no fall damage for 3 s), Mining Charges (a 3 × 3 tunnel 8 deep after a 1 s fuse;
+  ores dropped, containers spared), the Seed Planter (a 5 × 5 sown from carried seeds), Sprinklers (9 × 9 / golden 13 ×
+  13; each crop may grow a stage every 5 s through `permutation.withState`), the Trash Can (undo the last), and the
+  Ender Pouch (the ender chest's container in the backpack menu). Tested in
   `test/vanilla-plus-pack.test.js` against the stand-in API.
 - **Superheroes** (pack 2.0.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
   over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume

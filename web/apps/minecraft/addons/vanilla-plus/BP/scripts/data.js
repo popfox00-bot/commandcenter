@@ -70,3 +70,23 @@ export const SPIDER_KING = id('spider_king');
  */
 export const RUNE = ['D.S.D', '.SRS.', 'SRCRS', '.SRS.', 'D.S.D'];
 export const RUNE_KEY = { D: 'minecraft:diamond_block', S: 'minecraft:trip_wire', R: 'minecraft:redstone_wire', C: 'minecraft:web' };
+
+// ---------- 1.4.0: the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can, ender pouch ----------
+export const REPELLENT = id('repellent_lantern'); export const REPEL_RANGE = 32;
+export const HOOK = id('grappling_hook'); export const HOOK_RANGE = 32;
+export const CHARGE = id('mining_charge'); export const CHARGE_DEPTH = 8; export const CHARGE_REACH = 6;
+export const PLANTER = id('seed_planter');
+/** What a seed planter sows, and on what. */
+export const SEEDS = {
+  'minecraft:wheat_seeds': ['minecraft:wheat', 'minecraft:farmland'], 'minecraft:beetroot_seeds': ['minecraft:beetroot', 'minecraft:farmland'],
+  'minecraft:carrot': ['minecraft:carrots', 'minecraft:farmland'], 'minecraft:potato': ['minecraft:potatoes', 'minecraft:farmland'],
+  'minecraft:melon_seeds': ['minecraft:melon_stem', 'minecraft:farmland'], 'minecraft:pumpkin_seeds': ['minecraft:pumpkin_stem', 'minecraft:farmland'],
+  'minecraft:nether_wart': ['minecraft:nether_wart', 'minecraft:soul_sand'],
+};
+export const SPRINKLER = id('sprinkler'); export const GOLDEN_SPRINKLER = id('golden_sprinkler');
+/** A sprinkler's reach (blocks each way: 9 × 9 and 13 × 13), and the chance each crop in it grows a stage, every 5 seconds. */
+export const SPRINKLE = { [SPRINKLER]: { reach: 4, chance: 0.25 }, [GOLDEN_SPRINKLER]: { reach: 6, chance: 0.35 } };
+export const TRASH = id('trash_can');
+export const POUCH = id('ender_pouch');
+/** Blocks a mining charge leaves standing (besides what's unbreakable): anything holding things. */
+export const CHARGE_SPARES = ['minecraft:chest', 'minecraft:trapped_chest', 'minecraft:barrel', 'minecraft:ender_chest', 'minecraft:spawner', 'minecraft:mob_spawner', 'minecraft:trial_spawner', 'minecraft:vault'];

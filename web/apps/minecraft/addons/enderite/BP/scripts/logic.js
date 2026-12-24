@@ -65,7 +65,7 @@ export function captainColors(colors) {
  * Man), 'captain' (a red, white and blue leather suit with his shield in hand), or null.
  */
 export function heroOf(suit, { leather = [], shield = false, trousers = false } = {}) {
-  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged', 'uru', 'spider', 'pym', 'mystic', 'hellfire', 'atlantean']) if (fullSet(suit, t)) return t;
+  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged', 'uru', 'spider', 'pym', 'mystic', 'hellfire', 'atlantean', 'titan']) if (fullSet(suit, t)) return t;
   if (trousers) return 'hulk'; // (the Hulk: his gamma trousers, whatever else)
   if (shield && captainColors(leather)) return 'captain';
   return null;

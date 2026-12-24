@@ -38,13 +38,15 @@ export const ARMOR_ONLY = [
   { id: 'mystic', name: 'Mystic', factor: 1.15, ingot: `${NS}:mystic_cloth`, bar: '#2f4fa8' },
   { id: 'hellfire', name: 'Hellfire', factor: 1.15 * 1.25, ingot: `${NS}:hellfire_chain`, bar: '#ff7a1a' },
   { id: 'atlantean', name: 'Atlantean', factor: 1.15, ingot: `${NS}:atlantean_scale`, bar: '#f08a1c' },
+  // (Thanos: Titan armor, from Titan ingots found in his Sanctuary; a step above Vibranium.)
+  { id: 'titan', name: 'Titan', factor: 1.15 * 1.25 * 1.5 * 1.1, ingot: `${NS}:titan_ingot`, bar: '#e6b422' },
 ];
 /** Every armor tier: the tool tiers' and the armor-only ones. */
 export const ARMOR_TIERS = [...TIERS, ...ARMOR_ONLY];
 /** The hero a full suit makes (Captain America: a full red, white and blue leather suit, with his shield). */
 export const HEROES = {
   doom: 'Doctor Doom', vibranium: 'Black Panther', adamantium: 'Wolverine', hyperforged: 'Iron Man', captain: 'Captain America',
-  uru: 'Thor', spider: 'Spider-Man', pym: 'Ant-Man', mystic: 'Doctor Strange', hellfire: 'Ghost Rider', atlantean: 'Aquaman', hulk: 'Hulk',
+  uru: 'Thor', spider: 'Spider-Man', pym: 'Ant-Man', mystic: 'Doctor Strange', hellfire: 'Ghost Rider', atlantean: 'Aquaman', hulk: 'Hulk', titan: 'Thanos',
 };
 export const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'];
 export const ARMOR = ['helmet', 'chestplate', 'leggings', 'boots'];
@@ -103,3 +105,42 @@ export const LOG_SUFFIXES = ['_log', '_stem'];
 export const LEAF_HINTS = ['leaves', 'wart_block', 'shroomlight'];
 /** Blocks never broken by the Doom Pickaxe's 3 × 3. */
 export const UNBREAKABLE = ['minecraft:bedrock', 'minecraft:barrier', 'minecraft:end_portal_frame', 'minecraft:end_portal', 'minecraft:portal', 'minecraft:command_block', 'minecraft:chain_command_block', 'minecraft:repeating_command_block', 'minecraft:structure_block', 'minecraft:jigsaw', 'minecraft:reinforced_deepslate', 'minecraft:light_block_15', 'minecraft:air'];
+
+// ---------- 3.0.0: hero lairs, their bosses and goons, Thanos and the Infinity Gauntlet ----------
+export const BOSS = id('hero_boss'); export const GOON = id('goon');
+export const GAUNTLET = id('infinity_gauntlet'); export const LAIR_MAP = id('lair_map'); export const TITAN_INGOT = id('titan_ingot');
+/** The six Infinity Stones: [key, name, colour]. */
+export const STONES = [['space', 'Space Stone', '#3d7dff'], ['mind', 'Mind Stone', '#ffd23d'], ['reality', 'Reality Stone', '#e0262c'], ['power', 'Power Stone', '#9b3dff'], ['time', 'Time Stone', '#2ee07a'], ['soul', 'Soul Stone', '#ff8a1f']];
+export const stoneId = (k) => id(`${k}_stone`);
+/**
+ * Each hero's lair: where it's found (biome tags), its shape, its own blocks' colours (stone, trim, glow), the vanilla
+ * blocks that finish it, the boss and its goons. Every lair is as rare as a village (1 in `rarity` chunks).
+ */
+export const LAIRS = [
+  { hero: 'doom', name: 'Castle Doom', boss: 'Doctor Doom', goon: 'Doombot', design: 'keep', biomes: ['forest', 'taiga', 'extreme_hills'], stone: '#56605a', trim: '#2e7d4a', glow: '#7fe0a0', extra: ['minecraft:iron_bars', 'minecraft:green_carpet'], material: 'latverian_ingot', hp: 160, ability: 'fireball' },
+  { hero: 'vibranium', name: 'Wakandan Temple', boss: 'Black Panther', goon: 'Rogue War Dog', design: 'temple', biomes: ['savanna', 'jungle'], stone: '#2a2730', trim: '#6a5a8e', glow: '#b48cff', extra: ['minecraft:amethyst_block', 'minecraft:purple_stained_glass'], material: 'vibranium_ingot', hp: 170, ability: 'pounce' },
+  { hero: 'adamantium', name: 'Weapon X Bunker', boss: 'Wolverine', goon: 'Weapon X Guard', design: 'lab', biomes: ['taiga', 'cold'], stone: '#5d6773', trim: '#d9b430', glow: '#ffe066', extra: ['minecraft:iron_bars', 'minecraft:iron_block'], material: 'adamantium_ingot', hp: 160, ability: 'regenerate' },
+  { hero: 'hyperforged', name: 'Stark Workshop', boss: 'Iron Man', goon: 'Hammer Drone', design: 'lab', biomes: ['plains', 'meadow'], stone: '#8a1f1c', trim: '#d4a63a', glow: '#7ff0ff', extra: ['minecraft:glass', 'minecraft:redstone_lamp'], material: 'hyperforged_ingot', hp: 160, ability: 'repulsor' },
+  { hero: 'captain', name: 'S.H.I.E.L.D. Outpost', boss: 'Captain America', goon: 'Hydra Agent', design: 'outpost', biomes: ['forest', 'plains'], stone: '#3a4e7a', trim: '#c9cdd6', glow: '#ff5a5a', extra: ['minecraft:white_concrete', 'minecraft:red_concrete'], material: 'vibranium_ingot', hp: 150, ability: 'shield' },
+  { hero: 'uru', name: 'Asgardian Hall', boss: 'Thor', goon: 'Dark Elf', design: 'keep', biomes: ['extreme_hills', 'mountains'], stone: '#8c94a6', trim: '#d6b245', glow: '#9fd8ff', extra: ['minecraft:gold_block', 'minecraft:lightning_rod'], material: 'uru_ingot', hp: 180, ability: 'lightning' },
+  { hero: 'spider', name: 'Webbed Tower', boss: 'Spider-Man', goon: 'Symbiote Spawn', design: 'outpost', biomes: ['roofed', 'forest'], stone: '#2e2a3a', trim: '#b8232a', glow: '#e8e8f0', extra: ['minecraft:web', 'minecraft:blue_wool'], material: 'spider_silk', hp: 140, ability: 'web' },
+  { hero: 'pym', name: 'Pym Laboratory', boss: 'Ant-Man', goon: 'Yellowjacket Drone', design: 'lab', biomes: ['plains', 'forest'], stone: '#4a4f57', trim: '#c8262c', glow: '#ffb03d', extra: ['minecraft:glass', 'minecraft:honeycomb_block'], material: 'pym_particles', hp: 130, ability: 'swarm' },
+  { hero: 'mystic', name: 'Sanctum Sanctorum', boss: 'Doctor Strange', goon: 'Zealot', design: 'temple', biomes: ['forest', 'birch'], stone: '#3b2f4a', trim: '#d6a33a', glow: '#5cf08a', extra: ['minecraft:bookshelf', 'minecraft:enchanting_table'], material: 'mystic_cloth', hp: 150, ability: 'blink' },
+  { hero: 'hellfire', name: 'Hellfire Ruins', boss: 'Ghost Rider', goon: 'Hellfire Ghoul', design: 'temple', biomes: ['desert', 'mesa'], stone: '#2a1e1a', trim: '#6a6f78', glow: '#ff7a1a', extra: ['minecraft:magma', 'minecraft:soul_lantern'], material: 'hellfire_chain', hp: 160, ability: 'hellfire' },
+  { hero: 'atlantean', name: 'Atlantean Shrine', boss: 'Aquaman', goon: 'Atlantean Raider', design: 'temple', biomes: ['ocean'], stone: '#2f6a66', trim: '#e0882a', glow: '#7ff5e0', extra: ['minecraft:prismarine', 'minecraft:sea_lantern'], material: 'atlantean_scale', hp: 160, ability: 'tide', underwater: true },
+  { hero: 'hulk', name: 'Gamma Crater Lab', boss: 'Hulk', goon: 'Gamma Brute', design: 'lab', biomes: ['desert', 'mesa', 'savanna'], stone: '#3c4a3a', trim: '#6a3c8a', glow: '#8cff4a', extra: ['minecraft:lime_stained_glass', 'minecraft:slime'], material: 'gamma_trousers', hp: 200, ability: 'smash' },
+  { hero: 'titan', name: 'Sanctuary of Thanos', boss: 'Thanos', goon: 'Outrider', design: 'keep', biomes: ['extreme_hills', 'mesa', 'desert', 'savanna'], stone: '#3a2a4a', trim: '#d6a632', glow: '#c46bff', extra: ['minecraft:crying_obsidian', 'minecraft:purpur_block'], material: 'titan_ingot', hp: 300, ability: 'snap', thanos: true },
+];
+export const LAIR_RARITY = 1100;
+export const lairBlock = (hero, part) => id(`${hero}_lair_${part}`);
+/** What a boss leaves when beaten: its whole suit (and the hero's things). */
+export function suitDrop(hero) {
+  if (hero === 'captain') return { leather: [[0.2, 0.3, 0.75], [0.8, 0.15, 0.2], [0.2, 0.3, 0.75], [0.8, 0.15, 0.2]], items: ['enderite:captain_shield'] };
+  if (hero === 'hulk') return { items: ['enderite:gamma_trousers'] };
+  const items = ARMOR.map((piece) => gear(hero, piece));
+  if (hero === 'doom') items.push('enderite:doom_cape');
+  if (hero === 'uru') items.push('enderite:mjolnir');
+  if (hero === 'mystic') items.push('enderite:cloak_of_levitation', 'enderite:sling_ring', 'enderite:eye_of_agamotto');
+  if (hero === 'titan') items.push(GAUNTLET);
+  return { items };
+}

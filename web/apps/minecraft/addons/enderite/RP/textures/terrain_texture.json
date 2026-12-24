@@ -30,6 +30,162 @@
     },
     "enderite_vibranium_block": {
       "textures": "textures/blocks/vibranium_block"
+    },
+    "enderite_doom_lair_bricks": {
+      "textures": "textures/blocks/doom_lair_bricks"
+    },
+    "enderite_doom_lair_plating": {
+      "textures": "textures/blocks/doom_lair_plating"
+    },
+    "enderite_doom_lair_lamp": {
+      "textures": "textures/blocks/doom_lair_lamp"
+    },
+    "enderite_doom_lair_core": {
+      "textures": "textures/blocks/doom_lair_core"
+    },
+    "enderite_vibranium_lair_bricks": {
+      "textures": "textures/blocks/vibranium_lair_bricks"
+    },
+    "enderite_vibranium_lair_plating": {
+      "textures": "textures/blocks/vibranium_lair_plating"
+    },
+    "enderite_vibranium_lair_lamp": {
+      "textures": "textures/blocks/vibranium_lair_lamp"
+    },
+    "enderite_vibranium_lair_core": {
+      "textures": "textures/blocks/vibranium_lair_core"
+    },
+    "enderite_adamantium_lair_bricks": {
+      "textures": "textures/blocks/adamantium_lair_bricks"
+    },
+    "enderite_adamantium_lair_plating": {
+      "textures": "textures/blocks/adamantium_lair_plating"
+    },
+    "enderite_adamantium_lair_lamp": {
+      "textures": "textures/blocks/adamantium_lair_lamp"
+    },
+    "enderite_adamantium_lair_core": {
+      "textures": "textures/blocks/adamantium_lair_core"
+    },
+    "enderite_hyperforged_lair_bricks": {
+      "textures": "textures/blocks/hyperforged_lair_bricks"
+    },
+    "enderite_hyperforged_lair_plating": {
+      "textures": "textures/blocks/hyperforged_lair_plating"
+    },
+    "enderite_hyperforged_lair_lamp": {
+      "textures": "textures/blocks/hyperforged_lair_lamp"
+    },
+    "enderite_hyperforged_lair_core": {
+      "textures": "textures/blocks/hyperforged_lair_core"
+    },
+    "enderite_captain_lair_bricks": {
+      "textures": "textures/blocks/captain_lair_bricks"
+    },
+    "enderite_captain_lair_plating": {
+      "textures": "textures/blocks/captain_lair_plating"
+    },
+    "enderite_captain_lair_lamp": {
+      "textures": "textures/blocks/captain_lair_lamp"
+    },
+    "enderite_captain_lair_core": {
+      "textures": "textures/blocks/captain_lair_core"
+    },
+    "enderite_uru_lair_bricks": {
+      "textures": "textures/blocks/uru_lair_bricks"
+    },
+    "enderite_uru_lair_plating": {
+      "textures": "textures/blocks/uru_lair_plating"
+    },
+    "enderite_uru_lair_lamp": {
+      "textures": "textures/blocks/uru_lair_lamp"
+    },
+    "enderite_uru_lair_core": {
+      "textures": "textures/blocks/uru_lair_core"
+    },
+    "enderite_spider_lair_bricks": {
+      "textures": "textures/blocks/spider_lair_bricks"
+    },
+    "enderite_spider_lair_plating": {
+      "textures": "textures/blocks/spider_lair_plating"
+    },
+    "enderite_spider_lair_lamp": {
+      "textures": "textures/blocks/spider_lair_lamp"
+    },
+    "enderite_spider_lair_core": {
+      "textures": "textures/blocks/spider_lair_core"
+    },
+    "enderite_pym_lair_bricks": {
+      "textures": "textures/blocks/pym_lair_bricks"
+    },
+    "enderite_pym_lair_plating": {
+      "textures": "textures/blocks/pym_lair_plating"
+    },
+    "enderite_pym_lair_lamp": {
+      "textures": "textures/blocks/pym_lair_lamp"
+    },
+    "enderite_pym_lair_core": {
+      "textures": "textures/blocks/pym_lair_core"
+    },
+    "enderite_mystic_lair_bricks": {
+      "textures": "textures/blocks/mystic_lair_bricks"
+    },
+    "enderite_mystic_lair_plating": {
+      "textures": "textures/blocks/mystic_lair_plating"
+    },
+    "enderite_mystic_lair_lamp": {
+      "textures": "textures/blocks/mystic_lair_lamp"
+    },
+    "enderite_mystic_lair_core": {
+      "textures": "textures/blocks/mystic_lair_core"
+    },
+    "enderite_hellfire_lair_bricks": {
+      "textures": "textures/blocks/hellfire_lair_bricks"
+    },
+    "enderite_hellfire_lair_plating": {
+      "textures": "textures/blocks/hellfire_lair_plating"
+    },
+    "enderite_hellfire_lair_lamp": {
+      "textures": "textures/blocks/hellfire_lair_lamp"
+    },
+    "enderite_hellfire_lair_core": {
+      "textures": "textures/blocks/hellfire_lair_core"
+    },
+    "enderite_atlantean_lair_bricks": {
+      "textures": "textures/blocks/atlantean_lair_bricks"
+    },
+    "enderite_atlantean_lair_plating": {
+      "textures": "textures/blocks/atlantean_lair_plating"
+    },
+    "enderite_atlantean_lair_lamp": {
+      "textures": "textures/blocks/atlantean_lair_lamp"
+    },
+    "enderite_atlantean_lair_core": {
+      "textures": "textures/blocks/atlantean_lair_core"
+    },
+    "enderite_hulk_lair_bricks": {
+      "textures": "textures/blocks/hulk_lair_bricks"
+    },
+    "enderite_hulk_lair_plating": {
+      "textures": "textures/blocks/hulk_lair_plating"
+    },
+    "enderite_hulk_lair_lamp": {
+      "textures": "textures/blocks/hulk_lair_lamp"
+    },
+    "enderite_hulk_lair_core": {
+      "textures": "textures/blocks/hulk_lair_core"
+    },
+    "enderite_titan_lair_bricks": {
+      "textures": "textures/blocks/titan_lair_bricks"
+    },
+    "enderite_titan_lair_plating": {
+      "textures": "textures/blocks/titan_lair_plating"
+    },
+    "enderite_titan_lair_lamp": {
+      "textures": "textures/blocks/titan_lair_lamp"
+    },
+    "enderite_titan_lair_core": {
+      "textures": "textures/blocks/titan_lair_core"
     }
   }
 }

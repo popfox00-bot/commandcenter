@@ -1,0 +1,56 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enderite:hero_boss",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "enable_attachables": true,
+      "textures": {
+        "v0": "textures/entity/heroes/doom",
+        "v1": "textures/entity/heroes/vibranium",
+        "v2": "textures/entity/heroes/adamantium",
+        "v3": "textures/entity/heroes/hyperforged",
+        "v4": "textures/entity/heroes/captain",
+        "v5": "textures/entity/heroes/uru",
+        "v6": "textures/entity/heroes/spider",
+        "v7": "textures/entity/heroes/pym",
+        "v8": "textures/entity/heroes/mystic",
+        "v9": "textures/entity/heroes/hellfire",
+        "v10": "textures/entity/heroes/atlantean",
+        "v11": "textures/entity/heroes/hulk",
+        "v12": "textures/entity/heroes/titan"
+      },
+      "geometry": {
+        "default": "geometry.humanoid.custom"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed) * 57.3;"
+        ],
+        "animate": [
+          "look_at_target",
+          "move",
+          "bob",
+          {
+            "attack": "v.attack_time > 0.0"
+          }
+        ]
+      },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.humanoid.move",
+        "bob": "animation.humanoid.bob",
+        "attack": "animation.humanoid.attack.rotations"
+      },
+      "render_controllers": [
+        "controller.render.enderite.heroes"
+      ],
+      "spawn_egg": {
+        "base_color": "#d6a632",
+        "overlay_color": "#3a2a4a"
+      }
+    }
+  }
+}

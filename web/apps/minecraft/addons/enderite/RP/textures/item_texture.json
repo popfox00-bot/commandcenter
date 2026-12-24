@@ -179,6 +179,18 @@
     "enderite_atlantean_boots": {
       "textures": "textures/items/atlantean_boots"
     },
+    "enderite_titan_helmet": {
+      "textures": "textures/items/titan_helmet"
+    },
+    "enderite_titan_chestplate": {
+      "textures": "textures/items/titan_chestplate"
+    },
+    "enderite_titan_leggings": {
+      "textures": "textures/items/titan_leggings"
+    },
+    "enderite_titan_boots": {
+      "textures": "textures/items/titan_boots"
+    },
     "enderite_adamantium_ingot": {
       "textures": "textures/items/adamantium_ingot"
     },
@@ -250,6 +262,33 @@
     },
     "enderite_doom_bow": {
       "textures": "textures/items/doom_bow"
+    },
+    "enderite_space_stone": {
+      "textures": "textures/items/space_stone"
+    },
+    "enderite_mind_stone": {
+      "textures": "textures/items/mind_stone"
+    },
+    "enderite_reality_stone": {
+      "textures": "textures/items/reality_stone"
+    },
+    "enderite_power_stone": {
+      "textures": "textures/items/power_stone"
+    },
+    "enderite_time_stone": {
+      "textures": "textures/items/time_stone"
+    },
+    "enderite_soul_stone": {
+      "textures": "textures/items/soul_stone"
+    },
+    "enderite_infinity_gauntlet": {
+      "textures": "textures/items/infinity_gauntlet"
+    },
+    "enderite_lair_map": {
+      "textures": "textures/items/lair_map"
+    },
+    "enderite_titan_ingot": {
+      "textures": "textures/items/titan_ingot"
     }
   }
 }

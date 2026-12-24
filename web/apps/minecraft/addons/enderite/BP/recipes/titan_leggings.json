@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:titan_leggings"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "III",
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:titan_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:titan_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:titan_leggings",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:structure_template_feature": {
+    "description": {
+      "identifier": "enderite:lair_doom_feature"
+    },
+    "structure_name": "enderite:lair_doom",
+    "adjustment_radius": 4,
+    "facing_direction": "random",
+    "constraints": {
+      "unburied": {},
+      "block_intersection": {
+        "block_allowlist": [
+          "minecraft:air",
+          "minecraft:water",
+          "minecraft:grass_block",
+          "minecraft:dirt",
+          "minecraft:stone",
+          "minecraft:sand",
+          "minecraft:red_sand",
+          "minecraft:gravel",
+          "minecraft:snow_layer",
+          "minecraft:short_grass",
+          "minecraft:tall_grass",
+          "minecraft:fern",
+          "minecraft:deadbush",
+          "minecraft:podzol",
+          "minecraft:coarse_dirt",
+          "minecraft:terracotta",
+          "minecraft:sandstone",
+          "minecraft:clay",
+          "minecraft:seagrass",
+          "minecraft:kelp",
+          "minecraft:snow",
+          "minecraft:mycelium",
+          "minecraft:moss_block",
+          "minecraft:deepslate",
+          "minecraft:andesite",
+          "minecraft:diorite",
+          "minecraft:granite",
+          "minecraft:tuff",
+          "minecraft:mud",
+          "minecraft:poppy",
+          "minecraft:dandelion"
+        ]
+      }
+    }
+  }
+}

@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Ore Finder & Spawner Locator",
-    "description": "Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner of their kind. Turn on the Beta APIs experiment.",
+    "name": "Ore Finder & Spawner Locator v1.1.1",
+    "description": "Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner of their kind. Turn on the Beta APIs experiment. v1.1.1 (Command Center). Changes: 1.1.1: its version in its name and details; 1.1.0: markers show ores through walls; a durability bar for its 10 uses; 1.0.0: first release.",
     "uuid": "6f0c2a6e-3b1d-4c5e-9a71-2d8e4f0b9c11",
     "version": [
       1,
       1,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     },
     {
@@ -33,7 +33,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     }
   ],
@@ -43,7 +43,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     },
     {

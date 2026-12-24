@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.74', date: '2026-12-24', notes: 'Minecraft add-ons: each pack shows its version in its name and what changed in each version in its details. Enderite, Doom & Vibranium 1.4.0: new art throughout (shaded icons with inlays, its own armor on the player in vanilla\'s shape, riveted metal blocks), and the colored armor bar drawn whole in place of the game\'s (lined up, the first icon too).' },
   { v: '4.73', date: '2026-12-24', notes: 'Minecraft add-ons: Ore Finders mark ores with a colored marker that shows through stone (outlines alone were hidden behind blocks) and have a durability bar for their 10 uses (pack 1.1.0); Doom\'s Cape and Vibranium flight now hold their height when you let go instead of drifting up (pack 1.3.0).' },
   { v: '4.72', date: '2026-12-24', notes: 'Enderite, Doom & Vibranium (pack 1.2.0): looks like vanilla. Worn armor is the game\'s own armor shape tinted each metal\'s color (the face left open); the colored armor bar uses the game\'s own icons, tinted and lined up with its armor row; armor and ingot icons fill the slot; and the ores show the real end stone (or amethyst) under their flecks, blending in as coal does in stone.' },
   { v: '4.70', date: '2026-12-24', notes: 'Enderite, Doom & Vibranium: Enderite and Vibranium ore now generate (Minecraft was rejecting the ore and block files), Enderite is twice as common, and Fortune adds Enderite nuggets.' },

@@ -46,7 +46,7 @@ export const ADDONS = [
       ['Vibranium tools and armor', 'the usual shapes in Vibranium ingots (tools with sticks)'],
     ],
     howTo: [
-      'Enderite ore: in the End\'s stone, as common as coal, in veins as big as iron\'s. Any pickaxe gets a nugget. Vibranium ore: glowing, only inside amethyst geodes; only an Enderite, Doom or Vibranium pickaxe gets Raw Vibranium (one, more with Fortune, as diamonds).',
+      'Enderite ore: in the End\'s stone, twice as common as coal, in veins as big as iron\'s. Any pickaxe gets a nugget (more with Fortune, as diamonds). Vibranium ore: glowing, only inside amethyst geodes; only an Enderite, Doom or Vibranium pickaxe gets Raw Vibranium (one, more with Fortune, as diamonds).',
       'Stats: each tier above the last in durability, mining speed, attack damage and enchantability, and armor that takes less damage than Netherite would (a full set: 87% Enderite, 70% Doom, 46% Vibranium).',
       'Enderite boots: you fall slowly (sneak to drop). Enderite Armored Elytra: a real elytra that also armors like the chestplate; the chestplate\'s durability is kept as plating that mends the elytra, so it lasts as long as both.',
       'Doom: the helmet gives night vision, the leggings +50% speed, the boots no fall damage. The pickaxe mines 3 × 3 (sneak for one block), the axe fells the whole tree (sneak for one log), the shovel digs stone at a diamond pickaxe\'s speed (more with Efficiency). The sword poisons (I for 10 s, II on a critical hit) and sets alight. The Doom Bow has Infinity and Flame, and its arrows poison for 5 s.',

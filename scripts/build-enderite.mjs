@@ -43,10 +43,13 @@ const BLOCKS = [
   { full: id('vibranium_block'), name: 'Block of Vibranium', seconds: 12, resist: 1200, light: 12, map: '#f4fbff', sound: 'netherite' },
 ];
 for (const b of BLOCKS) {
-  json(join(BP, 'blocks', `${short(b.full)}.json`), { format_version: '1.21.60', 'minecraft:block': {
+  json(join(BP, 'blocks', `${short(b.full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
     description: { identifier: b.full, menu_category: { category: b.full.endsWith('_ore') ? 'nature' : 'construction' } },
     components: {
-      'minecraft:destructible_by_mining': { seconds_to_destroy: b.seconds, item_specific_speeds: [{ item: { tags: "q.any_tag('minecraft:is_pickaxe')" }, destroy_speed: b.seconds / 5 }] },
+      // (As Mojang's own blocks: a pickaxe block by its tag. item_specific_speeds needs the Upcoming Features experiment,
+      // and without it the game drops the block, and every ore feature placing it.)
+      'minecraft:tags': ['minecraft:is_pickaxe_item_destructible'],
+      'minecraft:destructible_by_mining': { seconds_to_destroy: b.seconds },
       'minecraft:destructible_by_explosion': { explosion_resistance: b.resist },
       'minecraft:geometry': 'minecraft:geometry.full_block',
       'minecraft:material_instances': { '*': { texture: `${NS}_${short(b.full)}`, render_method: 'opaque' } },
@@ -59,14 +62,14 @@ for (const b of BLOCKS) {
 }
 json(join(BP, 'loot_tables', 'empty.json'), { pools: [] });
 // Enderite: as often as coal ore (about 30 tries a chunk), in veins the size of iron's (9), in the End's stone only.
-json(join(BP, 'features', 'enderite_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:enderite_ore_feature` }, count: 9, places_block: ORES.enderite.block, may_replace: [{ name: ORES.enderite.replaces }] } });
+json(join(BP, 'features', 'enderite_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:enderite_ore_feature` }, count: 9, replace_rules: [{ places_block: ORES.enderite.block, may_replace: [ORES.enderite.replaces] }] } });
 json(join(BP, 'feature_rules', 'enderite_ore_rule.json'), { format_version: '1.13.0', 'minecraft:feature_rules': {
   description: { identifier: `${NS}:enderite_ore_rule`, places_feature: `${NS}:enderite_ore_feature` },
   conditions: { placement_pass: 'underground_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'the_end' }] },
-  distribution: { iterations: 30, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [0, 90] }, z: { distribution: 'uniform', extent: [0, 15] } },
+  distribution: { iterations: 60, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [0, 90] }, z: { distribution: 'uniform', extent: [0, 15] } },
 } });
 // Vibranium: only in place of amethyst blocks (the inside of geodes), placed after the geodes are.
-json(join(BP, 'features', 'vibranium_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:vibranium_ore_feature` }, count: 3, places_block: ORES.vibranium.block, may_replace: [{ name: ORES.vibranium.replaces }] } });
+json(join(BP, 'features', 'vibranium_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:vibranium_ore_feature` }, count: 3, replace_rules: [{ places_block: ORES.vibranium.block, may_replace: [ORES.vibranium.replaces] }] } });
 json(join(BP, 'feature_rules', 'vibranium_ore_rule.json'), { format_version: '1.13.0', 'minecraft:feature_rules': {
   description: { identifier: `${NS}:vibranium_ore_rule`, places_feature: `${NS}:vibranium_ore_feature` },
   conditions: { placement_pass: 'final_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }] },

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
       "identifier": "enderite:vibranium_block",
@@ -8,16 +8,11 @@
       }
     },
     "components": {
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
       "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 12,
-        "item_specific_speeds": [
-          {
-            "item": {
-              "tags": "q.any_tag('minecraft:is_pickaxe')"
-            },
-            "destroy_speed": 2.4
-          }
-        ]
+        "seconds_to_destroy": 12
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 1200

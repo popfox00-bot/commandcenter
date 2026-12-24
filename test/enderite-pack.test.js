@@ -73,10 +73,21 @@ test('recipes: 9 nuggets an ingot; Doom tools with blaze rods; the Doom Bow with
 
 test('ores: Enderite in the End\'s stone (coal\'s frequency, iron\'s vein size); Vibranium only in place of amethyst blocks, after geodes are placed', () => {
   const ef = read('BP/features/enderite_ore_feature.json')['minecraft:ore_feature']; const er = read('BP/feature_rules/enderite_ore_rule.json')['minecraft:feature_rules'];
-  assert.deepEqual([ef.count, ef.may_replace[0].name, er.distribution.iterations, er.conditions['minecraft:biome_filter'][0].value], [9, 'minecraft:end_stone', 30, 'the_end']);
+  // (Mojang's layout: a replace_rules list of { places_block, may_replace: [block names] }; the older top-level
+  // places_block / may_replace makes the game drop the feature, and with it the rule.)
+  for (const f of [ef, read('BP/features/vibranium_ore_feature.json')['minecraft:ore_feature']]) assert.deepEqual(Object.keys(f).sort(), ['count', 'description', 'replace_rules']);
+  assert.equal(ef.replace_rules[0].places_block, ORES.enderite.block);
+  assert.deepEqual([ef.count, ef.replace_rules[0].may_replace[0], er.distribution.iterations, er.conditions['minecraft:biome_filter'][0].value], [9, 'minecraft:end_stone', 60, 'the_end']);
   const vf = read('BP/features/vibranium_ore_feature.json')['minecraft:ore_feature']; const vr = read('BP/feature_rules/vibranium_ore_rule.json')['minecraft:feature_rules'];
-  assert.deepEqual([vf.may_replace.map((m) => m.name), vr.conditions.placement_pass], [['minecraft:amethyst_block'], 'final_pass']);
+  assert.deepEqual([vf.replace_rules[0].may_replace, vr.conditions.placement_pass], [['minecraft:amethyst_block'], 'final_pass']);
   assert.equal(read('BP/blocks/vibranium_ore.json')['minecraft:block'].components['minecraft:light_emission'] > 0, true, 'it glows');
+  // (Every block as Mojang writes its own, with nothing that needs an experiment: item_specific_speeds does, and the
+  // game then drops the block and the ore features placing it.)
+  for (const f of info.files.filter((x) => x.startsWith('BP/blocks/'))) {
+    const blk = read(f)['minecraft:block'];
+    assert.equal(blk.components['minecraft:destructible_by_mining'].item_specific_speeds, undefined, f);
+    assert.deepEqual(blk.components['minecraft:tags'], ['minecraft:is_pickaxe_item_destructible'], f);
+  }
 });
 
 test('the colored armor bar: a HUD layer reading the hidden title, with an icon per tier, full and half', () => {
@@ -146,11 +157,13 @@ const fortune = (lv) => { const it = new ItemStack(gear('enderite', 'pickaxe'));
 const hurt = (p, cause, damage = 10) => { const ev = { hurtEntity: p, damageSource: { cause }, damage, cancel: false }; world.beforeEvents.entityHurt.fire(ev); return ev; };
 const wearAll = (p, tier) => { p.gear.Head = new ItemStack(gear(tier, 'helmet')); p.gear.Chest = new ItemStack(gear(tier, 'chestplate')); p.gear.Legs = new ItemStack(gear(tier, 'leggings')); p.gear.Feet = new ItemStack(gear(tier, 'boots')); };
 
-test('ores drop: Enderite ore a nugget for a pickaxe (nothing by hand); Vibranium ore only for an Enderite-or-better pickaxe, more with Fortune', () => {
+test('ores drop: Enderite ore a nugget for a pickaxe (nothing by hand), more with Fortune; Vibranium ore only for an Enderite-or-better pickaxe, more with Fortune', () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
   breakIt(p, dim, { x: 1, y: 0, z: 0 }, new ItemStack('minecraft:iron_pickaxe'), ORES.enderite.block);
   breakIt(p, dim, { x: 2, y: 0, z: 0 }, undefined, ORES.enderite.block);
   assert.deepEqual(dim.items.map((d) => d.item.typeId), [id('enderite_nugget')]);
+  let mostE = 0; for (let i = 0; i < 60; i++) { dim.items.length = 0; breakIt(p, dim, { x: 6, y: 0, z: 0 }, fortune(3), ORES.enderite.block); mostE = Math.max(mostE, dim.items[0].item.amount); }
+  assert.ok(mostE > 1 && mostE <= 4, `Enderite with Fortune III: up to 4 nuggets (${mostE})`);
   dim.items.length = 0;
   breakIt(p, dim, { x: 3, y: 0, z: 0 }, new ItemStack('minecraft:netherite_pickaxe'), ORES.vibranium.block);
   assert.equal(dim.items.length, 0, 'a Netherite pickaxe gets nothing');

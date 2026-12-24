@@ -5,10 +5,12 @@
       "identifier": "enderite:enderite_ore_feature"
     },
     "count": 9,
-    "places_block": "enderite:enderite_ore",
-    "may_replace": [
+    "replace_rules": [
       {
-        "name": "minecraft:end_stone"
+        "places_block": "enderite:enderite_ore",
+        "may_replace": [
+          "minecraft:end_stone"
+        ]
       }
     ]
   }

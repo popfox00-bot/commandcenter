@@ -13,9 +13,10 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [2, 1, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [2, 1, 1]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
+  ['2.1.1', 'smoother flight (eased, slow falling while hovering), left and right the right way round'],
   ['2.1.0', 'seven more heroes: Thor (Uru, a Nether ore, and Mjölnir), Spider-Man, Hulk, Ant-Man, Doctor Strange (the Cloak, Sling Ring and Eye of Agamotto), Ghost Rider and Aquaman'],
   ['2.0.0', 'Superheroes: Doctor Doom, Black Panther (Vibranium, now dark), Wolverine (Adamantium, a new ore) and Iron Man (Hyperforged Steel) suits with their powers; Captain America\'s Shield for a red, white and blue leather suit'],
   ['1.4.0', 'new art throughout: shaded icons, its own armor on the player, metal blocks; the armor bar drawn whole and lined up'],

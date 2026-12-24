@@ -35,6 +35,8 @@ export const StructureMirrorAxis = { None: 'None', X: 'X', Z: 'Z', XZ: 'XZ' };
 /** A block as a structure keeps it: its kind, its states, and the item that makes it. */
 const ITEM_OF = { 'minecraft:redstone_wire': 'minecraft:redstone', 'minecraft:wheat': 'minecraft:wheat_seeds' };
 const permOf = (type, states = {}) => ({ type: { id: type }, states, getState: (n) => states[n], getItemStack: (n = 1) => (/bedrock|barrier|water|lava/.test(type) ? undefined : new ItemStack(ITEM_OF[type] ?? type, n)) });
+/** A permutation whose withState chains, as the game's does. */
+const chainPerm = (type, states) => ({ type: { id: type }, states, getState: (n) => states[n], withState: (n, v) => chainPerm(type, { ...states, [n]: v }) });
 export class BlockPermutation { static resolve(type, states = {}) { return permOf(type, states); } }
 class FakeStructure {
   constructor(size) { this.size = { ...size }; this.blocks = new Map(); this.entities = []; this.isValid = true; }
@@ -112,7 +114,7 @@ export class Dimension {
       typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId),
       hasTag: (t) => (t === 'minecraft:is_pickaxe_item_destructible' && stone) || (t === 'minecraft:is_shovel_item_destructible' && shovel),
       setType: (tt) => { dim.setBlock(x, y, z, tt); states.delete(key); },
-      permutation: { type: { id: typeId }, getItemStack: (n = 1) => (/air$/.test(typeId) ? undefined : permOf(typeId).getItemStack(n)), getState: (n) => states.get(key)?.[n], withState: (n, v) => ({ type: { id: typeId }, states: { ...(states.get(key) ?? {}), [n]: v } }) },
+      permutation: { type: { id: typeId }, getItemStack: (n = 1) => (/air$/.test(typeId) ? undefined : permOf(typeId).getItemStack(n)), getState: (n) => states.get(key)?.[n], withState: (n, v) => chainPerm(typeId, { ...(states.get(key) ?? {}), [n]: v }) },
       setPermutation: (perm) => { dim.setBlock(x, y, z, perm.type.id); if (perm.states) states.set(key, perm.states); },
       getItemStack: (n = 1) => new ItemStack(typeId, n),
       getComponent: (n) => (n === 'minecraft:inventory' && /chest|barrel|hopper/.test(typeId) ? { container: ((this.containers ??= new Map()).get(key) ?? (this.containers.set(key, new Container(27)), this.containers.get(key))) } : undefined),
@@ -237,7 +239,7 @@ export class ModalFormData {
 }
 export class ActionFormData {
   constructor() { this.buttons = []; forms.push(this); this.answer = undefined; }
-  title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b) { this.buttons.push(b); return this; }
+  title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b, icon) { this.buttons.push(b); (this.icons ??= []).push(icon); return this; }
   /** Answered a moment later (as a person would): the test sets `answer` first. */
   show() { return awaitAnswer(this, (a) => ({ canceled: false, selection: a })); }
 }

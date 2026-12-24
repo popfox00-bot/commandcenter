@@ -10,8 +10,8 @@
 // container high above the printer (so a copy is exact: a potion's kind, a banner's pattern, a dye's colour).
 import { world, system, ItemStack, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS } from './data.js';
-import { cantPrint, filamentFor, copiesFor, fuelOf, smeltOf, digOf, xpOf, generatorsFor, batteriesBy, draw, daylight, nextDig, SIDES } from './logic.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES } from './data.js';
+import { cantPrint, filamentFor, copiesFor, fuelOf, smeltOf, digOf, xpOf, generatorsFor, batteriesBy, draw, daylight, nextDig, SIDES, cableSides } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const say = (p, text) => { try { p.onScreenDisplay.setActionBar(text); } catch { /* gone */ } };
@@ -35,18 +35,28 @@ const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 /** What powers a machine: the generators reaching it, the batteries against them, and the power they hold. */
 function powerAt(dim, at) {
   const typeAt = typeAtIn(dim); const gens = generatorsFor(at, typeAt, { generator: GENERATOR, cable: CABLE });
-  const keys = [...new Set(gens.flatMap((g) => batteriesBy(g, typeAt, BATTERY)).map((b) => keyOf(dim, b)))];
+  const keys = [...new Set(gens.flatMap((g) => batteriesBy(g, typeAt, BATTERY, CABLE)).map((b) => keyOf(dim, b)))];
   const c = charges(); return { gens, keys, have: keys.reduce((a, k) => a + (c[k] ?? 0), 0) };
 }
 /** Takes power for a job: → true, or false (and why, to the player if one's there). */
 function usePower(dim, at, amount, p) {
   const { gens, keys } = powerAt(dim, at);
   if (!gens.length) { if (p) say(p, '§cNo power: put a Generator against it, or join them with Power Cables'); return false; }
-  if (!keys.length) { if (p) say(p, '§cThe Generator needs a Battery against it'); return false; }
+  if (!keys.length) { if (p) say(p, '§cThe Generator needs a Battery: against it, or joined to it by Power Cables'); return false; }
   const c = charges(); if (!draw(amount, keys, c)) { if (p) say(p, `§cNot enough power: it needs ${fmt(amount)}; charge the battery with fuel or solar panels`); return false; }
   saveCharges(c); return true;
 }
-const powerLine = (dim, at) => { const { gens, keys, have } = powerAt(dim, at); return !gens.length ? '§cnone: put a Generator against it (or along Power Cables)' : !keys.length ? '§cthe Generator needs a Battery against it' : `${have > 0 ? '§a' : '§c'}${fmt(have)} in the batteries`; };
+// ---------- cables: thin wires, their arms reaching whatever they join ----------
+const JOINS = [CABLE, GENERATOR, BATTERY, ...MACHINES];
+function shapeCable(dim, at) {
+  let b; try { b = dim.getBlock(at); } catch { return; } if (b?.typeId !== CABLE) return;
+  const sides = cableSides(at, typeAtIn(dim), JOINS); let perm = b.permutation;
+  try { for (const [side, st] of Object.entries(CABLE_ARMS)) perm = perm.withState(st, sides[side]); b.setPermutation(perm); } catch { /* left */ }
+}
+const reshapeAround = (dim, at) => { shapeCable(dim, at); for (const n of nbOf(at)) shapeCable(dim, n); };
+world.afterEvents.playerPlaceBlock.subscribe(({ block }) => { if (JOINS.includes(block?.typeId)) reshapeAround(block.dimension, block.location); });
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => { if (JOINS.includes(brokenBlockPermutation?.type?.id)) reshapeAround(block.dimension, block.location); });
+const powerLine = (dim, at) => { const { gens, keys, have } = powerAt(dim, at); return !gens.length ? '§cnone: put a Generator against it (or along Power Cables)' : !keys.length ? '§cthe Generator needs a Battery (against it or along cables)' : `${have > 0 ? '§a' : '§c'}${fmt(have)} in the batteries`; };
 /** Fuel into a battery (all the stack that fits): → power added. */
 function fuelIn(p, dim, battery, item) {
   const each = fuelOf(item.typeId); if (!each) return 0;
@@ -97,11 +107,11 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (t === PRINTER) use(p, dim, at, item);
     else if (t === BATTERY) { if (item) fuelIn(p, dim, at, item); else say(p, `§7Battery: ${fmt(charges()[keyOf(dim, at)] ?? 0)}/${fmt(BATTERY_MAX)} power`); }
     else if (t === GENERATOR) {
-      const bats = batteriesBy(at, typeAtIn(dim), BATTERY); if (!bats.length) { say(p, '§cA Generator needs a Battery against it'); return; }
+      const bats = batteriesBy(at, typeAtIn(dim), BATTERY, CABLE); if (!bats.length) { say(p, '§cA Generator needs a Battery: against it, or joined to it by Power Cables'); return; }
       if (item) { const c = charges(); const b = bats.find((x) => (c[keyOf(dim, x)] ?? 0) < BATTERY_MAX) ?? bats[0]; fuelIn(p, dim, b, item); return; }
       const c = charges(); say(p, `§7Generator: ${fmt(bats.reduce((a, b) => a + (c[keyOf(dim, b)] ?? 0), 0))} power in ${bats.length} batter${bats.length === 1 ? 'y' : 'ies'}`);
     }
-    else if (t === SOLAR) say(p, `§7Solar panel: ${seesSky(dim, at) ? (daylight(world.getTimeOfDay()) ? '§acharging the batteries against it' : 'night: it charges in daylight') : '§cit needs open sky above it'}`);
+    else if (t === SOLAR) say(p, `§7Solar panel: ${typeAtIn(dim)(at.x, at.y - 1, at.z) !== BATTERY ? '§cit must sit right on top of a Battery' : !seesSky(dim, at) ? '§cit needs open sky above it' : daylight(world.getTimeOfDay()) ? '§acharging the battery under it' : 'night: it charges in daylight'}`);
     else if (t === SMELTER) smelterUse(p, dim, at, item);
     else if (t === QUARRY) quarryMenu(p, dim, at);
     else if (t === COLLECTOR) collectorMenu(p, dim, at);
@@ -206,14 +216,15 @@ const siteList = (kind) => Object.entries(sites()).filter(([, v]) => v.kind === 
 const loaded = (dim, at, kind) => { try { return dim.getBlock(at)?.typeId === kind; } catch { return false; } };
 const patch = (key, f) => { const all = sites(); if (!all[key]) return; f(all[key]); saveSites(all); };
 
-// ---------- solar panels: in daylight, under open sky, they charge the batteries against them ----------
+// ---------- solar panels: on top of a battery, in daylight under open sky, they charge it ----------
 function seesSky(dim, at) { try { const top = dim.getTopmostBlock({ x: at.x, z: at.z }); return !top || top.location.y <= at.y; } catch { return false; } }
 system.runInterval(() => {
   if (!daylight(world.getTimeOfDay())) return;
   const c = charges(); let changed = false;
   for (const { dim, at } of siteList(SOLAR)) {
     if (!loaded(dim, at, SOLAR) || !seesSky(dim, at)) continue;
-    for (const b of batteriesBy(at, typeAtIn(dim), BATTERY)) { const k = keyOf(dim, b); const was = c[k] ?? 0; c[k] = Math.min(BATTERY_MAX, was + SOLAR_RATE); changed ||= c[k] !== was; }
+    const b = { x: at.x, y: at.y - 1, z: at.z }; if (typeAtIn(dim)(b.x, b.y, b.z) !== BATTERY) continue;
+    const k = keyOf(dim, b); const was = c[k] ?? 0; c[k] = Math.min(BATTERY_MAX, was + SOLAR_RATE); changed ||= c[k] !== was;
   }
   if (changed) saveCharges(c);
 }, 40);

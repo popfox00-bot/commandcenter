@@ -28,9 +28,6 @@
     "machines_solar_side": {
       "textures": "textures/blocks/solar_side"
     },
-    "machines_cable": {
-      "textures": "textures/blocks/cable"
-    },
     "machines_smelter_front": {
       "textures": "textures/blocks/smelter_front"
     },
@@ -45,6 +42,9 @@
     },
     "machines_collector_top": {
       "textures": "textures/blocks/collector_top"
+    },
+    "machines_cable_wire": {
+      "textures": "textures/blocks/cable_wire"
     }
   }
 }

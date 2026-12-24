@@ -9,7 +9,8 @@
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
-import { tunnel, sowSpots, repelled, xpForLevel, levelForXp, chunkOf, chunkOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
+import { ICONS } from './icons.js';
+import { tunnel, sowSpots, repelled, xpForLevel, levelForXp, chunkOf, chunkOutline, circleOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const eq = (p) => p.getComponent('minecraft:equippable');
@@ -151,16 +152,28 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   });
 });
 
-// ---------- the magnet ring (anywhere in your inventory; sneak to pause) ----------
+// ---------- the magnet ring (use it to switch it on and off; it works only while you carry it; sneak to pause) ----------
 
+/** Whether a player carries an item: in their inventory or off hand (not in a chest, backpack or anywhere else). */
+function carries(p, type) {
+  const c = inv(p);
+  if (c) for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === type) return true;
+  return get(p, EquipmentSlot.Offhand)?.typeId === type;
+}
+/** A switch item used: on or off (remembered on the player), shown in its description too. */
+function toggle(p, itemStack, prop, label) {
+  const on = !p.getDynamicProperty(K(prop)); p.setDynamicProperty(K(prop), on || undefined);
+  try { const it = itemStack.clone ? itemStack.clone() : itemStack; it.setLore([on ? '§aOn' : '§7Off']); put(p, EquipmentSlot.Mainhand, it); } catch { /* left */ }
+  say(p, on ? `§e${label} on` : `§7${label} off`); try { p.playSound(on ? 'random.orb' : 'random.click'); } catch { /* left */ }
+  return on;
+}
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (itemStack?.typeId !== MAGNET || p?.typeId !== 'minecraft:player') return;
+  toggle(p, itemStack, 'magnet', 'Magnet');
+});
 const hasMagnet = new Map();
 system.runInterval(() => {
-  for (const p of world.getAllPlayers()) {
-    const c = inv(p); let has = false;
-    if (c) for (let i = 0; i < c.size && !has; i++) if (c.getItem(i)?.typeId === MAGNET) has = true;
-    if (get(p, EquipmentSlot.Offhand)?.typeId === MAGNET) has = true;
-    hasMagnet.set(p.id, has);
-  }
+  for (const p of world.getAllPlayers()) hasMagnet.set(p.id, !!p.getDynamicProperty?.(K('magnet')) && carries(p, MAGNET));
 }, 20);
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
@@ -263,13 +276,20 @@ function moveInto(a, from, b, size) {
   if (left > 0) { it.amount = left; a.setItem(from, it); } else a.setItem(from, undefined);
   return left;
 }
+/** An item's icon for a menu button: the game's own texture for vanilla things, this pack's for its own. */
+function iconOf(typeId) {
+  const [ns, n] = (typeId ?? '').split(':');
+  if (ns === 'minecraft') return ICONS[n];
+  if (ns === NS) return `textures/items/${n}`;
+  return undefined;
+}
 function bagMenu(p) {
   const o = open.get(p.id); if (!o) return;
   const c = contOf(o); const slots = [];
   for (let i = 0; i < o.size; i++) if (c.getItem(i)) slots.push(i);
   const form = new ActionFormData().title(`${o.label ?? (o.size > 27 ? 'Large Backpack' : 'Backpack')} (${slots.length}/${o.size})`).body(slots.length ? 'Tap an item to take it out.' : 'Empty: put things in.');
   form.button('§2Put in…');
-  for (const i of slots) { const it = c.getItem(i); let ench = false; try { ench = (it.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []).length > 0; } catch { /* none */ } form.button(`${itemName(it.typeId, it.nameTag)}${ench ? ' §d✦' : ''}\n§8×${it.amount}`); }
+  for (const i of slots) { const it = c.getItem(i); let ench = false; try { ench = (it.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []).length > 0; } catch { /* none */ } form.button(`${itemName(it.typeId, it.nameTag)}${ench ? ' §d✦' : ''}\n§8×${it.amount}`, iconOf(it.typeId)); }
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) { saveBag(p); return; }
     if (r.selection === 0) { putMenu(p); return; }
@@ -284,7 +304,7 @@ function putMenu(p) {
   for (let i = 0; mine && i < mine.size; i++) { const it = mine.getItem(i); if (it && !isBag(it.typeId)) slots.push(i); }
   const form = new ActionFormData().title('Put in…').body('Tap an item to put it in.');
   form.button('§2Everything (not your hotbar)'); form.button('§7Back');
-  for (const i of slots) { const it = mine.getItem(i); form.button(`${itemName(it.typeId, it.nameTag)}\n§8×${it.amount}${i < 9 ? ' · hotbar' : ''}`); }
+  for (const i of slots) { const it = mine.getItem(i); form.button(`${itemName(it.typeId, it.nameTag)}\n§8×${it.amount}${i < 9 ? ' · hotbar' : ''}`, iconOf(it.typeId)); }
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) { saveBag(p); return; }
     if (r.selection === 0) { let full = false; for (const i of slots) if (i >= 9 && moveInto(mine, i, bag, o.size) > 0) full = true; if (full) say(p, '§7The backpack is full'); }
@@ -469,16 +489,19 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
 
 // ---------- full-bright: the lens switches it on and off (remembered); night vision kept up, never flickering ----------
 
+const lensOff = (p) => { try { if ((p.getEffect('night_vision')?.duration ?? 0) <= 400) p.removeEffect('night_vision'); } catch { /* left */ } };
 world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   if (itemStack?.typeId !== LENS || p?.typeId !== 'minecraft:player') return;
-  const on = !p.getDynamicProperty(K('bright')); p.setDynamicProperty(K('bright'), on || undefined);
-  if (!on) { try { if ((p.getEffect('night_vision')?.duration ?? 0) <= 400) p.removeEffect('night_vision'); } catch { /* left */ } }
-  say(p, on ? '§eFull-bright on' : '§7Full-bright off'); try { p.playSound(on ? 'random.orb' : 'random.click'); } catch { /* left */ }
+  if (!toggle(p, itemStack, 'bright', 'Full-bright')) lensOff(p);
 });
+// (Only while the lens is on you: put away in a chest, its light goes; picked up again, it's back.)
+const lensLit = new Map();
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
-    if (!p.getDynamicProperty?.(K('bright'))) continue;
-    try { if ((p.getEffect('night_vision')?.duration ?? 0) < 300) p.addEffect('night_vision', 400, { showParticles: false }); } catch { /* left */ }
+    const lit = !!p.getDynamicProperty?.(K('bright')) && carries(p, LENS);
+    if (lit) { try { if ((p.getEffect('night_vision')?.duration ?? 0) < 300) p.addEffect('night_vision', 400, { showParticles: false }); } catch { /* left */ } }
+    else if (lensLit.get(p.id)) lensOff(p);
+    lensLit.set(p.id, lit);
   }
 }, 20);
 
@@ -524,7 +547,8 @@ function bankMenu(p) {
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     acts[r.selection][1](); try { p.playSound('random.orb'); } catch { /* left */ }
-    bankMenu(p);
+    // (Done: the menu closes, and the bar says where you stand.)
+    say(p, `§7Banked: ${banked(p)} points · you: level ${levelForXp(total(p))}`);
   }).catch(() => {});
 }
 function fillBottles(p) {
@@ -539,14 +563,14 @@ function fillBottles(p) {
   say(p, made ? `§7Filled ${made} bottle${made === 1 ? '' : 's'}` : '§7Needs empty glass bottles, and at least 10 points banked');
 }
 
-// ---------- the chunk loader: keeps its chunk running (a ticking area); its border lit up when placed or used ----------
+// ---------- the chunk loader: keeps its chunk running (a ticking area); its border lit up for 10 seconds when placed or used ----------
 
 const LOADERS = K('loaders');
 const areaName = (dim, c) => `vplus_cl_${dim.id.split(':').pop()}_${c.x0}_${c.z0}`;
 const outlines = []; // { dim, points, until }
 function showChunk(dim, at) {
   const c = chunkOf(at.x, at.z);
-  outlines.push({ dim, points: chunkOutline(c, [at.y, at.y + 4, at.y + 8]), until: system.currentTick + 100 });
+  outlines.push({ dim, points: chunkOutline(c, [at.y, at.y + 4, at.y + 8]), until: system.currentTick + 200 });
 }
 system.runInterval(() => {
   for (let i = outlines.length - 1; i >= 0; i--) {
@@ -603,9 +627,18 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const at = { x: ev.block.location.x + n[0], y: ev.block.location.y + n[1], z: ev.block.location.z + n[2] };
   system.run(() => {
     if (typeAtIn(dim)(at.x, at.y, at.z) !== 'minecraft:air') { say(p, '§7No room there'); return; }
-    const name = it.getDynamicProperty(K('spawner'));
-    try { world.structureManager.place(name, dim, at, { includeBlocks: true, includeEntities: false }); world.structureManager.delete(name); } catch { say(p, '§cCouldn\'t set it down here'); return; }
-    put(p, EquipmentSlot.Mainhand, undefined); try { p.playSound('random.anvil_land'); } catch { /* left */ }
+    // (Its spawner, mob and all, if it was lifted with the pickaxe; one from the Creative inventory, or whose save is
+    // gone, sets down a plain spawner instead: use a spawn egg on it to choose its mob.)
+    let name; try { name = (get(p, EquipmentSlot.Mainhand) ?? it).getDynamicProperty(K('spawner')); } catch { name = undefined; }
+    let saved = false; try { saved = !!(name && world.structureManager.get(name)); } catch { saved = false; }
+    if (saved) {
+      try { world.structureManager.place(name, dim, at, { includeBlocks: true, includeEntities: false }); world.structureManager.delete(name); } catch { saved = false; }
+    }
+    if (!saved) {
+      try { dim.getBlock(at).setType('minecraft:mob_spawner'); } catch { say(p, '§cCouldn\'t set it down here'); return; }
+      say(p, '§7A plain spawner: use a spawn egg on it to choose its mob');
+    }
+    if (!(creative(p) && !name)) put(p, EquipmentSlot.Mainhand, undefined); // (a Creative-inventory one is kept) try { p.playSound('random.anvil_land'); } catch { /* left */ }
   });
 });
 
@@ -668,6 +701,11 @@ function listed(blockId, key) {
 
 // The repellent lantern: no monster spawns of itself within 32 blocks of one (spawners and eggs still work).
 const LANTERNS = K('repellents'); listed(REPELLENT, LANTERNS);
+// (Placed: the edge of the area it guards lit up for 10 seconds, as the chunk loader's border is.)
+world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
+  if (block.typeId !== REPELLENT) return;
+  const at = block.location; outlines.push({ dim: block.dimension, points: circleOutline(at, REPEL_RANGE, [at.y, at.y + 4, at.y + 8]), until: system.currentTick + 200 });
+});
 world.afterEvents.entitySpawn.subscribe(({ entity: e, cause }) => {
   if (cause !== 'Spawned' || !e?.isValid) return;
   let fam; try { fam = e.getComponent('minecraft:type_family'); } catch { return; }

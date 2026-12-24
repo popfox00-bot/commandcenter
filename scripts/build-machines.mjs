@@ -4,15 +4,15 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/machines/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 const UUID = {
@@ -81,7 +81,6 @@ saveBlock('battery_side', art((x, y) => { if (frame(x, y)) return steel[x <= 0 |
 saveBlock('battery_top', art((x, y) => (frame(x, y) ? steel[4] : Math.hypot(x - 5, y - 7.5) < 2 ? red[4] : Math.hypot(x - 10.5, y - 7.5) < 2 ? dark[4] : copper[3])));
 saveBlock('solar_top', art((x, y) => (frame(x, y) ? steel[3] : (x % 5 === 0 || y % 5 === 0) ? steel[4] : navy[(x + y) % 4 === 0 ? 5 : 3])));
 saveBlock('solar_side', art((x, y) => (y < 3 ? navy[3] : frame(x, y) ? steel[1] : steel[Math.round(2.5 + hashN(x, y, 5))])));
-saveBlock('cable', art((x, y) => (y >= 5 && y <= 10 ? (x % 4 === 0 ? copper[1] : copper[(y === 5 ? 5 : 3)]) : dark[Math.round(1.5 + hashN(x, y, 6))])));
 saveBlock('smelter_front', art((x, y) => { if (frame(x, y)) return steel[x <= 0 || y <= 0 ? 4 : 1]; if (x >= 4 && x <= 11 && y >= 7 && y <= 12) return fire[Math.round(2 + 3 * hashN(x, y, 7))]; if (y === 4 && x >= 3 && x <= 12) return dark[2]; return steel[Math.round(2.4 + hashN(x, y, 8))]; }));
 saveBlock('quarry_side', art((x, y) => { if (frame(x, y)) return steel[x <= 0 || y <= 0 ? 4 : 1]; if ((x + y) % 6 < 2 && y > 9) return amber[4]; if (Math.abs(x - 7.5) < 1.5 && y >= 3 && y <= 12) return steel[5]; return dark[Math.round(2 + hashN(x, y, 9) * 1.5)]; }));
 saveBlock('quarry_bottom', art((x, y) => (frame(x, y) ? steel[4] : Math.hypot(x - 7.5, y - 7.5) < 4 ? (Math.floor(Math.atan2(y - 7.5, x - 7.5) * 3) % 2 ? steel[5] : steel[2]) : dark[3])));
@@ -89,7 +88,31 @@ saveBlock('collector_side', art((x, y) => { if (frame(x, y)) return steel[x <= 0
 saveBlock('collector_top', art((x, y) => (frame(x, y) ? steel[4] : Math.hypot(x - 7.5, y - 7.5) < 5 ? (Math.hypot(x - 7.5, y - 7.5) < 2 ? dark[0] : (x + y) % 2 ? steel[1] : dark[2]) : steel[3])));
 block(BATTERY, 'Battery', { '*': 'battery_side', up: 'battery_top', down: 'battery_top' }, 0, '#c06a35');
 block(SOLAR, 'Solar Panel', { '*': 'solar_side', up: 'solar_top' }, 0, '#22325c');
-block(CABLE, 'Power Cable', { '*': 'cable' }, 0, '#c06a35');
+// The cable: a thin wire, a node with an arm towards each thing it joins (block states the script sets).
+json(join(BP, 'blocks', 'power_cable.json'), { format_version: '1.26.50', 'minecraft:block': {
+  description: { identifier: CABLE, menu_category: { category: 'construction' }, states: Object.fromEntries(Object.values(CABLE_ARMS).map((st) => [st, [false, true]])) },
+  components: {
+    'minecraft:destructible_by_mining': { seconds_to_destroy: 0.3 }, 'minecraft:destructible_by_explosion': { explosion_resistance: 3 }, 'minecraft:map_color': '#c06a35',
+    'minecraft:geometry': { identifier: `geometry.${NS}.cable`, bone_visibility: Object.fromEntries(Object.entries(CABLE_ARMS).map(([side, st]) => [side, `q.block_state('${st}')`])) },
+    'minecraft:material_instances': { '*': { texture: `${NS}_cable_wire`, render_method: 'opaque' } },
+    'minecraft:collision_box': { origin: [-3, 5, -3], size: [6, 6, 6] }, 'minecraft:selection_box': { origin: [-3, 5, -3], size: [6, 6, 6] },
+    'minecraft:light_dampening': 0,
+  },
+} });
+saveBlock('cable_wire', art((x, y) => (x % 4 === 0 ? copper[1] : y % 3 === 0 ? copper[5] : copper[3])));
+const face = (u, v, w, h) => ({ uv: [u, v], uv_size: [w, h] });
+const all = (w, h) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, face(0, 0, w, h)]));
+const arm = (name, origin, size) => ({ name, parent: 'node', pivot: [0, 8, 0], cubes: [{ origin, size, uv: all(Math.max(size[0], size[2]), Math.max(size[1], 3)) }] });
+json(join(RP, 'models', 'blocks', 'cable.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
+  description: { identifier: `geometry.${NS}.cable`, texture_width: 16, texture_height: 16 },
+  bones: [
+    { name: 'node', pivot: [0, 8, 0], cubes: [{ origin: [-2, 6, -2], size: [4, 4, 4], uv: all(4, 4) }] },
+    arm('north', [-1.5, 6.5, -8], [3, 3, 6]), arm('south', [-1.5, 6.5, 2], [3, 3, 6]),
+    // (Bedrock's block models are mirrored on x: the model's +x is the world's west.)
+    arm('east', [-8, 6.5, -1.5], [6, 3, 3]), arm('west', [2, 6.5, -1.5], [6, 3, 3]),
+    arm('up', [-1.5, 10, -1.5], [3, 6, 3]), arm('down', [-1.5, 0, -1.5], [3, 6, 3]),
+  ],
+}] });
 block(SMELTER, 'Auto-Smelter', { '*': 'printer_side', north: 'smelter_front', south: 'smelter_front', up: 'printer_top' }, 7, '#8a929c');
 block(QUARRY, 'Quarry', { '*': 'quarry_side', down: 'quarry_bottom', up: 'printer_top' }, 0, '#3a3e46');
 block(COLLECTOR, 'Mob Farm Collector', { '*': 'collector_side', up: 'collector_top' }, 0, '#8a929c');

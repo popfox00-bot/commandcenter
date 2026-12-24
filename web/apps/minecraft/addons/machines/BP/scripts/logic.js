@@ -66,8 +66,25 @@ export function generatorsFor(at, typeAt, { generator, cable }) {
   }
   return gens;
 }
-/** The batteries against a generator. */
-export const batteriesBy = (gen, typeAt, battery) => nb(gen).filter((n) => typeAt(n.x, n.y, n.z) === battery);
+/** The batteries a generator draws on: against it, or along Power Cables from it (up to CABLE_REACH cables). */
+export function batteriesBy(gen, typeAt, battery, cable) {
+  const key = (l) => `${l.x},${l.y},${l.z}`; const seen = new Set([key(gen)]); const out = []; const queue = [gen]; let cables = 0;
+  while (queue.length) {
+    const here = queue.shift();
+    for (const n of nb(here)) {
+      const k = key(n); if (seen.has(k)) continue; seen.add(k);
+      const t = typeAt(n.x, n.y, n.z);
+      if (t === battery) out.push(n);
+      else if (cable && t === cable && cables < CABLE_REACH) { cables++; queue.push(n); }
+    }
+  }
+  return out;
+}
+/** Which sides of a cable at `at` join something (a cable, generator, battery or machine): { north, south, east, west, up, down }. */
+export function cableSides(at, typeAt, joins) {
+  const side = (dx, dy, dz) => joins.includes(typeAt(at.x + dx, at.y + dy, at.z + dz));
+  return { north: side(0, 0, -1), south: side(0, 0, 1), east: side(1, 0, 0), west: side(-1, 0, 0), up: side(0, 1, 0), down: side(0, -1, 0) };
+}
 /**
  * Takes `amount` from the batteries a machine can reach (charges: key → power, changed in place). → true if it could,
  * false (taking nothing) if they hold too little.

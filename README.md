@@ -3231,7 +3231,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Machines** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
+- **Machines** (pack 1.2.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
   3D Printer takes Raw Material Filament (16 from a coal block in eight string) and an original (one of the item, kept
   whole in a hidden one-slot container high above the printer, so copies are exact), and with a Generator (iron and
   redstone blocks round a nether star, as TNT is laid out) against one of its six faces prints copies for filament by
@@ -3239,9 +3239,18 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   along Power Cables (`generatorsFor`, up to 128 cables) only while a Battery against it has charge (`draw`; 20,000 at
   most), charged with fuel (`fuelOf`) or by Solar Panels in daylight under open sky; and the Auto-Smelter (`smeltOf`, into
   a hopper or chest under it), Quarry (its chunk from under it down, `nextDig`/`digOf`, into a chest against it) and Mob
-  Farm Collector (monsters, optionally farm animals; drops into a chest, experience kept). Never printed (`cantPrint`): gear
+  Farm Collector (monsters, optionally farm animals; drops into a chest, experience kept). 1.2.0: Power Cables are thin
+  wires (a node and six arms shown by block states the script sets, `cableSides`) and link batteries to generators too
+  (`batteriesBy`); a Solar Panel charges only the battery it sits on. Never printed (`cantPrint`): gear
   (anything with durability, by kind or component), enchanted things, nether stars, enchanted golden apples,
   enchanted books, beacons, the dragon egg, elytra, shulker boxes and bundles. Tested in `test/machines-pack.test.js`.
+- **One pack from several** (`web/apps/minecraft/addon-mix.js`, the first card on Behavior Packs): tick any of the
+  add-ons and download them as one behavior pack and one resource pack, made in the browser at download time
+  (`mixPacks`): each pack's scripts in `scripts/<dir>/` started by a generated `main.js`; other files where they were
+  (a clash stops it); `item_texture.json`, `terrain_texture.json`, `blocks.json` and `en_US.lang` merged; new manifests
+  whose UUIDs come from the choice (SHA-256), so the same choice updates the same pack, and whose version adds up the
+  packs' versions. The choice is remembered (`cc.mcbehavior.mix`). Tested in `test/addons-together.test.js` (its
+  scripts started together in a child process) and `addons.e2e.js`.
 - **Structures** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
   the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
   a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design
@@ -3254,7 +3263,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   and in Survival the blocks still standing returned); Blueprint papers carrying a design (an item dynamic property);
   and a library of ready-made designs (`LIBRARY`, made with `createEmpty` the first time). Tested in
   `test/structures-pack.test.js` against the stand-in API.
-- **Vanilla Plus** (pack 1.4.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.5.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,
@@ -3275,9 +3284,11 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   (a pull toward the block aimed at; no fall damage for 3 s), Mining Charges (a 3 × 3 tunnel 8 deep after a 1 s fuse;
   ores dropped, containers spared), the Seed Planter (a 5 × 5 sown from carried seeds), Sprinklers (9 × 9 / golden 13 ×
   13; each crop may grow a stage every 5 s through `permutation.withState`), the Trash Can (undo the last), and the
-  Ender Pouch (the ender chest's container in the backpack menu). Tested in
+  Ender Pouch (the ender chest's container in the backpack menu). 1.5.0: the magnet ring toggles like the lens, and
+  both work only while carried; backpack and pouch buttons show item icons (`icons.js`: the game's own texture paths,
+  written from Mojang's bedrock-samples by `scripts/build-item-icons.mjs`, no art copied). Tested in
   `test/vanilla-plus-pack.test.js` against the stand-in API.
-- **Superheroes** (pack 2.0.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
+- **Superheroes** (pack 2.1.1, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
   over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume
   each armor pixel is; masks cover the face, sleeves the arm). A full suit makes the hero (`heroOf` in `logic.js`), its
   powers kept up by the script:

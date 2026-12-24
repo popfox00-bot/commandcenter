@@ -143,6 +143,28 @@ export const ADDONS = [
       'Works alongside the Ore Finder and Superheroes packs.',
     ],
   },
+  {
+    dir: 'structures', folder: 'Structures',
+    title: 'Structures',
+    blurb: 'Save something you\'ve built and have it build itself up again anywhere, layer by layer from the bottom: at once in Creative, or in Survival from the blocks in your inventory.',
+    icons: [['builders_wand', "Builder's Wand"]],
+    recipes: [
+      ["Builder's Wand", 'an emerald at the top right, a gold ingot in the middle, a stick at the bottom left (corner to corner)'],
+    ],
+    howTo: [
+      'Select: use the wand on one corner of your build, then on the opposite corner (any two corners of the box, up to 64 each way). While you hold the wand the box is traced in sparkles. Name it and it\'s saved as a design (in the world, for anyone in it).',
+      'Build: go somewhere else, sneak and use the wand on a block, pick a design and which way to turn it, and confirm. Its corner goes on top of the block you used and it builds out east, south and up from there, layer by layer from the bottom (half a second a layer, 2 to 30 seconds).',
+      'Creative: the design exactly, everything in it (what\'s in chests, sign writing, item frames\' blocks), over whatever is there.',
+      'Survival: only if you carry every block it takes (it says what\'s missing); they\'re taken as it starts. The spot must be clear (air, grass, snow, water). Chests and the like come empty and signs blank, so nothing is copied for free; blocks no item makes (bedrock, spawners, command blocks, portals) are left out. Water and lava come from buckets (you get the buckets back). Doors, beds and tall plants count once.',
+      'Redstone: every block\'s settings are kept (repeater delays, comparator modes, which way pistons, observers and hoppers face), so a machine copied whole works like the first. It\'s built bottom up, so something may fire while it builds (an observer seeing the layer above, a piston pushing): switch a machine off (levers off, no power running) before you save it, and turn it on once it\'s built. Pistons are saved retracted best; TNT and fire are better left out.',
+      'Use the wand in the air for the menu: save the selection, see and delete your designs, or clear the selection.',
+    ],
+    install: [
+      'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
+      'In a world\'s Behavior Packs add "Structures v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
+      'Works alongside the other packs.',
+    ],
+  },
 ];
 
 /** The add-on's files, zipped as a .mcaddon (its two packs as folders). → { blob, name, info }. */

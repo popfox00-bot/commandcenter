@@ -3231,6 +3231,14 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
+- **Structures** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
+  the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
+  a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design
+  there, turned any quarter, with `StructureAnimationMode.Layers` (it builds up from the bottom, half a second a
+  layer). Creative places the design exactly; Survival needs every block in the inventory (`needs()`: doors and beds
+  once, liquids from buckets, unobtainables left out), a clear spot, and builds from a copy made with `createEmpty` +
+  `setBlockPermutation` so containers come empty and signs blank (no duplication). Redstone settings are block states
+  and are kept. Tested in `test/structures-pack.test.js` against the stand-in API.
 - **Vanilla Plus** (pack 1.4.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap

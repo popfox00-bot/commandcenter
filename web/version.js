@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.82', date: '2026-12-24', notes: 'Minecraft → Behavior Packs: a fourth add-on, Structures. Select a build with the Builder\'s Wand, save it, and have it build itself up anywhere layer by layer: exactly in Creative, or in Survival from the blocks you carry (chests empty, nothing copied for free).' },
   { v: '4.81', date: '2026-12-24', notes: 'Vanilla Plus 1.4.0: a Repellent Lantern (no monster spawns within 32 blocks), a Grappling Hook, Mining Charges (3 × 3 tunnels that keep the ores), a Seed Planter, Sprinklers that grow crops faster, a Trash Can with undo, and an Ender Pouch that opens your ender chest anywhere.' },
   { v: '4.80', date: '2026-12-24', notes: 'Vanilla Plus 1.3.0: quick stack, an Experience Bank (and bottles o\' enchanting filled from it), Chunk Loaders that light up their chunk\'s border, a crop Sickle, and the Spider King boss, summoned by a rune of diamond blocks, redstone and string woken with a cobweb, who drops the Spawner Pickaxe.' },
   { v: '4.79', date: '2026-12-24', notes: 'Vanilla Plus 1.2.0: full-bright, switched on and off with a Full-Bright Lens (glowstone and gold nuggets), remembered, and never flickering.' },

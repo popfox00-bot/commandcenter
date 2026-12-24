@@ -1,0 +1,116 @@
+// The Structures add-on (web/apps/minecraft/addons/structures): select a build with the Builder's Wand, save it, and
+// have it build itself up elsewhere: at once in Creative; in Survival only from what you carry, over clear ground,
+// without what no item makes, chests empty. Run against a stand-in for Minecraft's script API.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { NS, WAND } from '../web/apps/minecraft/addons/structures/BP/scripts/data.js';
+import { boxOf, tooBig, boxEdges, turned, needs, missing, buildSeconds, listOf } from '../web/apps/minecraft/addons/structures/BP/scripts/logic.js';
+
+const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/structures');
+const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+const info = read('files.json');
+
+test('the pack: stable script modules, the wand with its icon and recipe, its version in its name; alongside the other packs', () => {
+  const bp = read('BP/manifest.json'); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  assert.match(bp.header.name, /^Structures v1\.0\.0$/);
+  for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
+  assert.equal(read('BP/items/builders_wand.json')['minecraft:item'].components['minecraft:icon'], `${NS}_builders_wand`);
+  const A = resolve(import.meta.dirname, '../web/apps/minecraft/addons');
+  const uuids = (a) => ['BP', 'RP'].flatMap((k) => { const m = JSON.parse(readFileSync(join(A, a, k, 'manifest.json'), 'utf8')); return [m.header.uuid, ...m.modules.map((x) => x.uuid)]; });
+  const all = ['ore-finder', 'enderite', 'vanilla-plus', 'structures'].flatMap(uuids); assert.equal(new Set(all).size, all.length);
+});
+
+test('the reckoning: the box two corners make, its outline, turning, what a design takes in Survival (a door\'s top and a bed\'s head free, water from a bucket, bedrock left out)', () => {
+  assert.deepEqual(boxOf({ x: 5, y: 1, z: 0 }, { x: 1, y: 4, z: 3 }), { min: { x: 1, y: 1, z: 0 }, max: { x: 5, y: 4, z: 3 }, size: { x: 5, y: 4, z: 4 } });
+  assert.ok(tooBig({ x: 65, y: 1, z: 1 }) && !tooBig({ x: 64, y: 64, z: 64 }));
+  assert.ok(boxEdges({ x: 0, y: 0, z: 0 }, { x: 3, y: 3, z: 3 }).every((q) => [q.x, q.y, q.z].filter((v) => v === 0 || v === 4).length >= 2), 'on the edges');
+  assert.deepEqual(turned({ x: 3, y: 2, z: 7 }, 'Rotate90'), { x: 7, y: 2, z: 3 }); assert.deepEqual(turned({ x: 3, y: 2, z: 7 }, 'Rotate180'), { x: 3, y: 2, z: 7 });
+  const B = (type, states = {}, item = type) => ({ type, state: (n) => states[n], item });
+  const blocks = { '0,0,0': B('minecraft:oak_planks'), '1,0,0': B('minecraft:oak_planks'), '0,1,0': B('minecraft:oak_door'), '0,2,0': B('minecraft:oak_door', { upper_block_bit: true }), '1,1,0': B('minecraft:redstone_wire', {}, 'minecraft:redstone'), '2,0,0': B('minecraft:water', {}, undefined), '2,1,0': B('minecraft:bedrock', {}, undefined), '2,2,0': B('minecraft:air') };
+  const need = needs({ x: 3, y: 3, z: 1 }, (x, y, z) => blocks[`${x},${y},${z}`] ?? null);
+  assert.deepEqual(need.items, { 'minecraft:oak_planks': 2, 'minecraft:oak_door': 1, 'minecraft:redstone': 1, 'minecraft:water_bucket': 1 });
+  assert.deepEqual(need.left, { 'minecraft:bedrock': 1 });
+  assert.deepEqual(missing({ 'minecraft:oak_planks': 10, 'minecraft:glass': 2 }, { 'minecraft:oak_planks': 4, 'minecraft:glass': 5 }), [['minecraft:oak_planks', 6]]);
+  assert.deepEqual([buildSeconds({ y: 1 }), buildSeconds({ y: 20 }), buildSeconds({ y: 64 })], [2, 10, 30]);
+  assert.equal(listOf({ 'minecraft:oak_planks': 12, 'minecraft:glass': 3 }), '12 Oak Planks, 3 Glass');
+});
+
+// ---------- in a stand-in for Minecraft ----------
+
+const fakeUrl = pathToFileURL(resolve(import.meta.dirname, 'helpers/fake-minecraft.js')).href;
+register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { if (s.startsWith('@minecraft/')) return { url: ${JSON.stringify(fakeUrl)}, shortCircuit: true }; return n(s, c); }`)}`);
+const mc = await import(fakeUrl);
+await import(pathToFileURL(join(ROOT, 'BP/scripts/main.js')).href);
+const { world, system, Dimension, Player, ItemStack, forms } = mc;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The next menu to open, answered the moment it does. */
+// (Menus in order: `opened()` marks the one just opened; each `answer` takes the next, the moment it's there.)
+let cursor = 0;
+const opened = () => { cursor = forms.length - 1; };
+const answer = async (i) => { const t0 = Date.now(); while (forms.length <= cursor && Date.now() - t0 < 2000) await wait(1); const m = forms[cursor]; m.answer = i; cursor++; await wait(30); return m; };
+const click = (p, dim, at, face = 'Up') => world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock(at), blockFace: face, itemStack: p.hand, isFirstEvent: true, cancel: false });
+let n = 0;
+const fresh = () => { world.players.length = 0; world.props.clear(); return new Dimension(`st-${n++}`, 'minecraft:air'); };
+/** A little hut: a 3 × 3 floor of planks, a chest with diamonds in it, a door, redstone, and a bedrock block. */
+function hut(dim) {
+  for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) dim.setBlock(x, 64, z, 'minecraft:oak_planks');
+  dim.setBlock(0, 65, 0, 'minecraft:chest'); dim.getBlock({ x: 0, y: 65, z: 0 }).getComponent('minecraft:inventory').container.setItem(0, new ItemStack('minecraft:diamond', 64));
+  dim.setBlock(1, 65, 0, 'minecraft:oak_door'); dim.setBlock(1, 66, 0, 'minecraft:oak_door'); dim.states.set('1,66,0', { upper_block_bit: true });
+  dim.setBlock(2, 65, 2, 'minecraft:redstone_wire'); dim.setBlock(2, 65, 0, 'minecraft:bedrock');
+}
+async function saveHut(p, dim) {
+  p.hand = new ItemStack(WAND);
+  click(p, dim, { x: 0, y: 64, z: 0 }); assert.match(p.bar.at(-1), /Corner 1: 0, 64, 0/);
+  click(p, dim, { x: 2, y: 66, z: 2 }); assert.match(p.bar.at(-1), /Corner 2: 2, 66, 2.*3 × 3 × 3/);
+  opened(); await answer('Hut');
+}
+
+test('selecting and saving: two corners make the box (traced while you hold the wand), named, saved as a design', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 5, y: 65, z: 5 }); hut(dim);
+  await saveHut(p, dim);
+  const list = JSON.parse(world.props.get(`${NS}:designs`)); assert.deepEqual(list.map((d) => [d.name, d.size]), [['Hut', { x: 3, y: 3, z: 3 }]]);
+  assert.match(p.bar.at(-1), /Saved "Hut"/);
+  const st = world.structureManager.get(list[0].id); assert.equal(st.getBlockPermutation({ x: 1, y: 2, z: 0 }).getState('upper_block_bit'), true);
+  // Too big a box isn't taken; while holding the wand with a corner set, it's traced.
+  click(p, dim, { x: 0, y: 0, z: 0 }); click(p, dim, { x: 70, y: 0, z: 0 }); assert.match(p.bar.at(-1), /Too big: 71 × 1 × 1/);
+  dim.particles = []; system.tick(10); assert.ok(dim.particles.length > 0, 'the first corner traced');
+});
+
+test('Creative: sneak-use the wand on a block, pick a design and a turn, and the design itself is built up layer by layer from there', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 5, y: 65, z: 5 }); hut(dim); await saveHut(p, dim);
+  p.mode = 'Creative'; p.isSneaking = true; const before = world.structureManager.placed.length;
+  click(p, dim, { x: 100, y: 63, z: 100 }); opened();
+  await answer(0); await answer(1); await answer(0); // the Hut; a quarter turn; Build
+  const placed = world.structureManager.placed.slice(before); assert.equal(placed.length, 1);
+  const { name, at, opts } = placed[0];
+  assert.deepEqual(at, { x: 100, y: 64, z: 100 }, 'on top of the block used'); assert.equal(opts.rotation, 'Rotate90'); assert.equal(opts.animationMode, 'Layers'); assert.ok(opts.animationSeconds >= 2);
+  assert.equal(name, JSON.parse(world.props.get(`${NS}:designs`))[0].id, 'the design itself (chests and all)');
+});
+
+test('Survival: only with the blocks in your inventory (taken when it starts), over clear ground; bedrock left out; the chest comes empty', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 5, y: 65, z: 5 }); hut(dim); await saveHut(p, dim);
+  p.isSneaking = true;
+  // Not enough: told what's missing, nothing built.
+  p.inv[3] = new ItemStack('minecraft:oak_planks', 4); const before = world.structureManager.placed.length;
+  click(p, dim, { x: 50, y: 63, z: 50 }); opened(); await answer(0); const m = await answer(0);
+  assert.match(forms.at(-1).t, /Can't build "Hut" yet/); assert.match(forms.at(-1).b, /You need: 5 Oak Planks, 1 Chest, 1 Oak Door, 1 Redstone/); assert.match(forms.at(-1).b, /Left out[\s\S]*Bedrock/);
+  assert.equal(world.structureManager.placed.length, before); void m; await answer(0);
+  // In the way: a block where it would go.
+  p.inv[3] = new ItemStack('minecraft:oak_planks', 20); p.inv[4] = new ItemStack('minecraft:chest'); p.inv[5] = new ItemStack('minecraft:oak_door'); p.inv[6] = new ItemStack('minecraft:redstone', 3);
+  dim.setBlock(51, 65, 51, 'minecraft:stone');
+  click(p, dim, { x: 50, y: 63, z: 50 }); opened(); await answer(0); await answer(0);
+  assert.match(p.bar.at(-1), /Clear the spot first: 1 block in the way/);
+  // Clear: built, the blocks taken.
+  dim.setBlock(51, 65, 51, 'minecraft:air');
+  click(p, dim, { x: 50, y: 63, z: 50 }); opened(); await answer(0); await answer(0); await answer(0);
+  assert.deepEqual([p.inv[3]?.amount, p.inv[4], p.inv[5], p.inv[6]?.amount], [11, undefined, undefined, 2]);
+  const last = world.structureManager.placed.at(-1); assert.notEqual(last.name, JSON.parse(world.props.get(`${NS}:designs`))[0].id, 'a copy, not the design');
+  assert.equal(dim.typeAt(50, 64, 50), 'minecraft:oak_planks'); assert.equal(dim.typeAt(51, 66, 50), 'minecraft:oak_door'); assert.equal(dim.states.get('51,66,50')?.upper_block_bit, true, 'the door whole');
+  assert.equal(dim.typeAt(52, 65, 50), 'minecraft:air', 'no bedrock'); assert.equal(dim.typeAt(50, 65, 50), 'minecraft:chest');
+  assert.equal(dim.getBlock({ x: 50, y: 65, z: 50 }).getComponent('minecraft:inventory').container.emptySlotsCount, 27, 'the chest empty: nothing copied for free');
+  system.tick(20 * 40); assert.ok(!world.structureManager.get(last.name), 'the copy let go once built');
+});

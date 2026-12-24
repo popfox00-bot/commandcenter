@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Enderite, Doom & Vibranium",
-    "description": "New ores, ingots, tools and armor: Enderite (the End), Doom (Latverian Metal) and Vibranium (inside amethyst geodes).",
+    "name": "Enderite, Doom & Vibranium v1.4.0",
+    "description": "New ores, ingots, tools and armor: Enderite (the End), Doom (Latverian Metal) and Vibranium (inside amethyst geodes). v1.4.0 (Command Center). Changes: 1.4.0: new art throughout: shaded icons, its own armor on the player, metal blocks; the armor bar drawn whole and lined up; 1.3.0: flight holds its height when you let go; 1.2.0: ores blend into end stone; full-size icons; armor bar icons; 1.1.0: ore generates (fixed); Enderite twice as common; Fortune on nuggets; 1.0.0: first release.",
     "uuid": "3a7c1e94-6b2d-4f85-9c10-5e8a2d4b7f31",
     "version": [
       1,
-      3,
+      4,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "7d2e9f40-1c8b-4a63-b5e7-2f9c0a6d1e52",
       "version": [
         1,
-        3,
+        4,
         0
       ]
     },
@@ -32,7 +32,7 @@
       "entry": "scripts/main.js",
       "version": [
         1,
-        3,
+        4,
         0
       ]
     }
@@ -42,7 +42,7 @@
       "uuid": "e6c3b9a1-4d7f-4e28-9a05-6b1f8c3d2e74",
       "version": [
         1,
-        3,
+        4,
         0
       ]
     },

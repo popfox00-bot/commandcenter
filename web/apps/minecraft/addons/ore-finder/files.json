@@ -1,7 +1,7 @@
 {
   "name": "Ore Finder & Spawner Locator",
   "file": "Ore-Finder-and-Spawner-Locator.mcaddon",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minGame": "1.26.50",
   "uses": 10,
   "radius": 32,

@@ -17,7 +17,7 @@ const ARMORED = K('armored'); const PLATING = K('plating'); const IS_DOOM_BOW = 
 const CHEST_PLATING = statsOf(TIERS[0]).armor.chestplate.durability;
 const ARMOR_CAUSES = new Set(['entityAttack', 'projectile', 'entityExplosion', 'blockExplosion', 'contact', 'fireworks', 'thorns', 'maceSmash', 'fallingBlock', 'anvil', 'lightning', 'ramAttack', 'sonicBoom']);
 /** Vanilla armor's points, for the armor bar's other pieces (by material, any slot's order: helmet, chest, legs, boots). */
-const VANILLA_POINTS = { leather: [1, 3, 2, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], golden: [2, 5, 3, 1], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
+const VANILLA_POINTS = { leather: [1, 3, 2, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], golden: [2, 5, 3, 1], copper: [2, 4, 3, 1], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
 const BAR = 'ENDARMOR:';
 
 const eq = (p) => p.getComponent('minecraft:equippable');
@@ -212,7 +212,9 @@ system.runInterval(() => {
     // The armor bar in color (a hidden title the HUD layer reads).
     const bar = armorBar(suit, otherPoints(worn)); const show = /[EDV]/.test(bar);
     if (show || st.bar) {
-      if (bar !== st.bar || system.currentTick - (st.barAt ?? 0) > 40) { try { p.onScreenDisplay.setTitle(BAR + (show ? bar : '0'.repeat(20)), { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 }); } catch { /* left */ } st.barAt = system.currentTick; }
+      // (None of this armor now: the title cleared, and the game's own armor row is back.)
+      if (!show) { try { p.onScreenDisplay.clearTitle(); } catch { /* left */ } }
+      else if (bar !== st.bar || system.currentTick - (st.barAt ?? 0) > 40) { try { p.onScreenDisplay.setTitle(BAR + bar, { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 }); } catch { /* left */ } st.barAt = system.currentTick; }
       st.bar = show ? bar : undefined;
     }
   }

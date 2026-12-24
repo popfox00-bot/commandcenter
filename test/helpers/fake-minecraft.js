@@ -73,7 +73,7 @@ export class Player {
     this.inputInfo = { getButtonState: (b) => this.buttons[b], getMovementVector: () => this.move };
     this.movement = { defaultValue: 0.1, currentValue: 0.1, setCurrentValue: (v) => { this.movement.currentValue = v; }, resetToDefaultValue: () => { this.movement.currentValue = 0.1; } };
     this.inv = Array(36).fill(undefined);
-    this.onScreenDisplay = { setActionBar: (t) => this.bar.push(String(t)), setTitle: (t) => this.titles.push(String(t)) };
+    this.onScreenDisplay = { setActionBar: (t) => this.bar.push(String(t)), setTitle: (t) => this.titles.push(String(t)), clearTitle: () => this.titles.push('') };
     this.locatorBar = { addWaypoint: (w) => this.waypoints.push(w) };
     world.players.push(this);
   }

@@ -3257,9 +3257,12 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     Jump Boost II, Regeneration and Speed II at 50 blocks, by itself.
   - **Flight** is steered by script (Bedrock add-ons can't grant creative flight): double-tap jump, steer as you walk,
     jump rises, sneak lowers, sneak on the ground lands; letting go holds the height (pulled back either way).
-  - **Looks:** worn armor uses the game's own iron armor texture, tinted per tier by a render controller
-    (`overlay_color`); the armor bar overlay uses the game's `armor_full`/`armor_half` icons tinted per tier, placed in
-    Mojang's armor-row panels; the ores are two layers (`RP/models/blocks/enderite_ore.geo.json`): the game's own end
+  - **Looks** (`scripts/enderite-art.mjs`): six-tone color ramps per material; icons from silhouettes with selective
+    outlines and light from the top left (inlays: teal Enderite, gold Doom, violet Vibranium); worn armor painted face by
+    face on vanilla's armor coverage (open face; bevels, seams, rivets, trim). While this armor is worn the game's armor
+    row is hidden and the HUD layer draws the whole row from the game's `armor_empty`/`armor_full` icons (tinted per
+    tier, white for other armor), in Mojang's armor-row panels. Each pack's name carries its version, and its details
+    list what changed in each; the ores are two layers (`RP/models/blocks/enderite_ore.geo.json`): the game's own end
     stone or amethyst texture and the flecks just over it. No Mojang art is copied into the pack.
   - Ore features use Mojang's `replace_rules` layout, and blocks are written as Mojang's own (pickaxe blocks by the
     `minecraft:is_pickaxe_item_destructible` tag): nothing that needs an experiment, or the game drops the file.

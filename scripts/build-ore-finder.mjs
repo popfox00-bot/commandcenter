@@ -9,7 +9,15 @@ import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId }
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+const VERSION = [1, 1, 1]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+// What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
+const HISTORY = [
+  ['1.1.1', 'its version in its name and details'],
+  ['1.1.0', 'markers show ores through walls; a durability bar for its 10 uses'],
+  ['1.0.0', 'first release'],
+];
+const V = `v${VERSION.join('.')}`;
+const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
 const UUID = {
   bp: '6f0c2a6e-3b1d-4c5e-9a71-2d8e4f0b9c11', bpData: '8a4d1f73-5e2b-4b9c-8f06-7c1e3d2a5b42', bpScript: 'c3e9b2a4-1d7f-4e68-a5c0-9b2f6e4d8a73',
@@ -21,7 +29,7 @@ const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSy
 
 json(join(BP, 'manifest.json'), {
   format_version: 2,
-  header: { name: 'Ore Finder & Spawner Locator', description: 'Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner of their kind. Turn on the Beta APIs experiment.', uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Ore Finder & Spawner Locator ${V}`, description: `Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner of their kind. Turn on the Beta APIs experiment. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [
     { type: 'data', uuid: UUID.bpData, version: VERSION },
     { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION },
@@ -36,7 +44,7 @@ json(join(BP, 'manifest.json'), {
 });
 json(join(RP, 'manifest.json'), {
   format_version: 2,
-  header: { name: 'Ore Finder & Spawner Locator', description: 'Item icons for the Ore Finder & Spawner Locator behavior pack.', uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Ore Finder & Spawner Locator ${V}`, description: `Item icons for the Ore Finder & Spawner Locator behavior pack. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'resources', uuid: UUID.rpRes, version: VERSION }],
   dependencies: [{ uuid: UUID.bp, version: VERSION }],
 });

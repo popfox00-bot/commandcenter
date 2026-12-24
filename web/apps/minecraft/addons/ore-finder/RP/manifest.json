@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Ore Finder & Spawner Locator",
-    "description": "Item icons for the Ore Finder & Spawner Locator behavior pack.",
+    "name": "Ore Finder & Spawner Locator v1.1.1",
+    "description": "Item icons for the Ore Finder & Spawner Locator behavior pack. v1.1.1 (Command Center). Changes: 1.1.1: its version in its name and details; 1.1.0: markers show ores through walls; a durability bar for its 10 uses; 1.0.0: first release.",
     "uuid": "d1b7e5c8-9a3f-4f21-b6d4-0e8c2a7f5b94",
     "version": [
       1,
       1,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     }
   ],
@@ -32,7 +32,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     }
   ]

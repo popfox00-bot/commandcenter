@@ -1,11 +1,7 @@
 {
   "namespace": "hud",
-  "enderite_armor_icon": {
+  "enderite_armor_piece": {
     "type": "image",
-    "size": [
-      9,
-      9
-    ],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "layer": 1
@@ -37,34 +33,37 @@
     ],
     "controls": [
       {
-        "armor_0_enderite_full@hud.enderite_armor_icon": {
+        "armor_0_empty@hud.enderite_armor_piece": {
           "offset": [
             0,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.1s' * (#armor_text - 'ENDARMOR:')) - ('%.0s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_0_enderite_half@hud.enderite_armor_icon": {
+        "armor_0_l_E@hud.enderite_armor_piece": {
           "offset": [
             0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -74,19 +73,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.1s' * (#armor_text - 'ENDARMOR:')) - ('%.0s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "(('%.1s' * (#armor_text - 'ENDARMOR:')) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_0_doom_full@hud.enderite_armor_icon": {
+        "armor_0_l_D@hud.enderite_armor_piece": {
           "offset": [
             0,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -96,63 +107,167 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.1s' * (#armor_text - 'ENDARMOR:')) - ('%.0s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "(('%.1s' * (#armor_text - 'ENDARMOR:')) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_0_doom_half@hud.enderite_armor_icon": {
+        "armor_0_l_V@hud.enderite_armor_piece": {
           "offset": [
             0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.1s' * (#armor_text - 'ENDARMOR:')) - ('%.0s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "(('%.1s' * (#armor_text - 'ENDARMOR:')) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_0_vibranium_full@hud.enderite_armor_icon": {
+        "armor_0_l_n@hud.enderite_armor_piece": {
           "offset": [
             0,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.86,
-            0.94,
-            1
+          "size": [
+            4,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.1s' * (#armor_text - 'ENDARMOR:')) - ('%.0s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_0_vibranium_half@hud.enderite_armor_icon": {
-          "offset": [
+          "texture": "textures/ui/armor_full",
+          "uv": [
             0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "(('%.1s' * (#armor_text - 'ENDARMOR:')) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_0_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            4,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_0_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            4,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_0_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            4,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -162,41 +277,78 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.1s' * (#armor_text - 'ENDARMOR:')) - ('%.0s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_1_enderite_full@hud.enderite_armor_icon": {
+        "armor_0_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            4,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.2s' * (#armor_text - 'ENDARMOR:')) - ('%.1s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_1_empty@hud.enderite_armor_piece": {
           "offset": [
             8,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_1_enderite_half@hud.enderite_armor_icon": {
+        "armor_1_l_E@hud.enderite_armor_piece": {
           "offset": [
             8,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -206,19 +358,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_1_doom_full@hud.enderite_armor_icon": {
+        "armor_1_l_D@hud.enderite_armor_piece": {
           "offset": [
             8,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -228,63 +392,167 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_1_doom_half@hud.enderite_armor_icon": {
+        "armor_1_l_V@hud.enderite_armor_piece": {
           "offset": [
             8,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_1_vibranium_full@hud.enderite_armor_icon": {
+        "armor_1_l_n@hud.enderite_armor_piece": {
           "offset": [
             8,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.86,
-            0.94,
-            1
+          "size": [
+            4,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_1_vibranium_half@hud.enderite_armor_icon": {
-          "offset": [
-            8,
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_1_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            12,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_1_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            12,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_1_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            12,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -294,41 +562,78 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.3s' * (#armor_text - 'ENDARMOR:')) - ('%.2s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_2_enderite_full@hud.enderite_armor_icon": {
+        "armor_1_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            12,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.4s' * (#armor_text - 'ENDARMOR:')) - ('%.3s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_2_empty@hud.enderite_armor_piece": {
           "offset": [
             16,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_2_enderite_half@hud.enderite_armor_icon": {
+        "armor_2_l_E@hud.enderite_armor_piece": {
           "offset": [
             16,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -338,19 +643,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_2_doom_full@hud.enderite_armor_icon": {
+        "armor_2_l_D@hud.enderite_armor_piece": {
           "offset": [
             16,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -360,63 +677,167 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_2_doom_half@hud.enderite_armor_icon": {
+        "armor_2_l_V@hud.enderite_armor_piece": {
           "offset": [
             16,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_2_vibranium_full@hud.enderite_armor_icon": {
+        "armor_2_l_n@hud.enderite_armor_piece": {
           "offset": [
             16,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.86,
-            0.94,
-            1
+          "size": [
+            4,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_2_vibranium_half@hud.enderite_armor_icon": {
-          "offset": [
-            16,
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_2_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            20,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_2_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            20,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_2_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            20,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -426,41 +847,78 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.5s' * (#armor_text - 'ENDARMOR:')) - ('%.4s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_3_enderite_full@hud.enderite_armor_icon": {
+        "armor_2_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            20,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.6s' * (#armor_text - 'ENDARMOR:')) - ('%.5s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_3_empty@hud.enderite_armor_piece": {
           "offset": [
             24,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_3_enderite_half@hud.enderite_armor_icon": {
+        "armor_3_l_E@hud.enderite_armor_piece": {
           "offset": [
             24,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -470,19 +928,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_3_doom_full@hud.enderite_armor_icon": {
+        "armor_3_l_D@hud.enderite_armor_piece": {
           "offset": [
             24,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -492,63 +962,167 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_3_doom_half@hud.enderite_armor_icon": {
+        "armor_3_l_V@hud.enderite_armor_piece": {
           "offset": [
             24,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_3_vibranium_full@hud.enderite_armor_icon": {
+        "armor_3_l_n@hud.enderite_armor_piece": {
           "offset": [
             24,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.86,
-            0.94,
-            1
+          "size": [
+            4,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_3_vibranium_half@hud.enderite_armor_icon": {
-          "offset": [
-            24,
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_3_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            28,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_3_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            28,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_3_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            28,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -558,41 +1132,78 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.7s' * (#armor_text - 'ENDARMOR:')) - ('%.6s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_4_enderite_full@hud.enderite_armor_icon": {
+        "armor_3_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            28,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.8s' * (#armor_text - 'ENDARMOR:')) - ('%.7s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_4_empty@hud.enderite_armor_piece": {
           "offset": [
             32,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_4_enderite_half@hud.enderite_armor_icon": {
+        "armor_4_l_E@hud.enderite_armor_piece": {
           "offset": [
             32,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -602,19 +1213,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_4_doom_full@hud.enderite_armor_icon": {
+        "armor_4_l_D@hud.enderite_armor_piece": {
           "offset": [
             32,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -624,63 +1247,167 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_4_doom_half@hud.enderite_armor_icon": {
+        "armor_4_l_V@hud.enderite_armor_piece": {
           "offset": [
             32,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_4_vibranium_full@hud.enderite_armor_icon": {
+        "armor_4_l_n@hud.enderite_armor_piece": {
           "offset": [
             32,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.86,
-            0.94,
-            1
+          "size": [
+            4,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_4_vibranium_half@hud.enderite_armor_icon": {
-          "offset": [
-            32,
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_4_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            36,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_4_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            36,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_4_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            36,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -690,41 +1417,78 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.9s' * (#armor_text - 'ENDARMOR:')) - ('%.8s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_5_enderite_full@hud.enderite_armor_icon": {
+        "armor_4_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            36,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.10s' * (#armor_text - 'ENDARMOR:')) - ('%.9s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_5_empty@hud.enderite_armor_piece": {
           "offset": [
             40,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_5_enderite_half@hud.enderite_armor_icon": {
+        "armor_5_l_E@hud.enderite_armor_piece": {
           "offset": [
             40,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -734,19 +1498,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_5_doom_full@hud.enderite_armor_icon": {
+        "armor_5_l_D@hud.enderite_armor_piece": {
           "offset": [
             40,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -756,63 +1532,167 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_5_doom_half@hud.enderite_armor_icon": {
+        "armor_5_l_V@hud.enderite_armor_piece": {
           "offset": [
             40,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_5_vibranium_full@hud.enderite_armor_icon": {
+        "armor_5_l_n@hud.enderite_armor_piece": {
           "offset": [
             40,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.86,
-            0.94,
-            1
+          "size": [
+            4,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_5_vibranium_half@hud.enderite_armor_icon": {
-          "offset": [
-            40,
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_5_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            44,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_5_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            44,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_5_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            44,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -822,41 +1702,78 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.11s' * (#armor_text - 'ENDARMOR:')) - ('%.10s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_6_enderite_full@hud.enderite_armor_icon": {
+        "armor_5_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            44,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.12s' * (#armor_text - 'ENDARMOR:')) - ('%.11s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_6_empty@hud.enderite_armor_piece": {
           "offset": [
             48,
             0
           ],
-          "texture": "textures/ui/armor_full",
-          "color": [
-            0.78,
-            0.5,
-            1
+          "size": [
+            9,
+            9
           ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
-              "target_property_name": "#visible"
-            }
-          ]
+          "texture": "textures/ui/armor_empty"
         }
       },
       {
-        "armor_6_enderite_half@hud.enderite_armor_icon": {
+        "armor_6_l_E@hud.enderite_armor_piece": {
           "offset": [
             48,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -866,19 +1783,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_6_doom_full@hud.enderite_armor_icon": {
+        "armor_6_l_D@hud.enderite_armor_piece": {
           "offset": [
             48,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -888,85 +1817,99 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_6_doom_half@hud.enderite_armor_icon": {
+        "armor_6_l_V@hud.enderite_armor_piece": {
           "offset": [
             48,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.35,
-            0.85,
-            0.48
+            0.86,
+            0.94,
+            1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_6_vibranium_full@hud.enderite_armor_icon": {
+        "armor_6_l_n@hud.enderite_armor_piece": {
           "offset": [
             48,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.86,
-            0.94,
+            1,
+            1,
             1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
+              "source_property_name": "((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_6_vibranium_half@hud.enderite_armor_icon": {
+        "armor_6_r_E@hud.enderite_armor_piece": {
           "offset": [
-            48,
+            52,
             0
           ],
-          "texture": "textures/ui/armor_half",
-          "color": [
-            0.86,
-            0.94,
-            1
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.13s' * (#armor_text - 'ENDARMOR:')) - ('%.12s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_7_enderite_full@hud.enderite_armor_icon": {
-          "offset": [
-            56,
-            0
+          "size": [
+            5,
+            9
           ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -976,19 +1919,146 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
+              "source_property_name": "((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_7_enderite_half@hud.enderite_armor_icon": {
+        "armor_6_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            52,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_6_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            52,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_6_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            52,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.14s' * (#armor_text - 'ENDARMOR:')) - ('%.13s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_7_empty@hud.enderite_armor_piece": {
           "offset": [
             56,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            9,
+            9
+          ],
+          "texture": "textures/ui/armor_empty"
+        }
+      },
+      {
+        "armor_7_l_E@hud.enderite_armor_piece": {
+          "offset": [
+            56,
+            0
+          ],
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -998,19 +2068,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_7_doom_full@hud.enderite_armor_icon": {
+        "armor_7_l_D@hud.enderite_armor_piece": {
           "offset": [
             56,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -1020,41 +2102,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_7_doom_half@hud.enderite_armor_icon": {
+        "armor_7_l_V@hud.enderite_armor_piece": {
           "offset": [
             56,
             0
           ],
-          "texture": "textures/ui/armor_half",
-          "color": [
-            0.35,
-            0.85,
-            0.48
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_7_vibranium_full@hud.enderite_armor_icon": {
-          "offset": [
-            56,
-            0
+          "size": [
+            4,
+            9
           ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -1064,41 +2136,65 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
+              "source_property_name": "((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_7_vibranium_half@hud.enderite_armor_icon": {
+        "armor_7_l_n@hud.enderite_armor_piece": {
           "offset": [
             56,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.86,
-            0.94,
+            1,
+            1,
             1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.15s' * (#armor_text - 'ENDARMOR:')) - ('%.14s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_8_enderite_full@hud.enderite_armor_icon": {
+        "armor_7_r_E@hud.enderite_armor_piece": {
           "offset": [
-            64,
+            60,
             0
           ],
+          "size": [
+            5,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -1108,19 +2204,146 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
+              "source_property_name": "((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_8_enderite_half@hud.enderite_armor_icon": {
+        "armor_7_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            60,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_7_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            60,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_7_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            60,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.16s' * (#armor_text - 'ENDARMOR:')) - ('%.15s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_8_empty@hud.enderite_armor_piece": {
           "offset": [
             64,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            9,
+            9
+          ],
+          "texture": "textures/ui/armor_empty"
+        }
+      },
+      {
+        "armor_8_l_E@hud.enderite_armor_piece": {
+          "offset": [
+            64,
+            0
+          ],
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -1130,19 +2353,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_8_doom_full@hud.enderite_armor_icon": {
+        "armor_8_l_D@hud.enderite_armor_piece": {
           "offset": [
             64,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -1152,41 +2387,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_8_doom_half@hud.enderite_armor_icon": {
+        "armor_8_l_V@hud.enderite_armor_piece": {
           "offset": [
             64,
             0
           ],
-          "texture": "textures/ui/armor_half",
-          "color": [
-            0.35,
-            0.85,
-            0.48
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "armor_8_vibranium_full@hud.enderite_armor_icon": {
-          "offset": [
-            64,
-            0
+          "size": [
+            4,
+            9
           ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -1196,41 +2421,65 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
+              "source_property_name": "((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_8_vibranium_half@hud.enderite_armor_icon": {
+        "armor_8_l_n@hud.enderite_armor_piece": {
           "offset": [
             64,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
-            0.86,
-            0.94,
+            1,
+            1,
             1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.17s' * (#armor_text - 'ENDARMOR:')) - ('%.16s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_9_enderite_full@hud.enderite_armor_icon": {
+        "armor_8_r_E@hud.enderite_armor_piece": {
           "offset": [
-            72,
+            68,
             0
           ],
+          "size": [
+            5,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -1240,19 +2489,146 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'E') and ((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'E'))",
+              "source_property_name": "((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_9_enderite_half@hud.enderite_armor_icon": {
+        "armor_8_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            68,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.35,
+            0.85,
+            0.48
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_8_r_V@hud.enderite_armor_piece": {
+          "offset": [
+            68,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_8_r_n@hud.enderite_armor_piece": {
+          "offset": [
+            68,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.18s' * (#armor_text - 'ENDARMOR:')) - ('%.17s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_9_empty@hud.enderite_armor_piece": {
           "offset": [
             72,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            9,
+            9
+          ],
+          "texture": "textures/ui/armor_empty"
+        }
+      },
+      {
+        "armor_9_l_E@hud.enderite_armor_piece": {
+          "offset": [
+            72,
+            0
+          ],
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.78,
             0.5,
@@ -1262,19 +2638,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'E') and (not ((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'E')))",
+              "source_property_name": "((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_9_doom_full@hud.enderite_armor_icon": {
+        "armor_9_l_D@hud.enderite_armor_piece": {
           "offset": [
             72,
             0
           ],
+          "size": [
+            4,
+            9
+          ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -1284,19 +2672,133 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'D') and ((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'D'))",
+              "source_property_name": "((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_9_doom_half@hud.enderite_armor_icon": {
+        "armor_9_l_V@hud.enderite_armor_piece": {
           "offset": [
             72,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            0.86,
+            0.94,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_9_l_n@hud.enderite_armor_piece": {
+          "offset": [
+            72,
+            0
+          ],
+          "size": [
+            4,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            9
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_9_r_E@hud.enderite_armor_piece": {
+          "offset": [
+            76,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
+          "color": [
+            0.78,
+            0.5,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "enderite_armor_bar",
+              "source_property_name": "((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'E')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "armor_9_r_D@hud.enderite_armor_piece": {
+          "offset": [
+            76,
+            0
+          ],
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.35,
             0.85,
@@ -1306,19 +2808,31 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'D') and (not ((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'D')))",
+              "source_property_name": "((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'D')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_9_vibranium_full@hud.enderite_armor_icon": {
+        "armor_9_r_V@hud.enderite_armor_piece": {
           "offset": [
-            72,
+            76,
             0
+          ],
+          "size": [
+            5,
+            9
           ],
           "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
             0.86,
             0.94,
@@ -1328,33 +2842,62 @@
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'V') and ((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'V'))",
+              "source_property_name": "((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'V')",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "armor_9_vibranium_half@hud.enderite_armor_icon": {
+        "armor_9_r_n@hud.enderite_armor_piece": {
           "offset": [
-            72,
+            76,
             0
           ],
-          "texture": "textures/ui/armor_half",
+          "size": [
+            5,
+            9
+          ],
+          "texture": "textures/ui/armor_full",
+          "uv": [
+            4,
+            0
+          ],
+          "uv_size": [
+            5,
+            9
+          ],
           "color": [
-            0.86,
-            0.94,
+            1,
+            1,
             1
           ],
           "bindings": [
             {
               "binding_type": "view",
               "source_control_name": "enderite_armor_bar",
-              "source_property_name": "(((('%.19s' * (#armor_text - 'ENDARMOR:')) - ('%.18s' * (#armor_text - 'ENDARMOR:'))) = 'V') and (not ((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'V')))",
+              "source_property_name": "((('%.20s' * (#armor_text - 'ENDARMOR:')) - ('%.19s' * (#armor_text - 'ENDARMOR:'))) = 'n')",
               "target_property_name": "#visible"
             }
           ]
         }
+      }
+    ]
+  },
+  "armor_renderer": {
+    "bindings": [
+      {
+        "binding_name": "#is_armor_visible",
+        "binding_type": "global"
+      },
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#is_armor_visible and (not (('%.9s' * #hud_title_text_string) = 'ENDARMOR:')))",
+        "target_property_name": "#visible"
       }
     ]
   },

@@ -24,6 +24,8 @@ test('manifests: data and a script (stable modules only, no experiment), and the
   const imports = new Set([...readFileSync(join(ROOT, 'BP/scripts/main.js'), 'utf8').matchAll(/from '(@minecraft\/[a-z-]+)'/g)].map((m) => m[1]));
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
+  // (Its version in its name, and what changed in each version in its details, so copies can be told apart.)
+  assert.match(bp.header.name, /v1\.4\.0$/); assert.match(bp.header.description, /Changes: 1\.4\.0: .*1\.0\.0: first release/);
 });
 
 test('every tier: all five tools and four armor pieces, each with an icon, and armor with how it looks worn; the app\'s card shows real icons', async () => {
@@ -38,10 +40,9 @@ test('every tier: all five tools and four armor pieces, each with an icon, and a
     for (const piece of ARMOR) {
       const a = read(`RP/attachables/${t.id}_${piece}.json`)['minecraft:attachable'].description;
       assert.equal(a.identifier, gear(t.id, piece));
-      // (The game's own iron armor, tinted by the tier's render controller: vanilla's shape, nothing copied.)
-      assert.equal(a.textures.default, `textures/models/armor/iron_${piece === 'leggings' ? 2 : 1}`);
-      const rc = read('RP/render_controllers/enderite_armor.render_controllers.json').render_controllers[a.render_controllers[0]];
-      assert.ok(rc.overlay_color.a > 0, `${t.id}: tinted`);
+      // (Its own textures, in vanilla's armor shape: the tint tried before was ignored by the game's armor material.)
+      assert.equal(a.textures.default, `textures/models/armor/${t.id}_${piece === 'leggings' ? 2 : 1}`);
+      assert.ok(info.files.includes(`RP/${a.textures.default}.png`), a.textures.default);
     }
   }
   for (const extra of [DOOM_CAPE, ARMORED_ELYTRA, DOOM_BOW, id('enderite_nugget'), id('latverian_ingot'), id('raw_vibranium')]) assert.ok(info.items.includes(extra), extra);
@@ -104,10 +105,17 @@ test('ores: Enderite in the End\'s stone (coal\'s frequency, iron\'s vein size);
 test('the colored armor bar: a HUD layer reading the hidden title, the game\'s own icons tinted per tier, beside its armor row', () => {
   const hud = read('RP/ui/hud_screen.json');
   assert.equal(hud.namespace, 'hud');
-  const bar = hud.enderite_armor_bar; assert.equal(bar.controls.length, 10 * 3 * 2);
-  // (The game's own armor icons, tinted per tier, so they cover the vanilla ones exactly.)
-  const tex = new Set(bar.controls.map((c) => Object.values(c)[0].texture)); assert.deepEqual([...tex].sort(), ['textures/ui/armor_full', 'textures/ui/armor_half']);
-  assert.equal(new Set(bar.controls.map((c) => JSON.stringify(Object.values(c)[0].color))).size, 3, 'a color per tier');
+  // (The whole row drawn while this armor is worn: per icon the game's empty one, and its two half-points each filled
+  // from the game's full icon, tinted per tier or white for other armor.)
+  const bar = hud.enderite_armor_bar; assert.equal(bar.controls.length, 10 * (1 + 2 * 4));
+  const ctl = bar.controls.map((c) => Object.values(c)[0]);
+  assert.deepEqual([...new Set(ctl.map((c) => c.texture))].sort(), ['textures/ui/armor_empty', 'textures/ui/armor_full']);
+  assert.equal(new Set(ctl.filter((c) => c.color).map((c) => JSON.stringify(c.color))).size, 4, 'three tiers and white');
+  const halves = ctl.filter((c) => c.uv); assert.deepEqual([...new Set(halves.map((c) => `${c.uv[0]}:${c.uv_size[0]}`))].sort(), ['0:4', '4:5'], 'columns 0–3 and 4–8, as the game halves it');
+  // (The first letter taken alone: '%.0s' isn't empty, which left the first icon out.)
+  const first = halves.find((c) => c.offset[0] === 0).bindings[0].source_property_name; assert.match(first, /^\(\('%\.1s' \*/);
+  // (The game's own row hidden meanwhile, back otherwise.)
+  assert.match(hud.armor_renderer.bindings.at(-1).source_property_name, /#is_armor_visible and \(not/);
   // (Beside the game's own armor row, at its offset, in each HUD layout.)
   assert.deepEqual([bar.anchor_from, bar.offset], ['bottom_left', [-1, -40]]);
   for (const k of ['centered_gui_elements_at_bottom_middle', 'centered_gui_elements_at_bottom_middle_touch', 'not_centered_gui_elements']) assert.ok(hud[k].modifications, k);
@@ -299,5 +307,5 @@ test('the armor bar: a hidden title carrying each half-icon\'s tier, sent when i
   p.gear.Chest = new ItemStack(gear('doom', 'chestplate')); p.gear.Head = new ItemStack('minecraft:iron_helmet'); system.tick(10);
   assert.equal(p.titles.at(-1), `ENDARMOR:nnDDDDDDDD0000000000`);
   p.gear.Chest = undefined; p.gear.Head = undefined; system.tick(10);
-  assert.equal(p.titles.at(-1), `ENDARMOR:${'0'.repeat(20)}`, 'cleared once');
+  assert.equal(p.titles.at(-1), '', 'cleared: the game\'s own row back');
 });

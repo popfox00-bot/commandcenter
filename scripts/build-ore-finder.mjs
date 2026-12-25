@@ -1,6 +1,7 @@
 // Build the Ore Finder & Spawner Locator add-on's files from its data (web/apps/minecraft/addons/ore-finder): the
 // items, recipes, manifests, language file and item icons (16 × 16 pixel art), and files.json (what the Minecraft
 // app zips into a .mcaddon to download). Run: node scripts/build-ore-finder.mjs
+import { finish as ART_finish, canvas as ART_canvas } from './enderite-art.mjs';
 import { writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
@@ -9,9 +10,10 @@ import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId }
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 1]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+const VERSION = [1, 1, 2]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
+  ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['1.1.1', 'its version in its name and details'],
   ['1.1.0', 'markers show ores through walls; a durability bar for its 10 uses'],
   ['1.0.0', 'first release'],
@@ -112,7 +114,9 @@ function compass({ rim = '#8f8f8f', rimDark = '#3b3b3b', rimLight = '#d6d6d6', f
   return c;
 }
 const tex = {};
-const save = (name, c) => { const p = join(RP, 'textures', 'items', `${name}.png`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); tex[`${NS}_${name}`] = { textures: `textures/items/${name}` }; };
+// (Finished as vanilla icons are: outlines a deep shade of what they outline, lit top-left; see enderite-art.mjs.)
+const vanillaFinish = (c) => { if (c.n !== 16) return c; const a = ART_canvas(16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const i = (y * 16 + x) * 4; if (c.px[i + 3]) a.set(x, y, [c.px[i], c.px[i + 1], c.px[i + 2], c.px[i + 3]]); } const f = ART_finish(a); c.px.set(f.px); return c; };
+const save = (name, c0) => { const c = vanillaFinish(c0); const p = join(RP, 'textures', 'items', `${name}.png`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); tex[`${NS}_${name}`] = { textures: `textures/items/${name}` }; };
 
 // Ore Finders: a stone face speckled with the ore, its needle and set gem in the ore's color.
 for (const f of FINDERS) {

@@ -679,3 +679,37 @@ export function heroSkin(hero, { goon = false } = {}) {
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { c.set(32 + x, 48 + y, c.get(40 + x, 16 + y)); c.set(16 + x, 48 + y, c.get(x, 16 + y)); }
   return c;
 }
+
+// ---------- vanilla finish (every item, every pack) ----------
+const rgbHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b); const mn = Math.min(r, g, b); const l = (mx + mn) / 2; const d = mx - mn; const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, s, l]; };
+const hslRgb = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s; const x = c * (1 - Math.abs(((h / 60) % 2) - 1)); const m = l - c / 2; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]; };
+/**
+ * Finishes an item icon as vanilla's are: its outline a deep shade of the colour inside it (not black), its edges
+ * lit on the top and left and shaded on the bottom and right, no pure black anywhere. Returns a new canvas.
+ */
+export function finish(src) {
+  const w = src.w; const h = src.h; const out = canvas(w, h); const A = (x, y) => (src.get(x, y)[3] > 0);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = src.get(x, y); if (!px[3]) continue;
+    const edge = !A(x + 1, y) || !A(x - 1, y) || !A(x, y + 1) || !A(x, y - 1);
+    let [hh, s, l] = rgbHsl(px);
+    if (edge) {
+      // (The colour inside it, deepened: vanilla outlines take the hue of what they outline.)
+      const inner = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([dx, dy]) => src.get(x + dx, y + dy)).filter((q) => q[3] && rgbHsl(q)[2] > l);
+      if (inner.length) { const q = inner.sort((a, b) => rgbHsl(b)[2] - rgbHsl(a)[2])[Math.floor(inner.length / 2)]; [hh, s] = rgbHsl(q); }
+      const litSide = !A(x - 1, y) || !A(x, y - 1); const shadeSide = !A(x + 1, y) || !A(x, y + 1);
+      l = Math.max(0.07, Math.min(l, shadeSide && !litSide ? 0.16 : 0.24)); s = Math.min(1, s * 1.05 + 0.04);
+    } else l = Math.max(0.1, l);
+    out.set(x, y, [...hslRgb(hh, s, l), 255]);
+  }
+  return out;
+}
+/** Vanilla-shaped silhouettes for the icons that were off-style. */
+export const VANILLA_SHAPES = {
+  gem: ['................', '................', '................', '.....mmmmmm.....', '....mMMMmmmm....', '...mMMmmmmmmm...', '..mMmmmmmmmmmm..', '..mmmmmmmmmmmm..', '...mmmmmmmmmm...', '....mmmmmmmm....', '.....mmmmmm.....', '......mmmm......', '.......mm.......', '................', '................', '................'],
+  glove: ['................', '.......g.g......', '......gG.gG.g...', '......gg.gg.gG..', '....g.gg.gg.gg..', '....gGgggggggggg', '....gsgmgrgpgggg', '.....ggggggggggg', '.....ggtgggggggg', '......gggogggggg', '.......gggggggg.', '.......hhhhhhh..', '.......hHhhhhh..', '.......hhhhhhh..', '................', '................'],
+  parchment: ['................', '.pppppppppppppp.', '.pqqqqqqqqqqqqp.', '.pqqwwqqqqqwqqp.', '.pqwwwwqqqwwwqp.', '.pqqwwqqqqqwqqp.', '.pqqqqqqqqqqqqp.', '.pqqqqqqqxqqqqp.', '.pqqqqqqxxxqqqp.', '.pqqwwqqqxqqqqp.', '.pqwwwwqqqqqwqp.', '.pqqwwqqqqqwwqp.', '.pqqqqqqqqqqqqp.', '.pppppppppppppp.', '................', '................'],
+  note: ['................', '................', '................', '..............nn', '...........nnccn', '........nnccccn.', '.....nnccc$cccn.', '..nnccccc$$$ccn.', '.nccooccc$$cccn.', '.nccccccc$ccnn..', '.nccccooccnn....', '..nccccccn......', '..nnnnnnn.......', '................', '................', '................'],
+  house: ['................', '.......rr.......', '......rRRr......', '.....rRRrrr.....', '....rRRrrrrr....', '...rRRrrrrrrr...', '..rrrrrrrrrrrr..', '...wwwwwwwssss..', '...wggwwwwssss..', '...wggwddwssss..', '...wwwwddwssss..', '...wwwwddwssss..', '...bbbbbbbbbbb..', '................', '................', '................'],
+  handset: ['................', '.....kkkkkk.....', '....kmmmmmmk....', '....kmkkkkmk....', '....kssssssk....', '....ksSssssk....', '....kssssssk....', '....ksbsbssk....', '....kssssssk....', '....ksbsbssk....', '....kssssssk....', '....kmmmmmmk....', '....kmmhhmmk....', '.....kkkkkk.....', '................', '................'],
+};

@@ -16,7 +16,7 @@ const info = read('files.json');
 
 test('the pack: stable script modules, the wand with its icon and recipe, its version in its name; alongside the other packs', () => {
   const bp = read('BP/manifest.json'); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Structures v1\.1\.0$/);
+  assert.match(bp.header.name, /^Structures v1\.1\.1$/);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.equal(read('BP/items/builders_wand.json')['minecraft:item'].components['minecraft:icon'], `${NS}_builders_wand`);
   const A = resolve(import.meta.dirname, '../web/apps/minecraft/addons');

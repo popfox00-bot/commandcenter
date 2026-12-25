@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.4\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.4\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);

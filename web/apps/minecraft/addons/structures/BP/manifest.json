@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Structures v1.1.0",
-    "description": "Select a build with the Builder's Wand, save it, and have it build itself up anywhere, layer by layer (Survival: from your inventory). v1.1.0 (Command Center). Changes: 1.1.0: mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs; 1.0.0: first release: select a build with the Builder's Wand, save it, and have it build itself up anywhere.",
+    "name": "Structures v1.1.1",
+    "description": "Select a build with the Builder's Wand, save it, and have it build itself up anywhere, layer by layer (Survival: from your inventory). v1.1.1 (Command Center). Changes: 1.1.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.1.0: mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs; 1.0.0: first release: select a build with the Builder's Wand, save it, and have it build itself up anywhere.",
     "uuid": "2f7a9c41-8e3d-4b6a-9d15-7c0e4a2b8f61",
     "version": [
       1,
       1,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     },
     {
@@ -33,7 +33,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     }
   ],
@@ -43,7 +43,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     },
     {

@@ -3231,7 +3231,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     within 16 blocks); a nearer one not yet identified is mentioned.
   - Tested in Node against a stand-in for the script API (`test/helpers/fake-minecraft.js`,
     `test/ore-finder-pack.test.js`); not yet run inside Minecraft.
-- **Machines** (pack 1.4.0, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
+- **Machines** (pack 1.4.1, no experiments; `web/apps/minecraft/addons/machines/`, `node scripts/build-machines.mjs`): the
   3D Printer takes Raw Material Filament (16 from a coal block in eight string) and an original (one of the item, kept
   whole in a hidden one-slot container high above the printer, so copies are exact), and with a Generator (iron and
   redstone blocks round a nether star, as TNT is laid out) against one of its six faces prints copies for filament by
@@ -3279,12 +3279,16 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
   plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
   each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
-- **Tycoon** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/tycoon/`, `node scripts/build-tycoon.mjs`): the
+- **Item art, vanilla style** (`finish` and `VANILLA_SHAPES` in `scripts/enderite-art.mjs`): every add-on's item icons go
+  through one finish: outlines a deep shade of the colour they outline (never black), lit on the top and left. The
+  off-style icons are redrawn in vanilla forms (faceted gems for the Infinity Stones, the diagonal ingot, parchment
+  maps, a shaded house, an angled banknote, a bevelled handset). Held by `test/item-art.test.js`.
+- **Tycoon** (pack 1.0.1, no experiments; `web/apps/minecraft/addons/tycoon/`, `node scripts/build-tycoon.mjs`): the
   Money Block pays (`breakPay`) and grows back; the Upgrade Station (`UPGRADES`, `priceOf`), Cash Generators
   (`genPerSecond`), the Auto Miner, a daily bonus and rebirths (`multiplier`); the Shop Terminal and $100 bills; money
   per player in a dynamic property and on a scoreboard sidebar; the Tycoon Starter places the starter house
   (`.mcstructure`). Tested in `test/tycoon-pack.test.js`.
-- **Structures** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
+- **Structures** (pack 1.1.1, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
   the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
   a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design
   there, turned any quarter, with `StructureAnimationMode.Layers` (it builds up from the bottom, half a second a
@@ -3296,7 +3300,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   and in Survival the blocks still standing returned); Blueprint papers carrying a design (an item dynamic property);
   and a library of ready-made designs (`LIBRARY`, made with `createEmpty` the first time). Tested in
   `test/structures-pack.test.js` against the stand-in API.
-- **Vanilla Plus** (pack 1.5.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.5.1, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,
@@ -3321,7 +3325,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   both work only while carried; backpack and pouch buttons show item icons (`icons.js`: the game's own texture paths,
   written from Mojang's bedrock-samples by `scripts/build-item-icons.mjs`, no art copied). Tested in
   `test/vanilla-plus-pack.test.js` against the stand-in API.
-- **Superheroes** (pack 3.1.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
+- **Superheroes** (pack 3.1.1, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
   over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume
   each armor pixel is; masks cover the face, sleeves the arm). A full suit makes the hero (`heroOf` in `logic.js`), its
   powers kept up by the script:

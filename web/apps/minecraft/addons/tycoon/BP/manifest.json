@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Tycoon v1.0.0",
-    "description": "A money game: mine the Money Block, upgrade, buy Cash Generators, rebirth. Start with the Tycoon Starter. v1.0.0 (Command Center). Changes: 1.0.0: first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house.",
+    "name": "Tycoon v1.0.1",
+    "description": "A money game: mine the Money Block, upgrade, buy Cash Generators, rebirth. Start with the Tycoon Starter. v1.0.1 (Command Center). Changes: 1.0.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.0.0: first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house.",
     "uuid": "8d2f6a1c-4b7e-4c39-9a5d-1e6f3b8c2a74",
     "version": [
       1,
       0,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         0,
-        0
+        1
       ]
     },
     {
@@ -33,7 +33,7 @@
       "version": [
         1,
         0,
-        0
+        1
       ]
     }
   ],
@@ -43,7 +43,7 @@
       "version": [
         1,
         0,
-        0
+        1
       ]
     },
     {

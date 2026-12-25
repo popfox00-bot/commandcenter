@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.90', date: '2026-12-25', notes: 'Minecraft → Behavior Packs: every pack\'s item art refined to look like vanilla\'s: outlines in each item\'s own colour, light from the top left, and vanilla shapes for gems, ingots, maps, the bill, the house and the phone. All six packs get a new version so Minecraft picks up the new art.' },
   { v: '4.89', date: '2026-12-25', notes: 'Minecraft → Behavior Packs: a new Tycoon pack (mine the Money Block for cash, upgrades, Cash Generators, a shop, rebirths, a starter house). Superheroes 3.1.0: each Infinity Stone has its own power, the lairs are bigger and more detailed (from single buildings to walled towns), and Iron Man\'s is now Avengers Tower.' },
   { v: '4.88', date: '2026-12-24', notes: 'Minecraft → Behavior Packs: Superheroes 3.0.0. A lair for each hero appears in the world (as rare as villages, each with its own blocks), where the hero waits as a boss with goons and drops their whole suit; Thanos with his Titan suit and the Infinity Gauntlet (six stones from his Sanctuary: teleporting, 30 seconds of Creative a day, rewinding 10 seconds); Lair Maps from Cartographers.' },
   { v: '4.87', date: '2026-12-24', notes: 'Minecraft → Behavior Packs: Machines 1.4.0 adds a Phone with most of the computer\'s apps on its own battery (charged at a Battery), a Camera whose photos keep their coordinates and show on your computers too, and teleporting to your waypoints and photos.' },

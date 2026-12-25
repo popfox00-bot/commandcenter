@@ -1,7 +1,7 @@
 {
   "name": "Tycoon",
   "file": "Tycoon.mcaddon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minGame": "1.26.50",
   "items": [
     "tycoon:money_miner",

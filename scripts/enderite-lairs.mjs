@@ -229,18 +229,18 @@ export function buildLairs(H) {
   const gem = (hex) => { const c = hexHsl(hex); return R({ h: c.h, s: Math.max(0.7, c.s), l: 0.5 }); };
   const STONE = ['................', '................', '................', '................', '......aaaa......', '.....aaaaaa.....', '....abbaaaaa....', '....abbaaaaa....', '....aaaaaaam....', '....aaaaaaam....', '.....aaaaam.....', '......mmmm......', '................', '................', '................', '................'];
   for (const [k, name, hex] of STONES) {
-    const r = gem(hex); saveItem(stoneId(k), ART.icon(STONE, { a: r, b: R({ h: 0, s: 0, l: 0.95, spread: 0.2 }), m: R({ h: hexHsl(hex).h, s: 0.7, l: 0.3 }) }));
+    const r = gem(hex); saveItem(stoneId(k), ART.icon(ART.VANILLA_SHAPES.gem, { m: r })); void STONE;
     item(stoneId(k), name, { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic', 'minecraft:glint': true });
   }
   const GLOVE = ['................', '....g.g.g.g.....', '....g.g.g.g.....', '....ggggggg.....', '...gsgmgrgg.....', '...ggggggggg....', '...ggpggtggg....', '...gggggggggg...', '....gggoggggg...', '....ggggggggg...', '.....ggggggg....', '.....hhhhhhh....', '.....hhhhhhh....', '.....hhhhhhh....', '................', '................'];
   const stoneCol = Object.fromEntries(STONES.map(([k, , hex]) => [k, gem(hex)]));
-  saveItem(GAUNTLET, ART.icon(GLOVE, { g: R({ h: 44, s: 0.78, l: 0.52 }), h: R({ h: 44, s: 0.65, l: 0.38 }), s: stoneCol.space, m: stoneCol.mind, r: stoneCol.reality, p: stoneCol.power, t: stoneCol.time, o: stoneCol.soul }));
+  saveItem(GAUNTLET, ART.icon(ART.VANILLA_SHAPES.glove, { g: R({ h: 44, s: 0.78, l: 0.52 }), h: R({ h: 44, s: 0.65, l: 0.38 }), s: stoneCol.space, m: stoneCol.mind, r: stoneCol.reality, p: stoneCol.power, t: stoneCol.time, o: stoneCol.soul }));
   item(GAUNTLET, 'Infinity Gauntlet', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic', 'minecraft:hand_equipped': true, 'minecraft:allow_off_hand': true });
   const MAP = ['................', '..pppppppppppp..', '..pqqqqqqqqqqp..', '..pqqqqrqqqqqp..', '..pqqqrrrqqqqp..', '..pqqqqrqqqqqp..', '..pqqqqqqqqqqp..', '..pqqqqqqqxqqp..', '..pqqqqqqxxxqp..', '..pqqqqqqqxqqp..', '..pqqqqqqqqqqp..', '..pqqqqqqqqqqp..', '..pppppppppppp..', '................', '................', '................'];
-  saveItem(LAIR_MAP, ART.icon(MAP, { p: R({ h: 35, s: 0.45, l: 0.5 }), q: R({ h: 40, s: 0.5, l: 0.78, spread: 0.3 }), r: R({ h: 0, s: 0.8, l: 0.45 }), x: R({ h: 270, s: 0.6, l: 0.45 }) }));
+  saveItem(LAIR_MAP, ART.icon(ART.VANILLA_SHAPES.parchment, { p: R({ h: 32, s: 0.45, l: 0.42 }), q: R({ h: 40, s: 0.45, l: 0.74, spread: 0.35 }), w: R({ h: 95, s: 0.3, l: 0.5 }), x: R({ h: 270, s: 0.6, l: 0.45 }) })); void MAP; void GLOVE;
   item(LAIR_MAP, 'Lair Map', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'rare' });
   item(TITAN_INGOT, 'Titan Ingot', { 'minecraft:rarity': 'epic' });
-  saveItem(TITAN_INGOT, ART.icon(['................', '................', '................', '................', '.......aa.......', '.....aammaa.....', '...aammmmmmaa...', '..ammmmmmmmmma..', '..tammmmmmmmat..', '..ttaammmmaatt..', '...ttttaattt....', '.....ttttt......', '................', '................', '................', '................'], { a: R({ h: 44, s: 0.8, l: 0.7 }), m: R({ h: 44, s: 0.78, l: 0.52 }), t: R({ h: 280, s: 0.4, l: 0.3 }) }));
+  saveItem(TITAN_INGOT, ART.icon(ART.SHAPES.ingot, { m: R({ h: 40, s: 0.72, l: 0.5 }) }));
   void suitDrop;
   return { lang, blocks };
 }

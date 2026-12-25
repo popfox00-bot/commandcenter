@@ -11,8 +11,8 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
+const VERSION = [1, 1, 1]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -48,13 +48,13 @@ const WAND_ART = [
   '.......hhh......', '......hhh.......', '.....tht........', '....hhh.........', '...hhh..........', '..tht...........',
   '.hhh............', 'hhh.............', 'hh..............', '................'];
 const icon = ART.icon(WAND_ART, { a: R({ h: 140, s: 0.75, l: 0.5 }), t: R({ h: 44, s: 0.7, l: 0.52 }), m: R({ h: 30, s: 0.4, l: 0.5 }), h: R({ h: 260, s: 0.2, l: 0.22 }) });
-mkdirSync(join(RP, 'textures', 'items'), { recursive: true }); writeFileSync(join(RP, 'textures', 'items', 'builders_wand.png'), png(icon));
+mkdirSync(join(RP, 'textures', 'items'), { recursive: true }); writeFileSync(join(RP, 'textures', 'items', 'builders_wand.png'), png(ART.finish(icon)));
 // The blueprint: a blue sheet with white lines, rolled at the top.
 const PAPER = [
   '................', '..tttttttttttt..', '..tmmmmmmmmmmt..', '..mmmmmmmmmmmm..', '..mmaaaaaaaamm..', '..mmammmmmamm..', '..mmamaaammamm..', '..mmamammmamm..',
   '..mmamaaaaamm..', '..mmammmmmamm..', '..mmaaaaaaaamm..', '..mmmmmmmmmmmm..', '..mmmmmmmmmmmm..', '..tmmmmmmmmmmt..', '..tttttttttttt..', '................'].map((r) => r.padEnd(16, '.').slice(0, 16));
-const paper = ART.icon(PAPER, { m: R({ h: 215, s: 0.65, l: 0.42 }), t: R({ h: 215, s: 0.4, l: 0.6 }), a: R({ h: 210, s: 0.2, l: 0.9, spread: 0.3 }) });
-writeFileSync(join(RP, 'textures', 'items', 'blueprint.png'), png(paper));
+const paper = ART.icon(ART.VANILLA_SHAPES.parchment, { p: R({ h: 215, s: 0.55, l: 0.32 }), q: R({ h: 212, s: 0.6, l: 0.48 }), w: R({ h: 205, s: 0.3, l: 0.85, spread: 0.3 }), x: R({ h: 0, s: 0, l: 0.95, spread: 0.2 }) }); void PAPER;
+writeFileSync(join(RP, 'textures', 'items', 'blueprint.png'), png(ART.finish(paper)));
 json(join(BP, 'items', 'blueprint.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: BLUEPRINT, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_blueprint`, 'minecraft:display_name': { value: 'Blueprint' }, 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true } } });
 json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_builders_wand`]: { textures: 'textures/items/builders_wand' }, [`${NS}_blueprint`]: { textures: 'textures/items/blueprint' } } });
 json(join(BP, 'items', 'builders_wand.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: WAND, menu_category: { category: 'equipment' } }, components: { 'minecraft:icon': `${NS}_builders_wand`, 'minecraft:display_name': { value: "Builder's Wand" }, 'minecraft:max_stack_size': 1, 'minecraft:glint': true, 'minecraft:rarity': 'uncommon' } } });

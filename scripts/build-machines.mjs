@@ -11,8 +11,8 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 4, 0]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.4.0', 'the Phone: most of the computer\'s apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos'], ['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const VERSION = [1, 4, 1]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.4.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.4.0', 'the Phone: most of the computer\'s apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos'], ['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 const UUID = {
@@ -201,12 +201,12 @@ const SPOOL = [
   '....tttttttt....', '....tTtttttt....', '....tttttttt....', '....tTtttttt....', '....tttttttt....', '...mmmmmmmmmm...',
   '...mmmmmmmmmm...', '................', '................', '................'];
 const spool = ART.icon(SPOOL, { m: R({ h: 28, s: 0.35, l: 0.5 }), t: R({ h: 220, s: 0.1, l: 0.2, spread: 0.6 }) });
-write('textures/items/raw_material_filament.png', spool);
+write('textures/items/raw_material_filament.png', ART.finish(spool));
 // The phone: a slim black handset with a lit screen.
 const HANDSET = [
   '................', '.....######.....', '....#mmmmmm#....', '....#ssssss#....', '....#sbsbss#....', '....#ssssss#....', '....#sbsbss#....', '....#ssssss#....',
   '....#sbsbss#....', '....#ssssss#....', '....#ssssss#....', '....#mmmmmm#....', '....#mmhmmm#....', '.....######.....', '................', '................'];
-write('textures/items/phone.png', ART.icon(HANDSET, { '#': R({ h: 220, s: 0.1, l: 0.12 }), m: R({ h: 220, s: 0.08, l: 0.22 }), s: R({ h: 205, s: 0.65, l: 0.55 }), b: R({ h: 45, s: 0.9, l: 0.7 }), h: R({ h: 0, s: 0, l: 0.6 }) }));
+write('textures/items/phone.png', ART.finish(ART.icon(ART.VANILLA_SHAPES.handset, { k: R({ h: 220, s: 0.1, l: 0.14 }), m: R({ h: 220, s: 0.08, l: 0.3 }), s: R({ h: 205, s: 0.65, l: 0.55 }), b: R({ h: 45, s: 0.9, l: 0.7 }), h: R({ h: 0, s: 0, l: 0.62 }) }))); void HANDSET;
 json(join(BP, 'items', 'phone.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: PHONE, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_phone`, 'minecraft:display_name': { value: 'Phone' }, 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true } } });
 json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: { [`${NS}_raw_material_filament`]: { textures: 'textures/items/raw_material_filament' }, [`${NS}_phone`]: { textures: 'textures/items/phone' } } });
 json(join(BP, 'items', 'raw_material_filament.json'), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: FILAMENT, menu_category: { category: 'items' } }, components: { 'minecraft:icon': `${NS}_raw_material_filament`, 'minecraft:display_name': { value: 'Raw Material Filament' }, 'minecraft:max_stack_size': 64 } } });

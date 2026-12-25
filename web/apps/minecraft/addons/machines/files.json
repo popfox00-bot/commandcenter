@@ -1,7 +1,7 @@
 {
   "name": "Machines",
   "file": "Machines.mcaddon",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "minGame": "1.26.50",
   "items": [
     "machines:raw_material_filament",

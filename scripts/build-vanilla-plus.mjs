@@ -12,9 +12,9 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 5, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 5, 1]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['1.5.0', 'the magnet ring switches on and off; the ring and lens work only while you carry them; item icons in backpacks and the ender pouch; the experience bank closes after a choice; plain spawners from the Creative inventory; 10-second borders for the chunk loader and repellent lantern; the feeder reaches 5 blocks'], ['1.4.0', 'the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch'], ['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const HISTORY = [['1.5.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.5.0', 'the magnet ring switches on and off; the ring and lens work only while you carry them; item icons in backpacks and the ender pouch; the experience bank closes after a choice; plain spawners from the Creative inventory; 10-second borders for the chunk loader and repellent lantern; the feeder reaches 5 blocks'], ['1.4.0', 'the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch'], ['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -49,7 +49,7 @@ function png(c) {
 }
 const write = (rel, c) => { const p = join(RP, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); };
 const itemTex = {}; const terrainTex = {};
-const saveItem = (full, c) => { write(`textures/items/${short(full)}.png`, c); itemTex[`${NS}_${short(full)}`] = { textures: `textures/items/${short(full)}` }; };
+const saveItem = (full, c) => { write(`textures/items/${short(full)}.png`, ART.finish(c)); itemTex[`${NS}_${short(full)}`] = { textures: `textures/items/${short(full)}` }; };
 const saveBlock = (name, c) => { write(`textures/blocks/${name}.png`, c); terrainTex[`${NS}_${name}`] = { textures: `textures/blocks/${name}` }; };
 const R = ART.ramp;
 const MET = {

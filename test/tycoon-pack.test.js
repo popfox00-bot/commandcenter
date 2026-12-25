@@ -14,7 +14,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: four blocks (the Money Block drops nothing), the Money Miner, the Starter, the bill, the starter house; stable modules; its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.0\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.0\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.deepEqual(info.blocks, [MONEY_BLOCK, UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.sort(), [BILL, MINER, STARTER].sort());
   assert.equal(read('BP/blocks/money_block.json')['minecraft:block'].components['minecraft:loot'], 'loot_tables/empty.json');

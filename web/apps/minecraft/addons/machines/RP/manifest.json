@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Machines v1.4.0",
-    "description": "Art for the Machines behavior pack. v1.4.0 (Command Center). Changes: 1.4.0: the Phone: most of the computer's apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos; 1.3.0: the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more; 1.2.0: power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on; 1.1.0: power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector; 1.0.0: first release: the 3D Printer, Raw Material Filament, and the Generator that powers it.",
+    "name": "Machines v1.4.1",
+    "description": "Art for the Machines behavior pack. v1.4.1 (Command Center). Changes: 1.4.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.4.0: the Phone: most of the computer's apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos; 1.3.0: the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more; 1.2.0: power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on; 1.1.0: power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector; 1.0.0: first release: the 3D Printer, Raw Material Filament, and the Generator that powers it.",
     "uuid": "c6e2a8f4-9b1d-4f3c-a7e5-3d8b1f6c2e04",
     "version": [
       1,
       4,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         4,
-        0
+        1
       ]
     }
   ],
@@ -32,7 +32,7 @@
       "version": [
         1,
         4,
-        0
+        1
       ]
     }
   ]

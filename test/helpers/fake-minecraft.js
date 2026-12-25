@@ -8,6 +8,7 @@ export const world = {
   beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal(), playerBreakBlock: signal() },
   time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; }, setTimeOfDay(t) { this.time = t; }, getMoonPhase() { return this.moon ?? 0; },
   chat: [], sendMessage(m) { this.chat.push(m); },
+  scoreboard: { objectives: new Map(), slots: {}, getObjective(id) { return this.objectives.get(id); }, addObjective(id, name) { const o = new FakeObjective(id, name); this.objectives.set(id, o); return o; }, getObjectiveAtDisplaySlot(slot) { return this.slots[slot]; }, setObjectiveAtDisplaySlot(slot, d) { this.slots[slot] = d; } },
   dims: new Map(), getDimension(idd) { return this.dims.get(idd); },
   props: new Map(), players: [],
   getDynamicProperty(k) { return this.props.get(k); }, setDynamicProperty(k, v) { this.props.set(k, v); },
@@ -27,6 +28,8 @@ export const system = {
 };
 export const EquipmentSlot = { Mainhand: 'Mainhand', Offhand: 'Offhand', Head: 'Head', Chest: 'Chest', Legs: 'Legs', Feet: 'Feet' };
 export class EnchantmentType { constructor(idd) { this.id = idd; } }
+export const DisplaySlotId = { Sidebar: 'Sidebar', List: 'List', BelowName: 'BelowName' };
+class FakeObjective { constructor(id, name) { this.id = id; this.displayName = name; this.scores = new Map(); } setScore(who, n) { this.scores.set(who?.name ?? who, n); } getScore(who) { return this.scores.get(who?.name ?? who); } }
 export const GameMode = { Creative: 'Creative', Survival: 'Survival' };
 export const WaypointTexture = { Circle: 'minecraft:circle', SmallStar: 'minecraft:small_star' };
 

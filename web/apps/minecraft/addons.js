@@ -59,7 +59,9 @@ export const ADDONS = [
       ["Doom's Cape / Enderite Armored Elytra", 'a Doom or Enderite chestplate with an Elytra (a crafting table: add-ons can\'t add anvil recipes)'],
     ],
     howTo: [
-      'Hero lairs: the world makes a lair for each hero, as rarely as villages, each in its own biomes and built from its own blocks (bricks, plating, lamps): Castle Doom (forests, taiga, hills), a Wakandan Temple (savanna, jungle), a Weapon X Bunker (taiga, snow), Stark Workshop (plains), a S.H.I.E.L.D. Outpost (forest, plains), an Asgardian Hall (mountains), a Webbed Tower (dark forest), Pym Laboratory, the Sanctum Sanctorum (forests), Hellfire Ruins (desert, badlands), an Atlantean Shrine (on the sea floor), a Gamma Crater Lab (desert, savanna) and the Sanctuary of Thanos.',
+      'Lair sizes: from a single building (Spider-Man\'s tower, Pym\'s lab, the Sanctum, the Hellfire ruins) to outposts (S.H.I.E.L.D.\'s watchtower and barracks, the Weapon X bunker, Wakanda, Atlantis, the gamma crater) and walled towns (Castle Doom, Asgard with its Bifröst, the Sanctuary of Thanos), each with its hero\'s own blocks and a dozen or more kinds of vanilla block.',
+      'Infinity Stones, each its own power when used: Space teleports you up to 48 blocks where you look; Mind dazes the mobs round you; Reality turns nearby monsters into chickens; Power blasts the mobs round you (not you, not blocks); Time ripens nearby crops and moves the day on; Soul draws life from nearby mobs into you. Each recharges; a whole Gauntlet can use any of them from its menu.',
+      'Hero lairs: the world makes a lair for each hero, as rarely as villages, each in its own biomes and built from its own blocks (bricks, plating, lamps): Castle Doom (forests, taiga, hills), a Wakandan Temple (savanna, jungle), a Weapon X Bunker (taiga, snow), Avengers Tower (a skyscraper with a landing pad, plains), a S.H.I.E.L.D. Outpost (forest, plains), an Asgardian Hall (mountains), a Webbed Tower (dark forest), Pym Laboratory, the Sanctum Sanctorum (forests), Hellfire Ruins (desert, badlands), an Atlantean Shrine (on the sea floor), a Gamma Crater Lab (desert, savanna) and the Sanctuary of Thanos.',
       'Bosses and goons: come within 20 blocks of a lair\'s glowing core and its hero wakes, once, as a boss with a boss bar, with 4 goons (Doombots, Hydra Agents, Dark Elves, Symbiote Spawn, Outriders and more). Each boss has a power: Doom\'s fireballs, Iron Man\'s repulsors, Thor\'s lightning, Spider-Man\'s webs, Strange\'s blink and blindness, Ghost Rider\'s hellfire, the Hulk\'s smash, Wolverine\'s healing… Beat the boss and its whole suit drops (Captain America\'s leather dyed, the Hulk\'s trousers, Thor\'s Mjölnir, Strange\'s cloak and relics). Goons sometimes drop their hero\'s material. Each lair has a chest with its hero\'s material and treasure.',
       'Thanos: his Sanctuary holds six chests, each with one Infinity Stone (at random: you may need more than one Sanctuary), Titan ingots and gold. Thanos himself (300 health) drops the Titan suit (Strength II, Resistance, extra hearts) and the Infinity Gauntlet. Titan armor can also be crafted from Titan ingots.',
       'The Infinity Gauntlet: use it with stones in your inventory to set them. With all six: use it to teleport where you look (a second and a half between); sneak and use it for 30 seconds of Creative (once a Minecraft day; you\'re put back as you were) or to rewind 10 seconds (back where you were, with the health you had).',
@@ -216,6 +218,29 @@ export const ADDONS = [
     install: [
       'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
       'In a world\'s Behavior Packs add "Machines v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
+      'Works alongside the other packs.',
+    ],
+  },
+  {
+    dir: 'tycoon', folder: 'Tycoon',
+    title: 'Tycoon',
+    blurb: 'A money game: mine the Money Block for cash (it grows straight back), upgrade, buy Cash Generators that earn while you play, rebirth for bigger multipliers. Use the Tycoon Starter on the ground to build the house that starts it.',
+    icons: [['tycoon_starter', 'Tycoon Starter'], ['money_miner', 'Money Miner'], ['hundred_dollar_bill', '$100 Bill']],
+    recipes: [
+      ['Tycoon Starter', 'gold ingots in the corners, emeralds at the sides, a chest in the middle (or take one from the Creative inventory)'],
+      ['Money Miner', 'three emeralds across the top, two sticks down the middle (also sold in the shop)'],
+    ],
+    howTo: [
+      'Start: use the Tycoon Starter on the ground. A white-and-gold house is built round you with the Money Block in the middle, an Upgrade Station on one side and a Shop Terminal on the other, and you get a Money Miner pickaxe. Made for Creative worlds (blocks break at once), it works in Survival too.',
+      'Money: mine the Money Block: $1 a break to begin with, and it grows straight back. Your money is on the sidebar, with everyone else\'s.',
+      'Upgrade Station (use it): Pickaxe Speed (Efficiency on the Money Miner, then Haste), Cash per Break (+$1 a level), Lucky Strike (+2% a level of ten times the pay), Auto Miner (a break\'s worth every second, per level), Generator Boost (+50% a level). Each level costs more. A daily bonus once a Minecraft day.',
+      'Rebirth: at $100K (then $200K, $400K…) start again from nothing with everything multiplied: ×2 after one, ×3 after two. Generators stay.',
+      'Shop Terminal (use it): Cash Generators ($250, dearer with each you own: place them anywhere and they earn you $2 a second), another Money Miner, diamonds, golden apples, building blocks, totems, netherite, elytra, a beacon and more. Withdraw $100 bills to give away; use bills to put them back.',
+      'Milestones: $100, $1K, $10K… earned in all are announced, with bottles o\' enchanting.',
+    ],
+    install: [
+      'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
+      'In a world\'s Behavior Packs add "Tycoon v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
       'Works alongside the other packs.',
     ],
   },

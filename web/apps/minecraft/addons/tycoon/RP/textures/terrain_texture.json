@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "tycoon",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "tycoon_money_block": {
+      "textures": "textures/blocks/money_block"
+    },
+    "tycoon_upgrade_station": {
+      "textures": "textures/blocks/upgrade_station"
+    },
+    "tycoon_upgrade_top": {
+      "textures": "textures/blocks/upgrade_top"
+    },
+    "tycoon_shop_terminal": {
+      "textures": "textures/blocks/shop_terminal"
+    },
+    "tycoon_shop_side": {
+      "textures": "textures/blocks/shop_side"
+    },
+    "tycoon_cash_generator": {
+      "textures": "textures/blocks/cash_generator"
+    }
+  }
+}

@@ -30,11 +30,12 @@ test('thirteen lairs: each its building, its four blocks (the core ticking to wa
   for (const L of LAIRS) {
     for (const part of ['bricks', 'plating', 'lamp', 'core']) assert.ok(info.blocks.includes(lairBlock(L.hero, part)), `${L.hero} ${part}`);
     const core = read(`BP/blocks/${L.hero}_lair_core.json`)['minecraft:block'].components; assert.deepEqual(core['minecraft:tick'], { interval_range: [20, 20], looping: true }); assert.ok(`${NS}:lair_core` in core);
-    const s = nbt(new Uint8Array(readFileSync(join(ROOT, `BP/structures/enderite/lair_${L.hero}.mcstructure`)))); assert.deepEqual(s.size, [13, 18, 13]);
+    const s = nbt(new Uint8Array(readFileSync(join(ROOT, `BP/structures/enderite/lair_${L.hero}.mcstructure`)))); assert.ok(s.size[0] >= 15 && s.size[2] >= 15, `${L.hero}: bigger`);
     const names = s.structure.palette.default.block_palette.map((b) => b.name); const idx = s.structure.block_indices[0];
     assert.equal(idx.filter((v) => names[v] === lairBlock(L.hero, 'core')).length, 1, 'one core'); assert.ok(names.includes(lairBlock(L.hero, 'bricks')) && names.includes(lairBlock(L.hero, 'lamp')));
     const chests = Object.values(s.structure.palette.default.block_position_data).map((x) => x.block_entity_data);
-    assert.equal(chests.length, L.thanos ? 6 : 1); assert.ok(chests.every((c) => c.id === 'Chest' && c.LootTable === (L.thanos ? 'loot_tables/chests/thanos_vault.json' : `loot_tables/chests/lair_${L.hero}.json`)));
+    assert.ok(chests.length >= 1); assert.ok(chests.every((c) => c.id === 'Chest' && [`loot_tables/chests/lair_${L.hero}.json`, 'loot_tables/chests/thanos_vault.json'].includes(c.LootTable)));
+    if (L.thanos) assert.equal(chests.filter((c) => c.LootTable === 'loot_tables/chests/thanos_vault.json').length, 6);
     const feat = read(`BP/features/lair_${L.hero}_feature.json`)['minecraft:structure_template_feature']; assert.equal(feat.structure_name, `${NS}:lair_${L.hero}`);
     const rule = read(`BP/feature_rules/lair_${L.hero}_rule.json`)['minecraft:feature_rules']; assert.deepEqual(rule.distribution.scatter_chance, { numerator: 1, denominator: LAIR_RARITY }); assert.equal(rule.conditions.placement_pass, 'surface_pass');
     assert.ok(JSON.stringify(rule.conditions).includes(L.biomes[0]));
@@ -73,7 +74,7 @@ test('a lair\'s core: nobody near, nothing; a player within 20 blocks wakes the 
   const far = new Player(dim, { x: 60, y: 64, z: 60 }); tick(ev); assert.equal(world.players.filter((e) => e.typeId === BOSS).length, 0);
   far.location = { x: 14, y: 64, z: 14 }; tick({ block: dim.getBlock({ x: 10, y: 64, z: 10 }), dimension: dim });
   const boss = world.players.find((e) => e.typeId === BOSS); assert.ok(boss); assert.deepEqual([boss.nameTag, boss.events, boss.getDynamicProperty(`${NS}:hero`)], ['Doctor Doom', ['enderite:as_doom'], 'doom']);
-  const goons = world.players.filter((e) => e.typeId === GOON); assert.equal(goons.length, 4); assert.ok(goons.every((g) => g.nameTag === 'Doombot'));
+  const goons = world.players.filter((e) => e.typeId === GOON); assert.equal(goons.length, 7, 'a town\'s worth'); assert.ok(goons.every((g) => g.nameTag === 'Doombot'));
   assert.equal(dim.typeAt(10, 64, 10), lairBlock('doom', 'lamp'), 'once only'); assert.match(far.bar.at(-1), /Doctor Doom awakens/);
   world.afterEvents.entityDie.fire({ deadEntity: boss });
   assert.deepEqual(dim.items.map((i) => i.item.typeId).sort(), [...ARMOR.map((p) => gear('doom', p)), 'enderite:doom_cape'].sort());
@@ -82,7 +83,7 @@ test('a lair\'s core: nobody near, nothing; a player within 20 blocks wakes the 
   assert.ok(dim.items.some((i) => i.item.typeId === 'enderite:captain_shield'));
   // Thanos's lair: six Outriders.
   dim.setBlock(30, 64, 30, lairBlock('titan', 'core')); far.location = { x: 31, y: 64, z: 31 }; world.players.length = 0; world.players.push(far);
-  tick({ block: dim.getBlock({ x: 30, y: 64, z: 30 }), dimension: dim }); assert.equal(world.players.filter((e) => e.typeId === GOON && e.nameTag === 'Outrider').length, 6);
+  tick({ block: dim.getBlock({ x: 30, y: 64, z: 30 }), dimension: dim }); assert.equal(world.players.filter((e) => e.typeId === GOON && e.nameTag === 'Outrider').length, 8);
 });
 
 test('the Infinity Gauntlet: stones set from your inventory; whole, it teleports you where you look (a short cooldown), gives 30 seconds of Creative once a Minecraft day, and rewinds 10 seconds', async () => {
@@ -121,6 +122,31 @@ test('Lair Maps: a Cartographer (sneaked at) sells them for emeralds and a compa
   // There: the lair placed (from the pack's structure) on the ground.
   world.structureManager.createEmpty(`${NS}:lair_uru`, { x: 13, y: 18, z: 13 }); dim.setBlock(tx, 70, tz, 'minecraft:grass_block');
   p.location = { x: tx + 10, y: 71, z: tz }; system.tick(40);
-  const placed = world.structureManager.placed.at(-1); assert.equal(placed.name, `${NS}:lair_uru`); assert.deepEqual(placed.at, { x: tx - 6, y: 67, z: tz - 6 });
+  const placed = world.structureManager.placed.at(-1); assert.equal(placed.name, `${NS}:lair_uru`); assert.deepEqual(placed.at, { x: tx - 6, y: 66, z: tz - 6 });
   assert.deepEqual(JSON.parse(world.props.get(`${NS}:pending_lairs`)), []);
+});
+
+// ---------- 3.1.0 ----------
+import { PLANS, VANILLA } from '../scripts/enderite-buildings.mjs';
+
+test('3.1.0: lairs from a single building to a walled town (Avengers Tower a skyscraper), many kinds of block each; every Infinity Stone a power of its own, the Gauntlet using any', () => {
+  assert.deepEqual([...new Set(Object.values(PLANS).map((p) => p.scale))].sort(), ['building', 'outpost', 'tower', 'town']);
+  assert.ok(PLANS.hyperforged.size[1] >= 50, 'a tall tower'); assert.equal(LAIRS.find((l) => l.hero === 'hyperforged').name, 'Avengers Tower');
+  for (const L of LAIRS) {
+    const s = nbt(new Uint8Array(readFileSync(join(ROOT, `BP/structures/enderite/lair_${L.hero}.mcstructure`)))); const names = new Set(s.structure.palette.default.block_palette.map((b) => b.name));
+    assert.ok(names.size >= 12, `${L.hero}: ${names.size} kinds of block`); assert.ok(VANILLA[L.hero].deco.length >= 4);
+  }
+  assert.deepEqual(Object.keys(L3.STONE_POWERS).sort(), STONES.map(([k]) => k).sort());
+});
+
+test('3.1.0: the stones\' powers: Space teleports, Mind dazes, Reality makes monsters chickens, Power blasts, Time ripens crops, Soul heals; each with a cooldown', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hp = 10;
+  const use = (k) => { const it = new ItemStack(stoneId(k)); world.afterEvents.itemUse.fire({ source: p, itemStack: it }); };
+  dim.setBlock(20, 63, 0, 'minecraft:stone'); p.lookAt = { x: 20, y: 63, z: 0 }; use('space'); assert.deepEqual(p.location, { x: 20.5, y: 64, z: 0.5 });
+  use('space'); assert.match(p.bar.at(-1), /recharging/);
+  const zombie = new mc.Thing(dim, 'minecraft:zombie', { x: 22, y: 64, z: 1 }); zombie.getComponent = (c) => (c === 'minecraft:type_family' ? { hasTypeFamily: (f) => f === 'monster' } : undefined); zombie.effects = new Map(); zombie.addEffect = (e, d, o) => zombie.effects.set(e, { d, ...o }); world.players.push(zombie);
+  use('mind'); assert.equal(zombie.effects.get('slowness').amplifier, 4);
+  use('reality'); assert.equal(zombie.removed, true); assert.ok(dim.spawned.some((s) => s.type === 'minecraft:chicken'));
+  dim.setBlock(21, 64, 1, 'minecraft:wheat'); dim.states.set('21,64,1', { growth: 2 }); world.time = 1000; use('time'); assert.equal(dim.states.get('21,64,1').growth, 7); assert.equal(world.getTimeOfDay(), 2000); world.time = 0;
+  use('soul'); assert.equal(p.hp, 14, 'at least 4 back');
 });

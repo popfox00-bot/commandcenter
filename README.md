@@ -3276,6 +3276,14 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   once a Minecraft day via `setGameMode`, rewind 10 s). Lair Maps come from Cartographers (sneak-use; a menu, not a
   replaced trade table) and build a lair at their target once a player is near (`structureManager.place`). Tested in
   `test/superheroes-3.test.js` (the structures read back as NBT).
+- **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
+  plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
+  each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
+- **Tycoon** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/tycoon/`, `node scripts/build-tycoon.mjs`): the
+  Money Block pays (`breakPay`) and grows back; the Upgrade Station (`UPGRADES`, `priceOf`), Cash Generators
+  (`genPerSecond`), the Auto Miner, a daily bonus and rebirths (`multiplier`); the Shop Terminal and $100 bills; money
+  per player in a dynamic property and on a scoreboard sidebar; the Tycoon Starter places the starter house
+  (`.mcstructure`). Tested in `test/tycoon-pack.test.js`.
 - **Structures** (pack 1.1.0, no experiments; `web/apps/minecraft/addons/structures/`, `node scripts/build-structures.mjs`):
   the Builder's Wand selects a box by two corners (traced in particles while held, 64 each way at most) and saves it as
   a design with the structure API (`createFromWorld`, kept in the world). Sneak-use it on a block to build a design
@@ -3313,7 +3321,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   both work only while carried; backpack and pouch buttons show item icons (`icons.js`: the game's own texture paths,
   written from Mojang's bedrock-samples by `scripts/build-item-icons.mjs`, no art copied). Tested in
   `test/vanilla-plus-pack.test.js` against the stand-in API.
-- **Superheroes** (pack 3.0.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
+- **Superheroes** (pack 3.1.0, built on Enderite, Doom & Vibranium; same pack ids, so it replaces it and items carry
   over). Fan-made hero suits, each drawn in `scripts/enderite-art.mjs` (a design per hero: which part of the costume
   each armor pixel is; masks cover the face, sleeves the arm). A full suit makes the hero (`heroOf` in `logic.js`), its
   powers kept up by the script:

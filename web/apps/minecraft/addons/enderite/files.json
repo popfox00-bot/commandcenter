@@ -1,7 +1,7 @@
 {
   "name": "Superheroes",
   "file": "Superheroes.mcaddon",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "minGame": "1.26.50",
   "items": [
     "enderite:enderite_nugget",

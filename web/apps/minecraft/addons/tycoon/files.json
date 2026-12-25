@@ -1,0 +1,60 @@
+{
+  "name": "Tycoon",
+  "file": "Tycoon.mcaddon",
+  "version": "1.0.0",
+  "minGame": "1.26.50",
+  "items": [
+    "tycoon:money_miner",
+    "tycoon:tycoon_starter",
+    "tycoon:hundred_dollar_bill"
+  ],
+  "names": {
+    "tycoon:money_miner": "Money Miner",
+    "tycoon:tycoon_starter": "Tycoon Starter",
+    "tycoon:hundred_dollar_bill": "$100 Bill"
+  },
+  "blocks": [
+    "tycoon:money_block",
+    "tycoon:upgrade_station",
+    "tycoon:shop_terminal",
+    "tycoon:cash_generator"
+  ],
+  "recipes": [
+    "tycoon_starter",
+    "money_miner"
+  ],
+  "files": [
+    "BP/blocks/cash_generator.json",
+    "BP/blocks/money_block.json",
+    "BP/blocks/shop_terminal.json",
+    "BP/blocks/upgrade_station.json",
+    "BP/items/hundred_dollar_bill.json",
+    "BP/items/money_miner.json",
+    "BP/items/tycoon_starter.json",
+    "BP/loot_tables/empty.json",
+    "BP/manifest.json",
+    "BP/pack_icon.png",
+    "BP/recipes/money_miner.json",
+    "BP/recipes/tycoon_starter.json",
+    "BP/scripts/data.js",
+    "BP/scripts/logic.js",
+    "BP/scripts/main.js",
+    "BP/structures/tycoon/starter_house.mcstructure",
+    "RP/blocks.json",
+    "RP/manifest.json",
+    "RP/pack_icon.png",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json",
+    "RP/textures/blocks/cash_generator.png",
+    "RP/textures/blocks/money_block.png",
+    "RP/textures/blocks/shop_side.png",
+    "RP/textures/blocks/shop_terminal.png",
+    "RP/textures/blocks/upgrade_station.png",
+    "RP/textures/blocks/upgrade_top.png",
+    "RP/textures/item_texture.json",
+    "RP/textures/items/hundred_dollar_bill.png",
+    "RP/textures/items/money_miner.png",
+    "RP/textures/items/tycoon_starter.png",
+    "RP/textures/terrain_texture.json"
+  ]
+}

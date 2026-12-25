@@ -1,0 +1,5 @@
+pack.name=Tycoon
+tile.tycoon:money_block.name=Money Block
+tile.tycoon:upgrade_station.name=Upgrade Station
+tile.tycoon:shop_terminal.name=Shop Terminal
+tile.tycoon:cash_generator.name=Cash Generator

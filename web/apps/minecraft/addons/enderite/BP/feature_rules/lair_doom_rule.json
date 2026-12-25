@@ -57,7 +57,7 @@
           15
         ]
       },
-      "y": "q.above_top_solid(v.worldx, v.worldz) - 4",
+      "y": "q.above_top_solid(v.worldx, v.worldz) - 5",
       "z": {
         "distribution": "uniform",
         "extent": [

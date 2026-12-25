@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.60",
+  "tycoon:money_block": {
+    "sound": "wood"
+  },
+  "tycoon:upgrade_station": {
+    "sound": "metal"
+  },
+  "tycoon:shop_terminal": {
+    "sound": "metal"
+  },
+  "tycoon:cash_generator": {
+    "sound": "metal"
+  }
+}

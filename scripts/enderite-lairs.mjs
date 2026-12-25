@@ -5,6 +5,7 @@
 // Lair Map and the Titan ingot. Called by build-enderite.mjs with its helpers.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { buildLair, F as FOUND, PLANS } from './enderite-buildings.mjs';
 
 const NAMES_OF = { keep: 'keep', temple: 'temple', lab: 'lab', outpost: 'outpost' };
 void NAMES_OF;
@@ -148,19 +149,20 @@ export function buildLairs(H) {
     block(lairBlock(L.hero, 'core'), `${label} Lair Core`, `${L.hero}_lair_core`, { map: L.glow, light: 9, seconds: 50, extra: { resist: 3600, components: { 'minecraft:tick': { interval_range: [20, 20], looping: true }, [`${NS}:lair_core`]: {} } } });
     // The building.
     const inside = L.underwater ? 'minecraft:water' : 'minecraft:air';
-    const g = design(L.design, { bricks: lairBlock(L.hero, 'bricks'), tiles: lairBlock(L.hero, 'plating'), lamp: lairBlock(L.hero, 'lamp'), core: lairBlock(L.hero, 'core'), trimBlock: lairBlock(L.hero, 'plating'), extra: L.extra, inside, loot: `loot_tables/chests/lair_${L.hero}.json`, vault: 'loot_tables/chests/thanos_vault.json' }, { thanos: !!L.thanos });
+    void inside;
+    const g = buildLair(L.hero, { bricks: lairBlock(L.hero, 'bricks'), plating: lairBlock(L.hero, 'plating'), lamp: lairBlock(L.hero, 'lamp'), core: lairBlock(L.hero, 'core') }, { loot: `loot_tables/chests/lair_${L.hero}.json`, vault: 'loot_tables/chests/thanos_vault.json', underwater: !!L.underwater });
     const out = join(BP, 'structures', NS, `lair_${L.hero}.mcstructure`); mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, writeStructure(g.size, (x, y, z) => g.get(x, y, z), g.chests));
     // Where the world makes it: as rarely as a village, in its biomes, on the ground (or the sea floor).
     json(join(BP, 'features', `lair_${L.hero}_feature.json`), { format_version: '1.13.0', 'minecraft:structure_template_feature': {
-      description: { identifier: `${NS}:lair_${L.hero}_feature` }, structure_name: `${NS}:lair_${L.hero}`, adjustment_radius: 4, facing_direction: 'random',
-      constraints: { unburied: {}, block_intersection: { block_allowlist: ['minecraft:air', 'minecraft:water', 'minecraft:grass_block', 'minecraft:dirt', 'minecraft:stone', 'minecraft:sand', 'minecraft:red_sand', 'minecraft:gravel', 'minecraft:snow_layer', 'minecraft:short_grass', 'minecraft:tall_grass', 'minecraft:fern', 'minecraft:deadbush', 'minecraft:podzol', 'minecraft:coarse_dirt', 'minecraft:terracotta', 'minecraft:sandstone', 'minecraft:clay', 'minecraft:seagrass', 'minecraft:kelp', 'minecraft:snow', 'minecraft:mycelium', 'minecraft:moss_block', 'minecraft:deepslate', 'minecraft:andesite', 'minecraft:diorite', 'minecraft:granite', 'minecraft:tuff', 'minecraft:mud', 'minecraft:poppy', 'minecraft:dandelion'] } },
+      description: { identifier: `${NS}:lair_${L.hero}_feature` }, structure_name: `${NS}:lair_${L.hero}`, adjustment_radius: 8, facing_direction: 'random',
+      constraints: { unburied: {}, block_intersection: { block_allowlist: ['minecraft:air', 'minecraft:water', 'minecraft:grass_block', 'minecraft:dirt', 'minecraft:stone', 'minecraft:sand', 'minecraft:red_sand', 'minecraft:gravel', 'minecraft:snow_layer', 'minecraft:short_grass', 'minecraft:tall_grass', 'minecraft:fern', 'minecraft:deadbush', 'minecraft:podzol', 'minecraft:coarse_dirt', 'minecraft:hardened_clay', 'minecraft:sandstone', 'minecraft:clay', 'minecraft:seagrass', 'minecraft:kelp', 'minecraft:snow', 'minecraft:mycelium', 'minecraft:moss_block', 'minecraft:deepslate', 'minecraft:andesite', 'minecraft:diorite', 'minecraft:granite', 'minecraft:tuff', 'minecraft:mud', 'minecraft:poppy', 'minecraft:dandelion', 'minecraft:oak_log', 'minecraft:birch_log', 'minecraft:spruce_log', 'minecraft:jungle_log', 'minecraft:acacia_log', 'minecraft:dark_oak_log', 'minecraft:oak_leaves', 'minecraft:birch_leaves', 'minecraft:spruce_leaves', 'minecraft:jungle_leaves', 'minecraft:acacia_leaves', 'minecraft:dark_oak_leaves', 'minecraft:mangrove_leaves', 'minecraft:cherry_leaves', 'minecraft:azalea_leaves', 'minecraft:vine', 'minecraft:sweet_berry_bush', 'minecraft:large_fern', 'minecraft:sunflower', 'minecraft:rose_bush', 'minecraft:peony', 'minecraft:lilac', 'minecraft:cactus', 'minecraft:reeds', 'minecraft:ice', 'minecraft:packed_ice', 'minecraft:powder_snow', 'minecraft:red_sandstone', 'minecraft:orange_terracotta', 'minecraft:yellow_terracotta', 'minecraft:brown_terracotta', 'minecraft:red_terracotta', 'minecraft:white_terracotta', 'minecraft:light_gray_terracotta', 'minecraft:calcite', 'minecraft:dripstone_block', 'minecraft:copper_ore', 'minecraft:coal_ore', 'minecraft:iron_ore'] } },
     } });
     const tags = L.biomes.map((t) => ({ test: 'has_biome_tag', operator: '==', value: t }));
     json(join(BP, 'feature_rules', `lair_${L.hero}_rule.json`), { format_version: '1.13.0', 'minecraft:feature_rules': {
       description: { identifier: `${NS}:lair_${L.hero}_rule`, places_feature: `${NS}:lair_${L.hero}_feature` },
       conditions: { placement_pass: 'surface_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }, { any_of: tags }, ...(L.underwater ? [] : [{ test: 'has_biome_tag', operator: '!=', value: 'ocean' }, { test: 'has_biome_tag', operator: '!=', value: 'river' }])] },
-      distribution: { iterations: 1, scatter_chance: { numerator: 1, denominator: LAIR_RARITY }, x: { distribution: 'uniform', extent: [0, 15] }, y: `q.above_top_solid(v.worldx, v.worldz) - ${FLOOR}`, z: { distribution: 'uniform', extent: [0, 15] } },
+      distribution: { iterations: 1, scatter_chance: { numerator: 1, denominator: LAIR_RARITY }, x: { distribution: 'uniform', extent: [0, 15] }, y: `q.above_top_solid(v.worldx, v.worldz) - ${FOUND}`, z: { distribution: 'uniform', extent: [0, 15] } },
     } });
     // Its chest: the hero's material and some treasure.
     json(join(BP, 'loot_tables', 'chests', `lair_${L.hero}.json`), { pools: [

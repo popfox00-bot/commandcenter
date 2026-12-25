@@ -22,7 +22,7 @@ export function wakeLair(dim, at, hero) {
   const L = lairOf(hero); if (!L) return undefined;
   const spot = { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 };
   let boss; try { boss = dim.spawnEntity(BOSS, spot); boss.triggerEvent(K(`as_${hero}`)); boss.nameTag = L.boss; boss.setDynamicProperty(K('hero'), hero); } catch { return undefined; }
-  const n = L.thanos ? 6 : 4;
+  const n = L.goons ?? (L.thanos ? 6 : 4);
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2; const g = { x: spot.x + Math.cos(a) * 3, y: spot.y, z: spot.z + Math.sin(a) * 3 };
     try { const e = dim.spawnEntity(GOON, g); e.triggerEvent(K(`as_${hero}`)); e.nameTag = L.goon; e.setDynamicProperty(K('hero'), hero); } catch { /* unloaded */ }
@@ -141,12 +141,33 @@ export function useGauntlet(p, it) {
   const b = hit.block.location; try { p.dimension.spawnParticle('minecraft:portal_reverse_particle', p.location); p.teleport({ x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 }); } catch { return; }
   lastBlink.set(p.id, now); sound(p, 'mob.endermen.portal', 1.3);
 }
+// ---------- each Infinity Stone's own power (used on its own, or from a whole Gauntlet) ----------
+const stoneCool = new Map(); // `${player}:${stone}` → tick ready
+const mobsNear = (p, r) => { try { return p.dimension.getEntities({ location: p.location, maxDistance: r, excludeTypes: ['minecraft:player', 'minecraft:item', 'minecraft:xp_orb'] }); } catch { return []; } };
+const hostile = (e) => { try { return !!e.getComponent('minecraft:type_family')?.hasTypeFamily('monster'); } catch { return false; } };
+export const STONE_POWERS = {
+  space: { cool: 60, what: 'Teleport up to 48 blocks where you look', run: (p) => { let hit; try { hit = p.getBlockFromViewDirection({ maxDistance: 48 }); } catch { hit = undefined; } if (!hit?.block) { say(p, '§7Nothing in sight'); return false; } const b = hit.block.location; try { p.teleport({ x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 }); } catch { return false; } sound(p, 'mob.endermen.portal', 1.4); return true; } },
+  mind: { cool: 300, what: 'Daze the mobs within 16 blocks (they can barely move or hurt you for 15 seconds)', run: (p) => { const m = mobsNear(p, 16); for (const e of m) { try { e.addEffect('slowness', 300, { amplifier: 4 }); e.addEffect('weakness', 300, { amplifier: 3 }); } catch { /* left */ } } say(p, `§eDazed ${m.length}`); return true; } },
+  reality: { cool: 400, what: 'Turn the monsters within 10 blocks into chickens (not bosses)', run: (p) => { let n = 0; for (const e of mobsNear(p, 10)) { if (!hostile(e) || e.typeId === BOSS) continue; const at = { ...e.location }; try { e.remove(); p.dimension.spawnEntity('minecraft:chicken', at); p.dimension.spawnParticle('minecraft:crop_growth_emitter', at); n++; } catch { /* left */ } } say(p, `§cReality rewritten: ${n} chicken${n === 1 ? '' : 's'}`); return true; } },
+  power: { cool: 200, what: 'A blast round you that hurts mobs (not you, not blocks)', run: (p) => { try { p.dimension.createExplosion(p.location, 5, { breaksBlocks: false, causesFire: false, source: p }); } catch { /* left */ } for (const e of mobsNear(p, 7)) { try { e.applyDamage(10, { cause: 'entityExplosion', damagingEntity: p }); } catch { /* left */ } } try { p.addEffect('resistance', 20, { amplifier: 4, showParticles: false }); } catch { /* left */ } return true; } },
+  time: { cool: 600, what: 'Ripen the crops within 8 blocks and move the day on an hour', run: (p) => { let n = 0; const l = p.location; for (let dx = -8; dx <= 8; dx++) for (let dy = -2; dy <= 2; dy++) for (let dz = -8; dz <= 8; dz++) { let b; try { b = p.dimension.getBlock({ x: Math.floor(l.x) + dx, y: Math.floor(l.y) + dy, z: Math.floor(l.z) + dz }); } catch { continue; } for (const [st, max] of [['growth', 7], ['age', 3]]) { try { const v = b?.permutation?.getState(st); if (v !== undefined && v < max) { b.setPermutation(b.permutation.withState(st, max)); n++; } } catch { /* none */ } } } try { world.setTimeOfDay((world.getTimeOfDay() + 1000) % 24000); } catch { /* left */ } say(p, `§2Time flows: ${n} crop${n === 1 ? '' : 's'} ripened`); return true; } },
+  soul: { cool: 400, what: 'Draw life from the mobs within 8 blocks into you', run: (p) => { let got = 0; for (const e of mobsNear(p, 8)) { try { e.applyDamage(4, { cause: 'magic', damagingEntity: p }); got += 4; } catch { /* left */ } } try { const h = p.getComponent('minecraft:health'); h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + Math.max(4, got))); p.addEffect('regeneration', 100, { amplifier: 1 }); } catch { /* left */ } say(p, `§6Soul drawn: +${Math.max(4, got)} health`); return true; } },
+};
+/** A stone's power: once its cooldown is over. → whether it ran. */
+export function useStone(p, k) {
+  const pw = STONE_POWERS[k]; if (!pw) return false; const key = `${p.id}:${k}`; const now = system.currentTick;
+  if ((stoneCool.get(key) ?? 0) > now) { say(p, `§7The ${STONES.find(([x]) => x === k)[1]} is recharging (${Math.ceil(((stoneCool.get(key)) - now) / 20)} s)`); return false; }
+  const ok = pw.run(p); if (ok) { stoneCool.set(key, now + pw.cool); try { p.dimension.spawnParticle('minecraft:totem_particle', { ...p.location, y: p.location.y + 1 }); } catch { /* left */ } } return ok;
+}
 function powersMenu(p) {
   const day = world.getDay(); const used = Number(p.getDynamicProperty(K('creative_day')) ?? -1) === day;
-  new ActionFormData().title('§6Infinity Gauntlet').body('All six stones are set.\n\n§7Use it (not sneaking) to teleport where you look.').button(used ? '§8Creative: used today (once a Minecraft day)' : '§6Creative for 30 seconds').button('§2Rewind 10 seconds').show(p).then((r) => {
+  const f = new ActionFormData().title('§6Infinity Gauntlet').body('All six stones are set.\n\n§7Use it (not sneaking) to teleport where you look.').button(used ? '§8Creative: used today (once a Minecraft day)' : '§6Creative for 30 seconds').button('§2Rewind 10 seconds');
+  for (const [k, name] of STONES) f.button(`${name}\n§8${STONE_POWERS[k].what}`);
+  f.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     if (r.selection === 0) { if (used) { say(p, '§7Once a Minecraft day: try again tomorrow'); return; } startCreative(p); }
     if (r.selection === 1) rewind(p);
+    if (r.selection >= 2) useStone(p, STONES[r.selection - 2][0]);
   }).catch(() => {});
 }
 export function startCreative(p) {
@@ -190,7 +211,8 @@ export function buildPending(p, entry) {
   const dim = p.dimension; let top; try { top = dim.getTopmostBlock({ x: entry.x, z: entry.z }); } catch { top = undefined; } if (!top) return false;
   let y = top.location.y; // (underwater lairs go on the sea floor)
   if (lairOf(entry.hero)?.underwater) { try { while (y > -60 && /water|kelp|seagrass/.test(dim.getBlock({ x: entry.x, y, z: entry.z })?.typeId ?? '')) y--; } catch { /* left */ } }
-  try { world.structureManager.place(`${NS}:lair_${entry.hero}`, dim, { x: entry.x - 6, y: y - 3, z: entry.z - 6 }); } catch { return false; }
+  let half = 6; try { const st = world.structureManager.get(`${NS}:lair_${entry.hero}`); if (st?.size) half = Math.floor(st.size.x / 2); } catch { /* default */ }
+  try { world.structureManager.place(`${NS}:lair_${entry.hero}`, dim, { x: entry.x - half, y: y - 4, z: entry.z - half }); } catch { return false; }
   say(p, `§d${lairOf(entry.hero).name} lies ahead`); return true;
 }
 system.runInterval(() => {
@@ -225,4 +247,5 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
   if (p?.typeId !== 'minecraft:player') return;
   if (it?.typeId === GAUNTLET) useGauntlet(p, held(p) ?? it);
   else if (it?.typeId === LAIR_MAP) useMap(p, held(p) ?? it);
+  else { const k = STONE_KEYS.find((x) => stoneId(x) === it?.typeId); if (k) useStone(p, k); }
 });

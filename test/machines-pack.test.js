@@ -221,7 +221,7 @@ test('the office blocks: a desk, a chair and a computer that turn to face you, t
   assert.equal(read('BP/entities/seat.json')['minecraft:entity'].components['minecraft:rideable'].family_types[0], 'player');
   for (const [app] of APPS) assert.ok(existsSync(join(ROOT, `RP/textures/machines/apps/${app}.png`)), app);
   const desk = read('BP/recipes/desk.json')['minecraft:recipe_shaped']; assert.deepEqual(desk.key.P, { tag: 'minecraft:planks' });
-  assert.deepEqual(GUIDES.map((g) => g.title), ['Ore Finder & Spawner Locator', 'Superheroes', 'Vanilla Plus', 'Structures', 'Machines']);
+  assert.deepEqual(GUIDES.map((g) => g.title), ['Ore Finder & Spawner Locator', 'Superheroes', 'Vanilla Plus', 'Structures', 'Machines', 'Tycoon']);
   assert.ok(GUIDES.find((g) => g.title === 'Machines').howTo.some((t) => /Computer/.test(t)), 'the computer in its own guide');
   assert.equal(PAGES.length, 18); assert.ok(PAGES.every((pg) => !JSON.stringify(pg).includes('§k')), 'no scrambling codes'); assert.deepEqual(RECIPES.torch[0], 4);
 });

@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "tycoon",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "tycoon_money_miner": {
+      "textures": "textures/items/money_miner"
+    },
+    "tycoon_tycoon_starter": {
+      "textures": "textures/items/tycoon_starter"
+    },
+    "tycoon_hundred_dollar_bill": {
+      "textures": "textures/items/hundred_dollar_bill"
+    }
+  }
+}

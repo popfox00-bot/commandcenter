@@ -7,6 +7,9 @@
     "tycoon_money_block": {
       "textures": "textures/blocks/money_block"
     },
+    "tycoon_golden_money_block": {
+      "textures": "textures/blocks/golden_money_block"
+    },
     "tycoon_upgrade_station": {
       "textures": "textures/blocks/upgrade_station"
     },

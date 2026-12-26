@@ -14,9 +14,9 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: four blocks (the Money Block drops nothing), the Money Miner, the Starter, the bill, the starter house; stable modules; its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.0\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.1\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
-  assert.deepEqual(info.blocks, [MONEY_BLOCK, UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.sort(), [BILL, MINER, STARTER].sort());
+  assert.deepEqual(info.blocks, [MONEY_BLOCK, 'tycoon:golden_money_block', UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.sort(), [BILL, MINER, STARTER].sort());
   assert.equal(read('BP/blocks/money_block.json')['minecraft:block'].components['minecraft:loot'], 'loot_tables/empty.json');
   assert.ok(existsSync(join(ROOT, 'BP/structures/tycoon/starter_house.mcstructure')));
   const A = resolve(import.meta.dirname, '../web/apps/minecraft/addons'); const uuids = (a) => ['BP', 'RP'].flatMap((k) => { const m = JSON.parse(readFileSync(join(A, a, k, 'manifest.json'), 'utf8')); return [m.header.uuid, ...m.modules.map((x) => x.uuid)]; });
@@ -26,13 +26,14 @@ test('the pack: four blocks (the Money Block drops nothing), the Money Miner, th
 test('the sums: prices rising per level (none past the top), pay per break, lucky strikes ten times over, auto and generator income, rebirths multiplying, Efficiency then Haste, milestones, money shown short', () => {
   assert.deepEqual([priceOf('value', 0), priceOf('value', 1), priceOf('speed', 10)], [25, 35, null]);
   assert.equal(perBreak({ value: 4 }, 0), 5); assert.equal(perBreak({ value: 4 }, 2), 15);
-  assert.deepEqual(breakPay({ value: 1, luck: 5 }, 0, 0.05), { amount: 20, lucky: true }); assert.deepEqual(breakPay({ value: 1, luck: 5 }, 0, 0.5), { amount: 2, lucky: false });
+  const pay = (r) => { const b = breakPay({ value: 1, luck: 5 }, 0, r); return { amount: b.amount, lucky: b.lucky }; };
+  assert.deepEqual(pay(0.05), { amount: 20, lucky: true }); assert.deepEqual(pay(0.5), { amount: 2, lucky: false });
   assert.equal(autoPerSecond({ auto: 3, value: 1 }, 0), 6); assert.equal(genPerSecond(2, { gen: 2 }, 1), 16);
   assert.deepEqual([generatorPrice(0), generatorPrice(2)], [250, 562]); assert.deepEqual([rebirthCost(0), rebirthCost(3)], [100000, 800000]); assert.equal(dailyBonus(2), 750);
   assert.deepEqual([speedOf(3), speedOf(5), speedOf(7)], [{ efficiency: 3, haste: -1 }, { efficiency: 5, haste: -1 }, { efficiency: 5, haste: 1 }]);
   assert.deepEqual(passed(90, 12000), [100, 1000, 10000]);
   assert.deepEqual([money(950), money(1500), money(2500000), money(7e9)], ['$950', '$1.5K', '$2.5M', '$7B']);
-  assert.equal(UPGRADES.length, 5);
+  assert.equal(UPGRADES.length, 11);
 });
 
 // ---------- in a stand-in for Minecraft ----------
@@ -77,4 +78,41 @@ test('the starter: used on the ground it builds the house (and gives a Money Min
   const after = T.stateOf(p); assert.deepEqual([after.money, after.rebirths, after.levels], [0, 1, {}]); mine(p, dim, { x: 0, y: 64, z: 0 }); assert.equal(T.stateOf(p).money, 2);
   // Milestones: passing $100 in all is announced.
   assert.ok(T.stateOf(p).total >= 100);
+});
+
+// ---------- 1.1.0: more upgrades and the Rebirth Shop ----------
+import { PERKS, GOLDEN_BLOCK, tokensFor } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
+import { perkPrice, comboBonus, interest, keptLevels, headStart, idleEarnings, luckChance, luckPays } from '../web/apps/minecraft/addons/tycoon/BP/scripts/logic.js';
+
+test('1.1.0 sums: combo streaks, double breaks, golden blocks paying fifty times, gems, interest; perks in tokens (Golden Hands, Lucky Charm, Jackpot, Keep Upgrades, Head Start, Idle Earnings, discounts)', () => {
+  assert.equal(comboBonus({ combo: 1 }, 25), 1.5, 'up to 10 a level'); assert.equal(comboBonus({}, 25), 1);
+  const g = breakPay({}, 0, [0.9, 0.9, 0.9, 0.9], { golden: true }); assert.equal(g.amount, 50);
+  assert.deepEqual(breakPay({ double: 10, golden: 10, gems: 10 }, 0, [0.9, 0.1, 0.01, 0.05]), { amount: 2, lucky: false, twice: true, turnsGolden: true, gem: true });
+  assert.equal(interest(1000000, { interest: 2 }), 2000); assert.equal(interest(1e12, { interest: 10 }), 50000, 'capped');
+  assert.deepEqual([perkPrice('income', 0), perkPrice('income', 20)], [1, null]); assert.equal(PERKS.length, 9); assert.deepEqual([tokensFor(1), tokensFor(4)], [1, 4]);
+  assert.equal(perBreak({ value: 1 }, 1, { income: 2 }), 6, '×2 for a rebirth, +50% Golden Hands');
+  assert.equal(luckChance({ luck: 5 }, { lucky: 2 }), 0.2); assert.equal(luckPays({ jackpot: 2 }), 20);
+  assert.deepEqual(keptLevels({ value: 9, luck: 1 }, { keep: 3 }), { value: 3, luck: 1 }); assert.deepEqual([headStart({}), headStart({ start: 2 })], [0, 10000]);
+  assert.equal(idleEarnings(3600, 10, { idle: 1 }), 3600); assert.equal(idleEarnings(1e6, 10, { idle: 1 }), 28800, 'up to 8 hours');
+  assert.equal(generatorPrice(0, { cheapgen: 2 }), 200); assert.equal(rebirthCost(0, { cheaprebirth: 1 }), 90000);
+});
+
+test('1.1.0 in play: a golden block pays fifty times and turns back; a rebirth gives tokens, keeps perks (and kept levels, a head start); perks bought; idle earnings on return', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 3 });
+  // A golden block broken: fifty times a break's pay, and it grows back as a plain Money Block.
+  dim.setBlock(0, 64, 0, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }), brokenBlockPermutation: { type: { id: GOLDEN_BLOCK } } });
+  assert.equal(T.stateOf(p).money, 50); system.tick(1); assert.equal(dim.typeAt(0, 64, 0), MONEY_BLOCK);
+  // Rebirth once: 1 token; buy Keep Upgrades (3 tokens: not yet), Golden Hands (1).
+  const s = T.stateOf(p); s.money = 200000; s.levels = { value: 7, luck: 2 }; T.save(p, s); assert.equal(T.rebirth(p), true);
+  let st = T.stateOf(p); assert.deepEqual([st.rebirths, st.tokens, st.money, st.levels], [1, 1, 0, {}]);
+  assert.equal(T.buyPerk(p, 'keep'), false); assert.match(p.bar.at(-1), /takes 3 Rebirth Tokens/); assert.equal(T.buyPerk(p, 'income'), true);
+  st = T.stateOf(p); assert.deepEqual([st.tokens, st.perks.income], [0, 1]);
+  // Rebirth again with Keep Upgrades 1 and Head Start 1 (given): levels kept to 1, $1K to start, 2 more tokens, perks kept.
+  st.perks = { ...st.perks, keep: 1, start: 1 }; st.money = 300000; st.levels = { value: 5, speed: 2 }; T.save(p, st); assert.equal(T.rebirth(p), true);
+  st = T.stateOf(p); assert.deepEqual([st.rebirths, st.tokens, st.money, st.levels, st.perks.income], [2, 2, 1000, { value: 1, speed: 1 }, 1]);
+  // Idle earnings: back after an hour away with income of a generator.
+  dim.setBlock(9, 64, 9, GENERATOR); world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x: 9, y: 64, z: 9 }) });
+  st = T.stateOf(p); st.perks.idle = 1; st.seen = Date.now() - 3600 * 1000; T.save(p, st); const m0 = st.money;
+  world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: true }); const per = T.perSecondOf(p);
+  assert.ok(Math.abs(T.stateOf(p).money - m0 - Math.floor(3600 * per * 0.1)) <= per * 0.2); assert.match(p.messages.at(-1), /While you were away/);
 });

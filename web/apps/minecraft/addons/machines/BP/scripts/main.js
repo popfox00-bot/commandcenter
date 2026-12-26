@@ -10,8 +10,10 @@
 // container high above the printer (so a copy is exact: a potion's kind, a banner's pattern, a dye's colour).
 import { world, system, ItemStack, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES, DESK, CHAIR, COMPUTER, SEAT, PHONE } from './data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES, DESK, CHAIR, COMPUTER, SEAT, PHONE, PIPE, IT_CHEST, IT_STORE, IT_STORE_DOUBLE, MODEM, WINDMILL, PIPE_ARMS, WIFI_RANGE, windRate, PIPE_CONTAINERS } from './data.js';
+import { pipeChain, inWifi, FACING_VEC } from './logic.js';
 import { openComputer, openPhone, phoneCharge, setPhoneCharge, PHONE_MAX } from './computer.js';
+import { ModalFormData } from '@minecraft/server-ui';
 import { cantPrint, filamentFor, copiesFor, fuelOf, smeltOf, digOf, xpOf, generatorsFor, batteriesBy, draw, daylight, nextDig, SIDES, cableSides } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
@@ -49,7 +51,7 @@ function usePower(dim, at, amount, p) {
   saveCharges(c); return true;
 }
 // ---------- cables: thin wires, their arms reaching whatever they join ----------
-const JOINS = [CABLE, GENERATOR, BATTERY, ...MACHINES];
+const JOINS = [CABLE, GENERATOR, BATTERY, ...MACHINES, MODEM];
 function shapeCable(dim, at) {
   let b; try { b = dim.getBlock(at); } catch { return; } if (b?.typeId !== CABLE) return;
   const sides = cableSides(at, typeAtIn(dim), JOINS); let perm = b.permutation;
@@ -200,7 +202,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
   delete all[key]; writeAll(all);
 });
 // ---------- the other blocks: where they are ----------
-const TRACKED = [BATTERY, SOLAR, SMELTER, QUARRY, COLLECTOR, COMPUTER];
+const TRACKED = [BATTERY, SOLAR, SMELTER, QUARRY, COLLECTOR, COMPUTER, PIPE, MODEM, WINDMILL, IT_CHEST];
 world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
   if (!TRACKED.includes(block?.typeId)) return;
   const all = sites(); all[keyOf(block.dimension, block.location)] = { kind: block.typeId }; saveSites(all);
@@ -353,6 +355,7 @@ system.runInterval(() => {
 
 // ---------- the office: the computer's link to the rest, and chairs to sit on ----------
 const computerApi = {
+  wifiAt: (dim, at) => wifiAt(dim, at), itChests: () => itChests(), itContents: (serial) => itContents(serial),
   siteOf: (dim, at) => sites()[keyOf(dim, at)] ?? { kind: COMPUTER },
   saveSite: (dim, at, site) => { const all = sites(); all[keyOf(dim, at)] = { ...site, kind: COMPUTER }; saveSites(all); },
   powerAt, usePower, allSites: sites, charges, patchSite: (key, f) => patch(key, f),
@@ -396,3 +399,122 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   if (system.currentTick - (charging.get(p.id) ?? -99) < 10) return;
   openPhone(p, computerApi).catch(() => {});
 });
+
+// ---------- the Modem: WiFi for computers and phones (100 blocks), while it has power ----------
+export function wifiAt(dim, at) {
+  const modems = siteList(MODEM).filter(({ dim: d, at: m }) => loaded(d, m, MODEM) && powerAt(d, m).have > 0).map(({ dim: d, at: m }) => ({ dim: d.id, ...m }));
+  return inWifi({ dim: dim.id, x: at.x, y: at.y, z: at.z }, modems, WIFI_RANGE);
+}
+
+// ---------- the Windmill: on a battery, it charges it day and night, more the higher it stands ----------
+system.runInterval(() => {
+  const c = charges(); let changed = false;
+  for (const { dim, at } of siteList(WINDMILL)) {
+    if (!loaded(dim, at, WINDMILL)) continue; const b = { x: at.x, y: at.y - 1, z: at.z }; if (typeAtIn(dim)(b.x, b.y, b.z) !== BATTERY) continue;
+    const k = keyOf(dim, b); const was = c[k] ?? 0; c[k] = Math.min(BATTERY_MAX, was + windRate(at.y)); changed ||= c[k] !== was;
+  }
+  if (changed) saveCharges(c);
+}, 40);
+
+// ---------- IT Chests: a chest of a block (with its hidden container), doubled with another IT Chest only; a serial number ----------
+const IT_REG = K('it_chests'); // serial → { dim, x, y, z }
+const itReg = () => prop(IT_REG); const saveItReg = (v) => setProp(IT_REG, v);
+const storeAt = (dim, at) => { try { return dim.getEntities({ location: { x: at.x + 0.5, y: at.y + 0.28, z: at.z + 0.5 }, maxDistance: 1.2 }).find((e) => e.typeId === IT_STORE || e.typeId === IT_STORE_DOUBLE); } catch { return undefined; } };
+const containerOf = (e) => { try { return e?.getComponent('minecraft:inventory')?.container; } catch { return undefined; } };
+const HORIZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function placeItChest(dim, at) {
+  // (Beside a single IT Chest: the two become one double chest, its container holding both's things.)
+  for (const [dx, dz] of HORIZ) {
+    const o = { x: at.x + dx, y: at.y, z: at.z + dz }; if (typeAtIn(dim)(o.x, o.y, o.z) !== IT_CHEST) continue;
+    const other = storeAt(dim, o); if (!other || other.typeId !== IT_STORE) continue;
+    const items = []; const oc = containerOf(other); for (let i = 0; oc && i < oc.size; i++) { const it = oc.getItem(i); if (it) items.push(it); }
+    const serial = other.getDynamicProperty(K('serial')); try { other.remove(); } catch { /* gone */ }
+    const mid = { x: (at.x + o.x) / 2 + 0.5, y: at.y + 0.28, z: (at.z + o.z) / 2 + 0.5 };
+    let d; try { d = dim.spawnEntity(IT_STORE_DOUBLE, mid); } catch { return; }
+    d.setDynamicProperty(K('halves'), JSON.stringify([at, o])); if (serial) d.setDynamicProperty(K('serial'), serial);
+    const dc = containerOf(d); for (const it of items) dc?.addItem(it);
+    if (serial) { const r = itReg(); r[serial] = { dim: dim.id, ...o }; saveItReg(r); }
+    return;
+  }
+  try { dim.spawnEntity(IT_STORE, { x: at.x + 0.5, y: at.y + 0.28, z: at.z + 0.5 }); } catch { /* unloaded */ }
+}
+function breakItChest(dim, at) {
+  const e = storeAt(dim, at); const c = containerOf(e); const items = []; for (let i = 0; c && i < c.size; i++) { const it = c.getItem(i); if (it) items.push(it); }
+  const serial = e?.getDynamicProperty(K('serial')); let halves = null; try { halves = JSON.parse(e?.getDynamicProperty(K('halves')) ?? 'null'); } catch { halves = null; }
+  try { e?.remove(); } catch { /* gone */ }
+  const spot = { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 };
+  if (halves) { // (half a double broken: the other half a single chest again, with what fits; the rest falls out)
+    const keep = halves.find((h) => h.x !== at.x || h.z !== at.z);
+    let single; try { single = dim.spawnEntity(IT_STORE, { x: keep.x + 0.5, y: keep.y + 0.28, z: keep.z + 0.5 }); if (serial) single.setDynamicProperty(K('serial'), serial); } catch { single = undefined; }
+    const sc = containerOf(single); for (const it of items) { const left = sc ? sc.addItem(it) : it; if (left) dim.spawnItem(left, spot); }
+    if (serial) { const r = itReg(); r[serial] = { dim: dim.id, ...keep }; saveItReg(r); }
+  } else { for (const it of items) dim.spawnItem(it, spot); if (serial) { const r = itReg(); delete r[serial]; saveItReg(r); } }
+}
+world.afterEvents.playerPlaceBlock.subscribe(({ block }) => { if (block?.typeId === IT_CHEST) placeItChest(block.dimension, block.location); });
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => { if (brokenBlockPermutation?.type?.id === IT_CHEST) breakItChest(block.dimension, block.location); });
+// Sneaking at an IT Chest: its serial number (searched from a computer, it joins the network).
+world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+  const e = ev.target; if ((e?.typeId !== IT_STORE && e?.typeId !== IT_STORE_DOUBLE) || !ev.player.isSneaking) return;
+  ev.cancel = true; const p = ev.player; system.run(() => serialForm(p, e));
+});
+async function serialForm(p, e) {
+  const cur = e.getDynamicProperty(K('serial')) ?? '';
+  const r = await new ModalFormData().title('IT Chest').label('Give it a serial number; search it on a computer\'s Network Storage to see what\'s inside from anywhere with WiFi.').textField('Serial number', 'e.g. MINE-01', { defaultValue: String(cur) }).submitButton('Save').show(p).catch(() => ({ canceled: true }));
+  if (r.canceled) return; const serial = String(r.formValues.find((v) => typeof v === 'string') ?? '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16); if (!serial) return;
+  const reg = itReg(); if (reg[serial] && cur !== serial) { say(p, `§cSerial ${serial} is taken`); return; }
+  if (cur) delete reg[cur]; let at; try { const halves = JSON.parse(e.getDynamicProperty(K('halves')) ?? 'null'); at = halves ? halves[0] : { x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }; } catch { at = { x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }; }
+  reg[serial] = { dim: e.dimension.id, ...at }; saveItReg(reg); e.setDynamicProperty(K('serial'), serial); e.nameTag = `IT Chest ${serial}`; say(p, `§aSerial set: ${serial}`);
+}
+export const itChests = () => itReg();
+/** What's in the IT Chest of a serial: [{ typeId, amount }], or null if it's gone (or not loaded). */
+export function itContents(serial) {
+  const r = itReg()[serial]; if (!r) return null; const dim = world.getDimension(r.dim); const e = dim && storeAt(dim, r); const c = containerOf(e); if (!c) return null;
+  const out = new Map(); for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it) out.set(it.typeId, (out.get(it.typeId) ?? 0) + it.amount); }
+  return [...out].map(([typeId, amount]) => ({ typeId, amount }));
+}
+
+// ---------- item pipes: hoppers' chains that also go up; carrying only near a powered Generator ----------
+const SIDE_OF = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
+const facingOf = (dim, l) => { try { return dim.getBlock(l)?.permutation?.getState('minecraft:facing_direction') ?? 'up'; } catch { return 'up'; } };
+const isContainer = (dim, l) => { const t = typeAtIn(dim)(l.x, l.y, l.z); return PIPE_CONTAINERS.test(t) || t === IT_CHEST; };
+function containerAt(dim, l) {
+  const t = typeAtIn(dim)(l.x, l.y, l.z);
+  if (t === IT_CHEST) return containerOf(storeAt(dim, l));
+  if (PIPE_CONTAINERS.test(t)) { try { return dim.getBlock(l)?.getComponent('minecraft:inventory')?.container; } catch { return undefined; } }
+  return undefined;
+}
+const generatorPowered = (dim, g) => { const c = charges(); return batteriesBy(g, typeAtIn(dim), BATTERY, CABLE).some((b) => (c[keyOf(dim, b)] ?? 0) > 0); };
+const poweredPipe = (dim) => (x, y, z) => nbOf({ x, y, z }).some((n) => typeAtIn(dim)(n.x, n.y, n.z) === GENERATOR && generatorPowered(dim, n));
+/** One item along a pipe chain that starts at this pipe (from the container behind it), if it's powered. → moved? */
+export function pumpFrom(dim, at) {
+  const f = facingOf(dim, at); const [dx, dy, dz] = SIDE_OF[f] ?? [0, 1, 0]; const back = { x: at.x - dx, y: at.y - dy, z: at.z - dz };
+  if (!isContainer(dim, back)) return false;
+  const chain = pipeChain(at, (x, y, z) => { const t = typeAtIn(dim)(x, y, z); if (t === PIPE) return { kind: 'pipe', facing: facingOf(dim, { x, y, z }) }; return isContainer(dim, { x, y, z }) ? { kind: 'container' } : null; }, poweredPipe(dim));
+  if (!chain.to) return false;
+  const from = containerAt(dim, back); const to = containerAt(dim, chain.to); if (!from || !to) return false;
+  for (let i = 0; i < from.size; i++) {
+    const it = from.getItem(i); if (!it) continue; const one = it.clone(); one.amount = 1;
+    if (to.addItem(one)) continue; // (no room for it there)
+    if (it.amount > 1) { it.amount -= 1; from.setItem(i, it); } else from.setItem(i, undefined);
+    const mid = chain.path[Math.floor(chain.path.length / 2)]; try { dim.spawnParticle('minecraft:basic_crit_particle', { x: mid.x + 0.5, y: mid.y + 0.5, z: mid.z + 0.5 }); } catch { /* unloaded */ }
+    return true;
+  }
+  return false;
+}
+system.runInterval(() => { for (const { dim, at } of siteList(PIPE)) { if (loaded(dim, at, PIPE)) pumpFrom(dim, at); } }, 4);
+// Pipes join (their arms reach) pipes, containers and machines; sneak and use one with an empty hand to turn it.
+const PIPE_JOINS = (t) => t === PIPE || t === IT_CHEST || PIPE_CONTAINERS.test(t) || MACHINES.includes(t) || t === GENERATOR;
+function shapePipe(dim, at) {
+  let b; try { b = dim.getBlock(at); } catch { return; } if (b?.typeId !== PIPE) return; let perm = b.permutation;
+  try { for (const [side, st] of Object.entries(PIPE_ARMS)) { const [dx, dy, dz] = SIDE_OF[side]; perm = perm.withState(st, PIPE_JOINS(typeAtIn(dim)(at.x + dx, at.y + dy, at.z + dz))); } b.setPermutation(perm); } catch { /* left */ }
+}
+const reshapePipes = (dim, at) => { shapePipe(dim, at); for (const n of nbOf(at)) shapePipe(dim, n); };
+world.afterEvents.playerPlaceBlock.subscribe(({ block }) => reshapePipes(block.dimension, block.location));
+world.afterEvents.playerBreakBlock.subscribe(({ block }) => reshapePipes(block.dimension, block.location));
+const TURN = ['up', 'down', 'north', 'south', 'east', 'west'];
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== PIPE || !ev.isFirstEvent || ev.itemStack || !ev.player.isSneaking) return;
+  ev.cancel = true; const b = ev.block; const p = ev.player;
+  system.run(() => { try { const f = facingOf(b.dimension, b.location); const n = TURN[(TURN.indexOf(f) + 1) % TURN.length]; b.setPermutation(b.permutation.withState('minecraft:facing_direction', n)); say(p, `§7Pipe now carries items ${n}`); } catch { /* left */ } });
+});
+void FACING_VEC;

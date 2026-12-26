@@ -1,18 +1,18 @@
 // Build the Machines add-on's files (web/apps/minecraft/addons/machines): the 3D Printer and Generator blocks, Raw
 // Material Filament, the printer's hidden memory, recipes, art, manifests, files.json. Run: node scripts/build-machines.mjs
-import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS, DESK, CHAIR, COMPUTER, SEAT, PHONE } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, CABLE_ARMS, DESK, CHAIR, COMPUTER, SEAT, PHONE, PIPE, IT_CHEST, IT_STORE, IT_STORE_DOUBLE, MODEM, WINDMILL, PIPE_ARMS } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/machines/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts', 'entity', 'models']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 4, 3]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.4.3', 'tells the Minimap pack (if it\'s there) its places'], ['1.4.2', 'a guide book on first getting one of its items, and /instructions'], ['1.4.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.4.0', 'the Phone: most of the computer\'s apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos'], ['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
+const VERSION = [1, 5, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.5.0', 'item pipes (hoppers in a chain that also go up, powered within 16 of a generator), IT Chests with serial numbers and Network Storage on the computer and phone, the Modem (WiFi for online apps), the Windmill'], ['1.4.3', 'tells the Minimap pack (if it\'s there) its places'], ['1.4.2', 'a guide book on first getting one of its items, and /instructions'], ['1.4.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.4.0', 'the Phone: most of the computer\'s apps on its own battery (charged at a Battery), a Camera and Photos (the same on phone and computer), and teleporting to waypoints and photos'], ['1.3.0', 'the office: a Desk, a Chair to sit on, and a Computer (only on a desk, powered by cables) with a desktop of apps: Wiki, Recipe Book, games, Mail, Notes and more'], ['1.2.0', 'power cables are thin wires (their arms reach what they join) and link batteries to generators too; a solar panel charges the battery it sits on'], ['1.1.0', 'power: batteries (fuel, solar panels) for generators, power cables; the Auto-Smelter, Quarry and Mob Farm Collector'], ['1.0.0', 'first release: the 3D Printer, Raw Material Filament, and the Generator that powers it']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 const UUID = {
@@ -180,10 +180,11 @@ const GLYPH = {
   settings: ['..........', '....##....', '.#.####.#.', '..##..##..', '.##....##.', '..##..##..', '.#.####.#.', '....##....', '..........', '..........'],
   camera: ['..........', '...###....', '.########.', '.#..##..#.', '.#.#..#.#.', '.#.#..#.#.', '.#..##..#.', '.########.', '..........', '..........'],
   photos: ['..........', '.########.', '.#......#.', '.#....#.#.', '.#...###..', '.#.#.###..', '.#######..', '.########.', '..........', '..........'],
+  network: ['..........', '.##....##.', '.##....##.', '....##....', '....##....', '.########.', '.#..##..#.', '.#..##..#.', '.##....##.', '..........'],
   grass: ['..........', '.########.', '.########.', '.#.#.##.#.', '..........', '..........', '..........', '..........', '..........', '..........'],
   search: ['..........', '..####....', '.#....#...', '.#....#...', '.#....#...', '..####....', '......##..', '.......##.', '..........', '..........'],
 };
-const TILE = { camera: 260, photos: 45, wiki: 210, recipes: 30, games: 280, mail: 0, notes: 50, todo: 120, calc: 190, waypoints: 160, machines: 15, music: 320, clock: 230, timer: 350, terminal: 100, settings: 220, grass: 105, search: 200 };
+const TILE = { network: 185, camera: 260, photos: 45, wiki: 210, recipes: 30, games: 280, mail: 0, notes: 50, todo: 120, calc: 190, waypoints: 160, machines: 15, music: 320, clock: 230, timer: 350, terminal: 100, settings: 220, grass: 105, search: 200 };
 for (const [id, g] of Object.entries(GLYPH)) {
   const tile = R({ h: TILE[id], s: id === 'terminal' ? 0.15 : 0.6, l: id === 'terminal' ? 0.2 : 0.45 });
   write(`textures/machines/apps/${id}.png`, art((x, y) => {
@@ -193,7 +194,48 @@ for (const [id, g] of Object.entries(GLYPH)) {
     return tile[y < 8 ? 4 : 3];
   }));
 }
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries([PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, COMPUTER].map((b) => [b, { sound: 'metal' }])), [DESK]: { sound: 'wood' }, [CHAIR]: { sound: 'wood' } });
+// ---------- 1.5.0: pipes, IT Chests, the Modem, the Windmill ----------
+const cyan = R({ h: 185, s: 0.8, l: 0.55 }); const white = R({ h: 210, s: 0.05, l: 0.9, spread: 0.4 });
+saveBlock('pipe', art((x, y) => (x % 5 === 0 ? copper[2] : (y + x) % 7 === 0 ? glass[5] : glass[2])));
+saveBlock('it_chest_side', art((x, y) => { if (x === 0 || y === 0 || x === 15 || y === 15) return dark[1]; if ((x === 3 && y > 3 && y < 12) || (y === 11 && x > 2 && x < 10) || (x === 9 && y > 7 && y < 12) || (y === 4 && x > 5 && x < 13)) return cyan[4]; return dark[2 + (hashN(x, y, 30) > 0.92 ? 1 : 0)]; }));
+saveBlock('it_chest_front', art((x, y) => { if (x === 0 || y === 0 || x === 15 || y === 15) return dark[1]; if (y === 7) return steel[2]; if (x >= 6 && x <= 9 && y >= 5 && y <= 9) return x === 7 && y === 7 ? green[5] : steel[4]; if ((x === 2 || x === 13) && y > 1 && y < 14) return cyan[4]; return dark[2]; }));
+saveBlock('it_chest_top', art((x, y) => { if (x === 0 || y === 0 || x === 15 || y === 15) return dark[1]; if (x % 4 === 2 && y > 2 && y < 13) return dark[0]; if (y === 14 || y === 1) return cyan[4]; return dark[3]; }));
+saveBlock('modem', art((x, y) => { if (x === 0 || y === 0 || x === 15 || y === 15) return plastic[1]; if (y === 11 && x % 3 === 1 && x > 1 && x < 14) return [green, amber, green, cyan, green][Math.floor(x / 3) % 5][5]; return plastic[2 + (hashN(x, y, 31) > 0.9 ? 1 : 0)]; }));
+saveBlock('modem_top', art((x, y) => (x === 0 || y === 0 || x === 15 || y === 15 ? plastic[1] : (x === 3 && y === 3) || (x === 12 && y === 3) ? steel[5] : plastic[3])));
+saveBlock('windmill', art((x, y) => (x % 4 === 0 ? white[2] : white[3 + (hashN(x, y, 32) > 0.9 ? 1 : 0)])));
+// The pipe: a node with an arm to each side it joins, its flow the way it faces.
+json(join(BP, 'blocks', 'item_pipe.json'), { format_version: '1.26.50', 'minecraft:block': {
+  description: { identifier: PIPE, menu_category: { category: 'construction' }, states: Object.fromEntries(Object.values(PIPE_ARMS).map((st) => [st, [false, true]])), traits: { 'minecraft:placement_direction': { enabled_states: ['minecraft:facing_direction'] } } },
+  components: {
+    'minecraft:destructible_by_mining': { seconds_to_destroy: 0.5 }, 'minecraft:destructible_by_explosion': { explosion_resistance: 6 }, 'minecraft:map_color': '#9aa4ad',
+    'minecraft:geometry': { identifier: `geometry.${NS}.pipe`, bone_visibility: Object.fromEntries(Object.entries(PIPE_ARMS).map(([side, st]) => [side, `q.block_state('${st}')`])) },
+    'minecraft:material_instances': { '*': { texture: `${NS}_pipe`, render_method: 'blend' } },
+    'minecraft:collision_box': { origin: [-4, 4, -4], size: [8, 8, 8] }, 'minecraft:selection_box': { origin: [-4, 4, -4], size: [8, 8, 8] }, 'minecraft:light_dampening': 0,
+  },
+} });
+const parm = (name, origin, size) => ({ name, parent: 'node', pivot: [0, 8, 0], cubes: [cube(origin, size)] });
+json(join(RP, 'models', 'blocks', 'pipe.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.pipe`, texture_width: 16, texture_height: 16 }, bones: [
+  { name: 'node', pivot: [0, 8, 0], cubes: [cube([-4, 4, -4], [8, 8, 8])] },
+  parm('north', [-3, 5, -8], [6, 6, 4]), parm('south', [-3, 5, 4], [6, 6, 4]), parm('east', [-8, 5, -3], [4, 6, 6]), parm('west', [4, 5, -3], [4, 6, 6]), parm('up', [-3, 12, -3], [6, 4, 6]), parm('down', [-3, 0, -3], [6, 4, 6]),
+] }] });
+block(IT_CHEST, 'IT Chest', { '*': 'it_chest_side', north: 'it_chest_front', up: 'it_chest_top', down: 'it_chest_top' }, 3, '#22303a');
+{ // (Its selection box a thin base, so aiming at the chest finds its container, which opens like a chest; the base is what's mined.)
+  const f = join(BP, 'blocks', 'it_chest.json'); const j = JSON.parse(readFileSync(f, 'utf8'));
+  j['minecraft:block'].components['minecraft:selection_box'] = { origin: [-8, 0, -8], size: [16, 4, 16] }; json(f, j);
+}
+block(MODEM, 'Modem', { '*': 'modem', up: 'modem_top' }, 5, '#2e3440');
+// The windmill: a post with four white blades.
+model('windmill', [cube([-1, 0, -1], [2, 16, 2]), cube([-7, 13, -2], [14, 2, 1]), cube([-1, 7, -2], [2, 14, 1]), cube([-2, 12, -3], [4, 4, 2])]);
+office(WINDMILL, 'windmill', { '*': { texture: `${NS}_windmill`, render_method: 'opaque' } }, { turns: true, map: '#e8e8e8', box: { origin: [-7, 0, -3], size: [14, 16, 6] }, tags: ['minecraft:is_pickaxe_item_destructible'] });
+// The IT Chest's container: a hidden chest-like entity in the middle of the block (a double one for two side by side).
+for (const [full, size] of [[IT_STORE, 27], [IT_STORE_DOUBLE, 54]]) {
+  json(join(BP, 'entities', `${full.split(':')[1]}.json`), { format_version: '1.21.60', 'minecraft:entity': { description: { identifier: full, is_spawnable: false, is_summonable: true, is_experimental: false }, components: {
+    'minecraft:inventory': { inventory_size: size, container_type: 'chest', private: false }, 'minecraft:physics': { has_gravity: false, has_collision: false }, 'minecraft:collision_box': { width: full === IT_STORE ? 0.9 : 1.9, height: 0.7 },
+    'minecraft:health': { value: 1000, max: 1000 }, 'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] }, 'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false }, 'minecraft:persistent': {}, 'minecraft:knockback_resistance': { value: 1 }, 'minecraft:nameable': {}, 'minecraft:type_family': { family: ['inanimate', 'it_storage'] },
+  } } });
+  json(join(RP, 'entity', `${full.split(':')[1]}.entity.json`), { format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: full, materials: { default: 'entity_alphatest' }, textures: { default: 'textures/blocks/it_chest_side' }, geometry: { default: `geometry.${NS}.nothing` }, render_controllers: ['controller.render.default'] } } });
+}
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', ...Object.fromEntries([PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, COMPUTER, PIPE, IT_CHEST, MODEM].map((b) => [b, { sound: 'metal' }])), [DESK]: { sound: 'wood' }, [CHAIR]: { sound: 'wood' }, [WINDMILL]: { sound: 'wood' } });
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrain });
 // Raw Material Filament: a spool of black filament.
 const SPOOL = [
@@ -257,11 +299,15 @@ const tagged = (n, pattern, key, result) => { recipes.push(n); json(join(BP, 're
 tagged('desk', ['PPP', 'S S', 'S S'], { P: { tag: 'minecraft:planks' }, S: { item: 'minecraft:stick' } }, DESK);
 tagged('chair', ['P  ', 'PPP', 'S S'], { P: { tag: 'minecraft:planks' }, S: { item: 'minecraft:stick' } }, CHAIR);
 shaped('computer', ['IGI', 'IRI', 'CQC'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass_pane', R: 'minecraft:redstone_block', C: 'minecraft:copper_ingot', Q: 'minecraft:quartz' }, COMPUTER);
+shaped('item_pipe', ['IGI'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass' }, PIPE, 4);
+shaped('it_chest', ['RIR', 'ICI', 'RIR'], { R: 'minecraft:redstone', I: 'minecraft:iron_ingot', C: 'minecraft:chest' }, IT_CHEST);
+shaped('modem', ['L L', 'IRI', 'ICI'], { L: 'minecraft:lightning_rod', I: 'minecraft:iron_ingot', R: 'minecraft:redstone_block', C: 'minecraft:comparator' }, MODEM);
+shaped('windmill', ['WSW', ' S ', ' I '], { W: 'minecraft:white_wool', S: 'minecraft:stick', I: 'minecraft:iron_block' }, WINDMILL);
 shaped('phone', ['CGC', 'CRC', 'CQC'], { C: 'minecraft:copper_ingot', G: 'minecraft:glass_pane', R: 'minecraft:redstone', Q: 'minecraft:quartz' }, PHONE);
 shaped('3d_printer', ['IGI', 'IDI', 'IRI'], { I: 'minecraft:iron_ingot', G: 'minecraft:glass', D: 'minecraft:dispenser', R: 'minecraft:redstone' }, PRINTER);
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `tile.${BATTERY}.name=Battery`, `tile.${SOLAR}.name=Solar Panel`, `tile.${CABLE}.name=Power Cable`, `tile.${SMELTER}.name=Auto-Smelter`, `tile.${QUARRY}.name=Quarry`, `tile.${COLLECTOR}.name=Mob Farm Collector`, `tile.${DESK}.name=Desk`, `tile.${CHAIR}.name=Chair`, `tile.${COMPUTER}.name=Computer`, `entity.${SEAT}.name=Seat`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Machines`, `tile.${PRINTER}.name=3D Printer`, `tile.${GENERATOR}.name=Generator`, `tile.${BATTERY}.name=Battery`, `tile.${SOLAR}.name=Solar Panel`, `tile.${CABLE}.name=Power Cable`, `tile.${SMELTER}.name=Auto-Smelter`, `tile.${QUARRY}.name=Quarry`, `tile.${COLLECTOR}.name=Mob Farm Collector`, `tile.${DESK}.name=Desk`, `tile.${CHAIR}.name=Chair`, `tile.${COMPUTER}.name=Computer`, `tile.${PIPE}.name=Item Pipe`, `tile.${IT_CHEST}.name=IT Chest`, `tile.${MODEM}.name=Modem`, `tile.${WINDMILL}.name=Windmill`, `entity.${IT_STORE}.name=IT Chest`, `entity.${IT_STORE_DOUBLE}.name=IT Chest`, `entity.${SEAT}.name=Seat`, `entity.${HOLDER}.name=Printer Memory`].join('\n') + '\n');
 // The pack icon: the printer's front, four times the size.
 for (const dir of [BP, RP]) {
   const big = ART.canvas(64);
@@ -270,5 +316,5 @@ for (const dir of [BP, RP]) {
 }
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT, PHONE], names: { [FILAMENT]: 'Raw Material Filament', [PHONE]: 'Phone' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, DESK, CHAIR, COMPUTER], recipes, files });
+json(join(ROOT, 'files.json'), { name: 'Machines', file: 'Machines.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [FILAMENT, PHONE], names: { [FILAMENT]: 'Raw Material Filament', [PHONE]: 'Phone' }, blocks: [PRINTER, GENERATOR, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, DESK, CHAIR, COMPUTER, PIPE, IT_CHEST, MODEM, WINDMILL], recipes, files });
 console.log(`machines: 1 item, 11 blocks, ${recipes.length} recipes, ${files.length} files`);

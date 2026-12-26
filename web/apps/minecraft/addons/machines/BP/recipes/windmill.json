@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "machines:windmill"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WSW",
+      " S ",
+      " I "
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:white_wool"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      },
+      "I": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "result": {
+      "item": "machines:windmill",
+      "count": 1
+    }
+  }
+}

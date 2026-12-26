@@ -103,3 +103,31 @@ export function nextDig(at, step, minY) {
   const layer = Math.floor(step / perLayer); const y = at.y - 1 - layer; if (y < minY) return null;
   const i = step % perLayer; return { x: cx + (i % 16), y, z: cz + Math.floor(i / 16) };
 }
+
+// ---------- 1.5.0: pipes ----------
+import { PIPE_RANGE, PIPE_MAX } from './data.js';
+export const FACING_VEC = { up: [0, 1, 0], down: [0, -1, 0], north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0] };
+/**
+ * A pipe chain from its first pipe: forward along each pipe's facing to the container at its end. Power: the pipes
+ * within PIPE_RANGE steps of one touching a powered Generator carry items; past that it stops (a new Generator is
+ * needed). at(x,y,z) → { kind: 'pipe', facing } | { kind: 'container' } | null; poweredAt(x,y,z) → whether a pipe
+ * there touches a powered Generator. → { path, to, powered, reason }
+ */
+export function pipeChain(start, at, poweredAt) {
+  const path = []; let cur = { ...start }; let since = Infinity; const seen = new Set();
+  for (let n = 0; n < PIPE_MAX; n++) {
+    const here = at(cur.x, cur.y, cur.z); if (!here || here.kind !== 'pipe') return { path, to: null, powered: false, reason: 'broken' };
+    const k = `${cur.x},${cur.y},${cur.z}`; if (seen.has(k)) return { path, to: null, powered: false, reason: 'loop' }; seen.add(k);
+    since = poweredAt(cur.x, cur.y, cur.z) ? 0 : since + 1;
+    if (since > PIPE_RANGE) return { path, to: null, powered: false, reason: 'unpowered' };
+    path.push({ ...cur });
+    const [dx, dy, dz] = FACING_VEC[here.facing] ?? [0, 0, 0]; const next = { x: cur.x + dx, y: cur.y + dy, z: cur.z + dz };
+    const there = at(next.x, next.y, next.z);
+    if (there?.kind === 'container') return { path, to: next, powered: true, reason: '' };
+    if (there?.kind !== 'pipe') return { path, to: null, powered: false, reason: 'no end' };
+    cur = next;
+  }
+  return { path, to: null, powered: false, reason: 'too long' };
+}
+/** Within reach of a powered modem. */
+export const inWifi = (at, modems, range) => modems.some((m) => m.dim === at.dim && Math.hypot(m.x - at.x, m.y - at.y, m.z - at.z) <= range);

@@ -27,10 +27,22 @@
   "machines:computer": {
     "sound": "metal"
   },
+  "machines:item_pipe": {
+    "sound": "metal"
+  },
+  "machines:it_chest": {
+    "sound": "metal"
+  },
+  "machines:modem": {
+    "sound": "metal"
+  },
   "machines:desk": {
     "sound": "wood"
   },
   "machines:chair": {
+    "sound": "wood"
+  },
+  "machines:windmill": {
     "sound": "wood"
   }
 }

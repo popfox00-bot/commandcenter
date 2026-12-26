@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "machines:it_storage",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/it_chest_side"
+      },
+      "geometry": {
+        "default": "geometry.machines.nothing"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

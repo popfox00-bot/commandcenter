@@ -82,7 +82,7 @@ world.structureManager = {
 };
 /** A creature or object that isn't a player (a backpack set down): dynamic properties, an inventory, removable. */
 export class Thing {
-  constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(/backpack/.test(typeId) ? 54 : 27); }
+  constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(/backpack|double/.test(typeId) ? 54 : 27); }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { this.dp.set(k, v); }
   getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : n === 'minecraft:rideable' && /seat/.test(this.typeId) ? this.rideable : undefined; }
   remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }
@@ -104,6 +104,7 @@ export class Container {
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export class ItemStack {
   constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this.lore = []; this.dp = new Map(); this.ench = []; this.dur = { damage: 0, maxDurability: 500 }; }
+  clone() { const c = new ItemStack(this.typeId, this.amount); c.nameTag = this.nameTag; c.lore = [...this.lore]; c.dp = new Map(this.dp); c.ench = [...this.ench]; c.dur = { ...this.dur }; return c; }
   getComponent(name) {
     if (name === 'minecraft:durability') return this.dur;
     if (name === 'minecraft:dyeable') { const it = this; return this.typeId.startsWith('minecraft:leather_') ? { get color() { return it.color; }, set color(c) { it.color = c; } } : undefined; }

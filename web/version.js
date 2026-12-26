@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.95', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Machines 1.5.0: item pipes that also go up (powered by a nearby generator), IT Chests with serial numbers and Network Storage on the computer and phone, the Modem for WiFi, and the Windmill.' },
   { v: '4.94', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: a new Minimap pack: a map in the upper left, a full map of where you\'ve been, places of your own (an atlas) and satnav-style navigation; with the other packs it also shows their places (hero lairs, gravestones, waystones, photos, tycoon houses).' },
   { v: '4.93', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Vanilla Plus 1.7.0 shows backpacks and the ender pouch as a grid of item tiles, four across, instead of a long list.' },
   { v: '4.92', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: every pack gives a guide book the first time you get one of its items, and /instructions <pack> gives one any time. Vanilla Plus 1.6.0: a gravestone keeps your things and all your experience where you fell.' },

@@ -10,11 +10,11 @@ import { NS, id, BIG_TOOLS, WAND, MAGNET, LENS, REPELLENT, HOOK, CHARGE, PLANTER
 const ROOT = new URL('../web/apps/minecraft/addons/vanilla-plus/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'entities', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
-for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
+for (const d of ['textures', 'entity', 'models', 'texts', 'ui']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 6, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 7, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['1.6.0', 'gravestones: your things and all your experience kept where you fell (in place of the death chest); a guide book for the pack, and /instructions VanillaPlus'], ['1.5.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.5.0', 'the magnet ring switches on and off; the ring and lens work only while you carry them; item icons in backpacks and the ender pouch; the experience bank closes after a choice; plain spawners from the Creative inventory; 10-second borders for the chunk loader and repellent lantern; the feeder reaches 5 blocks'], ['1.4.0', 'the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch'], ['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const HISTORY = [['1.7.0', 'backpacks and the ender pouch shown as a grid of item tiles, four across, instead of a long list'], ['1.6.0', 'gravestones: your things and all your experience kept where you fell (in place of the death chest); a guide book for the pack, and /instructions VanillaPlus'], ['1.5.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.5.0', 'the magnet ring switches on and off; the ring and lens work only while you carry them; item icons in backpacks and the ender pouch; the experience bank closes after a choice; plain spawners from the Creative inventory; 10-second borders for the chunk loader and repellent lantern; the feeder reaches 5 blocks'], ['1.4.0', 'the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch'], ['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -199,6 +199,38 @@ block(SPRINKLER, 'Sprinkler', { '*': 'sprinkler' }, { seconds: 2, resist: 6, map
 block(GOLDEN_SPRINKLER, 'Golden Sprinkler', { '*': 'golden_sprinkler' }, { seconds: 2, resist: 6, map: '#d8b040' });
 block(TRASH, 'Trash Can', { '*': 'trash_side', up: 'trash_top', down: 'trash_top' }, { seconds: 2, resist: 6, map: '#7a7f86' });
 block(FEEDER, 'Animal Feeder', { '*': 'feeder_side', up: 'feeder_top', down: 'feeder_side' }, { seconds: 1.5, tag: 'minecraft:is_axe_item_destructible', map: '#a07a40' });
+// The grid menus: menus whose title starts with the grid marker (the backpacks, the ender pouch) draw their buttons
+// as rounded tiles, four across: the item's icon and its name and count. Every other menu is left as the game draws it.
+{
+  const GRID = '§g§r§g§r';
+  const hasMarker = `(not ((#title_text - '${GRID}') = #title_text))`;
+  const tileFace = (tex) => ({ type: 'panel', size: ['100%', '100%'], controls: [
+    { bg: { type: 'image', texture: tex, nineslice_size: 4, size: ['100%', '100%'], layer: 1 } },
+    { icon: { type: 'image', size: [24, 24], offset: [0, 6], anchor_from: 'top_middle', anchor_to: 'top_middle', layer: 3, bindings: [
+      { binding_name: '#form_button_texture', binding_name_override: '#texture', binding_type: 'collection', binding_collection_name: 'form_buttons' },
+      { binding_name: '#form_button_texture_file_system', binding_name_override: '#texture_file_system', binding_type: 'collection', binding_collection_name: 'form_buttons' },
+      { binding_type: 'view', source_property_name: "(not ((#texture = '') or (#texture = 'loading')))", target_property_name: '#visible' } ] } },
+    { label: { type: 'label', size: ['100% - 4px', 'default'], anchor_from: 'bottom_middle', anchor_to: 'bottom_middle', offset: [0, -3], text_alignment: 'center', font_scale_factor: 0.72, layer: 3, color: [1, 1, 1], text: '#form_button_text',
+      bindings: [{ binding_name: '#form_button_text', binding_type: 'collection', binding_collection_name: 'form_buttons' }] } },
+  ] });
+  json(join(RP, 'ui', 'server_form.json'), {
+    namespace: 'server_form',
+    long_form_scrolling_content: { modifications: [{ array_name: 'controls', operation: 'insert_back', value: [{ 'cc_grid@server_form.cc_grid': {} }] }] },
+    long_form_dynamic_buttons_panel: { modifications: [{ array_name: 'bindings', operation: 'insert_back', value: [{ binding_name: '#title_text' }, { binding_type: 'view', source_property_name: `((#title_text - '${GRID}') = #title_text)`, target_property_name: '#visible' }] }] },
+    cc_grid: { type: 'grid', size: ['100% - 4px', 'default'], offset: [2, 0], anchor_from: 'top_middle', anchor_to: 'top_middle', grid_rescaling_type: 'horizontal', grid_item_template: 'server_form.cc_grid_tile', collection_name: 'form_buttons', maximum_grid_items: 64,
+      bindings: [{ binding_name: '#form_button_length', binding_name_override: '#maximum_grid_items' }, { binding_name: '#title_text' }, { binding_type: 'view', source_property_name: hasMarker, target_property_name: '#visible' }] },
+    cc_grid_tile: { type: 'panel', size: [54, 60], controls: [{ 'tile@common.button': {
+      size: [50, 56], $pressed_button_name: 'button.form_button_click',
+      bindings: [{ binding_type: 'collection_details', binding_collection_name: 'form_buttons' }, { binding_name: '#form_button_text', binding_type: 'collection', binding_collection_name: 'form_buttons' }, { binding_type: 'view', source_property_name: "(not (#form_button_text = ''))", target_property_name: '#visible' }],
+      controls: [{ default: tileFace('textures/ui/cc_tile') }, { hover: tileFace('textures/ui/cc_tile_hover') }, { pressed: tileFace('textures/ui/cc_tile_pressed') }],
+    } }] },
+  });
+  // The tiles: rounded squares (corners cut two pixels), dark glass with a lighter rim; lighter when hovered.
+  const tile = (fill, rim) => { const c = ART.canvas(16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const cx = Math.min(x, 15 - x); const cy = Math.min(y, 15 - y); if (cx + cy < 2) continue; c.set(x, y, cx === 0 || cy === 0 || cx + cy === 2 ? rim : fill); } return c; };
+  write('textures/ui/cc_tile.png', tile([40, 42, 48, 220], [120, 124, 134, 255]));
+  write('textures/ui/cc_tile_hover.png', tile([70, 74, 84, 230], [200, 204, 214, 255]));
+  write('textures/ui/cc_tile_pressed.png', tile([24, 26, 30, 235], [90, 94, 104, 255]));
+}
 // The gravestone's shape: a headstone on a low base (one model, a cube each).
 json(join(BP, 'blocks', 'gravestone.json'), { format_version: '1.26.50', 'minecraft:block': {
   description: { identifier: GRAVE, menu_category: { category: 'none' } },

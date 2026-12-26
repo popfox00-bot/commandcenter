@@ -3283,7 +3283,9 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   through one finish: outlines a deep shade of the colour they outline (never black), lit on the top and left. The
   off-style icons are redrawn in vanilla forms (faceted gems for the Infinity Stones, the diagonal ingot, parchment
   maps, a shaded house, an angled banknote, a bevelled handset). Held by `test/item-art.test.js`.
-- **Tycoon** (pack 1.0.1, no experiments; `web/apps/minecraft/addons/tycoon/`, `node scripts/build-tycoon.mjs`): the
+- **Tycoon** (pack 1.1.0; 1.1.0 adds Combo Streak, Double Break, Golden Touch with the Golden Money Block, Gem Finder,
+  Experience and Bank Interest, and the Rebirth Shop: `PERKS` bought with Rebirth Tokens, kept through rebirths, incl.
+  Idle Earnings paid on return; no experiments; `web/apps/minecraft/addons/tycoon/`, `node scripts/build-tycoon.mjs`): the
   Money Block pays (`breakPay`) and grows back; the Upgrade Station (`UPGRADES`, `priceOf`), Cash Generators
   (`genPerSecond`), the Auto Miner, a daily bonus and rebirths (`multiplier`); the Shop Terminal and $100 bills; money
   per player in a dynamic property and on a scoreboard sidebar; the Tycoon Starter places the starter house

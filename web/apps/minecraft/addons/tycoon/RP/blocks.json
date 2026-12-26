@@ -3,6 +3,9 @@
   "tycoon:money_block": {
     "sound": "wood"
   },
+  "tycoon:golden_money_block": {
+    "sound": "metal"
+  },
   "tycoon:upgrade_station": {
     "sound": "metal"
   },

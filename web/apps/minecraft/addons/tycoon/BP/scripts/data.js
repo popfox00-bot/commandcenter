@@ -2,6 +2,7 @@
 export const NS = 'tycoon';
 export const id = (s) => `${NS}:${s}`;
 export const MONEY_BLOCK = id('money_block'); export const UPGRADE = id('upgrade_station'); export const SHOP = id('shop_terminal'); export const GENERATOR = id('cash_generator');
+export const GOLDEN_BLOCK = id('golden_money_block'); export const GOLDEN_PAY = 50;
 export const MINER = id('money_miner'); export const STARTER = id('tycoon_starter'); export const BILL = id('hundred_dollar_bill');
 export const BILL_VALUE = 100;
 /** The upgrades: [key, name, what it does, most levels, first price, how much dearer each level]. */
@@ -11,6 +12,24 @@ export const UPGRADES = [
   ['luck', 'Lucky Strike', '+2% chance a break pays ten times over', 20, 100, 1.6],
   ['auto', 'Auto Miner', 'Earns a break\'s worth every second, per level', 25, 300, 1.55],
   ['gen', 'Generator Boost', 'Cash Generators earn 50% more, per level', 20, 500, 1.6],
+  ['combo', 'Combo Streak', 'Quick breaks build a streak: +5% a break, up to 10 a level', 10, 750, 1.65],
+  ['double', 'Double Break', '+3% chance a break counts twice, per level', 15, 1200, 1.6],
+  ['golden', 'Golden Touch', '+0.5% chance the block turns golden: its next break pays fifty times over', 10, 2500, 1.75],
+  ['gems', 'Gem Finder', '+1% chance a break also finds a diamond or emerald, per level', 10, 4000, 1.7],
+  ['xp', 'Experience', 'Each break gives a little experience, more per level', 10, 1500, 1.55],
+  ['interest', 'Bank Interest', 'Your money grows 0.1% a minute per level (up to $50K a minute)', 10, 20000, 1.9],
+];
+/** The Rebirth Shop: perks kept through every rebirth, bought with Rebirth Tokens: [key, name, what, most, first price, dearer by]. */
+export const PERKS = [
+  ['income', 'Golden Hands', '+25% on everything you earn, per level', 20, 1, 1.4],
+  ['start', 'Head Start', 'Start each rebirth with money: $1K, then ten times more each level', 5, 2, 2],
+  ['keep', 'Keep Upgrades', 'Keep this many levels of each upgrade when you rebirth', 10, 3, 1.6],
+  ['lucky', 'Lucky Charm', '+5% lucky strike chance, per level', 5, 2, 1.7],
+  ['jackpot', 'Jackpot', 'Lucky strikes pay 5× more, per level (10× to 35×)', 5, 3, 1.8],
+  ['cheapgen', 'Generator Discount', 'Cash Generators cost 10% less, per level', 5, 2, 1.6],
+  ['cheaprebirth', 'Quick Rebirth', 'Rebirths cost 10% less, per level', 5, 4, 1.8],
+  ['idle', 'Idle Earnings', 'Earn 10% of your per-second income while you\'re away, per level (up to 8 hours)', 5, 2, 1.7],
+  ['autoplus', 'Overclocked Auto Miner', 'The Auto Miner works twice as fast, per level', 5, 3, 1.8],
 ];
 /** The shop: [name, item, price, how many] (a Cash Generator's price rises with each one you own). */
 export const SHOP_ITEMS = [
@@ -21,4 +40,6 @@ export const SHOP_ITEMS = [
 ];
 /** Milestones of money earned in all: each announced, with a reward. */
 export const MILESTONES = [100, 1000, 10000, 100000, 1000000, 10000000, 100000000];
+/** Rebirth Tokens for a rebirth: as many as rebirths reached (the first 1, the second 2…). */
+export const tokensFor = (rebirths) => rebirths;
 export const REBIRTH_BASE = 100000; export const DAILY_BASE = 250; export const GEN_RATE = 2;

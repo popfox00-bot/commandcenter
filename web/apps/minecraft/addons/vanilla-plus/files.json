@@ -1,7 +1,7 @@
 {
   "name": "Vanilla Plus",
   "file": "Vanilla-Plus.mcaddon",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "minGame": "1.26.50",
   "items": [
     "vplus:iron_hammer",
@@ -196,6 +196,10 @@
     "RP/textures/items/seed_planter.png",
     "RP/textures/items/sickle.png",
     "RP/textures/items/spawner_pickaxe.png",
-    "RP/textures/terrain_texture.json"
+    "RP/textures/terrain_texture.json",
+    "RP/textures/ui/cc_tile.png",
+    "RP/textures/ui/cc_tile_hover.png",
+    "RP/textures/ui/cc_tile_pressed.png",
+    "RP/ui/server_form.json"
   ]
 }

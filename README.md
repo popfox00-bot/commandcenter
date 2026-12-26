@@ -3308,7 +3308,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   and in Survival the blocks still standing returned); Blueprint papers carrying a design (an item dynamic property);
   and a library of ready-made designs (`LIBRARY`, made with `createEmpty` the first time). Tested in
   `test/structures-pack.test.js` against the stand-in API.
-- **Vanilla Plus** (pack 1.6.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.7.0; 1.7.0 draws the backpack and pouch menus as a 4-column grid of rounded item tiles: `RP/ui/server_form.json` restyles only menus whose title starts with the `GRID` marker; no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,

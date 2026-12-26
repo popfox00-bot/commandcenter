@@ -308,13 +308,15 @@ function iconOf(typeId) {
   if (ns === NS) return `textures/items/${n}`;
   return undefined;
 }
+/** Menus drawn as a grid of tiles, four across (see the pack's ui/server_form.json): their title starts with this. */
+export const GRID = '§g§r§g§r';
 function bagMenu(p) {
   const o = open.get(p.id); if (!o) return;
   const c = contOf(o); const slots = [];
   for (let i = 0; i < o.size; i++) if (c.getItem(i)) slots.push(i);
-  const form = new ActionFormData().title(`${o.label ?? (o.size > 27 ? 'Large Backpack' : 'Backpack')} (${slots.length}/${o.size})`).body(slots.length ? 'Tap an item to take it out.' : 'Empty: put things in.');
-  form.button('§2Put in…');
-  for (const i of slots) { const it = c.getItem(i); let ench = false; try { ench = (it.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []).length > 0; } catch { /* none */ } form.button(`${itemName(it.typeId, it.nameTag)}${ench ? ' §d✦' : ''}\n§8×${it.amount}`, iconOf(it.typeId)); }
+  const form = new ActionFormData().title(`${GRID}${o.label ?? (o.size > 27 ? 'Large Backpack' : 'Backpack')} (${slots.length}/${o.size})`).body(slots.length ? 'Tap an item to take it out.' : 'Empty: put things in.');
+  form.button('§2Put in…', ICONS.chest);
+  for (const i of slots) { const it = c.getItem(i); let ench = false; try { ench = (it.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []).length > 0; } catch { /* none */ } form.button(`${itemName(it.typeId, it.nameTag)}${ench ? ' §d✦' : ''}\n§7×${it.amount}`, iconOf(it.typeId)); }
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) { saveBag(p); return; }
     if (r.selection === 0) { putMenu(p); return; }
@@ -327,9 +329,9 @@ function putMenu(p) {
   const o = open.get(p.id); if (!o) return;
   const mine = inv(p); const bag = contOf(o); const slots = [];
   for (let i = 0; mine && i < mine.size; i++) { const it = mine.getItem(i); if (it && !isBag(it.typeId)) slots.push(i); }
-  const form = new ActionFormData().title('Put in…').body('Tap an item to put it in.');
-  form.button('§2Everything (not your hotbar)'); form.button('§7Back');
-  for (const i of slots) { const it = mine.getItem(i); form.button(`${itemName(it.typeId, it.nameTag)}\n§8×${it.amount}${i < 9 ? ' · hotbar' : ''}`, iconOf(it.typeId)); }
+  const form = new ActionFormData().title(`${GRID}Put in…`).body('Tap an item to put it in.');
+  form.button('§2Everything\n§7(not hotbar)', ICONS.hopper); form.button('§7Back', ICONS.barrier ?? ICONS.arrow);
+  for (const i of slots) { const it = mine.getItem(i); form.button(`${itemName(it.typeId, it.nameTag)}\n§7×${it.amount}${i < 9 ? ' · bar' : ''}`, iconOf(it.typeId)); }
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) { saveBag(p); return; }
     if (r.selection === 0) { let full = false; for (const i of slots) if (i >= 9 && moveInto(mine, i, bag, o.size) > 0) full = true; if (full) say(p, '§7The backpack is full'); }

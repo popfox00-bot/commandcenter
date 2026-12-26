@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.6\.0$/); assert.match(bp.header.description, /Changes: 1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.7\.0$/); assert.match(bp.header.description, /Changes: 1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -158,7 +158,7 @@ test('backpack: used from your hand it opens a menu; put things in, close it, an
   world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
   let menu = forms.at(-1); assert.match(menu.t, /Backpack \(0\/27\)/); assert.equal(menu.buttons[0], '§2Put in…');
   menu.answer = 0; await wait(30); // "Put in…"
-  const put = forms.at(-1); assert.match(put.buttons[0], /Everything \(not your hotbar\)/); assert.ok(put.buttons.some((b) => /Bread[\s\S]*hotbar/.test(b)));
+  const put = forms.at(-1); assert.match(put.buttons[0], /Everything\n§7\(not hotbar\)/); assert.ok(put.buttons.some((b) => /Bread[\s\S]*bar/.test(b)));
   put.answer = 0; await wait(30); // everything but the hotbar
   menu = forms.at(-1); assert.match(menu.t, /\(2\/27\)/); assert.ok(menu.buttons.some((b) => b.startsWith('Edge'))); assert.equal(p.inv[12], undefined); assert.ok(p.inv[2] && p.inv[0], 'the hotbar stays');
   menu.answer = null; await wait(30); // closed: saved
@@ -411,4 +411,16 @@ test('1.5.0: the repellent lantern\'s area lit up for 10 seconds when placed; th
   p.mode = 'Creative'; const cage = new ItemStack(CAPTURED_SPAWNER); p.hand = cage;
   world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 2, y: 63, z: 2 }), blockFace: 'Up', itemStack: cage, isFirstEvent: true, cancel: false });
   assert.equal(dim.typeAt(2, 64, 2), 'minecraft:mob_spawner'); assert.match(p.bar.at(-1), /plain spawner/); assert.equal(p.hand, cage);
+});
+
+// ---------- 1.7.0: backpacks as a grid ----------
+test('1.7.0: backpack and ender pouch menus are drawn as a grid of tiles, four across (their title carries the grid marker; the pack\'s form screen draws such menus as tiles, every other menu as the game does)', async () => {
+  const ui = read('RP/ui/server_form.json'); assert.equal(ui.namespace, 'server_form');
+  assert.equal(ui.cc_grid.type, 'grid'); assert.equal(ui.cc_grid.grid_rescaling_type, 'horizontal'); assert.equal(ui.cc_grid.collection_name, 'form_buttons');
+  assert.ok(ui.cc_grid_tile.size[0] * 4 <= 221, 'four across the menu'); assert.equal(ui.cc_grid_tile.controls[0]['tile@common.button'].$pressed_button_name, 'button.form_button_click');
+  const marker = ui.cc_grid.bindings.at(-1).source_property_name; assert.match(marker, /#title_text - '§g§r§g§r'/);
+  assert.match(ui.long_form_dynamic_buttons_panel.modifications[0].value[1].source_property_name, /= #title_text\)$/, 'the list hides when the marker is there');
+  for (const t of ['cc_tile', 'cc_tile_hover', 'cc_tile_pressed']) assert.ok(existsSync(join(ROOT, `RP/textures/ui/${t}.png`)));
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack(POUCH); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
+  const m = forms.at(-1); assert.ok(m.t.startsWith('§g§r§g§r'), 'a grid menu'); assert.equal(m.icons[0], 'textures/blocks/chest_side'); m.answer = null; await wait(30);
 });

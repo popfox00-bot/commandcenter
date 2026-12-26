@@ -1,5 +1,5 @@
 // Tycoon's sums: plain values in and out, so they're tested in Node.
-import { UPGRADES, PERKS, REBIRTH_BASE, GEN_RATE, DAILY_BASE, MILESTONES, GOLDEN_PAY } from './data.js';
+import { FLOOR_BONUS, FLOOR_PRICES, ORES, DROPPERS, UPGRADES, PERKS, REBIRTH_BASE, GEN_RATE, DAILY_BASE, MILESTONES, GOLDEN_PAY } from './data.js';
 
 export const upgrade = (key) => UPGRADES.find((u) => u[0] === key);
 export const perk = (key) => PERKS.find((u) => u[0] === key);
@@ -8,7 +8,8 @@ export function priceOf(key, level) { const [, , , max, base, growth] = upgrade(
 /** A perk's next level, in Rebirth Tokens (null at the top). */
 export function perkPrice(key, level) { const [, , , max, base, growth] = perk(key); return level >= max ? null : Math.ceil(base * growth ** level); }
 /** Rebirths multiply everything (×2 after one, ×3 after two…), and Golden Hands adds 25% a level on top. */
-export const multiplier = (rebirths, pk = {}) => (1 + rebirths) * (1 + 0.25 * (pk.income ?? 0));
+/** All income's multiplier: rebirths, the Income perk, and the house's floors (kept in the perks, as they outlast rebirths). */
+export const multiplier = (rebirths, pk = {}) => (1 + rebirths) * (1 + 0.25 * (pk.income ?? 0)) * (1 + FLOOR_BONUS * (pk.floors ?? 0));
 export const perBreak = (lv, rebirths, pk = {}) => (1 + (lv.value ?? 0)) * multiplier(rebirths, pk);
 export const luckChance = (lv, pk = {}) => Math.min(0.6, 0.02 * (lv.luck ?? 0) + 0.05 * (pk.lucky ?? 0));
 export const luckPays = (pk = {}) => 10 + 5 * (pk.jackpot ?? 0);
@@ -50,3 +51,12 @@ export function money(n) {
   for (const [d, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) if (Math.abs(v) >= d) return `$${(v / d).toFixed(v / d < 100 ? 1 : 0).replace(/\.0$/, '')}${s}`;
   return `$${v}`;
 }
+
+// ---------- 1.2.0 ----------
+/** The price of the next floor (floors: how many the house has beyond the first), or null at the most. */
+export const floorPrice = (floors) => FLOOR_PRICES[floors] ?? null;
+export const ore = (item) => ORES.find((o) => o[0] === item);
+export const dropper = (block) => DROPPERS.find((d) => d[0] === block);
+/** An ore's worth when collected. */
+export const oreWorth = (item, rebirths, pk = {}) => Math.round((ore(item)?.[2] ?? 0) * multiplier(rebirths, pk));
+export const STEP = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };

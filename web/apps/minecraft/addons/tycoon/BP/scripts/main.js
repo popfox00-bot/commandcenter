@@ -2,10 +2,10 @@
 // Upgrade Station (pickaxe speed, cash per break, lucky strikes, an auto miner, generator boost, a daily bonus,
 // rebirths that multiply everything) and the Shop Terminal (Cash Generators that earn while you play, gear, $100 bills).
 // The Tycoon Starter, used on the ground, builds the house that starts the game. Everyone's money is on the sidebar.
-import { world, system, ItemStack, EquipmentSlot, DisplaySlotId } from '@minecraft/server';
+import { world, system, ItemStack, EquipmentSlot, DisplaySlotId, BlockPermutation } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor } from './data.js';
-import { priceOf, perkPrice, breakPay, autoPerSecond, genPerSecond, generatorPrice, rebirthCost, dailyBonus, speedOf, passed, money, multiplier, perBreak, luckChance, luckPays, interest, xpPerBreak, headStart, keptLevels, idleEarnings } from './logic.js';
+import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, LINE_ITEMS, FLOOR_HEIGHT, ORE_CAP } from './data.js';
+import { priceOf, perkPrice, breakPay, autoPerSecond, genPerSecond, generatorPrice, rebirthCost, dailyBonus, speedOf, passed, money, multiplier, perBreak, luckChance, luckPays, interest, xpPerBreak, headStart, keptLevels, idleEarnings, floorPrice, ore, dropper, oreWorth, STEP } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
@@ -146,6 +146,11 @@ function shopMenu(p) {
   const s = stateOf(p); const owned = gensOwned(p.name);
   const f = new ActionFormData().title('Shop Terminal').body(`§lMoney: §a${money(s.money)}`);
   const acts = [];
+  const fl = s.perks?.floors ?? 0; const fp = floorPrice(fl);
+  f.button(fp == null ? '§8The house has every floor' : `§6Build floor ${fl + 2}\n§8${money(fp)} · +25% all income, more room`); acts.push(() => buyFloor(p));
+  for (const [block, name, , price] of DROPPERS) { f.button(`${name}\n§8${money(price)}`); acts.push(() => buy(p, block, price, 1, name)); }
+  for (const [name, item, price, n] of LINE_ITEMS) { f.button(`${name}\n§8${money(price)}`); acts.push(() => buy(p, item, price, n, name)); }
+  const ores = oresHeld(p); if (ores.worth > 0) { f.button(`§2Sell your ores\n§8${money(ores.worth)}`); acts.push(() => sellOres(p)); }
   for (const [name, item, price, n] of SHOP_ITEMS) { const cost = item === GENERATOR ? generatorPrice(owned, s.perks) : price; f.button(`${name}\n§8${money(cost)}`); acts.push(() => buy(p, item, cost, n, name)); }
   f.button(`§2Withdraw a $${BILL_VALUE} bill`); acts.push(() => { const st = stateOf(p); if (spend(p, st, BILL_VALUE)) { save(p, st); give(p, new ItemStack(BILL)); say(p, '§7A bill: use it to put it back, or give it away'); } });
   f.show(p).then((r) => { if (!r.canceled && r.selection != null) acts[r.selection](); }).catch(() => {});
@@ -189,3 +194,90 @@ world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
   const away = Math.max(0, (Date.now() - s.seen) / 1000); const got = idleEarnings(away, perSecondOf(p, s), s.perks);
   if (got > 0) { earn(p, got, s); try { p.sendMessage(`§a[Tycoon] While you were away (${Math.round(away / 60)} min) you earned ${money(got)}.`); } catch { /* gone */ } }
 });
+
+// ---------- 1.2.0: floors on the house ----------
+const ladder = (() => { try { return BlockPermutation.resolve('minecraft:ladder', { facing_direction: 5 }); } catch { return undefined; } })();
+/** A floor on top of the house (the next of four): a ladder up to it from the one below, an Iron Dropper's line ready. */
+export function buyFloor(p) {
+  const s = stateOf(p); const h = s.house; if (!h) { say(p, '§cBuild your house first (the Tycoon Starter)'); return false; }
+  const fl = s.perks?.floors ?? 0; const price = floorPrice(fl); if (price == null) { say(p, '§7The house has every floor'); return false; }
+  if (!spend(p, s, price)) return false;
+  const dim = world.getDimension(h.dim); const o = { x: h.x - 7, y: h.y - 1 + FLOOR_HEIGHT * (fl + 1), z: h.z - 7 };
+  try { world.structureManager.place(`${NS}:floor`, dim, o); } catch { s.money += price; save(p, s); say(p, '§cCouldn\'t build here (is it loaded?)'); return false; }
+  // (The ladder up through the floor below, at its corner.)
+  for (let y = 1; y < FLOOR_HEIGHT; y++) { try { const b = dim.getBlock({ x: o.x + 1, y: o.y - FLOOR_HEIGHT + y, z: o.z + 1 }); if (ladder) b?.setPermutation(ladder); } catch { /* unloaded */ } }
+  s.perks = { ...s.perks, floors: fl + 1 }; save(p, s);
+  // (Its ready line: an Iron Dropper, conveyors, a Cash Collector, all the player's.)
+  const all = lineParts(); all[keyOf(dim, { x: o.x + 3, y: o.y + 1, z: o.z + 11 })] = { owner: p.name, block: DROPPERS[0][0] }; all[keyOf(dim, { x: o.x + 11, y: o.y + 1, z: o.z + 11 })] = { owner: p.name, block: COLLECTOR }; setLineParts(all);
+  sound(p, 'random.levelup'); say(p, `§6Floor ${fl + 2} built! §7All income ×${multiplier(s.rebirths, s.perks)} · climb the ladder in the corner`); tellHouse(p); return true;
+}
+
+// ---------- 1.2.0: droppers drop ores onto conveyors; upgraders raise them; the Cash Collector sells them ----------
+const LINE = K('line'); // key → { owner, block } (droppers and collectors)
+const lineParts = () => { try { return JSON.parse(world.getDynamicProperty(LINE) ?? '{}'); } catch { return {}; } };
+const setLineParts = (v) => { try { world.setDynamicProperty(LINE, JSON.stringify(v)); } catch { /* full */ } };
+const parse = (k) => { const i = k.lastIndexOf(':'); const [x, y, z] = k.slice(i + 1).split(',').map(Number); return { dim: k.slice(0, i), at: { x, y, z } }; };
+world.afterEvents.playerPlaceBlock.subscribe(({ player: p, block }) => {
+  if (!dropper(block.typeId) && block.typeId !== COLLECTOR) return;
+  const all = lineParts(); all[keyOf(block.dimension, block.location)] = { owner: p.name, block: block.typeId }; setLineParts(all);
+  say(p, dropper(block.typeId) ? '§aDropper placed: it drops ore in front of it; lead conveyors from there to a Cash Collector' : '§aCash Collector placed: ores reaching it are sold for you');
+});
+world.afterEvents.playerBreakBlock.subscribe(({ block }) => { const all = lineParts(); const k = keyOf(block.dimension, block.location); if (all[k]) { delete all[k]; setLineParts(all); } });
+const facing = (b) => { try { return b.permutation.getState('minecraft:cardinal_direction') ?? 'north'; } catch { return 'north'; } };
+const blockAt = (dim, x, y, z) => { try { return dim.getBlock({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) }); } catch { return undefined; } };
+const upgraded = new Map(); // ore entity id → the upgraders it's been through
+const owners = new Map(); // ore entity id → whose it is
+/** Every dropper drops its ore onto the block in front of it. */
+export function dropAll() {
+  for (const [k, v] of Object.entries(lineParts())) {
+    const d = dropper(v.block); if (!d) continue; const { dim: dimId, at } = parse(k); const dim = world.getDimension(dimId); const b = blockAt(dim, at.x, at.y, at.z); if (b?.typeId !== v.block) continue;
+    let near = []; try { near = dim.getEntities({ type: 'minecraft:item', location: { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, maxDistance: 32 }); } catch { near = []; }
+    if (near.filter((e) => ore(itemOf(e)?.typeId)).length >= ORE_CAP) continue;
+    const [dx, dz] = STEP[facing(b)] ?? [0, -1];
+    try { const e = dim.spawnItem(new ItemStack(d[2], 1), { x: at.x + dx + 0.5, y: at.y + 0.4, z: at.z + dz + 0.5 }); owners.set(e.id, v.owner); try { e.clearVelocity(); } catch { /* fine */ } } catch { /* unloaded */ }
+  }
+}
+const itemOf = (e) => { try { return e.getComponent('minecraft:item')?.itemStack; } catch { return undefined; } };
+/** Every ore near a dropper or collector: on a conveyor, carried along; over an upgrader, raised (once each); on a Cash Collector, sold. */
+export function moveOres(step = 0.25) {
+  const seen = new Set(); const parts = lineParts();
+  for (const k of Object.keys(parts)) {
+    const { dim: dimId, at } = parse(k); const dim = world.getDimension(dimId); let near = [];
+    try { near = dim.getEntities({ type: 'minecraft:item', location: { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, maxDistance: 32 }); } catch { near = []; }
+    for (const e of near) {
+      if (seen.has(e.id)) continue; seen.add(e.id); const it = itemOf(e); const o = ore(it?.typeId); if (!o) continue;
+      const l = e.location; let b = blockAt(dim, l.x, l.y + 0.01, l.z); if (!b || b.typeId === 'minecraft:air') b = blockAt(dim, l.x, l.y - 0.5, l.z);
+      const t = b?.typeId;
+      if (t === COLLECTOR) {
+        const ck = keyOf(dim, b.location); const owner = parts[ck]?.owner ?? owners.get(e.id); const p = world.getAllPlayers().find((q) => q.name === owner);
+        try { e.remove(); } catch { /* gone */ } upgraded.delete(e.id); owners.delete(e.id);
+        if (p) { const s = stateOf(p); const w = oreWorth(o[0], s.rebirths, s.perks) * it.amount; earn(p, w, s); say(p, `§a+${money(w)} §7${o[1]} sold · ${money(s.money)}`); }
+        try { dim.spawnParticle('minecraft:villager_happy', { x: b.location.x + 0.5, y: b.location.y + 1.1, z: b.location.z + 0.5 }); } catch { /* unloaded */ }
+        continue;
+      }
+      if (t !== CONVEYOR && t !== UPGRADER) continue;
+      let ent = e;
+      if (t === UPGRADER && o[3]) {
+        const uk = keyOf(dim, b.location); const done = upgraded.get(e.id) ?? [];
+        if (!done.includes(uk)) {
+          try { const n = dim.spawnItem(new ItemStack(o[3], it.amount), l); upgraded.set(n.id, [...done, uk]); owners.set(n.id, owners.get(e.id)); e.remove(); upgraded.delete(e.id); owners.delete(e.id); ent = n; seen.add(n.id); } catch { /* unloaded */ }
+          try { dim.spawnParticle('minecraft:totem_particle', { x: b.location.x + 0.5, y: b.location.y + 0.6, z: b.location.z + 0.5 }); } catch { /* unloaded */ }
+        }
+      }
+      const [dx, dz] = STEP[facing(b)] ?? [0, -1]; const cx = b.location.x + 0.5; const cz = b.location.z + 0.5;
+      // (Along the belt, and drawn to its middle across it.)
+      const nx = dx ? l.x + dx * step : l.x + (cx - l.x) * 0.5; const nz = dz ? l.z + dz * step : l.z + (cz - l.z) * 0.5;
+      try { ent.teleport({ x: nx, y: b.location.y + 0.3, z: nz }); ent.clearVelocity(); } catch { /* gone */ }
+    }
+  }
+}
+system.runInterval(() => dropAll(), 40);
+system.runInterval(() => moveOres(), 2);
+/** The ores a player carries (picked up off a line), and what they'd sell for. */
+export function oresHeld(p) { const c = inv(p); const s = stateOf(p); let worth = 0; for (let i = 0; c && i < c.size; i++) { const it = c.getItem(i); if (ore(it?.typeId)) worth += oreWorth(it.typeId, s.rebirths, s.perks) * it.amount; } return { worth }; }
+export function sellOres(p) {
+  const c = inv(p); const s = stateOf(p); let worth = 0;
+  for (let i = 0; c && i < c.size; i++) { const it = c.getItem(i); if (ore(it?.typeId)) { worth += oreWorth(it.typeId, s.rebirths, s.perks) * it.amount; c.setItem(i, undefined); } }
+  if (worth > 0) { earn(p, worth, s); say(p, `§a+${money(worth)} for your ores`); sound(p, 'random.orb'); } return worth;
+}
+void ORES;

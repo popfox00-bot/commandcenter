@@ -10,6 +10,18 @@
     },
     "tycoon_hundred_dollar_bill": {
       "textures": "textures/items/hundred_dollar_bill"
+    },
+    "tycoon_iron_ore_chunk": {
+      "textures": "textures/items/iron_ore_chunk"
+    },
+    "tycoon_gold_ore_chunk": {
+      "textures": "textures/items/gold_ore_chunk"
+    },
+    "tycoon_diamond_ore_chunk": {
+      "textures": "textures/items/diamond_ore_chunk"
+    },
+    "tycoon_emerald_ore_chunk": {
+      "textures": "textures/items/emerald_ore_chunk"
     }
   }
 }

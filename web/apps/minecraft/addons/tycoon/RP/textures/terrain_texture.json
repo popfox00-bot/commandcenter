@@ -24,6 +24,39 @@
     },
     "tycoon_cash_generator": {
       "textures": "textures/blocks/cash_generator"
+    },
+    "tycoon_conveyor_top": {
+      "textures": "textures/blocks/conveyor_top"
+    },
+    "tycoon_conveyor_side": {
+      "textures": "textures/blocks/conveyor_side"
+    },
+    "tycoon_upgrader_top": {
+      "textures": "textures/blocks/upgrader_top"
+    },
+    "tycoon_collector": {
+      "textures": "textures/blocks/collector"
+    },
+    "tycoon_collector_top": {
+      "textures": "textures/blocks/collector_top"
+    },
+    "tycoon_iron_dropper_front": {
+      "textures": "textures/blocks/iron_dropper_front"
+    },
+    "tycoon_iron_dropper_side": {
+      "textures": "textures/blocks/iron_dropper_side"
+    },
+    "tycoon_gold_dropper_front": {
+      "textures": "textures/blocks/gold_dropper_front"
+    },
+    "tycoon_gold_dropper_side": {
+      "textures": "textures/blocks/gold_dropper_side"
+    },
+    "tycoon_diamond_dropper_front": {
+      "textures": "textures/blocks/diamond_dropper_front"
+    },
+    "tycoon_diamond_dropper_side": {
+      "textures": "textures/blocks/diamond_dropper_side"
     }
   }
 }

@@ -14,9 +14,9 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: four blocks (the Money Block drops nothing), the Money Miner, the Starter, the bill, the starter house; stable modules; its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.1\.2$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.2\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
-  assert.deepEqual(info.blocks, [MONEY_BLOCK, 'tycoon:golden_money_block', UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.sort(), [BILL, MINER, STARTER].sort());
+  assert.deepEqual(info.blocks.slice(0, 5), [MONEY_BLOCK, 'tycoon:golden_money_block', UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.filter((i) => !/ore_chunk/.test(i)).sort(), [BILL, MINER, STARTER].sort());
   assert.equal(read('BP/blocks/money_block.json')['minecraft:block'].components['minecraft:loot'], 'loot_tables/empty.json');
   assert.ok(existsSync(join(ROOT, 'BP/structures/tycoon/starter_house.mcstructure')));
   const A = resolve(import.meta.dirname, '../web/apps/minecraft/addons'); const uuids = (a) => ['BP', 'RP'].flatMap((k) => { const m = JSON.parse(readFileSync(join(A, a, k, 'manifest.json'), 'utf8')); return [m.header.uuid, ...m.modules.map((x) => x.uuid)]; });
@@ -115,4 +115,37 @@ test('1.1.0 in play: a golden block pays fifty times and turns back; a rebirth g
   st = T.stateOf(p); st.perks.idle = 1; st.seen = Date.now() - 3600 * 1000; T.save(p, st); const m0 = st.money;
   world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: true }); const per = T.perSecondOf(p);
   assert.ok(Math.abs(T.stateOf(p).money - m0 - Math.floor(3600 * per * 0.1)) <= per * 0.2); assert.match(p.messages.at(-1), /While you were away/);
+});
+
+// ---------- 1.2.0: floors, droppers, conveyors, upgraders, the Cash Collector ----------
+import { CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, FLOOR_PRICES } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
+import { floorPrice, oreWorth, multiplier } from '../web/apps/minecraft/addons/tycoon/BP/scripts/logic.js';
+
+test('1.2.0 sums and files: floors priced up to four, each +25% to all income (and kept through rebirths, in the perks); ores worth more up the chain; belts a quarter block high that turn as placed; the floor structure', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map(floorPrice), [...FLOOR_PRICES, null]); assert.equal(multiplier(0, { floors: 2 }), 1.5); assert.equal(multiplier(1, { floors: 4, income: 1 }), 2 * 1.25 * 2);
+  assert.deepEqual(ORES.map(([o]) => oreWorth(o, 0)), [5, 25, 120, 600]); assert.equal(oreWorth(ORES[1][0], 1, { floors: 1 }), 63);
+  assert.deepEqual(ORES.map((o) => o[3]), [ORES[1][0], ORES[2][0], ORES[3][0], null], 'each upgrades to the next');
+  const belt = read('BP/blocks/conveyor.json')['minecraft:block']; assert.deepEqual(belt.components['minecraft:collision_box'], { origin: [-8, 0, -8], size: [16, 4, 16] });
+  assert.deepEqual(belt.description.traits['minecraft:placement_direction'].enabled_states, ['minecraft:cardinal_direction']); assert.equal(belt.permutations.length, 4);
+  for (const [b] of DROPPERS) assert.ok(existsSync(join(ROOT, `BP/blocks/${b.split(':')[1]}.json`)), b);
+  assert.ok(existsSync(join(ROOT, 'BP/structures/tycoon/floor.mcstructure'))); for (const [o] of ORES) assert.ok(info.items.includes(o), o);
+  for (const b of [CONVEYOR, UPGRADER, COLLECTOR]) assert.ok(info.blocks.includes(b), b);
+});
+
+test('1.2.0 in play: a floor built on the house (paid, its ladder up, its line ready, income up); a dropper drops ore onto conveyors that carry it, an upgrader raises it once, the Cash Collector sells it for its owner; ores picked up sell at the shop', async () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 3 }); world.structureManager.saved.delete(`${NS}:floor`); world.structureManager.createEmpty(`${NS}:floor`, { x: 15, y: 9, z: 15 });
+  let s = T.stateOf(p); s.money = 30000; s.house = { x: 0, y: 64, z: 0, dim: dim.id }; s.perks = {}; s.rebirths = 0; T.save(p, s);
+  assert.equal(T.buyFloor(p), true); s = T.stateOf(p); assert.equal(s.money, 5000); assert.equal(s.perks.floors, 1);
+  assert.deepEqual(world.structureManager.placed.at(-1).at, { x: -7, y: 70, z: -7 }, 'on top of the house');
+  assert.equal(dim.typeAt(-6, 65, -6), 'minecraft:ladder', 'a ladder up from the house'); assert.equal(dim.typeAt(-6, 69, -6), 'minecraft:ladder');
+  assert.equal(T.buyFloor(p), false, 'the next costs more than is left'); assert.equal(T.stateOf(p).perks.floors, 1);
+  // A line: an Iron Dropper facing east, three conveyors, an upgrader, a conveyor, a collector.
+  const put = (x, type, dir) => { dim.setBlock(x, 64, 20, type); if (dir) dim.states.set(`${x},64,20`, { 'minecraft:cardinal_direction': dir }); world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x, y: 64, z: 20 }) }); };
+  put(0, DROPPERS[0][0], 'east'); for (const x of [1, 2, 3]) put(x, CONVEYOR, 'east'); put(4, UPGRADER, 'east'); put(5, CONVEYOR, 'east'); put(6, COLLECTOR);
+  const before = T.stateOf(p).money; T.dropAll(); const drop = dim.drops.find((d) => d.getComponent('minecraft:item').itemStack.typeId === ORES[0][0]); assert.ok(drop, 'iron ore dropped');
+  assert.deepEqual([Math.floor(drop.location.x), Math.floor(drop.location.z)], [1, 20], 'in front of the dropper');
+  for (let i = 0; i < 40 && dim.drops.some((d) => !d.removed); i++) T.moveOres(0.5);
+  const after = T.stateOf(p).money; assert.equal(after - before, Math.round(25 * multiplier(0, { floors: 1 })), 'sold as gold ore (upgraded once), with the floor bonus'); assert.match(p.bar.at(-1), /Gold Ore sold/);
+  // Picked up instead: sold at the shop.
+  p.inv[3] = new ItemStack(ORES[2][0], 2); assert.equal(T.oresHeld(p).worth, 2 * 150); assert.equal(T.sellOres(p), 300); assert.equal(p.inv[3], undefined);
 });

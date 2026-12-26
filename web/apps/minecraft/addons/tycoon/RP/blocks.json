@@ -1,5 +1,23 @@
 {
   "format_version": "1.21.60",
+  "tycoon:conveyor": {
+    "sound": "metal"
+  },
+  "tycoon:ore_upgrader": {
+    "sound": "metal"
+  },
+  "tycoon:cash_collector": {
+    "sound": "metal"
+  },
+  "tycoon:iron_dropper": {
+    "sound": "metal"
+  },
+  "tycoon:gold_dropper": {
+    "sound": "metal"
+  },
+  "tycoon:diamond_dropper": {
+    "sound": "metal"
+  },
   "tycoon:money_block": {
     "sound": "wood"
   },

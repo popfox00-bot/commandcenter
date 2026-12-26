@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tycoon:diamond_ore_chunk",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "tycoon_diamond_ore_chunk",
+      "minecraft:display_name": {
+        "value": "Diamond Ore"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

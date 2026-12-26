@@ -6,14 +6,14 @@ import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
 import { writeStructure } from './enderite-lairs.mjs';
-import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
+import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/tycoon/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'structures', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
-const VERSION = [1, 1, 2]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.1.2', 'tells the Minimap pack (if it\'s there) its places'], ['1.1.1', 'a guide book on first getting one of its items, and /instructions'], ['1.1.0', 'six more upgrades (Combo Streak, Double Break, Golden Touch and the Golden Money Block, Gem Finder, Experience, Bank Interest) and the Rebirth Shop: Rebirth Tokens for perks kept through every rebirth'], ['1.0.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.0.0', 'first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house']];
+const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.2.0', 'floors to build on the house (+25% income each), droppers, conveyors, ore upgraders and the Cash Collector'], ['1.1.2', 'tells the Minimap pack (if it\'s there) its places'], ['1.1.1', 'a guide book on first getting one of its items, and /instructions'], ['1.1.0', 'six more upgrades (Combo Streak, Double Break, Golden Touch and the Golden Money Block, Gem Finder, Experience, Bank Interest) and the Rebirth Shop: Rebirth Tokens for perks kept through every rebirth'], ['1.0.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.0.0', 'first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house']];
 const V = `v${VERSION.join('.')}`; const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, w]) => `${v}: ${w}`).join('; ')}.`;
 const UUID = { bp: '8d2f6a1c-4b7e-4c39-9a5d-1e6f3b8c2a74', bpData: '3a9c5e7b-2d1f-4a68-b4c3-7e9d1f5a3b26', bpScript: 'e5b1d3f7-9a2c-4e6b-8d4f-2c7a9e1b5d38', rp: '6f4a2c8e-1d3b-4f57-a9e2-5b8d3c1f7a49', rpRes: 'b2d8f4a6-7c1e-4b39-9f5d-3a6c8e2b4d1a' };
 const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(o, null, 2)}\n`); };
@@ -62,8 +62,36 @@ block(GOLDEN_BLOCK, 'Golden Money Block', { '*': 'golden_money_block' }, { secon
 block(UPGRADE, 'Upgrade Station', { '*': 'upgrade_station', up: 'upgrade_top', down: 'upgrade_top' }, { light: 6 });
 block(SHOP, 'Shop Terminal', { '*': 'shop_side', north: 'shop_terminal', south: 'shop_terminal' }, { light: 6 });
 block(GENERATOR, 'Cash Generator', { '*': 'cash_generator' }, { light: 9 });
+// ---------- 1.2.0: the ore line ----------
+const belt = R({ h: 220, s: 0.08, l: 0.22 }); const amberR = R({ h: 38, s: 0.9, l: 0.55 }); const purple = R({ h: 285, s: 0.55, l: 0.5 });
+const BELT_ARROW = ['...#...', '..###..', '.##.##.', '##...##'];
+saveBlock('conveyor_top', art((x, y) => { if (x <= 1 || x >= 14) return steel[2 + (y % 4 === 0 ? 1 : 0)]; if (glyph(BELT_ARROW, 5, (y >= 8 ? 9 : 3), x, y)) return amberR[4]; return belt[(y % 3 === 0) ? 1 : 2]; }));
+saveBlock('conveyor_side', art((x, y) => (y >= 12 ? steel[2 + (x % 4 === 0 ? 1 : 0)] : belt[2])));
+saveBlock('upgrader_top', art((x, y) => { if (x <= 1 || x >= 14) return purple[2]; if (glyph(ARROW, 4, 4, x, y)) return purple[5]; return belt[(y % 3 === 0) ? 1 : 2]; }));
+saveBlock('collector', art((x, y) => { if (x <= 0 || x >= 15 || y <= 0 || y >= 15) return gold[1]; if (glyph(DOLLAR, 6, 5, x, y)) return cash[5]; return (x + y) % 2 ? gold[3] : gold[4]; }));
+saveBlock('collector_top', art((x, y) => { if (x <= 0 || x >= 15 || y <= 0 || y >= 15) return gold[1]; if (x > 2 && x < 13 && y > 2 && y < 13) return (x % 3 === 0 || y % 3 === 0) ? dark[1] : cash[2]; return gold[3]; }));
+const tint = { [DROPPERS[0][0]]: R({ h: 25, s: 0.15, l: 0.75 }), [DROPPERS[1][0]]: gold, [DROPPERS[2][0]]: R({ h: 180, s: 0.6, l: 0.6 }) };
+for (const [b] of DROPPERS) {
+  saveBlock(`${short(b)}_front`, art((x, y) => { if (x <= 0 || x >= 15 || y <= 0 || y >= 15) return steel[1]; if (Math.hypot(x - 7.5, y - 8.5) < 3.5) return dark[0]; if (y < 4) return tint[b][4]; return steel[3]; }));
+  saveBlock(`${short(b)}_side`, art((x, y) => { if (x <= 0 || x >= 15 || y <= 0 || y >= 15) return steel[1]; if (y < 4) return tint[b][4 - (x % 3 === 0 ? 1 : 0)]; return steel[2 + (hashN(x, y, 9) > 0.9 ? 1 : 0)]; }));
+}
+const FACE = { north: 0, west: 90, south: 180, east: 270 };
+const turning = (full, faces, { geo = null, box = null, offset = 0 } = {}) => json(join(BP, 'blocks', `${short(full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
+  description: { identifier: full, menu_category: { category: 'construction' }, traits: { 'minecraft:placement_direction': { enabled_states: ['minecraft:cardinal_direction'], y_rotation_offset: offset } } },
+  components: { 'minecraft:destructible_by_mining': { seconds_to_destroy: 0.8 }, 'minecraft:destructible_by_explosion': { explosion_resistance: 3600 }, 'minecraft:tags': ['minecraft:is_pickaxe_item_destructible'],
+    ...(geo ? { 'minecraft:geometry': geo, 'minecraft:light_dampening': 0 } : {}), ...(box ? { 'minecraft:collision_box': box, 'minecraft:selection_box': box } : {}),
+    'minecraft:material_instances': Object.fromEntries(Object.entries(faces).map(([k, v]) => [k, { texture: `${NS}_${v}`, render_method: 'opaque' }])) },
+  permutations: Object.entries(FACE).map(([d, r]) => ({ condition: `q.block_state('minecraft:cardinal_direction') == '${d}'`, components: { 'minecraft:transformation': { rotation: [0, r, 0] } } })),
+} });
+// (A belt: a quarter-block high, its arrow along the way it carries.)
+json(join(RP, 'models', 'blocks', 'belt.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.belt`, texture_width: 16, texture_height: 16 }, bones: [{ name: 'belt', pivot: [0, 0, 0], cubes: [{ origin: [-8, 0, -8], size: [16, 4, 16], uv: { north: { uv: [0, 12], uv_size: [16, 4] }, south: { uv: [0, 12], uv_size: [16, 4] }, east: { uv: [0, 12], uv_size: [16, 4] }, west: { uv: [0, 12], uv_size: [16, 4] }, up: { uv: [16, 16], uv_size: [-16, -16] }, down: { uv: [0, 0], uv_size: [16, 16] } } }] }] }] });
+const BELT = { origin: [-8, 0, -8], size: [16, 4, 16] };
+turning(CONVEYOR, { '*': 'conveyor_side', up: 'conveyor_top' }, { geo: `geometry.${NS}.belt`, box: BELT });
+turning(UPGRADER, { '*': 'conveyor_side', up: 'upgrader_top' }, { geo: `geometry.${NS}.belt`, box: BELT });
+for (const [b] of DROPPERS) turning(b, { '*': `${short(b)}_side`, north: `${short(b)}_front` }, { offset: 180 });
+block(COLLECTOR, 'Cash Collector', { '*': 'collector', up: 'collector_top' }, { light: 8 });
 json(join(BP, 'loot_tables', 'empty.json'), { pools: [] });
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', [MONEY_BLOCK]: { sound: 'wood' }, [GOLDEN_BLOCK]: { sound: 'metal' }, [UPGRADE]: { sound: 'metal' }, [SHOP]: { sound: 'metal' }, [GENERATOR]: { sound: 'metal' } });
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', [CONVEYOR]: { sound: 'metal' }, [UPGRADER]: { sound: 'metal' }, [COLLECTOR]: { sound: 'metal' }, ...Object.fromEntries(DROPPERS.map(([b]) => [b, { sound: 'metal' }])), [MONEY_BLOCK]: { sound: 'wood' }, [GOLDEN_BLOCK]: { sound: 'metal' }, [UPGRADE]: { sound: 'metal' }, [SHOP]: { sound: 'metal' }, [GENERATOR]: { sound: 'metal' } });
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrain });
 // Items.
 const itemTex = {}; const items = []; const names = {};
@@ -75,6 +103,8 @@ const HOUSE = ['................', '.......##.......', '......####......', '....
 item(STARTER, 'Tycoon Starter', ART.icon(ART.VANILLA_SHAPES.house, { r: gold, w: R({ h: 40, s: 0.12, l: 0.86, spread: 0.4 }), s: R({ h: 40, s: 0.1, l: 0.62, spread: 0.4 }), g: screen, d: R({ h: 28, s: 0.4, l: 0.35 }), b: cash }), { 'minecraft:max_stack_size': 16, 'minecraft:rarity': 'epic', 'minecraft:glint': true });
 const NOTE = ['................', '................', '................', '.##############.', '.#cccccccccccc#.', '.#cooccccccooc#.', '.#ccccc$$ccccc#.', '.#cccc$$$$cccc#.', '.#ccccc$$ccccc#.', '.#cooccccccooc#.', '.#cccccccccccc#.', '.##############.', '................', '................', '................', '................'];
 item(BILL, '$100 Bill', ART.icon(ART.VANILLA_SHAPES.note, { n: R({ h: 120, s: 0.4, l: 0.3 }), c: R({ h: 105, s: 0.35, l: 0.66 }), o: R({ h: 110, s: 0.4, l: 0.45 }), $: R({ h: 120, s: 0.5, l: 0.28 }) }), { 'minecraft:max_stack_size': 64 });
+const oreTint = [R({ h: 25, s: 0.2, l: 0.7 }), gold, R({ h: 180, s: 0.65, l: 0.6 }), R({ h: 140, s: 0.7, l: 0.45 })];
+ORES.forEach(([o, name], i) => item(o, name, ART.icon(ART.SHAPES.raw, { m: oreTint[i], M: oreTint[i], r: oreTint[i] }), { 'minecraft:max_stack_size': 64 }));
 json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: itemTex });
 // Recipes.
 const recipes = []; const shaped = (n, pattern, key, result, count = 1) => { recipes.push(n); json(join(BP, 'recipes', `${n}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${n}` }, tags: ['crafting_table'], pattern, key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, { item: v }])), result: { item: result, count } } }); };
@@ -102,10 +132,33 @@ shaped('money_miner', ['EEE', ' S ', ' S '], { E: 'minecraft:emerald', S: 'minec
   const out = join(BP, 'structures', NS, 'starter_house.mcstructure'); mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, writeStructure(S, (x, y, z) => cells.get(`${x},${y},${z}`) ?? undefined));
 }
+// A floor for the top of the house: the same walls, a ladder hole at the corner, four lit pads, and a ready ore line
+// (an Iron Dropper, conveyors and a Cash Collector) along the back.
+{
+  const S = [15, 9, 15]; const cells = new Map(); const set = (x, y, z, n, states) => cells.set(`${x},${y},${z}`, n ? { name: n, ...(states ? { states } : {}) } : null);
+  for (let x = 0; x < 15; x++) for (let z = 0; z < 15; z++) {
+    set(x, 0, z, (x + z) % 2 ? 'minecraft:smooth_quartz' : 'minecraft:quartz_bricks');
+    for (let y = 1; y <= 6; y++) {
+      const edge = x === 0 || x === 14 || z === 0 || z === 14; const corner = (x === 0 || x === 14) && (z === 0 || z === 14);
+      if (!edge) { set(x, y, z, 'minecraft:air'); continue; }
+      const win = (y === 3 || y === 4) && !corner && ((x === 0 || x === 14) ? z % 3 !== 0 : x % 3 !== 0);
+      set(x, y, z, corner || y === 6 ? 'minecraft:gold_block' : y === 1 ? 'minecraft:quartz_bricks' : win ? 'minecraft:glass' : 'minecraft:white_concrete');
+    }
+    set(x, 7, z, (x % 4 === 2 && z % 4 === 2) ? 'minecraft:glowstone' : (x > 2 && x < 12 && z > 2 && z < 12) ? 'minecraft:glass' : 'minecraft:white_concrete');
+    if (x === 0 || x === 14 || z === 0 || z === 14) set(x, 8, z, (x + z) % 2 ? 'minecraft:gold_block' : 'minecraft:air'); else set(x, 8, z, 'minecraft:air');
+  }
+  set(1, 0, 1, 'minecraft:ladder', { facing_direction: 5 });
+  for (const [x, z] of [[3, 3], [11, 3], [7, 3], [7, 7]]) set(x, 0, z, 'minecraft:emerald_block');
+  set(3, 1, 11, DROPPERS[0][0], { 'minecraft:cardinal_direction': 'east' });
+  for (let x = 4; x <= 10; x++) set(x, 1, 11, CONVEYOR, { 'minecraft:cardinal_direction': 'east' });
+  set(11, 1, 11, COLLECTOR);
+  const out = join(BP, 'structures', NS, 'floor.mcstructure'); mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, writeStructure(S, (x, y, z) => cells.get(`${x},${y},${z}`) ?? undefined));
+}
 mkdirSync(join(RP, 'texts'), { recursive: true }); writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), ['pack.name=Tycoon', `tile.${MONEY_BLOCK}.name=Money Block`, `tile.${GOLDEN_BLOCK}.name=Golden Money Block`, `tile.${UPGRADE}.name=Upgrade Station`, `tile.${SHOP}.name=Shop Terminal`, `tile.${GENERATOR}.name=Cash Generator`].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), ['pack.name=Tycoon', `tile.${MONEY_BLOCK}.name=Money Block`, `tile.${GOLDEN_BLOCK}.name=Golden Money Block`, `tile.${UPGRADE}.name=Upgrade Station`, `tile.${SHOP}.name=Shop Terminal`, `tile.${CONVEYOR}.name=Conveyor`, `tile.${UPGRADER}.name=Ore Upgrader`, `tile.${COLLECTOR}.name=Cash Collector`, ...DROPPERS.map(([b, n]) => `tile.${b}.name=${n}`), `tile.${GENERATOR}.name=Cash Generator`].join('\n') + '\n');
 for (const dir of [BP, RP]) { const icon = ART.canvas(64); const mb = art((x, y) => { if (y % 5 === 0) return cash[1]; if (glyph(DOLLAR, 6, 5, x, y)) return R({ h: 110, s: 0.5, l: 0.85, spread: 0.3 })[4]; return cash[3]; }); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) icon.set(x, y, mb.get(x >> 2, y >> 2)); writeFileSync(join(dir, 'pack_icon.png'), png(icon)); }
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Tycoon', file: 'Tycoon.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: [MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR], recipes, files });
-console.log(`tycoon: ${items.length} items, 5 blocks, ${recipes.length} recipes, ${files.length} files`);
+json(join(ROOT, 'files.json'), { name: 'Tycoon', file: 'Tycoon.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: [MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, CONVEYOR, UPGRADER, COLLECTOR, ...DROPPERS.map(([b]) => b)], recipes, files });
+console.log(`tycoon: ${items.length} items, ${5 + 3 + DROPPERS.length} blocks, ${recipes.length} recipes, ${files.length} files`);

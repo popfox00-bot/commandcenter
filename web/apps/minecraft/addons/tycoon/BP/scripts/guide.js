@@ -5,6 +5,10 @@ export const GUIDE = {
  "title": "Tycoon",
  "blurb": "A money game: mine the Money Block for cash (it grows straight back), upgrade, buy Cash Generators that earn while you play, rebirth for bigger multipliers. Use the Tycoon Starter on the ground to build the house that starts it.",
  "howTo": [
+  "Floors: at the Shop Terminal, build another floor on top of your house (up to four more): each adds 25% to all your income for good (floors outlast rebirths), with a ladder up at the corner, four pads for generators and a ready ore line.",
+  "Ore lines: buy a Dropper (Iron, Gold or Diamond) and place it facing where the ore should go: every 2 seconds it drops an ore in front of it. Lay Conveyors from there (each carries things the way you faced when you placed it) to a Cash Collector, which sells each ore that reaches it for you.",
+  "Ore Upgraders: set one in a conveyor line and each ore passing over it becomes the next ore up (Iron $5 → Gold $25 → Diamond $120 → Emerald $600), once for each upgrader: a long line with several is worth the most.",
+  "Ores you pick up off a line sell at the Shop Terminal.",
   "Start: use the Tycoon Starter on the ground. A white-and-gold house is built round you with the Money Block in the middle, an Upgrade Station on one side and a Shop Terminal on the other, and you get a Money Miner pickaxe. Made for Creative worlds (blocks break at once), it works in Survival too.",
   "Money: mine the Money Block: $1 a break to begin with, and it grows straight back. Your money is on the sidebar, with everyone else's.",
   "Upgrade Station (use it): Pickaxe Speed (Efficiency on the Money Miner, then Haste), Cash per Break (+$1 a level), Lucky Strike (+2% a level of ten times the pay), Auto Miner (a break's worth every second, per level), Generator Boost (+50% a level). Each level costs more. A daily bonus once a Minecraft day.",

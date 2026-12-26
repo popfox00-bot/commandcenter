@@ -19,7 +19,7 @@ const later = (a, b) => { for (let i = 0; i < 3; i++) { if ((a[i] ?? 0) !== (b[i
 export async function mixPacks(packs, folder = 'Command Center Mix') {
   const dirs = packs.map((x) => x.a.dir).sort(); const out = new Map(); const bp = `${folder} BP/`; const rp = `${folder} RP/`;
   const json = { 'RP/textures/item_texture.json': null, 'RP/textures/terrain_texture.json': null, 'RP/blocks.json': null };
-  const lang = []; let icons = null; let engine = [0, 0, 0]; const modules = new Map();
+  const lang = []; const uiFiles = new Map(); let icons = null; let engine = [0, 0, 0]; const modules = new Map();
   const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   // (The same file in two packs, byte for byte, is kept once; two different files of one name can't both be.)
   const add = (name, bytes, from) => { if (out.has(name)) { if (same(out.get(name), bytes)) return; throw new Error(`${from}: ${name} is in two packs`); } out.set(name, bytes); };
@@ -37,6 +37,14 @@ export async function mixPacks(packs, folder = 'Command Center Mix') {
         if (!json[path]) json[path] = j;
         else if (path === 'RP/blocks.json') Object.assign(json[path], j);
         else Object.assign(json[path].texture_data, j.texture_data);
+        continue;
+      }
+      // (UI changes from two packs, e.g. both changing the HUD: merged, their modifications one after the other.)
+      if (path.startsWith('RP/ui/') && path.endsWith('.json') && path !== 'RP/ui/_ui_defs.json') {
+        const j = JSON.parse(dec.decode(bytes)); const name = `${rp}${path.slice(3)}`;
+        if (!uiFiles.has(name)) { uiFiles.set(name, j); continue; }
+        const into = uiFiles.get(name);
+        for (const [k, v] of Object.entries(j)) { if (k === 'namespace') continue; if (into[k]?.modifications && v?.modifications) into[k] = { ...into[k], ...v, modifications: [...into[k].modifications, ...v.modifications] }; else if (into[k] && v?.bindings && into[k].bindings) into[k] = { ...into[k], ...v, bindings: [...into[k].bindings, ...v.bindings] }; else into[k] = v; }
         continue;
       }
       if (path === 'RP/texts/en_US.lang') { lang.push(...dec.decode(bytes).split('\n').filter((l) => l && !l.startsWith('pack.name='))); continue; }
@@ -58,6 +66,7 @@ export async function mixPacks(packs, folder = 'Command Center Mix') {
   put(`${rp}manifest.json`, { format_version: 2, header: { name, description: `Art for ${name}: ${what}.`, uuid: id.rp, version: ver, min_engine_version: engine }, modules: [{ type: 'resources', uuid: id.res, version: ver }], dependencies: [{ uuid: id.bp, version: ver }] });
   out.set(`${bp}scripts/main.js`, enc.encode(`// ${name}: each pack's scripts, started in turn.\n${dirs.map((d) => `import './${d}/main.js';`).join('\n')}\n`));
   for (const [path, j] of Object.entries(json)) if (j) put(`${rp}${path.slice(3)}`, j);
+  for (const [name, j] of uiFiles) put(name, j);
   out.set(`${rp}texts/en_US.lang`, enc.encode(`pack.name=${folder}\n${lang.join('\n')}\n`)); put(`${rp}texts/languages.json`, ['en_US']);
   if (icons) { out.set(`${bp}pack_icon.png`, icons); out.set(`${rp}pack_icon.png`, icons); }
   return [...out].map(([n, bytes]) => ({ name: n, bytes }));

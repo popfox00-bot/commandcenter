@@ -168,7 +168,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
 /** The Tycoon Starter: the house that starts the game, centred where it's used; a Money Miner to begin with. */
 export function startHouse(p, dim, at) {
   try { world.structureManager.place(`${NS}:starter_house`, dim, { x: at.x - 7, y: at.y - 1, z: at.z - 7 }); } catch { say(p, '§cCouldn\'t build here'); return false; }
-  const s = stateOf(p); if (!s.started) { s.started = true; save(p, s); give(p, new ItemStack(MINER)); }
+  const s = stateOf(p); s.house = { x: at.x, y: at.y, z: at.z, dim: dim.id }; if (!s.started) { s.started = true; give(p, new ItemStack(MINER)); } save(p, s); tellHouse(p);
   let creative = false; try { creative = String(p.getGameMode()).toLowerCase() === 'creative'; } catch { /* no */ }
   if (!creative) { try { const eq = p.getComponent('minecraft:equippable'); const it = eq.getEquipment(EquipmentSlot.Mainhand); if (it?.typeId === STARTER) { if (it.amount > 1) { it.amount -= 1; eq.setEquipment(EquipmentSlot.Mainhand, it); } else eq.setEquipment(EquipmentSlot.Mainhand, undefined); } } catch { /* left */ } }
   try { p.onScreenDisplay.setTitle('§aTycoon', { subtitle: '§7Mine the Money Block · upgrade · get rich', fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 }); } catch { /* gone */ }
@@ -180,6 +180,9 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
   try { const eq = p.getComponent('minecraft:equippable'); const h = eq.getEquipment(EquipmentSlot.Mainhand); const n = h?.typeId === BILL ? h.amount : 1; eq.setEquipment(EquipmentSlot.Mainhand, undefined); earn(p, n * BILL_VALUE); say(p, `§a+${money(n * BILL_VALUE)} deposited`); sound(p, 'random.orb'); } catch { /* left */ }
 });
 // Back in the world: what Idle Earnings made while you were away.
+// (For the Minimap pack, if it's there: each player's Tycoon house.)
+export function tellHouse(p) { const h = stateOf(p).house; if (!h) return; try { system.sendScriptEvent('cc:place', JSON.stringify({ id: `tycoon:${p.name}`, source: 'Tycoon', type: 'tycoon', name: `${p.name}'s Tycoon house`, ...h })); } catch { /* none */ } }
+system.afterEvents.scriptEventReceive.subscribe(({ id }) => { if (id === 'cc:places_request') for (const p of world.getAllPlayers()) tellHouse(p); });
 world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
   const s = stateOf(p); board(p, s);
   if (!initialSpawn || !s.seen || !(s.perks?.idle)) return;

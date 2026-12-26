@@ -15,6 +15,19 @@ const held = (p) => { try { return p.getComponent('minecraft:equippable')?.getEq
 const setHeld = (p, it) => { try { p.getComponent('minecraft:equippable')?.setEquipment(EquipmentSlot.Mainhand, it); } catch { /* gone */ } };
 const lairOf = (hero) => LAIRS.find((l) => l.hero === hero);
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+// ---------- places, for the Minimap pack (if it's there): lairs found and lairs mapped ----------
+const ccPlace = (place) => { try { system.sendScriptEvent('cc:place', JSON.stringify({ source: 'Superheroes', ...place })); } catch { /* none */ } };
+const found = () => { try { return JSON.parse(world.getDynamicProperty(K('lairs_found')) ?? '[]'); } catch { return []; } };
+function noteLair(hero, dim, at) {
+  const L = lairOf(hero); const place = { id: `lair:${dim.id}:${at.x},${at.y},${at.z}`, type: 'lair', name: `${L.name} (${L.boss})`, x: at.x, y: at.y, z: at.z, dim: dim.id };
+  const all = found().filter((p) => p.id !== place.id); all.push(place); try { world.setDynamicProperty(K('lairs_found'), JSON.stringify(all.slice(-200))); } catch { /* full */ }
+  ccPlace(place);
+}
+system.afterEvents.scriptEventReceive.subscribe(({ id }) => {
+  if (id !== 'cc:places_request') return;
+  for (const p of found()) ccPlace(p);
+  for (const e of (() => { try { return JSON.parse(world.getDynamicProperty(K('pending_lairs')) ?? '[]'); } catch { return []; } })()) { const L = lairOf(e.hero); if (L) ccPlace({ id: `lairmap:${e.hero}:${e.x},${e.z}`, type: 'lair_map', name: `${L.name} (map)`, x: e.x, y: 64, z: e.z, dim: 'minecraft:overworld' }); }
+});
 
 // ---------- the lair core: a player near wakes the boss and goons; then it's a lamp ----------
 /** The boss and goons of a lair, at its core. → the boss. */
@@ -28,6 +41,7 @@ export function wakeLair(dim, at, hero) {
     try { const e = dim.spawnEntity(GOON, g); e.triggerEvent(K(`as_${hero}`)); e.nameTag = L.goon; e.setDynamicProperty(K('hero'), hero); } catch { /* unloaded */ }
   }
   try { dim.getBlock(at)?.setType(lairBlock(hero, 'lamp')); } catch { /* left */ }
+  noteLair(hero, dim, at);
   try { dim.playSound(L.thanos ? 'mob.wither.spawn' : 'mob.evocation_illager.prepare_summon', spot); } catch { /* left */ }
   for (const p of dim.getPlayers({ location: spot, maxDistance: 40 })) { say(p, `§c${L.boss} awakens in the ${L.name}!`); try { p.sendMessage(`§c${L.boss}§r and their ${L.goon}s guard the ${L.name}.`); } catch { /* gone */ } }
   return boss;
@@ -198,6 +212,7 @@ function useMap(p, it) {
     ({ x: tx, z: tz } = mapTarget(p.location)); it.setDynamicProperty(K('tx'), tx); it.setDynamicProperty(K('tz'), tz);
     it.setLore([`§7To the ${L.name}`, `§8${tx}, ${tz} (Overworld)`]); setHeld(p, it);
     const pend = pending(); pend.push({ hero, x: tx, z: tz }); setPending(pend);
+    ccPlace({ id: `lairmap:${hero}:${tx},${tz}`, type: 'lair_map', name: `${L.name} (map)`, x: tx, y: 64, z: tz, dim: 'minecraft:overworld' });
   }
   const dx = tx - p.location.x; const dz = tz - p.location.z; const dist = Math.round(Math.hypot(dx, dz));
   const dir = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(((Math.atan2(dx, -dz) * 180) / Math.PI) / 45) % 8) + 8) % 8];

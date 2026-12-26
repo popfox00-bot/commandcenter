@@ -47,6 +47,8 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
   if (!m.pack) { try { p.sendMessage(`§6${GUIDE.title}§r: /instructions ${GUIDE.key}`); } catch { /* gone */ } return; }
   if (String(m.pack).toLowerCase() === GUIDE.key.toLowerCase()) giveGuide(p);
 });
+// A pack with no items of its own: its guide book the first time a player joins.
+world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => { if (!initialSpawn || !GUIDE.onJoin) return; try { if (p.getDynamicProperty(GIVEN)) return; p.setDynamicProperty(GIVEN, true); } catch { return; } giveGuide(p); });
 // The first of the pack's items in a player's inventory: its guide book, once.
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {

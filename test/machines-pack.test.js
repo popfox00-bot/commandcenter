@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.4\.2$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.4\.3$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -221,7 +221,7 @@ test('the office blocks: a desk, a chair and a computer that turn to face you, t
   assert.equal(read('BP/entities/seat.json')['minecraft:entity'].components['minecraft:rideable'].family_types[0], 'player');
   for (const [app] of APPS) assert.ok(existsSync(join(ROOT, `RP/textures/machines/apps/${app}.png`)), app);
   const desk = read('BP/recipes/desk.json')['minecraft:recipe_shaped']; assert.deepEqual(desk.key.P, { tag: 'minecraft:planks' });
-  assert.deepEqual(GUIDES.map((g) => g.title), ['Ore Finder & Spawner Locator', 'Superheroes', 'Vanilla Plus', 'Structures', 'Machines', 'Tycoon']);
+  assert.deepEqual(GUIDES.map((g) => g.title), ['Ore Finder & Spawner Locator', 'Superheroes', 'Vanilla Plus', 'Structures', 'Machines', 'Tycoon', 'Minimap']);
   assert.ok(GUIDES.find((g) => g.title === 'Machines').howTo.some((t) => /Computer/.test(t)), 'the computer in its own guide');
   assert.equal(PAGES.length, 18); assert.ok(PAGES.every((pg) => !JSON.stringify(pg).includes('§k')), 'no scrambling codes'); assert.deepEqual(RECIPES.torch[0], 4);
 });

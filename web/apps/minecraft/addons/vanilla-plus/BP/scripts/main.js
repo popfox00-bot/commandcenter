@@ -23,7 +23,7 @@ const creative = (p) => { try { return p.getGameMode() === GameMode.Creative; } 
 const floor = (l) => ({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
 const typeAtIn = (dim) => (x, y, z) => { try { return dim.getBlock({ x, y, z })?.typeId ?? 'minecraft:air'; } catch { return 'minecraft:air'; } };
 const readJSON = (k, d) => { try { return JSON.parse(world.getDynamicProperty(k) ?? 'null') ?? d; } catch { return d; } };
-const writeJSON = (k, v) => { try { world.setDynamicProperty(k, JSON.stringify(v)); } catch { /* full */ } };
+const writeJSON = (k, v) => { try { world.setDynamicProperty(k, JSON.stringify(v)); } catch { /* full */ } if (/graves|waystones/.test(k)) system.run(() => tellPlaces()); };
 const BIG = Object.fromEntries(BIG_TOOLS.map((t) => [K(t.id), t]));
 
 /** Wear a tool by `n` uses (Unbreaking spares some); → the tool, or undefined if it broke. */
@@ -189,6 +189,17 @@ system.runInterval(() => {
 // ---------- the gravestone: what you drop, and all your experience, kept where you fell; a marker leads back ----------
 
 const GRAVES = K('graves');
+// (Places for the Minimap pack, if it's there: gravestones and waystones, all told again whenever they change.)
+const told = new Set();
+export function tellPlaces() {
+  const now = new Map();
+  for (const [k, g] of Object.entries(readJSON(GRAVES, {}))) { const [dim, xyz] = [k.slice(0, k.lastIndexOf(':')), k.slice(k.lastIndexOf(':') + 1)]; const [x, y, z] = xyz.split(',').map(Number); now.set(`grave:${g.id}`, { type: 'grave', name: `${g.owner}'s gravestone`, x, y, z, dim, owner: g.owner }); }
+  for (const w of readJSON(K('waystones'), [])) now.set(`waystone:${w.dim}:${w.x},${w.y},${w.z}`, { type: 'waystone', name: w.name ?? 'Waystone', x: w.x, y: w.y, z: w.z, dim: w.dim });
+  for (const [id, pl] of now) { try { system.sendScriptEvent('cc:place', JSON.stringify({ id, source: 'Vanilla Plus', ...pl })); } catch { /* none */ } }
+  for (const id of told) if (!now.has(id)) { try { system.sendScriptEvent('cc:place_remove', JSON.stringify({ id })); } catch { /* none */ } }
+  told.clear(); for (const id of now.keys()) told.add(id);
+}
+system.afterEvents.scriptEventReceive.subscribe(({ id }) => { if (id === 'cc:places_request') tellPlaces(); });
 world.afterEvents.entityDie.subscribe(({ deadEntity: p }) => {
   if (p?.typeId !== 'minecraft:player') return;
   const dim = p.dimension; const loc = { ...p.location }; let xp = 0; try { xp = p.getTotalXp(); } catch { xp = 0; }

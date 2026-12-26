@@ -60,6 +60,27 @@
     },
     "machines_computer_screen": {
       "textures": "textures/blocks/computer_screen"
+    },
+    "machines_pipe": {
+      "textures": "textures/blocks/pipe"
+    },
+    "machines_it_chest_side": {
+      "textures": "textures/blocks/it_chest_side"
+    },
+    "machines_it_chest_front": {
+      "textures": "textures/blocks/it_chest_front"
+    },
+    "machines_it_chest_top": {
+      "textures": "textures/blocks/it_chest_top"
+    },
+    "machines_modem": {
+      "textures": "textures/blocks/modem"
+    },
+    "machines_modem_top": {
+      "textures": "textures/blocks/modem_top"
+    },
+    "machines_windmill": {
+      "textures": "textures/blocks/windmill"
     }
   }
 }

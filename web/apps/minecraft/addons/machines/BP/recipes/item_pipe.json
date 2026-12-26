@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "machines:item_pipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IGI"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "G": {
+        "item": "minecraft:glass"
+      }
+    },
+    "result": {
+      "item": "machines:item_pipe",
+      "count": 4
+    }
+  }
+}

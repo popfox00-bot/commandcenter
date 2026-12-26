@@ -36,14 +36,14 @@ const THEMES = [['Blue', '§9'], ['Green', '§2'], ['Purple', '§5'], ['Red', '�
 const when = (ms) => { const d = new Date(ms); return `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 export const APPS = [
-  ['wiki', 'Wiki'], ['recipes', 'Recipe Book'], ['games', 'Games'], ['mail', 'Mail'], ['photos', 'Photos'], ['notes', 'Notes'], ['todo', 'To-Do'],
+  ['wiki', 'Wiki'], ['recipes', 'Recipe Book'], ['games', 'Games'], ['mail', 'Mail'], ['network', 'Network Storage'], ['photos', 'Photos'], ['notes', 'Notes'], ['todo', 'To-Do'],
   ['calc', 'Calculator'], ['waypoints', 'Waypoints'], ['machines', 'Machine Manager'], ['music', 'Music'], ['clock', 'Clock & World'],
   ['timer', 'Timer'], ['terminal', 'Terminal'], ['settings', 'Settings'],
 ];
 export const PHONE_APPS = [
   ['camera', 'Camera'], ['photos', 'Photos'], ['waypoints', 'Waypoints & Teleport'], ['mail', 'Mail'], ['notes', 'Notes'], ['todo', 'To-Do'],
   ['calc', 'Calculator'], ['clock', 'Clock & World'], ['music', 'Music'], ['games', 'Games'], ['wiki', 'Wiki'], ['recipes', 'Recipe Book'],
-  ['machines', 'Machine Manager'], ['timer', 'Timer'], ['phoneSettings', 'Settings'],
+  ['machines', 'Machine Manager'], ['network', 'Network Storage'], ['timer', 'Timer'], ['phoneSettings', 'Settings'],
 ];
 export const PHONE_MAX = 1000;
 /** Teleporting's cost in phone charge: by distance in the same dimension (20 to 200), 250 to another. */
@@ -104,6 +104,9 @@ function desktop(ctx) {
   for (const [id, label] of ctx.apps) form.button(id === 'mail' && unread ? `${label} §e(${unread})` : label, ICON(id === 'phoneSettings' ? 'settings' : id));
   return show(form, p).then((r) => {
     if (r.canceled || r.selection == null) { sound(p, 'random.click', 0.7); return undefined; }
+    const app = ctx.apps[r.selection][0];
+    // (Online apps need WiFi: a powered Modem within 100 blocks.)
+    if (ONLINE.includes(app) && ctx.api.wifiAt && !ctx.api.wifiAt(p.dimension, p.location)) { say(p, '§cNo WiFi: put a Modem with power within 100 blocks'); sound(p, 'note.bass', 0.6); return desktop(ctx); }
     if (!ctx.spend(1)) return undefined; // (each app opened takes a little power)
     sound(p, 'random.click', 1.5);
     return APP[ctx.apps[r.selection][0]](ctx);
@@ -130,7 +133,31 @@ async function page(p, title, body, buttons = []) {
 /** A list to choose from: → index, -1 for Back, null if closed. */
 const choose = (p, title, items, body = '') => page(p, title, body, items);
 
+const ONLINE = ['mail', 'machines', 'network'];
 const APP = {
+  // ---------- Network Storage: IT Chests found by serial number, kept, their contents seen from anywhere with WiFi ----------
+  async network(ctx) {
+    const { p, api } = ctx;
+    for (;;) {
+      const mine = pj(p, 'pc_network', []); const reg = api.itChests?.() ?? {};
+      const i = await choose(p, 'Network Storage', [['Add an IT Chest by serial', ICON('search')], ['Find an item in them all', ICON('search')], ...mine.map((sn) => [`${sn}${reg[sn] ? `\n§8${reg[sn].x}, ${reg[sn].y}, ${reg[sn].z}` : '\n§coffline'}`, ICON('network')])], mine.length ? `${mine.length} IT Chest${mine.length === 1 ? '' : 's'} on your network.` : 'Give an IT Chest a serial number (sneak and use it), then add it here.');
+      if (i === null) return; if (i === -1) return back(ctx);
+      if (i === 0) {
+        const r = await show(new ModalFormData().title('Add an IT Chest').textField('Serial number', 'e.g. MINE-01', { defaultValue: '' }).submitButton('Search'), p); if (r.canceled) continue;
+        const sn = String(r.formValues[0]).trim().toUpperCase(); if (!reg[sn]) { say(p, `§cNo IT Chest has serial ${sn}`); continue; }
+        if (!mine.includes(sn)) { mine.push(sn); setPj(p, 'pc_network', mine); } say(p, `§aIT Chest ${sn} is on your network`); continue;
+      }
+      if (i === 1) {
+        const r = await show(new ModalFormData().title('Find an item').textField('Item', 'e.g. diamond', { defaultValue: '' }).submitButton('Find'), p); if (r.canceled) continue;
+        const q = String(r.formValues[0]).trim().toLowerCase(); const hits = [];
+        for (const sn of mine) for (const it of api.itContents?.(sn) ?? []) if (nice(it.typeId).toLowerCase().includes(q) || it.typeId.includes(q.replace(/ /g, '_'))) hits.push(`${nice(it.typeId)} ×${it.amount} §8in ${sn}`);
+        if ((await page(p, `"${q}"`, hits.length ? hits.join('\n') : '§7Not in any of your IT Chests (or they aren\'t loaded).')) === null) return; continue;
+      }
+      const sn = mine[i - 2]; const items = api.itContents?.(sn);
+      const a = await page(p, `IT Chest ${sn}`, items === null ? '§7Out of reach: its chest isn\'t loaded, or it\'s gone.' : items.length ? items.map((it) => `${nice(it.typeId)} ×${it.amount}`).join('\n') : '§7Empty.', ['§cRemove from the network']);
+      if (a === null) return; if (a === 0) setPj(p, 'pc_network', mine.filter((x) => x !== sn));
+    }
+  },
   // ---------- the Camera (phone): a photo of where you are and what you see ----------
   async camera(ctx) { return takePhoto(ctx); },
   // ---------- Photos: the same on the phone and the computer ----------

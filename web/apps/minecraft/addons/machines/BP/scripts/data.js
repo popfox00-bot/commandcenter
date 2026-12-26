@@ -89,3 +89,19 @@ export const MOB_XP_HOSTILE = 5; export const MOB_XP_ANIMAL = 2;
 
 /** A cable's arms (block states), by side. */
 export const CABLE_ARMS = { north: 'machines:north', south: 'machines:south', east: 'machines:east', west: 'machines:west', up: 'machines:up', down: 'machines:down' };
+
+// ---------- 1.5.0: item pipes, IT Chests and network storage, the Modem, the Windmill ----------
+export const PIPE = id('item_pipe'); export const IT_CHEST = id('it_chest'); export const IT_STORE = id('it_storage'); export const IT_STORE_DOUBLE = id('it_storage_double');
+export const MODEM = id('modem'); export const WINDMILL = id('windmill');
+/** A pipe's arms (block states), by side. */
+export const PIPE_ARMS = { north: 'machines:pipe_north', south: 'machines:pipe_south', east: 'machines:pipe_east', west: 'machines:pipe_west', up: 'machines:pipe_up', down: 'machines:pipe_down' };
+/** How far pipes carry power from a Generator (as redstone does), and the most pipes a chain follows. */
+export const PIPE_RANGE = 16; export const PIPE_MAX = 64;
+/** WiFi: a powered Modem reaches this far. */
+export const WIFI_RANGE = 100;
+/** A windmill's power into the battery under it every 2 seconds, by height (day and night). */
+export const windRate = (y) => (y >= 120 ? 8 : y >= 90 ? 5 : y >= 64 ? 3 : 1);
+/** Containers pipes take from and give to (besides IT Chests). */
+export const PIPE_CONTAINERS = /^minecraft:(chest|trapped_chest|barrel|hopper|dropper|dispenser|.*shulker_box)$/;
+/** Computer and phone apps that need WiFi. */
+export const ONLINE_APPS = ['mail', 'machines', 'network'];

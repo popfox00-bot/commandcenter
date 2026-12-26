@@ -1,0 +1,95 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "machines:item_pipe",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "machines:pipe_north": [
+          false,
+          true
+        ],
+        "machines:pipe_south": [
+          false,
+          true
+        ],
+        "machines:pipe_east": [
+          false,
+          true
+        ],
+        "machines:pipe_west": [
+          false,
+          true
+        ],
+        "machines:pipe_up": [
+          false,
+          true
+        ],
+        "machines:pipe_down": [
+          false,
+          true
+        ]
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:facing_direction"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#9aa4ad",
+      "minecraft:geometry": {
+        "identifier": "geometry.machines.pipe",
+        "bone_visibility": {
+          "north": "q.block_state('machines:pipe_north')",
+          "south": "q.block_state('machines:pipe_south')",
+          "east": "q.block_state('machines:pipe_east')",
+          "west": "q.block_state('machines:pipe_west')",
+          "up": "q.block_state('machines:pipe_up')",
+          "down": "q.block_state('machines:pipe_down')"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "machines_pipe",
+          "render_method": "blend"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -4,
+          4,
+          -4
+        ],
+        "size": [
+          8,
+          8,
+          8
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -4,
+          4,
+          -4
+        ],
+        "size": [
+          8,
+          8,
+          8
+        ]
+      },
+      "minecraft:light_dampening": 0
+    }
+  }
+}

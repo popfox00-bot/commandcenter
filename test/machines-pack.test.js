@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.4\.3$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.5\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -239,6 +239,7 @@ test('the computer: dark without power; with it, a desktop of apps (each opened 
   dim.setBlock(0, 64, 0, DESK); place(me, dim, 0, 65, 0, COMPUTER);
   use(me, dim, { x: 0, y: 65, z: 0 }, undefined); assert.match(me.bar.at(-1), /no power/);
   dim.setBlock(1, 65, 0, GENERATOR); place(me, dim, 2, 65, 0, BATTERY); world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:2,65,0`]: 100 }));
+  place(me, dim, 1, 66, 0, MODEM); // (WiFi, for mail)
   use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await wait(5);
   let d = await next(); assert.deepEqual(d.buttons.map((b) => b.replace(/ §e.*/, '')), APPS.map(([, n]) => n)); assert.deepEqual(d.icons, APPS.map(([id]) => `textures/machines/apps/${id}`));
   assert.match(d.t, /Player\d+'s Computer/); assert.match(d.labels[1], /Power: §a100/);
@@ -270,7 +271,7 @@ test('the computer: dark without power; with it, a desktop of apps (each opened 
 test('every app on the computer opens and works: the Wiki (packs, Minecraft pages, search), recipes, each game, to-do, calculator, waypoints, machine manager, music, clock, timer, terminal', async () => {
   await settle();
   const dim = fresh(); const me = new Player(dim, { x: 0, y: 64, z: 2 });
-  dim.setBlock(0, 64, 0, DESK); place(me, dim, 0, 65, 0, COMPUTER); dim.setBlock(1, 65, 0, GENERATOR); place(me, dim, 2, 65, 0, BATTERY);
+  dim.setBlock(0, 64, 0, DESK); place(me, dim, 0, 65, 0, COMPUTER); dim.setBlock(1, 65, 0, GENERATOR); place(me, dim, 2, 65, 0, BATTERY); place(me, dim, 1, 66, 0, MODEM);
   world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:2,65,0`]: 1000 }));
   const app = async (id) => { await settle(); use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([a]) => a === id)); };
   const last = () => forms.at(-1);
@@ -341,4 +342,51 @@ test('the phone: flat until charged at a Battery (its charge on it, shown in its
   openIt(); await tap(PHONE_APPS.findIndex(([a]) => a === 'photos')); await tap(0); f = await next(); f.answer = f.buttons.findIndex((b) => /Teleport/.test(b)); await wait(10);
   assert.match(me.bar.at(-1), /cooling down/); assert.equal(me.dimension, nether); await settle();
   assert.equal(PHONE_MAX, 1000);
+});
+
+// ---------- 1.5.0: pipes, IT Chests and network storage, the Modem, the Windmill ----------
+import { PIPE, IT_CHEST, IT_STORE, IT_STORE_DOUBLE, MODEM, WINDMILL, PIPE_ARMS, windRate } from '../web/apps/minecraft/addons/machines/BP/scripts/data.js';
+import { pipeChain } from '../web/apps/minecraft/addons/machines/BP/scripts/logic.js';
+const M5 = await import('../web/apps/minecraft/addons/machines/BP/scripts/main.js');
+
+test('1.5.0 rules: a pipe chain runs along each pipe\'s facing (up too) to the container at its end, carrying only within 16 of a powered generator; windmills stronger higher up', () => {
+  const pipes = new Map([['1,0,0', 'east'], ['2,0,0', 'up'], ['2,1,0', 'up'], ['2,2,0', 'east']]); const at = (x, y, z) => (pipes.has(`${x},${y},${z}`) ? { kind: 'pipe', facing: pipes.get(`${x},${y},${z}`) } : `${x},${y},${z}` === '3,2,0' ? { kind: 'container' } : null);
+  const ok = pipeChain({ x: 1, y: 0, z: 0 }, at, (x) => x === 1); assert.deepEqual([ok.path.length, ok.to], [4, { x: 3, y: 2, z: 0 }]);
+  assert.equal(pipeChain({ x: 1, y: 0, z: 0 }, at, () => false).reason, 'unpowered');
+  const long = new Map(Array.from({ length: 20 }, (_, i) => [`${i},0,0`, 'east'])); const atL = (x, y, z) => (long.has(`${x},${y},${z}`) ? { kind: 'pipe', facing: 'east' } : x === 20 ? { kind: 'container' } : null);
+  assert.equal(pipeChain({ x: 0, y: 0, z: 0 }, atL, (x) => x === 0).reason, 'unpowered', '17 past the generator: no further'); assert.ok(pipeChain({ x: 0, y: 0, z: 0 }, atL, (x) => x === 0 || x === 12).to, 'a second generator carries it on');
+  assert.deepEqual([windRate(40), windRate(70), windRate(100), windRate(150)], [1, 3, 5, 8]);
+  const pipe = read('BP/blocks/item_pipe.json')['minecraft:block']; assert.deepEqual(pipe.description.traits['minecraft:placement_direction'].enabled_states, ['minecraft:facing_direction']); assert.deepEqual(Object.keys(pipe.description.states).sort(), Object.values(PIPE_ARMS).sort());
+  assert.deepEqual(read('BP/recipes/it_chest.json')['minecraft:recipe_shaped'].pattern, ['RIR', 'ICI', 'RIR']);
+  for (const [e, n] of [[IT_STORE, 27], [IT_STORE_DOUBLE, 54]]) assert.deepEqual(read(`BP/entities/${e.split(':')[1]}.json`)['minecraft:entity'].components['minecraft:inventory'], { inventory_size: n, container_type: 'chest', private: false });
+});
+
+test('1.5.0 in play: a powered pipe chain carries items up from a chest to an IT Chest; IT Chests double up, take a serial, and show on Network Storage (with WiFi from a powered Modem); a windmill charges its battery', async () => {
+  await settle();
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 3 });
+  dim.setBlock(0, 64, 0, 'minecraft:chest'); const src = dim.getBlock({ x: 0, y: 64, z: 0 }).getComponent('minecraft:inventory').container; src.setItem(0, new ItemStack('minecraft:cobblestone', 3));
+  const pipeAt = (x, y, z, facing) => { place(p, dim, x, y, z, PIPE); dim.states.set(`${x},${y},${z}`, { ...(dim.states.get(`${x},${y},${z}`) ?? {}), 'minecraft:facing_direction': facing }); };
+  pipeAt(1, 64, 0, 'east'); pipeAt(2, 64, 0, 'up'); pipeAt(2, 65, 0, 'east');
+  place(p, dim, 3, 65, 0, IT_CHEST); const store = world.players.find((e) => e.typeId === IT_STORE); assert.ok(store, 'its container');
+  system.tick(8); assert.equal(store.container.slots.filter(Boolean).length, 0, 'no power: nothing moves');
+  dim.setBlock(1, 63, 0, GENERATOR); place(p, dim, 1, 62, 0, BATTERY); world.props.set(`${NS}:charge`, JSON.stringify({ [`${dim.id}:1,62,0`]: 100 }));
+  system.tick(40); const moved = store.container.slots.filter(Boolean).reduce((a, i) => a + i.amount, 0); assert.equal(moved, 3, 'all three carried up and along'); assert.equal(src.getItem(0), undefined);
+  assert.equal(dim.states.get('2,64,0')[PIPE_ARMS.up], true, 'arms reach the next pipe'); assert.equal(dim.states.get('2,65,0')[PIPE_ARMS.east], true, 'and the chest');
+  // A second IT Chest beside it: one double chest holding both.
+  place(p, dim, 3, 65, 1, IT_CHEST); const dbl = world.players.find((e) => e.typeId === IT_STORE_DOUBLE && !e.removed); assert.ok(dbl); assert.equal(store.removed, true); assert.equal(dbl.container.size, 54);
+  assert.equal(dbl.container.slots.filter(Boolean).reduce((a, i) => a + i.amount, 0), 3);
+  // A serial (sneak and use it), then Network Storage on a computer needs WiFi.
+  p.isSneaking = true; const ev = { player: p, target: dbl, cancel: false }; world.beforeEvents.playerInteractWithEntity.fire(ev); assert.equal(ev.cancel, true); p.isSneaking = false;
+  await tap(['mine-01']); assert.equal(dbl.getDynamicProperty(`${NS}:serial`), 'MINE-01'); assert.deepEqual(M5.itContents('MINE-01'), [{ typeId: 'minecraft:cobblestone', amount: 3 }]);
+  dim.setBlock(5, 64, 5, DESK); place(p, dim, 5, 65, 5, COMPUTER); dim.setBlock(6, 65, 5, GENERATOR); place(p, dim, 7, 65, 5, BATTERY);
+  const cc = JSON.parse(world.props.get(`${NS}:charge`)); cc[`${dim.id}:7,65,5`] = 500; world.props.set(`${NS}:charge`, JSON.stringify(cc));
+  use(p, dim, { x: 5, y: 65, z: 5 }, undefined); await tap(APPS.findIndex(([a]) => a === 'network')); assert.match(p.bar.at(-1), /No WiFi/); await settle();
+  place(p, dim, 6, 66, 5, MODEM); dim.setBlock(6, 66, 5, MODEM); assert.equal(M5.wifiAt(dim, { x: 5, y: 65, z: 5 }), true, 'the modem touches the generator');
+  use(p, dim, { x: 5, y: 65, z: 5 }, undefined); await tap(APPS.findIndex(([a]) => a === 'network')); await tap(0); await tap('MINE-01');
+  const list = await next(); assert.match(list.buttons[2], /MINE-01/); list.answer = 2; await wait(10); const view = await next(); assert.match(view.b, /Cobblestone ×3/); view.answer = null; await settle();
+  // A windmill on a battery: charged every 2 seconds, more up high.
+  place(p, dim, 20, 100, 20, BATTERY); place(p, dim, 20, 101, 20, WINDMILL); system.tick(40); assert.equal(charge(dim, { x: 20, y: 100, z: 20 }), 5);
+  // Breaking an IT Chest half: the other half single again, its things kept.
+  dim.setBlock(3, 65, 1, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 3, y: 65, z: 1 }), brokenBlockPermutation: { type: { id: IT_CHEST } } });
+  const single = world.players.find((e) => e.typeId === IT_STORE && !e.removed); assert.ok(single); assert.equal(single.container.slots.filter(Boolean).reduce((a, i) => a + i.amount, 0), 3); assert.deepEqual(M5.itContents('MINE-01'), [{ typeId: 'minecraft:cobblestone', amount: 3 }], 'the serial follows it');
 });

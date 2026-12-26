@@ -3279,6 +3279,13 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
   plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
   each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
+- **Machines 1.5.0**: item pipes (`machines:item_pipe`, a node with arms by block state, facing set on placing;
+  `pipeChain` in `logic.js` follows each pipe's facing, up too, to the container at the end, carrying only within 16
+  pipes of one touching a Generator with a charged battery), IT Chests (a block plus a hidden 27-slot container
+  entity, merged into a 54-slot one beside another IT Chest only; a serial number by sneaking on it; registered in the
+  world property `machines:it_chests`), the computer's and phone's Network Storage app (IT Chests by serial, their
+  contents, search), the Modem (WiFi within 100 blocks while it's powered; Mail, Network Storage and the Machine Manager
+  need it), and the Windmill (charges the battery under it, 1–8 by height).
 - **Minimap** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/minimap/`, `node scripts/build-minimap.mjs`): a
   17 × 17 map in the upper left drawn with the pack's font page of glyphs (`font/glyph_E1.png`: a square tinted by
   colour codes, eight arrows, place icons), sent each second through the HUD's subtitle line, which the pack's

@@ -1,0 +1,55 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "machines:it_chest",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:map_color": "#22303a",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "machines_it_chest_side",
+          "render_method": "opaque"
+        },
+        "north": {
+          "texture": "machines_it_chest_front",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "machines_it_chest_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "machines_it_chest_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_emission": 3,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          4,
+          16
+        ]
+      }
+    }
+  }
+}

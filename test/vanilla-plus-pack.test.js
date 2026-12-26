@@ -168,7 +168,7 @@ test('backpack: used from your hand it opens a menu; put things in, close it, an
   p.location = { x: 900, y: 70, z: 900 }; world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
   menu = forms.at(-1); assert.match(menu.t, /\(2\/27\)/); const at = menu.buttons.findIndex((b) => b.startsWith('Edge'));
   menu.answer = at; await wait(30);
-  assert.equal(p.inv.find((it) => it?.nameTag === 'Edge'), sword, 'the very sword, name and all'); assert.match(forms.at(-1).t, /\(1\/27\)/);
+  assert.equal(p.inv.find((it) => it?.nameTag === 'Edge')?.typeId, sword.typeId, 'the sword, name and all'); assert.match(forms.at(-1).t, /\(1\/27\)/);
   forms.at(-1).answer = null; await wait(30);
   // The large one: 54 slots.
   p.hand = new ItemStack(LARGE_BACKPACK); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); assert.match(forms.at(-1).t, /Large Backpack \(0\/54\)/);

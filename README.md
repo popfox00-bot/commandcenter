@@ -3279,8 +3279,9 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
   plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
   each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
-- **Tycoon 1.2.0**: floors on the house (`tycoon:floor`, a 15 × 9 × 15 structure set seven blocks up per floor, with a
-  ladder through the floor below and a ready Iron Dropper line; each +25% to all income, kept in the perks so they
+- **Tycoon 1.3.0**: elevators (`tycoon:elevator`): stand on one and jump to reach the next straight above (within 40, with room to stand), sneak to go down (`rideElevators` / `nextElevator`); each floor puts one in its corner in place of the ladder.
+- **Tycoon 1.2.0**: floors on the house (`tycoon:floor`, a 15 × 9 × 15 structure set seven blocks up per floor, with an
+  elevator in the floor below and a ready Iron Dropper line; each +25% to all income, kept in the perks so they
   outlast rebirths), Droppers (iron, gold, diamond) that drop ore items in front of them every 2 s, Conveyors (a quarter
   block high, turned as placed) that carry them, Ore Upgraders that raise each ore one tier once, and the Cash Collector
   that sells them for its owner (`dropAll` / `moveOres` in `main.js`, the worths in `logic.js`).

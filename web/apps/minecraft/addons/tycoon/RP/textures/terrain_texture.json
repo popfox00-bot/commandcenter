@@ -57,6 +57,12 @@
     },
     "tycoon_diamond_dropper_side": {
       "textures": "textures/blocks/diamond_dropper_side"
+    },
+    "tycoon_elevator_top": {
+      "textures": "textures/blocks/elevator_top"
+    },
+    "tycoon_elevator_side": {
+      "textures": "textures/blocks/elevator_side"
     }
   }
 }

@@ -245,7 +245,8 @@ export const ADDONS = [
       ['Money Miner', 'three emeralds across the top, two sticks down the middle (also sold in the shop)'],
     ],
     howTo: [
-      'Floors: at the Shop Terminal, build another floor on top of your house (up to four more): each adds 25% to all your income for good (floors outlast rebirths), with a ladder up at the corner, four pads for generators and a ready ore line.',
+      'Floors: at the Shop Terminal, build another floor on top of your house (up to four more): each adds 25% to all your income for good (floors outlast rebirths), with an elevator up at the corner, four pads for generators and a ready ore line.',
+      'Elevators: stand on one and jump to go up to the next elevator straight above (up to 40 blocks), or sneak to go down to the one below. Each new floor puts one in the corner; buy more at the Shop Terminal (two at a time) for your own builds.',
       'Ore lines: buy a Dropper (Iron, Gold or Diamond) and place it facing where the ore should go: every 2 seconds it drops an ore in front of it. Lay Conveyors from there (each carries things the way you faced when you placed it) to a Cash Collector, which sells each ore that reaches it for you.',
       'Ore Upgraders: set one in a conveyor line and each ore passing over it becomes the next ore up (Iron $5 → Gold $25 → Diamond $120 → Emerald $600), once for each upgrader: a long line with several is worth the most.',
       'Ores you pick up off a line sell at the Shop Terminal.',

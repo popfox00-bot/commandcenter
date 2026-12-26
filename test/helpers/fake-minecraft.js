@@ -179,7 +179,7 @@ export class Player {
     this.dimension = dimension; this.location = location; this.view = { x: 0, y: 0, z: -1 }; this.mode = 'Survival';
     this.hand = undefined; this.bag = []; this.bar = []; this.sounds = []; this.waypoints = [];
     this.gear = {}; this.effects = new Map(); this.titles = []; this.knock = []; this.velocity = { x: 0, y: 0, z: 0 };
-    this.isOnGround = true; this.isSneaking = false; this.isSprinting = false; this.isGliding = false; this.isInWater = false; this.isClimbing = false;
+    this.isOnGround = true; this.isJumping = false; this.isSneaking = false; this.isSprinting = false; this.isGliding = false; this.isInWater = false; this.isClimbing = false;
     this.buttons = { Jump: 'Released', Sneak: 'Released' }; this.move = { x: 0, y: 0 };
     this.inputInfo = { getButtonState: (b) => this.buttons[b], getMovementVector: () => this.move };
     this.movement = { defaultValue: 0.1, currentValue: 0.1, setCurrentValue: (v) => { this.movement.currentValue = v; }, resetToDefaultValue: () => { this.movement.currentValue = 0.1; } };

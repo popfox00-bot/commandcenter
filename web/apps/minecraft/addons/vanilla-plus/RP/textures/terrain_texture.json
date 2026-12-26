@@ -37,6 +37,9 @@
     "vplus_golden_sprinkler": {
       "textures": "textures/blocks/golden_sprinkler"
     },
+    "vplus_gravestone": {
+      "textures": "textures/blocks/gravestone"
+    },
     "vplus_trash_side": {
       "textures": "textures/blocks/trash_side"
     },

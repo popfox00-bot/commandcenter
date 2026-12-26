@@ -1,7 +1,7 @@
 {
   "name": "Vanilla Plus",
   "file": "Vanilla-Plus.mcaddon",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "minGame": "1.26.50",
   "items": [
     "vplus:iron_hammer",
@@ -54,7 +54,8 @@
     "vplus:sprinkler",
     "vplus:golden_sprinkler",
     "vplus:trash_can",
-    "vplus:animal_feeder"
+    "vplus:animal_feeder",
+    "vplus:gravestone"
   ],
   "recipes": [
     "iron_hammer",
@@ -90,6 +91,7 @@
     "BP/blocks/elevator.json",
     "BP/blocks/experience_bank.json",
     "BP/blocks/golden_sprinkler.json",
+    "BP/blocks/gravestone.json",
     "BP/blocks/repellent_lantern.json",
     "BP/blocks/sprinkler.json",
     "BP/blocks/trash_can.json",
@@ -115,6 +117,7 @@
     "BP/items/seed_planter.json",
     "BP/items/sickle.json",
     "BP/items/spawner_pickaxe.json",
+    "BP/loot_tables/empty.json",
     "BP/manifest.json",
     "BP/pack_icon.png",
     "BP/recipes/animal_feeder.json",
@@ -143,7 +146,9 @@
     "BP/recipes/sprinkler.json",
     "BP/recipes/trash_can.json",
     "BP/recipes/waystone.json",
+    "BP/scripts/cc-guide.js",
     "BP/scripts/data.js",
+    "BP/scripts/guide.js",
     "BP/scripts/icons.js",
     "BP/scripts/logic.js",
     "BP/scripts/main.js",
@@ -151,6 +156,7 @@
     "RP/entity/backpack.entity.json",
     "RP/entity/spider_king.entity.json",
     "RP/manifest.json",
+    "RP/models/blocks/gravestone.geo.json",
     "RP/models/entity/backpack.geo.json",
     "RP/pack_icon.png",
     "RP/texts/en_US.lang",
@@ -160,6 +166,7 @@
     "RP/textures/blocks/feeder_side.png",
     "RP/textures/blocks/feeder_top.png",
     "RP/textures/blocks/golden_sprinkler.png",
+    "RP/textures/blocks/gravestone.png",
     "RP/textures/blocks/repellent.png",
     "RP/textures/blocks/sprinkler.png",
     "RP/textures/blocks/trash_side.png",

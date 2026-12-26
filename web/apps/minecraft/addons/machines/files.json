@@ -1,7 +1,7 @@
 {
   "name": "Machines",
   "file": "Machines.mcaddon",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "minGame": "1.26.50",
   "items": [
     "machines:raw_material_filament",
@@ -70,9 +70,11 @@
     "BP/recipes/quarry.json",
     "BP/recipes/raw_material_filament.json",
     "BP/recipes/solar_panel.json",
+    "BP/scripts/cc-guide.js",
     "BP/scripts/computer.js",
     "BP/scripts/data.js",
     "BP/scripts/games.js",
+    "BP/scripts/guide.js",
     "BP/scripts/library.js",
     "BP/scripts/logic.js",
     "BP/scripts/main.js",

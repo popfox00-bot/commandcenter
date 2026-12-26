@@ -8,9 +8,10 @@
 // pickaxe.
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
-import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
+import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, GRAVE, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
 import { ICONS } from './icons.js';
 import { tunnel, sowSpots, repelled, xpForLevel, levelForXp, chunkOf, chunkOutline, circleOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
+import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
 const eq = (p) => p.getComponent('minecraft:equippable');
@@ -185,35 +186,59 @@ system.runInterval(() => {
   }
 }, 4);
 
-// ---------- the death chest: what you drop is kept in a chest where you fell, and a marker leads back ----------
+// ---------- the gravestone: what you drop, and all your experience, kept where you fell; a marker leads back ----------
 
+const GRAVES = K('graves');
 world.afterEvents.entityDie.subscribe(({ deadEntity: p }) => {
   if (p?.typeId !== 'minecraft:player') return;
-  const dim = p.dimension; const loc = { ...p.location };
+  const dim = p.dimension; const loc = { ...p.location }; let xp = 0; try { xp = p.getTotalXp(); } catch { xp = 0; }
   system.runTimeout(() => {
     let items = []; try { items = dim.getEntities({ location: loc, maxDistance: 5, type: 'minecraft:item' }); } catch { /* none */ }
-    if (!items.length) return;
-    // (A chest on the first free block up from where you fell; a second beside it if the first fills.)
-    let base = floor(loc); base.y = Math.max(base.y, dim.heightRange?.min ?? -64);
-    for (let i = 0; i < 6; i++) { if (typeAtIn(dim)(base.x, base.y, base.z) === 'minecraft:air') break; base = { ...base, y: base.y + 1 }; }
-    const chests = [];
-    // (Read the block again once it's a chest: the one fetched before is still the air it was.)
-    const chestAt = (l) => { dim.getBlock(l).setType('minecraft:chest'); return dim.getBlock(l).getComponent('minecraft:inventory').container; };
-    try { chests.push(chestAt(base)); } catch { return; }
-    for (const e of items) {
-      let stack; try { stack = e.getComponent('minecraft:item')?.itemStack; } catch { continue; } if (!stack) continue;
-      let left = chests.at(-1).addItem(stack);
-      if (left && chests.length < 2) { try { chests.push(chestAt({ ...base, x: base.x + 1 })); left = chests.at(-1).addItem(left); } catch { /* no room */ } }
-      if (!left) { try { e.remove(); } catch { /* gone */ } }
-    }
+    let orbs = []; try { orbs = dim.getEntities({ location: loc, maxDistance: 6, type: 'minecraft:xp_orb' }); } catch { /* none */ }
+    if (!items.length && xp <= 0) return;
+    // (On the first free block up from where you fell.)
+    let base = floor(loc); base.y = Math.max(base.y, (dim.heightRange?.min ?? -64) + 1);
+    for (let i = 0; i < 8; i++) { if (typeAtIn(dim)(base.x, base.y, base.z) === 'minecraft:air') break; base = { ...base, y: base.y + 1 }; }
+    try { dim.getBlock(base).setType(GRAVE); } catch { return; }
+    const gid = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+    let store; try { store = dim.spawnEntity(BACKPACK_ENTITY, { x: base.x + 0.5, y: base.y, z: base.z + 0.5 }); store.setDynamicProperty(K('grave'), gid); } catch { return; }
+    const c = store.getComponent('minecraft:inventory').container;
+    for (const e of items) { let stack; try { stack = e.getComponent('minecraft:item')?.itemStack; } catch { continue; } if (!stack) continue; if (!c.addItem(stack)) { try { e.remove(); } catch { /* gone */ } } }
+    for (const o of orbs) { try { o.remove(); } catch { /* gone */ } } // (the experience is banked whole in the grave instead)
+    const all = readJSON(GRAVES, {}); all[`${dim.id}:${base.x},${base.y},${base.z}`] = { owner: p.name, id: gid, xp, at: Date.now() }; writeJSON(GRAVES, all);
     try { p.setDynamicProperty(K('death'), JSON.stringify({ ...base, dim: dim.id })); } catch { /* gone */ }
   }, 1);
+});
+/** A gravestone used: its owner (or anyone in Creative) gets everything back: items (armor worn again) and experience. */
+export function openGrave(p, dim, at) {
+  const key = `${dim.id}:${at.x},${at.y},${at.z}`; const all = readJSON(GRAVES, {}); const g = all[key];
+  if (!g) { try { dim.getBlock(at)?.setType('minecraft:air'); } catch { /* left */ } return false; }
+  if (g.owner !== p.name && !creative(p)) { say(p, `§7Here lies ${g.owner}'s things: only they can take them`); return false; }
+  let store; try { store = dim.getEntities({ location: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, maxDistance: 2, type: BACKPACK_ENTITY }).find((e) => e.getDynamicProperty(K('grave')) === g.id); } catch { store = undefined; }
+  const c = store?.getComponent('minecraft:inventory')?.container; const mine = inv(p); let n = 0;
+  const SLOT = { helmet: EquipmentSlot.Head, chestplate: EquipmentSlot.Chest, leggings: EquipmentSlot.Legs, boots: EquipmentSlot.Feet };
+  for (let i = 0; c && i < c.size; i++) {
+    const it = c.getItem(i); if (!it) continue; n += it.amount;
+    const piece = Object.keys(SLOT).find((k) => it.typeId.endsWith(`_${k}`)); const eq = p.getComponent('minecraft:equippable');
+    if (piece && !eq?.getEquipment(SLOT[piece])) { try { eq.setEquipment(SLOT[piece], it); continue; } catch { /* not wearable */ } }
+    const left = mine?.addItem(it); if (left) dim.spawnItem(left, p.location);
+  }
+  try { if ((g.xp ?? 0) > 0) p.addExperience(g.xp); } catch { /* left */ }
+  try { store?.remove(); } catch { /* gone */ } try { dim.getBlock(at).setType('minecraft:air'); } catch { /* left */ }
+  delete all[key]; writeJSON(GRAVES, all); try { p.setDynamicProperty(K('death'), undefined); } catch { /* gone */ }
+  say(p, `§aRecovered ${n} item${n === 1 ? '' : 's'}${g.xp ? ` and ${g.xp} experience` : ''}`); try { p.playSound('random.levelup', { pitch: 0.8 }); } catch { /* left */ }
+  return true;
+}
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== GRAVE || !ev.isFirstEvent) return;
+  ev.cancel = true; const p = ev.player; const dim = ev.block.dimension; const at = { x: ev.block.location.x, y: ev.block.location.y, z: ev.block.location.z };
+  system.run(() => openGrave(p, dim, at));
 });
 const deathMarks = new Map();
 world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
   let d = null; try { d = JSON.parse(p.getDynamicProperty(K('death')) ?? 'null'); } catch { d = null; }
   if (!d || initialSpawn) return;
-  say(p, `§6Your things are in a chest at ${d.x}, ${d.y}, ${d.z}`);
+  say(p, `§6Your things and experience are in your gravestone at ${d.x}, ${d.y}, ${d.z}: use it to take them back`);
   try {
     const wp = new LocationWaypoint({ dimension: world.getDimension(d.dim), x: d.x + 0.5, y: d.y + 0.5, z: d.z + 0.5 }, { textureBoundsList: [{ lowerBound: 0, texture: WaypointTexture.SmallStar }] }, { red: 1, green: 0.3, blue: 0.3 });
     p.locatorBar.addWaypoint(wp); deathMarks.set(p.id, { wp, ...d });

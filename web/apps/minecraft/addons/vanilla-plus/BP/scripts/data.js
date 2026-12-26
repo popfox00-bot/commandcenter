@@ -90,3 +90,6 @@ export const TRASH = id('trash_can');
 export const POUCH = id('ender_pouch');
 /** Blocks a mining charge leaves standing (besides what's unbreakable): anything holding things. */
 export const CHARGE_SPARES = ['minecraft:chest', 'minecraft:trapped_chest', 'minecraft:barrel', 'minecraft:ender_chest', 'minecraft:spawner', 'minecraft:mob_spawner', 'minecraft:trial_spawner', 'minecraft:vault'];
+
+// 1.6.0: gravestones (with an experience bank) in place of the death chest.
+export const GRAVE = id('gravestone');

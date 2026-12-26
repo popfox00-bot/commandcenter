@@ -16,6 +16,7 @@ import { ActionFormData } from '@minecraft/server-ui';
 import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet and Lair Maps)
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
 import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
+import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); const PLATING = K('plating'); const IS_DOOM_BOW = K('doom_bow');

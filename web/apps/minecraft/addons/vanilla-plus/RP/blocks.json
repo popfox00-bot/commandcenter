@@ -1,5 +1,8 @@
 {
   "format_version": "1.21.60",
+  "vplus:gravestone": {
+    "sound": "stone"
+  },
   "vplus:repellent_lantern": {
     "sound": "lantern"
   },

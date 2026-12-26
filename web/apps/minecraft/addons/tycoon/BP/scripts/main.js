@@ -6,6 +6,7 @@ import { world, system, ItemStack, EquipmentSlot, DisplaySlotId } from '@minecra
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor } from './data.js';
 import { priceOf, perkPrice, breakPay, autoPerSecond, genPerSecond, generatorPrice, rebirthCost, dailyBonus, speedOf, passed, money, multiplier, perBreak, luckChance, luckPays, interest, xpPerBreak, headStart, keptLevels, idleEarnings } from './logic.js';
+import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
 const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* gone */ } };

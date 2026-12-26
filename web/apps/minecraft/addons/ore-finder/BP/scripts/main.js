@@ -15,6 +15,7 @@ import { debugDrawer, DebugBox, DebugArrow, DebugText } from '@minecraft/debug-u
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, RADIUS, HIGHLIGHT_SECONDS, USES, MAX_BOXES, FINDERS, SPAWNER_MOBS, SPAWNER, TRIAL_SPAWNER, LOCATOR, locatorId, PLACE_BLOCKS } from './data.js';
 import { inSphere, searchCube, placeOf, mobOf, inSpawnArea, nearestSpawner, remember, arrowFor, heightWords, toward } from './logic.js';
+import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const FINDER_BY_ID = new Map(FINDERS.map((f) => [`${NS}:${f.id}`, f]));
 const MOB_BY_LOCATOR = new Map(SPAWNER_MOBS.map((m) => [locatorId(m.mob), m]));

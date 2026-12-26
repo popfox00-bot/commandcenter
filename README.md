@@ -3279,6 +3279,12 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
   plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
   each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
+- **Guides in every add-on** (`scripts/cc-guide-runtime.js`, copied into each pack as `cc-guide.js` with its
+  `guide.js` written from its card by `node scripts/build-guides.mjs`, run before the packs' builders): a book of the
+  pack's guide the first time one of its items is in a player's inventory, and `/instructions <pack>` (a custom
+  command registered by whichever pack starts first; the others answer through a script event, so any mix of packs,
+  or one combined pack, works). Vanilla Plus 1.6.0's gravestone (items and all your experience, owner-only) replaces
+  the death chest. Tested in `test/guides.test.js` and `test/vanilla-plus-pack.test.js`.
 - **Item art, vanilla style** (`finish` and `VANILLA_SHAPES` in `scripts/enderite-art.mjs`): every add-on's item icons go
   through one finish: outlines a deep shade of the colour they outline (never black), lit on the top and left. The
   off-style icons are redrawn in vanilla forms (faceted gems for the Infinity Stones, the diagonal ingot, parchment
@@ -3302,7 +3308,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   and in Survival the blocks still standing returned); Blueprint papers carrying a design (an item dynamic property);
   and a library of ready-made designs (`LIBRARY`, made with `createEmpty` the first time). Tested in
   `test/structures-pack.test.js` against the stand-in API.
-- **Vanilla Plus** (pack 1.5.1, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (pack 1.6.0, no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,

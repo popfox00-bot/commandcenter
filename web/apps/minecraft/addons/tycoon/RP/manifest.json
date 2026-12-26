@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Tycoon v1.1.0",
-    "description": "Art for the Tycoon behavior pack. v1.1.0 (Command Center). Changes: 1.1.0: six more upgrades (Combo Streak, Double Break, Golden Touch and the Golden Money Block, Gem Finder, Experience, Bank Interest) and the Rebirth Shop: Rebirth Tokens for perks kept through every rebirth; 1.0.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.0.0: first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house.",
+    "name": "Tycoon v1.1.1",
+    "description": "Art for the Tycoon behavior pack. v1.1.1 (Command Center). Changes: 1.1.1: a guide book on first getting one of its items, and /instructions; 1.1.0: six more upgrades (Combo Streak, Double Break, Golden Touch and the Golden Money Block, Gem Finder, Experience, Bank Interest) and the Rebirth Shop: Rebirth Tokens for perks kept through every rebirth; 1.0.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.0.0: first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house.",
     "uuid": "6f4a2c8e-1d3b-4f57-a9e2-5b8d3c1f7a49",
     "version": [
       1,
       1,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     }
   ],
@@ -32,7 +32,7 @@
       "version": [
         1,
         1,
-        0
+        1
       ]
     }
   ]

@@ -11,6 +11,7 @@ import { world, system, GameMode, StructureSaveMode, StructureRotation, Structur
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, WAND, UNOBTAINABLE, LIQUIDS, REPLACEABLE, BLUEPRINT, CHEST_REACH, CONTAINERS, LIBRARY, libSize } from './data.js';
 import { boxOf, tooBig, boxEdges, turned, needs, missing, buildSeconds, listOf } from './logic.js';
+import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
 const say = (p, text) => { try { p.onScreenDisplay.setActionBar(text); } catch { /* gone */ } };

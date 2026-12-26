@@ -1,0 +1,53 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vplus:gravestone",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 600
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 36000
+      },
+      "minecraft:geometry": "geometry.vplus.gravestone",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "vplus_gravestone",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -7,
+          0,
+          -3
+        ],
+        "size": [
+          14,
+          15,
+          6
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -3
+        ],
+        "size": [
+          14,
+          15,
+          6
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#7a7a7a",
+      "minecraft:loot": "loot_tables/empty.json"
+    }
+  }
+}

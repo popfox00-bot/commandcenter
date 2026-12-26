@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.92', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: every pack gives a guide book the first time you get one of its items, and /instructions <pack> gives one any time. Vanilla Plus 1.6.0: a gravestone keeps your things and all your experience where you fell.' },
   { v: '4.91', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Tycoon 1.1.0: six more upgrades (combo streaks, double breaks, the Golden Money Block, gems, experience, bank interest) and a Rebirth Shop of perks kept through every rebirth, including earnings while you\'re away.' },
   { v: '4.90', date: '2026-12-25', notes: 'Minecraft → Behavior Packs: every pack\'s item art refined to look like vanilla\'s: outlines in each item\'s own colour, light from the top left, and vanilla shapes for gems, ingots, maps, the bill, the house and the phone. All six packs get a new version so Minecraft picks up the new art.' },
   { v: '4.89', date: '2026-12-25', notes: 'Minecraft → Behavior Packs: a new Tycoon pack (mine the Money Block for cash, upgrades, Cash Generators, a shop, rebirths, a starter house). Superheroes 3.1.0: each Infinity Stone has its own power, the lairs are bigger and more detailed (from single buildings to walled towns), and Iron Man\'s is now Avengers Tower.' },

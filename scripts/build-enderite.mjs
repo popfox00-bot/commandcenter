@@ -13,10 +13,10 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [3, 1, 1]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 1, 2]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
-  ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
+  ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
   ['2.1.1', 'smoother flight (eased, slow falling while hovering), left and right the right way round'],

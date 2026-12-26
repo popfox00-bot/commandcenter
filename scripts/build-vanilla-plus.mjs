@@ -5,16 +5,16 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import * as ART from './enderite-art.mjs';
-import { NS, id, BIG_TOOLS, WAND, MAGNET, LENS, REPELLENT, HOOK, CHARGE, PLANTER, SPRINKLER, GOLDEN_SPRINKLER, TRASH, POUCH, XP_BANK, CHUNK_LOADER, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
+import { NS, id, BIG_TOOLS, WAND, MAGNET, LENS, REPELLENT, HOOK, CHARGE, PLANTER, SPRINKLER, GOLDEN_SPRINKLER, TRASH, POUCH, XP_BANK, CHUNK_LOADER, GRAVE, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER } from '../web/apps/minecraft/addons/vanilla-plus/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/vanilla-plus/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
-for (const d of ['items', 'recipes', 'blocks', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
+for (const d of ['items', 'recipes', 'blocks', 'entities', 'loot_tables']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'entity', 'models', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 5, 1]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [1, 6, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['1.5.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.5.0', 'the magnet ring switches on and off; the ring and lens work only while you carry them; item icons in backpacks and the ender pouch; the experience bank closes after a choice; plain spawners from the Creative inventory; 10-second borders for the chunk loader and repellent lantern; the feeder reaches 5 blocks'], ['1.4.0', 'the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch'], ['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
+const HISTORY = [['1.6.0', 'gravestones: your things and all your experience kept where you fell (in place of the death chest); a guide book for the pack, and /instructions VanillaPlus'], ['1.5.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.5.0', 'the magnet ring switches on and off; the ring and lens work only while you carry them; item icons in backpacks and the ender pouch; the experience bank closes after a choice; plain spawners from the Creative inventory; 10-second borders for the chunk loader and repellent lantern; the feeder reaches 5 blocks'], ['1.4.0', 'the repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can and ender pouch'], ['1.3.0', 'quick stack, the experience bank (fills bottles), the chunk loader, the crop sickle, the Spider King (summoned by a rune) and his spawner pickaxe'], ['1.2.0', 'full-bright: the Full-Bright Lens switches it on and off'], ['1.1.0', 'backpacks open from your hand (a menu), contents kept whole; a Large Backpack (54)'], ['1.0.0', 'first release: vein miner, replanting, tool swap, building wand, hammers and excavators, magnet ring, death chest, backpack, waystones, elevators, coordinates, armor stand swap, animal feeder, mob net']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -161,6 +161,8 @@ const sprinkler = (metal) => blockArt((x, y) => {
   const d = Math.hypot(x - 7.5, y - 7.5); return d < 2.5 ? water[d < 1.2 ? 5 : 3] : metal[Math.round(2.5 + hashN(x, y, 10))];
 });
 saveBlock('sprinkler', sprinkler(copper)); saveBlock('golden_sprinkler', sprinkler(gold));
+// The gravestone: weathered stone with a carved cross.
+saveBlock('gravestone', blockArt((x, y) => { const cross = (x >= 7 && x <= 8 && y >= 3 && y <= 11) || (y >= 5 && y <= 6 && x >= 5 && x <= 10); if (cross) return stone[1]; return stone[Math.round(2.4 + hashN(x, y, 21) * 1.6)]; }));
 saveBlock('trash_side', blockArt((x, y) => (x % 4 === 1 ? iron[1] : y <= 1 ? iron[4] : iron[Math.round(2.6 + hashN(x, y, 11))])));
 saveBlock('trash_top', blockArt((x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); return d > 6 ? iron[3] : d > 5 ? iron[1] : R({ h: 0, s: 0, l: 0.08, spread: 0.3 })[2]; }));
 // The backpack as set down: leather, a flap and buckle (its own small model).
@@ -197,7 +199,18 @@ block(SPRINKLER, 'Sprinkler', { '*': 'sprinkler' }, { seconds: 2, resist: 6, map
 block(GOLDEN_SPRINKLER, 'Golden Sprinkler', { '*': 'golden_sprinkler' }, { seconds: 2, resist: 6, map: '#d8b040' });
 block(TRASH, 'Trash Can', { '*': 'trash_side', up: 'trash_top', down: 'trash_top' }, { seconds: 2, resist: 6, map: '#7a7f86' });
 block(FEEDER, 'Animal Feeder', { '*': 'feeder_side', up: 'feeder_top', down: 'feeder_side' }, { seconds: 1.5, tag: 'minecraft:is_axe_item_destructible', map: '#a07a40' });
-json(join(RP, 'blocks.json'), { format_version: '1.21.60', [REPELLENT]: { sound: 'lantern' }, [SPRINKLER]: { sound: 'copper' }, [GOLDEN_SPRINKLER]: { sound: 'metal' }, [TRASH]: { sound: 'metal' }, [XP_BANK]: { sound: 'metal' }, [CHUNK_LOADER]: { sound: 'stone' }, [WAYSTONE]: { sound: 'stone' }, [ELEVATOR]: { sound: 'cloth' }, [FEEDER]: { sound: 'wood' } });
+// The gravestone's shape: a headstone on a low base (one model, a cube each).
+json(join(BP, 'blocks', 'gravestone.json'), { format_version: '1.26.50', 'minecraft:block': {
+  description: { identifier: GRAVE, menu_category: { category: 'none' } },
+  components: { 'minecraft:destructible_by_mining': { seconds_to_destroy: 600 }, 'minecraft:destructible_by_explosion': { explosion_resistance: 36000 },
+    'minecraft:geometry': `geometry.${NS}.gravestone`, 'minecraft:material_instances': { '*': { texture: `${NS}_gravestone`, render_method: 'opaque' } },
+    'minecraft:collision_box': { origin: [-7, 0, -3], size: [14, 15, 6] }, 'minecraft:selection_box': { origin: [-7, 0, -3], size: [14, 15, 6] }, 'minecraft:light_dampening': 0, 'minecraft:map_color': '#7a7a7a', 'minecraft:loot': 'loot_tables/empty.json' },
+} });
+blocks.push([GRAVE, 'Gravestone']);
+json(join(BP, 'loot_tables', 'empty.json'), { pools: [] });
+const gface = (w, h) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { uv: [0, 0], uv_size: [w, h] }]));
+json(join(RP, 'models', 'blocks', 'gravestone.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.gravestone`, texture_width: 16, texture_height: 16 }, bones: [{ name: 'grave', pivot: [0, 0, 0], cubes: [{ origin: [-7, 0, -3], size: [14, 2, 6], uv: gface(14, 6) }, { origin: [-5, 2, -1], size: [10, 11, 2], uv: gface(10, 11) }, { origin: [-4, 13, -1], size: [8, 2, 2], uv: gface(8, 2) }] }] }] });
+json(join(RP, 'blocks.json'), { format_version: '1.21.60', [GRAVE]: { sound: 'stone' }, [REPELLENT]: { sound: 'lantern' }, [SPRINKLER]: { sound: 'copper' }, [GOLDEN_SPRINKLER]: { sound: 'metal' }, [TRASH]: { sound: 'metal' }, [XP_BANK]: { sound: 'metal' }, [CHUNK_LOADER]: { sound: 'stone' }, [WAYSTONE]: { sound: 'stone' }, [ELEVATOR]: { sound: 'cloth' }, [FEEDER]: { sound: 'wood' } });
 
 // ---------- the backpack's hidden container (the script loads it while its menu is open, and saves it away) ----------
 json(join(BP, 'entities', 'backpack.json'), { format_version: '1.21.60', 'minecraft:entity': {

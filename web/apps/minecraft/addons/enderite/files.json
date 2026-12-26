@@ -1,7 +1,7 @@
 {
   "name": "Superheroes",
   "file": "Superheroes.mcaddon",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "minGame": "1.26.50",
   "items": [
     "enderite:enderite_nugget",
@@ -764,7 +764,9 @@
     "BP/recipes/vibranium_pickaxe.json",
     "BP/recipes/vibranium_shovel.json",
     "BP/recipes/vibranium_sword.json",
+    "BP/scripts/cc-guide.js",
     "BP/scripts/data.js",
+    "BP/scripts/guide.js",
     "BP/scripts/lairs.js",
     "BP/scripts/logic.js",
     "BP/scripts/main.js",

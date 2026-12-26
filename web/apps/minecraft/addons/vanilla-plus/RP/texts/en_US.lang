@@ -8,5 +8,6 @@ tile.vplus:sprinkler.name=Sprinkler
 tile.vplus:golden_sprinkler.name=Golden Sprinkler
 tile.vplus:trash_can.name=Trash Can
 tile.vplus:animal_feeder.name=Animal Feeder
+tile.vplus:gravestone.name=Gravestone
 entity.vplus:backpack_entity.name=Backpack
 entity.vplus:spider_king.name=Spider King

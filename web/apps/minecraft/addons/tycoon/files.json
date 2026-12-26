@@ -1,7 +1,7 @@
 {
   "name": "Tycoon",
   "file": "Tycoon.mcaddon",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minGame": "1.26.50",
   "items": [
     "tycoon:money_miner",
@@ -38,7 +38,9 @@
     "BP/pack_icon.png",
     "BP/recipes/money_miner.json",
     "BP/recipes/tycoon_starter.json",
+    "BP/scripts/cc-guide.js",
     "BP/scripts/data.js",
+    "BP/scripts/guide.js",
     "BP/scripts/logic.js",
     "BP/scripts/main.js",
     "BP/structures/tycoon/starter_house.mcstructure",

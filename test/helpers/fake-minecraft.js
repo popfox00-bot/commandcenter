@@ -19,7 +19,10 @@ export const system = {
   run(f) { f(); },
   /** A step a tick away runs at once (as the next tick would); a longer delay waits for the ticks. */
   /** Startup: custom block components registered here (blockComponents: name → component). */
-  beforeEvents: { startup: { subscribe(f) { f({ blockComponentRegistry: { registerCustomComponent: (n, c) => { system.blockComponents[n] = c; } }, itemComponentRegistry: { registerCustomComponent: () => {} } }); } } }, blockComponents: {},
+  beforeEvents: { startup: { subscribe(f) { f({ blockComponentRegistry: { registerCustomComponent: (n, c) => { system.blockComponents[n] = c; } }, itemComponentRegistry: { registerCustomComponent: () => {} }, customCommandRegistry: { registerEnum: (n, v) => { system.enums[n] = v; }, registerCommand: (c, cb) => { if (system.commands[c.name]) throw new Error('already registered'); system.commands[c.name] = { ...c, cb }; } } }); } } }, blockComponents: {}, enums: {}, commands: {},
+  /** Script events between packs: delivered to every listener a moment later. */
+  sendScriptEvent(id, message) { system.runTimeout(() => system.afterEvents.scriptEventReceive.fire({ id, message }), 1); },
+  afterEvents: { scriptEventReceive: signal() },
   timeouts: [], runTimeout(f, t = 1) { if (t <= 1) f(); else this.timeouts.push({ at: this.currentTick + t, f }); },
   runInterval(f, t) { this.intervals.push({ f, t }); return this.intervals.length; },
   clearRun(id) { const iv = this.intervals[id - 1]; if (iv) iv.f = () => {}; },
@@ -28,6 +31,7 @@ export const system = {
 };
 export const EquipmentSlot = { Mainhand: 'Mainhand', Offhand: 'Offhand', Head: 'Head', Chest: 'Chest', Legs: 'Legs', Feet: 'Feet' };
 export class EnchantmentType { constructor(idd) { this.id = idd; } }
+export const CommandPermissionLevel = { Any: 0, GameDirectors: 1, Admin: 2 }; export const CustomCommandParamType = { Enum: 'Enum', String: 'String', Integer: 'Integer' }; export const CustomCommandStatus = { Success: 0, Failure: 1 };
 export const DisplaySlotId = { Sidebar: 'Sidebar', List: 'List', BelowName: 'BelowName' };
 class FakeObjective { constructor(id, name) { this.id = id; this.displayName = name; this.scores = new Map(); } setScore(who, n) { this.scores.set(who?.name ?? who, n); } getScore(who) { return this.scores.get(who?.name ?? who); } }
 export const GameMode = { Creative: 'Creative', Survival: 'Survival' };

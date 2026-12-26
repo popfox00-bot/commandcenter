@@ -28,6 +28,7 @@ export const ADDONS = [
         'Create or edit a world: Behavior Packs → add "Ore Finder & Spawner Locator" (its resource pack comes with it).',
         'In the world\'s settings, Experiments: turn on "Beta APIs" (the see-through outlines and the arrow use it). Bedrock 1.26.50 or newer.',
         'Play: craft a compass, then a finder. In a world that\'s already open, leave and come back after adding the pack.',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions OreFinder for it any time (or /instructions for the list).',
     ],
   },
   {
@@ -85,12 +86,13 @@ export const ADDONS = [
       'In the world\'s Behavior Packs, remove any older "Enderite, Doom & Vibranium" and add "Superheroes v…" (its resource pack comes with it); items you already have carry over. No experiments needed. Bedrock 1.26.50 or newer.',
       'New ore appears in newly made chunks. Works alongside the Ore Finder & Spawner Locator (that one needs Beta APIs on).',
       'Fan-made for personal play: the heroes belong to their owners.',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Superheroes for it any time (or /instructions for the list).',
     ],
   },
   {
     dir: 'vanilla-plus', folder: 'Vanilla Plus',
     title: 'Vanilla Plus',
-    blurb: 'Everyday improvements that keep the game\'s feel: a repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can, ender pouch, full-bright, quick stack, an experience bank, chunk loaders, a crop sickle, a Spider King boss with his spawner pickaxe, a vein miner, replanting, tool swap, a building wand, hammers and excavators, a magnet ring, a death chest, backpacks, waystones, elevators, a coordinates line, armor stand swaps, an animal feeder and a mob net.',
+    blurb: 'Everyday improvements that keep the game\'s feel: a repellent lantern, grappling hook, mining charges, seed planter, sprinklers, trash can, ender pouch, full-bright, quick stack, an experience bank, chunk loaders, a crop sickle, a Spider King boss with his spawner pickaxe, a vein miner, replanting, tool swap, a building wand, hammers and excavators, a magnet ring, a gravestone, backpacks, waystones, elevators, a coordinates line, armor stand swaps, an animal feeder and a mob net.',
     icons: [['iron_hammer', 'Iron Hammer'], ['diamond_hammer', 'Diamond Hammer'], ['netherite_hammer', 'Netherite Hammer'], ['diamond_excavator', 'Diamond Excavator'], ['building_wand', 'Building Wand'], ['magnet_ring', 'Magnet Ring'], ['backpack', 'Backpack'], ['large_backpack', 'Large Backpack'], ['mob_net', 'Mob Net'], ['full_bright_lens', 'Full-Bright Lens'], ['sickle', 'Sickle'], ['spawner_pickaxe', 'Spawner Pickaxe'], ['captured_spawner', 'Captured Spawner'], ['grappling_hook', 'Grappling Hook'], ['mining_charge', 'Mining Charge'], ['seed_planter', 'Seed Planter'], ['ender_pouch', 'Ender Pouch']],
     recipes: [
       ['Hammer (iron, diamond)', 'three blocks of iron or diamond across the top, two sticks down the middle (a pickaxe\'s shape in blocks). Netherite: a diamond hammer and a netherite ingot'],
@@ -123,7 +125,7 @@ export const ADDONS = [
       'Building wand: use it on a block to lay a 3 × 3 of that block on the face you clicked (sneak: 5 × 5), only over blocks of the same kind, from your inventory.',
       'Hammers and excavators: mine 3 × 3 across the face you look at (hammers what a pickaxe digs, excavators what a shovel does); sneak to mine one block.',
       'Magnet ring: use it to switch it on or off (its description says which). While it\'s on and in your inventory or off hand, drops and experience within 8 blocks come to you; sneak to pause it. In a chest or backpack it does nothing.',
-      'Death chest: when you die, what you drop goes into a chest where you fell; when you respawn a marker on the locator bar leads to it, gone when you get there.',
+      'Gravestone: when you die, a gravestone stands where you fell, holding everything you dropped and all your experience (not just the little the game drops). When you respawn a marker on the locator bar leads to it; use it to take everything back (armor goes straight back on). Only you can open it (anyone in Creative).',
       'Backpacks: use one from your hand, anywhere, to open its menu: tap an item to take it out, or Put in… to move things in (one at a time, or everything but your hotbar). The Backpack holds 27 stacks, the Large Backpack 54. What\'s inside is kept whole (enchantments, durability, names, even a shulker box\'s contents), and the backpack shows how full it is.',
       'Waystones: name one when you place it; use one to pick any other and travel there for 1 to 5 levels (by distance; 5 to another dimension).',
       'Elevators: stand on one and jump to go up to the next elevator above (two free blocks over it), sneak to go down; up to 32 blocks.',
@@ -150,6 +152,7 @@ export const ADDONS = [
       'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
       'In a world\'s Behavior Packs add "Vanilla Plus v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
       'Works alongside the Ore Finder and Superheroes packs.',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions VanillaPlus for it any time (or /instructions for the list).',
     ],
   },
   {
@@ -175,6 +178,7 @@ export const ADDONS = [
       'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
       'In a world\'s Behavior Packs add "Structures v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
       'Works alongside the other packs.',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Structures for it any time (or /instructions for the list).',
     ],
   },
   {
@@ -219,6 +223,7 @@ export const ADDONS = [
       'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
       'In a world\'s Behavior Packs add "Machines v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
       'Works alongside the other packs.',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Machines for it any time (or /instructions for the list).',
     ],
   },
   {
@@ -244,6 +249,7 @@ export const ADDONS = [
       'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
       'In a world\'s Behavior Packs add "Tycoon v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
       'Works alongside the other packs.',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Tycoon for it any time (or /instructions for the list).',
     ],
   },
 ];

@@ -20,7 +20,9 @@ export async function mixPacks(packs, folder = 'Command Center Mix') {
   const dirs = packs.map((x) => x.a.dir).sort(); const out = new Map(); const bp = `${folder} BP/`; const rp = `${folder} RP/`;
   const json = { 'RP/textures/item_texture.json': null, 'RP/textures/terrain_texture.json': null, 'RP/blocks.json': null };
   const lang = []; let icons = null; let engine = [0, 0, 0]; const modules = new Map();
-  const add = (name, bytes, from) => { if (out.has(name)) throw new Error(`${from}: ${name} is in two packs`); out.set(name, bytes); };
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  // (The same file in two packs, byte for byte, is kept once; two different files of one name can't both be.)
+  const add = (name, bytes, from) => { if (out.has(name)) { if (same(out.get(name), bytes)) return; throw new Error(`${from}: ${name} is in two packs`); } out.set(name, bytes); };
   for (const { a, files } of packs) {
     for (const { path, bytes } of files) {
       if (path === 'BP/manifest.json') {

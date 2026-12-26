@@ -16,12 +16,12 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.5\.1$/); assert.match(bp.header.description, /Changes: 1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.6\.0$/); assert.match(bp.header.description, /Changes: 1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
   for (const it of info.items) assert.ok(tex[read(`BP/items/${it.split(':')[1]}.json`)['minecraft:item'].components['minecraft:icon']], it);
-  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE, XP_BANK, CHUNK_LOADER, REPELLENT, SPRINKLER, GOLDEN_SPRINKLER, TRASH].sort());
+  assert.deepEqual(info.blocks.sort(), [ELEVATOR, FEEDER, WAYSTONE, XP_BANK, CHUNK_LOADER, REPELLENT, SPRINKLER, GOLDEN_SPRINKLER, TRASH, 'vplus:gravestone'].sort());
   const bag = read('BP/entities/backpack.json')['minecraft:entity'].components;
   assert.deepEqual(bag['minecraft:inventory'], { inventory_size: 54, container_type: 'container' }); assert.equal(bag['minecraft:physics'], undefined, 'it stays put'); assert.equal(bag['minecraft:damage_sensor'].triggers[0].deals_damage, 'no');
   assert.deepEqual(read('BP/recipes/iron_hammer.json')['minecraft:recipe_shaped'].pattern, ['BBB', ' S ', ' S ']);
@@ -138,16 +138,18 @@ test('magnet ring: used, it switches on (and off); while on and carried, drops a
   p.inv[20] = undefined; p.hand = undefined; system.tick(20); const d2 = dim.spawnItem(new ItemStack('minecraft:stone'), { x: 4, y: 64, z: 0 }); system.tick(4); assert.equal(d2.location.x, 4);
 });
 
-test('death chest: what you dropped goes into a chest where you fell; respawning, a marker leads there, gone when you reach it', () => {
-  const dim = fresh(); const p = new Player(dim, { x: 10.4, y: 70, z: -3.2 });
-  dim.spawnItem(new ItemStack('minecraft:diamond', 5), { x: 10.6, y: 70.3, z: -3 }); dim.spawnItem(new ItemStack('minecraft:iron_sword'), { x: 11, y: 70, z: -3 });
-  world.afterEvents.entityDie.fire({ deadEntity: p });
-  assert.equal(dim.typeAt(10, 70, -4), 'minecraft:chest');
-  const c = dim.getBlock({ x: 10, y: 70, z: -4 }).getComponent('minecraft:inventory').container;
-  assert.deepEqual(c.slots.filter(Boolean).map((i) => i.typeId).sort(), ['minecraft:diamond', 'minecraft:iron_sword']); assert.equal(dim.drops.length, 0);
-  p.location = { x: 0, y: 64, z: 0 }; world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: false });
-  assert.equal(p.waypoints.length, 1); assert.match(p.bar.at(-1), /chest at 10, 70, -4/);
-  p.location = { x: 10, y: 70, z: -3 }; system.tick(40); assert.equal(p.waypoints.length, 0);
+test('gravestone: what you dropped and all your experience kept in a gravestone where you fell; only you can open it (armor worn again, the experience back); respawning, a marker leads there', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 10.4, y: 70, z: -3.2 }); p.level = 10; const other = new Player(dim, { x: 12, y: 70, z: -3 });
+  dim.spawnItem(new ItemStack('minecraft:diamond', 5), { x: 10.6, y: 70.3, z: -3 }); dim.spawnItem(new ItemStack('minecraft:iron_chestplate'), { x: 11, y: 70, z: -3 });
+  const xp = p.getTotalXp(); world.afterEvents.entityDie.fire({ deadEntity: p }); system.tick(1);
+  assert.equal(dim.typeAt(10, 70, -4), 'vplus:gravestone'); assert.equal(dim.drops.filter((d) => d.typeId === 'minecraft:item').length, 0, 'the drops are in it');
+  const graves = JSON.parse(world.props.get(`${NS}:graves`)); const g = graves[`${dim.id}:10,70,-4`]; assert.deepEqual([g.owner, g.xp], [p.name, xp]);
+  p.location = { x: 0, y: 64, z: 0 }; world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: false }); assert.equal(p.waypoints.length, 1); assert.match(p.bar.at(-1), /gravestone at 10, 70, -4/);
+  const use = (who) => world.beforeEvents.playerInteractWithBlock.fire({ player: who, block: dim.getBlock({ x: 10, y: 70, z: -4 }), isFirstEvent: true, cancel: false });
+  use(other); system.tick(1); assert.match(other.bar.at(-1), /only they can take them/); assert.equal(dim.typeAt(10, 70, -4), 'vplus:gravestone');
+  p.level = 0; p.xp = 0; use(p); system.tick(1);
+  assert.equal(p.gear.Chest?.typeId, 'minecraft:iron_chestplate', 'worn again'); assert.equal(p.bag.find((i) => i.typeId === 'minecraft:diamond')?.amount, 5);
+  assert.equal(p.getTotalXp(), xp, 'all of it back'); assert.equal(dim.typeAt(10, 70, -4), 'minecraft:air'); assert.match(p.bar.at(-1), /Recovered 6 items and \d+ experience/);
 });
 
 test('backpack: used from your hand it opens a menu; put things in, close it, and it\'s all kept (whole) for next time, anywhere; take things out; the large one holds 54', async () => {

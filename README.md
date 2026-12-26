@@ -3279,6 +3279,16 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
   plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
   each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
+- **Minimap** (pack 1.0.0, no experiments; `web/apps/minecraft/addons/minimap/`, `node scripts/build-minimap.mjs`): a
+  17 × 17 map in the upper left drawn with the pack's font page of glyphs (`font/glyph_E1.png`: a square tinted by
+  colour codes, eight arrows, place icons), sent each second through the HUD's subtitle line, which the pack's
+  `ui/hud_screen.json` shows as the map when it starts with the marker (and hides as a subtitle); the title line is left
+  to other packs. Explored chunks kept one character each (regions of 32 × 32 chunks in world properties) for the full
+  map; places of your own (an atlas with Nether coordinates and measuring), deaths, and the other packs' places
+  (`cc:place` / `cc:place_remove` script events; it asks with `cc:places_request`): Superheroes' lairs, Vanilla Plus's
+  gravestones and waystones, Machines' waypoints and photos, Tycoon houses. Navigation shows a guide arrow relative to
+  your facing and the distance. A compass or map, or `/minimap`, opens its menu. The pack combiner merges two packs'
+  `ui` files. Tested in `test/minimap-pack.test.js`.
 - **Guides in every add-on** (`scripts/cc-guide-runtime.js`, copied into each pack as `cc-guide.js` with its
   `guide.js` written from its card by `node scripts/build-guides.mjs`, run before the packs' builders): a book of the
   pack's guide the first time one of its items is in a player's inventory, and `/instructions <pack>` (a custom

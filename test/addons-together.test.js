@@ -102,3 +102,11 @@ test('one pack from several: the chosen packs merged into one behavior and one r
   const said = execFileSync(process.execPath, ['--input-type=module', '-e', run], { encoding: 'utf8', timeout: 60000 });
   assert.match(said, /^started \d+/m); assert.ok(Number(said.match(/started (\d+)/)[1]) > 10, 'every pack\'s timers running');
 });
+
+test('one pack from Superheroes and the Minimap: both change the HUD, so their hud_screen.json files are merged (the armor bar and the minimap both kept)', async () => {
+  const load = (dir) => { const info = read(dir, 'files.json'); return { a: { dir, title: info.name }, info, files: info.files.map((f) => ({ path: f, bytes: new Uint8Array(readFileSync(join(ADDONS, dir, f))) })) }; };
+  const entries = await mixPacks([load('enderite'), load('minimap')]);
+  const hud = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Command Center Mix RP/ui/hud_screen.json').bytes));
+  assert.ok(hud.enderite_armor_bar && hud.cc_minimap, 'both kept'); assert.equal(hud.hud_title_text.modifications.length, 2, 'both packs\' changes to the title, one after the other');
+  assert.ok(entries.some((e) => e.name === 'Command Center Mix RP/font/glyph_E1.png'));
+});

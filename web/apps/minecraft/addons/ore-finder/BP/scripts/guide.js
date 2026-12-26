@@ -28,5 +28,6 @@ export const GUIDE = {
   "In the world's settings, Experiments: turn on \"Beta APIs\" (the see-through outlines and the arrow use it). Bedrock 1.26.50 or newer.",
   "Play: craft a compass, then a finder. In a world that's already open, leave and come back after adding the pack.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions OreFinder for it any time (or /instructions for the list)."
- ]
+ ],
+ "onJoin": false
 };

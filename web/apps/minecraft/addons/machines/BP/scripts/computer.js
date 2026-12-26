@@ -15,7 +15,18 @@ const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* go
 const sound = (p, s, pitch = 1) => { try { p.playSound(s, { pitch }); } catch { /* gone */ } };
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 const pj = (p, key, d) => { try { return JSON.parse(p.getDynamicProperty(K(key)) ?? 'null') ?? d; } catch { return d; } };
-const setPj = (p, key, v) => { try { p.setDynamicProperty(K(key), JSON.stringify(v)); } catch { /* full */ } };
+const setPj = (p, key, v) => { try { p.setDynamicProperty(K(key), JSON.stringify(v)); } catch { /* full */ } if (key === 'pc_wps' || key === 'pc_photos') tellPlaces(p); };
+// (Places for the Minimap pack, if it's there: a player's waypoints and photos, all told again whenever they change.)
+const told = new Map(); // player name → Set of ids
+export function tellPlaces(p) {
+  const now = new Map(); const id = (kind, v) => `${kind}:${p.name}:${v.x},${v.y},${v.z}:${v.name ?? v.caption ?? ''}`;
+  for (const w of pj(p, 'pc_wps', [])) now.set(id('wp', w), { type: 'waypoint', name: w.name, x: w.x, y: w.y, z: w.z, dim: w.dim });
+  for (const ph of pj(p, 'pc_photos', [])) now.set(id('photo', ph), { type: 'photo', name: ph.caption ?? 'Photo', x: ph.x, y: ph.y, z: ph.z, dim: ph.dim });
+  for (const [k, pl] of now) { try { system.sendScriptEvent('cc:place', JSON.stringify({ id: k, source: 'Machines', owner: p.name, ...pl })); } catch { /* none */ } }
+  const before = told.get(p.name) ?? new Set(); for (const k of before) if (!now.has(k)) { try { system.sendScriptEvent('cc:place_remove', JSON.stringify({ id: k })); } catch { /* none */ } }
+  told.set(p.name, new Set(now.keys()));
+}
+system.afterEvents.scriptEventReceive.subscribe(({ id }) => { if (id === 'cc:places_request') for (const p of world.getAllPlayers()) tellPlaces(p); });
 const wj = (key, d) => { try { return JSON.parse(world.getDynamicProperty(K(key)) ?? 'null') ?? d; } catch { return d; } };
 const setWj = (key, v) => { try { world.setDynamicProperty(K(key), JSON.stringify(v)); } catch { /* full */ } };
 const show = (form, p) => form.show(p).catch(() => ({ canceled: true }));

@@ -121,7 +121,7 @@ test('Behavior Packs: one pack from several: tick some, and the .mcaddon is ONE 
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto(`${origin}${BASE}#/mcbehavior`);
   const card = page.getByRole('region', { name: 'One pack from several' }); await card.waitFor();
-  await card.getByRole('checkbox', { name: 'Ore Finder' }).uncheck(); await card.getByRole('checkbox', { name: 'Superheroes' }).uncheck(); await card.getByRole('checkbox', { name: 'Structures' }).uncheck(); await card.getByRole('checkbox', { name: 'Tycoon' }).uncheck();
+  await card.getByRole('checkbox', { name: 'Ore Finder' }).uncheck(); await card.getByRole('checkbox', { name: 'Superheroes' }).uncheck(); await card.getByRole('checkbox', { name: 'Structures' }).uncheck(); await card.getByRole('checkbox', { name: 'Tycoon' }).uncheck(); await card.getByRole('checkbox', { name: 'Minimap' }).uncheck();
   const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download as one \.mcaddon/ }).click(); const file = await dl;
   assert.equal(file.suggestedFilename(), 'Command-Center-Mix.mcaddon');
   const entries = await readZip(new Uint8Array(await readFile(await file.path()))); const names = entries.map((e) => e.name);
@@ -145,5 +145,18 @@ test('Behavior Packs: the Tycoon card; its .mcaddon has both packs (the money bl
   assert.equal(file.suggestedFilename(), 'Tycoon.mcaddon');
   const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
   for (const need of ['Tycoon BP/manifest.json', 'Tycoon RP/manifest.json', 'Tycoon BP/scripts/main.js', 'Tycoon BP/blocks/money_block.json', 'Tycoon BP/structures/tycoon/starter_house.mcstructure']) assert.ok(names.includes(need), need);
+  assert.deepEqual(errors, []); await context.close();
+});
+
+test('Behavior Packs: the Minimap card; its .mcaddon has both packs (the font page, the HUD, the script)', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'Minimap' }); await card.waitFor(); await card.getByText('How to use').click(); await card.getByText(/always in the upper left/).waitFor();
+  const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download \.mcaddon/ }).click(); const file = await dl;
+  assert.equal(file.suggestedFilename(), 'Minimap.mcaddon');
+  const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
+  for (const need of ['Minimap BP/manifest.json', 'Minimap RP/manifest.json', 'Minimap BP/scripts/main.js', 'Minimap RP/font/glyph_E1.png', 'Minimap RP/ui/hud_screen.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []); await context.close();
 });

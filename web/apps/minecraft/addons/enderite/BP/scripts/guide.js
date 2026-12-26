@@ -118,5 +118,6 @@ export const GUIDE = {
   "New ore appears in newly made chunks. Works alongside the Ore Finder & Spawner Locator (that one needs Beta APIs on).",
   "Fan-made for personal play: the heroes belong to their owners.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Superheroes for it any time (or /instructions for the list)."
- ]
+ ],
+ "onJoin": false
 };

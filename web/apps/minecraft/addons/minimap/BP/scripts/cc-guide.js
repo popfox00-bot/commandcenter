@@ -1,0 +1,59 @@
+// Every Command Center add-on's guide (this file is copied into each pack by scripts/build-guides.mjs; guide.js beside
+// it holds that pack's text, written from its card on Behavior Packs). The first time one of the pack's items comes
+// into a player's inventory they're given a book of its guide; /instructions <pack> gives one any time (the first pack
+// to start registers the command; each answers for itself, so it works with any mix of packs, or one combined pack).
+import { world, system, ItemStack, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from '@minecraft/server';
+import { GUIDE } from './guide.js';
+
+export const PACKS = ['OreFinder', 'Superheroes', 'VanillaPlus', 'Structures', 'Machines', 'Tycoon', 'Minimap'];
+const GIVEN = `${GUIDE.ns}:guide_given`;
+const PAGE = 240;
+/** A long text cut into book pages at word breaks. */
+export function paginate(text, size = PAGE) {
+  const out = []; let page = '';
+  for (const word of String(text).split(/(\s+)/)) { if ((page + word).length > size && page.trim()) { out.push(page.trim()); page = word.trimStart(); } else page += word; }
+  if (page.trim()) out.push(page.trim()); return out;
+}
+/** The guide's pages: a title page, how to use it, recipes, setting it up. */
+export function guidePages(g = GUIDE) {
+  const pages = [`§l${g.title}§r\n\n${g.blurb}\n\n§8A Command Center add-on. Type /instructions ${g.key} for this book again.`];
+  const section = (head, lines) => { if (!lines.length) return; let cur = `§l${head}§r\n`; for (const l of lines) { for (const piece of paginate(l, PAGE - 20)) { if ((cur + piece).length > PAGE) { pages.push(cur.trim()); cur = ''; } cur += `${piece}\n\n`; } } if (cur.trim()) pages.push(cur.trim()); };
+  section('How to use', g.howTo.map((t) => `• ${t}`)); section('Recipes', g.recipes.map(([w, h]) => `${w}: ${h}`)); section('Setting it up', g.install.map((t, i) => `${i + 1}. ${t}`));
+  // (Any page still too long, cut again at word breaks.)
+  return pages.flatMap((pg) => (pg.length > PAGE ? paginate(pg) : [pg])).slice(0, 50);
+}
+export function guideBook(g = GUIDE) {
+  const b = new ItemStack('minecraft:writable_book'); b.nameTag = `§r§6${g.title} Guide`;
+  try { b.setLore([`§7How to use ${g.title}`]); b.getComponent('minecraft:book')?.setContents(guidePages(g)); } catch { /* no book component */ }
+  return b;
+}
+const give = (p, it) => { try { const left = p.getComponent('minecraft:inventory')?.container?.addItem(it); if (left) p.dimension.spawnItem(left, p.location); } catch { /* gone */ } };
+export function giveGuide(p, g = GUIDE) { give(p, guideBook(g)); try { p.sendMessage(`§6[${g.title}]§r Here's its guide book. /instructions ${g.key} gives it again.`); } catch { /* gone */ } }
+
+system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
+  try {
+    r.registerEnum('cc:pack', PACKS);
+    r.registerCommand({ name: 'cc:instructions', description: 'A book explaining a Command Center add-on, e.g. /instructions Superheroes', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'cc:pack', type: CustomCommandParamType.Enum }] }, (origin, pack) => {
+      const p = origin.sourceEntity ?? origin.initiator; if (!p) return { status: CustomCommandStatus.Failure, message: 'Only a player can be given a book' };
+      system.run(() => system.sendScriptEvent('cc:instructions', JSON.stringify({ player: p.id, pack: pack ?? '' })));
+      return { status: CustomCommandStatus.Success };
+    });
+  } catch { /* another pack registered it: it'll send the event to us all the same */ }
+});
+system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
+  if (id !== 'cc:instructions') return;
+  let m; try { m = JSON.parse(message); } catch { return; }
+  const p = world.getAllPlayers().find((x) => x.id === m.player); if (!p) return;
+  if (!m.pack) { try { p.sendMessage(`§6${GUIDE.title}§r: /instructions ${GUIDE.key}`); } catch { /* gone */ } return; }
+  if (String(m.pack).toLowerCase() === GUIDE.key.toLowerCase()) giveGuide(p);
+});
+// A pack with no items of its own: its guide book the first time a player joins.
+world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => { if (!initialSpawn || !GUIDE.onJoin) return; try { if (p.getDynamicProperty(GIVEN)) return; p.setDynamicProperty(GIVEN, true); } catch { return; } giveGuide(p); });
+// The first of the pack's items in a player's inventory: its guide book, once.
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    try { if (p.getDynamicProperty(GIVEN)) continue; } catch { continue; }
+    const c = p.getComponent('minecraft:inventory')?.container; if (!c) continue;
+    for (let i = 0; i < c.size; i++) { const t = c.getItem(i)?.typeId; if (t && t.startsWith(`${GUIDE.ns}:`)) { p.setDynamicProperty(GIVEN, true); giveGuide(p); break; } }
+  }
+}, 40);

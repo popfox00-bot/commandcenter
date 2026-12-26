@@ -4,7 +4,7 @@
 // The Tycoon Starter, used on the ground, builds the house that starts the game. Everyone's money is on the sidebar.
 import { world, system, ItemStack, EquipmentSlot, DisplaySlotId, BlockPermutation } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, LINE_ITEMS, FLOOR_HEIGHT, ORE_CAP } from './data.js';
+import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, LINE_ITEMS, FLOOR_HEIGHT, ORE_CAP, ELEVATOR, ELEVATOR_REACH } from './data.js';
 import { priceOf, perkPrice, breakPay, autoPerSecond, genPerSecond, generatorPrice, rebirthCost, dailyBonus, speedOf, passed, money, multiplier, perBreak, luckChance, luckPays, interest, xpPerBreak, headStart, keptLevels, idleEarnings, floorPrice, ore, dropper, oreWorth, STEP } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
@@ -196,20 +196,19 @@ world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
 });
 
 // ---------- 1.2.0: floors on the house ----------
-const ladder = (() => { try { return BlockPermutation.resolve('minecraft:ladder', { facing_direction: 5 }); } catch { return undefined; } })();
-/** A floor on top of the house (the next of four): a ladder up to it from the one below, an Iron Dropper's line ready. */
+/** A floor on top of the house (the next of four): an elevator up to it from the one below, an Iron Dropper's line ready. */
 export function buyFloor(p) {
   const s = stateOf(p); const h = s.house; if (!h) { say(p, '§cBuild your house first (the Tycoon Starter)'); return false; }
   const fl = s.perks?.floors ?? 0; const price = floorPrice(fl); if (price == null) { say(p, '§7The house has every floor'); return false; }
   if (!spend(p, s, price)) return false;
   const dim = world.getDimension(h.dim); const o = { x: h.x - 7, y: h.y - 1 + FLOOR_HEIGHT * (fl + 1), z: h.z - 7 };
   try { world.structureManager.place(`${NS}:floor`, dim, o); } catch { s.money += price; save(p, s); say(p, '§cCouldn\'t build here (is it loaded?)'); return false; }
-  // (The ladder up through the floor below, at its corner.)
-  for (let y = 1; y < FLOOR_HEIGHT; y++) { try { const b = dim.getBlock({ x: o.x + 1, y: o.y - FLOOR_HEIGHT + y, z: o.z + 1 }); if (ladder) b?.setPermutation(ladder); } catch { /* unloaded */ } }
+  // (An elevator in the floor below, at its corner, under the new floor's: jump on it to go up, sneak to go down.)
+  try { dim.getBlock({ x: o.x + 1, y: o.y - FLOOR_HEIGHT, z: o.z + 1 })?.setType(ELEVATOR); } catch { /* unloaded */ }
   s.perks = { ...s.perks, floors: fl + 1 }; save(p, s);
   // (Its ready line: an Iron Dropper, conveyors, a Cash Collector, all the player's.)
   const all = lineParts(); all[keyOf(dim, { x: o.x + 3, y: o.y + 1, z: o.z + 11 })] = { owner: p.name, block: DROPPERS[0][0] }; all[keyOf(dim, { x: o.x + 11, y: o.y + 1, z: o.z + 11 })] = { owner: p.name, block: COLLECTOR }; setLineParts(all);
-  sound(p, 'random.levelup'); say(p, `§6Floor ${fl + 2} built! §7All income ×${multiplier(s.rebirths, s.perks)} · climb the ladder in the corner`); tellHouse(p); return true;
+  sound(p, 'random.levelup'); say(p, `§6Floor ${fl + 2} built! §7All income ×${multiplier(s.rebirths, s.perks)} · take the elevator in the corner (jump on it)`); tellHouse(p); return true;
 }
 
 // ---------- 1.2.0: droppers drop ores onto conveyors; upgraders raise them; the Cash Collector sells them ----------
@@ -281,3 +280,28 @@ export function sellOres(p) {
   if (worth > 0) { earn(p, worth, s); say(p, `§a+${money(worth)} for your ores`); sound(p, 'random.orb'); } return worth;
 }
 void ORES;
+
+// ---------- elevators: stand on one and jump to go up to the next above, sneak to go down ----------
+const lifted = new Map(); // player id → tick last moved
+/** The next elevator above (dir 1) or below (-1) one at `at`, with room to stand on it, or null. */
+export function nextElevator(dim, at, dir) {
+  for (let d = 2; d <= ELEVATOR_REACH; d++) {
+    const y = at.y + dir * d; let b; try { b = dim.getBlock({ x: at.x, y, z: at.z }); } catch { return null; } if (!b) return null;
+    if (b.typeId !== ELEVATOR) continue;
+    const free = [1, 2].every((k) => { try { const a = dim.getBlock({ x: at.x, y: y + k, z: at.z }); return !a || a.isAir || a.typeId === 'minecraft:air'; } catch { return false; } });
+    if (free) return { x: at.x, y, z: at.z };
+  }
+  return null;
+}
+export function rideElevators() {
+  for (const p of world.getAllPlayers()) {
+    const up = p.isJumping; const down = p.isSneaking; if (!up && !down) continue;
+    if (system.currentTick - (lifted.get(p.id) ?? -99) < 8) continue;
+    const l = p.location; const at = { x: Math.floor(l.x), y: Math.floor(l.y - 0.2), z: Math.floor(l.z) }; let b; try { b = p.dimension.getBlock(at); } catch { continue; }
+    if (b?.typeId !== ELEVATOR) continue;
+    const to = nextElevator(p.dimension, at, up ? 1 : -1); if (!to) continue;
+    try { p.teleport({ x: to.x + 0.5, y: to.y + 1, z: to.z + 0.5 }); } catch { continue; }
+    lifted.set(p.id, system.currentTick); sound(p, 'random.orb', up ? 1.8 : 1.2);
+  }
+}
+system.runInterval(() => rideElevators(), 2);

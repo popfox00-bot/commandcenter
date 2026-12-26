@@ -1,7 +1,7 @@
 {
   "name": "Tycoon",
   "file": "Tycoon.mcaddon",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minGame": "1.26.50",
   "items": [
     "tycoon:money_miner",
@@ -32,7 +32,8 @@
     "tycoon:cash_collector",
     "tycoon:iron_dropper",
     "tycoon:gold_dropper",
-    "tycoon:diamond_dropper"
+    "tycoon:diamond_dropper",
+    "tycoon:elevator"
   ],
   "recipes": [
     "tycoon_starter",
@@ -43,6 +44,7 @@
     "BP/blocks/cash_generator.json",
     "BP/blocks/conveyor.json",
     "BP/blocks/diamond_dropper.json",
+    "BP/blocks/elevator.json",
     "BP/blocks/gold_dropper.json",
     "BP/blocks/golden_money_block.json",
     "BP/blocks/iron_dropper.json",
@@ -82,6 +84,8 @@
     "RP/textures/blocks/conveyor_top.png",
     "RP/textures/blocks/diamond_dropper_front.png",
     "RP/textures/blocks/diamond_dropper_side.png",
+    "RP/textures/blocks/elevator_side.png",
+    "RP/textures/blocks/elevator_top.png",
     "RP/textures/blocks/gold_dropper_front.png",
     "RP/textures/blocks/gold_dropper_side.png",
     "RP/textures/blocks/golden_money_block.png",

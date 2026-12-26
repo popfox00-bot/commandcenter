@@ -45,6 +45,7 @@ export const tokensFor = (rebirths) => rebirths;
 export const REBIRTH_BASE = 100000; export const DAILY_BASE = 250; export const GEN_RATE = 2;
 
 // ---------- 1.2.0: droppers, conveyors, upgraders, the Cash Collector; floors on the house ----------
+export const ELEVATOR = id('elevator'); export const ELEVATOR_REACH = 40;
 export const CONVEYOR = id('conveyor'); export const UPGRADER = id('ore_upgrader'); export const COLLECTOR = id('cash_collector');
 /** Ores: [item, name, worth, the next ore an Upgrader makes it]. */
 export const ORES = [
@@ -56,7 +57,7 @@ export const DROPPERS = [
   [id('iron_dropper'), 'Iron Dropper', ORES[0][0], 1500, 40], [id('gold_dropper'), 'Gold Dropper', ORES[1][0], 15000, 40], [id('diamond_dropper'), 'Diamond Dropper', ORES[2][0], 150000, 40],
 ];
 /** The line's parts in the shop: [name, item, price, count]. */
-export const LINE_ITEMS = [['Conveyors ×16', CONVEYOR, 400, 16], ['Ore Upgrader', UPGRADER, 25000, 1], ['Cash Collector', COLLECTOR, 1000, 1]];
+export const LINE_ITEMS = [['Elevators ×2', ELEVATOR, 2000, 2], ['Conveyors ×16', CONVEYOR, 400, 16], ['Ore Upgrader', UPGRADER, 25000, 1], ['Cash Collector', COLLECTOR, 1000, 1]];
 /** Floors on the house: the price of each more (four at most), and what each adds to all income. */
 export const FLOOR_PRICES = [25000, 250000, 2500000, 25000000]; export const FLOOR_BONUS = 0.25; export const FLOOR_HEIGHT = 7;
 /** Most ores on the move round one dropper (beyond that it waits). */

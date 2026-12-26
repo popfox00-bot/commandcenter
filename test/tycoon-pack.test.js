@@ -14,7 +14,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: four blocks (the Money Block drops nothing), the Money Miner, the Starter, the bill, the starter house; stable modules; its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.2\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.3\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.deepEqual(info.blocks.slice(0, 5), [MONEY_BLOCK, 'tycoon:golden_money_block', UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.filter((i) => !/ore_chunk/.test(i)).sort(), [BILL, MINER, STARTER].sort());
   assert.equal(read('BP/blocks/money_block.json')['minecraft:block'].components['minecraft:loot'], 'loot_tables/empty.json');
@@ -118,7 +118,7 @@ test('1.1.0 in play: a golden block pays fifty times and turns back; a rebirth g
 });
 
 // ---------- 1.2.0: floors, droppers, conveyors, upgraders, the Cash Collector ----------
-import { CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, FLOOR_PRICES } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
+import { CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, FLOOR_PRICES, ELEVATOR } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
 import { floorPrice, oreWorth, multiplier } from '../web/apps/minecraft/addons/tycoon/BP/scripts/logic.js';
 
 test('1.2.0 sums and files: floors priced up to four, each +25% to all income (and kept through rebirths, in the perks); ores worth more up the chain; belts a quarter block high that turn as placed; the floor structure', () => {
@@ -132,12 +132,16 @@ test('1.2.0 sums and files: floors priced up to four, each +25% to all income (a
   for (const b of [CONVEYOR, UPGRADER, COLLECTOR]) assert.ok(info.blocks.includes(b), b);
 });
 
-test('1.2.0 in play: a floor built on the house (paid, its ladder up, its line ready, income up); a dropper drops ore onto conveyors that carry it, an upgrader raises it once, the Cash Collector sells it for its owner; ores picked up sell at the shop', async () => {
+test('1.2.0 in play: a floor built on the house (paid, its elevator up and riding it, its line ready, income up); a dropper drops ore onto conveyors that carry it, an upgrader raises it once, the Cash Collector sells it for its owner; ores picked up sell at the shop', async () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 3 }); world.structureManager.saved.delete(`${NS}:floor`); world.structureManager.createEmpty(`${NS}:floor`, { x: 15, y: 9, z: 15 });
   let s = T.stateOf(p); s.money = 30000; s.house = { x: 0, y: 64, z: 0, dim: dim.id }; s.perks = {}; s.rebirths = 0; T.save(p, s);
   assert.equal(T.buyFloor(p), true); s = T.stateOf(p); assert.equal(s.money, 5000); assert.equal(s.perks.floors, 1);
   assert.deepEqual(world.structureManager.placed.at(-1).at, { x: -7, y: 70, z: -7 }, 'on top of the house');
-  assert.equal(dim.typeAt(-6, 65, -6), 'minecraft:ladder', 'a ladder up from the house'); assert.equal(dim.typeAt(-6, 69, -6), 'minecraft:ladder');
+  assert.equal(dim.typeAt(-6, 63, -6), ELEVATOR, 'an elevator in the house\'s floor, under the new floor\'s');
+  // Riding it: jump on the house's elevator, up to the floor's (as the structure would put there); sneak, back down.
+  dim.setBlock(-6, 70, -6, ELEVATOR); p.location = { x: -5.5, y: 64, z: -5.5 }; p.isJumping = true; system.tick(4); p.isJumping = false; assert.deepEqual(p.location, { x: -5.5, y: 71, z: -5.5 });
+  p.isSneaking = true; system.tick(10); p.isSneaking = false; assert.deepEqual(p.location, { x: -5.5, y: 64, z: -5.5 });
+  dim.setBlock(-6, 72, -6, 'minecraft:stone'); assert.equal(T.nextElevator(dim, { x: -6, y: 63, z: -6 }, 1), null, 'no room to stand on it: not that one'); dim.setBlock(-6, 72, -6, 'minecraft:air');
   assert.equal(T.buyFloor(p), false, 'the next costs more than is left'); assert.equal(T.stateOf(p).perks.floors, 1);
   // A line: an Iron Dropper facing east, three conveyors, an upgrader, a conveyor, a collector.
   const put = (x, type, dir) => { dim.setBlock(x, 64, 20, type); if (dir) dim.states.set(`${x},64,20`, { 'minecraft:cardinal_direction': dir }); world.afterEvents.playerPlaceBlock.fire({ player: p, block: dim.getBlock({ x, y: 64, z: 20 }) }); };

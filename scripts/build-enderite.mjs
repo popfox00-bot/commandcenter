@@ -14,9 +14,9 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [3, 3, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 4, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
+const HISTORY = [['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
   ['3.1.3', 'tells the Minimap pack (if it\'s there) its places'], ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
@@ -432,10 +432,57 @@ json(join(RP, 'ui', 'hud_screen.json'), {
   hud_title_text: { modifications: [{ array_name: 'bindings', operation: 'insert_back', value: [{ binding_name: '#hud_title_text_string' }, { binding_type: 'view', source_property_name: `(not ${showing('#hud_title_text_string')})`, target_property_name: '#visible' }] }] },
 });
 
+// ---------- 3.4.0: vehicles ----------
+// Each a model of boxes over a little sheet of colour swatches (each 4 × 4, a touch of shading in each), so the
+// faces read as painted parts; both driven by the script (no AI of their own), ridden through `minecraft:rideable`.
+const VEH_LANG = [];
+{
+  const sheet = (sw) => { const c = ART.canvas(32, 32); sw.forEach((ramp, i) => { const ox = (i % 8) * 4; const oy = Math.floor(i / 8) * 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) c.set(ox + x, oy + y, ramp[y === 0 || x === 0 ? 4 : y === 3 || x === 3 ? 2 : 3]); }); return c; };
+  const R2 = ART.ramp; const uvOf = (i) => [(i % 8) * 4, Math.floor(i / 8) * 4];
+  const box = (origin, size, sw, faces = {}) => ({ origin, size, uv: Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { uv: uvOf(faces[f] ?? sw), uv_size: [4, 4] }])) });
+  const vehicle = (full, name, { swatches, cubes, seats, width, height, family }) => {
+    const n = short(full); VEH_LANG.push(`entity.${full}.name=${name}`);
+    write(`textures/entity/${n}.png`, sheet(swatches));
+    json(join(RP, 'models', 'entity', `${n}.geo.json`), { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${NS}.${n}`, texture_width: 32, texture_height: 32, visible_bounds_width: 8, visible_bounds_height: 4, visible_bounds_offset: [0, 1, 0] }, bones: [{ name: 'body', pivot: [0, 0, 0], cubes }] }] });
+    json(join(RP, 'entity', `${n}.entity.json`), { format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: full, materials: { default: 'entity_alphatest' }, textures: { default: `textures/entity/${n}` }, geometry: { default: `geometry.${NS}.${n}` }, render_controllers: ['controller.render.default'] } } });
+    json(join(BP, 'entities', `${n}.json`), { format_version: '1.21.60', 'minecraft:entity': { description: { identifier: full, is_spawnable: false, is_summonable: true, is_experimental: false }, components: {
+      'minecraft:rideable': { seat_count: seats.length, family_types: ['player'], interact_text: 'Ride', pull_in_entities: false, crouching_skip_interact: true, seats: seats.map((position) => ({ position, lock_rider_rotation: 0 })) },
+      'minecraft:physics': { has_gravity: false, has_collision: true }, 'minecraft:collision_box': { width, height }, 'minecraft:health': { value: 1000, max: 1000 }, 'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] },
+      'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false }, 'minecraft:knockback_resistance': { value: 1 }, 'minecraft:persistent': {}, 'minecraft:nameable': { always_show: false }, 'minecraft:type_family': { family: ['inanimate', 'vehicle', family] },
+      'minecraft:fire_immune': {},
+    } } });
+  };
+  // Swatches: 0 black, 1 chrome, 2 flame, 3 bone, 4 tyre, 5 ember, 6 navy, 7 steel, 8 glass, 9 light, 10 engine glow, 11 white.
+  const SW = [R2({ h: 220, s: 0.1, l: 0.12, spread: 0.5 }), R2({ h: 212, s: 0.08, l: 0.72 }), R2({ h: 25, s: 0.98, l: 0.55, spread: 0.8 }), R2({ h: 45, s: 0.15, l: 0.82, spread: 0.5 }), R2({ h: 220, s: 0.05, l: 0.18, spread: 0.4 }), R2({ h: 10, s: 0.9, l: 0.45 }),
+    R2({ h: 222, s: 0.35, l: 0.28 }), R2({ h: 214, s: 0.12, l: 0.5 }), R2({ h: 195, s: 0.45, l: 0.6, spread: 0.4 }), R2({ h: 50, s: 0.9, l: 0.75, spread: 0.3 }), R2({ h: 200, s: 0.95, l: 0.62, spread: 0.4 }), R2({ h: 220, s: 0.05, l: 0.9, spread: 0.3 })];
+  // The Hellcycle (front at −z): flaming tyres, a black frame and engine in chrome, a skull for a headlamp, wide bars.
+  vehicle(D2.HELLCYCLE_ENTITY, "Ghost Rider's Hellcycle", { swatches: SW, width: 1.2, height: 1.1, family: 'hellcycle', seats: [[0, 0.75, 0.25]], cubes: [
+    box([-1.5, 0, 6], [3, 9, 9], 4, { north: 2, south: 2, up: 2 }), box([-1.5, 0, -15], [3, 9, 9], 4, { north: 2, south: 2, up: 2 }),
+    box([-2.5, 6, -9], [5, 5, 16], 0), box([-3.5, 3, -4], [7, 6, 8], 1, { up: 0 }), box([-3, 11, 0], [6, 2, 9], 0), box([-1, 8, -12], [2, 8, 2], 1),
+    box([-7, 15, -12], [14, 1.5, 1.5], 1), box([-2, 11, -15], [4, 4, 3], 3, { north: 3 }), box([-4, 4, 6], [1.5, 1.5, 9], 1), box([2.5, 4, 6], [1.5, 1.5, 9], 1),
+  ] });
+  // The Quinjet (nose at −z): a navy fuselage, a glass canopy, swept wings, twin tail fins and glowing engines.
+  vehicle(D2.QUINJET_ENTITY, 'Quinjet', { swatches: SW, width: 4, height: 2.2, family: 'quinjet', seats: [[0, 0.9, -1.2], [0, 0.9, 0.2], [-0.8, 0.9, 1.3], [0.8, 0.9, 1.3]], cubes: [
+    box([-8, 4, -30], [16, 12, 54], 6, { up: 6 }), box([-5, 6, -40], [10, 8, 10], 6), box([-6, 15, -30], [12, 5, 14], 8), box([-44, 8, -6], [36, 2, 22], 6, { up: 7 }), box([8, 8, -6], [36, 2, 22], 6, { up: 7 }),
+    box([-15, 3, 4], [7, 8, 22], 7, { south: 10 }), box([8, 3, 4], [7, 8, 22], 7, { south: 10 }), box([-13, 16, 14], [2, 14, 10], 6), box([11, 16, 14], [2, 14, 10], 6), box([-3, 4, 24], [6, 6, 4], 7, { south: 10 }),
+    box([-1, 15, -41], [2, 1, 2], 9),
+  ] });
+}
+item(D2.HELLCYCLE, "Ghost Rider's Hellcycle", { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic' }, 'equipment');
+item(D2.QUINJET, 'Quinjet', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic' }, 'equipment');
+{
+  const BIKE = ['................', '................', '................', '.........tt.....', '..........t.....', '....mmmmmmtt....', '...mmmmmmmm.....', '..mmaammmmmm....', '.mm.aa.....mm...', '.ffff.....ffff..', 'ff..ff...ff..ff.', 'f.mm.f...f.mm.f.', 'ff..ff...ff..ff.', '.ffff.....ffff..', '................', '................'];
+  const JET = ['................', '.......mm.......', '......mmmm......', '......maam......', '......maam......', '.....mmmmmm.....', '...mmmmmmmmmm...', '.mmmmmmmmmmmmmm.', 'mmmmmmmmmmmmmmmm', '.....mmmmmm.....', '......mmmm......', '.....tmmmmt.....', '....tt.mm.tt....', '......ffff......', '.......ff.......', '................'];
+  saveItem(D2.HELLCYCLE, ART.icon(BIKE, { m: ART.ramp({ h: 220, s: 0.1, l: 0.2, spread: 0.6 }), a: ART.ramp({ h: 212, s: 0.08, l: 0.75 }), t: ART.ramp({ h: 212, s: 0.08, l: 0.7 }), f: ART.ramp({ h: 25, s: 0.98, l: 0.55, spread: 0.8 }) }));
+  saveItem(D2.QUINJET, ART.icon(JET, { m: ART.ramp({ h: 222, s: 0.35, l: 0.32 }), a: ART.ramp({ h: 195, s: 0.5, l: 0.65, spread: 0.4 }), t: ART.ramp({ h: 222, s: 0.35, l: 0.4 }), f: ART.ramp({ h: 200, s: 0.95, l: 0.62, spread: 0.4 }) }));
+}
+shaped('hellcycle', ['CNC', 'MBM'], { C: id('hellfire_chain'), N: 'minecraft:netherite_ingot', M: 'minecraft:magma', B: 'minecraft:blaze_rod' }, D2.HELLCYCLE);
+shaped('quinjet', ['GHG', 'HEH', 'I I'], { G: 'minecraft:glass', H: id('hyperforged_ingot'), E: 'minecraft:elytra', I: 'minecraft:iron_block' }, D2.QUINJET);
+
 // ---------- language, and what's in the add-on ----------
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Superheroes`, ...BLOCKS.map((b) => `tile.${b.full}.name=${b.name}`), ...LAIR.lang].join('\n') + '\n');
+writeFileSync(join(RP, 'texts', 'en_US.lang'), [`pack.name=Superheroes`, ...BLOCKS.map((b) => `tile.${b.full}.name=${b.name}`), ...LAIR.lang, ...VEH_LANG].join('\n') + '\n');
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
 json(join(ROOT, 'files.json'), { name: 'Superheroes', file: 'Superheroes.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items, names, blocks: [...BLOCKS.map((b) => b.full), ...LAIR.blocks], recipes, stats: Object.fromEntries(TIERS.map((t) => [t.id, statsOf(t)])), files });

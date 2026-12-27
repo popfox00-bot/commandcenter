@@ -84,7 +84,7 @@ world.structureManager = {
 export class Thing {
   constructor(dim, typeId, at) { this.id = `t${Math.random()}`; this.typeId = typeId; this.dimension = dim; this.location = { ...at }; this.dp = new Map(); this.container = new Container(/backpack|double/.test(typeId) ? 54 : 27); }
   getDynamicProperty(k) { return this.dp.get(k); } setDynamicProperty(k, v) { this.dp.set(k, v); }
-  getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : n === 'minecraft:rideable' && /seat/.test(this.typeId) ? this.rideable : undefined; }
+  getComponent(n) { return n === 'minecraft:inventory' ? { container: this.container } : n === 'minecraft:rideable' && /seat|vehicle/.test(this.typeId) ? this.rideable : undefined; }
   remove() { this.removed = true; const i = world.players.indexOf(this); if (i >= 0) world.players.splice(i, 1); }
   teleport(at) { this.location = { ...at }; }
   /** Events it was sent (a spawn event, a variant). */

@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:hellcycle",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_hellcycle",
+      "minecraft:display_name": {
+        "value": "Ghost Rider's Hellcycle"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "epic"
+    }
+  }
+}

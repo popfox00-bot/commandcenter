@@ -1,7 +1,7 @@
 {
   "name": "Superheroes",
   "file": "Superheroes.mcaddon",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "minGame": "1.26.50",
   "items": [
     "enderite:enderite_nugget",
@@ -122,7 +122,9 @@
     "enderite:soul_stone",
     "enderite:infinity_gauntlet",
     "enderite:lair_map",
-    "enderite:titan_ingot"
+    "enderite:titan_ingot",
+    "enderite:hellcycle",
+    "enderite:quinjet"
   ],
   "names": {
     "enderite:enderite_nugget": "Enderite Nugget",
@@ -243,7 +245,9 @@
     "enderite:soul_stone": "Soul Stone",
     "enderite:infinity_gauntlet": "Infinity Gauntlet",
     "enderite:lair_map": "Lair Map",
-    "enderite:titan_ingot": "Titan Ingot"
+    "enderite:titan_ingot": "Titan Ingot",
+    "enderite:hellcycle": "Ghost Rider's Hellcycle",
+    "enderite:quinjet": "Quinjet"
   },
   "blocks": [
     "enderite:enderite_ore",
@@ -436,7 +440,9 @@
     "symbiote_boots",
     "enderite_armored_elytra",
     "doom_cape",
-    "doom_bow"
+    "doom_bow",
+    "hellcycle",
+    "quinjet"
   ],
   "stats": {
     "enderite": {
@@ -619,7 +625,9 @@
     "BP/blocks/vibranium_lair_plating.json",
     "BP/blocks/vibranium_ore.json",
     "BP/entities/goon.json",
+    "BP/entities/hellcycle_vehicle.json",
     "BP/entities/hero_boss.json",
+    "BP/entities/quinjet_vehicle.json",
     "BP/feature_rules/adamantium_ore_rule.json",
     "BP/feature_rules/enderite_ore_rule.json",
     "BP/feature_rules/lair_adamantium_rule.json",
@@ -699,6 +707,7 @@
     "BP/items/enderite_sword.json",
     "BP/items/eye_of_agamotto.json",
     "BP/items/gamma_trousers.json",
+    "BP/items/hellcycle.json",
     "BP/items/hellfire_boots.json",
     "BP/items/hellfire_chain.json",
     "BP/items/hellfire_chestplate.json",
@@ -735,6 +744,7 @@
     "BP/items/pym_helmet.json",
     "BP/items/pym_leggings.json",
     "BP/items/pym_particles.json",
+    "BP/items/quinjet.json",
     "BP/items/raw_adamantium.json",
     "BP/items/raw_uru.json",
     "BP/items/raw_vibranium.json",
@@ -843,6 +853,7 @@
     "BP/recipes/enderite_sword.json",
     "BP/recipes/eye_of_agamotto.json",
     "BP/recipes/gamma_trousers.json",
+    "BP/recipes/hellcycle.json",
     "BP/recipes/hellfire_boots.json",
     "BP/recipes/hellfire_chain.json",
     "BP/recipes/hellfire_chestplate.json",
@@ -878,6 +889,7 @@
     "BP/recipes/pym_helmet.json",
     "BP/recipes/pym_leggings.json",
     "BP/recipes/pym_particles.json",
+    "BP/recipes/quinjet.json",
     "BP/recipes/raw_vibranium_blasting.json",
     "BP/recipes/sling_ring.json",
     "BP/recipes/spider_boots.json",
@@ -919,6 +931,7 @@
     "BP/scripts/lairs.js",
     "BP/scripts/logic.js",
     "BP/scripts/main.js",
+    "BP/scripts/vehicles.js",
     "BP/structures/enderite/lair_adamantium.mcstructure",
     "BP/structures/enderite/lair_atlantean.mcstructure",
     "BP/structures/enderite/lair_captain.mcstructure",
@@ -1006,10 +1019,14 @@
     "RP/attachables/vibranium_leggings.json",
     "RP/blocks.json",
     "RP/entity/goon.entity.json",
+    "RP/entity/hellcycle_vehicle.entity.json",
     "RP/entity/hero_boss.entity.json",
+    "RP/entity/quinjet_vehicle.entity.json",
     "RP/manifest.json",
     "RP/models/blocks/enderite_ore.geo.json",
+    "RP/models/entity/hellcycle_vehicle.geo.json",
     "RP/models/entity/hulk.geo.json",
+    "RP/models/entity/quinjet_vehicle.geo.json",
     "RP/pack_icon.png",
     "RP/render_controllers/heroes.render_controllers.json",
     "RP/texts/en_US.lang",
@@ -1092,6 +1109,7 @@
     "RP/textures/blocks/vibranium_lair_lamp.png",
     "RP/textures/blocks/vibranium_lair_plating.png",
     "RP/textures/blocks/vibranium_ore.png",
+    "RP/textures/entity/hellcycle_vehicle.png",
     "RP/textures/entity/heroes/adamantium.png",
     "RP/textures/entity/heroes/adamantium_goon.png",
     "RP/textures/entity/heroes/atlantean.png",
@@ -1126,6 +1144,7 @@
     "RP/textures/entity/heroes/uru_goon.png",
     "RP/textures/entity/heroes/vibranium.png",
     "RP/textures/entity/heroes/vibranium_goon.png",
+    "RP/textures/entity/quinjet_vehicle.png",
     "RP/textures/item_texture.json",
     "RP/textures/items/adamantium_boots.png",
     "RP/textures/items/adamantium_chestplate.png",
@@ -1164,6 +1183,7 @@
     "RP/textures/items/enderite_sword.png",
     "RP/textures/items/eye_of_agamotto.png",
     "RP/textures/items/gamma_trousers.png",
+    "RP/textures/items/hellcycle.png",
     "RP/textures/items/hellfire_boots.png",
     "RP/textures/items/hellfire_chain.png",
     "RP/textures/items/hellfire_chestplate.png",
@@ -1200,6 +1220,7 @@
     "RP/textures/items/pym_helmet.png",
     "RP/textures/items/pym_leggings.png",
     "RP/textures/items/pym_particles.png",
+    "RP/textures/items/quinjet.png",
     "RP/textures/items/raw_adamantium.png",
     "RP/textures/items/raw_uru.png",
     "RP/textures/items/raw_vibranium.png",

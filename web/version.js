@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '4.98', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Superheroes 3.2.0: hero levels. Forge two of the same suit piece or hero item into one a level up (to 5) at the new Hero Forge; a full suit at a higher level is stronger.' },
   { v: '4.97', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Tycoon 1.3.0: elevators instead of ladders between floors: jump on one to go up, sneak to go down; buy more at the shop.' },
   { v: '4.96', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Tycoon 1.2.0: build more floors on your house (each +25% income), and ore lines: droppers, conveyors, ore upgraders and a Cash Collector.' },
   { v: '4.95', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Machines 1.5.0: item pipes that also go up (powered by a nearby generator), IT Chests with serial numbers and Network Storage on the computer and phone, the Modem for WiFi, and the Windmill.' },

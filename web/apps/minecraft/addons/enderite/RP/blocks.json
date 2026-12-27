@@ -27,6 +27,9 @@
   "enderite:hyperforged_steel_block": {
     "sound": "netherite"
   },
+  "enderite:hero_forge": {
+    "sound": "anvil"
+  },
   "enderite:doom_lair_bricks": {
     "sound": "stone"
   },

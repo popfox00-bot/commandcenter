@@ -13,6 +13,8 @@
 // An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
+import { MAX_LEVEL, HERO_FORGE, levelled } from './data.js';
+import { suitLevel, levelPowers, levelScale, forgeCost, forgePairs } from './logic.js';
 import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet and Lair Maps)
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
 import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
@@ -52,7 +54,10 @@ function refresh(p) {
   const shield = [get(p, EquipmentSlot.Mainhand), get(p, EquipmentSlot.Offhand)].some((it) => it?.typeId === CAP_SHIELD);
   const hero = heroOf(suit, { leather, shield, trousers: worn.leggings === GAMMA_TROUSERS });
   const mjolnir = get(p, EquipmentSlot.Mainhand)?.typeId === MJOLNIR;
-  const st = state.get(p.id) ?? {}; Object.assign(st, { worn, suit, hero, shield, mjolnir }); state.set(p.id, st);
+  // (The suit's level: its lowest piece's. Hulk: his trousers'; Captain America: his leather and shield.)
+  const lv = (it) => itemLevel(it); const pieces = ARMOR.map((piece) => get(p, EquipmentSlot[SLOT_OF[piece]]));
+  const level = !hero ? 1 : hero === 'hulk' ? lv(pieces[2]) : suitLevel([...pieces.map(lv), ...(hero === 'captain' ? [[get(p, EquipmentSlot.Mainhand), get(p, EquipmentSlot.Offhand)].find((it) => it?.typeId === CAP_SHIELD)].map(lv) : [])]);
+  const st = state.get(p.id) ?? {}; Object.assign(st, { worn, suit, hero, shield, mjolnir, level }); state.set(p.id, st);
   return st;
 }
 
@@ -376,7 +381,7 @@ const SUITED = {
 };
 const keep = (p, effect, amplifier) => { try { if ((p.getEffect(effect)?.duration ?? 0) < (effect === 'night_vision' ? 260 : 40)) p.addEffect(effect, effect === 'night_vision' ? 400 : 80, { amplifier, showParticles: false }); } catch { /* left */ } };
 function heroEffects(p, st) {
-  for (const [effect, amp] of POWERS[st.hero] ?? []) keep(p, effect, amp);
+  for (const [effect, amp] of st.hero ? levelPowers(POWERS[st.hero] ?? [], st.level) : []) keep(p, effect, amp);
   if (st.hero === 'adamantium') {
     // (Wolverine's healing factor: faster the more he's hurt; poison and wither don't hold.)
     let low = false; try { const h = p.getComponent('minecraft:health'); low = h && h.currentValue < h.effectiveMax * 0.5; } catch { /* left */ }
@@ -396,7 +401,7 @@ function heroEffects(p, st) {
   // Single pieces: Iron Man's and Black Panther's helmets see in the dark; Wolverine's chestplate heals.
   if (st.worn.helmet === gear('hyperforged', 'helmet') || st.worn.helmet === gear('vibranium', 'helmet')) keep(p, 'night_vision', 0);
   if (st.worn.chestplate === gear('adamantium', 'chestplate') && st.hero !== 'adamantium') keep(p, 'regeneration', 0);
-  if (st.hero !== st.heroWas) { if (st.hero) { say(p, `§6${SUITED[st.hero]}`); try { p.playSound('random.levelup', { pitch: 1.4 }); } catch { /* left */ } } st.heroWas = st.hero; }
+  if (st.hero !== st.heroWas || (st.hero && st.level !== st.levelWas)) { st.levelWas = st.level; if (st.hero) { say(p, `§6${st.level > 1 ? `§e★${st.level} ` : ''}${SUITED[st.hero]}`); try { p.playSound('random.levelup', { pitch: 1.4 }); } catch { /* left */ } } st.heroWas = st.hero; }
 }
 
 /** A beam from the eyes: the first creature along it (before a wall) takes the blow; particles trace it. */
@@ -414,7 +419,7 @@ function beam(p, { range, damage, particle, sound, fire = 0, knock = 0.6 }) {
   for (let d = 1; d <= reach; d += 0.75) { try { dim.spawnParticle(particle, { x: from.x + dir.x * d, y: from.y + dir.y * d - 0.2, z: from.z + dir.z * d }); } catch { /* unloaded */ } }
   try { dim.playSound(sound, from); } catch { /* left */ }
   if (target) {
-    try { target.applyDamage(damage, { cause: 'entityAttack', damagingEntity: p }); } catch { /* gone */ }
+    try { target.applyDamage(Math.round(damage * levelScale(state.get(p.id)?.level)), { cause: 'entityAttack', damagingEntity: p }); } catch { /* gone */ }
     try { if (fire) target.setOnFire(fire, true); target.applyKnockback({ x: dir.x * knock, z: dir.z * knock }, 0.25); } catch { /* gone */ }
   }
   return target;
@@ -607,3 +612,40 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { state.delete(playerId); flying.delete(playerId); lastJump.delete(playerId); lights.delete(playerId); });
+
+// ---------- 3.2.0: hero levels and the Hero Forge ----------
+const LEVEL = K('level');
+/** An item's hero level (1 if it's never been forged). */
+export function itemLevel(it) { if (!it) return 1; try { return Number(it.getDynamicProperty(LEVEL) ?? 1) || 1; } catch { return 1; } }
+/** Sets an item's level, with a ★ line in its lore (its other lines kept). */
+export function setItemLevel(it, n) {
+  try { it.setDynamicProperty(LEVEL, n); } catch { /* stackable */ }
+  try { const lore = (it.getLore?.() ?? []).filter((l) => !String(l).includes('★ Level')); it.setLore([`§6★ Level ${n}${n >= MAX_LEVEL ? ' (max)' : ''}`, ...lore]); } catch { /* left */ }
+  return it;
+}
+const invOf = (p) => { try { return p.getComponent('minecraft:inventory')?.container; } catch { return undefined; } };
+const niceName = (t) => t.split(':')[1].split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+/** The Hero Forge: pick two of the same piece at the same level; for some experience, they become one a level up. */
+export async function forgeMenu(p) {
+  const c = invOf(p); if (!c) return;
+  const items = []; for (let i = 0; i < c.size; i++) { const it = c.getItem(i); items.push(it ? { typeId: it.typeId, level: itemLevel(it) } : null); }
+  const pairs = forgePairs(items, levelled, MAX_LEVEL);
+  const f = new ActionFormData().title('Hero Forge').body(pairs.length ? `Two of the same piece at the same level make one a level up (to ${MAX_LEVEL}). A suit works at its lowest piece's level: level up all four.\n§7Your experience: ${p.level} levels` : `Carry two of the same suit piece or hero item at the same level (two Thor chestplates at level 1, say) and they forge into one a level up, to ${MAX_LEVEL}.\nA suit works at its lowest piece's level, so level up all four.`);
+  for (const pr of pairs) f.button(`${niceName(pr.typeId)}: ★${pr.level} + ★${pr.level} → ★${pr.level + 1}\n§8${forgeCost(pr.level + 1)} levels of experience`);
+  const r = await f.show(p).catch(() => ({ canceled: true })); if (r.canceled || r.selection == null || !pairs[r.selection]) return;
+  return forge(p, pairs[r.selection]);
+}
+export function forge(p, pr) {
+  const c = invOf(p); const cost = forgeCost(pr.level + 1);
+  if ((p.level ?? 0) < cost && !creative(p)) { say(p, `§cThat takes ${cost} levels of experience (you have ${p.level})`); return false; }
+  const [a, b] = pr.slots.map((i) => c.getItem(i)); if (!a || !b || a.typeId !== pr.typeId || b.typeId !== pr.typeId || itemLevel(a) !== pr.level || itemLevel(b) !== pr.level) return false;
+  const out = setItemLevel(a.clone(), pr.level + 1);
+  c.setItem(pr.slots[1], undefined); c.setItem(pr.slots[0], out);
+  if (!creative(p)) { try { p.addLevels(-cost); } catch { /* left */ } }
+  try { p.playSound('random.anvil_use', { pitch: 0.8 }); p.dimension.spawnParticle('minecraft:totem_particle', p.location); } catch { /* left */ }
+  say(p, `§6${niceName(pr.typeId)} forged to ★${pr.level + 1}${pr.level + 1 >= MAX_LEVEL ? ' (max)' : ''}`); return true;
+}
+const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() === 'creative'; } catch { return false; } };
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (ev.block?.typeId !== HERO_FORGE || !ev.isFirstEvent) return; ev.cancel = true; const p = ev.player; system.run(() => forgeMenu(p).catch(() => {}));
+});

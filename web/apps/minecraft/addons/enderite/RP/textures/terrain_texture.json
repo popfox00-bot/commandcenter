@@ -16,6 +16,9 @@
     "enderite_uru_ore": {
       "textures": "textures/blocks/uru_ore"
     },
+    "enderite_hero_forge": {
+      "textures": "textures/blocks/hero_forge"
+    },
     "enderite_adamantium_block": {
       "textures": "textures/blocks/adamantium_block"
     },

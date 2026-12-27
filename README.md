@@ -3279,6 +3279,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Superheroes 3.1.0**: the lairs rebuilt at three scales (`scripts/enderite-buildings.mjs`: houses, towers, walls,
   plazas, temples, craters and ruins composed per hero, `PLANS` and `VANILLA` palettes), Iron Man's an Avengers Tower;
   each Infinity Stone a power of its own (`STONE_POWERS`), the whole Gauntlet able to use any.
+- **Superheroes 3.3.0**: the villains Loki, Red Skull, Ultron and Venom (armor tiers `loki`, `hydra`, `ultron`, `symbiote`; lairs, bosses with powers `illusion`, `tesseract`, `drones`, `tendrils`; skins and suits drawn in `enderite-art.mjs`, lairs in `enderite-buildings.mjs`), Loki's Scepter, the Tesseract and Ultron's Core. Tested in `test/superheroes-villains.test.js`.
 - **Superheroes 3.2.0**: hero levels (an item dynamic property `enderite:level` and a ★ lore line; 1 to 5) forged two-into-one at the Hero Forge (`forgeMenu` / `forge`); a suit's level is its lowest piece's (`suitLevel`), its powers from `levelPowers`, strikes scaled by `levelScale`. Tested in `test/superheroes-levels.test.js`.
 - **Tycoon 1.3.0**: elevators (`tycoon:elevator`): stand on one and jump to reach the next straight above (within 40, with room to stand), sneak to go down (`rideElevators` / `nextElevator`); each floor puts one in its corner in place of the ladder.
 - **Tycoon 1.2.0**: floors on the house (`tycoon:floor`, a 15 × 9 × 15 structure set seven blocks up per floor, with an

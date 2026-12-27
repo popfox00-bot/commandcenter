@@ -217,6 +217,66 @@
         "minecraft:movement": {
           "value": 0.25
         }
+      },
+      "enderite:loki": {
+        "minecraft:variant": {
+          "value": 13
+        },
+        "minecraft:health": {
+          "value": 22,
+          "max": 22
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        }
+      },
+      "enderite:hydra": {
+        "minecraft:variant": {
+          "value": 14
+        },
+        "minecraft:health": {
+          "value": 22,
+          "max": 22
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        }
+      },
+      "enderite:ultron": {
+        "minecraft:variant": {
+          "value": 15
+        },
+        "minecraft:health": {
+          "value": 22,
+          "max": 22
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        }
+      },
+      "enderite:symbiote": {
+        "minecraft:variant": {
+          "value": 16
+        },
+        "minecraft:health": {
+          "value": 22,
+          "max": 22
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        }
       }
     },
     "components": {
@@ -405,6 +465,34 @@
         "add": {
           "component_groups": [
             "enderite:titan"
+          ]
+        }
+      },
+      "enderite:as_loki": {
+        "add": {
+          "component_groups": [
+            "enderite:loki"
+          ]
+        }
+      },
+      "enderite:as_hydra": {
+        "add": {
+          "component_groups": [
+            "enderite:hydra"
+          ]
+        }
+      },
+      "enderite:as_ultron": {
+        "add": {
+          "component_groups": [
+            "enderite:ultron"
+          ]
+        }
+      },
+      "enderite:as_symbiote": {
+        "add": {
+          "component_groups": [
+            "enderite:symbiote"
           ]
         }
       }

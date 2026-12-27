@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:symbiote_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "III",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:symbiote_goo"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:symbiote_goo"
+      }
+    ],
+    "result": {
+      "item": "enderite:symbiote_helmet",
+      "count": 1
+    }
+  }
+}

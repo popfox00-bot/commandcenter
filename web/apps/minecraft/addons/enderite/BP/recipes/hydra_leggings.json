@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:hydra_leggings"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "III",
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:hydra_alloy"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:hydra_alloy"
+      }
+    ],
+    "result": {
+      "item": "enderite:hydra_leggings",
+      "count": 1
+    }
+  }
+}

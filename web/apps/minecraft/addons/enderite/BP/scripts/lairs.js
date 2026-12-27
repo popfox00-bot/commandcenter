@@ -72,6 +72,12 @@ const POWERS = {
   tide: (b, p) => { const d = dirTo(p, b); try { p.applyKnockback({ x: d.x * 0.8, z: d.z * 0.8 }, 0.2); p.addEffect('slowness', 60, { amplifier: 1 }); } catch { /* gone */ } },
   smash: (b, p) => { if (near(b.location, p.location) < 6) { hurt(p, b, 6, 1.6); try { b.dimension.spawnParticle('minecraft:huge_explosion_emitter', b.location); } catch { /* left */ } } },
   snap: (b, p) => { try { p.addEffect('wither', 80, { amplifier: 1 }); b.dimension.spawnEntity('minecraft:lightning_bolt', p.location); } catch { /* left */ } POWERS.swarmOutriders(b); },
+  // (3.3.0, the villains.) Loki: a decoy of himself and a blink behind you; Red Skull: the Tesseract throws you;
+  // Ultron: calls sentries and fires a beam; Venom: tendrils pull you in and bite.
+  illusion: (b, p) => { POWERS.blink(b, p); try { const d = b.dimension.spawnEntity('minecraft:armor_stand', b.location); d.nameTag = '§aLoki?'; system.runTimeout(() => { try { d.remove(); } catch { /* gone */ } }, 60); } catch { /* unloaded */ } },
+  tesseract: (b, p) => { try { p.teleport({ x: p.location.x + (Math.random() - 0.5) * 12, y: p.location.y + 3, z: p.location.z + (Math.random() - 0.5) * 12 }); b.dimension.spawnParticle('minecraft:portal_reverse_particle', p.location); p.addEffect('nausea', 80, { showParticles: false }); } catch { /* left */ } },
+  drones: (b, p) => { shoot(b, p, 'minecraft:small_fireball', 1.6); let n = 0; try { n = b.dimension.getEntities({ location: b.location, maxDistance: 16, type: GOON }).length; } catch { /* none */ } if (n < 5) { try { const e = b.dimension.spawnEntity(GOON, b.location); e.triggerEvent(K('as_ultron')); } catch { /* unloaded */ } } },
+  tendrils: (b, p) => { const d = dirTo(p, b); try { p.applyKnockback({ x: d.x * 1.2, z: d.z * 1.2 }, 0.3); if (near(b.location, p.location) < 4) hurt(p, b, 6, 0.4); p.addEffect('slowness', 40, { amplifier: 1 }); } catch { /* gone */ } },
   swarmOutriders: (b) => { let n = 0; try { n = b.dimension.getEntities({ location: b.location, maxDistance: 16, type: GOON }).length; } catch { /* none */ } if (n < 6) { try { const e = b.dimension.spawnEntity(GOON, b.location); e.triggerEvent(K('as_titan')); e.nameTag = 'Outrider'; e.setDynamicProperty(K('hero'), 'titan'); } catch { /* left */ } } },
 };
 function dirTo(a, b) { const dx = b.location.x - a.location.x; const dz = b.location.z - a.location.z; const l = Math.hypot(dx, dz) || 1; return { x: dx / l, z: dz / l }; }

@@ -65,7 +65,7 @@ export function captainColors(colors) {
  * Man), 'captain' (a red, white and blue leather suit with his shield in hand), or null.
  */
 export function heroOf(suit, { leather = [], shield = false, trousers = false } = {}) {
-  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged', 'uru', 'spider', 'pym', 'mystic', 'hellfire', 'atlantean', 'titan']) if (fullSet(suit, t)) return t;
+  for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged', 'uru', 'spider', 'pym', 'mystic', 'hellfire', 'atlantean', 'titan', 'loki', 'hydra', 'ultron', 'symbiote']) if (fullSet(suit, t)) return t;
   if (trousers) return 'hulk'; // (the Hulk: his gamma trousers, whatever else)
   if (shield && captainColors(leather)) return 'captain';
   return null;
@@ -90,7 +90,7 @@ export function armorBar(suit, otherPoints = {}) {
   for (const piece of ARMOR) {
     const s = suit.find((o) => o.piece === piece);
     const pts = s ? NETHERITE.armor[piece].protection : otherPoints[piece] ?? 0;
-    out += (s ? letters[s.tier] : 'n').repeat(pts);
+    out += (s ? letters[s.tier] ?? 'n' : 'n').repeat(pts); // (tiers with no colour of their own: plain armor icons)
   }
   return out.slice(0, 20).padEnd(20, '0');
 }

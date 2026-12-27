@@ -185,5 +185,53 @@
   },
   "enderite:titan_lair_core": {
     "sound": "stone"
+  },
+  "enderite:loki_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:loki_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:loki_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:loki_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:hydra_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:hydra_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:hydra_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:hydra_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:ultron_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:ultron_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:ultron_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:ultron_lair_core": {
+    "sound": "stone"
+  },
+  "enderite:symbiote_lair_bricks": {
+    "sound": "stone"
+  },
+  "enderite:symbiote_lair_plating": {
+    "sound": "metal"
+  },
+  "enderite:symbiote_lair_lamp": {
+    "sound": "glass"
+  },
+  "enderite:symbiote_lair_core": {
+    "sound": "stone"
   }
 }

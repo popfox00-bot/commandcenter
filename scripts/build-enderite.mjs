@@ -14,9 +14,9 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [3, 2, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 3, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
+const HISTORY = [['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
   ['3.1.3', 'tells the Minimap pack (if it\'s there) its places'], ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
@@ -140,6 +140,13 @@ item(id('pym_particles'), 'Pym Particles', { 'minecraft:rarity': 'rare' });
 item(id('mystic_cloth'), 'Mystic Cloth', { 'minecraft:rarity': 'rare' });
 item(id('hellfire_chain'), 'Hellfire Chain', { 'minecraft:rarity': 'rare' });
 item(id('atlantean_scale'), 'Atlantean Scale', { 'minecraft:rarity': 'rare' });
+item(id('trickster_leather'), 'Trickster Leather', { 'minecraft:rarity': 'rare' });
+item(id('hydra_alloy'), 'Hydra Alloy', { 'minecraft:rarity': 'rare' });
+item(id('ultron_alloy'), 'Ultron Alloy', { 'minecraft:rarity': 'epic' });
+item(id('symbiote_goo'), 'Symbiote Goo', { 'minecraft:rarity': 'rare' });
+item(D2.LOKI_SCEPTER, "Loki's Scepter", { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:damage': { value: 8 }, 'minecraft:glint': true }, 'equipment');
+item(D2.TESSERACT, 'Tesseract', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
+item(D2.ULTRON_CORE, "Ultron's Core", { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'epic' }, 'equipment');
 item(MJOLNIR, 'Mjölnir', { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:damage': { value: 11 }, 'minecraft:glint': true }, 'equipment');
 item(SLING_RING, 'Sling Ring', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'epic' }, 'equipment');
 item(EYE_OF_AGAMOTTO, 'Eye of Agamotto', { 'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
@@ -278,6 +285,14 @@ saveItem(CAP_SHIELD, ART.shieldIcon());
   saveItem(id('spider_silk'), ic('spool', M.spider)); saveItem(id('pym_particles'), ic('vial', M.pym)); saveItem(id('mystic_cloth'), ic('cloth', M.mystic));
   saveItem(SLING_RING, ic('ring', M.mystic)); saveItem(EYE_OF_AGAMOTTO, ic('amulet', M.mystic));
   saveItem(id('hellfire_chain'), ic('chain', M.hellfire)); saveItem(id('atlantean_scale'), ic('scale', M.atlantean));
+  saveItem(id('trickster_leather'), ic('cloth', M.loki)); saveItem(id('hydra_alloy'), ic('ingot', M.hydra)); saveItem(id('ultron_alloy'), ic('ingot', M.ultron)); saveItem(id('symbiote_goo'), ic('raw', M.symbiote));
+  // (Loki's Scepter: a gold staff, its blue gem in a curved blade; the Tesseract: a glowing blue cube; Ultron's Core: a red eye in a steel ring.)
+  const SCEPTER = ['................', '...........aaa..', '..........amtma.', '..........attta.', '..........amtma.', '.........m.aaa..', '........m.......', '.......m........', '......m.........', '.....m..........', '....m...........', '...m............', '..m.............', '.m..............', '................', '................'];
+  const CUBE = ['................', '................', '.....tttttt.....', '....taaaaaat....', '...taaammaaat...', '..tttttttttaat..', '..taaaaaaata.t..', '..taammaaata.t..', '..taamMaaata.t..', '..taaaaaaata.t..', '..taaaaaaatat...', '..tttttttttt....', '................', '................', '................', '................'];
+  const CORE = ['................', '.....mmmmmm.....', '...mmttttttmm...', '..mttmmmmmmttm..', '..mtmmaaaammtm..', '.mtmmaaaaaammtm.', '.mtmaaaAAaaamtm.', '.mtmaaAAAAaamtm.', '.mtmaaAAAAaamtm.', '.mtmaaaAAaaamtm.', '.mtmmaaaaaammtm.', '..mtmmaaaammtm..', '..mttmmmmmmttm..', '...mmttttttmm...', '.....mmmmmm.....', '................'];
+  saveItem(D2.LOKI_SCEPTER, ART.icon(SCEPTER, { m: M.loki.accent, a: M.loki.accent, t: ART.ramp({ h: 205, s: 0.95, l: 0.62, spread: 0.4 }) }));
+  saveItem(D2.TESSERACT, ART.icon(CUBE, { t: ART.ramp({ h: 205, s: 0.9, l: 0.45 }), a: ART.ramp({ h: 200, s: 0.95, l: 0.66, spread: 0.4 }), m: ART.ramp({ h: 195, s: 0.6, l: 0.88, spread: 0.3 }) }));
+  saveItem(D2.ULTRON_CORE, ART.icon(CORE, { m: M.ultron.metal, t: M.ultron.trim, a: M.ultron.accent }));
   saveItem(GAMMA_TROUSERS, ART.icon(ART.SHAPES.leggings, { m: ART.HERO.hulk.purple, t: ART.HERO.hulk.purple, a: ART.HERO.hulk.skin }));
   saveItem(CLOAK, ART.icon(ART.SHAPES.cape, { m: ART.HERO.mystic.cape, t: ART.HERO.mystic.gold, a: ART.HERO.mystic.gold })); }
 saveItem(id('enderite_ingot'), drawn('ingot', 'enderite')); saveItem(id('latverian_ingot'), drawn('ingot', 'doom')); saveItem(id('vibranium_ingot'), drawn('ingot', 'vibranium'));

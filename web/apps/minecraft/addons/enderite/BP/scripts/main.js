@@ -13,7 +13,7 @@
 // An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { MAX_LEVEL, HERO_FORGE, levelled } from './data.js';
+import { MAX_LEVEL, HERO_FORGE, levelled, LOKI_SCEPTER, TESSERACT, ULTRON_CORE } from './data.js';
 import { suitLevel, levelPowers, levelScale, forgeCost, forgePairs } from './logic.js';
 import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet and Lair Maps)
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
@@ -363,6 +363,10 @@ const POWERS = {
   mystic: [['slow_falling', 0]],
   hellfire: [['fire_resistance', 0], ['strength', 0]],
   atlantean: [['water_breathing', 0], ['conduit_power', 0]],
+  loki: [['speed', 1], ['resistance', 0], ['fire_resistance', 0]],
+  hydra: [['strength', 1], ['resistance', 1]],
+  ultron: [['resistance', 1], ['fire_resistance', 0], ['night_vision', 0], ['water_breathing', 0]],
+  symbiote: [['strength', 1], ['speed', 0], ['jump_boost', 1]],
 };
 const SUITED = {
   doom: 'Doctor Doom: Resistance and Fire Resistance; sneak and swing an empty hand for a Doom Bolt',
@@ -378,6 +382,10 @@ const SUITED = {
   mystic: 'Doctor Strange: the Cloak flies (double-tap jump); Sling Ring portals; the Eye of Agamotto turns back time',
   hellfire: 'Ghost Rider: fireproof; swing an empty hand to lash your chain, sneak and swing for the Penance Stare',
   atlantean: 'Aquaman: breathe and see underwater, swim fast; sneak and swing an empty hand in water to call the sea',
+  loki: 'Loki: Speed and Resistance; sneak and swing an empty hand to vanish (invisible, a decoy left behind)',
+  hydra: 'Red Skull: Strength and Resistance; the Tesseract blinks you where you look; sneak and swing for a Hydra blast',
+  ultron: 'Ultron: Resistance, no need to breathe, sees in the dark; swing an empty hand for an eye beam, sneak and swing to fly up',
+  symbiote: 'Venom: Strength, Speed and leaps; hits leave foes slowed; sneak and swing an empty hand to pull a foe in with a tendril',
 };
 const keep = (p, effect, amplifier) => { try { if ((p.getEffect(effect)?.duration ?? 0) < (effect === 'night_vision' ? 260 : 40)) p.addEffect(effect, effect === 'night_vision' ? 400 : 80, { amplifier, showParticles: false }); } catch { /* left */ } };
 function heroEffects(p, st) {
@@ -444,6 +452,15 @@ world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack }) => {
     cooldown.set(p.id, now + 14);
     if (p.isSneaking) { const t = beam(p, { range: 16, damage: 6, particle: 'minecraft:soul_particle', sound: 'mob.wither.ambient', knock: 1.2 }); if (t) { try { t.addEffect('weakness', 200, { amplifier: 1 }); t.addEffect('slowness', 200, { amplifier: 1 }); } catch { /* gone */ } } }
     else { const t = beam(p, { range: 10, damage: 7, fire: 4, particle: 'minecraft:basic_flame_particle', sound: 'random.anvil_land', knock: -1.2 }); if (t) say(p, '§6Chain lash'); }
+  } else if (st?.hero === 'loki' && p.isSneaking) {
+    cooldown.set(p.id, now + 200); vanish(p);
+  } else if (st?.hero === 'hydra' && p.isSneaking) {
+    cooldown.set(p.id, now + 20); beam(p, { range: 22, damage: 8, particle: 'minecraft:blue_flame_particle', sound: 'beacon.power', knock: 1 });
+  } else if (st?.hero === 'ultron') {
+    if (p.isSneaking) { cooldown.set(p.id, now + 30); try { p.applyKnockback({ x: 0, z: 0 }, 1.2); p.addEffect('slow_falling', 80, { showParticles: false }); } catch { /* left */ } }
+    else { cooldown.set(p.id, now + 12); beam(p, { range: 24, damage: 8, particle: 'minecraft:redstone_ore_dust_particle', sound: 'beacon.power' }); }
+  } else if (st?.hero === 'symbiote' && p.isSneaking) {
+    cooldown.set(p.id, now + 16); const t = beam(p, { range: 14, damage: 4, particle: 'minecraft:sculk_soul_particle', sound: 'mob.warden.attack', knock: -1.6 }); if (t) { try { t.addEffect('slowness', 60, { amplifier: 2 }); } catch { /* gone */ } }
   } else if (st?.hero === 'atlantean' && p.isSneaking && p.isInWater) {
     cooldown.set(p.id, now + 600); callTheSea(p);
   }
@@ -648,4 +665,49 @@ export function forge(p, pr) {
 const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() === 'creative'; } catch { return false; } };
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   if (ev.block?.typeId !== HERO_FORGE || !ev.isFirstEvent) return; ev.cancel = true; const p = ev.player; system.run(() => forgeMenu(p).catch(() => {}));
+});
+
+// ---------- 3.3.0: the villains' powers and things ----------
+/** Loki: gone from sight for 6 seconds, a decoy armor stand left where he stood. */
+export function vanish(p) {
+  try { p.addEffect('invisibility', 120, { showParticles: false }); p.addEffect('speed', 120, { amplifier: 1, showParticles: false }); } catch { /* left */ }
+  try { const d = p.dimension.spawnEntity('minecraft:armor_stand', p.location); d.nameTag = p.name; system.runTimeout(() => { try { d.remove(); } catch { /* gone */ } }, 120); } catch { /* unloaded */ }
+  try { p.dimension.spawnParticle('minecraft:villager_happy', p.location); } catch { /* unloaded */ } say(p, '§aNow you see me…');
+}
+/** Venom: a hit leaves the foe slowed. */
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
+  if (p?.typeId !== 'minecraft:player' || state.get(p.id)?.hero !== 'symbiote') return; try { e.addEffect('slowness', 40, { amplifier: 1 }); } catch { /* gone */ }
+});
+const itemCd = new Map();
+/**
+ * Loki's Scepter: the mob you look at fights for you a while (it's set on the nearest other creature, Weakness on it
+ * meanwhile, and glows); the Tesseract: blink to where you look (farther a level); Ultron's Core: a burst that knocks
+ * every creature round you away. All stronger a level.
+ */
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
+  if (p?.typeId !== 'minecraft:player' || ![LOKI_SCEPTER, TESSERACT, ULTRON_CORE].includes(it?.typeId)) return;
+  const key = `${p.id}:${it.typeId}`; const now = system.currentTick; if ((itemCd.get(key) ?? 0) > now) { say(p, '§7Not ready yet'); return; }
+  const lv = itemLevel(it);
+  if (it.typeId === TESSERACT) {
+    const reach = 16 + 8 * (lv - 1); let hit; try { hit = p.getBlockFromViewDirection({ maxDistance: reach }); } catch { hit = undefined; }
+    const v = p.getViewDirection(); const to = hit?.block ? { x: hit.block.location.x + 0.5, y: hit.block.location.y + 1, z: hit.block.location.z + 0.5 } : { x: p.location.x + v.x * reach, y: p.location.y + Math.max(0, v.y * reach), z: p.location.z + v.z * reach };
+    try { p.dimension.spawnParticle('minecraft:portal_reverse_particle', p.location); p.teleport(to); p.dimension.playSound('mob.endermen.portal', to); } catch { /* unloaded */ }
+    itemCd.set(key, now + Math.max(20, 80 - 15 * (lv - 1)));
+  }
+  if (it.typeId === ULTRON_CORE) {
+    let near = []; try { near = p.dimension.getEntities({ location: p.location, maxDistance: 6 + lv, excludeTypes: ['minecraft:item', 'minecraft:xp_orb', 'minecraft:player'] }); } catch { near = []; }
+    for (const e of near) { const dx = e.location.x - p.location.x; const dz = e.location.z - p.location.z; const l = Math.hypot(dx, dz) || 1; try { e.applyDamage(4 + 2 * lv, { cause: 'entityAttack', damagingEntity: p }); e.applyKnockback({ x: (dx / l) * 2, z: (dz / l) * 2 }, 0.5); } catch { /* gone */ } }
+    try { p.dimension.spawnParticle('minecraft:huge_explosion_emitter', p.location); p.dimension.playSound('random.explode', p.location); } catch { /* unloaded */ }
+    itemCd.set(key, now + Math.max(40, 160 - 25 * (lv - 1)));
+  }
+  if (it.typeId === LOKI_SCEPTER) {
+    let target; try { target = p.getEntitiesFromViewDirection({ maxDistance: 16 })[0]?.entity; } catch { target = undefined; }
+    if (!target || target.typeId === 'minecraft:player') { say(p, '§7Look at a creature to bend its mind'); return; }
+    let foe; try { foe = target.dimension.getEntities({ location: target.location, maxDistance: 16, excludeTypes: ['minecraft:item', 'minecraft:xp_orb', 'minecraft:player', 'minecraft:armor_stand'] }).find((e) => e.id !== target.id); } catch { foe = undefined; }
+    const secs = 10 + 5 * (lv - 1);
+    try { target.addEffect('glowing', secs * 20, { showParticles: false }); target.nameTag = `§a${p.name}'s thrall`; if (foe) target.applyDamage(0, { cause: 'entityAttack', damagingEntity: foe }); if (foe) foe.applyDamage(1, { cause: 'entityAttack', damagingEntity: target }); } catch { /* gone */ }
+    say(p, `§aThe Scepter bends its mind for ${secs} seconds`); try { p.dimension.spawnParticle('minecraft:blue_flame_particle', target.location); } catch { /* unloaded */ }
+    system.runTimeout(() => { try { target.nameTag = ''; } catch { /* gone */ } }, secs * 20);
+    itemCd.set(key, now + 200);
+  }
 });

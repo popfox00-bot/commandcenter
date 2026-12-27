@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:symbiote_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "enderite:symbiote_goo"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:symbiote_goo"
+      }
+    ],
+    "result": {
+      "item": "enderite:symbiote_boots",
+      "count": 1
+    }
+  }
+}

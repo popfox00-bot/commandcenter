@@ -282,6 +282,86 @@
         "minecraft:movement": {
           "value": 0.28
         }
+      },
+      "enderite:loki": {
+        "minecraft:variant": {
+          "value": 13
+        },
+        "minecraft:health": {
+          "value": 220,
+          "max": 220
+        },
+        "minecraft:attack": {
+          "damage": 8
+        },
+        "minecraft:boss": {
+          "hud_range": 48,
+          "name": "Loki",
+          "should_darken_sky": false
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        }
+      },
+      "enderite:hydra": {
+        "minecraft:variant": {
+          "value": 14
+        },
+        "minecraft:health": {
+          "value": 200,
+          "max": 200
+        },
+        "minecraft:attack": {
+          "damage": 8
+        },
+        "minecraft:boss": {
+          "hud_range": 48,
+          "name": "Red Skull",
+          "should_darken_sky": false
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        }
+      },
+      "enderite:ultron": {
+        "minecraft:variant": {
+          "value": 15
+        },
+        "minecraft:health": {
+          "value": 260,
+          "max": 260
+        },
+        "minecraft:attack": {
+          "damage": 8
+        },
+        "minecraft:boss": {
+          "hud_range": 48,
+          "name": "Ultron",
+          "should_darken_sky": false
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        }
+      },
+      "enderite:symbiote": {
+        "minecraft:variant": {
+          "value": 16
+        },
+        "minecraft:health": {
+          "value": 240,
+          "max": 240
+        },
+        "minecraft:attack": {
+          "damage": 8
+        },
+        "minecraft:boss": {
+          "hud_range": 48,
+          "name": "Venom",
+          "should_darken_sky": false
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        }
       }
     },
     "components": {
@@ -470,6 +550,34 @@
         "add": {
           "component_groups": [
             "enderite:titan"
+          ]
+        }
+      },
+      "enderite:as_loki": {
+        "add": {
+          "component_groups": [
+            "enderite:loki"
+          ]
+        }
+      },
+      "enderite:as_hydra": {
+        "add": {
+          "component_groups": [
+            "enderite:hydra"
+          ]
+        }
+      },
+      "enderite:as_ultron": {
+        "add": {
+          "component_groups": [
+            "enderite:ultron"
+          ]
+        }
+      },
+      "enderite:as_symbiote": {
+        "add": {
+          "component_groups": [
+            "enderite:symbiote"
           ]
         }
       }

@@ -20,7 +20,11 @@
         "v9": "textures/entity/heroes/hellfire_goon",
         "v10": "textures/entity/heroes/atlantean_goon",
         "v11": "textures/entity/heroes/hulk_goon",
-        "v12": "textures/entity/heroes/titan_goon"
+        "v12": "textures/entity/heroes/titan_goon",
+        "v13": "textures/entity/heroes/loki_goon",
+        "v14": "textures/entity/heroes/hydra_goon",
+        "v15": "textures/entity/heroes/ultron_goon",
+        "v16": "textures/entity/heroes/symbiote_goon"
       },
       "geometry": {
         "default": "geometry.zombie"

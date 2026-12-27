@@ -20,7 +20,11 @@
         "v9": "textures/entity/heroes/hellfire",
         "v10": "textures/entity/heroes/atlantean",
         "v11": "textures/entity/heroes/hulk",
-        "v12": "textures/entity/heroes/titan"
+        "v12": "textures/entity/heroes/titan",
+        "v13": "textures/entity/heroes/loki",
+        "v14": "textures/entity/heroes/hydra",
+        "v15": "textures/entity/heroes/ultron",
+        "v16": "textures/entity/heroes/symbiote"
       },
       "geometry": {
         "default": "geometry.humanoid.custom"

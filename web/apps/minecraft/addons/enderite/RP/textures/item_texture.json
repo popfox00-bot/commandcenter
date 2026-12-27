@@ -191,6 +191,54 @@
     "enderite_titan_boots": {
       "textures": "textures/items/titan_boots"
     },
+    "enderite_loki_helmet": {
+      "textures": "textures/items/loki_helmet"
+    },
+    "enderite_loki_chestplate": {
+      "textures": "textures/items/loki_chestplate"
+    },
+    "enderite_loki_leggings": {
+      "textures": "textures/items/loki_leggings"
+    },
+    "enderite_loki_boots": {
+      "textures": "textures/items/loki_boots"
+    },
+    "enderite_hydra_helmet": {
+      "textures": "textures/items/hydra_helmet"
+    },
+    "enderite_hydra_chestplate": {
+      "textures": "textures/items/hydra_chestplate"
+    },
+    "enderite_hydra_leggings": {
+      "textures": "textures/items/hydra_leggings"
+    },
+    "enderite_hydra_boots": {
+      "textures": "textures/items/hydra_boots"
+    },
+    "enderite_ultron_helmet": {
+      "textures": "textures/items/ultron_helmet"
+    },
+    "enderite_ultron_chestplate": {
+      "textures": "textures/items/ultron_chestplate"
+    },
+    "enderite_ultron_leggings": {
+      "textures": "textures/items/ultron_leggings"
+    },
+    "enderite_ultron_boots": {
+      "textures": "textures/items/ultron_boots"
+    },
+    "enderite_symbiote_helmet": {
+      "textures": "textures/items/symbiote_helmet"
+    },
+    "enderite_symbiote_chestplate": {
+      "textures": "textures/items/symbiote_chestplate"
+    },
+    "enderite_symbiote_leggings": {
+      "textures": "textures/items/symbiote_leggings"
+    },
+    "enderite_symbiote_boots": {
+      "textures": "textures/items/symbiote_boots"
+    },
     "enderite_adamantium_ingot": {
       "textures": "textures/items/adamantium_ingot"
     },
@@ -232,6 +280,27 @@
     },
     "enderite_atlantean_scale": {
       "textures": "textures/items/atlantean_scale"
+    },
+    "enderite_trickster_leather": {
+      "textures": "textures/items/trickster_leather"
+    },
+    "enderite_hydra_alloy": {
+      "textures": "textures/items/hydra_alloy"
+    },
+    "enderite_ultron_alloy": {
+      "textures": "textures/items/ultron_alloy"
+    },
+    "enderite_symbiote_goo": {
+      "textures": "textures/items/symbiote_goo"
+    },
+    "enderite_loki_scepter": {
+      "textures": "textures/items/loki_scepter"
+    },
+    "enderite_tesseract": {
+      "textures": "textures/items/tesseract"
+    },
+    "enderite_ultron_core": {
+      "textures": "textures/items/ultron_core"
     },
     "enderite_gamma_trousers": {
       "textures": "textures/items/gamma_trousers"

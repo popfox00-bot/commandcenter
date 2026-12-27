@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.09', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.8.0: /lair shows where the hero lairs are (or /lair doom, /lair ironman… for the nearest of one, a new one marked if none is known yet).' },
   { v: '5.08', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: /tycoon, /minimap and /instructions now work in worlds without cheats (they said "Unknown command"). Every pack updated; Tycoon can also be entered with /tycoon:tycoon or /scriptevent tycoon:enter.' },
   { v: '5.07', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Structures 1.2.0 builds the Litematica way: lay a design out as a ghost (green sparks where blocks go, red flames where they\'re wrong), layer by layer; move, turn and mirror it; see the material list and what you\'re short of; verify it; or build a layer from your inventory.' },
   { v: '5.06', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.7.0: every hero\'s armor items (helmet, chestplate, leggings, boots) now match the costume they wear (Iron Man\'s faceplate and arc reactor, Spider-Man\'s eyes and webs, Venom\'s grin…) instead of one shape in different colours, and the bosses have faces and hair under their suits.' },

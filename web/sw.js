@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "58cb2cb93faa",
+  "version": "4afd90457bd8",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -2166,7 +2166,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/BP/loot_tables/chests/lair_vibranium.json": "304bb935323a",
     "apps/minecraft/addons/enderite/BP/loot_tables/chests/thanos_vault.json": "56d6bcc53c0e",
     "apps/minecraft/addons/enderite/BP/loot_tables/empty.json": "af73bfdbddd3",
-    "apps/minecraft/addons/enderite/BP/manifest.json": "1ab4a4d18e56",
+    "apps/minecraft/addons/enderite/BP/manifest.json": "5f947faaa2e1",
     "apps/minecraft/addons/enderite/BP/pack_icon.png": "e70481c27a6a",
     "apps/minecraft/addons/enderite/BP/recipes/adamantium_block.json": "07c21538f72b",
     "apps/minecraft/addons/enderite/BP/recipes/adamantium_boots.json": "ae47aea69359",
@@ -2292,8 +2292,8 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/BP/scripts/asgard.js": "ed92542a87bd",
     "apps/minecraft/addons/enderite/BP/scripts/cc-guide.js": "6c19bd38905c",
     "apps/minecraft/addons/enderite/BP/scripts/data.js": "f103135ca4d1",
-    "apps/minecraft/addons/enderite/BP/scripts/guide.js": "5665fe91fb46",
-    "apps/minecraft/addons/enderite/BP/scripts/lairs.js": "dc6ccb55da7f",
+    "apps/minecraft/addons/enderite/BP/scripts/guide.js": "7e3e593c3173",
+    "apps/minecraft/addons/enderite/BP/scripts/lairs.js": "b5af51e65868",
     "apps/minecraft/addons/enderite/BP/scripts/logic.js": "380e0b598eb8",
     "apps/minecraft/addons/enderite/BP/scripts/main.js": "5a567801c709",
     "apps/minecraft/addons/enderite/BP/scripts/powers.js": "cacbae34fe76",
@@ -2390,7 +2390,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/RP/entity/hero_boss.entity.json": "e4333b5335e7",
     "apps/minecraft/addons/enderite/RP/entity/odin.entity.json": "27264dad4044",
     "apps/minecraft/addons/enderite/RP/entity/quinjet_vehicle.entity.json": "4502b46f4d5e",
-    "apps/minecraft/addons/enderite/RP/manifest.json": "ac5298a5027f",
+    "apps/minecraft/addons/enderite/RP/manifest.json": "4412289c8ca9",
     "apps/minecraft/addons/enderite/RP/models/blocks/enderite_ore.geo.json": "b955f85275fd",
     "apps/minecraft/addons/enderite/RP/models/entity/hellcycle_vehicle.geo.json": "70ec1fe7df00",
     "apps/minecraft/addons/enderite/RP/models/entity/hulk.geo.json": "853867f6346a",
@@ -2681,7 +2681,7 @@ const PRECACHE = {
     "apps/minecraft/addons/enderite/RP/textures/models/armor/vibranium_2.png": "d8c213b54b2b",
     "apps/minecraft/addons/enderite/RP/textures/terrain_texture.json": "ba7587ef6bba",
     "apps/minecraft/addons/enderite/RP/ui/hud_screen.json": "73502fb5aec3",
-    "apps/minecraft/addons/enderite/files.json": "bedcd2fac210",
+    "apps/minecraft/addons/enderite/files.json": "f838344bc909",
     "apps/minecraft/addons/machines/BP/blocks/3d_printer.json": "8dc250588a73",
     "apps/minecraft/addons/machines/BP/blocks/auto_smelter.json": "3b80da771bb2",
     "apps/minecraft/addons/machines/BP/blocks/battery.json": "3f842bd12fa6",
@@ -2727,7 +2727,7 @@ const PRECACHE = {
     "apps/minecraft/addons/machines/BP/scripts/data.js": "e8b7d1fc0433",
     "apps/minecraft/addons/machines/BP/scripts/games.js": "6e2120333b3e",
     "apps/minecraft/addons/machines/BP/scripts/guide.js": "f107279c4f57",
-    "apps/minecraft/addons/machines/BP/scripts/library.js": "42d848cac17a",
+    "apps/minecraft/addons/machines/BP/scripts/library.js": "3642fa7ccd1c",
     "apps/minecraft/addons/machines/BP/scripts/logic.js": "1ac8c30a333f",
     "apps/minecraft/addons/machines/BP/scripts/main.js": "2f84888b0c09",
     "apps/minecraft/addons/machines/RP/blocks.json": "010d34254fe6",
@@ -3078,7 +3078,7 @@ const PRECACHE = {
     "apps/minecraft/addons/vanilla-plus/RP/textures/ui/cc_tile_pressed.png": "b302e154eaa6",
     "apps/minecraft/addons/vanilla-plus/RP/ui/server_form.json": "1c3c1d8a0eb7",
     "apps/minecraft/addons/vanilla-plus/files.json": "1b39407c9be6",
-    "apps/minecraft/addons.js": "cc2df09f3a10",
+    "apps/minecraft/addons.js": "521a57716645",
     "apps/minecraft/behavior-core.js": "bc8c0f270c48",
     "apps/minecraft/behavior.css": "8276096ed790",
     "apps/minecraft/behavior.js": "0d19de15370f",
@@ -3584,8 +3584,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "146e42d24b1d",
-    "version.js": "3c02765a8349"
+    "version-now.js": "c720f9117f2b",
+    "version.js": "e2605e98d23a"
   },
   "lazy": {
     "version": "a3513d30d414",

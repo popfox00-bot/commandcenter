@@ -60,6 +60,7 @@ export const ADDONS = [
       ["Doom's Cape / Enderite Armored Elytra", 'a Doom or Enderite chestplate with an Elytra (a crafting table: add-ons can\'t add anvil recipes)'],
     ],
     howTo: [
+      'Finding lairs: type /lair for the lairs known in your world, nearest first (how far, which way, where); /lair and a hero (doom, panther, wolverine, ironman, cap, thor, spiderman, antman, strange, ghostrider, aquaman, hulk, thanos, loki, redskull, ultron, venom) for the nearest of theirs, with a star on the locator bar. If none is known yet, one is marked 600 to 1,200 blocks away and built as you come near (like a Lair Map). (The game\'s own /locate can\'t find an add-on\'s structures without an experiment.) Or /scriptevent enderite:lair doom.',
       'Controls: with a full suit on, each hero\'s thing in hand gives four powers: Use, Attack (swing), Sneak + Use (often a menu of more) and Sneak + Attack. Each hero\'s boss leaves their thing, or craft it from three of their material and one more. Stronger, and quicker to recharge, at higher suit levels.',
       'Doctor Doom (Doom\'s Gauntlet: 3 Latverian ingots + an emerald): Use: Doom Bolt · Attack: Electric Grip · Sneak + Use: Sorcery (Force Field, a Doombot, teleport behind a foe) · Sneak + Attack: Mystic Blast.',
       'Black Panther (Panther Claws: 3 vibranium ingots + flint): Use: Pounce · Attack: Claw Slash · Sneak + Use: Kimoyo Beads (Kinetic Burst of stored hits, heal, night vision) · Sneak + Attack: Stealth.',

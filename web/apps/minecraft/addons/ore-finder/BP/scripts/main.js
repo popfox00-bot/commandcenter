@@ -10,6 +10,7 @@
 // aren't taken. A Zombie (…) Spawner Locator, held, points at the nearest zombie spawner it knows: a marker on the
 // locator bar, an arrow in front of you aimed right at the block, and how far and how far up or down. Spawners are
 // learned as you pass them (any within 48 blocks while a locator is held) and kept with the world.
+import { UI, iconOf } from './cc-guide.js'; // (the shared menu style)
 import { world, system, BlockVolume, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture } from '@minecraft/server';
 import { debugDrawer, DebugBox, DebugArrow, DebugText } from '@minecraft/debug-utilities';
 import { ActionFormData } from '@minecraft/server-ui';
@@ -187,8 +188,8 @@ system.runInterval(() => {
     listening.delete(k);
     if (!s.player?.isValid) continue;
     const choices = s.dungeon ? SPAWNER_MOBS.filter((m) => ['zombie', 'skeleton', 'spider'].includes(m.mob)) : SPAWNER_MOBS;
-    const form = new ActionFormData().title('Spawner Locator').body(`It didn't spawn anything yet. Which mob is spinning in the spawner at ${s.x}, ${s.y}, ${s.z}?`);
-    for (const m of choices) form.button(m.name);
+    const form = new ActionFormData().title(`${UI.tiles}Spawner Locator`).body(`It didn't spawn anything yet. Which mob is spinning in the spawner at ${s.x}, ${s.y}, ${s.z}?`);
+    for (const m of choices) form.button(m.name, `textures/items/spawn_eggs/spawn_egg_${String(m.mob).replace('minecraft:', '')}`);
     form.show(s.player).then((r) => {
       if (r.canceled || r.selection == null) return;
       const mob = choices[r.selection].mob;

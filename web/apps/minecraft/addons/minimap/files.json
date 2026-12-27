@@ -1,7 +1,7 @@
 {
   "name": "Minimap",
   "file": "Minimap.mcaddon",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minGame": "1.26.50",
   "items": [],
   "names": {},
@@ -20,6 +20,10 @@
     "RP/pack_icon.png",
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
-    "RP/ui/hud_screen.json"
+    "RP/textures/ui/cc_tile.png",
+    "RP/textures/ui/cc_tile_hover.png",
+    "RP/textures/ui/cc_tile_pressed.png",
+    "RP/ui/hud_screen.json",
+    "RP/ui/server_form.json"
   ]
 }

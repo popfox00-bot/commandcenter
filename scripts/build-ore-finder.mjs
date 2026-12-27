@@ -1,6 +1,7 @@
 // Build the Ore Finder & Spawner Locator add-on's files from its data (web/apps/minecraft/addons/ore-finder): the
 // items, recipes, manifests, language file and item icons (16 × 16 pixel art), and files.json (what the Minecraft
 // app zips into a .mcaddon to download). Run: node scripts/build-ore-finder.mjs
+import { writeFormUI } from './cc-form-ui.mjs';
 import { finish as ART_finish, canvas as ART_canvas } from './enderite-art.mjs';
 import { writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
@@ -10,10 +11,10 @@ import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId }
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 4]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
-  ['1.1.4', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.1.3', 'a guide book on first getting one of its items, and /instructions'], ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
+  ['1.2.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['1.1.4', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.1.3', 'a guide book on first getting one of its items, and /instructions'], ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['1.1.1', 'its version in its name and details'],
   ['1.1.0', 'markers show ores through walls; a durability bar for its 10 uses'],
   ['1.0.0', 'first release'],
@@ -158,6 +159,8 @@ for (const dir of [BP, RP]) {
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
 writeFileSync(join(RP, 'texts', 'en_US.lang'), `pack.name=Ore Finder & Spawner Locator\npack.description=Item icons for the Ore Finder & Spawner Locator behavior pack.\n`);
+// The menus: the shared Command Center style (tiles and cards; scripts/cc-form-ui.mjs), the same in every pack.
+writeFormUI(RP);
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
 json(join(ROOT, 'files.json'), { name: 'Ore Finder & Spawner Locator', file: 'Ore-Finder-and-Spawner-Locator.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), uses: USES, radius: RADIUS, seconds: HIGHLIGHT_SECONDS, items: items.map((i) => `${NS}:${i}`), finders: FINDERS.map((f) => ({ id: `${NS}:${f.id}`, name: f.name, drop: f.drop })), locators: SPAWNER_MOBS.map((m) => ({ id: locatorId(m.mob), name: `${m.name} Spawner Locator` })), files });

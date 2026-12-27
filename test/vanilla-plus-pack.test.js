@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.7\.2$/); assert.match(bp.header.description, /Changes: 1\.7\.2: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.8\.0$/); assert.match(bp.header.description, /Changes: 1\.8\.0: .*1\.7\.2: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -415,12 +415,15 @@ test('1.5.0: the repellent lantern\'s area lit up for 10 seconds when placed; th
 
 // ---------- 1.7.0: backpacks as a grid ----------
 test('1.7.0: backpack and ender pouch menus are drawn as a grid of tiles, four across (their title carries the grid marker; the pack\'s form screen draws such menus as tiles, every other menu as the game does)', async () => {
+  // (The shared Command Center menu style: tiles four across for menus with the tiles marker, cards two across for the
+  // cards marker; it replaces the game's buttons wrapper, so any number of packs carrying it draw it once.)
   const ui = read('RP/ui/server_form.json'); assert.equal(ui.namespace, 'server_form');
-  assert.equal(ui.cc_grid.type, 'grid'); assert.equal(ui.cc_grid.grid_rescaling_type, 'horizontal'); assert.equal(ui.cc_grid.collection_name, 'form_buttons');
-  assert.ok(ui.cc_grid_tile.size[0] * 4 <= 221, 'four across the menu'); assert.equal(ui.cc_grid_tile.controls[0]['tile@common.button'].$pressed_button_name, 'button.form_button_click');
-  const marker = ui.cc_grid.bindings.at(-1).source_property_name; assert.match(marker, /#title_text - '§g§r§g§r'/);
-  assert.match(ui.long_form_dynamic_buttons_panel.modifications[0].value[1].source_property_name, /= #title_text\)$/, 'the list hides when the marker is there');
+  for (const g of [ui.cc_tiles, ui.cc_cards]) { assert.equal(g.type, 'grid'); assert.equal(g.grid_rescaling_type, 'horizontal'); assert.equal(g.collection_name, 'form_buttons'); }
+  assert.ok(ui.cc_tile.size[0] * 4 <= 221, 'four tiles across the menu'); assert.ok(ui.cc_card.size[0] * 2 <= 221, 'two cards across'); assert.equal(ui.cc_tile.controls[0]['tile@common.button'].$pressed_button_name, 'button.form_button_click');
+  assert.match(ui.cc_tiles.bindings.at(-1).source_property_name, /#title_text - '§g§r§g§r'/); assert.match(ui.cc_cards.bindings.at(-1).source_property_name, /#title_text - '§c§d§c§d'/);
+  const mod = ui.long_form_scrolling_content.modifications[0]; assert.deepEqual([mod.operation, mod.control_name], ['replace', 'wrapping_panel'], 'replaced, not added to: the same from any number of packs');
+  assert.match(JSON.stringify(mod.value.wrapping_panel.controls[0].cc_list.bindings), /= #title_text\) and/, 'the plain list only without a marker');
   for (const t of ['cc_tile', 'cc_tile_hover', 'cc_tile_pressed']) assert.ok(existsSync(join(ROOT, `RP/textures/ui/${t}.png`)));
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack(POUCH); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
-  const m = forms.at(-1); assert.ok(m.t.startsWith('§g§r§g§r'), 'a grid menu'); assert.equal(m.icons[0], 'textures/blocks/chest_side'); m.answer = null; await wait(30);
+  const m = forms.at(-1); assert.equal(m.layout, 'tiles', 'a grid menu'); assert.equal(m.icons[0], 'textures/blocks/chest_side'); m.answer = null; await wait(30);
 });

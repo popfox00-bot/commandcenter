@@ -3,6 +3,7 @@
 // bare hands). With the full suit on, four controls each do something of their own:
 //   Use · Attack (swing) · Sneak + Use (a menu of more powers) · Sneak + Attack.
 // Bedrock can't tell an empty-handed Use in the air, so the Hulk's and Venom's Use is on a block they're facing.
+import { UI, iconOf, effectIcon } from './cc-guide.js'; // (the shared menu style)
 import { world, system } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { HERO_HAND, HEROES, LEVELLED_ITEMS } from './data.js';
@@ -30,7 +31,9 @@ const target = (p, r = 20) => { try { return p.getEntitiesFromViewDirection({ ma
 const lvl = (p) => H.refresh(p).level ?? 1;
 const beam = (p, o) => H.beam(p, o); // (stronger a level already)
 async function menu(p, title, options) {
-  const f = new ActionFormData().title(title); for (const [name] of options) f.button(name);
+  // (Tiles, each with the hero's own thing for its icon.)
+  const hand = HERO_HAND[H.refresh(p).hero]; const ic = hand ? iconOf(hand) : 'textures/items/nether_star';
+  const f = new ActionFormData().title(`${UI.tiles}${title}`); for (const [name] of options) f.button(name.replace(/ \(/, '\n§8('), ic);
   const r = await f.show(p).catch(() => ({ canceled: true })); if (r.canceled || r.selection == null) return; options[r.selection][1]();
 }
 const pull = (p, e, h = 1.4) => { const dx = p.location.x - e.location.x; const dz = p.location.z - e.location.z; const l = Math.hypot(dx, dz) || 1; try { e.applyKnockback({ x: (dx / l) * h, z: (dz / l) * h }, 0.35); } catch { /* gone */ } };

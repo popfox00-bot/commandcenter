@@ -2,6 +2,7 @@
 // Upgrade Station (pickaxe speed, cash per break, lucky strikes, an auto miner, generator boost, a daily bonus,
 // rebirths that multiply everything) and the Shop Terminal (Cash Generators that earn while you play, gear, $100 bills).
 // The Tycoon Starter, used on the ground, builds the house that starts the game. Everyone's money is on the sidebar.
+import { UI, iconOf } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot, DisplaySlotId, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandStatus } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, LINE_ITEMS, FLOOR_HEIGHT, ORE_CAP, ELEVATOR, ELEVATOR_REACH, POCKET, EXIT } from './data.js';
@@ -9,6 +10,12 @@ import { priceOf, perkPrice, breakPay, autoPerSecond, genPerSecond, generatorPri
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
+// (Menu icons: each upgrade and perk something that says what it does; Tycoon's own blocks by their faces.)
+const UP_ICON = { speed: 'items/diamond_pickaxe', value: 'items/gold_ingot', luck: 'items/emerald', auto: 'items/redstone_dust', gen: 'blocks/cash_generator', combo: 'items/blaze_powder', double: 'items/gold_nugget', golden: 'blocks/golden_money_block', gems: 'items/diamond', xp: 'items/experience_bottle', interest: 'items/clock_item',
+  income: 'items/gold_ingot', start: 'items/hundred_dollar_bill', keep: 'items/book_writable', lucky: 'items/emerald', jackpot: 'blocks/golden_money_block', cheapgen: 'blocks/cash_generator', cheaprebirth: 'items/nether_star', idle: 'items/clock_item', autoplus: 'items/redstone_dust' };
+const upIcon = (k) => `textures/${UP_ICON[k] ?? 'items/gold_nugget'}`;
+const BLOCK_ICON = { 'tycoon:cash_generator': 'blocks/cash_generator', 'tycoon:conveyor': 'blocks/conveyor_top', 'tycoon:ore_upgrader': 'blocks/upgrader_top', 'tycoon:cash_collector': 'blocks/collector_top', 'tycoon:elevator': 'blocks/elevator_top', 'tycoon:iron_dropper': 'blocks/iron_dropper_front', 'tycoon:gold_dropper': 'blocks/gold_dropper_front', 'tycoon:diamond_dropper': 'blocks/diamond_dropper_front' };
+const shopIcon = (item) => (BLOCK_ICON[item] ? `textures/${BLOCK_ICON[item]}` : iconOf(item));
 const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* gone */ } };
 const sound = (p, s, pitch = 1) => { try { p.playSound(s, { pitch }); } catch { /* gone */ } };
 const inv = (p) => { try { return p.getComponent('minecraft:inventory')?.container; } catch { return undefined; } };
@@ -88,7 +95,7 @@ export function tunePickaxes(p, level) {
 // ---------- the Upgrade Station ----------
 function upgradeMenu(p) {
   const s = stateOf(p); const day = world.getDay(); const daily = s.day !== day;
-  const f = new ActionFormData().title('Upgrade Station').body([
+  const f = new ActionFormData().title(`${UI.tiles}Upgrade Station`).body([
     `§lMoney: §a${money(s.money)}§r · earned in all: ${money(s.total)}`,
     `Per break: ${money(perBreak(s.levels, s.rebirths, s.perks))} · lucky: ${Math.round(luckChance(s.levels, s.perks) * 100)}% (×${luckPays(s.perks)}) · per second: ${money(perSecondOf(p, s))}`,
     `Rebirths: ${s.rebirths} (×${multiplier(s.rebirths, s.perks)} everything) · Rebirth Tokens: ${s.tokens ?? 0} · Cash Generators: ${gensOwned(p.name)}`,
@@ -96,11 +103,11 @@ function upgradeMenu(p) {
   const acts = [];
   for (const [key, name, what, max] of UPGRADES) {
     const lv = s.levels[key] ?? 0; const price = priceOf(key, lv);
-    f.button(`${name} ${lv}/${max}\n§8${price == null ? 'Maxed out' : `${money(price)} · ${what}`}`); acts.push(() => buyUpgrade(p, key));
+    f.button(`${name}\n§8${lv}/${max} · ${price == null ? 'max' : money(price)}`, upIcon(key)); acts.push(() => buyUpgrade(p, key));
   }
-  f.button(`§dRebirth Shop (${s.tokens ?? 0} token${s.tokens === 1 ? '' : 's'})\n§8Perks kept through every rebirth`); acts.push(() => rebirthShop(p));
-  f.button(daily ? `§6Daily bonus: ${money(dailyBonus(s.rebirths))}` : '§8Daily bonus: come back tomorrow'); acts.push(() => claimDaily(p));
-  f.button(`§5Rebirth (${money(rebirthCost(s.rebirths, s.perks))})\n§8Start again with ×${multiplier(s.rebirths + 1, s.perks)} everything and ${tokensFor(s.rebirths + 1)} token${s.rebirths ? 's' : ''}`); acts.push(() => confirmRebirth(p));
+  f.button(`§dRebirth Shop\n§8${s.tokens ?? 0} token${s.tokens === 1 ? '' : 's'}`, 'textures/items/nether_star'); acts.push(() => rebirthShop(p));
+  f.button(daily ? `§6Daily bonus\n§8${money(dailyBonus(s.rebirths))}` : '§8Daily bonus\n§8tomorrow', 'textures/items/clock_item'); acts.push(() => claimDaily(p));
+  f.button(`§5Rebirth\n§8${money(rebirthCost(s.rebirths, s.perks))} · ×${multiplier(s.rebirths + 1, s.perks)}`, 'textures/items/totem'); acts.push(() => confirmRebirth(p));
   f.show(p).then((r) => { if (!r.canceled && r.selection != null) acts[r.selection](); }).catch(() => {});
 }
 export function buyUpgrade(p, key) {
@@ -129,8 +136,8 @@ export function rebirth(p) {
 
 // ---------- the Rebirth Shop: perks for Rebirth Tokens, kept through every rebirth ----------
 function rebirthShop(p) {
-  const s = stateOf(p); const f = new ActionFormData().title('Rebirth Shop').body(`§dRebirth Tokens: ${s.tokens ?? 0}§r\nEach rebirth gives tokens (the first 1, the second 2…). Perks stay through every rebirth.`);
-  for (const [key, name, what, max] of PERKS) { const lv = s.perks[key] ?? 0; const price = perkPrice(key, lv); f.button(`${name} ${lv}/${max}\n§8${price == null ? 'Maxed out' : `${price} token${price === 1 ? '' : 's'} · ${what}`}`); }
+  const s = stateOf(p); const f = new ActionFormData().title(`${UI.tiles}Rebirth Shop`).body(`§dRebirth Tokens: ${s.tokens ?? 0}§r\nEach rebirth gives tokens (the first 1, the second 2…). Perks stay through every rebirth.`);
+  for (const [key, name, what, max] of PERKS) { const lv = s.perks[key] ?? 0; const price = perkPrice(key, lv); f.button(`${name}\n§8${lv}/${max} · ${price == null ? 'max' : `${price} token${price === 1 ? '' : 's'}`}`, upIcon(key)); }
   f.show(p).then((r) => { if (!r.canceled && r.selection != null) { buyPerk(p, PERKS[r.selection][0]); system.run(() => rebirthShop(p)); } }).catch(() => {});
 }
 export function buyPerk(p, key) {
@@ -143,15 +150,15 @@ export function buyPerk(p, key) {
 // ---------- the Shop Terminal ----------
 function shopMenu(p) {
   const s = stateOf(p); const owned = gensOwned(p.name);
-  const f = new ActionFormData().title('Shop Terminal').body(`§lMoney: §a${money(s.money)}`);
+  const f = new ActionFormData().title(`${UI.cards}Shop Terminal`).body(`§lMoney: §a${money(s.money)}`);
   const acts = [];
   const fl = s.perks?.floors ?? 0; const fp = floorPrice(fl);
-  f.button(fp == null ? '§8The house has every floor' : `§6Build floor ${fl + 2}\n§8${money(fp)} · +25% all income, more room`); acts.push(() => buyFloor(p));
-  for (const [block, name, , price] of DROPPERS) { f.button(`${name}\n§8${money(price)}`); acts.push(() => buy(p, block, price, 1, name)); }
-  for (const [name, item, price, n] of LINE_ITEMS) { f.button(`${name}\n§8${money(price)}`); acts.push(() => buy(p, item, price, n, name)); }
-  const ores = oresHeld(p); if (ores.worth > 0) { f.button(`§2Sell your ores\n§8${money(ores.worth)}`); acts.push(() => sellOres(p)); }
-  for (const [name, item, price, n] of SHOP_ITEMS) { const cost = item === GENERATOR ? generatorPrice(owned, s.perks) : price; f.button(`${name}\n§8${money(cost)}`); acts.push(() => buy(p, item, cost, n, name)); }
-  f.button(`§2Withdraw a $${BILL_VALUE} bill`); acts.push(() => { const st = stateOf(p); if (spend(p, st, BILL_VALUE)) { save(p, st); give(p, new ItemStack(BILL)); say(p, '§7A bill: use it to put it back, or give it away'); } });
+  f.button(fp == null ? '§8Every floor built\n§8the house is complete' : `§6Build floor ${fl + 2}\n§8${money(fp)} · +25% income`, 'textures/blocks/upgrade_station'); acts.push(() => buyFloor(p));
+  for (const [block, name, , price] of DROPPERS) { f.button(`${name}\n§8${money(price)}`, shopIcon(block)); acts.push(() => buy(p, block, price, 1, name)); }
+  for (const [name, item, price, n] of LINE_ITEMS) { f.button(`${name}\n§8${money(price)}`, shopIcon(item)); acts.push(() => buy(p, item, price, n, name)); }
+  const ores = oresHeld(p); if (ores.worth > 0) { f.button(`§2Sell your ores\n§8${money(ores.worth)}`, 'textures/items/gold_ore_chunk'); acts.push(() => sellOres(p)); }
+  for (const [name, item, price, n] of SHOP_ITEMS) { const cost = item === GENERATOR ? generatorPrice(owned, s.perks) : price; f.button(`${name}\n§8${money(cost)}`, shopIcon(item)); acts.push(() => buy(p, item, cost, n, name)); }
+  f.button(`§2Withdraw a bill\n§8$${BILL_VALUE}`, 'textures/items/hundred_dollar_bill'); acts.push(() => { const st = stateOf(p); if (spend(p, st, BILL_VALUE)) { save(p, st); give(p, new ItemStack(BILL)); say(p, '§7A bill: use it to put it back, or give it away'); } });
   f.show(p).then((r) => { if (!r.canceled && r.selection != null) acts[r.selection](); }).catch(() => {});
 }
 export function buy(p, item, cost, n, name) {

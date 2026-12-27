@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.5\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.6\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -242,7 +242,7 @@ test('the computer: dark without power; with it, a desktop of apps (each opened 
   place(me, dim, 1, 66, 0, MODEM); // (WiFi, for mail)
   use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await wait(5);
   let d = await next(); assert.deepEqual(d.buttons.map((b) => b.replace(/ §e.*/, '')), APPS.map(([, n]) => n)); assert.deepEqual(d.icons, APPS.map(([id]) => `textures/machines/apps/${id}`));
-  assert.match(d.t, /Player\d+'s Computer/); assert.match(d.labels[1], /Power: §a100/);
+  assert.match(d.t, /Player\d+'s Computer/); assert.equal(d.layout, 'tiles', 'the desktop: its apps as tiles'); assert.match(d.b, /Power: §a100/);
   // Notes: a new one, kept.
   d.answer = APPS.findIndex(([id]) => id === 'notes'); await wait(10);
   await tap(0); await tap(['Base plans', 'Iron farm by the river']); const list = await next(); assert.match(list.buttons[1], /Base plans/); list.answer = null;
@@ -258,7 +258,7 @@ test('the computer: dark without power; with it, a desktop of apps (each opened 
   use(me, dim, { x: 0, y: 65, z: 0 }, undefined); await tap(APPS.findIndex(([id]) => id === 'settings')); await tap(['Office PC', 3, '4321']); await settle();
   const site = JSON.parse(world.props.get(`${NS}:sites`))[`${dim.id}:0,65,0`]; assert.deepEqual([site.name, site.theme, site.pin, site.owner], ['Office PC', '§c', '4321', me.name]);
   use(pal, dim, { x: 0, y: 65, z: 0 }, undefined); await tap('1111'); assert.match(pal.bar.at(-1), /Wrong PIN/); await settle();
-  use(pal, dim, { x: 0, y: 65, z: 0 }, undefined); await tap('4321'); const desk2 = await next(); assert.match(desk2.labels[1], /1 new mail/); desk2.answer = null; await settle();
+  use(pal, dim, { x: 0, y: 65, z: 0 }, undefined); await tap('4321'); const desk2 = await next(); assert.match(desk2.b, /1 new mail/); desk2.answer = null; await settle();
   // The terminal.
   assert.deepEqual(terminal(me, 'calc 6*7'), ['= 42']); assert.match(terminal(me, 'pos')[0], /^0 64 2 in/); assert.match(terminal(me, 'time set day')[0], /Only in Creative/);
   me.mode = 'Creative'; assert.match(terminal(me, 'time set midnight')[0], /Time set/); assert.equal(world.getTimeOfDay(), 18000); world.time = 0; assert.match(terminal(me, 'nonsense')[0], /Unknown command/);
@@ -324,7 +324,7 @@ test('the phone: flat until charged at a Battery (its charge on it, shown in its
   assert.equal(phoneCharge(me.hand), 600); assert.match(me.hand.getLore()[0], /Battery: §a60%/); assert.equal(charge(dim, { x: 5, y: 64, z: 5 }), 0); assert.match(me.bar.at(-1), /Phone charged: 60%/);
   const n0 = forms.length; openIt(); await wait(5); assert.equal(forms.length, n0, 'not opened by the same press'); system.tick(12);
   // The camera: a photo where you stand.
-  openIt(); let d = await next(); assert.deepEqual(d.buttons, PHONE_APPS.map(([, n]) => n)); assert.match(d.labels[1], /Battery: §a60%/);
+  openIt(); let d = await next(); assert.deepEqual(d.buttons, PHONE_APPS.map(([, n]) => n)); assert.match(d.b, /Battery: §a60%/);
   d.answer = 0; await wait(10); let f = await next(); assert.match(f.fields[0].label, /^0, 64, 2 · /); f.answer = [undefined, 'Spawn hut'].slice(1); await wait(10);
   me.hand = me.gear.Mainhand; assert.equal(phoneCharge(me.hand), 599);
   const photos = JSON.parse(me.getDynamicProperty(`${NS}:pc_photos`)); assert.deepEqual([photos[0].caption, photos[0].x, photos[0].y, photos[0].z, photos[0].dim], ['Spawn hut', 0, 64, 2, dim.id]);

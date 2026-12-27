@@ -2,6 +2,7 @@
 // powers; a beaten boss's whole suit; Thanos's Infinity Gauntlet (its six stones socketed: 30 seconds of Creative once a
 // Minecraft day, teleporting where you look, rewinding 10 seconds); Lair Maps, sold by Cartographers (sneak and use
 // one), which lead to a hero's lair built for you far off.
+import { UI, iconOf, effectIcon } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, LAIRS, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop, LAIR_RARITY } from './data.js';
@@ -181,8 +182,8 @@ export function useStone(p, k) {
 }
 function powersMenu(p) {
   const day = world.getDay(); const used = Number(p.getDynamicProperty(K('creative_day')) ?? -1) === day;
-  const f = new ActionFormData().title('§6Infinity Gauntlet').body('All six stones are set.\n\n§7Use it (not sneaking) to teleport where you look.').button(used ? '§8Creative: used today (once a Minecraft day)' : '§6Creative for 30 seconds').button('§2Rewind 10 seconds');
-  for (const [k, name] of STONES) f.button(`${name}\n§8${STONE_POWERS[k].what}`);
+  const f = new ActionFormData().title(`${UI.tiles}§6Infinity Gauntlet`).body('All six stones are set.\n\n§7Use it (not sneaking) to teleport where you look.').button(used ? '§8Creative: used today (once a Minecraft day)' : '§6Creative for 30 seconds').button('§2Rewind 10 seconds');
+  for (const [k, name] of STONES) f.button(`${name}\n§8${STONE_POWERS[k].what}`, iconOf(stoneId(k)));
   f.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     if (r.selection === 0) { if (used) { say(p, '§7Once a Minecraft day: try again tomorrow'); return; } startCreative(p); }
@@ -253,8 +254,8 @@ world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   ev.cancel = true; const p = ev.player; system.run(() => mapShop(p));
 });
 function mapShop(p) {
-  const f = new ActionFormData().title('Hero Lair Maps').body(`A map to a hero's lair: §a${MAP_PRICE.emeralds} emeralds and a compass§r each.\n§7Use it to set its course; the lair is found where it leads.`);
-  for (const L of LAIRS) f.button(`${L.name}\n§8${L.boss}`);
+  const f = new ActionFormData().title(`${UI.cards}Hero Lair Maps`).body(`A map to a hero's lair: §a${MAP_PRICE.emeralds} emeralds and a compass§r each.\n§7Use it to set its course; the lair is found where it leads.`);
+  for (const L of LAIRS) f.button(`${L.name}\n§8${L.boss}`, L.hero === 'captain' ? iconOf('superhero:captain_shield') : L.hero === 'hulk' ? iconOf('superhero:gamma_trousers') : `textures/items/${L.hero}_helmet`);
   f.show(p).then((r) => { if (!r.canceled && r.selection != null) buyMap(p, LAIRS[r.selection].hero); }).catch(() => {});
 }
 export function buyMap(p, hero) {

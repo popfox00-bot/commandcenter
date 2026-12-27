@@ -75,7 +75,7 @@ export async function mixPacks(packs, folder = 'Command Center Mix') {
         const j = JSON.parse(dec.decode(bytes)); const name = `${rp}${path.slice(3)}`;
         if (!uiFiles.has(name)) { uiFiles.set(name, j); continue; }
         const into = uiFiles.get(name);
-        for (const [k, v] of Object.entries(j)) { if (k === 'namespace') continue; if (into[k]?.modifications && v?.modifications) into[k] = { ...into[k], ...v, modifications: [...into[k].modifications, ...v.modifications] }; else if (into[k] && v?.bindings && into[k].bindings) into[k] = { ...into[k], ...v, bindings: [...into[k].bindings, ...v.bindings] }; else into[k] = v; }
+        for (const [k, v] of Object.entries(j)) { if (k === 'namespace' || JSON.stringify(into[k]) === JSON.stringify(v)) continue; /* (the same from two packs: once) */ if (into[k]?.modifications && v?.modifications) into[k] = { ...into[k], ...v, modifications: [...into[k].modifications, ...v.modifications] }; else if (into[k] && v?.bindings && into[k].bindings) into[k] = { ...into[k], ...v, bindings: [...into[k].bindings, ...v.bindings] }; else into[k] = v; }
         continue;
       }
       if (path === 'RP/texts/en_US.lang') { lang.push(...dec.decode(bytes).split('\n').filter((l) => l && !l.startsWith('pack.name='))); continue; }

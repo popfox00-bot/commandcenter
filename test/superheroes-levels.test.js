@@ -35,7 +35,7 @@ test('in play: two Thor chestplates forged at the Hero Forge into one at level 2
   for (const i of [0, 1, 2, 3, 4, 5, 6, 7]) p.inv[i] = new ItemStack(gear('uru', ARMOR[i % 4]));
   dim.setBlock(2, 64, 0, HERO_FORGE); const ev = { player: p, block: dim.getBlock({ x: 2, y: 64, z: 0 }), isFirstEvent: true, cancel: false };
   world.beforeEvents.playerInteractWithBlock.fire(ev); assert.equal(ev.cancel, true); system.tick(1); await wait(5);
-  const menu = forms.at(-1); assert.equal(menu.t, 'Hero Forge'); assert.equal(menu.buttons.length, 4, 'four pairs'); assert.match(menu.buttons[1], /Uru Chestplate: ★1 \+ ★1 → ★2/);
+  const menu = forms.at(-1); assert.equal(menu.t, 'Hero Forge'); assert.equal(menu.buttons.length, 4, 'four pairs'); assert.match(menu.buttons[1], /Uru Chestplate  §6★1 → ★2/); assert.equal(menu.layout, 'cards'); assert.equal(menu.icons[1], 'textures/items/uru_chestplate');
   menu.answer = 1; await wait(10);
   assert.equal(p.inv[5], undefined, 'the second used up'); assert.equal(S.itemLevel(p.inv[1]), 2); assert.match(p.inv[1].getLore()[0], /★ Level 2/); assert.equal(p.level, 24);
   // Every piece forged to 2, worn: Regeneration; one swapped for a level 1: not.

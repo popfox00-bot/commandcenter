@@ -1,7 +1,7 @@
 {
   "name": "Ore Finder & Spawner Locator",
   "file": "Ore-Finder-and-Spawner-Locator.mcaddon",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "minGame": "1.26.50",
   "uses": 10,
   "radius": 32,
@@ -173,6 +173,10 @@
     "RP/textures/items/skeleton_spawner_locator.png",
     "RP/textures/items/spawner_locator.png",
     "RP/textures/items/spider_spawner_locator.png",
-    "RP/textures/items/zombie_spawner_locator.png"
+    "RP/textures/items/zombie_spawner_locator.png",
+    "RP/textures/ui/cc_tile.png",
+    "RP/textures/ui/cc_tile_hover.png",
+    "RP/textures/ui/cc_tile_pressed.png",
+    "RP/ui/server_form.json"
   ]
 }

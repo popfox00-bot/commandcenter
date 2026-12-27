@@ -1,7 +1,7 @@
 {
   "name": "Superheroes",
   "file": "Superheroes.mcaddon",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "minGame": "1.26.50",
   "items": [
     "superhero:enderite_nugget",
@@ -1324,6 +1324,10 @@
     "RP/textures/models/armor/vibranium_1.png",
     "RP/textures/models/armor/vibranium_2.png",
     "RP/textures/terrain_texture.json",
-    "RP/ui/hud_screen.json"
+    "RP/textures/ui/cc_tile.png",
+    "RP/textures/ui/cc_tile_hover.png",
+    "RP/textures/ui/cc_tile_pressed.png",
+    "RP/ui/hud_screen.json",
+    "RP/ui/server_form.json"
   ]
 }

@@ -3,6 +3,7 @@
 // spot on a basic map or typed in, or Asgard: a floating island of gold and quartz far out in the sky, built here
 // around whoever arrives, chunk by chunk, with Odin's hall, a rainbow bridge and Asgardians to trade with. Fall off
 // it and you're back where you left.
+import { UI, iconOf, effectIcon } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, BlockVolume } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, ASGARD, ODIN, ASGARDIAN, ODIN_TRADES, ASGARD_TRADES, ASGARD_FEATURES, LAIRS } from './data.js';
@@ -52,14 +53,14 @@ export function bifrost(p, dest, { toAsgard = false } = {}) {
 }
 export async function bifrostMenu(p) {
   const here = inAsgard(p.location, p.dimension.id, ASGARD); const places = bifrostPlaces(p);
-  const f = new ActionFormData().title('Bifrost').body('Heimdall opens the rainbow bridge: where to?');
+  const f = new ActionFormData().title(`${UI.cards}Bifrost`).body('Heimdall opens the rainbow bridge: where to?');
   const acts = [];
-  if (here) { f.button('§2Back to Midgard\n§8where you left'); acts.push(() => { const r = pj(p, 'asgard_return', null); bifrost(p, r ? { ...r, name: 'Midgard' } : { x: 0, y: 80, z: 0, dim: 'minecraft:overworld', name: 'Midgard' }); }); }
-  else { f.button('§6Asgard\n§8the realm of the gods'); acts.push(() => bifrost(p, ASGARD_SPOT, { toAsgard: true })); }
-  f.button('Pick a spot on the map'); acts.push(() => mapMenu(p));
-  f.button('Enter coordinates'); acts.push(() => coordsMenu(p));
-  f.button('Mark this spot\n§8to come back to'); acts.push(() => markMenu(p));
-  for (const v of places) { f.button(`${v.name}\n§8${v.kind} · ${v.dim === p.dimension.id ? `${Math.round(Math.hypot(v.x - p.location.x, v.z - p.location.z))} blocks` : dimName(v.dim)}`); acts.push(() => bifrost(p, v)); }
+  if (here) { f.button('§2Back to Midgard\n§8where you left', iconOf('minecraft:grass_block')); acts.push(() => { const r = pj(p, 'asgard_return', null); bifrost(p, r ? { ...r, name: 'Midgard' } : { x: 0, y: 80, z: 0, dim: 'minecraft:overworld', name: 'Midgard' }); }); }
+  else { f.button('§6Asgard\n§8the realm of the gods', iconOf('superhero:mjolnir')); acts.push(() => bifrost(p, ASGARD_SPOT, { toAsgard: true })); }
+  f.button('Pick a spot\n§8on the map', iconOf('minecraft:filled_map')); acts.push(() => mapMenu(p));
+  f.button('Coordinates\n§8type where to', iconOf('minecraft:compass')); acts.push(() => coordsMenu(p));
+  f.button('Mark this spot\n§8to come back to', iconOf('minecraft:name_tag')); acts.push(() => markMenu(p));
+  for (const v of places) { f.button(`${v.name}\n§8${v.kind} · ${v.dim === p.dimension.id ? `${Math.round(Math.hypot(v.x - p.location.x, v.z - p.location.z))} blocks` : dimName(v.dim)}`, v.kind === 'Lair' ? 'textures/items/lair_map' : v.kind === 'Spawn' ? 'textures/items/bed_red' : 'textures/items/ender_pearl'); acts.push(() => bifrost(p, v)); }
   const r = await show(f, p); if (r.canceled || r.selection == null) return; return acts[r.selection]?.();
 }
 async function coordsMenu(p) {
@@ -92,8 +93,8 @@ export function mapRows(dim, centre, me, cols = 17, rows = 13, step = 8) {
 }
 async function mapMenu(p, centre = { x: Math.floor(p.location.x), z: Math.floor(p.location.z) }) {
   const rows = mapRows(p.dimension, centre, p.location);
-  const f = new ActionFormData().title('Bifrost: map').body(`${rows.join('\n')}\n§r§7Each square: 8 blocks. §c+§7 the centre (${centre.x}, ${centre.z}), §f▲§7 you; ░ not loaded.`)
-    .button('§bBifrost to the centre').button('↑ North').button('↓ South').button('← West').button('→ East').button('Back to me');
+  const f = new ActionFormData().title(`${UI.tiles}Bifrost: map`).body(`${rows.join('\n')}\n§r§7Each square: 8 blocks. §c+§7 the centre (${centre.x}, ${centre.z}), §f▲§7 you; ░ not loaded.`)
+    .button('§bGo there\n§8the centre', iconOf('superhero:mjolnir')).button('North\n§8↑', iconOf('minecraft:compass')).button('South\n§8↓', iconOf('minecraft:compass')).button('West\n§8←', 'textures/ui/arrow_left').button('East\n§8→', 'textures/ui/arrow_right').button('Back to me', iconOf('minecraft:compass'));
   const r = await show(f, p); if (r.canceled || r.selection == null) return;
   if (r.selection === 0) return bifrost(p, { x: centre.x + 0.5, z: centre.z + 0.5, dim: p.dimension.id, name: `${centre.x}, ${centre.z}` });
   const d = 96; const mv = [null, [0, -d], [0, d], [-d, 0], [d, 0]][r.selection];
@@ -196,8 +197,8 @@ const nice = (t) => t.split(':')[1].split('_').map((w) => w[0].toUpperCase() + w
 const STONE_IDS = ['space', 'mind', 'reality', 'power', 'time', 'soul'].map((s) => K(`${s}_stone`));
 /** Odin: treasures for experience. Any Infinity Stone counts as one. */
 export async function odinMenu(p) {
-  const c = invOf(p); const f = new ActionFormData().title('Odin, All-Father').body('"Bring me the treasures of the Nine Realms, and I will grant you wisdom."');
-  for (const [type, n, name, xp] of ODIN_TRADES) { const have = type === STONE_IDS[0] ? STONE_IDS.reduce((a, s) => a + count(c, s), 0) : count(c, type); f.button(`${n} × ${name}\n§8→ ${xp} experience${have >= n ? ' §a(you have them)' : ''}`); }
+  const c = invOf(p); const f = new ActionFormData().title(`${UI.cards}Odin, All-Father`).body('"Bring me the treasures of the Nine Realms, and I will grant you wisdom."');
+  for (const [type, n, name, xp] of ODIN_TRADES) { const have = type === STONE_IDS[0] ? STONE_IDS.reduce((a, s) => a + count(c, s), 0) : count(c, type); f.button(`${n} × ${name}\n${have >= n ? '§a' : '§8'}→ ${xp} XP${have >= n ? ' · ready' : ''}`, iconOf(type)); }
   const r = await show(f, p); if (r.canceled || r.selection == null) return; return odinTrade(p, r.selection);
 }
 export function odinTrade(p, i) {
@@ -207,8 +208,8 @@ export function odinTrade(p, i) {
   take(c, pool[0], n); try { p.addExperience(xp); p.playSound('random.levelup'); } catch { /* left */ } say(p, `§6Odin grants you ${xp} experience`); return true;
 }
 export async function asgardianMenu(p) {
-  const c = invOf(p); const f = new ActionFormData().title('Asgardian Merchant').body('Gold for gems, gems for Uru.');
-  for (const [give, n, get, m] of ASGARD_TRADES) f.button(`${n} × ${nice(give)} → ${m} × ${nice(get)}${count(c, give) >= n ? '\n§a(you have them)' : ''}`);
+  const c = invOf(p); const f = new ActionFormData().title(`${UI.cards}Asgardian Merchant`).body('Gold for gems, gems for Uru.');
+  for (const [give, n, get, m] of ASGARD_TRADES) f.button(`${m} × ${nice(get)}\n${count(c, give) >= n ? '§a' : '§8'}for ${n} × ${nice(give)}`, iconOf(get));
   const r = await show(f, p); if (r.canceled || r.selection == null) return; return asgardTrade(p, r.selection);
 }
 export function asgardTrade(p, i) {

@@ -1,6 +1,7 @@
 // Build the Minimap add-on (web/apps/minecraft/addons/minimap): its font page of map glyphs (font/glyph_E1.png),
 // the HUD panel that shows the map in the upper left (ui/hud_screen.json: the subtitle line, when it carries the map's
 // marker, drawn as the map instead), manifests and files.json. Run: node scripts/build-minimap.mjs
+import { writeFormUI } from './cc-form-ui.mjs';
 import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
@@ -9,8 +10,8 @@ import * as ART from './enderite-art.mjs';
 const ROOT = new URL('../web/apps/minecraft/addons/minimap/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['font', 'ui', 'texts', 'textures']) rmSync(join(RP, d), { recursive: true, force: true });
-const VERSION = [1, 0, 1]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.0.1', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.0.0', 'first release: a minimap in the upper left, the full map, places (an atlas), navigation, and the other packs\' places']];
+const VERSION = [1, 1, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.1.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['1.0.1', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.0.0', 'first release: a minimap in the upper left, the full map, places (an atlas), navigation, and the other packs\' places']];
 const V = `v${VERSION.join('.')}`; const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, w]) => `${v}: ${w}`).join('; ')}.`;
 const UUID = { bp: '1b7e4d2a-9c3f-4e58-a6d1-8f2b5c7e3a91', bpData: '5d3a8f1c-2e7b-4c96-b4a8-3f6d9e1b7c52', bpScript: 'c8f2a6d4-7b1e-4a3c-9e5f-1d4b8a2c6e73', rp: '9a4c1e7f-3d8b-4f26-a5c9-6e2b4d8f1a34', rpRes: 'e3b7d5a9-1f4c-4e82-b6d3-9a5c2f7e4b15' };
 const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(o, null, 2)}\n`); };
@@ -85,6 +86,8 @@ json(join(RP, 'ui', 'hud_screen.json'), {
 mkdirSync(join(RP, 'texts'), { recursive: true }); writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n'); writeFileSync(join(RP, 'texts', 'en_US.lang'), 'pack.name=Minimap\n');
 // The pack icon: a little map of land and sea with a red arrow.
 for (const dir of [BP, RP]) { const icon = ART.canvas(64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const land = Math.sin(x / 9) + Math.cos(y / 7) + Math.sin((x + y) / 13) > 0.2; icon.set(x, y, Math.abs(x - 32) + Math.abs(y - 30) < 6 && y < 36 ? [230, 50, 50, 255] : land ? [96, 168, 72, 255] : [64, 110, 200, 255]); } writeFileSync(join(dir, 'pack_icon.png'), png(icon)); }
+// The menus: the shared Command Center style (tiles and cards; scripts/cc-form-ui.mjs), the same in every pack.
+writeFormUI(RP);
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
 json(join(ROOT, 'files.json'), { name: 'Minimap', file: 'Minimap.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), items: [], names: {}, blocks: [], recipes: [], files });

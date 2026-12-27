@@ -11,6 +11,7 @@
 // boots no fall damage, Doom's Cape flight; the pickaxe mines 3 × 3, the axe fells the whole tree, the sword poisons
 // and burns, the bow's arrows poison. Vibranium: a full suit is invincible and flies; held or worn it lights the way.
 // An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
+import { UI, iconOf, effectIcon } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { MAX_LEVEL, HERO_FORGE, levelled, LOKI_SCEPTER, TESSERACT, ULTRON_CORE } from './data.js';
@@ -307,8 +308,8 @@ function chooseBeacon(p, dim, x, y, z) {
   const pay = get(p, EquipmentSlot.Mainhand);
   if (!PAYMENT.includes(pay?.typeId)) { say(p, '§7Hold an iron or gold ingot, a diamond, emerald, Netherite or Enderite ingot to set the beacon'); return; }
   const choices = BEACON_POWERS.filter((b) => b.level <= levels);
-  const form = new ActionFormData().title('Enderite Beacon').body(`${levels} level${levels === 1 ? '' : 's'} of Enderite: every effect doubled.`);
-  for (const c of choices) form.button(`${c.name} (doubled)`);
+  const form = new ActionFormData().title(`${UI.tiles}Enderite Beacon`).body(`${levels} level${levels === 1 ? '' : 's'} of Enderite: every effect doubled.`);
+  for (const c of choices) form.button(`${c.name}\n§8doubled`, effectIcon(c.effect));
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     const primary = choices[r.selection].effect;
@@ -320,7 +321,7 @@ function chooseBeacon(p, dim, x, y, z) {
       p.playSound('beacon.power'); say(p, `§dEnderite beacon: ${choices[r.selection].name} doubled${secondary ? ` + ${secondary === 'regeneration' ? 'Regeneration' : 'a stronger primary'}` : ''}`);
     };
     if (levels < 4) { finish(null); return; }
-    new ActionFormData().title('Enderite Beacon').body('Secondary power').button('Regeneration (doubled)').button(`${choices[r.selection].name} one level stronger (doubled)`).show(p).then((s) => finish(s.canceled ? null : s.selection === 0 ? 'regeneration' : primary)).catch(() => {});
+    new ActionFormData().title(`${UI.cards}Enderite Beacon`).body('Secondary power').button('Regeneration\n§8doubled', effectIcon('regeneration')).button(`${choices[r.selection].name} +1\n§8one level stronger, doubled`, effectIcon(choices[r.selection].effect)).show(p).then((s) => finish(s.canceled ? null : s.selection === 0 ? 'regeneration' : primary)).catch(() => {});
   }).catch(() => {});
 }
 system.runInterval(() => {
@@ -639,8 +640,8 @@ export async function forgeMenu(p) {
   const c = invOf(p); if (!c) return;
   const items = []; for (let i = 0; i < c.size; i++) { const it = c.getItem(i); items.push(it ? { typeId: it.typeId, level: itemLevel(it) } : null); }
   const pairs = forgePairs(items, levelled, MAX_LEVEL);
-  const f = new ActionFormData().title('Hero Forge').body(pairs.length ? `Two of the same piece at the same level make one a level up (to ${MAX_LEVEL}). A suit works at its lowest piece's level: level up all four.\n§7Your experience: ${p.level} levels` : `Carry two of the same suit piece or hero item at the same level (two Thor chestplates at level 1, say) and they forge into one a level up, to ${MAX_LEVEL}.\nA suit works at its lowest piece's level, so level up all four.`);
-  for (const pr of pairs) f.button(`${niceName(pr.typeId)}: ★${pr.level} + ★${pr.level} → ★${pr.level + 1}\n§8${forgeCost(pr.level + 1)} levels of experience`);
+  const f = new ActionFormData().title(`${UI.cards}Hero Forge`).body(pairs.length ? `Two of the same piece at the same level make one a level up (to ${MAX_LEVEL}). A suit works at its lowest piece's level: level up all four.\n§7Your experience: ${p.level} levels` : `Carry two of the same suit piece or hero item at the same level (two Thor chestplates at level 1, say) and they forge into one a level up, to ${MAX_LEVEL}.\nA suit works at its lowest piece's level, so level up all four.`);
+  for (const pr of pairs) f.button(`${niceName(pr.typeId)}  §6★${pr.level} → ★${pr.level + 1}\n§8two into one · ${forgeCost(pr.level + 1)} levels`, iconOf(pr.typeId));
   const r = await f.show(p).catch(() => ({ canceled: true })); if (r.canceled || r.selection == null || !pairs[r.selection]) return;
   return forge(p, pairs[r.selection]);
 }

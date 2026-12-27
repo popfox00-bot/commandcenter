@@ -1,7 +1,7 @@
 {
   "name": "Machines",
   "file": "Machines.mcaddon",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "minGame": "1.26.50",
   "items": [
     "machines:raw_material_filament",
@@ -160,6 +160,10 @@
     "RP/textures/machines/apps/todo.png",
     "RP/textures/machines/apps/waypoints.png",
     "RP/textures/machines/apps/wiki.png",
-    "RP/textures/terrain_texture.json"
+    "RP/textures/terrain_texture.json",
+    "RP/textures/ui/cc_tile.png",
+    "RP/textures/ui/cc_tile_hover.png",
+    "RP/textures/ui/cc_tile_pressed.png",
+    "RP/ui/server_form.json"
   ]
 }

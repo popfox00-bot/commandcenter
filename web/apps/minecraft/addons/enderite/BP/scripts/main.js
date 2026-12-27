@@ -188,30 +188,34 @@ world.afterEvents.projectileHitEntity.subscribe((ev) => {
 
 // ---------- flight: Doom's Cape, Iron Man's suit (double-tap jump; jump rises, sneak lowers) ----------
 
+/** Hovering still: levitation at 255 holds a player exactly where they are (no sinking, no bobbing). */
+const HOVER = 255;
+function hover(p, on) {
+  try { const e = p.getEffect('levitation'); if (on) { if (!e || e.amplifier !== HOVER || e.duration < 20) p.addEffect('levitation', 80, { amplifier: HOVER, showParticles: false }); } else if (e?.amplifier === HOVER) p.removeEffect('levitation'); } catch { /* left */ }
+}
+const stopFlying = (p, ticks, text) => { flying.set(p.id, { until: system.currentTick + ticks }); hover(p, false); if (text) say(p, text); };
 const canFly = (st) => !!st && (st.worn.chestplate === DOOM_CAPE || st.hero === 'hyperforged' || (st.hero === 'uru' && st.mjolnir) || st.worn.chestplate === CLOAK);
 const lastJump = new Map();
 world.afterEvents.playerButtonInput.subscribe(({ player: p, button, newButtonState }) => {
   if (button !== 'Jump' || newButtonState !== 'Pressed' || !canFly(state.get(p.id))) return;
   const now = system.currentTick; const was = lastJump.get(p.id) ?? -99; lastJump.set(p.id, now);
   if (now - was > 7) return;
-  if (flying.has(p.id) && flying.get(p.id).since) { flying.set(p.id, { until: now + 60 }); say(p, '§7Flight off'); } else { flying.set(p.id, { since: now, until: now + 60 }); say(p, '§bFlying: jump to rise, sneak to lower; double-tap jump to land'); }
+  if (flying.has(p.id) && flying.get(p.id).since) { stopFlying(p, 60, '§7Flight off'); } else { flying.set(p.id, { since: now, until: now + 60 }); say(p, '§bFlying: jump to rise, sneak to lower; double-tap jump to land'); }
 });
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
     const f = flying.get(p.id); if (!f?.since) continue;
     const st = state.get(p.id);
-    if (!canFly(st)) { flying.set(p.id, { until: system.currentTick + 60 }); continue; }
+    if (!canFly(st)) { stopFlying(p, 60); continue; }
     let up = false; let down = false; let move = { x: 0, y: 0 };
     try { up = p.inputInfo.getButtonState('Jump') === 'Pressed'; down = p.inputInfo.getButtonState('Sneak') === 'Pressed'; move = p.inputInfo.getMovementVector(); } catch { /* left */ }
-    if (p.isOnGround && down) { flying.set(p.id, { until: system.currentTick + 20 }); say(p, '§7Landed'); continue; }
-    // (The height to hold: wherever you were last rising or sinking, or took off.)
-    if (up || down || f.holdY == null) f.holdY = p.location.y;
-    const want = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, f.holdY - p.location.y);
+    if (p.isOnGround && down) { stopFlying(p, 20, '§7Landed'); continue; }
+    const want = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, 0);
     const v = easeVelocity(f.v, want); f.v = v;
-    // (Slow falling holds you up while you hover, so gravity isn't fought every tick; the push only when it's wanted.)
-    try { if ((p.getEffect('slow_falling')?.duration ?? 0) < 10) p.addEffect('slow_falling', 30, { showParticles: false }); } catch { /* left */ }
+    // (Not rising or sinking: held perfectly still in the air; rising or sinking: let go, and pushed.)
+    hover(p, !up && !down);
     const still = Math.hypot(v.x, v.z) < 0.02 && Math.abs(v.y) < 0.02;
-    if (!still) { try { p.applyKnockback({ x: v.x, z: v.z }, v.y); } catch { /* left */ } }
+    if (!still) { try { p.applyKnockback({ x: v.x, z: v.z }, up || down ? v.y : 0); } catch { /* left */ } }
     f.until = system.currentTick + 60;
   }
 }, 1);
@@ -240,7 +244,6 @@ system.runInterval(() => {
     const st = refresh(p); const { worn, suit } = st;
     convertTokens(p); platingTopUp(p);
     // Doom helmet: night vision. Doom leggings: +50% speed. Enderite boots: slow falling (sneak to drop fast).
-    if (worn.helmet === gear('doom', 'helmet') && (p.getEffect('night_vision')?.duration ?? 0) < 260) p.addEffect('night_vision', 400, { showParticles: false });
     const mv = p.getComponent('minecraft:movement');
     if (mv) {
       if (worn.leggings === gear('doom', 'leggings')) { const want = mv.defaultValue * 1.5; if (Math.abs(mv.currentValue - want) > 1e-4) mv.setCurrentValue(want); st.fast = true; } else if (st.fast) { mv.resetToDefaultValue(); st.fast = false; }
@@ -389,8 +392,22 @@ const SUITED = {
   ultron: 'Ultron: Resistance, no need to breathe, sees in the dark; swing an empty hand for an eye beam, sneak and swing to fly up',
   symbiote: 'Venom: Strength, Speed and leaps; hits leave foes slowed; sneak and swing an empty hand to pull a foe in with a tendril',
 };
-const keep = (p, effect, amplifier) => { try { if ((p.getEffect(effect)?.duration ?? 0) < (effect === 'night_vision' ? 260 : 40)) p.addEffect(effect, effect === 'night_vision' ? 400 : 80, { amplifier, showParticles: false }); } catch { /* left */ } };
+// (Suit effects last 30 seconds and are topped up while 15 or more remain, so they never near their end: the game
+// flashes an effect running out, and night vision flickers its last 10 seconds. Taking the suit off takes them away.)
+let wanted = null; // effect → amplifier, while a player's suit effects are being worked out
+const keep = (p, effect, amplifier) => {
+  if (wanted) wanted.set(effect, Math.max(amplifier, wanted.get(effect) ?? -1));
+  try { const e = p.getEffect(effect); if (!e || e.duration < 300 || e.amplifier < amplifier) p.addEffect(effect, 600, { amplifier, showParticles: false }); } catch { /* left */ }
+};
 function heroEffects(p, st) {
+  wanted = new Map();
+  try { heroEffectsIn(p, st); } finally {
+    // (What the suit gave before and doesn't now: taken away, if it's still the suit's.)
+    for (const [effect, amp] of st.applied ?? []) if (!wanted.has(effect)) { try { const e = p.getEffect(effect); if (e && e.amplifier === amp && e.duration > 0 && e.duration <= 600) p.removeEffect(effect); } catch { /* left */ } }
+    st.applied = wanted; wanted = null;
+  }
+}
+function heroEffectsIn(p, st) {
   for (const [effect, amp] of st.hero ? levelPowers(POWERS[st.hero] ?? [], st.level) : []) keep(p, effect, amp);
   if (st.hero === 'adamantium') {
     // (Wolverine's healing factor: faster the more he's hurt; poison and wither don't hold.)
@@ -409,7 +426,7 @@ function heroEffects(p, st) {
   } else if (st.size && st.size !== 'normal') setSize(p, st, 'normal');
   if (st.hero === 'atlantean' && p.isInWater) { keep(p, 'dolphins_grace', 0); keep(p, 'night_vision', 0); keep(p, 'strength', 1); }
   // Single pieces: Iron Man's and Black Panther's helmets see in the dark; Wolverine's chestplate heals.
-  if (st.worn.helmet === gear('hyperforged', 'helmet') || st.worn.helmet === gear('vibranium', 'helmet')) keep(p, 'night_vision', 0);
+  if ([gear('hyperforged', 'helmet'), gear('vibranium', 'helmet'), gear('doom', 'helmet')].includes(st.worn.helmet)) keep(p, 'night_vision', 0);
   if (st.worn.chestplate === gear('adamantium', 'chestplate') && st.hero !== 'adamantium') keep(p, 'regeneration', 0);
   if (st.hero !== st.heroWas || (st.hero && st.level !== st.levelWas)) { st.levelWas = st.level; if (st.hero) { say(p, `§6${st.level > 1 ? `§e★${st.level} ` : ''}${SUITED[st.hero]}`); try { p.playSound('random.levelup', { pitch: 1.4 }); } catch { /* left */ } } st.heroWas = st.hero; }
 }
@@ -587,9 +604,12 @@ system.runInterval(() => {
       let move = { x: 0, y: 0 }; try { move = p.inputInfo.getMovementVector(); } catch { /* left */ }
       if (move.y > 0.3) {
         const v = p.getViewDirection(); const h = Math.hypot(v.x, v.z) || 1;
-        const ahead = { x: Math.floor(p.location.x + (v.x / h) * 0.8), y: Math.floor(p.location.y + 0.5), z: Math.floor(p.location.z + (v.z / h) * 0.8) };
-        let wall = false; try { const b = p.dimension.getBlock(ahead); wall = !!b && b.typeId !== 'minecraft:air' && !b.isLiquid; } catch { /* unloaded */ }
-        if (wall) { try { p.applyKnockback({ x: 0, z: 0 }, 0.3); } catch { /* left */ } }
+        // (A wall at the feet or the head: climb. Past its top edge, with it just under the feet: a push up and over.)
+        const ax = Math.floor(p.location.x + (v.x / h) * 0.8); const az = Math.floor(p.location.z + (v.z / h) * 0.8);
+        const solid = (y) => { try { const b = p.dimension.getBlock({ x: ax, y: Math.floor(y), z: az }); return !!b && b.typeId !== 'minecraft:air' && !b.isLiquid && !/light_block/.test(b.typeId); } catch { return false; } };
+        const y = p.location.y;
+        if (solid(y + 0.1) || solid(y + 1.1)) { try { p.applyKnockback({ x: (v.x / h) * 0.05, z: (v.z / h) * 0.05 }, 0.3); } catch { /* left */ } }
+        else if (solid(y - 0.6) && !p.isOnGround) { try { p.applyKnockback({ x: (v.x / h) * 0.3, z: (v.z / h) * 0.3 }, 0.25); } catch { /* left */ } }
       }
     }
     if (st.hero === 'hellfire' && p.isSprinting) {
@@ -632,6 +652,7 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   try { p.playSound('item.trident.return'); } catch { /* left */ }
 });
 
+world.afterEvents.playerSpawn.subscribe(({ player: p }) => { hover(p, false); });
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { state.delete(playerId); flying.delete(playerId); lastJump.delete(playerId); lights.delete(playerId); });
 
 // ---------- 3.2.0: hero levels and the Hero Forge ----------

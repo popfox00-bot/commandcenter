@@ -9,6 +9,34 @@ async function uuidOf(text) {
   const x = [...h.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20, 32)}`;
 }
+/** Files merged or renamed by the combiner itself, never moved for a clash. */
+const OWN = (path) => path.startsWith('BP/scripts/') || /^(BP|RP)\/(manifest\.json|pack_icon\.png)$/.test(path) || ['RP/textures/item_texture.json', 'RP/textures/terrain_texture.json', 'RP/blocks.json', 'RP/texts/en_US.lang', 'RP/texts/languages.json'].includes(path) || (path.startsWith('RP/ui/') && path.endsWith('.json'));
+const sameBytes = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+/**
+ * The files two packs both have, differently: for every pack after the first with one, where it goes instead (into a
+ * folder named after the pack, beside where it was). → Map(dir → Map(old path → new path)).
+ */
+export function clashMoves(packs) {
+  const first = new Map(); const moves = new Map();
+  for (const { a, files } of packs) for (const { path, bytes } of files) {
+    if (OWN(path)) continue; const had = first.get(path);
+    if (!had) { first.set(path, bytes); continue; }
+    if (sameBytes(had, bytes)) continue;
+    const cut = path.lastIndexOf('/'); const to = `${path.slice(0, cut)}/${a.dir}${path.slice(cut)}`;
+    if (!moves.has(a.dir)) moves.set(a.dir, new Map()); moves.get(a.dir).set(path, to);
+  }
+  return moves;
+}
+/** A pack's own text with the paths it mentions of its moved files changed (with or without their extension). */
+function rewrite(bytes, mv) {
+  let t = dec.decode(bytes); let changed = false;
+  for (const [from, to] of mv) {
+    for (const [f, n] of [[from.slice(3), to.slice(3)], [from.slice(3).replace(/\.[a-z0-9]+$/, ''), to.slice(3).replace(/\.[a-z0-9]+$/, '')]]) {
+      const re = new RegExp(`${f.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![\\w.])`, 'g'); if (re.test(t)) { t = t.replace(re, n); changed = true; }
+    }
+  }
+  return changed ? enc.encode(t) : bytes;
+}
 const vnum = (v) => String(v).split('.').map(Number);
 const later = (a, b) => { for (let i = 0; i < 3; i++) { if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0) ? a : b; } return a; };
 /**
@@ -21,9 +49,12 @@ export async function mixPacks(packs, folder = 'Command Center Mix') {
   const json = { 'RP/textures/item_texture.json': null, 'RP/textures/terrain_texture.json': null, 'RP/blocks.json': null };
   const lang = []; const uiFiles = new Map(); let icons = null; let engine = [0, 0, 0]; const modules = new Map();
   const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-  // (The same file in two packs, byte for byte, is kept once; two different files of one name can't both be.)
+  // (The same file in two packs, byte for byte, is kept once. Two different files of one name: the later pack's is
+  // moved into a folder of its own (BP/blocks/tycoon/elevator.json), and its own files' mentions of it follow it.)
   const add = (name, bytes, from) => { if (out.has(name)) { if (same(out.get(name), bytes)) return; throw new Error(`${from}: ${name} is in two packs`); } out.set(name, bytes); };
-  for (const { a, files } of packs) {
+  const moves = clashMoves(packs);
+  for (const { a, files: raw } of packs) {
+    const mv = moves.get(a.dir); const files = mv ? raw.map(({ path, bytes }) => ({ path: mv.get(path) ?? path, bytes: /\.(json|js|mcfunction)$/.test(path) ? rewrite(bytes, mv) : bytes })) : raw;
     for (const { path, bytes } of files) {
       if (path === 'BP/manifest.json') {
         const m = JSON.parse(dec.decode(bytes)); engine = later(engine, m.header.min_engine_version);

@@ -160,3 +160,16 @@ test('Behavior Packs: the Minimap card; its .mcaddon has both packs (the font pa
   for (const need of ['Minimap BP/manifest.json', 'Minimap RP/manifest.json', 'Minimap BP/scripts/main.js', 'Minimap RP/font/glyph_E1.png', 'Minimap RP/ui/hud_screen.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []); await context.close();
 });
+
+test('Behavior Packs: one pack from several with EVERY pack ticked downloads (packs sharing a file name, like two elevators, still go together)', async () => {
+  const context = await browser.newContext({ viewport: { width: 1170, height: 900 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'One pack from several' }); await card.waitFor();
+  const boxes = card.getByRole('checkbox'); const n = await boxes.count(); assert.ok(n >= 7); for (let i = 0; i < n; i++) await boxes.nth(i).check();
+  const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download as one \.mcaddon/ }).click(); const file = await dl;
+  const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
+  for (const need of ['Command Center Mix BP/blocks/elevator.json', 'Command Center Mix BP/blocks/tycoon/elevator.json', 'Command Center Mix BP/scripts/minimap/main.js', 'Command Center Mix BP/scripts/enderite/main.js']) assert.ok(names.includes(need), need);
+  assert.doesNotMatch(await card.textContent(), /in two packs|couldn/i); assert.deepEqual(errors, []); await context.close();
+});

@@ -113,6 +113,8 @@ export const UNBREAKABLE = ['minecraft:bedrock', 'minecraft:barrier', 'minecraft
 
 // ---------- 3.0.0: hero lairs, their bosses and goons, Thanos and the Infinity Gauntlet ----------
 export const LOKI_SCEPTER = id('loki_scepter'); export const TESSERACT = id('tesseract'); export const ULTRON_CORE = id('ultron_core');
+export const HELLCYCLE = id('hellcycle'); export const QUINJET = id('quinjet'); //   (the items; each sets down its vehicle)
+export const HELLCYCLE_ENTITY = id('hellcycle_vehicle'); export const QUINJET_ENTITY = id('quinjet_vehicle');
 export const BOSS = id('hero_boss'); export const GOON = id('goon');
 export const GAUNTLET = id('infinity_gauntlet'); export const LAIR_MAP = id('lair_map'); export const TITAN_INGOT = id('titan_ingot');
 /** The six Infinity Stones: [key, name, colour]. */
@@ -155,6 +157,7 @@ export function suitDrop(hero) {
   if (hero === 'uru') items.push('enderite:mjolnir');
   if (hero === 'mystic') items.push('enderite:cloak_of_levitation', 'enderite:sling_ring', 'enderite:eye_of_agamotto');
   if (hero === 'titan') items.push(GAUNTLET);
+  if (hero === 'hellfire') items.push(HELLCYCLE);
   if (hero === 'loki') items.push(LOKI_SCEPTER);
   if (hero === 'hydra') items.push(TESSERACT);
   if (hero === 'ultron') items.push(ULTRON_CORE);
@@ -165,5 +168,5 @@ export function suitDrop(hero) {
 /** Every hero item and suit piece has a level (1 to MAX_LEVEL): two the same at the same level, forged, make one a level up. */
 export const MAX_LEVEL = 5; export const HERO_FORGE = id('hero_forge');
 /** What can be levelled: every armor tier's pieces, the heroes' own things, and leather armor (Captain America's suit). */
-export const LEVELLED_ITEMS = [LOKI_SCEPTER, TESSERACT, ULTRON_CORE, MJOLNIR, CAP_SHIELD, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, DOOM_CAPE, GAUNTLET];
+export const LEVELLED_ITEMS = [HELLCYCLE, QUINJET, LOKI_SCEPTER, TESSERACT, ULTRON_CORE, MJOLNIR, CAP_SHIELD, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, DOOM_CAPE, GAUNTLET];
 export const levelled = (typeId) => !!typeId && (LEVELLED_ITEMS.includes(typeId) || ARMOR_TIERS.some((t) => ARMOR.some((piece) => gear(t.id, piece) === typeId)) || /^minecraft:leather_(helmet|chestplate|leggings|boots)$/.test(typeId));

@@ -98,3 +98,5 @@ entity.enderite:hero_boss.name=Hero
 entity.enderite:goon.name=Goon
 item.spawn_egg.entity.enderite:hero_boss.name=Spawn Hero Boss
 item.spawn_egg.entity.enderite:goon.name=Spawn Goon
+entity.enderite:hellcycle_vehicle.name=Ghost Rider's Hellcycle
+entity.enderite:quinjet_vehicle.name=Quinjet

@@ -214,3 +214,26 @@ export function forgePairs(items, isLevelled, max) {
   items.forEach((it, i) => { if (!it || !isLevelled(it.typeId) || it.level >= max) return; const k = `${it.typeId}|${it.level}`; (groups.get(k) ?? groups.set(k, []).get(k)).push(i); });
   return [...groups].filter(([, s]) => s.length >= 2).map(([k, s]) => { const [typeId, level] = k.split('|'); return { typeId, level: Number(level), slots: s.slice(0, 2) }; });
 }
+
+// ---------- 3.4.0: vehicles ----------
+/** Top speeds in blocks a tick at level 1 (the bike on the ground, the Quinjet in the air). */
+export const VEHICLE_SPEED = { bike: 0.7, jet: 1.0 };
+/** Speed eased toward what the rider asks (forward, back, nothing). */
+export function easeSpeed(speed, forward, top, back = 0.35) { const want = forward > 0.3 ? top : forward < -0.3 ? -top * back : 0; return speed + (want - speed) * 0.15; }
+/** Things a vehicle passes through (plants, snow, carpets, rails…). */
+export const PASSABLE = /^minecraft:(air|cave_air|void_air|light_block.*|short_grass|tall_grass|grass|fern|large_fern|.*_flower|dandelion|poppy|.*tulip|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|allium|blue_orchid|wither_rose|torchflower|.*_sapling|deadbush|snow_layer|vine|.*_carpet|rail|.*_rail|torch|soul_torch|redstone_torch|redstone_wire|.*_button|lever|.*_pressure_plate|seagrass|kelp.*|sugar_cane|reeds|sweet_berry_bush|.*_mushroom|nether_sprouts|.*_roots|pink_petals|leaf_litter|bush|firefly_bush|.*_fungus)$/;
+/**
+ * The bike's next spot over the ground: on along `dir` by `speed`, up a block where a step is (if there's room),
+ * falling where there's nothing under it. solid(x, y, z) → is there a block to stand on / bump into. → { x, y, z, vy, blocked }
+ */
+export function rideStep(at, dir, speed, vy, solid, jump = false) {
+  let x = at.x + dir.x * speed; let z = at.z + dir.z * speed; let y = at.y; let blocked = false;
+  const fy = Math.floor(y + 0.01);
+  if (solid(Math.floor(x), fy, Math.floor(z))) {
+    if (!solid(Math.floor(x), fy + 1, Math.floor(z)) && !solid(Math.floor(x), fy + 2, Math.floor(z))) y = fy + 1; else { x = at.x; z = at.z; blocked = true; }
+  }
+  const ground = solid(Math.floor(x), Math.floor(y - 0.05), Math.floor(z));
+  if (ground && vy <= 0) { vy = jump ? 0.55 : 0; y = Math.floor(y - 0.05) + 1; } else { vy = Math.max(-1, vy - 0.08); }
+  if (vy > 0 && solid(Math.floor(x), Math.floor(y + vy) + 2, Math.floor(z))) vy = 0;
+  return { x, y: y + vy, z, vy, blocked };
+}

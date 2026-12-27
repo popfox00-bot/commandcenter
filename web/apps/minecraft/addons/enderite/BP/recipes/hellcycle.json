@@ -1,0 +1,38 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:hellcycle"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CNC",
+      "MBM"
+    ],
+    "key": {
+      "C": {
+        "item": "enderite:hellfire_chain"
+      },
+      "N": {
+        "item": "minecraft:netherite_ingot"
+      },
+      "M": {
+        "item": "minecraft:magma"
+      },
+      "B": {
+        "item": "minecraft:blaze_rod"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:hellfire_chain"
+      }
+    ],
+    "result": {
+      "item": "enderite:hellcycle",
+      "count": 1
+    }
+  }
+}

@@ -367,9 +367,14 @@ system.runInterval(() => {
 // /tycoon: in, or out again.
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {
-    r.registerCommand({ name: 'tycoon:tycoon', description: 'Go to your Tycoon plot (or back again)', permissionLevel: CommandPermissionLevel.Any }, (origin) => {
+    r.registerCommand({ name: 'tycoon:tycoon', cheatsRequired: false, description: 'Go to your Tycoon plot (or back again)', permissionLevel: CommandPermissionLevel.Any }, (origin) => {
       const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure };
       system.run(() => (inPocket(p) ? leaveTycoon(p) : enterTycoon(p))); return { status: CustomCommandStatus.Success };
     });
   } catch { /* registered */ }
+});
+// (Another way in and out, by a vanilla command: /scriptevent tycoon:enter, /scriptevent tycoon:exit.)
+system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: p }) => {
+  if (p?.typeId !== 'minecraft:player') return;
+  if (id === 'tycoon:enter') enterTycoon(p); if (id === 'tycoon:exit') leaveTycoon(p);
 });

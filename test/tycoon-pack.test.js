@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: four blocks (the Money Block drops nothing), the Money Miner, the Starter, the bill, the starter house; stable modules; its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.4\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.4\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.deepEqual(info.blocks.slice(0, 5), [MONEY_BLOCK, 'tycoon:golden_money_block', UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.filter((i) => !/ore_chunk/.test(i)).sort(), [BILL, MINER, STARTER].sort());
   assert.equal(read('BP/blocks/money_block.json')['minecraft:block'].components['minecraft:loot'], 'loot_tables/empty.json');
@@ -87,6 +87,9 @@ test('the starter: used, it takes you to your pocket-world plot and builds the h
   assert.deepEqual([p.location.x, p.location.z], [0, 3], 'back where you were'); assert.equal(T.inPocket(p), false);
   m0 = T.stateOf(p).money; system.tick(20); assert.equal(T.stateOf(p).money, m0, 'no income outside Tycoon'); assert.equal(world.scoreboard.getObjectiveAtDisplaySlot(mc.DisplaySlotId.Sidebar), undefined, 'no board');
   system.commands['tycoon:tycoon'].cb({ sourceEntity: p }); system.tick(1); assert.equal(T.inPocket(p), true, '/tycoon: in again'); assert.equal(world.structureManager.placed.filter((x) => x.name === `${NS}:starter_house`).length, 1, 'the house built once');
+  // By scriptevent too: out, and in.
+  system.afterEvents.scriptEventReceive.fire({ id: 'tycoon:exit', message: '', sourceEntity: p }); assert.equal(T.inPocket(p), false);
+  system.afterEvents.scriptEventReceive.fire({ id: 'tycoon:enter', message: '', sourceEntity: p }); assert.equal(T.inPocket(p), true);
   // Off the edge: back at your door.
   p.location = { x: c.x + 40, y: 100, z: c.z }; system.tick(20); assert.deepEqual([p.location.x, p.location.z], [c.x + 0.5, c.z + 10.5]);
 });

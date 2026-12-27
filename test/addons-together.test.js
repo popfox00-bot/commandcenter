@@ -122,3 +122,12 @@ test('every pack at once makes one pack: files two packs both have, differently 
   assert.equal(terrain.machines_collector_top?.textures ?? 'textures/blocks/collector_top', 'textures/blocks/collector_top', 'the first pack\'s left where it was');
   for (const d of dirs) assert.match(text('Command Center Mix BP/scripts/main.js'), new RegExp(`import './${d}/main.js'`));
 });
+
+test('every chat command the packs add works without cheats (Bedrock\'s custom commands need cheats unless told otherwise, and say "Unknown command" in a survival world)', () => {
+  const dirs = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines', 'tycoon', 'minimap']; let n = 0;
+  for (const d of dirs) for (const f of read(d, 'files.json').files.filter((x) => x.startsWith('BP/scripts/') && x.endsWith('.js'))) {
+    const src = readFileSync(join(ADDONS, d, f), 'utf8'); const calls = src.match(/registerCommand\(\{[^}]*/g) ?? [];
+    for (const c of calls) { n++; assert.match(c, /cheatsRequired: false/, `${d}/${f}: ${c.slice(0, 60)}`); }
+  }
+  assert.ok(n >= 9, 'instructions in every pack, /tycoon, /minimap');
+});

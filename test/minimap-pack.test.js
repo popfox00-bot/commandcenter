@@ -13,7 +13,7 @@ const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/minimap'
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 test('the pack: a font page of map glyphs, a HUD that shows the subtitle line as the map when it carries the marker (and hides it as a subtitle), stable modules, its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Minimap v1\.0\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Minimap v1\.0\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of read('files.json').files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.ok(existsSync(join(ROOT, 'RP/font/glyph_E1.png')));
   const hud = read('RP/ui/hud_screen.json'); assert.equal(hud.namespace, 'hud'); assert.match(JSON.stringify(hud.cc_minimap.bindings), /#hud_subtitle_text_string/);

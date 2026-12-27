@@ -3311,6 +3311,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   gravestones and waystones, Machines' waypoints and photos, Tycoon houses. Navigation shows a guide arrow relative to
   your facing and the distance. A compass or map, or `/minimap`, opens its menu. The pack combiner merges two packs'
   `ui` files. Tested in `test/minimap-pack.test.js`.
+- **Chat commands** (`/instructions`, `/tycoon`, `/minimap`) are registered with `cheatsRequired: false`: Bedrock's custom commands otherwise need cheats and show as unknown in survival worlds (tested in `test/addons-together.test.js`).
 - **Guides in every add-on** (`scripts/cc-guide-runtime.js`, copied into each pack as `cc-guide.js` with its
   `guide.js` written from its card by `node scripts/build-guides.mjs`, run before the packs' builders): a book of the
   pack's guide the first time one of its items is in a player's inventory, and `/instructions <pack>` (a custom

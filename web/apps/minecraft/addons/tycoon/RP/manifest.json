@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Tycoon v1.4.0",
-    "description": "Art for the Tycoon behavior pack. v1.4.0 (Command Center). Changes: 1.4.0: Tycoon in a pocket world of its own: /tycoon (or the Tycoon Starter) takes you to your plot, the Exit button in the house (or /tycoon) back; income and the money board only there; 1.3.1: fixes: blocks in the house and floors that could show as unknown blocks, invisible structure-void blocks on the roof; 1.3.0: elevators in place of ladders: jump on one to go up to the next, sneak to go down; 1.2.0: floors to build on the house (+25% income each), droppers, conveyors, ore upgraders and the Cash Collector; 1.1.2: tells the Minimap pack (if it's there) its places; 1.1.1: a guide book on first getting one of its items, and /instructions; 1.1.0: six more upgrades (Combo Streak, Double Break, Golden Touch and the Golden Money Block, Gem Finder, Experience, Bank Interest) and the Rebirth Shop: Rebirth Tokens for perks kept through every rebirth; 1.0.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.0.0: first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house.",
+    "name": "Tycoon v1.4.1",
+    "description": "Art for the Tycoon behavior pack. v1.4.1 (Command Center). Changes: 1.4.1: /instructions (and /tycoon, /minimap) work in worlds without cheats; 1.4.0: Tycoon in a pocket world of its own: /tycoon (or the Tycoon Starter) takes you to your plot, the Exit button in the house (or /tycoon) back; income and the money board only there; 1.3.1: fixes: blocks in the house and floors that could show as unknown blocks, invisible structure-void blocks on the roof; 1.3.0: elevators in place of ladders: jump on one to go up to the next, sneak to go down; 1.2.0: floors to build on the house (+25% income each), droppers, conveyors, ore upgraders and the Cash Collector; 1.1.2: tells the Minimap pack (if it's there) its places; 1.1.1: a guide book on first getting one of its items, and /instructions; 1.1.0: six more upgrades (Combo Streak, Double Break, Golden Touch and the Golden Money Block, Gem Finder, Experience, Bank Interest) and the Rebirth Shop: Rebirth Tokens for perks kept through every rebirth; 1.0.1: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.0.0: first release: the Money Block, Upgrade Station, Shop Terminal, Cash Generators, the Money Miner, rebirths and the starter house.",
     "uuid": "6f4a2c8e-1d3b-4f57-a9e2-5b8d3c1f7a49",
     "version": [
       1,
       4,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         4,
-        0
+        1
       ]
     }
   ],
@@ -32,7 +32,7 @@
       "version": [
         1,
         4,
-        0
+        1
       ]
     }
   ]

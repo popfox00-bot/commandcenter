@@ -33,7 +33,7 @@ export function giveGuide(p, g = GUIDE) { give(p, guideBook(g)); try { p.sendMes
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {
     r.registerEnum('cc:pack', PACKS);
-    r.registerCommand({ name: 'cc:instructions', description: 'A book explaining a Command Center add-on, e.g. /instructions Superheroes', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'cc:pack', type: CustomCommandParamType.Enum }] }, (origin, pack) => {
+    r.registerCommand({ name: 'cc:instructions', cheatsRequired: false, description: 'A book explaining a Command Center add-on, e.g. /instructions Superheroes', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'cc:pack', type: CustomCommandParamType.Enum }] }, (origin, pack) => {
       const p = origin.sourceEntity ?? origin.initiator; if (!p) return { status: CustomCommandStatus.Failure, message: 'Only a player can be given a book' };
       system.run(() => system.sendScriptEvent('cc:instructions', JSON.stringify({ player: p.id, pack: pack ?? '' })));
       return { status: CustomCommandStatus.Success };

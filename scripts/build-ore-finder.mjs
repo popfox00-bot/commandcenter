@@ -10,10 +10,10 @@ import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId }
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 3]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+const VERSION = [1, 1, 4]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
-  ['1.1.3', 'a guide book on first getting one of its items, and /instructions'], ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
+  ['1.1.4', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.1.3', 'a guide book on first getting one of its items, and /instructions'], ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['1.1.1', 'its version in its name and details'],
   ['1.1.0', 'markers show ores through walls; a durability bar for its 10 uses'],
   ['1.0.0', 'first release'],

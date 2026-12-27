@@ -44,6 +44,8 @@ export const HERO = {
   adamantium: { yellow: ramp({ h: 47, s: 0.85, l: 0.55 }), blue: ramp({ h: 222, s: 0.58, l: 0.38 }), dark: ramp({ h: 228, s: 0.2, l: 0.13, spread: 0.5 }), red: ramp({ h: 356, s: 0.65, l: 0.42 }), silver: ramp({ h: 212, s: 0.12, l: 0.7 }), eye: ramp({ h: 50, s: 0.1, l: 0.92, spread: 0.2 }) },
   hyperforged: { red: ramp({ h: 2, s: 0.7, l: 0.38 }), gold: ramp({ h: 42, s: 0.72, l: 0.52 }), dark: ramp({ h: 220, s: 0.1, l: 0.12, spread: 0.4 }), glow: ramp({ h: 188, s: 0.95, l: 0.72, spread: 0.45 }) },
   uru: { navy: ramp({ h: 226, s: 0.32, l: 0.2, spread: 0.7 }), silver: ramp({ h: 214, s: 0.1, l: 0.7 }), cape: ramp({ h: 356, s: 0.7, l: 0.38 }), leather: ramp({ h: 28, s: 0.3, l: 0.25 }), gold: ramp({ h: 44, s: 0.7, l: 0.52 }) },
+  odin: { gold: ramp({ h: 44, s: 0.8, l: 0.52 }), beard: ramp({ h: 40, s: 0.08, l: 0.86, spread: 0.4 }), skin: ramp({ h: 25, s: 0.3, l: 0.6 }), robe: ramp({ h: 222, s: 0.5, l: 0.3 }), dark: ramp({ h: 220, s: 0.1, l: 0.12, spread: 0.4 }), eye: ramp({ h: 200, s: 0.4, l: 0.8, spread: 0.3 }) },
+  asgardian: { silver: ramp({ h: 214, s: 0.1, l: 0.7 }), gold: ramp({ h: 44, s: 0.78, l: 0.52 }), cloth: ramp({ h: 356, s: 0.65, l: 0.38 }), skin: ramp({ h: 25, s: 0.32, l: 0.58 }), hair: ramp({ h: 35, s: 0.45, l: 0.4 }), eye: ramp({ h: 205, s: 0.6, l: 0.55, spread: 0.3 }) },
   loki: { green: ramp({ h: 140, s: 0.5, l: 0.3 }), gold: ramp({ h: 44, s: 0.8, l: 0.52 }), dark: ramp({ h: 150, s: 0.25, l: 0.13, spread: 0.45 }), skin: ramp({ h: 28, s: 0.3, l: 0.62 }), eye: ramp({ h: 135, s: 0.9, l: 0.6, spread: 0.4 }) },
   hydra: { red: ramp({ h: 358, s: 0.75, l: 0.42 }), dark: ramp({ h: 220, s: 0.08, l: 0.16, spread: 0.45 }), gray: ramp({ h: 220, s: 0.08, l: 0.42 }), eye: ramp({ h: 205, s: 0.9, l: 0.65, spread: 0.4 }) },
   ultron: { silver: ramp({ h: 212, s: 0.12, l: 0.66 }), dark: ramp({ h: 215, s: 0.12, l: 0.25, spread: 0.5 }), eye: ramp({ h: 4, s: 0.95, l: 0.55, spread: 0.4 }) },
@@ -488,6 +490,32 @@ const DESIGNS = {
     return 'red';
   },
   // Ant-Man: a silver helmet with big red eyes and a breathing grille; a red suit with black panels and a silver belt.
+  // Odin: a gold winged helmet, his eyepatch, a long white beard; gold armor over a blue robe.
+  odin: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return 'beard';
+      if (face === 'front') { if (ly <= 1) return 'gold'; if (ly === 3 && lx === 5) return 'eye'; if (ly === 3 && lx >= 1 && lx <= 3) return 'dark'; if (ly >= 4) return 'beard'; return 'skin'; }
+      if ((face === 'left' || face === 'right') && ly <= 2) return 'gold';
+      return ly <= 1 ? 'gold' : 'beard';
+    }
+    if (box === 'body') { if (face === 'front' && ly <= 4) return lx >= 2 && lx <= 5 ? 'beard' : 'gold'; if (ly === 6) return 'gold'; return 'robe'; }
+    if (box === 'arm') return ly <= 3 ? 'gold' : ly >= 9 ? 'skin' : 'robe';
+    if (box === 'leg') return ly >= 9 ? 'gold' : 'robe';
+    return 'robe';
+  },
+  // An Asgardian: fair hair, a silver helm with a gold band, silver armor with gold trim over red cloth.
+  asgardian: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return 'skin';
+      if (face === 'front') { if (ly <= 1) return ly === 1 ? 'gold' : 'silver'; if (ly === 3 && (lx === 2 || lx === 5)) return 'eye'; if (lx === 0 || lx === 7) return 'hair'; return 'skin'; }
+      if (face === 'top') return 'silver';
+      return ly <= 1 ? 'silver' : 'hair';
+    }
+    if (box === 'body') { if (face === 'front' && (lx === 0 || lx === 7)) return 'gold'; if (ly === 7) return 'gold'; return ly < 7 ? 'silver' : 'cloth'; }
+    if (box === 'arm') return ly <= 3 ? 'silver' : ly >= 9 ? 'gold' : 'cloth';
+    if (box === 'leg') return ly >= 8 ? 'silver' : 'cloth';
+    return 'cloth';
+  },
   // Loki: a gold horned helmet over a green-and-black coat with gold trim.
   loki: ({ box, face, lx, ly, n }) => {
     if (box === 'head') {

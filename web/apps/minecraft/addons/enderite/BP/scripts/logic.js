@@ -237,3 +237,26 @@ export function rideStep(at, dir, speed, vy, solid, jump = false) {
   if (vy > 0 && solid(Math.floor(x), Math.floor(y + vy) + 2, Math.floor(z))) vy = 0;
   return { x, y: y + vy, z, vy, blocked };
 }
+
+// ---------- 3.5.0: Asgard's shape ----------
+const ahash = (x, z, k = 0) => { let n = (x * 374761393 + z * 668265263 + k * 2147483647) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+/**
+ * One column of Asgard at (dx, dz) from its centre: null outside it, else { top, bottom } (the grass on top, its
+ * underside hanging below like a floating island, deepest in the middle) and whether the rainbow bridge or the hall's
+ * plaza passes over it. Pure, so it's tested and the same every time.
+ */
+export function asgardColumn(dx, dz, A) {
+  const bridge = Math.abs(dx) <= 3 && dz > 15 && dz <= A.radius + 26; const plaza = Math.abs(dx) <= 17 && Math.abs(dz) <= 17;
+  const d = Math.hypot(dx, dz); const th = Math.atan2(dz, dx); const r = A.radius + 8 * Math.sin(3 * th + 1) + 5 * Math.sin(7 * th + 2);
+  if (d > r) return bridge ? { top: null, bottom: null, bridge, plaza: false } : null;
+  const t = d / r;
+  const top = A.top + Math.round(4 * Math.sin(dx / 17) * Math.cos(dz / 23) - 3 * t * t);
+  const depth = Math.round(5 + 38 * (1 - t) ** 1.4 + 6 * ahash(dx, dz, 3) * (1 - t) + (ahash(dx, dz, 9) > 0.93 ? 8 : 0));
+  return { top, bottom: top - depth, bridge, plaza };
+}
+/** What a block deep in Asgard's rock is: mostly stone, veins of gold and quartz, a few blocks of raw gold. */
+export function asgardRock(dx, y, dz) { const h = ahash(dx * 31 + y, dz * 17 - y, 5); return h < 0.012 ? 'minecraft:raw_gold_block' : h < 0.07 ? 'minecraft:gold_ore' : h < 0.11 ? 'minecraft:quartz_ore' : h < 0.14 ? 'minecraft:calcite' : 'minecraft:stone'; }
+/** The rainbow's colours across the bridge, west to east. */
+export const RAINBOW = ['red', 'orange', 'yellow', 'lime', 'light_blue', 'blue', 'purple'].map((c) => `minecraft:${c}_stained_glass`);
+/** Near enough Asgard (in the overworld) to count as there. */
+export const inAsgard = (loc, dimId, A) => dimId === 'minecraft:overworld' && Math.hypot(loc.x - A.x, loc.z - A.z) < A.near;

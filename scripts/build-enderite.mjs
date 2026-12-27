@@ -14,9 +14,9 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [3, 4, 0]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 5, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
+const HISTORY = [['3.5.0', 'the Bifrost (a level-5 Mjölnir: anywhere on the map, your places, or Asgard), Loki\'s level-5 Scepter steps to any spot in sight, and Asgard: a floating island of gold and quartz with Odin\'s hall and Asgardians to trade with'], ['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
   ['3.1.3', 'tells the Minimap pack (if it\'s there) its places'], ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
@@ -478,6 +478,21 @@ item(D2.QUINJET, 'Quinjet', { 'minecraft:max_stack_size': 1, 'minecraft:rarity':
 }
 shaped('hellcycle', ['CNC', 'MBM'], { C: id('hellfire_chain'), N: 'minecraft:netherite_ingot', M: 'minecraft:magma', B: 'minecraft:blaze_rod' }, D2.HELLCYCLE);
 shaped('quinjet', ['GHG', 'HEH', 'I I'], { G: 'minecraft:glass', H: id('hyperforged_ingot'), E: 'minecraft:elytra', I: 'minecraft:iron_block' }, D2.QUINJET);
+
+// ---------- 3.5.0: Odin and the Asgardians (they stand and look at you; using one opens its trades) ----------
+for (const [full, n, name] of [[D2.ODIN, 'odin', 'Odin'], [D2.ASGARDIAN, 'asgardian', 'Asgardian']]) {
+  VEH_LANG.push(`entity.${full}.name=${name}`);
+  write(`textures/entity/${n}.png`, ART.heroSkin(n));
+  json(join(BP, 'entities', `${n}.json`), { format_version: '1.21.60', 'minecraft:entity': { description: { identifier: full, is_spawnable: false, is_summonable: true, is_experimental: false }, components: {
+    'minecraft:health': { value: 1000, max: 1000 }, 'minecraft:damage_sensor': { triggers: [{ cause: 'all', deals_damage: 'no' }] }, 'minecraft:physics': {}, 'minecraft:collision_box': { width: 0.6, height: 1.9 },
+    'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false }, 'minecraft:knockback_resistance': { value: 1 }, 'minecraft:persistent': {}, 'minecraft:nameable': { always_show: true, allow_name_tag_renaming: false },
+    'minecraft:movement': { value: 0 }, 'minecraft:behavior.look_at_player': { priority: 1, look_distance: 10, probability: 1 }, 'minecraft:fire_immune': {}, 'minecraft:type_family': { family: ['npc', 'asgardian'] },
+  } } });
+  json(join(RP, 'entity', `${n}.entity.json`), { format_version: '1.10.0', 'minecraft:client_entity': { description: {
+    identifier: full, materials: { default: 'entity_alphatest' }, textures: { default: `textures/entity/${n}` }, geometry: { default: 'geometry.humanoid.custom' },
+    animations: { look_at_target: 'animation.common.look_at_target', bob: 'animation.humanoid.bob' }, scripts: { animate: ['look_at_target', 'bob'] }, render_controllers: ['controller.render.default'],
+  } } });
+}
 
 // ---------- language, and what's in the add-on ----------
 mkdirSync(join(RP, 'texts'), { recursive: true });

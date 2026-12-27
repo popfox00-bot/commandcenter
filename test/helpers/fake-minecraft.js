@@ -9,7 +9,8 @@ export const world = {
   time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; }, setTimeOfDay(t) { this.time = t; }, getMoonPhase() { return this.moon ?? 0; },
   chat: [], sendMessage(m) { this.chat.push(m); },
   scoreboard: { objectives: new Map(), slots: {}, getObjective(id) { return this.objectives.get(id); }, addObjective(id, name) { const o = new FakeObjective(id, name); this.objectives.set(id, o); return o; }, getObjectiveAtDisplaySlot(slot) { return this.slots[slot]; }, setObjectiveAtDisplaySlot(slot, d) { this.slots[slot] = d; } },
-  dims: new Map(), getDimension(idd) { return this.dims.get(idd); },
+  dims: new Map(), getDimension(idd) { return this.dims.get(idd) ?? this.dims.get(`minecraft:${idd}`); },
+  getDefaultSpawnLocation() { return this.spawn ?? { x: 0, y: 64, z: 0 }; },
   props: new Map(), players: [],
   getDynamicProperty(k) { return this.props.get(k); }, setDynamicProperty(k, v) { this.props.set(k, v); },
   getAllPlayers() { return this.players.filter((p) => p instanceof Player); },
@@ -119,6 +120,8 @@ export class ItemStack {
 export class Dimension {
   constructor(id = 'minecraft:overworld', fill = 'minecraft:stone') { this.id = id; this.fill = fill; this.blocks = new Map(); this.heightRange = { min: -64, max: 320 }; this.commands = []; this.items = []; this.states = new Map(); world.dims.set(id, this); }
   setBlock(x, y, z, typeId) { this.blocks.set(`${x},${y},${z}`, typeId); }
+  /** A box filled with one block (a BlockVolume's corners). */
+  fillBlocks(vol, block) { const a = vol.from; const b = vol.to; const t = typeof block === 'string' ? block : block.type?.id ?? block.typeId; let n = 0; for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) for (let z = Math.min(a.z, b.z); z <= Math.max(a.z, b.z); z++) { this.setBlock(x, y, z, t); n++; } return { getCapacity: () => n }; }
   typeAt(x, y, z) { return this.blocks.get(`${x},${y},${z}`) ?? this.fill; }
   getBlock(l) {
     const x = Math.floor(l.x); const y = Math.floor(l.y); const z = Math.floor(l.z); const dim = this; const typeId = this.typeAt(x, y, z);

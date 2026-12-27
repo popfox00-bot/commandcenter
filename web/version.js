@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.02', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.5.0: the Bifrost (a level-5 Mjölnir takes you anywhere on the map, to your places, or to Asgard), Asgard itself (a floating island of gold and quartz with Odin\'s hall and traders), and Loki\'s level-5 Scepter stepping to any spot in sight.' },
   { v: '5.01', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.4.0: vehicles. Ghost Rider\'s Hellcycle (fast, leaves a trail of fire) and the Quinjet (flies where you look, four seats).' },
   { v: '5.00', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: the "One pack from several" list fixed: small tick boxes beside each pack\'s name, in two columns on wide screens (they were stretched across the card).' },
   { v: '4.99', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.3.0: the villains Loki, Red Skull, Ultron and Venom, each with a lair, a boss, a suit with its own powers; Loki\'s Scepter, the Tesseract and Ultron\'s Core.' },

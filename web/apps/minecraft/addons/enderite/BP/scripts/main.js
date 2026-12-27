@@ -17,6 +17,7 @@ import { MAX_LEVEL, HERO_FORGE, levelled, LOKI_SCEPTER, TESSERACT, ULTRON_CORE }
 import { suitLevel, levelPowers, levelScale, forgeCost, forgePairs } from './logic.js';
 import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet and Lair Maps)
 import './vehicles.js'; // (3.4.0: the Hellcycle and the Quinjet)
+import { bifrostMenu } from './asgard.js'; // (3.5.0: the Bifrost and Asgard)
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
 import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
@@ -506,6 +507,8 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   const st = refresh(p); const now = system.currentTick;
   if (type === MJOLNIR) {
     if (st.hero !== 'uru') { say(p, '§7Only the worthy (a full Uru suit) can wield its power'); return; }
+    // (A level-5 Mjölnir, used while sneaking: the Bifrost.)
+    if (p.isSneaking) { if (itemLevel(itemStack) >= MAX_LEVEL) { bifrostMenu(p).catch(() => {}); } else say(p, `§7The Bifrost answers only a level ${MAX_LEVEL} Mjölnir (this one is level ${itemLevel(itemStack)}: forge it at the Hero Forge)`); return; }
     if ((cooldown.get(p.id) ?? 0) > now) return; cooldown.set(p.id, now + 20);
     beam(p, { range: 24, damage: 12, particle: 'minecraft:electric_spark_particle', sound: 'item.trident.throw', knock: 1.4 });
     try { p.playSound('item.trident.return'); } catch { /* left */ }
@@ -700,6 +703,14 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
     for (const e of near) { const dx = e.location.x - p.location.x; const dz = e.location.z - p.location.z; const l = Math.hypot(dx, dz) || 1; try { e.applyDamage(4 + 2 * lv, { cause: 'entityAttack', damagingEntity: p }); e.applyKnockback({ x: (dx / l) * 2, z: (dz / l) * 2 }, 0.5); } catch { /* gone */ } }
     try { p.dimension.spawnParticle('minecraft:huge_explosion_emitter', p.location); p.dimension.playSound('random.explode', p.location); } catch { /* unloaded */ }
     itemCd.set(key, now + Math.max(40, 160 - 25 * (lv - 1)));
+  }
+  if (it.typeId === LOKI_SCEPTER && p.isSneaking && lv >= MAX_LEVEL) {
+    // (A level-5 Scepter, used while sneaking: Loki steps to any spot he can see, up to 96 blocks.)
+    let hit; try { hit = p.getBlockFromViewDirection({ maxDistance: 96 }); } catch { hit = undefined; }
+    if (!hit?.block) { say(p, '§7Look at the ground where you want to be'); return; }
+    const to = { x: hit.block.location.x + 0.5, y: hit.block.location.y + 1, z: hit.block.location.z + 0.5 };
+    try { p.dimension.spawnParticle('minecraft:villager_happy', p.location); p.teleport(to); p.dimension.spawnParticle('minecraft:villager_happy', to); p.dimension.playSound('mob.endermen.portal', to); } catch { /* unloaded */ }
+    itemCd.set(key, now + 30); return;
   }
   if (it.typeId === LOKI_SCEPTER) {
     let target; try { target = p.getEntitiesFromViewDirection({ maxDistance: 16 })[0]?.entity; } catch { target = undefined; }

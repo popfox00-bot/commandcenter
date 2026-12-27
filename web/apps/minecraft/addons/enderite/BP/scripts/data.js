@@ -170,3 +170,25 @@ export const MAX_LEVEL = 5; export const HERO_FORGE = id('hero_forge');
 /** What can be levelled: every armor tier's pieces, the heroes' own things, and leather armor (Captain America's suit). */
 export const LEVELLED_ITEMS = [HELLCYCLE, QUINJET, LOKI_SCEPTER, TESSERACT, ULTRON_CORE, MJOLNIR, CAP_SHIELD, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, DOOM_CAPE, GAUNTLET];
 export const levelled = (typeId) => !!typeId && (LEVELLED_ITEMS.includes(typeId) || ARMOR_TIERS.some((t) => ARMOR.some((piece) => gear(t.id, piece) === typeId)) || /^minecraft:leather_(helmet|chestplate|leggings|boots)$/.test(typeId));
+
+// ---------- 3.5.0: the Bifrost and Asgard ----------
+/**
+ * Asgard: a floating island of grass, gold and quartz far out in the overworld's sky (Bedrock add-ons can't make a new
+ * dimension), about 250 × 250, built by the script around whoever arrives. Reached only by the Bifrost (a level-5
+ * Mjölnir). Falling below `fallY` near it sends you home.
+ */
+export const ASGARD = { x: 100000, z: 100000, top: 205, radius: 112, fallY: 140, near: 420 };
+export const ODIN = id('odin'); export const ASGARDIAN = id('asgardian');
+/** Odin's trades: treasures for experience points. [what he wants, how many, name, experience]. */
+export const ODIN_TRADES = [
+  ['minecraft:gold_block', 5, 'Gold Blocks', 1200], ['minecraft:nether_star', 1, 'a Nether Star', 4000], ['minecraft:netherite_ingot', 2, 'Netherite Ingots', 1500],
+  ['minecraft:enchanted_golden_apple', 1, 'an Enchanted Golden Apple', 2500], ['minecraft:dragon_egg', 1, 'the Dragon Egg', 10000], ['minecraft:totem_of_undying', 1, 'a Totem of Undying', 1500],
+  [id('titan_ingot'), 1, 'a Titan Ingot', 2000], [id('space_stone'), 1, 'an Infinity Stone', 6000], [id('uru_ingot'), 4, 'Uru Ingots', 1200],
+];
+/** The Asgardians' trades: [give, how many, get, how many]. */
+export const ASGARD_TRADES = [
+  ['minecraft:gold_ingot', 8, 'minecraft:diamond', 1], ['minecraft:quartz', 16, 'minecraft:gold_ingot', 4], ['minecraft:diamond', 3, id('uru_ingot'), 1], ['minecraft:emerald', 6, 'minecraft:golden_apple', 1],
+  ['minecraft:gold_block', 2, 'minecraft:experience_bottle', 16], ['minecraft:diamond', 6, 'minecraft:enchanted_golden_apple', 1], ['minecraft:raw_gold', 12, 'minecraft:gold_block', 2], ['minecraft:iron_ingot', 20, 'minecraft:emerald', 4],
+];
+/** The island's halls and houses: [what, dx, dz] from the centre. */
+export const ASGARD_FEATURES = [['hall', 0, 0], ['house', -44, -30], ['house', 44, -30], ['house', -44, 34], ['house', 44, 34]];

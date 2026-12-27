@@ -134,7 +134,7 @@ test('3.1.0: lairs from a single building to a walled town (Avengers Tower a sky
   assert.ok(PLANS.hyperforged.size[1] >= 50, 'a tall tower'); assert.equal(LAIRS.find((l) => l.hero === 'hyperforged').name, 'Avengers Tower');
   for (const L of LAIRS) {
     const s = nbt(new Uint8Array(readFileSync(join(ROOT, `BP/structures/enderite/lair_${L.hero}.mcstructure`)))); const names = new Set(s.structure.palette.default.block_palette.map((b) => b.name));
-    assert.ok(names.size >= 12, `${L.hero}: ${names.size} kinds of block`); assert.ok(VANILLA[L.hero].deco.length >= 4);
+    assert.ok(!names.has('minecraft:structure_void'), 'no structure void blocks'); assert.ok(names.size >= 11, `${L.hero}: ${names.size} kinds of block`); assert.ok(VANILLA[L.hero].deco.length >= 4);
   }
   assert.deepEqual(Object.keys(L3.STONE_POWERS).sort(), STONES.map(([k]) => k).sort());
 });

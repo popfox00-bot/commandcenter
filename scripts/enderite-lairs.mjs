@@ -3,7 +3,7 @@
 // feature and rule that place it as rarely as a village, its chests' loot, and the two mobs: the hero as a boss and
 // their goons (skins drawn from the hero's suit art). Also the new items: the Infinity Gauntlet, the six stones, the
 // Lair Map and the Titan ingot. Called by build-enderite.mjs with its helpers.
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { buildLair, F as FOUND, PLANS } from './enderite-buildings.mjs';
 
@@ -29,13 +29,22 @@ class W {
   tag(t, n) { this.u8(t); this.str(n); }
   bytes() { return this.u.slice(0, this.p); }
 }
-const BLOCK_VERSION = 18168865;
+// (The block format's version: 1.26.70, the one the states below are from.)
+const BLOCK_VERSION = (1 << 24) | (26 << 16) | (70 << 8);
+/** Every vanilla block's states at their defaults: a palette entry must list all of a block's states, or the game shows an unknown block. */
+const VANILLA = JSON.parse(readFileSync(new URL('./vanilla-block-states.json', import.meta.url), 'utf8'));
+export const fullStates = (name, given = {}) => ({ ...(VANILLA.blocks[name] ?? {}), ...given });
 const value = (w, k, v) => { if (typeof v === 'boolean') { w.tag(1, k); w.u8(v ? 1 : 0); } else if (typeof v === 'number') { w.tag(3, k); w.i32(v | 0); } else { w.tag(8, k); w.str(String(v)); } };
-/** A structure: size [sx, sy, sz], at(x, y, z) → { name, states } | null (structure void), and chests: [{ x, y, z, loot }]. */
+/**
+ * A structure: size [sx, sy, sz], at(x, y, z) → { name, states } | null / undefined (nothing: what's there is left
+ * alone, index -1, as Bedrock's own structures do), and chests: [{ x, y, z, loot }]. Vanilla blocks get every state
+ * they have (defaults where not given).
+ */
 export function writeStructure([sx, sy, sz], at, chests = []) {
   const keys = []; const index = new Map(); const L = new Int32Array(sx * sy * sz);
   for (let x = 0; x < sx; x++) for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) {
-    const b = at(x, y, z) ?? { name: 'minecraft:structure_void' }; const key = JSON.stringify([b.name, b.states ?? {}]);
+    const got = at(x, y, z); if (!got || got.name === 'minecraft:structure_void') { L[(x * sy + y) * sz + z] = -1; continue; }
+    const b = { name: got.name, states: got.name.startsWith('minecraft:') ? fullStates(got.name, got.states) : (got.states ?? {}) }; const key = JSON.stringify([b.name, b.states]);
     if (!index.has(key)) { index.set(key, keys.length); keys.push(b); }
     L[(x * sy + y) * sz + z] = index.get(key);
   }

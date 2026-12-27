@@ -110,3 +110,15 @@ test('one pack from Superheroes and the Minimap: both change the HUD, so their h
   assert.ok(hud.enderite_armor_bar && hud.cc_minimap, 'both kept'); assert.equal(hud.hud_title_text.modifications.length, 2, 'both packs\' changes to the title, one after the other');
   assert.ok(entries.some((e) => e.name === 'Command Center Mix RP/font/glyph_E1.png'));
 });
+
+test('every pack at once makes one pack: files two packs both have, differently (both elevator blocks, both collector textures), kept, the later one moved into its pack\'s folder with its own mentions of it following', async () => {
+  const dirs = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines', 'tycoon', 'minimap'];
+  const load = (dir) => { const info = read(dir, 'files.json'); return { a: { dir, title: info.name }, info, files: info.files.map((f) => ({ path: f, bytes: new Uint8Array(readFileSync(join(ADDONS, dir, f))) })) }; };
+  const entries = await mixPacks(dirs.map(load)); const names = new Set(entries.map((e) => e.name)); const text = (n) => new TextDecoder().decode(entries.find((e) => e.name === n).bytes);
+  assert.ok(names.has('Command Center Mix BP/blocks/elevator.json') && names.has('Command Center Mix BP/blocks/tycoon/elevator.json'), 'both elevators');
+  assert.match(text('Command Center Mix BP/blocks/tycoon/elevator.json'), /tycoon:elevator/);
+  const terrain = JSON.parse(text('Command Center Mix RP/textures/terrain_texture.json')).texture_data;
+  assert.equal(terrain.tycoon_collector_top.textures, 'textures/blocks/tycoon/collector_top'); assert.ok(names.has('Command Center Mix RP/textures/blocks/tycoon/collector_top.png'));
+  assert.equal(terrain.machines_collector_top?.textures ?? 'textures/blocks/collector_top', 'textures/blocks/collector_top', 'the first pack\'s left where it was');
+  for (const d of dirs) assert.match(text('Command Center Mix BP/scripts/main.js'), new RegExp(`import './${d}/main.js'`));
+});

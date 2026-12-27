@@ -753,10 +753,11 @@ export function shieldIcon() {
  * for the legs, each drawn over every face; left limbs copied from the right. `goon`: darker, with a plain visor.
  */
 export function heroSkin(hero, { goon = false } = {}) {
-  const top = heroLayer(1, hero, { full: true }); const low = heroLayer(2, hero, { full: true }); const c = canvas(64, 64);
+  const top = heroLayer(1, hero, { full: true }); const low = heroLayer(2, hero, { full: true }); const c = canvas(64, 64); const base = underSkin(hero);
   for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
     const leg = x < 16 && y >= 16; const src = leg ? low : top; let px = src.get(x, y);
     if (!px[3] && leg) px = top.get(x, y);
+    if (!px[3]) px = base.get(x, y); // (what the suit leaves open: the face and hair, the clothes)
     if (goon && px[3]) { px = [px[0] * 0.62, px[1] * 0.62, px[2] * 0.66, 255].map(Math.round); }
     c.set(x, y, px[3] ? px : null);
   }
@@ -801,3 +802,58 @@ export const VANILLA_SHAPES = {
   house: ['................', '.......rr.......', '......rRRr......', '.....rRRrrr.....', '....rRRrrrrr....', '...rRRrrrrrrr...', '..rrrrrrrrrrrr..', '...wwwwwwwssss..', '...wggwwwwssss..', '...wggwddwssss..', '...wwwwddwssss..', '...wwwwddwssss..', '...bbbbbbbbbbb..', '................', '................', '................'],
   handset: ['................', '.....kkkkkk.....', '....kmmmmmmk....', '....kmkkkkmk....', '....kssssssk....', '....ksSssssk....', '....kssssssk....', '....ksbsbssk....', '....kssssssk....', '....ksbsbssk....', '....kssssssk....', '....kmmmmmmk....', '....kmmhhmmk....', '.....kkkkkk.....', '................', '................'],
 };
+
+
+// ---------- 3.6.0: faces under the suits, and armor icons drawn from each hero's own suit ----------
+/** Who's under each suit where it leaves them open: skin, hair (and a beard), eyes; dark clothes elsewhere. */
+const UNDER = {
+  uru: { hair: ramp({ h: 42, s: 0.6, l: 0.58 }), beard: true }, mystic: { hair: ramp({ h: 25, s: 0.2, l: 0.14, spread: 0.45 }), temples: true, beard: true },
+  atlantean: { hair: ramp({ h: 40, s: 0.55, l: 0.52 }), beard: true, long: true }, loki: { hair: ramp({ h: 220, s: 0.15, l: 0.1, spread: 0.4 }), long: true },
+  titan: { skin: ramp({ h: 278, s: 0.28, l: 0.42 }), hair: ramp({ h: 278, s: 0.28, l: 0.36 }) }, hulk: { skin: ramp({ h: 105, s: 0.45, l: 0.38 }), hair: ramp({ h: 140, s: 0.25, l: 0.1, spread: 0.4 }) },
+  adamantium: { hair: ramp({ h: 25, s: 0.25, l: 0.12, spread: 0.45 }), beard: true }, hellfire: { skin: ramp({ h: 45, s: 0.15, l: 0.82, spread: 0.6 }), hair: ramp({ h: 28, s: 0.98, l: 0.58, spread: 0.9 }) },
+};
+export function underSkin(hero) {
+  const U = UNDER[hero] ?? {}; const skin = U.skin ?? ramp({ h: 25, s: 0.32, l: 0.6 }); const hair = U.hair ?? ramp({ h: 28, s: 0.35, l: 0.22, spread: 0.5 }); const cloth = ramp({ h: 220, s: 0.12, l: 0.18, spread: 0.5 });
+  const white = ramp({ h: 0, s: 0, l: 0.95, spread: 0.1 }); const iris = ramp({ h: 205, s: 0.5, l: 0.4 }); const grey = ramp({ h: 0, s: 0, l: 0.7, spread: 0.3 }); const c = canvas(64, 32);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
+    const f = faceAt(x, y); if (!f) continue; const { box, face, lx, ly } = f; let r = cloth;
+    if (box === 'head') {
+      r = skin;
+      if (face === 'top' || face === 'back' || (face !== 'front' && face !== 'bottom' && (ly <= 2 || (U.long && ly <= 6)))) r = hair;
+      if (face === 'front') {
+        if (ly <= 1) r = hair; if (U.temples && ly <= 2 && (lx === 0 || lx === 7)) r = grey;
+        if (ly === 3 && (lx === 1 || lx === 6)) r = white; if (ly === 3 && (lx === 2 || lx === 5)) r = iris;
+        if (U.beard && (ly >= 6 || (ly === 5 && (lx <= 1 || lx >= 6)))) r = hair; if (ly === 6 && lx >= 3 && lx <= 4 && !U.beard) r = ramp({ h: 5, s: 0.4, l: 0.4 });
+      }
+      if (face === 'bottom') r = U.beard ? hair : skin;
+    }
+    if ((box === 'arm') && ly >= 9) r = skin;
+    c.set(x, y, r[3 + (face === 'top' ? 1 : face === 'back' || face === 'bottom' ? -1 : 0)]);
+  }
+  return c;
+}
+/**
+ * A hero's helmet or chestplate icon, drawn from their own suit (so each looks like that hero, not one shape in many
+ * colours): the helmet the front of the head as the suit covers it; the chestplate the chest and both arms.
+ */
+export function heroIcon(piece, hero) {
+  const L = heroLayer(1, hero); const c = canvas(16);
+  if (piece === 'helmet') {
+    // (An open-faced helmet, Thor's or Doctor Strange's say, shown on its hero's face, or it'd be a thin frame.)
+    let n = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (L.get(8 + x, 8 + y)[3]) n++;
+    const face = n < 40 ? underSkin(hero) : null;
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { let px = L.get(8 + x, 8 + y); if (!px[3] && face) px = face.get(8 + x, 8 + y); if (!px[3]) continue; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) c.set(x * 2 + a, y * 2 + b, px); }
+  }
+  else if (piece === 'chestplate') {
+    for (let y = 0; y < 12; y++) { for (let x = 0; x < 8; x++) { const px = L.get(20 + x, 20 + y); if (px[3]) c.set(4 + x, 2 + y, px); } for (let x = 0; x < 4; x++) { const px = L.get(44 + x, 20 + y); if (px[3]) { c.set(x, 2 + y, px); c.set(15 - x, 2 + y, px); } } }
+  } else if (piece === 'leggings') {
+    // (The legs as the leggings layer paints them, each leg widened to 6 and drawn a little taller, side by side.)
+    const L2 = heroLayer(2, hero); const legs = heroLayer(2, hero, { full: true });
+    for (let y = 0; y < 14; y++) for (let x = 0; x < 6; x++) { const sy = Math.min(11, Math.floor(y * 12 / 14)); const sx = Math.min(3, Math.floor(x * 4 / 6)); let px = L2.get(4 + sx, 20 + sy); if (!px[3]) px = legs.get(4 + sx, 20 + sy); if (!px[3]) continue; c.set(2 + x, 1 + y, px); c.set(13 - x, 1 + y, px); }
+  } else {
+    // (The boots: the feet of the suit, each foot twice the size.)
+    const full = heroLayer(1, hero, { full: true });
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) { const sy = 8 + Math.floor(y / 2); const sx = Math.min(3, Math.floor(x * 4 / 6)); let px = L.get(4 + sx, 20 + sy); if (!px[3]) px = full.get(4 + sx, 20 + sy); if (!px[3]) continue; c.set(1 + x, 5 + y, px); c.set(14 - x, 5 + y, px); } // (two boots, a gap between)
+  }
+  return finish(c);
+}

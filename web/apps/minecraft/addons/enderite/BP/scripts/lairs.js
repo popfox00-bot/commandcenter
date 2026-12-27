@@ -7,6 +7,8 @@ import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, Wa
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, LAIRS, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop, LAIR_RARITY } from './data.js';
 import { rewindTo, lairFor, NATURAL } from './logic.js';
+import { CORES, SIZES } from './lair-cores.js'; // (made by the builder: each lair's core in its building)
+export const CORES_FOR_TEST = CORES;
 
 const K = (s) => `${NS}:${s}`;
 const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* gone */ } };
@@ -54,9 +56,8 @@ export function onCoreTick({ block, dimension }) {
   let players = []; try { players = dimension.getPlayers({ location: { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 }, maxDistance: 20 }); } catch { return; }
   if (players.some((p) => { try { return String(p.getGameMode()).toLowerCase() !== 'spectator'; } catch { return true; } })) wakeLair(dimension, at, hero);
 }
-system.beforeEvents?.startup?.subscribe?.(({ blockComponentRegistry }) => {
-  try { blockComponentRegistry.registerCustomComponent(K('lair_core'), { onTick: onCoreTick }); } catch { /* registered */ }
-});
+// (3.x woke lairs from a ticking block component on the core; that made the game show the core as unknown, so the
+// script wakes them itself now: wakeNear.)
 
 // ---------- the bosses' powers (every 2 seconds, at the nearest player within 16) ----------
 const POWERS = {
@@ -229,16 +230,46 @@ function useMap(p, it) {
 const pending = () => { try { return JSON.parse(world.getDynamicProperty(K('pending_lairs')) ?? '[]'); } catch { return []; } };
 const setPending = (v) => { try { world.setDynamicProperty(K('pending_lairs'), JSON.stringify(v)); } catch { /* full */ } };
 /** A mapped lair built once a player is near enough for the ground there to be loaded. → whether it was. */
-export function buildPending(p, entry) { const ok = placeLair(p.dimension, entry); if (ok) say(p, `§d${lairOf(entry.hero).name} lies ahead`); return ok; }
+export function buildPending(p, entry) { const ok = placeLair(p.dimension, entry); if (ok) say(p, `§d${lairOf(entry.hero).name} lies ahead`); return !!ok; }
 /** A lair built at (x, z) on the ground there (or the sea floor), if it's loaded. → whether it was. */
 export function placeLair(dim, entry) {
   let top; try { top = dim.getTopmostBlock({ x: entry.x, z: entry.z }); } catch { top = undefined; } if (!top) return false;
   let y = top.location.y; // (underwater lairs go on the sea floor)
   if (lairOf(entry.hero)?.underwater) { try { while (y > -60 && /water|kelp|seagrass/.test(dim.getBlock({ x: entry.x, y, z: entry.z })?.typeId ?? '')) y--; } catch { /* left */ } }
-  let half = 6; try { const st = world.structureManager.get(`${NS}:lair_${entry.hero}`); if (st?.size) half = Math.floor(st.size.x / 2); } catch { /* default */ }
-  try { world.structureManager.place(`${NS}:lair_${entry.hero}`, dim, { x: entry.x - half, y: y - 4, z: entry.z - half }); } catch { return false; }
-  return true;
+  const size = SIZES[entry.hero]; const half = size ? Math.floor(size.x / 2) : 6; const halfZ = size ? Math.floor(size.z / 2) : half;
+  const origin = { x: entry.x - half, y: y - 4, z: entry.z - halfZ };
+  try { world.structureManager.place(`${NS}:lair_${entry.hero}`, dim, origin); } catch { return false; }
+  // (Its core remembered, for waking the lair when someone comes near.)
+  const c = CORES[entry.hero]; if (c) { const list = placedLairs(); list.push({ hero: entry.hero, dim: dim.id, core: { x: origin.x + c.x, y: origin.y + c.y, z: origin.z + c.z } }); setPlacedLairs(list.slice(-400)); }
+  return { origin };
 }
+const placedLairs = () => { try { return JSON.parse(world.getDynamicProperty(K('placed_lairs')) ?? '[]'); } catch { return []; } };
+const setPlacedLairs = (v) => { try { world.setDynamicProperty(K('placed_lairs'), JSON.stringify(v)); } catch { /* full */ } };
+/** Lairs not woken yet with a player (not a spectator) within 20 blocks of their core: woken, boss and goons. → how many */
+export function wakeNear() {
+  const list = placedLairs(); let n = 0; let changed = false;
+  for (const l of list) {
+    if (l.woken) continue; let dim; try { dim = world.getDimension(l.dim); } catch { continue; }
+    let players = []; try { players = dim.getPlayers({ location: { x: l.core.x + 0.5, y: l.core.y + 1, z: l.core.z + 0.5 }, maxDistance: 20 }); } catch { continue; }
+    if (!players.some((p) => { try { return String(p.getGameMode()).toLowerCase() !== 'spectator'; } catch { return true; } })) continue;
+    if (wakeLair(dim, l.core, l.hero)) { l.woken = true; changed = true; n++; }
+  }
+  if (changed) setPlacedLairs(list); return n;
+}
+/** Lairs placed before cores were remembered (only their middle known): their core found by looking down its column when someone's near. */
+export function findOldCores() {
+  const old = natural().filter((l) => !l.core); if (!old.length) return 0; let found = 0; const placed = placedLairs();
+  for (const l of old) {
+    const p = world.getAllPlayers().find((q) => q.dimension.id === 'minecraft:overworld' && Math.hypot(q.location.x - l.x, q.location.z - l.z) < 48); if (!p) continue;
+    const size = SIZES[l.hero]; const c = CORES[l.hero]; if (!size || !c) continue;
+    const x = l.x - Math.floor(size.x / 2) + c.x; const z = l.z - Math.floor(size.z / 2) + c.z; const type = lairBlock(l.hero, 'core');
+    for (let y = Math.floor(p.location.y) - 40; y <= Math.floor(p.location.y) + 40; y++) { let t; try { t = p.dimension.getBlock({ x, y, z })?.typeId; } catch { t = undefined; } if (t === type || (t === 'minecraft:unknown' && false)) { placed.push({ hero: l.hero, dim: 'minecraft:overworld', core: { x, y, z } }); l.core = { x, y, z }; found++; break; } }
+    l.core ??= { searched: true };
+  }
+  if (found || old.length) { setPlacedLairs(placed.slice(-400)); try { world.setDynamicProperty(K('natural_lairs'), JSON.stringify(natural().map((n) => old.find((o) => o.x === n.x && o.z === n.z) ?? n))); } catch { /* full */ } }
+  return found;
+}
+system.runInterval(() => { findOldCores(); wakeNear(); }, 40);
 system.runInterval(() => {
   const list = pending(); if (!list.length) return; let changed = false;
   for (const p of world.getAllPlayers()) {

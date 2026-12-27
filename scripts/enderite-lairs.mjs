@@ -142,6 +142,7 @@ export function buildLairs(H) {
     } });
     return { sound };
   };
+  const CORES = {}; const SIZES = {};
   for (const L of LAIRS) {
     const st = hexHsl(L.stone); const tr = hexHsl(L.trim); const gl = hexHsl(L.glow);
     const S = R({ h: st.h, s: Math.min(0.5, st.s), l: st.l }); const T = R({ h: tr.h, s: tr.s, l: tr.l }); const G = R({ h: gl.h, s: Math.max(0.6, gl.s), l: Math.max(0.6, gl.l), spread: 0.5 });
@@ -154,14 +155,15 @@ export function buildLairs(H) {
     block(lairBlock(L.hero, 'bricks'), `${label} Bricks`, `${L.hero}_lair_bricks`, { map: L.stone });
     block(lairBlock(L.hero, 'plating'), `${label} Plating`, `${L.hero}_lair_plating`, { map: L.trim, sound: 'metal' });
     block(lairBlock(L.hero, 'lamp'), `${label} Lamp`, `${L.hero}_lair_lamp`, { map: L.glow, light: 15, sound: 'glass', seconds: 1 });
-    // The core: ticks (a custom component) until a player comes near, wakes the boss and its goons, becomes a lamp.
-    block(lairBlock(L.hero, 'core'), `${label} Lair Core`, `${L.hero}_lair_core`, { map: L.glow, light: 9, seconds: 50, extra: { resist: 3600, components: { 'minecraft:tick': { interval_range: [20, 20], looping: true }, [`${NS}:lair_core`]: {} } } });
+    // The core: a plain glowing block (the script knows where each lair's is, and wakes the boss and its goons when a
+    // player comes near; a script-registered block component made the game show it as an unknown block).
+    block(lairBlock(L.hero, 'core'), `${label} Lair Core`, `${L.hero}_lair_core`, { map: L.glow, light: 9, seconds: 50, extra: { resist: 3600 } });
     // The building.
     const inside = L.underwater ? 'minecraft:water' : 'minecraft:air';
     void inside;
     const g = buildLair(L.hero, { bricks: lairBlock(L.hero, 'bricks'), plating: lairBlock(L.hero, 'plating'), lamp: lairBlock(L.hero, 'lamp'), core: lairBlock(L.hero, 'core') }, { loot: `loot_tables/chests/lair_${L.hero}.json`, vault: 'loot_tables/chests/thanos_vault.json', underwater: !!L.underwater });
     const out = join(BP, 'structures', NS, `lair_${L.hero}.mcstructure`); mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, writeStructure(g.size, (x, y, z) => g.get(x, y, z), g.chests));
+    writeFileSync(out, writeStructure(g.size, (x, y, z) => g.get(x, y, z), g.chests)); CORES[L.hero] = g.core; SIZES[L.hero] = g.size;
     // (Where the world has one: placed by the script as you explore (lairs.js), not by world generation, which showed
     // the lairs' own blocks as unknown blocks.)
     // Its chest: the hero's material and some treasure.
@@ -171,6 +173,8 @@ export function buildLairs(H) {
     ] });
     lang.push(`entity.${BOSS}.${L.hero}.name=${L.boss}`);
   }
+  // (Where each lair's core is in its building, and the building's size: for the script, which wakes the lair.)
+  writeFileSync(join(BP, 'scripts', 'lair-cores.js'), `// Made by scripts/enderite-lairs.mjs: each lair's core inside its building (x, y, z from its corner), and its size.\nexport const CORES = ${JSON.stringify(CORES)};\nexport const SIZES = ${JSON.stringify(Object.fromEntries(Object.entries(SIZES).map(([k, v]) => [k, { x: v[0], y: v[1], z: v[2] }])))};\n`);
   // Thanos's vault: each chest an Infinity Stone (one of the six, at random), Titan ingots and gold.
   json(join(BP, 'loot_tables', 'chests', 'thanos_vault.json'), { pools: [
     { rolls: 1, entries: STONES.map(([k]) => ({ type: 'item', name: stoneId(k), weight: 1 })) },

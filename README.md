@@ -3267,7 +3267,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   scripts started together in a child process) and `addons.e2e.js`.
 - **Superheroes 3.0.0, hero lairs** (`scripts/enderite-lairs.mjs`, `BP/scripts/lairs.js`): 13 lairs (`LAIRS`), each a
   13 × 18 × 13 `.mcstructure` written by the builder in one of four shapes (keep, temple, lab, outpost) from four blocks of
-  its own (bricks, plating, a lamp, and a core with `minecraft:tick` and the `superhero:lair_core` custom component),
+  its own (bricks, plating, a lamp, and a core (a plain block: `wakeNear` in `lairs.js` wakes a lair when a player comes within 20 blocks of its core, recorded from `BP/scripts/lair-cores.js`, which the builder writes)),
   placed by a `structure_template_feature` and a `surface_pass` feature rule in its biomes at 1 in 1,100 chunks (about
   a village's rarity). The core wakes the boss (`superhero:hero_boss`, a variant per hero with a boss bar) and goons
   (`superhero:goon`) once a player is within 20 blocks, then turns into a lamp; skins are drawn from each suit's armor art

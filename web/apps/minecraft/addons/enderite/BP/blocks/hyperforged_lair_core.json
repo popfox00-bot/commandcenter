@@ -24,15 +24,7 @@
       "minecraft:tags": [
         "minecraft:is_pickaxe_item_destructible"
       ],
-      "minecraft:light_emission": 9,
-      "minecraft:tick": {
-        "interval_range": [
-          20,
-          20
-        ],
-        "looping": true
-      },
-      "superhero:lair_core": {}
+      "minecraft:light_emission": 9
     }
   }
 }

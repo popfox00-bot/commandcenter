@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.13', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 4.1.2: lair bosses and goons now wake when you come near (the lair core\'s ticking part made the game show it as an unknown block, so nothing woke them); lairs from Lair Maps and /lair sit centred on their spot.' },
   { v: '5.12', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: /tycoon, /lair and /minimap now work (Minecraft had been refusing them for using a different namespace from /instructions; all four are now cc:). Tycoon builds your plot once the ground has loaded, with a glass pad to stand on meanwhile, so you no longer fall and get lifted back.' },
   { v: '5.11', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: every pack\'s menus redesigned (superpowers, the Hero Forge, Odin\'s and the traders\' trades, the Lair Map shop, Tycoon\'s station and shop, the computer, the Minimap, Structures, waystones…): tiles and cards with icons on clean rounded panels instead of a plain list.' },
   { v: '5.10', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 4.0.0: everything renamed from enderite: to superhero: (items, blocks, creatures, /superhero:lair). Superheroes items and blocks from older versions are gone from existing worlds.' },

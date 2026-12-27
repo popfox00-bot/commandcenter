@@ -12,6 +12,7 @@ import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, WAND, UNOBTAINABLE, LIQUIDS, REPLACEABLE, BLUEPRINT, CHEST_REACH, CONTAINERS, LIBRARY, libSize } from './data.js';
 import { boxOf, tooBig, boxEdges, turned, needs, missing, buildSeconds, listOf } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
+import { placementsMenu } from './placements.js'; // (1.2.0: placements, Litematica's way)
 
 const K = (s) => `${NS}:${s}`;
 const say = (p, text) => { try { p.onScreenDisplay.setActionBar(text); } catch { /* gone */ } };
@@ -55,6 +56,7 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   const form = new ActionFormData().title("Builder's Wand").body(both ? `Selected: ${boxOf(s.a, s.b).size.x} × ${boxOf(s.a, s.b).size.y} × ${boxOf(s.a, s.b).size.z}` : 'Use the wand on two opposite corners of your build to select it. Sneak and use it on a block to build a saved design there.');
   const acts = [];
   if (both) acts.push(['Save the selection', () => saveForm(p)]);
+  acts.push(['Placements (ghost builds)', () => placementsMenu(p)]);
   acts.push(['My designs', () => listMenu(p)]);
   if (lastBuild.has(p.id)) acts.push(['Undo my last build', () => undo(p)]);
   if (s) acts.push(['Clear the selection', () => { picks.delete(p.id); say(p, '§7Selection cleared'); }]);
@@ -270,3 +272,6 @@ function undo(p) {
 const PART = ['upper_block_bit', 'head_piece_bit'];
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { picks.delete(playerId); lastWandTick.delete(playerId); });
+
+// ---------- 1.2.0: what placements.js uses ----------
+export const kit = { designs: () => [...designs(), ...LIBRARY.map(libDesign).filter(Boolean)], blockOf: (st, x, y, z) => blockOf(st, x, y, z), creative: (p) => creative(p), inv: (p) => inv(p) };

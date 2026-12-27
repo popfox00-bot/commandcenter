@@ -49,3 +49,37 @@ export const listOf = (items, cap = 12) => {
   const e = Object.entries(items).sort((a, b) => b[1] - a[1]); const words = (k) => k.replace(/^[a-z_]+:/, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
   const shown = e.slice(0, cap).map(([k, n]) => `${n} ${words(k)}`); if (e.length > cap) shown.push(`and ${e.length - cap} more kinds`); return shown.join(', ');
 };
+
+// ---------- 1.2.0: placements (Litematica's way): a design's ghost laid out in the world, built against ----------
+export const ROTATIONS = ['None', 'Rotate90', 'Rotate180', 'Rotate270'];
+export const MIRROR_AXES = ['None', 'X', 'Z'];
+/**
+ * Where a design's block (x, y, z) lands from the placement's corner, turned (clockwise from above) and mirrored as
+ * the placement is (mirrored first, then turned), so the turned design still fills the box from that corner.
+ */
+export function placedAt(x, y, z, size, rotation = 'None', mirror = 'None') {
+  let a = mirror === 'X' ? size.x - 1 - x : x; let b = mirror === 'Z' ? size.z - 1 - z : z;
+  if (rotation === 'Rotate90') [a, b] = [size.z - 1 - b, a];
+  else if (rotation === 'Rotate180') [a, b] = [size.x - 1 - a, size.z - 1 - b];
+  else if (rotation === 'Rotate270') [a, b] = [b, size.x - 1 - a];
+  return { x: a, y, z: b };
+}
+/**
+ * The verifier: the design's blocks (`want(x, y, z)` → type or null) against the world's (`have(wx, wy, wz)` → type),
+ * on one layer or all. → { right, missing: [{ x, y, z, type }], wrong: [{ x, y, z, type, was }], total }
+ */
+export function verify(size, origin, rotation, mirror, want, have, layer = null) {
+  const out = { right: 0, missing: [], wrong: [], total: 0 };
+  for (let y = 0; y < size.y; y++) {
+    if (layer != null && y !== layer) continue;
+    for (let x = 0; x < size.x; x++) for (let z = 0; z < size.z; z++) {
+      const t = want(x, y, z); if (!t || /air$/.test(t) || t === 'minecraft:structure_void') continue;
+      out.total++; const p = placedAt(x, y, z, size, rotation, mirror); const w = { x: origin.x + p.x, y: origin.y + p.y, z: origin.z + p.z };
+      const got = have(w.x, w.y, w.z) ?? 'minecraft:air';
+      if (got === t) out.right++; else if (/air$/.test(got) || /water|lava/.test(got)) out.missing.push({ ...w, type: t }); else out.wrong.push({ ...w, type: t, was: got });
+    }
+  }
+  return out;
+}
+/** The first layer from the bottom that isn't done (or the top, when all are). */
+export const nextLayer = (size, done) => { for (let y = 0; y < size.y; y++) if (!done(y)) return y; return size.y - 1; };

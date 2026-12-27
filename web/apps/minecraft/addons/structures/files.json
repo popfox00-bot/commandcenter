@@ -1,7 +1,7 @@
 {
   "name": "Structures",
   "file": "Structures.mcaddon",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minGame": "1.26.50",
   "items": [
     "structs:builders_wand",

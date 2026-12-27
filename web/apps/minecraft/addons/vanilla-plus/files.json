@@ -1,7 +1,7 @@
 {
   "name": "Vanilla Plus",
   "file": "Vanilla-Plus.mcaddon",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "minGame": "1.26.50",
   "items": [
     "vplus:iron_hammer",

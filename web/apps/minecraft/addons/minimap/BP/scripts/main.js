@@ -158,7 +158,7 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {
     r.registerEnum('minimap:action', ['on', 'off', 'map', 'save', 'places', 'settings']);
-    r.registerCommand({ name: 'minimap:minimap', description: 'The minimap: on, off, the full map, save this place, places, settings', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'minimap:action', type: CustomCommandParamType.Enum }] }, (origin, action) => {
+    r.registerCommand({ name: 'minimap:minimap', cheatsRequired: false, description: 'The minimap: on, off, the full map, save this place, places, settings', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'minimap:action', type: CustomCommandParamType.Enum }] }, (origin, action) => {
       const p = origin.sourceEntity ?? origin.initiator; if (!p) return { status: CustomCommandStatus.Failure };
       system.run(() => {
         if (action === 'on' || action === 'off') { setPj(p, 'settings', { ...settingsOf(p), on: action === 'on' }); say(p, `§7Minimap ${action === 'on' ? 'shown' : 'hidden'}`); }

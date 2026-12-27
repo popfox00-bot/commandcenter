@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.00', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: the "One pack from several" list fixed: small tick boxes beside each pack\'s name, in two columns on wide screens (they were stretched across the card).' },
   { v: '4.99', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.3.0: the villains Loki, Red Skull, Ultron and Venom, each with a lair, a boss, a suit with its own powers; Loki\'s Scepter, the Tesseract and Ultron\'s Core.' },
   { v: '4.98', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Superheroes 3.2.0: hero levels. Forge two of the same suit piece or hero item into one a level up (to 5) at the new Hero Forge; a full suit at a higher level is stronger.' },
   { v: '4.97', date: '2026-12-26', notes: 'Minecraft → Behavior Packs: Tycoon 1.3.0: elevators instead of ladders between floors: jump on one to go up, sneak to go down; buy more at the shop.' },

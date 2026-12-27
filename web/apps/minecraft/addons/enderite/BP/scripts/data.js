@@ -157,6 +157,7 @@ export function suitDrop(hero) {
   if (hero === 'uru') items.push('enderite:mjolnir');
   if (hero === 'mystic') items.push('enderite:cloak_of_levitation', 'enderite:sling_ring', 'enderite:eye_of_agamotto');
   if (hero === 'titan') items.push(GAUNTLET);
+  if (POWER_ITEMS[hero]) items.push(POWER_ITEMS[hero][0]);
   if (hero === 'hellfire') items.push(HELLCYCLE);
   if (hero === 'loki') items.push(LOKI_SCEPTER);
   if (hero === 'hydra') items.push(TESSERACT);
@@ -192,3 +193,14 @@ export const ASGARD_TRADES = [
 ];
 /** The island's halls and houses: [what, dx, dz] from the centre. */
 export const ASGARD_FEATURES = [['hall', 0, 0], ['house', -44, -30], ['house', 44, -30], ['house', -44, 34], ['house', 44, 34]];
+
+// ---------- 3.6.0: every hero's controls: Use, Attack, Sneak + Use (a menu of more), Sneak + Attack ----------
+/** The heroes' signature things that give them their controls (the rest already have one: Mjölnir, the shield…). */
+export const POWER_ITEMS = {
+  doom: [id('doom_gauntlet'), "Doom's Gauntlet"], vibranium: [id('panther_claws'), 'Panther Claws'], adamantium: [id('adamantium_claws'), 'Adamantium Claws'],
+  hyperforged: [id('repulsor_gauntlet'), 'Repulsor Gauntlet'], spider: [id('web_shooters'), 'Web Shooters'], pym: [id('pym_regulator'), 'Pym Regulator'],
+  hellfire: [id('penance_chain'), 'Penance Chain'], atlantean: [id('trident_of_neptune'), 'Trident of Neptune'],
+};
+/** Each hero's thing in hand (null: bare hands), for the controls. */
+export const HERO_HAND = { ...Object.fromEntries(Object.entries(POWER_ITEMS).map(([h, [i]]) => [h, i])), captain: CAP_SHIELD, uru: MJOLNIR, mystic: SLING_RING, titan: GAUNTLET, loki: LOKI_SCEPTER, hydra: TESSERACT, ultron: ULTRON_CORE, hulk: null, symbiote: null };
+for (const [, [i]] of Object.entries(POWER_ITEMS)) LEVELLED_ITEMS.push(i);

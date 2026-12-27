@@ -27,6 +27,10 @@ export const MATERIALS = {
   adamantium: { metal: ramp({ h: 212, s: 0.12, l: 0.64, spread: 1.05, shift: 6 }), accent: ramp({ h: 205, s: 0.35, l: 0.78 }), trim: ramp({ h: 215, s: 0.1, l: 0.4 }) },
   hyperforged: { metal: ramp({ h: 200, s: 0.06, l: 0.42 }), accent: ramp({ h: 2, s: 0.7, l: 0.45 }), trim: ramp({ h: 42, s: 0.7, l: 0.52 }) },
   uru: { metal: ramp({ h: 218, s: 0.22, l: 0.56 }), accent: ramp({ h: 205, s: 0.85, l: 0.7 }), trim: ramp({ h: 30, s: 0.4, l: 0.32 }) },
+  loki: { metal: ramp({ h: 140, s: 0.5, l: 0.32 }), accent: ramp({ h: 44, s: 0.8, l: 0.55 }), trim: ramp({ h: 150, s: 0.3, l: 0.18 }) },
+  hydra: { metal: ramp({ h: 220, s: 0.08, l: 0.4 }), accent: ramp({ h: 358, s: 0.8, l: 0.45 }), trim: ramp({ h: 205, s: 0.9, l: 0.62 }) },
+  ultron: { metal: ramp({ h: 212, s: 0.12, l: 0.66 }), accent: ramp({ h: 4, s: 0.95, l: 0.55 }), trim: ramp({ h: 215, s: 0.1, l: 0.35 }) },
+  symbiote: { metal: ramp({ h: 245, s: 0.15, l: 0.16, spread: 0.6 }), accent: ramp({ h: 220, s: 0.05, l: 0.92, spread: 0.3 }), trim: ramp({ h: 265, s: 0.5, l: 0.45 }) },
   spider: { metal: ramp({ h: 40, s: 0.05, l: 0.85, spread: 0.6 }), accent: ramp({ h: 358, s: 0.75, l: 0.45 }), trim: ramp({ h: 224, s: 0.6, l: 0.4 }) },
   pym: { metal: ramp({ h: 355, s: 0.75, l: 0.48 }), accent: ramp({ h: 200, s: 0.9, l: 0.7 }), trim: ramp({ h: 215, s: 0.1, l: 0.7 }) },
   mystic: { metal: ramp({ h: 222, s: 0.55, l: 0.36 }), accent: ramp({ h: 140, s: 0.8, l: 0.55 }), trim: ramp({ h: 44, s: 0.75, l: 0.55 }) },
@@ -40,6 +44,10 @@ export const HERO = {
   adamantium: { yellow: ramp({ h: 47, s: 0.85, l: 0.55 }), blue: ramp({ h: 222, s: 0.58, l: 0.38 }), dark: ramp({ h: 228, s: 0.2, l: 0.13, spread: 0.5 }), red: ramp({ h: 356, s: 0.65, l: 0.42 }), silver: ramp({ h: 212, s: 0.12, l: 0.7 }), eye: ramp({ h: 50, s: 0.1, l: 0.92, spread: 0.2 }) },
   hyperforged: { red: ramp({ h: 2, s: 0.7, l: 0.38 }), gold: ramp({ h: 42, s: 0.72, l: 0.52 }), dark: ramp({ h: 220, s: 0.1, l: 0.12, spread: 0.4 }), glow: ramp({ h: 188, s: 0.95, l: 0.72, spread: 0.45 }) },
   uru: { navy: ramp({ h: 226, s: 0.32, l: 0.2, spread: 0.7 }), silver: ramp({ h: 214, s: 0.1, l: 0.7 }), cape: ramp({ h: 356, s: 0.7, l: 0.38 }), leather: ramp({ h: 28, s: 0.3, l: 0.25 }), gold: ramp({ h: 44, s: 0.7, l: 0.52 }) },
+  loki: { green: ramp({ h: 140, s: 0.5, l: 0.3 }), gold: ramp({ h: 44, s: 0.8, l: 0.52 }), dark: ramp({ h: 150, s: 0.25, l: 0.13, spread: 0.45 }), skin: ramp({ h: 28, s: 0.3, l: 0.62 }), eye: ramp({ h: 135, s: 0.9, l: 0.6, spread: 0.4 }) },
+  hydra: { red: ramp({ h: 358, s: 0.75, l: 0.42 }), dark: ramp({ h: 220, s: 0.08, l: 0.16, spread: 0.45 }), gray: ramp({ h: 220, s: 0.08, l: 0.42 }), eye: ramp({ h: 205, s: 0.9, l: 0.65, spread: 0.4 }) },
+  ultron: { silver: ramp({ h: 212, s: 0.12, l: 0.66 }), dark: ramp({ h: 215, s: 0.12, l: 0.25, spread: 0.5 }), eye: ramp({ h: 4, s: 0.95, l: 0.55, spread: 0.4 }) },
+  symbiote: { black: ramp({ h: 245, s: 0.18, l: 0.14, spread: 0.55 }), white: ramp({ h: 220, s: 0.05, l: 0.9, spread: 0.35 }), teeth: ramp({ h: 40, s: 0.15, l: 0.85, spread: 0.3 }), tongue: ramp({ h: 350, s: 0.7, l: 0.45 }) },
   spider: { red: ramp({ h: 358, s: 0.75, l: 0.42 }), blue: ramp({ h: 224, s: 0.62, l: 0.36 }), web: ramp({ h: 0, s: 0.5, l: 0.15, spread: 0.3 }), eye: ramp({ h: 200, s: 0.1, l: 0.92, spread: 0.2 }) },
   pym: { red: ramp({ h: 355, s: 0.72, l: 0.42 }), dark: ramp({ h: 225, s: 0.12, l: 0.14, spread: 0.45 }), silver: ramp({ h: 212, s: 0.1, l: 0.72 }), glow: ramp({ h: 10, s: 0.95, l: 0.6, spread: 0.45 }) },
   mystic: { blue: ramp({ h: 224, s: 0.5, l: 0.3 }), hair: ramp({ h: 25, s: 0.2, l: 0.14, spread: 0.45 }), gray: ramp({ h: 220, s: 0.05, l: 0.7 }), gold: ramp({ h: 44, s: 0.75, l: 0.55 }), eye: ramp({ h: 140, s: 0.85, l: 0.6, spread: 0.45 }), sash: ramp({ h: 18, s: 0.45, l: 0.33 }), tan: ramp({ h: 30, s: 0.4, l: 0.45 }), cape: ramp({ h: 356, s: 0.72, l: 0.4 }) },
@@ -57,6 +65,10 @@ export const ARMOR_ICON = {
   hyperforged: (H = HERO.hyperforged) => ({ m: H.red, t: H.gold, a: H.glow }),
   uru: (H = HERO.uru) => ({ m: H.navy, t: H.silver, a: H.cape }),
   spider: (H = HERO.spider) => ({ m: H.red, t: H.blue, a: H.eye }),
+  loki: (H = HERO.loki) => ({ m: H.green, t: H.gold, a: H.dark }),
+  hydra: (H = HERO.hydra) => ({ m: H.dark, t: H.red, a: H.gray }),
+  ultron: (H = HERO.ultron) => ({ m: H.silver, t: H.dark, a: H.eye }),
+  symbiote: (H = HERO.symbiote) => ({ m: H.black, t: H.white, a: H.white }),
   pym: (H = HERO.pym) => ({ m: H.red, t: H.dark, a: H.silver }),
   mystic: (H = HERO.mystic) => ({ m: H.blue, t: H.sash, a: H.gold }),
   hellfire: (H = HERO.hellfire) => ({ m: H.leather, t: H.chain, a: H.fire }),
@@ -329,6 +341,7 @@ export function metalBlock(tier) {
 // Each hero's design says, for a pixel on a face of the armor's boxes, which part of the costume is there (a color
 // role: a ramp of HERO[hero]) or nothing. Masked heroes cover the whole face; sleeves run the whole arm.
 const GLOWS = new Set(['eye', 'glow', 'fire']);
+
 const side = (face) => face !== 'top' && face !== 'bottom';
 const DESIGNS = {
   // Doctor Doom: a steel mask (eye slits, a grille for a mouth) in a green hood; a green tunic over steel, a leather
@@ -475,6 +488,53 @@ const DESIGNS = {
     return 'red';
   },
   // Ant-Man: a silver helmet with big red eyes and a breathing grille; a red suit with black panels and a silver belt.
+  // Loki: a gold horned helmet over a green-and-black coat with gold trim.
+  loki: ({ box, face, lx, ly, n }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'top') return (lx <= 1 || lx >= 6) ? 'gold' : 'gold';
+      if (face === 'front') { if (ly <= 1) return 'gold'; if (ly === 2 && (lx === 0 || lx === 7)) return 'gold'; if (ly >= 2 && (lx === 0 || lx === 7)) return 'gold'; if (ly === 3 && (lx === 2 || lx === 5)) return 'eye'; return ly >= 2 ? 'skin' : 'gold'; }
+      return ly <= 2 ? 'gold' : 'dark';
+    }
+    if (box === 'body') { if (!side(face)) return null; if (face === 'front' && (lx === 3 || lx === 4)) return 'gold'; if (ly === 9) return 'gold'; return ly < 6 ? 'green' : 'dark'; }
+    if (box === 'arm') return ly <= 2 ? 'gold' : ly >= 9 ? 'gold' : 'green';
+    if (box === 'leg') return ly >= 9 ? 'gold' : n === 1 ? 'dark' : 'green';
+    return 'green';
+  },
+  // Red Skull: a red skull face, a black uniform with a red belt band, grey gloves.
+  hydra: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') { if ((ly === 2 || ly === 3) && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'dark'; if (ly === 5 && lx >= 3 && lx <= 4) return 'dark'; if (ly === 6 && lx >= 2 && lx <= 5) return lx % 2 ? 'dark' : 'red'; return 'red'; }
+      return 'red';
+    }
+    if (box === 'body') { if (!side(face)) return null; if (ly === 9) return 'red'; if (face === 'front' && ly >= 2 && ly <= 4 && lx >= 2 && lx <= 5) return (lx + ly) % 2 ? 'red' : 'dark'; return 'dark'; }
+    if (box === 'arm') return ly >= 9 ? 'gray' : 'dark';
+    if (box === 'leg') return ly >= 8 ? 'gray' : 'dark';
+    return 'dark';
+  },
+  // Ultron: a silver robot, its eyes and mouth a red glow, dark joints.
+  ultron: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') { if (ly === 3 && (lx === 1 || lx === 2 || lx === 5 || lx === 6)) return 'eye'; if (ly === 6 && lx >= 2 && lx <= 5) return 'eye'; if (lx === 0 || lx === 7) return 'dark'; return 'silver'; }
+      return ly % 3 === 0 ? 'dark' : 'silver';
+    }
+    if (box === 'body') { if (!side(face)) return null; if (face === 'front' && Math.abs(lx - 3.5) < 1 && ly >= 3 && ly <= 4) return 'eye'; if (ly === 6 || lx === 0 || lx === 7) return 'dark'; return 'silver'; }
+    if (box === 'arm') return ly === 4 || ly === 8 ? 'dark' : 'silver';
+    if (box === 'leg') return ly === 5 || ly === 9 ? 'dark' : 'silver';
+    return 'silver';
+  },
+  // Venom: black all over, white spider on the chest, great white eyes and a jagged white grin.
+  symbiote: ({ box, face, lx, ly }) => {
+    if (box === 'head') {
+      if (face === 'bottom') return null;
+      if (face === 'front') { if ((ly === 1 || ly === 2 || ly === 3) && ((lx >= 0 && lx <= 2) || (lx >= 5 && lx <= 7)) && !(ly === 1 && (lx === 2 || lx === 5))) return 'white'; if (ly === 5 || ly === 7) return lx % 2 ? 'teeth' : 'black'; if (ly === 6) return lx >= 2 && lx <= 5 ? 'tongue' : 'teeth'; return 'black'; }
+      return 'black';
+    }
+    if (box === 'body') { if (!side(face)) return null; if (face === 'front' && ((lx === 3 || lx === 4) && ly >= 1 && ly <= 6)) return 'white'; if (face === 'front' && ly === 3 && (lx <= 1 || lx >= 6)) return 'white'; if (face === 'front' && (ly - 2 === Math.abs(lx - 3.5) - 0.5)) return 'white'; return 'black'; }
+    return 'black';
+  },
   pym: ({ box, face, lx, ly, n }) => {
     if (box === 'head') {
       if (face === 'bottom') return null;

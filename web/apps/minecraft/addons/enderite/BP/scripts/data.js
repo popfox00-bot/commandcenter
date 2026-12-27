@@ -40,13 +40,18 @@ export const ARMOR_ONLY = [
   { id: 'atlantean', name: 'Atlantean', factor: 1.15, ingot: `${NS}:atlantean_scale`, bar: '#f08a1c' },
   // (Thanos: Titan armor, from Titan ingots found in his Sanctuary; a step above Vibranium.)
   { id: 'titan', name: 'Titan', factor: 1.15 * 1.25 * 1.5 * 1.1, ingot: `${NS}:titan_ingot`, bar: '#e6b422' },
+  // (3.3.0, the villains: each suit from what's found in its lair and dropped by its boss.)
+  { id: 'loki', name: 'Trickster', factor: 1.15 * 1.25 * 1.15, ingot: `${NS}:trickster_leather`, bar: '#2e8b3e' },
+  { id: 'hydra', name: 'Hydra', factor: 1.15 * 1.25 * 1.15, ingot: `${NS}:hydra_alloy`, bar: '#b01e1e' },
+  { id: 'ultron', name: 'Ultron Alloy', factor: 1.15 * 1.25 * 1.5, ingot: `${NS}:ultron_alloy`, bar: '#a8b4c4' },
+  { id: 'symbiote', name: 'Symbiote', factor: 1.15 * 1.25 * 1.15, ingot: `${NS}:symbiote_goo`, bar: '#2a2a36' },
 ];
 /** Every armor tier: the tool tiers' and the armor-only ones. */
 export const ARMOR_TIERS = [...TIERS, ...ARMOR_ONLY];
 /** The hero a full suit makes (Captain America: a full red, white and blue leather suit, with his shield). */
 export const HEROES = {
   doom: 'Doctor Doom', vibranium: 'Black Panther', adamantium: 'Wolverine', hyperforged: 'Iron Man', captain: 'Captain America',
-  uru: 'Thor', spider: 'Spider-Man', pym: 'Ant-Man', mystic: 'Doctor Strange', hellfire: 'Ghost Rider', atlantean: 'Aquaman', hulk: 'Hulk', titan: 'Thanos',
+  uru: 'Thor', spider: 'Spider-Man', pym: 'Ant-Man', mystic: 'Doctor Strange', hellfire: 'Ghost Rider', atlantean: 'Aquaman', hulk: 'Hulk', titan: 'Thanos', loki: 'Loki', hydra: 'Red Skull', ultron: 'Ultron', symbiote: 'Venom',
 };
 export const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'];
 export const ARMOR = ['helmet', 'chestplate', 'leggings', 'boots'];
@@ -107,6 +112,7 @@ export const LEAF_HINTS = ['leaves', 'wart_block', 'shroomlight'];
 export const UNBREAKABLE = ['minecraft:bedrock', 'minecraft:barrier', 'minecraft:end_portal_frame', 'minecraft:end_portal', 'minecraft:portal', 'minecraft:command_block', 'minecraft:chain_command_block', 'minecraft:repeating_command_block', 'minecraft:structure_block', 'minecraft:jigsaw', 'minecraft:reinforced_deepslate', 'minecraft:light_block_15', 'minecraft:air'];
 
 // ---------- 3.0.0: hero lairs, their bosses and goons, Thanos and the Infinity Gauntlet ----------
+export const LOKI_SCEPTER = id('loki_scepter'); export const TESSERACT = id('tesseract'); export const ULTRON_CORE = id('ultron_core');
 export const BOSS = id('hero_boss'); export const GOON = id('goon');
 export const GAUNTLET = id('infinity_gauntlet'); export const LAIR_MAP = id('lair_map'); export const TITAN_INGOT = id('titan_ingot');
 /** The six Infinity Stones: [key, name, colour]. */
@@ -131,6 +137,13 @@ export const LAIRS = [
   { hero: 'hulk', name: 'Gamma Crater Lab', boss: 'Hulk', goon: 'Gamma Brute', design: 'lab', biomes: ['desert', 'mesa', 'savanna'], stone: '#3c4a3a', trim: '#6a3c8a', glow: '#8cff4a', extra: ['minecraft:lime_stained_glass', 'minecraft:slime'], material: 'gamma_trousers', hp: 200, ability: 'smash', goons: 5 },
   { hero: 'titan', name: 'Sanctuary of Thanos', boss: 'Thanos', goon: 'Outrider', design: 'keep', biomes: ['extreme_hills', 'mesa', 'desert', 'savanna'], stone: '#3a2a4a', trim: '#d6a632', glow: '#c46bff', extra: ['minecraft:crying_obsidian', 'minecraft:purpur_block'], material: 'titan_ingot', hp: 300, ability: 'snap', thanos: true, goons: 8 },
 ];
+// (3.3.0: the villains' lairs.)
+LAIRS.push(
+  { hero: 'loki', name: 'Loki\'s Hideaway', boss: 'Loki', goon: 'Frost Giant', design: 'keep', biomes: ['cold', 'taiga', 'extreme_hills'], stone: '#26402e', trim: '#d4a63a', glow: '#7dffa0', extra: ['minecraft:emerald_block', 'minecraft:gold_block'], material: 'trickster_leather', hp: 220, ability: 'illusion', goons: 5 },
+  { hero: 'hydra', name: 'Hydra Base', boss: 'Red Skull', goon: 'Hydra Soldier', design: 'outpost', biomes: ['forest', 'taiga', 'plains'], stone: '#3a3a3e', trim: '#a8201c', glow: '#5ab8ff', extra: ['minecraft:red_nether_brick', 'minecraft:iron_bars'], material: 'hydra_alloy', hp: 200, ability: 'tesseract', goons: 6 },
+  { hero: 'ultron', name: 'Ultron\'s Foundry', boss: 'Ultron', goon: 'Ultron Sentry', design: 'lab', biomes: ['mesa', 'desert', 'plains'], stone: '#4a525c', trim: '#a8b4c4', glow: '#ff3a2a', extra: ['minecraft:iron_block', 'minecraft:redstone_block'], material: 'ultron_alloy', hp: 260, ability: 'drones', goons: 7 },
+  { hero: 'symbiote', name: 'Symbiote Nest', boss: 'Venom', goon: 'Symbiote Spawn', design: 'temple', biomes: ['roofed', 'swamp', 'jungle'], stone: '#1c1c24', trim: '#e8e8f0', glow: '#9a7dff', extra: ['minecraft:sculk', 'minecraft:obsidian'], material: 'symbiote_goo', hp: 240, ability: 'tendrils', goons: 6 },
+);
 export const LAIR_RARITY = 1100;
 export const lairBlock = (hero, part) => id(`${hero}_lair_${part}`);
 /** What a boss leaves when beaten: its whole suit (and the hero's things). */
@@ -142,6 +155,9 @@ export function suitDrop(hero) {
   if (hero === 'uru') items.push('enderite:mjolnir');
   if (hero === 'mystic') items.push('enderite:cloak_of_levitation', 'enderite:sling_ring', 'enderite:eye_of_agamotto');
   if (hero === 'titan') items.push(GAUNTLET);
+  if (hero === 'loki') items.push(LOKI_SCEPTER);
+  if (hero === 'hydra') items.push(TESSERACT);
+  if (hero === 'ultron') items.push(ULTRON_CORE);
   return { items };
 }
 
@@ -149,5 +165,5 @@ export function suitDrop(hero) {
 /** Every hero item and suit piece has a level (1 to MAX_LEVEL): two the same at the same level, forged, make one a level up. */
 export const MAX_LEVEL = 5; export const HERO_FORGE = id('hero_forge');
 /** What can be levelled: every armor tier's pieces, the heroes' own things, and leather armor (Captain America's suit). */
-export const LEVELLED_ITEMS = [MJOLNIR, CAP_SHIELD, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, DOOM_CAPE, GAUNTLET];
+export const LEVELLED_ITEMS = [LOKI_SCEPTER, TESSERACT, ULTRON_CORE, MJOLNIR, CAP_SHIELD, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, DOOM_CAPE, GAUNTLET];
 export const levelled = (typeId) => !!typeId && (LEVELLED_ITEMS.includes(typeId) || ARMOR_TIERS.some((t) => ARMOR.some((piece) => gear(t.id, piece) === typeId)) || /^minecraft:leather_(helmet|chestplate|leggings|boots)$/.test(typeId));

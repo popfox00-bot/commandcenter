@@ -141,7 +141,7 @@ export function buildLairs(H) {
     saveBlock(lairBlock(L.hero, 'plating'), art((x, y) => (x === 0 || y === 0 ? T[4] : x === 15 || y === 15 ? T[1] : (x === 7 || y === 7) ? T[2] : (x === 3 && y === 3) || (x === 12 && y === 12) ? T[5] : T[3])));
     saveBlock(lairBlock(L.hero, 'lamp'), art((x, y) => (x <= 1 || y <= 1 || x >= 14 || y >= 14 ? T[2] : Math.hypot(x - 7.5, y - 7.5) < 3 ? G[5] : G[3 + Math.round(hashN(x, y, 9))])));
     saveBlock(lairBlock(L.hero, 'core'), art((x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); if (x === 0 || y === 0 || x === 15 || y === 15) return T[3]; if (d < 2.2) return G[5]; if (Math.abs(d - 5) < 0.8) return G[4]; return S[1]; }));
-    const label = { doom: 'Latverian', vibranium: 'Wakandan', adamantium: 'Weapon X', hyperforged: 'Stark', captain: 'S.H.I.E.L.D.', uru: 'Asgardian', spider: 'Webbed', pym: 'Pym', mystic: 'Mystic', hellfire: 'Hellfire', atlantean: 'Atlantean', hulk: 'Gamma', titan: 'Titan' }[L.hero];
+    const label = { doom: 'Latverian', vibranium: 'Wakandan', adamantium: 'Weapon X', hyperforged: 'Stark', captain: 'S.H.I.E.L.D.', uru: 'Asgardian', spider: 'Webbed', pym: 'Pym', mystic: 'Mystic', hellfire: 'Hellfire', atlantean: 'Atlantean', hulk: 'Gamma', loki: 'Trickster', hydra: 'Hydra', ultron: 'Ultron', symbiote: 'Symbiote', titan: 'Titan' }[L.hero];
     block(lairBlock(L.hero, 'bricks'), `${label} Bricks`, `${L.hero}_lair_bricks`, { map: L.stone });
     block(lairBlock(L.hero, 'plating'), `${label} Plating`, `${L.hero}_lair_plating`, { map: L.trim, sound: 'metal' });
     block(lairBlock(L.hero, 'lamp'), `${label} Lamp`, `${L.hero}_lair_lamp`, { map: L.glow, light: 15, sound: 'glass', seconds: 1 });

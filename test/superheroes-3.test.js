@@ -25,8 +25,8 @@ function nbt(buf) {
   assert.equal(d.getUint8(o++), 10); str(); const root = val(10); assert.equal(o, buf.length, 'read to the end'); return root;
 }
 
-test('thirteen lairs: each its building, its four blocks (the core ticking to wake its boss), where and how rarely the world makes it, and its chest', () => {
-  assert.equal(LAIRS.length, 13); assert.ok(LAIRS.some((l) => l.hero === 'titan' && l.boss === 'Thanos'));
+test('seventeen lairs (the villains\' four too): each its building, its four blocks (the core ticking to wake its boss), where and how rarely the world makes it, and its chest', () => {
+  assert.equal(LAIRS.length, 17); assert.ok(LAIRS.some((l) => l.hero === 'titan' && l.boss === 'Thanos'));
   for (const L of LAIRS) {
     for (const part of ['bricks', 'plating', 'lamp', 'core']) assert.ok(info.blocks.includes(lairBlock(L.hero, part)), `${L.hero} ${part}`);
     const core = read(`BP/blocks/${L.hero}_lair_core.json`)['minecraft:block'].components; assert.deepEqual(core['minecraft:tick'], { interval_range: [20, 20], looping: true }); assert.ok(`${NS}:lair_core` in core);
@@ -47,9 +47,9 @@ test('thirteen lairs: each its building, its four blocks (the core ticking to wa
 
 test('the boss and goon mobs: a variant for each hero (health, name on the boss bar), skins drawn from each suit; Thanos\'s Titan suit, the Gauntlet, six stones and the Lair Map are items; every boss leaves its whole suit', () => {
   for (const [m, kind] of [[BOSS, 'boss'], [GOON, 'goon']]) {
-    const e = read(`BP/entities/${m.split(':')[1]}.json`)['minecraft:entity']; assert.equal(Object.keys(e.component_groups).length, 13); assert.equal(Object.keys(e.events).length, 13);
+    const e = read(`BP/entities/${m.split(':')[1]}.json`)['minecraft:entity']; assert.equal(Object.keys(e.component_groups).length, 17); assert.equal(Object.keys(e.events).length, 17);
     if (kind === 'boss') { assert.equal(e.component_groups['enderite:titan']['minecraft:boss'].name, 'Thanos'); assert.equal(e.component_groups['enderite:titan']['minecraft:health'].max, 300); }
-    const c = read(`RP/entity/${m.split(':')[1]}.entity.json`)['minecraft:client_entity'].description; assert.equal(Object.keys(c.textures).length, 13);
+    const c = read(`RP/entity/${m.split(':')[1]}.entity.json`)['minecraft:client_entity'].description; assert.equal(Object.keys(c.textures).length, 17);
     for (const t of Object.values(c.textures)) assert.ok(existsSync(join(ROOT, `RP/${t}.png`)), t);
   }
   for (const piece of ARMOR) assert.ok(info.items.includes(gear('titan', piece)));
@@ -111,7 +111,7 @@ test('Lair Maps: a Cartographer (sneaked at) sells them for emeralds and a compa
   const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.isSneaking = true;
   const carto = { typeId: 'minecraft:villager_v2', getComponent: (c) => (c === 'minecraft:variant' ? { value: 6 } : undefined) };
   const ev = { player: p, target: carto, cancel: false }; world.beforeEvents.playerInteractWithEntity.fire(ev); assert.equal(ev.cancel, true);
-  await wait(5); const shop = forms.at(-1); assert.equal(shop.buttons.length, 13); shop.answer = 0; await wait(30); assert.match(p.bar.at(-1), /costs 12 emeralds and a compass/);
+  await wait(5); const shop = forms.at(-1); assert.equal(shop.buttons.length, 17); shop.answer = 0; await wait(30); assert.match(p.bar.at(-1), /costs 12 emeralds and a compass/);
   p.inv[3] = new ItemStack('minecraft:emerald', 20); p.inv[4] = new ItemStack('minecraft:compass');
   assert.equal(L3.buyMap(p, 'uru'), true); assert.equal(p.inv[3].amount, 8); assert.equal(p.inv[4], undefined);
   const map = p.bag.at(-1); assert.equal(map.typeId, LAIR_MAP); assert.equal(map.getDynamicProperty(`${NS}:hero`), 'uru');

@@ -15,9 +15,13 @@ export const VANILLA = {
   spider: { stone2: 'minecraft:brick_block', stone3: 'minecraft:mud_bricks', floor: 'minecraft:dark_oak_planks', floor2: 'minecraft:spruce_planks', glass: 'minecraft:red_stained_glass', light: 'minecraft:glowstone', roof: 'minecraft:black_concrete', accent: 'minecraft:red_concrete', deco: ['minecraft:web', 'minecraft:blue_wool', 'minecraft:red_wool', 'minecraft:bookshelf'] },
   pym: { stone2: 'minecraft:white_concrete', stone3: 'minecraft:light_gray_concrete', floor: 'minecraft:smooth_quartz', floor2: 'minecraft:light_gray_concrete', glass: 'minecraft:glass', light: 'minecraft:sea_lantern', roof: 'minecraft:gray_concrete', accent: 'minecraft:red_concrete', deco: ['minecraft:honeycomb_block', 'minecraft:dirt', 'minecraft:crafting_table', 'minecraft:red_carpet'] },
   mystic: { stone2: 'minecraft:brick_block', stone3: 'minecraft:mud_bricks', floor: 'minecraft:dark_oak_planks', floor2: 'minecraft:spruce_planks', glass: 'minecraft:light_blue_stained_glass', light: 'minecraft:glowstone', roof: 'minecraft:dark_prismarine', accent: 'minecraft:gold_block', deco: ['minecraft:bookshelf', 'minecraft:enchanting_table', 'minecraft:red_carpet', 'minecraft:lectern'] },
-  hellfire: { stone2: 'minecraft:polished_blackstone_bricks', stone3: 'minecraft:cracked_polished_blackstone_bricks', floor: 'minecraft:blackstone', floor2: 'minecraft:netherrack', glass: 'minecraft:orange_stained_glass', light: 'minecraft:shroomlight', roof: 'minecraft:nether_bricks', accent: 'minecraft:magma', deco: ['minecraft:gilded_blackstone', 'minecraft:soul_sand', 'minecraft:magma', 'minecraft:coal_block'] },
+  hellfire: { stone2: 'minecraft:polished_blackstone_bricks', stone3: 'minecraft:cracked_polished_blackstone_bricks', floor: 'minecraft:blackstone', floor2: 'minecraft:netherrack', glass: 'minecraft:orange_stained_glass', light: 'minecraft:shroomlight', roof: 'minecraft:nether_brick', accent: 'minecraft:magma', deco: ['minecraft:gilded_blackstone', 'minecraft:soul_sand', 'minecraft:magma', 'minecraft:coal_block'] },
   atlantean: { stone2: 'minecraft:prismarine_bricks', stone3: 'minecraft:prismarine', floor: 'minecraft:dark_prismarine', floor2: 'minecraft:prismarine_bricks', glass: 'minecraft:cyan_stained_glass', light: 'minecraft:sea_lantern', roof: 'minecraft:dark_prismarine', accent: 'minecraft:gold_block', deco: ['minecraft:sea_lantern', 'minecraft:sponge', 'minecraft:gold_block', 'minecraft:prismarine'] },
   hulk: { stone2: 'minecraft:gray_concrete', stone3: 'minecraft:cracked_stone_bricks', floor: 'minecraft:smooth_stone', floor2: 'minecraft:lime_concrete', glass: 'minecraft:lime_stained_glass', light: 'minecraft:sea_lantern', roof: 'minecraft:purple_concrete', accent: 'minecraft:lime_concrete', deco: ['minecraft:slime', 'minecraft:iron_bars', 'minecraft:green_carpet', 'minecraft:moss_block'] },
+  loki: { stone2: 'minecraft:polished_deepslate', stone3: 'minecraft:deepslate_tiles', floor: 'minecraft:dark_prismarine', floor2: 'minecraft:emerald_block', glass: 'minecraft:green_stained_glass', light: 'minecraft:verdant_froglight', roof: 'minecraft:gold_block', accent: 'minecraft:emerald_block', deco: ['minecraft:gold_block', 'minecraft:bookshelf', 'minecraft:green_carpet', 'minecraft:blue_ice'] },
+  hydra: { stone2: 'minecraft:gray_concrete', stone3: 'minecraft:cracked_stone_bricks', floor: 'minecraft:polished_andesite', floor2: 'minecraft:red_concrete', glass: 'minecraft:red_stained_glass', light: 'minecraft:sea_lantern', roof: 'minecraft:black_concrete', accent: 'minecraft:red_nether_brick', deco: ['minecraft:iron_bars', 'minecraft:barrel', 'minecraft:crafting_table', 'minecraft:red_carpet'] },
+  ultron: { stone2: 'minecraft:iron_block', stone3: 'minecraft:light_gray_concrete', floor: 'minecraft:polished_deepslate', floor2: 'minecraft:gray_concrete', glass: 'minecraft:red_stained_glass', light: 'minecraft:redstone_lamp', roof: 'minecraft:gray_concrete', accent: 'minecraft:redstone_block', deco: ['minecraft:iron_block', 'minecraft:observer', 'minecraft:piston', 'minecraft:hopper'] },
+  symbiote: { stone2: 'minecraft:obsidian', stone3: 'minecraft:blackstone', floor: 'minecraft:sculk', floor2: 'minecraft:black_concrete', glass: 'minecraft:black_stained_glass', light: 'minecraft:ochre_froglight', roof: 'minecraft:black_concrete', accent: 'minecraft:white_concrete', deco: ['minecraft:sculk', 'minecraft:sculk_vein', 'minecraft:web', 'minecraft:bone_block'] },
   titan: { stone2: 'minecraft:obsidian', stone3: 'minecraft:crying_obsidian', floor: 'minecraft:purpur_block', floor2: 'minecraft:end_bricks', glass: 'minecraft:purple_stained_glass', light: 'minecraft:shroomlight', roof: 'minecraft:gold_block', accent: 'minecraft:amethyst_block', deco: ['minecraft:purple_carpet', 'minecraft:gold_block', 'minecraft:end_rod', 'minecraft:amethyst_block'] },
 };
 /** Each lair's size (x, y, z), shape and scale. */
@@ -27,6 +31,7 @@ export const PLANS = {
   spider: { size: [15, 36, 15], scale: 'building' }, pym: { size: [17, 15, 17], scale: 'building' }, mystic: { size: [17, 26, 17], scale: 'building' },
   hellfire: { size: [21, 17, 21], scale: 'building' }, atlantean: { size: [25, 22, 25], scale: 'outpost' }, hulk: { size: [25, 17, 25], scale: 'outpost' },
   titan: { size: [33, 32, 33], scale: 'town' },
+  loki: { size: [25, 30, 25], scale: 'outpost' }, hydra: { size: [27, 20, 27], scale: 'outpost' }, ultron: { size: [25, 22, 25], scale: 'outpost' }, symbiote: { size: [23, 18, 23], scale: 'outpost' },
 };
 const hash = (x, y, z, k = 0) => { let n = (x * 374761393 + y * 668265263 + z * 1442695041 + k * 2147483647) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
 
@@ -239,6 +244,37 @@ const LAYOUTS = {
     for (const [x, z] of [[15, 13], [21, 13], [15, 19], [21, 19]]) { g.set(x, F, z, P.glass); g.set(x, F + 1, z, P.light); g.set(x, F + 2, z, P.glass); }
     for (const [x, z] of [[2, 20], [8, 22], [12, 2], [22, 4]]) lampPost(g, P, x, z);
     g.core(18, F, 16, P.core); g.chest(22, F, 20, L.loot, 'west');
+  },
+  // Loki's hideaway: a walled green-and-gold keep with a tall spire, frozen pools at the corners.
+  loki(g, P, L) {
+    plaza(g, P, 0, 0, 24, 24); walls(g, P, 0, 0, 24, 24, 4); tower(g, P, 12, 12, 4, 24, { top: 'battlements' });
+    for (const [x, z] of [[3, 3], [21, 3], [3, 21], [21, 21]]) { g.fill(x - 1, F - 1, z - 1, x + 1, F - 1, z + 1, 'minecraft:blue_ice'); g.set(x, F, z, P.light); }
+    g.fill(10, F, 4, 14, F, 6, P.accent); g.set(12, F + 1, 5, 'minecraft:gold_block');
+    g.core(12, F, 12, P.core); g.chest(10, F, 10, L.loot, 'east'); g.chest(14, F + 12, 14, L.loot, 'west');
+  },
+  // The Hydra base: a fenced compound of grey bunkers round a red-roofed command block.
+  hydra(g, P, L) {
+    plaza(g, P, 0, 0, 26, 26); walls(g, P, 0, 0, 26, 26, 3);
+    house(g, P, 8, 8, 11, 11, 8, { door: 'south', deco: 2 }); g.fill(8, F + 8, 8, 18, F + 8, 18, P.accent);
+    for (const [x, z] of [[2, 2], [19, 2], [2, 19], [19, 19]]) house(g, P, x, z, 5, 5, 4, { door: z < 10 ? 'south' : 'north', deco: 1 });
+    for (const [x, z] of [[1, 1], [25, 1], [1, 25], [25, 25]]) { g.fill(x, F, z, x, F + 6, z, P.stone2); g.set(x, F + 7, z, P.light); }
+    g.core(13, F, 13, P.core); g.chest(10, F, 16, L.loot, 'east'); g.chest(4, F, 4, L.loot);
+  },
+  // Ultron's foundry: a steel hall of furnaces and pistons beside a red-glowing reactor ring.
+  ultron(g, P, L) {
+    plaza(g, P, 0, 0, 24, 24); house(g, P, 2, 2, 20, 12, 9, { door: 'south', deco: 3 });
+    for (let x = 4; x <= 20; x += 3) { g.set(x, F, 4, 'minecraft:blast_furnace'); g.set(x, F + 1, 4, 'minecraft:piston'); }
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; g.set(Math.round(12 + Math.cos(a) * 5), F, Math.round(19 + Math.sin(a) * 3), k % 2 ? P.accent : P.lamp); }
+    for (const [x, z] of [[1, 22], [23, 22]]) lampPost(g, P, x, z);
+    g.core(12, F, 19, P.core); g.chest(19, F, 11, L.loot, 'west'); g.chest(5, F, 11, L.loot, 'east');
+  },
+  // The symbiote nest: a black temple sunk in sculk, webs and bones about it.
+  symbiote(g, P, L) {
+    plaza(g, P, 0, 0, 22, 22); temple(g, P, 11, 11, 7, 4);
+    for (let x = 0; x <= 22; x++) for (let z = 0; z <= 22; z++) if (hash(x, F, z, 31) > 0.82) g.set(x, F - 1, z, 'minecraft:sculk');
+    for (const [x, z] of [[2, 2], [20, 2], [2, 20], [20, 20]]) { g.set(x, F, z, 'minecraft:bone_block'); g.set(x, F + 1, z, 'minecraft:web'); }
+    ruin(g, P, 0.15);
+    g.core(11, F, 11, P.core); g.chest(8, F, 8, L.loot, 'east');
   },
   // The Sanctuary of Thanos: walls round a great stepped throne pyramid between four obelisks; the vault inside.
   titan(g, P, L) {

@@ -189,6 +189,54 @@
     },
     "enderite_titan_lair_core": {
       "textures": "textures/blocks/titan_lair_core"
+    },
+    "enderite_loki_lair_bricks": {
+      "textures": "textures/blocks/loki_lair_bricks"
+    },
+    "enderite_loki_lair_plating": {
+      "textures": "textures/blocks/loki_lair_plating"
+    },
+    "enderite_loki_lair_lamp": {
+      "textures": "textures/blocks/loki_lair_lamp"
+    },
+    "enderite_loki_lair_core": {
+      "textures": "textures/blocks/loki_lair_core"
+    },
+    "enderite_hydra_lair_bricks": {
+      "textures": "textures/blocks/hydra_lair_bricks"
+    },
+    "enderite_hydra_lair_plating": {
+      "textures": "textures/blocks/hydra_lair_plating"
+    },
+    "enderite_hydra_lair_lamp": {
+      "textures": "textures/blocks/hydra_lair_lamp"
+    },
+    "enderite_hydra_lair_core": {
+      "textures": "textures/blocks/hydra_lair_core"
+    },
+    "enderite_ultron_lair_bricks": {
+      "textures": "textures/blocks/ultron_lair_bricks"
+    },
+    "enderite_ultron_lair_plating": {
+      "textures": "textures/blocks/ultron_lair_plating"
+    },
+    "enderite_ultron_lair_lamp": {
+      "textures": "textures/blocks/ultron_lair_lamp"
+    },
+    "enderite_ultron_lair_core": {
+      "textures": "textures/blocks/ultron_lair_core"
+    },
+    "enderite_symbiote_lair_bricks": {
+      "textures": "textures/blocks/symbiote_lair_bricks"
+    },
+    "enderite_symbiote_lair_plating": {
+      "textures": "textures/blocks/symbiote_lair_plating"
+    },
+    "enderite_symbiote_lair_lamp": {
+      "textures": "textures/blocks/symbiote_lair_lamp"
+    },
+    "enderite_symbiote_lair_core": {
+      "textures": "textures/blocks/symbiote_lair_core"
     }
   }
 }

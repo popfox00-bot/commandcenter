@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:hydra_alloy",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_hydra_alloy",
+      "minecraft:display_name": {
+        "value": "Hydra Alloy"
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

@@ -25,7 +25,7 @@ test('manifests: data and a script (stable modules only, no experiment), and the
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   // (Its version in its name, and what changed in each version in its details, so copies can be told apart.)
-  assert.match(bp.header.name, /^Superheroes v3\.6\.0$/); assert.match(bp.header.description, /Changes: 3\.6\.0: .*3\.5\.1: .*3\.5\.0: .*3\.4\.0: .*3\.3\.0: .*3\.2\.0: .*3\.1\.3: .*3\.1\.2: .*3\.1\.1: .*3\.1\.0: .*3\.0\.0: .*2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
+  assert.match(bp.header.name, /^Superheroes v3\.6\.1$/); assert.match(bp.header.description, /Changes: 3\.6\.1: .*3\.6\.0: .*3\.5\.1: .*3\.5\.0: .*3\.4\.0: .*3\.3\.0: .*3\.2\.0: .*3\.1\.3: .*3\.1\.2: .*3\.1\.1: .*3\.1\.0: .*3\.0\.0: .*2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
 });
 
 test('every tier: all five tools and four armor pieces, each with an icon, and armor with how it looks worn; the app\'s card shows real icons', async () => {
@@ -169,7 +169,7 @@ test('Fortune (as for diamonds), beacons (pyramid levels, a Vibranium 3 × 3, do
   // Hovering stays put: no push at the held height, back down if drifted above it, up if below.
   assert.equal(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0).y, 0);
   assert.ok(flightVelocity({ x: 0, y: 0 }, north, false, false, false, -0.4).y < 0 && flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.4).y > 0);
-  assert.equal(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.1).y, 0, 'a small drift left alone');
+  assert.ok(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.1).y > 0, 'even a small drift pulled back (no slow sinking)'); assert.equal(flightVelocity({ x: 0, y: 0 }, north, false, false, false, 0.01).y, 0, 'there: still');
 });
 
 // ---------- the script, in a stand-in for Minecraft ----------
@@ -275,11 +275,12 @@ test('flight: with Doom\'s Cape, a double-tapped jump takes off; the stick steer
   p.isOnGround = false; p.view = { x: 0, y: 0, z: -1 }; p.move = { x: 0, y: 1 }; p.buttons.Jump = 'Pressed'; system.tick(1);
   const v = p.knock.at(-1); assert.ok(v.z < 0 && v.y > 0, `forward and up: ${JSON.stringify(v)}`);
   assert.equal(hurt(p, 'fall').cancel, true);
-  assert.equal(p.effects.get('levitation'), undefined, 'rising: not held');
-  // Let go: held perfectly still (levitation at 255 holds a player in place), not sinking on slow falling.
-  p.buttons.Jump = 'Released'; p.move = { x: 0, y: 0 }; system.tick(2);
-  assert.equal(p.effects.get('levitation')?.amplifier, 255, 'hovering, still'); assert.equal(p.effects.get('slow_falling'), undefined);
-  p.move = { x: 0, y: 1 }; system.tick(1); assert.equal(p.knock.at(-1).y, 0, 'flying along while hovering: no rise or fall'); p.move = { x: 0, y: 0 };
+  // Let go: held at the height you stopped at (drifted up, pulled back down; there, quite still), no levitation or slow falling.
+  p.buttons.Jump = 'Released'; p.move = { x: 0, y: 0 }; for (let i = 0; i < 12; i++) system.tick(1);
+  const k = p.knock.at(-1); assert.ok(Math.abs(k.x) < 0.01 && Math.abs(k.z) < 0.01 && Math.abs(k.y) < 0.05, `still: ${JSON.stringify(k)}`);
+  assert.equal(p.effects.get('levitation'), undefined); assert.equal(p.effects.get('slow_falling'), undefined);
+  p.location = { ...p.location, y: p.location.y + 0.6 }; for (let i = 0; i < 4; i++) system.tick(1); assert.ok(p.knock.at(-1).y < 0, 'drifted up: pulled back');
+  p.addEffect('levitation', 80, { amplifier: 255 }); system.tick(1); assert.equal(p.effects.get('levitation'), undefined, 'an old hover effect taken off');
   p.buttons.Jump = 'Released'; p.buttons.Sneak = 'Pressed'; p.isOnGround = true; system.tick(1);
   const after = p.knock.length; system.tick(5); assert.equal(p.knock.length, after, 'landed: no more steering');
   assert.equal(p.effects.get('levitation'), undefined, 'landed: let go');

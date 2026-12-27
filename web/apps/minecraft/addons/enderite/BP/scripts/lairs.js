@@ -4,8 +4,8 @@
 // one), which lead to a hero's lair built for you far off.
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, LAIRS, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop } from './data.js';
-import { rewindTo } from './logic.js';
+import { NS, LAIRS, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop, LAIR_RARITY } from './data.js';
+import { rewindTo, lairFor, NATURAL } from './logic.js';
 
 const K = (s) => `${NS}:${s}`;
 const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* gone */ } };
@@ -228,13 +228,15 @@ function useMap(p, it) {
 const pending = () => { try { return JSON.parse(world.getDynamicProperty(K('pending_lairs')) ?? '[]'); } catch { return []; } };
 const setPending = (v) => { try { world.setDynamicProperty(K('pending_lairs'), JSON.stringify(v)); } catch { /* full */ } };
 /** A mapped lair built once a player is near enough for the ground there to be loaded. → whether it was. */
-export function buildPending(p, entry) {
-  const dim = p.dimension; let top; try { top = dim.getTopmostBlock({ x: entry.x, z: entry.z }); } catch { top = undefined; } if (!top) return false;
+export function buildPending(p, entry) { const ok = placeLair(p.dimension, entry); if (ok) say(p, `§d${lairOf(entry.hero).name} lies ahead`); return ok; }
+/** A lair built at (x, z) on the ground there (or the sea floor), if it's loaded. → whether it was. */
+export function placeLair(dim, entry) {
+  let top; try { top = dim.getTopmostBlock({ x: entry.x, z: entry.z }); } catch { top = undefined; } if (!top) return false;
   let y = top.location.y; // (underwater lairs go on the sea floor)
   if (lairOf(entry.hero)?.underwater) { try { while (y > -60 && /water|kelp|seagrass/.test(dim.getBlock({ x: entry.x, y, z: entry.z })?.typeId ?? '')) y--; } catch { /* left */ } }
   let half = 6; try { const st = world.structureManager.get(`${NS}:lair_${entry.hero}`); if (st?.size) half = Math.floor(st.size.x / 2); } catch { /* default */ }
   try { world.structureManager.place(`${NS}:lair_${entry.hero}`, dim, { x: entry.x - half, y: y - 4, z: entry.z - half }); } catch { return false; }
-  say(p, `§d${lairOf(entry.hero).name} lies ahead`); return true;
+  return true;
 }
 system.runInterval(() => {
   const list = pending(); if (!list.length) return; let changed = false;
@@ -270,3 +272,38 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
   else if (it?.typeId === LAIR_MAP) useMap(p, held(p) ?? it);
   else { const k = STONE_KEYS.find((x) => stoneId(x) === it?.typeId); if (k) useStone(p, k); }
 });
+
+// ---------- lairs found in the world (3.6.0): placed by the script as you explore, as Lair Maps' are ----------
+// (Placed by world generation, the game showed the lairs' own blocks as unknown "?" blocks, and their cores never woke
+// their bosses; placed like this, they're whole.) A chunk's lair, if it has one, goes down when it's first met at
+// least 4 chunks away (out of sight), on natural ground, 300 blocks or more from another lair.
+const SEEN = (rx, rz) => K(`seen:${rx},${rz}`);
+const seenCache = new Map();
+const seenStr = (rx, rz) => { const k = `${rx},${rz}`; if (!seenCache.has(k)) seenCache.set(k, String(world.getDynamicProperty(SEEN(rx, rz)) ?? '0'.repeat(1024))); return seenCache.get(k); };
+export const wasSeen = (cx, cz) => { const rx = Math.floor(cx / 32); const rz = Math.floor(cz / 32); return seenStr(rx, rz)[(cz - rz * 32) * 32 + (cx - rx * 32)] === '1'; };
+function markSeen(cx, cz) {
+  const rx = Math.floor(cx / 32); const rz = Math.floor(cz / 32); const i = (cz - rz * 32) * 32 + (cx - rx * 32); const s0 = seenStr(rx, rz); if (s0[i] === '1') return;
+  const s1 = s0.slice(0, i) + '1' + s0.slice(i + 1); seenCache.set(`${rx},${rz}`, s1); try { world.setDynamicProperty(SEEN(rx, rz), s1); } catch { /* full */ }
+}
+const natural = () => { try { return JSON.parse(world.getDynamicProperty(K('natural_lairs')) ?? '[]'); } catch { return []; } };
+const salt = () => { let v = world.getDynamicProperty(K('lair_salt')); if (v === undefined) { v = Math.floor(Math.random() * 100000); try { world.setDynamicProperty(K('lair_salt'), v); } catch { /* left */ } } return Number(v) || 0; };
+/** One look round a player: the near chunks seen; a farther, unseen chunk with a lair gets it. → hero placed, or null. */
+export function exploreFor(p) {
+  if (p.dimension.id !== 'minecraft:overworld') return null; const dim = p.dimension;
+  const pcx = Math.floor(p.location.x / 16); const pcz = Math.floor(p.location.z / 16); let placed = null;
+  for (let r = 4; r <= 6 && !placed; r++) for (let a = -r; a <= r && !placed; a++) for (let b = -r; b <= r && !placed; b++) {
+    if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const cx = pcx + a; const cz = pcz + b; if (wasSeen(cx, cz)) continue;
+    const x = cx * 16 + 8; const z = cz * 16 + 8; let top; try { top = dim.getTopmostBlock({ x, z }); } catch { top = undefined; } if (!top) continue; // (not loaded yet: later)
+    markSeen(cx, cz);
+    let biome; try { biome = dim.getBiome(top.location)?.id; } catch { biome = undefined; } if (!biome) continue;
+    const hero = lairFor(cx, cz, biome, LAIRS, LAIR_RARITY, salt()); if (!hero) continue;
+    const all = [...natural(), ...found()]; if (all.some((l) => Math.hypot(l.x - x, l.z - z) < 300)) continue;
+    // (Natural ground under it: its middle and four corners.)
+    const ok = [[0, 0], [-7, -7], [7, -7], [-7, 7], [7, 7]].every(([dx, dz]) => { try { return NATURAL.test(dim.getTopmostBlock({ x: x + dx, z: z + dz })?.typeId ?? ''); } catch { return false; } });
+    if (!ok) continue;
+    if (placeLair(dim, { hero, x, z })) { const list = natural(); list.push({ hero, x, z }); try { world.setDynamicProperty(K('natural_lairs'), JSON.stringify(list.slice(-300))); } catch { /* full */ } placed = hero; }
+  }
+  for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) markSeen(pcx + a, pcz + b);
+  return placed;
+}
+system.runInterval(() => { for (const p of world.getAllPlayers()) exploreFor(p); }, 40);

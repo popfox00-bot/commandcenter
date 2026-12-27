@@ -62,3 +62,12 @@ export const LINE_ITEMS = [['Elevators ×2', ELEVATOR, 2000, 2], ['Conveyors ×1
 export const FLOOR_PRICES = [25000, 250000, 2500000, 25000000]; export const FLOOR_BONUS = 0.25; export const FLOOR_HEIGHT = 7;
 /** Most ores on the move round one dropper (beyond that it waits). */
 export const ORE_CAP = 48;
+
+// ---------- 1.4.0: Tycoon in a pocket world of its own ----------
+/**
+ * Tycoon is played in a pocket world: a private sky plot for each player, far out in the overworld (add-ons can't
+ * add dimensions), reached with /tycoon (or the Tycoon Starter) and left by the Exit button in the house (or /tycoon).
+ * Income and the money board run only there.
+ */
+export const POCKET = { x: -100000, z: 100000, y: 150, spacing: 256, half: 22, fallY: 130, near: 120 };
+export const EXIT = id('exit_button');

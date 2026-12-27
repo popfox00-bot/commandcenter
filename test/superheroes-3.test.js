@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { lairFor, biomeTags } from '../web/apps/minecraft/addons/enderite/BP/scripts/logic.js';
 import { LAIRS, LAIR_RARITY, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop, gear, ARMOR, NS } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 
 const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/enderite');
@@ -36,13 +37,16 @@ test('seventeen lairs (the villains\' four too): each its building, its four blo
     const chests = Object.values(s.structure.palette.default.block_position_data).map((x) => x.block_entity_data);
     assert.ok(chests.length >= 1); assert.ok(chests.every((c) => c.id === 'Chest' && [`loot_tables/chests/lair_${L.hero}.json`, 'loot_tables/chests/thanos_vault.json'].includes(c.LootTable)));
     if (L.thanos) assert.equal(chests.filter((c) => c.LootTable === 'loot_tables/chests/thanos_vault.json').length, 6);
-    const feat = read(`BP/features/lair_${L.hero}_feature.json`)['minecraft:structure_template_feature']; assert.equal(feat.structure_name, `${NS}:lair_${L.hero}`);
-    const rule = read(`BP/feature_rules/lair_${L.hero}_rule.json`)['minecraft:feature_rules']; assert.deepEqual(rule.distribution.scatter_chance, { numerator: 1, denominator: LAIR_RARITY }); assert.equal(rule.conditions.placement_pass, 'surface_pass');
-    assert.ok(JSON.stringify(rule.conditions).includes(L.biomes[0]));
     assert.ok(existsSync(join(ROOT, `BP/loot_tables/chests/lair_${L.hero}.json`)));
   }
   const vault = read('BP/loot_tables/chests/thanos_vault.json'); assert.deepEqual(vault.pools[0].entries.map((e) => e.name), STONES.map(([k]) => stoneId(k)));
-  assert.ok(read('BP/feature_rules/lair_atlantean_rule.json')['minecraft:feature_rules'].conditions['minecraft:biome_filter'][1].any_of.some((t) => t.value === 'ocean'), 'Aquaman\'s under the sea');
+  // (Not placed by world generation, which showed their own blocks as unknown: the script places them as you explore.)
+  for (const L of LAIRS) assert.ok(!existsSync(join(ROOT, `BP/features/lair_${L.hero}_feature.json`)) && !existsSync(join(ROOT, `BP/feature_rules/lair_${L.hero}_rule.json`)), `${L.hero}: not by world generation`);
+  // Where and how rarely: about one chunk in LAIR_RARITY / 17 has one, only in a lair's biomes, Aquaman's only under the sea.
+  let n = 0; let seaWrong = 0; for (let x = 0; x < 300; x++) for (let z = 0; z < 300; z++) { const h = lairFor(x, z, 'minecraft:plains', LAIRS, LAIR_RARITY); if (h) { n++; if (h === 'atlantean') seaWrong++; } }
+  assert.ok(n > 0 && n < 300 * 300 * 17 / LAIR_RARITY * 1.3, `rare (${n} in 90,000 plains chunks)`); assert.equal(seaWrong, 0, 'no sea lair on land');
+  for (let x = 0; x < 400; x++) { const h = lairFor(x, 7, 'minecraft:deep_ocean', LAIRS, LAIR_RARITY); if (h) assert.equal(h, 'atlantean'); }
+  assert.ok(biomeTags('minecraft:dark_forest').has('roofed') && biomeTags('minecraft:snowy_taiga').has('cold') && biomeTags('minecraft:badlands').has('mesa'));
 });
 
 test('the boss and goon mobs: a variant for each hero (health, name on the boss bar), skins drawn from each suit; Thanos\'s Titan suit, the Gauntlet, six stones and the Lair Map are items; every boss leaves its whole suit', () => {
@@ -149,4 +153,21 @@ test('3.1.0: the stones\' powers: Space teleports, Mind dazes, Reality makes mon
   use('reality'); assert.equal(zombie.removed, true); assert.ok(dim.spawned.some((s) => s.type === 'minecraft:chicken'));
   dim.setBlock(21, 64, 1, 'minecraft:wheat'); dim.states.set('21,64,1', { growth: 2 }); world.time = 1000; use('time'); assert.equal(dim.states.get('21,64,1').growth, 7); assert.equal(world.getTimeOfDay(), 2000); world.time = 0;
   use('soul'); assert.equal(p.hp, 14, 'at least 4 back');
+});
+
+test('3.6.0: lairs found in the world are placed by the script as you explore: a lair chunk first met 4+ chunks away, on natural ground, gets its lair (never where you\'ve been near, never on a build)', () => {
+  world.players.length = 0; world.props.clear(); world.structureManager.placed.length = 0;
+  const dim = new Dimension('minecraft:overworld', 'minecraft:air'); world.dims.set(dim.id, dim); dim.biome = 'minecraft:plains';
+  // (Find a plains chunk with a lair, with the salt the world will use.)
+  for (const L of LAIRS) if (!world.structureManager.get(`${NS}:lair_${L.hero}`)) world.structureManager.createEmpty(`${NS}:lair_${L.hero}`, { x: 15, y: 15, z: 15 });
+  world.setDynamicProperty('enderite:lair_salt', 0); let at = null;
+  for (let x = 10; x < 4000 && !at; x++) { const h = lairFor(x, 0, 'minecraft:plains', LAIRS, LAIR_RARITY, 0); if (h) at = { cx: x, hero: h }; }
+  assert.ok(at, 'some plains chunk has one');
+  const X = at.cx * 16 + 8; for (let dx = -8; dx <= 8; dx++) for (let dz = -8; dz <= 8; dz++) dim.setBlock(X + dx, 63, 8 + dz, 'minecraft:grass_block');
+  const p = new Player(dim, { x: X - 5 * 16, y: 64, z: 8 }); L3.exploreFor(p);
+  const placed = world.structureManager.placed.at(-1); assert.ok(placed, 'placed'); assert.equal(placed.name, `${NS}:lair_${at.hero}`);
+  assert.equal(L3.exploreFor(p), null, 'once');
+  // A build in the way: no lair there.
+  world.structureManager.placed.length = 0; world.props.clear(); world.setDynamicProperty('enderite:lair_salt', 0); dim.setBlock(X + 7, 64, 15, 'minecraft:oak_planks');
+  L3.exploreFor(new Player(dim, { x: X - 5 * 16, y: 64, z: 8 })); assert.equal(world.structureManager.placed.length, 0, 'not on a build');
 });

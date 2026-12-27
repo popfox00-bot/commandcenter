@@ -14,9 +14,9 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [3, 5, 1]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 6, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['3.5.1', 'fixes: lair blocks showing as unknown blocks (and so no bosses), invisible structure-void blocks, suit effects flashing and night vision flickering, hovering that always sank, Spider-Man stuck below the top of a wall'], ['3.5.0', 'the Bifrost (a level-5 Mjölnir: anywhere on the map, your places, or Asgard), Loki\'s level-5 Scepter steps to any spot in sight, and Asgard: a floating island of gold and quartz with Odin\'s hall and Asgardians to trade with'], ['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
+const HISTORY = [['3.6.0', 'every hero\'s own controls: Use, Attack, Sneak + Use (a menu of more powers) and Sneak + Attack, with eight new hero things (Doom\'s Gauntlet, Panther Claws, Adamantium Claws, the Repulsor Gauntlet, Web Shooters, the Pym Regulator, the Penance Chain, the Trident of Neptune)'], ['3.5.1', 'fixes: lair blocks showing as unknown blocks (and so no bosses), invisible structure-void blocks, suit effects flashing and night vision flickering, hovering that always sank, Spider-Man stuck below the top of a wall'], ['3.5.0', 'the Bifrost (a level-5 Mjölnir: anywhere on the map, your places, or Asgard), Loki\'s level-5 Scepter steps to any spot in sight, and Asgard: a floating island of gold and quartz with Odin\'s hall and Asgardians to trade with'], ['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
   ['3.1.3', 'tells the Minimap pack (if it\'s there) its places'], ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
@@ -473,8 +473,35 @@ item(D2.QUINJET, 'Quinjet', { 'minecraft:max_stack_size': 1, 'minecraft:rarity':
 {
   const BIKE = ['................', '................', '................', '.........tt.....', '..........t.....', '....mmmmmmtt....', '...mmmmmmmm.....', '..mmaammmmmm....', '.mm.aa.....mm...', '.ffff.....ffff..', 'ff..ff...ff..ff.', 'f.mm.f...f.mm.f.', 'ff..ff...ff..ff.', '.ffff.....ffff..', '................', '................'];
   const JET = ['................', '.......mm.......', '......mmmm......', '......maam......', '......maam......', '.....mmmmmm.....', '...mmmmmmmmmm...', '.mmmmmmmmmmmmmm.', 'mmmmmmmmmmmmmmmm', '.....mmmmmm.....', '......mmmm......', '.....tmmmmt.....', '....tt.mm.tt....', '......ffff......', '.......ff.......', '................'];
+  // The heroes' things: a green gauntlet, three claws (purple-silver, steel), a red-and-gold glowing gauntlet, web
+  // shooters, a Pym disc, a fiery chain, a golden trident.
+  const GLOVE = ART.VANILLA_SHAPES.glove;
+  const CLAWS = ['................', '..m...m...m.....', '..m...m...m.....', '..m...m...m.....', '..mm..mm..mm....', '...m...m...m....', '...m...m...m....', '...mm..mm..mm...', '....aaaaaaaaa...', '....attttttta...', '....attttttta...', '....aaaaaaaaa...', '......tttt......', '......tttt......', '................', '................'];
+  const SHOOTER = ['................', '................', '.....aaaaaa.....', '....attttttaa...', '...atmmmmmmtta..', '...atmaaaamtta..', '...atmaMMamtta..', '...atmaaaamtta..', '...atmmmmmmtta..', '....attttttaa...', '.....aaaaaa.....', '................', '..t..t..t..t....', '.t..t..t..t.....', '................', '................'];
+  const DISC = ['................', '.....tttttt.....', '...ttmmmmmmtt...', '..tmmmmmmmmmmt..', '..tmmaaaaaammt..', '.tmmaaMMMMaammt.', '.tmmaMMMMMMammt.', '.tmmaMMMMMMammt.', '.tmmaaMMMMaammt.', '..tmmaaaaaammt..', '..tmmmmmmmmmmt..', '...ttmmmmmmtt...', '.....tttttt.....', '................', '................', '................'];
+  const TRIDENT = ['..m...m...m.....', '..m...m...m.....', '..mm..m..mm.....', '...mmmmmmm......', '......t.........', '.....t..........', '....t...........', '...t............', '..t.............', '.a..............', 'a...............', '................', '................', '................', '................', '................'];
+  const icons = {
+    doom: ART.icon(GLOVE, { g: ART.HERO.doom.steel, s: ART.HERO.doom.gold, m: ART.HERO.doom.gold, r: ART.HERO.doom.gold, p: ART.HERO.doom.gold, t: ART.HERO.doom.gold, o: ART.HERO.doom.gold, h: ART.HERO.doom.cloth }),
+    vibranium: ART.icon(CLAWS, { m: ART.ramp({ h: 270, s: 0.25, l: 0.78, spread: 0.4 }), a: ART.HERO.vibranium.suit, t: ART.HERO.vibranium.glow }),
+    adamantium: ART.icon(CLAWS, { m: ART.ramp({ h: 212, s: 0.1, l: 0.8, spread: 0.4 }), a: ART.HERO.adamantium.yellow, t: ART.HERO.adamantium.blue }),
+    hyperforged: ART.icon(GLOVE, { g: ART.HERO.hyperforged.red, s: ART.HERO.hyperforged.gold, m: ART.HERO.hyperforged.glow, r: ART.HERO.hyperforged.gold, p: ART.HERO.hyperforged.gold, t: ART.HERO.hyperforged.gold, o: ART.HERO.hyperforged.glow, h: ART.HERO.hyperforged.gold }),
+    spider: ART.icon(SHOOTER, { m: ART.ramp({ h: 212, s: 0.1, l: 0.72 }), a: ART.HERO.spider.red, t: ART.HERO.spider.blue }),
+    pym: ART.icon(DISC, { m: ART.HERO.pym.red, a: ART.HERO.pym.dark, t: ART.HERO.pym.silver }),
+    hellfire: ART.icon(ART.SHAPES.chain, { m: ART.HERO.hellfire.chain ?? ART.HERO.hellfire.dark, a: ART.HERO.hellfire.fire, t: ART.HERO.hellfire.fire, h: ART.HANDLES.wood }),
+    atlantean: ART.icon(TRIDENT, { m: ART.HERO.atlantean.gold, t: ART.HERO.atlantean.gold, a: ART.HERO.atlantean.orange }),
+  };
+  for (const [hero, [full]] of Object.entries(D2.POWER_ITEMS)) saveItem(full, icons[hero]);
   saveItem(D2.HELLCYCLE, ART.icon(BIKE, { m: ART.ramp({ h: 220, s: 0.1, l: 0.2, spread: 0.6 }), a: ART.ramp({ h: 212, s: 0.08, l: 0.75 }), t: ART.ramp({ h: 212, s: 0.08, l: 0.7 }), f: ART.ramp({ h: 25, s: 0.98, l: 0.55, spread: 0.8 }) }));
   saveItem(D2.QUINJET, ART.icon(JET, { m: ART.ramp({ h: 222, s: 0.35, l: 0.32 }), a: ART.ramp({ h: 195, s: 0.5, l: 0.65, spread: 0.4 }), t: ART.ramp({ h: 222, s: 0.35, l: 0.4 }), f: ART.ramp({ h: 200, s: 0.95, l: 0.62, spread: 0.4 }) }));
+}
+// (3.6.0: each hero's thing in hand: their controls.)
+{
+  const extra = { doom: ['latverian_ingot', 'minecraft:emerald', 6], vibranium: ['vibranium_ingot', 'minecraft:flint', 9], adamantium: ['adamantium_ingot', 'minecraft:iron_ingot', 10], hyperforged: ['hyperforged_ingot', 'minecraft:redstone_block', 6], spider: ['spider_silk', 'minecraft:iron_ingot', 4], pym: ['pym_particles', 'minecraft:redstone', 4], hellfire: ['hellfire_chain', 'minecraft:blaze_rod', 8], atlantean: ['atlantean_scale', 'minecraft:prismarine_shard', 10] };
+  for (const [hero, [full, name]] of Object.entries(D2.POWER_ITEMS)) {
+    const [mat, plus, dmg] = extra[hero];
+    item(full, name, { 'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:rarity': 'epic', 'minecraft:damage': { value: dmg }, 'minecraft:glint': true }, 'equipment');
+    shapeless(short(full), [id(mat), id(mat), id(mat), plus], full);
+  }
 }
 shaped('hellcycle', ['CNC', 'MBM'], { C: id('hellfire_chain'), N: 'minecraft:netherite_ingot', M: 'minecraft:magma', B: 'minecraft:blaze_rod' }, D2.HELLCYCLE);
 shaped('quinjet', ['GHG', 'HEH', 'I I'], { G: 'minecraft:glass', H: id('hyperforged_ingot'), E: 'minecraft:elytra', I: 'minecraft:iron_block' }, D2.QUINJET);

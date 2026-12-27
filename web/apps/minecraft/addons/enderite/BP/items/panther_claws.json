@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:panther_claws",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_panther_claws",
+      "minecraft:display_name": {
+        "value": "Panther Claws"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:rarity": "epic",
+      "minecraft:damage": {
+        "value": 9
+      },
+      "minecraft:glint": true
+    }
+  }
+}

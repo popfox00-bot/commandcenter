@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderite:trident_of_neptune",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "enderite_trident_of_neptune",
+      "minecraft:display_name": {
+        "value": "Trident of Neptune"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:rarity": "epic",
+      "minecraft:damage": {
+        "value": 10
+      },
+      "minecraft:glint": true
+    }
+  }
+}

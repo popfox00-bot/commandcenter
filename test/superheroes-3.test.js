@@ -77,7 +77,7 @@ test('a lair\'s core: nobody near, nothing; a player within 20 blocks wakes the 
   const goons = world.players.filter((e) => e.typeId === GOON); assert.equal(goons.length, 7, 'a town\'s worth'); assert.ok(goons.every((g) => g.nameTag === 'Doombot'));
   assert.equal(dim.typeAt(10, 64, 10), lairBlock('doom', 'lamp'), 'once only'); assert.match(far.bar.at(-1), /Doctor Doom awakens/);
   world.afterEvents.entityDie.fire({ deadEntity: boss });
-  assert.deepEqual(dim.items.map((i) => i.item.typeId).sort(), [...ARMOR.map((p) => gear('doom', p)), 'enderite:doom_cape'].sort());
+  assert.deepEqual(dim.items.map((i) => i.item.typeId).sort(), [...ARMOR.map((p) => gear('doom', p)), 'enderite:doom_cape', 'enderite:doom_gauntlet'].sort());
   dim.items.length = 0; L3.dropSuit(dim, { x: 0, y: 64, z: 0 }, 'captain');
   const leather = dim.items.filter((i) => i.item.typeId.startsWith('minecraft:leather_')); assert.equal(leather.length, 4); assert.ok(leather.every((i) => i.item.color && i.item.color.red !== undefined));
   assert.ok(dim.items.some((i) => i.item.typeId === 'enderite:captain_shield'));

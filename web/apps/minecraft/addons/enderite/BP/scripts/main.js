@@ -18,6 +18,7 @@ import { suitLevel, levelPowers, levelScale, forgeCost, forgePairs } from './log
 import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet and Lair Maps)
 import './vehicles.js'; // (3.4.0: the Hellcycle and the Quinjet)
 import { bifrostMenu } from './asgard.js'; // (3.5.0: the Bifrost and Asgard)
+import './powers.js'; // (3.6.0: every hero's Use / Attack / Sneak controls)
 import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
 import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
@@ -451,39 +452,7 @@ function beam(p, { range, damage, particle, sound, fire = 0, knock = 0.6 }) {
   }
   return target;
 }
-world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack }) => {
-  if (heldItemStack) return; // (an empty hand)
-  const st = state.get(p.id); const now = system.currentTick;
-  if ((cooldown.get(p.id) ?? 0) > now) return;
-  if (st?.hero === 'hyperforged' && (p.isSneaking || flying.get(p.id)?.since)) {
-    cooldown.set(p.id, now + 12); beam(p, { range: 24, damage: 9, particle: 'minecraft:electric_spark_particle', sound: 'beacon.power' });
-  } else if (st?.hero === 'doom' && p.isSneaking) {
-    cooldown.set(p.id, now + 20); beam(p, { range: 20, damage: 8, fire: 3, particle: 'minecraft:villager_happy', sound: 'mob.evocation_illager.cast_spell' });
-  } else if (st?.hero === 'spider') {
-    cooldown.set(p.id, now + 10);
-    if (p.isSneaking) { const t = beam(p, { range: 20, damage: 1, particle: 'minecraft:snowflake_particle', sound: 'mob.spider.say', knock: 0 }); if (t) web(t); }
-    else swing(p);
-  } else if (st?.hero === 'hulk' && p.isSneaking && p.isOnGround) {
-    cooldown.set(p.id, now + 40); smash(p);
-  } else if (st?.hero === 'pym' && p.isSneaking) {
-    cooldown.set(p.id, now + 10); setSize(p, st, nextSize(st.size));
-  } else if (st?.hero === 'hellfire') {
-    cooldown.set(p.id, now + 14);
-    if (p.isSneaking) { const t = beam(p, { range: 16, damage: 6, particle: 'minecraft:soul_particle', sound: 'mob.wither.ambient', knock: 1.2 }); if (t) { try { t.addEffect('weakness', 200, { amplifier: 1 }); t.addEffect('slowness', 200, { amplifier: 1 }); } catch { /* gone */ } } }
-    else { const t = beam(p, { range: 10, damage: 7, fire: 4, particle: 'minecraft:basic_flame_particle', sound: 'random.anvil_land', knock: -1.2 }); if (t) say(p, '§6Chain lash'); }
-  } else if (st?.hero === 'loki' && p.isSneaking) {
-    cooldown.set(p.id, now + 200); vanish(p);
-  } else if (st?.hero === 'hydra' && p.isSneaking) {
-    cooldown.set(p.id, now + 20); beam(p, { range: 22, damage: 8, particle: 'minecraft:blue_flame_particle', sound: 'beacon.power', knock: 1 });
-  } else if (st?.hero === 'ultron') {
-    if (p.isSneaking) { cooldown.set(p.id, now + 30); try { p.applyKnockback({ x: 0, z: 0 }, 1.2); p.addEffect('slow_falling', 80, { showParticles: false }); } catch { /* left */ } }
-    else { cooldown.set(p.id, now + 12); beam(p, { range: 24, damage: 8, particle: 'minecraft:redstone_ore_dust_particle', sound: 'beacon.power' }); }
-  } else if (st?.hero === 'symbiote' && p.isSneaking) {
-    cooldown.set(p.id, now + 16); const t = beam(p, { range: 14, damage: 4, particle: 'minecraft:sculk_soul_particle', sound: 'mob.warden.attack', knock: -1.6 }); if (t) { try { t.addEffect('slowness', 60, { amplifier: 2 }); } catch { /* gone */ } }
-  } else if (st?.hero === 'atlantean' && p.isSneaking && p.isInWater) {
-    cooldown.set(p.id, now + 600); callTheSea(p);
-  }
-});
+// (3.6.0: the empty-handed powers that were here are now each hero's controls, in powers.js.)
 // Thor: Mjölnir swung while sneaking calls lightning down where you look.
 world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack }) => {
   if (heldItemStack?.typeId !== MJOLNIR || !p.isSneaking) return;
@@ -744,3 +713,6 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack: it }) => {
     itemCd.set(key, now + 200);
   }
 });
+
+// ---------- 3.6.0: what powers.js uses (each hero's Use / Attack / Sneak controls) ----------
+export const heroKit = { refresh: (p) => refresh(p), beam: (p, o) => beam(p, o), swing: (p) => swing(p), web: (t) => web(t), smash: (p) => smash(p), sizeTo: (p, size) => setSize(p, refresh(p), size), nextSize, callTheSea: (p) => callTheSea(p), vanish: (p) => vanish(p), itemLevel: (it) => itemLevel(it) };

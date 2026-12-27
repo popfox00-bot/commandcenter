@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.04', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.6.0: every hero and villain has their own controls: Use, Attack, Sneak + Use (a menu of more powers) and Sneak + Attack, with eight new hero things to hold (Doom\'s Gauntlet, Panther Claws, Adamantium Claws, the Repulsor Gauntlet, Web Shooters, the Pym Regulator, the Penance Chain, the Trident of Neptune).' },
   { v: '5.03', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: "One pack from several" now works with every pack ticked (two packs had files of the same name). Superheroes 3.5.1 and Tycoon 1.3.1 fix lair and house blocks showing as unknown "?" blocks (so lair bosses can wake), invisible structure-void blocks, suit effects that kept flashing (and night vision flickering), hovering that always sank, and Spider-Man stuck below the top of a wall.' },
   { v: '5.02', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.5.0: the Bifrost (a level-5 Mjölnir takes you anywhere on the map, to your places, or to Asgard), Asgard itself (a floating island of gold and quartz with Odin\'s hall and traders), and Loki\'s level-5 Scepter stepping to any spot in sight.' },
   { v: '5.01', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.4.0: vehicles. Ghost Rider\'s Hellcycle (fast, leaves a trail of fire) and the Quinjet (flies where you look, four seats).' },

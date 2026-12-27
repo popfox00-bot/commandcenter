@@ -1,0 +1,34 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderite:adamantium_claws"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderite:adamantium_ingot"
+      },
+      {
+        "item": "enderite:adamantium_ingot"
+      },
+      {
+        "item": "enderite:adamantium_ingot"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "enderite:adamantium_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:adamantium_claws",
+      "count": 1
+    }
+  }
+}

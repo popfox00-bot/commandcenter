@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { POWER_ITEMS } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 import { ARMOR, ARMOR_ONLY, HEROES, CAP_SHIELD, HYPERFORGED_BLOCK, ORES, gear, id } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 import { heroOf, captainColors, suitOf } from '../web/apps/minecraft/addons/enderite/BP/scripts/logic.js';
 
@@ -59,11 +60,11 @@ const suitUp = (p, tier) => { for (const piece of ARMOR) p.gear[SLOTS[piece]] = 
 const mob = (dim, at) => { const m = new Player(dim, at); m.typeId = 'minecraft:zombie'; return m; };
 const hurt = (p, cause, damage = 10, by) => { const ev = { hurtEntity: p, damageSource: { cause, damagingEntity: by }, damage, cancel: false }; world.beforeEvents.entityHurt.fire(ev); return ev; };
 
-test('Iron Man: suiting up says so; he flies (double-tapped jump) and fires a repulsor with an empty hand: the first creature in line takes it', () => {
+test('Iron Man: suiting up says so; he flies (double-tapped jump) and fires a repulsor (the Repulsor Gauntlet\'s Use): the first creature in line takes it', () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); suitUp(p, 'hyperforged');
   assert.match(p.bar.at(-1), /Iron Man/); assert.ok(p.getEffect('night_vision'));
   const near = mob(dim, { x: 0, y: 64, z: -6 }); const far = mob(dim, { x: 0, y: 64, z: -12 });
-  p.isSneaking = true; world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: undefined });
+  p.hand = new ItemStack(POWER_ITEMS.hyperforged[0]); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
   assert.equal(near.damage, 9); assert.equal(far.damage, undefined, 'the beam stops at the first');
   assert.ok(dim.particles.length > 4, 'the beam traced');
   p.isSneaking = false;
@@ -72,12 +73,12 @@ test('Iron Man: suiting up says so; he flies (double-tapped jump) and fires a re
   assert.match(p.bar.at(-1), /Flying/);
 });
 
-test('Doctor Doom: a Doom Bolt (sneak, swing an empty hand) burns; Black Panther: invincible, stores what he shrugs off and releases it on a strike', () => {
+test('Doctor Doom: a Doom Bolt (Doom\'s Gauntlet\'s Use) burns; Black Panther: invincible, stores what he shrugs off and releases it on a strike', () => {
   const dim = fresh(); const doom = new Player(dim, { x: 0, y: 64, z: 0 }); suitUp(doom, 'doom');
   assert.ok(doom.getEffect('resistance') && doom.getEffect('fire_resistance'));
-  const target = mob(dim, { x: 0, y: 64, z: -5 }); doom.isSneaking = true;
-  world.afterEvents.playerSwingStart.fire({ player: doom, heldItemStack: undefined });
-  assert.equal(target.damage, 8); assert.equal(target.fire, 3);
+  const target = mob(dim, { x: 0, y: 64, z: -5 }); doom.hand = new ItemStack(POWER_ITEMS.doom[0]);
+  world.afterEvents.itemUse.fire({ source: doom, itemStack: doom.hand });
+  assert.equal(target.damage, 9); assert.equal(target.fire, 3);
   const dim2 = fresh(); const tch = new Player(dim2, { x: 0, y: 64, z: 0 }); suitUp(tch, 'vibranium');
   assert.equal(tch.getEffect('speed').amplifier, 1); assert.equal(tch.getEffect('strength').amplifier, 1);
   assert.equal(hurt(tch, 'entityAttack', 10).cancel, true); hurt(tch, 'entityAttack', 10);

@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "601dba375733",
+  "version": "00c87cb68738",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -3046,9 +3046,9 @@ const PRECACHE = {
     "apps/minecraft/addons/vanilla-plus/RP/textures/ui/cc_tile_pressed.png": "b302e154eaa6",
     "apps/minecraft/addons/vanilla-plus/RP/ui/server_form.json": "1c3c1d8a0eb7",
     "apps/minecraft/addons/vanilla-plus/files.json": "f843daede494",
-    "apps/minecraft/addons.js": "ba83b0572838",
+    "apps/minecraft/addons.js": "d5fb486789e2",
     "apps/minecraft/behavior-core.js": "bc8c0f270c48",
-    "apps/minecraft/behavior.css": "1f89996a7351",
+    "apps/minecraft/behavior.css": "8276096ed790",
     "apps/minecraft/behavior.js": "0d19de15370f",
     "apps/minecraft/commands-core.js": "6fab0b8f1cf7",
     "apps/minecraft/commands.css": "5907f77f7f57",
@@ -3552,8 +3552,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "093e49338e5e",
-    "version.js": "64419ae13dc0"
+    "version-now.js": "e2674c787a31",
+    "version.js": "fdbb82ec35c9"
   },
   "lazy": {
     "version": "a3513d30d414",

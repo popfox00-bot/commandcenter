@@ -337,7 +337,7 @@ export function mixCard(list) {
   return el('section', { class: 'card bp-addon bp-mix', 'aria-label': 'One pack from several' },
     el('h3', { text: 'One pack from several' }),
     el('p', { class: 'small', text: 'Tick the packs you want and download them together as a single behavior pack (and its resource pack), so a world needs just one to have them all. It\'s made from your choice when you download it; the same choice again updates it.' }),
-    el('div', { class: 'bp-mix-list' }, ...list.map((a, i) => el('label', { class: 'row small' }, boxes[i], el('span', { text: ` ${a.title}` })))),
+    el('div', { class: 'bp-mix-list' }, ...list.map((a, i) => el('label', { class: 'row small' }, boxes[i], el('span', { text: a.title })))),
     el('div', { class: 'row' }, btn), status);
 }
 

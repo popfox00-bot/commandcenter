@@ -171,3 +171,16 @@ test('3.6.0: lairs found in the world are placed by the script as you explore: a
   world.structureManager.placed.length = 0; world.props.clear(); world.setDynamicProperty('enderite:lair_salt', 0); dim.setBlock(X + 7, 64, 15, 'minecraft:oak_planks');
   L3.exploreFor(new Player(dim, { x: X - 5 * 16, y: 64, z: 8 })); assert.equal(world.structureManager.placed.length, 0, 'not on a build');
 });
+
+test('3.8.0: /lair lists the known lairs nearest first; /lair doom gives the nearest Doom lair, or marks a new one 600 to 1,200 blocks off (built as you come near); by scriptevent too', () => {
+  world.players.length = 0; world.props.clear(); const dim = new Dimension('minecraft:overworld', 'minecraft:air'); world.dims.set(dim.id, dim);
+  const p = new Player(dim, { x: 0, y: 64, z: 0 });
+  assert.equal(L3.lairCommand(p, null), null); assert.match(p.bar.at(-1), /No lairs known/);
+  const t = L3.lairCommand(p, 'doom'); assert.equal(t.how, 'new'); const d = Math.hypot(t.x, t.z); assert.ok(d >= 600 && d <= 1200, `${d}`);
+  assert.match(p.messages.at(-1), /Castle Doom \(Doctor Doom\): \d+ blocks/);
+  assert.deepEqual(L3.lairCommand(p, 'doom'), { ...t, how: 'mapped' }, 'the same one again, not another');
+  world.setDynamicProperty('enderite:natural_lairs', JSON.stringify([{ hero: 'uru', x: 100, z: 0 }]));
+  const list = L3.lairCommand(p, null); assert.equal(list[0].hero, 'uru', 'nearest first'); assert.match(p.messages.at(-1), /Asgardian Hall \(Thor\): §f100 blocks east/);
+  system.afterEvents.scriptEventReceive.fire({ id: 'enderite:lair', message: 'thor', sourceEntity: p }); assert.match(p.messages.at(-1), /Asgardian Hall.*100 blocks east/);
+  assert.equal(Object.keys(L3.LAIR_NAMES).length, LAIRS.length); assert.ok(Object.values(L3.LAIR_NAMES).every((h) => LAIRS.some((L) => L.hero === h)));
+});

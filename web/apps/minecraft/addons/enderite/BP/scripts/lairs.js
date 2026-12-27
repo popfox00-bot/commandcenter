@@ -2,7 +2,7 @@
 // powers; a beaten boss's whole suit; Thanos's Infinity Gauntlet (its six stones socketed: 30 seconds of Creative once a
 // Minecraft day, teleporting where you look, rewinding 10 seconds); Lair Maps, sold by Cartographers (sneak and use
 // one), which lead to a hero's lair built for you far off.
-import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture } from '@minecraft/server';
+import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, LAIRS, BOSS, GOON, GAUNTLET, LAIR_MAP, STONES, stoneId, lairBlock, suitDrop, LAIR_RARITY } from './data.js';
 import { rewindTo, lairFor, NATURAL } from './logic.js';
@@ -19,7 +19,7 @@ const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const ccPlace = (place) => { try { system.sendScriptEvent('cc:place', JSON.stringify({ source: 'Superheroes', ...place })); } catch { /* none */ } };
 const found = () => { try { return JSON.parse(world.getDynamicProperty(K('lairs_found')) ?? '[]'); } catch { return []; } };
 function noteLair(hero, dim, at) {
-  const L = lairOf(hero); const place = { id: `lair:${dim.id}:${at.x},${at.y},${at.z}`, type: 'lair', name: `${L.name} (${L.boss})`, x: at.x, y: at.y, z: at.z, dim: dim.id };
+  const L = lairOf(hero); const place = { hero, id: `lair:${dim.id}:${at.x},${at.y},${at.z}`, type: 'lair', name: `${L.name} (${L.boss})`, x: at.x, y: at.y, z: at.z, dim: dim.id };
   const all = found().filter((p) => p.id !== place.id); all.push(place); try { world.setDynamicProperty(K('lairs_found'), JSON.stringify(all.slice(-200))); } catch { /* full */ }
   ccPlace(place);
 }
@@ -307,3 +307,49 @@ export function exploreFor(p) {
   return placed;
 }
 system.runInterval(() => { for (const p of world.getAllPlayers()) exploreFor(p); }, 40);
+
+// ---------- /lair: where the lairs are (the game's /locate can't find an add-on's structures without an experiment) ----------
+/** Names to type for each lair (/lair doom, /lair ironman…). */
+export const LAIR_NAMES = { doom: 'doom', panther: 'vibranium', wolverine: 'adamantium', ironman: 'hyperforged', cap: 'captain', thor: 'uru', spiderman: 'spider', antman: 'pym', strange: 'mystic', ghostrider: 'hellfire', aquaman: 'atlantean', hulk: 'hulk', thanos: 'titan', loki: 'loki', redskull: 'hydra', ultron: 'ultron', venom: 'symbiote' };
+const compassDir = (dx, dz) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(((Math.atan2(dx, -dz) * 180) / Math.PI) / 45) % 8) + 8) % 8];
+/** Every lair the world knows of: found (woken), placed as explored, and mapped (not built yet). */
+export function knownLairs() {
+  const out = [];
+  for (const l of found()) { const hero = l.hero ?? LAIRS.find((L) => l.name?.startsWith(L.name))?.hero; out.push({ hero, x: l.x, z: l.z, how: 'found' }); }
+  for (const l of natural()) out.push({ hero: l.hero, x: l.x, z: l.z, how: 'out there' });
+  for (const l of pending()) out.push({ hero: l.hero, x: l.x, z: l.z, how: 'mapped' });
+  return out.filter((l) => l.hero);
+}
+/** The answer to /lair (hero: a lair's hero id, or none for every known lair). */
+export function lairCommand(p, hero) {
+  const here = p.location; const near = (l) => Math.hypot(l.x - here.x, l.z - here.z);
+  if (!hero) {
+    const list = knownLairs().sort((a, b) => near(a) - near(b)).slice(0, 8);
+    if (!list.length) { say(p, '§7No lairs known yet: type /lair and a hero (e.g. /lair doom) to find one'); return null; }
+    try { p.sendMessage(['§d[Lairs] nearest first:', ...list.map((l) => `§7${lairOf(l.hero).name} (${lairOf(l.hero).boss}): §f${Math.round(near(l))} blocks ${compassDir(l.x - here.x, l.z - here.z)}, ${l.x}, ${l.z} §8(${l.how})`)].join('\n')); } catch { /* gone */ }
+    return list;
+  }
+  const L = lairOf(hero); if (!L) return null;
+  let t = knownLairs().filter((l) => l.hero === hero).sort((a, b) => near(a) - near(b))[0];
+  if (!t) { // (None known: one marked out there for you, built as you come near, as a Lair Map's is.)
+    const at = mapTarget(here); const pend = pending(); pend.push({ hero, x: at.x, z: at.z }); setPending(pend); t = { hero, x: at.x, z: at.z, how: 'new' };
+    ccPlace({ id: `lairmap:${hero}:${at.x},${at.z}`, type: 'lair_map', name: `${L.name} (map)`, x: at.x, y: 64, z: at.z, dim: 'minecraft:overworld' });
+  }
+  const d = Math.round(near(t)); const msg = `§d${L.name} (${L.boss}): ${d} blocks ${compassDir(t.x - here.x, t.z - here.z)}, at ${t.x}, ${t.z}${t.how === 'new' ? ' §7(a new one: it\'s built as you come near)' : ''}`;
+  say(p, msg); try { p.sendMessage(msg); } catch { /* gone */ }
+  try { p.locatorBar.addWaypoint(new LocationWaypoint({ dimension: world.getDimension('minecraft:overworld'), x: t.x + 0.5, y: 80, z: t.z + 0.5 }, { textureBoundsList: [{ lowerBound: 0, texture: WaypointTexture.SmallStar }] }, { red: 0.8, green: 0.3, blue: 1 })); } catch { /* locator bar off */ }
+  return t;
+}
+system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
+  try {
+    r.registerEnum('enderite:lair_hero', Object.keys(LAIR_NAMES));
+    r.registerCommand({ name: 'enderite:lair', cheatsRequired: false, description: 'Where the hero lairs are: /lair for those known, /lair doom (ironman, thor…) for the nearest of one', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'enderite:lair_hero', type: CustomCommandParamType.Enum }] }, (origin, name) => {
+      const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure };
+      system.run(() => lairCommand(p, name ? LAIR_NAMES[name] : null)); return { status: CustomCommandStatus.Success };
+    });
+  } catch { /* registered */ }
+});
+// (By a vanilla command too: /scriptevent enderite:lair doom.)
+system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
+  if (id !== 'enderite:lair' || p?.typeId !== 'minecraft:player') return; const k = String(message ?? '').trim().toLowerCase(); lairCommand(p, k ? LAIR_NAMES[k] ?? null : null);
+});

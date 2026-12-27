@@ -189,3 +189,28 @@ export function rewindTo(history, now, ticks = 100) {
   for (const h of history) if (h.tick <= now - ticks && (!best || h.tick > best.tick)) best = h;
   return best ?? history[0] ?? null;
 }
+
+// ---------- 3.2.0: hero levels ----------
+/** A suit's level: its lowest piece's (a full suit at one level unlocks that level; one piece lower holds it back). */
+export const suitLevel = (levels) => (levels.length ? Math.min(...levels.map((l) => l || 1)) : 1);
+/**
+ * A suit's lasting powers at a level: its own, stronger every two levels (Resistance kept below immunity), with
+ * Regeneration from level 2, extra hearts from level 4 and Absorption at level 5.
+ */
+export function levelPowers(base, level = 1) {
+  const up = Math.floor((level - 1) / 2); const cap = { resistance: 2, health_boost: 4 };
+  const out = base.map(([e, a]) => [e, ['night_vision', 'fire_resistance', 'water_breathing', 'slow_falling', 'conduit_power'].includes(e) ? a : Math.min(cap[e] ?? 4, a + up)]);
+  const add = (e, a) => { const i = out.findIndex(([x]) => x === e); if (i < 0) out.push([e, a]); else out[i] = [e, Math.max(out[i][1], a)]; };
+  if (level >= 2) add('regeneration', 0); if (level >= 4) add('health_boost', level - 3); if (level >= 5) add('absorption', 1);
+  return out;
+}
+/** How much harder a level hits (beams, strikes): +25% a level. */
+export const levelScale = (level = 1) => 1 + 0.25 * ((level || 1) - 1);
+/** XP levels the Hero Forge takes to make a level. */
+export const forgeCost = (to) => 3 * to;
+/** Pairs in an inventory the forge can join: [{ typeId, level, slots: [i, j] }], one per kind and level. */
+export function forgePairs(items, isLevelled, max) {
+  const groups = new Map();
+  items.forEach((it, i) => { if (!it || !isLevelled(it.typeId) || it.level >= max) return; const k = `${it.typeId}|${it.level}`; (groups.get(k) ?? groups.set(k, []).get(k)).push(i); });
+  return [...groups].filter(([, s]) => s.length >= 2).map(([k, s]) => { const [typeId, level] = k.split('|'); return { typeId, level: Number(level), slots: s.slice(0, 2) }; });
+}

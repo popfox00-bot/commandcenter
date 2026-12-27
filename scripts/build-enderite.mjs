@@ -7,15 +7,16 @@ import * as ART from './enderite-art.mjs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY, CAP_SHIELD, HYPERFORGED_BLOCK, ADAMANTIUM_BLOCK, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
+import * as D2 from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [3, 1, 3]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [3, 2, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [
+const HISTORY = [['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
   ['3.1.3', 'tells the Minimap pack (if it\'s there) its places'], ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
@@ -63,6 +64,7 @@ const BLOCKS = [
   { full: id('vibranium_block'), name: 'Block of Vibranium', seconds: 12, resist: 1200, light: 12, map: '#2a2236', sound: 'netherite' },
   { full: ADAMANTIUM_BLOCK, name: 'Block of Adamantium', seconds: 15, resist: 1200, light: 0, map: '#c9d3df', sound: 'netherite' },
   { full: HYPERFORGED_BLOCK, name: 'Block of Hyperforged Steel', seconds: 12, resist: 1200, light: 0, map: '#5a5f66', sound: 'netherite' },
+  { full: D2.HERO_FORGE, name: 'Hero Forge', seconds: 8, resist: 1200, light: 10, map: '#3a2a4a', sound: 'anvil' },
 ];
 for (const b of BLOCKS) {
   json(join(BP, 'blocks', `${short(b.full)}.json`), { format_version: '1.26.50', 'minecraft:block': {
@@ -208,6 +210,7 @@ json(join(BP, 'recipes', 'raw_vibranium_blasting.json'), { format_version: '1.20
 recipes.push('adamantium_ingot_smelting');
 json(join(BP, 'recipes', 'adamantium_ingot_smelting.json'), { format_version: '1.20.10', 'minecraft:recipe_furnace': { description: { identifier: `${NS}:adamantium_ingot_smelting` }, tags: ['furnace', 'blast_furnace'], input: id('raw_adamantium'), output: id('adamantium_ingot') } });
 // Hyperforged Steel: 5 iron ingots and 4 netherite ingots laid out as TNT is (iron where its gunpowder goes).
+shaped('hero_forge', ['EDE', 'IAI', 'OOO'], { E: id('enderite_ingot'), D: 'minecraft:diamond_block', I: 'minecraft:iron_block', A: 'minecraft:anvil', O: 'minecraft:obsidian' }, D2.HERO_FORGE);
 shaped('hyperforged_steel_block_forged', ['INI', 'NIN', 'INI'], { I: 'minecraft:iron_ingot', N: 'minecraft:netherite_ingot' }, HYPERFORGED_BLOCK);
 // Captain America's Shield: a shield's shape in Vibranium (an iron ingot at the top, as a shield's).
 shaped('captain_shield', ['VIV', 'VVV', ' V '], { V: id('vibranium_ingot'), I: 'minecraft:iron_ingot' }, CAP_SHIELD);
@@ -295,6 +298,11 @@ const flecks = (D, M, L) => { const c = canvas(); for (const [ox, oy, r] of FLEC
 { const r = ART.MATERIALS.vibranium.metal; const g = ART.MATERIALS.vibranium.accent; saveBlock(ORES.vibranium.block, flecks(r[0], r[2], g[4])); }
 { const r = ART.MATERIALS.adamantium.metal; saveBlock(ORES.adamantium.block, flecks(r[1], r[4], r[5])); }
 { const r = ART.MATERIALS.uru.metal; const g = ART.MATERIALS.uru.accent; saveBlock(ORES.uru.block, flecks(r[0], r[3], g[4])); }
+{ // The Hero Forge: dark Titan-forged stone, a gold rim, a glowing star in the middle of each face.
+  const c = ART.canvas(16); const gold = ART.ramp({ h: 44, s: 0.78, l: 0.52 }); const dark = ART.ramp({ h: 270, s: 0.2, l: 0.18, spread: 0.45 }); const glow = ART.ramp({ h: 48, s: 1, l: 0.7, spread: 0.4 });
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = Math.abs(x - 7.5); const dy = Math.abs(y - 7.5); const star = dx + dy < 3.2 || (dx < 0.6 && dy < 5.5) || (dy < 0.6 && dx < 5.5); c.set(x, y, x === 0 || y === 0 || x === 15 || y === 15 ? gold[2] : x === 1 || y === 1 || x === 14 || y === 14 ? gold[4] : star ? glow[dx + dy < 1.5 ? 5 : 4] : dark[2 + ((x * 7 + y * 3) % 5 === 0 ? 1 : 0)]); }
+  saveBlock(D2.HERO_FORGE, c);
+}
 saveBlock(ADAMANTIUM_BLOCK, ART.metalBlock('adamantium')); saveBlock(HYPERFORGED_BLOCK, ART.metalBlock('hyperforged'));
 saveBlock(ENDERITE_BLOCK, ART.metalBlock('enderite')); saveBlock(id('latverian_block'), ART.metalBlock('doom')); saveBlock(id('vibranium_block'), ART.metalBlock('vibranium'));
 // Pack icon: the Doom Pickaxe, four times the size, on a dark plate.

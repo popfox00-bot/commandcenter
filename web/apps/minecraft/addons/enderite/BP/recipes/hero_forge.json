@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderite:hero_forge"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "EDE",
+      "IAI",
+      "OOO"
+    ],
+    "key": {
+      "E": {
+        "item": "enderite:enderite_ingot"
+      },
+      "D": {
+        "item": "minecraft:diamond_block"
+      },
+      "I": {
+        "item": "minecraft:iron_block"
+      },
+      "A": {
+        "item": "minecraft:anvil"
+      },
+      "O": {
+        "item": "minecraft:obsidian"
+      }
+    },
+    "unlock": [
+      {
+        "item": "enderite:enderite_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderite:hero_forge",
+      "count": 1
+    }
+  }
+}

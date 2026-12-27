@@ -144,3 +144,10 @@ export function suitDrop(hero) {
   if (hero === 'titan') items.push(GAUNTLET);
   return { items };
 }
+
+// ---------- 3.2.0: hero levels and the Hero Forge ----------
+/** Every hero item and suit piece has a level (1 to MAX_LEVEL): two the same at the same level, forged, make one a level up. */
+export const MAX_LEVEL = 5; export const HERO_FORGE = id('hero_forge');
+/** What can be levelled: every armor tier's pieces, the heroes' own things, and leather armor (Captain America's suit). */
+export const LEVELLED_ITEMS = [MJOLNIR, CAP_SHIELD, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, DOOM_CAPE, GAUNTLET];
+export const levelled = (typeId) => !!typeId && (LEVELLED_ITEMS.includes(typeId) || ARMOR_TIERS.some((t) => ARMOR.some((piece) => gear(t.id, piece) === typeId)) || /^minecraft:leather_(helmet|chestplate|leggings|boots)$/.test(typeId));

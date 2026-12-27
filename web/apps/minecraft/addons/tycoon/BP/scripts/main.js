@@ -339,6 +339,18 @@ function buildPlot(p, c) {
   return true;
 }
 const loaded = (c) => { try { return !!world.getDimension(c.dim).getBlock({ x: c.x, y: c.y, z: c.z }); } catch { return false; } };
+/** Every chunk under the plot's island loaded (building over unloaded ground fails). */
+const plotLoaded = (c) => { const H = POCKET.half; const dim = world.getDimension(c.dim); return [[-H, -H], [H, -H], [-H, H], [H, H], [0, 0], [0, H], [0, -H], [H, 0], [-H, 0]].every(([a, b]) => { try { return !!dim.getBlock({ x: c.x + a, y: c.y, z: c.z + b }); } catch { return false; } }); };
+const pocketHouse = (s) => (s.house && Math.abs(s.house.z - POCKET.z) < POCKET.near ? s.house : null);
+/** A glass pad where you arrive, so you never fall while the island is still being built. */
+function pad(c) { const dim = world.getDimension(c.dim); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { try { const bl = dim.getBlock({ x: c.x + a, y: c.y - 1, z: c.z + 10 + b }); if (bl && (bl.isAir || bl.typeId === 'minecraft:air')) bl.setType('minecraft:glass'); } catch { /* not loaded yet */ } } }
+/** The plot built if it isn't yet and the ground under it has loaded. → built (now or before)? */
+export function ensurePlot(p) {
+  const s = stateOf(p); if (pocketHouse(s)) return true; const c = plotOf(p.name);
+  pad(c); if (!plotLoaded(c)) return false;
+  let ok = false; try { ok = buildPlot(p, c); } catch { ok = false; } if (!ok) return false;
+  const r = stateOf(p); r.house = { x: c.x, y: c.y, z: c.z, dim: c.dim }; save(p, r); tellHouse(p); showBoard(); say(p, '§aYour Tycoon plot is ready'); return true;
+}
 /** Into the pocket world (your plot built the first time, once the ground there has loaded). */
 export function enterTycoon(p) {
   if (inPocket(p)) { say(p, '§7You\'re in Tycoon: the Exit button by the door (or /tycoon) takes you back'); return false; }
@@ -346,8 +358,8 @@ export function enterTycoon(p) {
   const c = plotOf(p.name); const home = s.house && Math.abs(s.house.z - POCKET.z) < POCKET.near ? s.house : null;
   try { p.addEffect('slow_falling', 200, { showParticles: false }); p.addEffect('resistance', 200, { amplifier: 4, showParticles: false }); p.teleport({ x: c.x + 0.5, y: c.y + 2, z: c.z + 10.5 }, { dimension: world.getDimension(c.dim) }); } catch { say(p, '§cCouldn\'t reach Tycoon'); return false; }
   if (home) { say(p, '§aWelcome back to Tycoon'); board(p, stateOf(p)); showBoard(); return true; }
-  let tries = 0; const go = () => { tries++; if (loaded(c)) { if (buildPlot(p, c)) { const r = stateOf(p); r.house = { x: c.x, y: c.y, z: c.z, dim: c.dim }; save(p, r); tellHouse(p); showBoard(); } return; } if (tries < 40) system.runTimeout(go, 5); };
-  system.runTimeout(go, 5); return true;
+  // (Built once the ground there has loaded: tried now and then every second until it is; a glass pad meanwhile.)
+  system.runTimeout(() => { ensurePlot(p); }, 5); say(p, '§7Building your Tycoon plot…'); return true;
 }
 /** Back where you came from. */
 export function leaveTycoon(p) {
@@ -367,14 +379,15 @@ system.runInterval(() => {
   showBoard();
   // (Fallen off your plot: back at your door.)
   for (const p of world.getAllPlayers()) {
-    if (!inPocketArea(p) || p.location.y > POCKET.fallY) continue; const s = stateOf(p); const h = s.house && Math.abs(s.house.z - POCKET.z) < POCKET.near ? s.house : plotOf(p.name);
+    if (!inPocketArea(p)) continue; if (!pocketHouse(stateOf(p))) ensurePlot(p); // (still to build: tried again)
+    if (p.location.y > POCKET.fallY) continue; const s = stateOf(p); const h = pocketHouse(s) ?? plotOf(p.name); pad(h);
     try { p.teleport({ x: h.x + 0.5, y: h.y + 1, z: h.z + 10.5 }); p.addEffect('resistance', 60, { amplifier: 4, showParticles: false }); } catch { /* left */ }
   }
 }, 20);
 // /tycoon: in, or out again.
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {
-    r.registerCommand({ name: 'tycoon:tycoon', cheatsRequired: false, description: 'Go to your Tycoon plot (or back again)', permissionLevel: CommandPermissionLevel.Any }, (origin) => {
+    r.registerCommand({ name: 'cc:tycoon', cheatsRequired: false, description: 'Go to your Tycoon plot (or back again)', permissionLevel: CommandPermissionLevel.Any }, (origin) => {
       const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure };
       system.run(() => (inPocket(p) ? leaveTycoon(p) : enterTycoon(p))); return { status: CustomCommandStatus.Success };
     });

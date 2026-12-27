@@ -140,3 +140,13 @@ test('the shared menu style: every pack carries the same file, and one pack made
   const e = await mixPacks(dirs.map(load)); const ui = JSON.parse(new TextDecoder().decode(e.find((x) => x.name.endsWith('RP/ui/server_form.json')).bytes));
   assert.equal(ui.long_form_scrolling_content.modifications.length, 1, 'once');
 });
+
+test('every chat command in every pack shares one namespace (cc:): Minecraft refuses an add-on\'s command in a namespace other than its first, which is how /tycoon, /lair and /minimap went missing', () => {
+  const dirs = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines', 'tycoon', 'minimap']; const names = [];
+  for (const d of dirs) for (const f of read(d, 'files.json').files.filter((x) => x.startsWith('BP/scripts/') && x.endsWith('.js'))) {
+    const src = readFileSync(join(ADDONS, d, f), 'utf8');
+    for (const m of src.matchAll(/register(?:Command\(\{ name|Enum\()[:(]?\s*'([a-z_]+:[a-z_]+)'/g)) names.push(m[1]);
+  }
+  assert.ok(names.includes('cc:tycoon') && names.includes('cc:lair') && names.includes('cc:minimap') && names.includes('cc:instructions'), names.join(', '));
+  assert.deepEqual([...new Set(names.map((n) => n.split(':')[0]))], ['cc']);
+});

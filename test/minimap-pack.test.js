@@ -13,7 +13,7 @@ const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/minimap'
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 test('the pack: a font page of map glyphs, a HUD that shows the subtitle line as the map when it carries the marker (and hides it as a subtitle), stable modules, its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Minimap v1\.1\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Minimap v1\.1\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of read('files.json').files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.ok(existsSync(join(ROOT, 'RP/font/glyph_E1.png')));
   const hud = read('RP/ui/hud_screen.json'); assert.equal(hud.namespace, 'hud'); assert.match(JSON.stringify(hud.cc_minimap.bindings), /#hud_subtitle_text_string/);
@@ -70,7 +70,7 @@ test('in play: the map in the corner every second (ground colours round you, you
   const set = M.settingsMenu(p); await wait(5); forms.at(-1).answer = [false, 1, true, true, false]; await set; system.tick(20); assert.equal(p.subtitle, '', 'hidden');
   // A compass used: the menu; /minimap on brings the map back.
   world.afterEvents.itemUse.fire({ source: p, itemStack: new ItemStack('minecraft:compass') }); await wait(5); assert.equal(forms.at(-1).t, 'Minimap'); forms.at(-1).answer = null; await wait(30);
-  system.commands['minimap:minimap'].cb({ sourceEntity: p }, 'on'); system.tick(1); system.tick(20); assert.ok(p.subtitle.startsWith(M.MARK));
+  system.commands['cc:minimap'].cb({ sourceEntity: p }, 'on'); system.tick(1); system.tick(20); assert.ok(p.subtitle.startsWith(M.MARK));
   // A death: kept as a place.
   world.afterEvents.entityDie.fire({ deadEntity: p }); assert.ok(M.placesFor(p).some((v) => v.type === 'death'));
 });

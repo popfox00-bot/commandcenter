@@ -16,7 +16,7 @@ const info = read('files.json');
 
 test('the pack: stable script modules, the wand with its icon and recipe, its version in its name; alongside the other packs', () => {
   const bp = read('BP/manifest.json'); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Structures v1\.1\.2$/);
+  assert.match(bp.header.name, /^Structures v1\.2\.0$/);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.equal(read('BP/items/builders_wand.json')['minecraft:item'].components['minecraft:icon'], `${NS}_builders_wand`);
   const A = resolve(import.meta.dirname, '../web/apps/minecraft/addons');
@@ -133,10 +133,10 @@ test('blueprints: a design made into a paper (one paper used); held in the off h
   const dim = fresh(); const p = new Player(dim, { x: 5, y: 65, z: 5 }); hut(dim); await saveHut(p, dim);
   p.inv[7] = new ItemStack('minecraft:paper', 3);
   system.tick(2); // (a moment after using it on blocks)
-  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); opened(); await answer(0); await answer(0); await answer(0); // My designs → Hut → a blueprint
+  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); opened(); await answer(1); await answer(0); await answer(0); // My designs (after Placements) → Hut → a blueprint
   assert.equal(p.inv[7].amount, 2); const bp = p.bag.at(-1); assert.equal(bp.typeId, BLUEPRINT); assert.match(bp.getLore()[0], /Hut/);
   // Deleted from the list, the blueprint still builds it.
-  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); opened(); await answer(0); await answer(0); await answer(1);
+  world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand }); opened(); await answer(1); await answer(0); await answer(1);
   assert.deepEqual(JSON.parse(world.props.get(`${NS}:designs`)), []);
   p.gear.Offhand = bp; p.mode = 'Creative'; p.isSneaking = true;
   click(p, dim, { x: 40, y: 63, z: 40 }); opened(); assert.match(forms[cursor].t, /Turn "Hut"/, 'straight to the turn');
@@ -157,4 +157,44 @@ test('Survival takes blocks from chests near you too; undo puts back what was th
   const menu = forms[cursor]; const at = menu.buttons.indexOf('Undo my last build'); assert.ok(at >= 0); await answer(at);
   const back = Object.fromEntries(p.bag.map((i) => [i.typeId, i.amount])); assert.deepEqual([back['minecraft:oak_planks'], back['minecraft:chest'], back['minecraft:oak_door'], back['minecraft:redstone']], [7, 1, 1, 1]);
   assert.equal(dim.typeAt(52, 64, 50), 'minecraft:air'); assert.equal(dim.typeAt(51, 64, 51), 'minecraft:short_grass', 'what was there, back'); assert.match(p.bar.at(-1), /Undid "Hut"/);
+});
+
+// ---------- 1.2.0: placements, Litematica's way ----------
+import { placedAt, verify, ROTATIONS } from '../web/apps/minecraft/addons/structures/BP/scripts/logic.js';
+const PL = await import(pathToFileURL(join(ROOT, 'BP/scripts/placements.js')).href);
+
+test('1.2.0 rules: a placed design turned and mirrored still fills its box from the corner; the verifier counts right, missing and wrong on a layer or all', () => {
+  const size = { x: 3, y: 2, z: 2 };
+  for (const r of ROTATIONS) for (const m of ['None', 'X', 'Z']) {
+    const spots = new Set(); for (let x = 0; x < 3; x++) for (let z = 0; z < 2; z++) { const q = placedAt(x, 0, z, size, r, m); spots.add(`${q.x},${q.z}`); const w = r === 'Rotate90' || r === 'Rotate270' ? 2 : 3; assert.ok(q.x >= 0 && q.x < w && q.z >= 0 && q.z < 5 - w, `${r} ${m}`); }
+    assert.equal(spots.size, 6, `${r} ${m}: every block its own spot`);
+  }
+  const want = (x, y, z) => (y === 0 ? 'minecraft:stone' : x === 1 ? 'minecraft:glass' : null);
+  const world0 = new Map([['0,0,0', 'minecraft:stone'], ['1,0,0', 'minecraft:dirt']]);
+  const v = verify(size, { x: 0, y: 0, z: 0 }, 'None', 'None', want, (x, y, z) => world0.get(`${x},${y},${z}`));
+  assert.deepEqual([v.total, v.right, v.missing.length, v.wrong.length], [8, 1, 6, 1]); assert.equal(v.wrong[0].was, 'minecraft:dirt');
+  assert.equal(verify(size, { x: 0, y: 0, z: 0 }, 'None', 'None', want, () => undefined, 1).total, 2, 'one layer');
+});
+
+test('1.2.0 in play: a design placed as a ghost (green sparks on the blocks to place), moved and turned; the material list against your inventory; the verifier; building a layer from your inventory; the lowest unfinished layer followed', async () => {
+  const dim = fresh(); world.dims.set(dim.id, dim); const p = new Player(dim, { x: 0, y: 64, z: 0 });
+  // (A design: a 3 × 2 × 2 box, stone below, glass above.)
+  const st = world.structureManager.createEmpty('structs:d_test', { x: 3, y: 2, z: 2 });
+  for (let x = 0; x < 3; x++) for (let z = 0; z < 2; z++) { st.setBlockPermutation({ x, y: 0, z }, mc.BlockPermutation.resolve('minecraft:stone')); st.setBlockPermutation({ x, y: 1, z }, mc.BlockPermutation.resolve('minecraft:glass')); }
+  const pl = PL.place(p, { id: 'structs:d_test', name: 'Test box', size: { x: 3, y: 2, z: 2 } });
+  assert.deepEqual(pl.origin, { x: 0, y: 64, z: 0 }); assert.equal(PL.layerOf(pl), 0, 'the bottom layer first');
+  system.tick(10); assert.ok(dim.particles.filter((q) => q.id === 'minecraft:villager_happy').length >= 6, 'green sparks where blocks go');
+  // A wrong block: flagged; the material list counts it; you carry 4 stone, short of 2 (and the glass).
+  dim.setBlock(1, 64, 1, 'minecraft:dirt'); const c = PL.check(pl); assert.deepEqual([c.right, c.missing.length, c.wrong.length], [0, 11, 1]);
+  p.inv[0] = new ItemStack('minecraft:stone', 4); const m = PL.materialsOf(p, pl); assert.equal(m.need['minecraft:stone'], 6); assert.equal(m.short['minecraft:stone'], 2); assert.equal(m.short['minecraft:glass'], 6);
+  // Building the bottom layer from the inventory: 4 placed (the dirt left: break it first), stone used up.
+  assert.equal(PL.buildLayer(p, pl.id), 4); assert.equal(p.inv[0], undefined); assert.equal(dim.typeAt(0, 64, 0), 'minecraft:stone'); assert.equal(dim.typeAt(1, 64, 1), 'minecraft:dirt');
+  assert.match(p.bar.at(-1), /4 placed, .*1 short.*1 wrong/);
+  dim.setBlock(1, 64, 1, 'minecraft:stone'); p.inv[0] = new ItemStack('minecraft:stone', 1); PL.buildLayer(p, pl.id);
+  assert.equal(PL.layerOf(PL.placements()[0]), 1, 'the bottom done: the ghost moves up a layer');
+  // Moved and turned (through the menu): the design's corner moves with it.
+  PL.placementMenu(p, pl.id); await wait(5); let f = forms.at(-1); assert.match(f.b, /6 right/); f.answer = 1; await wait(10); // (a quarter turn)
+  assert.equal(PL.placements()[0].rotation, 'Rotate90'); forms.at(-1).answer = null; await wait(10);
+  PL.placementMenu(p, pl.id); await wait(5); forms.at(-1).answer = 0; await wait(10); f = forms.at(-1); assert.equal(f.t, 'Move the placement'); f.answer = 0; await wait(10);
+  assert.deepEqual(PL.placements()[0].origin, { x: 1, y: 64, z: 0 }); forms.at(-1).answer = null; await wait(10);
 });

@@ -11,8 +11,8 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 1, 2]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.1.2', 'a guide book on first getting one of its items, and /instructions'], ['1.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
+const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.2.0', 'placements, Litematica\'s way: a design laid out as a ghost (green sparks where blocks go, red flames where they\'re wrong), one layer at a time; move, turn and mirror it; the material list; the verifier; build a layer from your inventory'], ['1.1.2', 'a guide book on first getting one of its items, and /instructions'], ['1.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)

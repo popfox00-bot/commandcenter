@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.12', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: /tycoon, /lair and /minimap now work (Minecraft had been refusing them for using a different namespace from /instructions; all four are now cc:). Tycoon builds your plot once the ground has loaded, with a glass pad to stand on meanwhile, so you no longer fall and get lifted back.' },
   { v: '5.11', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: every pack\'s menus redesigned (superpowers, the Hero Forge, Odin\'s and the traders\' trades, the Lair Map shop, Tycoon\'s station and shop, the computer, the Minimap, Structures, waystones…): tiles and cards with icons on clean rounded panels instead of a plain list.' },
   { v: '5.10', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 4.0.0: everything renamed from enderite: to superhero: (items, blocks, creatures, /superhero:lair). Superheroes items and blocks from older versions are gone from existing worlds.' },
   { v: '5.09', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 3.8.0: /lair shows where the hero lairs are (or /lair doom, /lair ironman… for the nearest of one, a new one marked if none is known yet).' },

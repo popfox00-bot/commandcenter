@@ -343,8 +343,8 @@ export function lairCommand(p, hero) {
 }
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {
-    r.registerEnum('superhero:lair_hero', Object.keys(LAIR_NAMES));
-    r.registerCommand({ name: 'superhero:lair', cheatsRequired: false, description: 'Where the hero lairs are: /lair for those known, /lair doom (ironman, thor…) for the nearest of one', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'superhero:lair_hero', type: CustomCommandParamType.Enum }] }, (origin, name) => {
+    r.registerEnum('cc:lair_hero', Object.keys(LAIR_NAMES));
+    r.registerCommand({ name: 'cc:lair', cheatsRequired: false, description: 'Where the hero lairs are: /lair for those known, /lair doom (ironman, thor…) for the nearest of one', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'cc:lair_hero', type: CustomCommandParamType.Enum }] }, (origin, name) => {
       const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure };
       system.run(() => lairCommand(p, name ? LAIR_NAMES[name] : null)); return { status: CustomCommandStatus.Success };
     });

@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:symbiote_lair_bricks",
+      "identifier": "superhero:symbiote_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#1c1c24",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_symbiote_lair_bricks",
+          "texture": "superhero_symbiote_lair_bricks",
           "render_method": "opaque"
         }
       },

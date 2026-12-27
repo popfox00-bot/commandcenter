@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:vibranium_pickaxe",
+      "identifier": "superhero:vibranium_pickaxe",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_vibranium_pickaxe",
+      "minecraft:icon": "superhero_vibranium_pickaxe",
       "minecraft:display_name": {
         "value": "Vibranium Pickaxe"
       },
@@ -46,7 +46,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:vibranium_ingot"
+              "superhero:vibranium_ingot"
             ],
             "repair_amount": 1095
           }

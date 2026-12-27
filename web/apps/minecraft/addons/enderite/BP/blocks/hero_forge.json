@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hero_forge",
+      "identifier": "superhero:hero_forge",
       "menu_category": {
         "category": "construction"
       }
@@ -20,7 +20,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hero_forge",
+          "texture": "superhero_hero_forge",
           "render_method": "opaque"
         }
       },

@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:uru_lair_core",
+      "identifier": "superhero:uru_lair_core",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#9fd8ff",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_uru_lair_core",
+          "texture": "superhero_uru_lair_core",
           "render_method": "opaque"
         }
       },
@@ -32,7 +32,7 @@
         ],
         "looping": true
       },
-      "enderite:lair_core": {}
+      "superhero:lair_core": {}
     }
   }
 }

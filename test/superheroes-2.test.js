@@ -23,12 +23,12 @@ test('the pack: each hero\'s suit and material, Mjölnir from Uru (a Nether ore)
   assert.equal(read('BP/feature_rules/uru_ore_rule.json')['minecraft:feature_rules'].conditions['minecraft:biome_filter'][0].value, 'nether');
   assert.deepEqual(read('BP/recipes/hellfire_chain.json')['minecraft:recipe_shapeless'].ingredients.map((i) => i.item).sort(), ['minecraft:blaze_powder', 'minecraft:iron_chain', 'minecraft:soul_sand']);
   const hulk = read('RP/attachables/gamma_trousers.json')['minecraft:attachable'].description;
-  assert.equal(hulk.geometry.default, 'geometry.enderite.hulk');
+  assert.equal(hulk.geometry.default, 'geometry.superhero.hulk');
   const geo = read('RP/models/entity/hulk.geo.json')['minecraft:geometry'][0];
   assert.deepEqual(geo.bones.map((b) => b.name).sort(), ['body', 'head', 'leftArm', 'leftLeg', 'rightArm', 'rightLeg', 'waist'], 'the player\'s bones, so it moves with them');
   assert.equal(read('RP/attachables/cloak_of_levitation.json')['minecraft:attachable'].description.textures.default, 'textures/models/armor/mystic_cloak_1');
   const anim = read('RP/animations/superheroes.animation.json').animations;
-  assert.deepEqual([anim['animation.enderite.size_small'].bones.root.scale, anim['animation.enderite.size_giant'].bones.root.scale], [0.4, 1.8]);
+  assert.deepEqual([anim['animation\.superhero\.size_small'].bones.root.scale, anim['animation\.superhero\.size_giant'].bones.root.scale], [0.4, 1.8]);
 });
 
 test('who you are: each full suit (the Cloak counts as Doctor Strange\'s chestplate), the Hulk by his trousers; Ant-Man\'s sizes in turn; the Eye\'s moment five seconds back', () => {
@@ -85,7 +85,7 @@ test('Spider-Man: the Web Shooters\' Attack webs a foe (slowed, in a cobweb), cl
 test('Ant-Man: the Pym Regulator\'s Use changes size (played as an animation): small is fast and hard to hit, giant strong and hits harder', () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); suitUp(p, 'pym');
   p.hand = new ItemStack(POWER_ITEMS.pym[0]); use(p); system.tick(10);
-  assert.match(p.commands.at(-1), /playanimation @s animation\.enderite\.size_small/); assert.equal(p.getEffect('speed').amplifier, 1);
+  assert.match(p.commands.at(-1), /playanimation @s animation\.superhero\.size_small/); assert.equal(p.getEffect('speed').amplifier, 1);
   assert.equal(hurt(p, 'entityAttack', 10).damage < 10 * 0.6, true, 'small: half a blow');
   system.tick(20); use(p); system.tick(10); assert.match(p.commands.at(-1), /size_giant/); assert.equal(p.getEffect('strength').amplifier, 2);
   const foe = mob(dim, { x: 1, y: 64, z: 0 }); world.afterEvents.entityHitEntity.fire({ damagingEntity: p, hitEntity: foe }); assert.equal(foe.damage, 6);

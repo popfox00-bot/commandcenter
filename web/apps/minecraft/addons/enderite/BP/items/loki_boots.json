@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:loki_boots",
+      "identifier": "superhero:loki_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_loki_boots",
+      "minecraft:icon": "superhero_loki_boots",
       "minecraft:display_name": {
         "value": "Loki Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:trickster_leather"
+              "superhero:trickster_leather"
             ],
             "repair_amount": 199
           }

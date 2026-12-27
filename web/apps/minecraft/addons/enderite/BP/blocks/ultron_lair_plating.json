@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:ultron_lair_plating",
+      "identifier": "superhero:ultron_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#a8b4c4",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_ultron_lair_plating",
+          "texture": "superhero_ultron_lair_plating",
           "render_method": "opaque"
         }
       },

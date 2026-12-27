@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hyperforged_leggings",
+      "identifier": "superhero:hyperforged_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hyperforged_leggings",
+      "minecraft:icon": "superhero_hyperforged_leggings",
       "minecraft:display_name": {
         "value": "Iron Man Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:hyperforged_ingot"
+              "superhero:hyperforged_ingot"
             ],
             "repair_amount": 229
           }

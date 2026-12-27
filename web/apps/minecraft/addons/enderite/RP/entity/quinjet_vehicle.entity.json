@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "enderite:quinjet_vehicle",
+      "identifier": "superhero:quinjet_vehicle",
       "materials": {
         "default": "entity_alphatest"
       },
@@ -10,7 +10,7 @@
         "default": "textures/entity/quinjet_vehicle"
       },
       "geometry": {
-        "default": "geometry.enderite.quinjet_vehicle"
+        "default": "geometry.superhero.quinjet_vehicle"
       },
       "render_controllers": [
         "controller.render.default"

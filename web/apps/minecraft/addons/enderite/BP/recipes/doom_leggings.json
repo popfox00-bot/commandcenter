@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:doom_leggings"
+      "identifier": "superhero:doom_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       }
     ],
     "result": {
-      "item": "enderite:doom_leggings",
+      "item": "superhero:doom_leggings",
       "count": 1
     }
   }

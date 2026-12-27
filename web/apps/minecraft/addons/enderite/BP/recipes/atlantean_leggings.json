@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:atlantean_leggings"
+      "identifier": "superhero:atlantean_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     },
     "unlock": [
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     ],
     "result": {
-      "item": "enderite:atlantean_leggings",
+      "item": "superhero:atlantean_leggings",
       "count": 1
     }
   }

@@ -2,23 +2,23 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:adamantium_ingot_from_block"
+      "identifier": "superhero:adamantium_ingot_from_block"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:adamantium_block"
+        "item": "superhero:adamantium_block"
       }
     ],
     "unlock": [
       {
-        "item": "enderite:adamantium_block"
+        "item": "superhero:adamantium_block"
       }
     ],
     "result": {
-      "item": "enderite:adamantium_ingot",
+      "item": "superhero:adamantium_ingot",
       "count": 9
     }
   }

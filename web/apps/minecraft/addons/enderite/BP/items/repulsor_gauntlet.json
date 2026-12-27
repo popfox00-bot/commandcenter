@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:repulsor_gauntlet",
+      "identifier": "superhero:repulsor_gauntlet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_repulsor_gauntlet",
+      "minecraft:icon": "superhero_repulsor_gauntlet",
       "minecraft:display_name": {
         "value": "Repulsor Gauntlet"
       },

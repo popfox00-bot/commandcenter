@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hyperforged_boots",
+      "identifier": "superhero:hyperforged_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hyperforged_boots",
+      "minecraft:icon": "superhero_hyperforged_boots",
       "minecraft:display_name": {
         "value": "Iron Man Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:hyperforged_ingot"
+              "superhero:hyperforged_ingot"
             ],
             "repair_amount": 199
           }

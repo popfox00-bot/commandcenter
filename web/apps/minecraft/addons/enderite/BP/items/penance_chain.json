@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:penance_chain",
+      "identifier": "superhero:penance_chain",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_penance_chain",
+      "minecraft:icon": "superhero_penance_chain",
       "minecraft:display_name": {
         "value": "Penance Chain"
       },

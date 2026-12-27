@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:atlantean_leggings",
+      "identifier": "superhero:atlantean_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_atlantean_leggings",
+      "minecraft:icon": "superhero_atlantean_leggings",
       "minecraft:display_name": {
         "value": "Aquaman Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:atlantean_scale"
+              "superhero:atlantean_scale"
             ],
             "repair_amount": 160
           }

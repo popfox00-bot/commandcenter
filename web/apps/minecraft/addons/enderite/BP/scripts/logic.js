@@ -1,7 +1,7 @@
 // Enderite, Doom & Vibranium: the reckoning, apart from the game (plain values in and out, so it's tested in Node).
 import { ARMOR_TIERS, NETHERITE, ARMOR, LOG_SUFFIXES } from './data.js';
 
-const tierOf = (typeId) => ARMOR_TIERS.find((t) => typeId?.startsWith(`enderite:${t.id}_`)) ?? null;
+const tierOf = (typeId) => ARMOR_TIERS.find((t) => typeId?.startsWith(`superhero:${t.id}_`)) ?? null;
 export const tierIdOf = (typeId) => tierOf(typeId)?.id ?? null;
 
 /**
@@ -14,9 +14,9 @@ export function suitOf(worn) {
   for (const piece of ARMOR) {
     const t = worn[piece]; if (!t) continue;
     if (t === 'armored_elytra') out.push({ piece, tier: 'enderite', elytra: true });
-    else if (t === 'enderite:doom_cape') out.push({ piece, tier: 'doom', cape: true });
-    else if (t === 'enderite:cloak_of_levitation') out.push({ piece, tier: 'mystic', cape: true });
-    else if (t === `enderite:${tierIdOf(t)}_${piece}`) out.push({ piece, tier: tierIdOf(t) });
+    else if (t === 'superhero:doom_cape') out.push({ piece, tier: 'doom', cape: true });
+    else if (t === 'superhero:cloak_of_levitation') out.push({ piece, tier: 'mystic', cape: true });
+    else if (t === `superhero:${tierIdOf(t)}_${piece}`) out.push({ piece, tier: tierIdOf(t) });
   }
   return out;
 }

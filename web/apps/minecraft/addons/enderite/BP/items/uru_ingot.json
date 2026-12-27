@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:uru_ingot",
+      "identifier": "superhero:uru_ingot",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_uru_ingot",
+      "minecraft:icon": "superhero_uru_ingot",
       "minecraft:display_name": {
         "value": "Uru Ingot"
       },

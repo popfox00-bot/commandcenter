@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:symbiote_chestplate"
+      "identifier": "superhero:symbiote_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:symbiote_goo"
+        "item": "superhero:symbiote_goo"
       }
     },
     "unlock": [
       {
-        "item": "enderite:symbiote_goo"
+        "item": "superhero:symbiote_goo"
       }
     ],
     "result": {
-      "item": "enderite:symbiote_chestplate",
+      "item": "superhero:symbiote_chestplate",
       "count": 1
     }
   }

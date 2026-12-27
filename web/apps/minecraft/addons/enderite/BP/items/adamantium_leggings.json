@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:adamantium_leggings",
+      "identifier": "superhero:adamantium_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_adamantium_leggings",
+      "minecraft:icon": "superhero_adamantium_leggings",
       "minecraft:display_name": {
         "value": "Wolverine Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:adamantium_ingot"
+              "superhero:adamantium_ingot"
             ],
             "repair_amount": 459
           }

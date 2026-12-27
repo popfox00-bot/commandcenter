@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hyperforged_steel_block"
+      "identifier": "superhero:hyperforged_steel_block"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       }
     ],
     "result": {
-      "item": "enderite:hyperforged_steel_block",
+      "item": "superhero:hyperforged_steel_block",
       "count": 1
     }
   }

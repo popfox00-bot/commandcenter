@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_chestplate",
+      "identifier": "superhero:doom_chestplate",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_chestplate",
+      "minecraft:icon": "superhero_doom_chestplate",
       "minecraft:display_name": {
         "value": "Doctor Doom Chestplate"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:latverian_ingot"
+              "superhero:latverian_ingot"
             ],
             "repair_amount": 213
           }

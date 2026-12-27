@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:titan_leggings",
+      "identifier": "superhero:titan_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_titan_leggings",
+      "minecraft:icon": "superhero_titan_leggings",
       "minecraft:display_name": {
         "value": "Thanos Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:titan_ingot"
+              "superhero:titan_ingot"
             ],
             "repair_amount": 329
           }

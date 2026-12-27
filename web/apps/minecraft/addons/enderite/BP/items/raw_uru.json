@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:raw_uru",
+      "identifier": "superhero:raw_uru",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_raw_uru",
+      "minecraft:icon": "superhero_raw_uru",
       "minecraft:display_name": {
         "value": "Raw Uru"
       },

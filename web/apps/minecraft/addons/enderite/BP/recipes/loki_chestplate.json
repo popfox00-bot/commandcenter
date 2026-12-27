@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:loki_chestplate"
+      "identifier": "superhero:loki_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:trickster_leather"
+        "item": "superhero:trickster_leather"
       }
     },
     "unlock": [
       {
-        "item": "enderite:trickster_leather"
+        "item": "superhero:trickster_leather"
       }
     ],
     "result": {
-      "item": "enderite:loki_chestplate",
+      "item": "superhero:loki_chestplate",
       "count": 1
     }
   }

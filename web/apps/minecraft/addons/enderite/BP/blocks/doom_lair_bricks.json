@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:doom_lair_bricks",
+      "identifier": "superhero:doom_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#56605a",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_doom_lair_bricks",
+          "texture": "superhero_doom_lair_bricks",
           "render_method": "opaque"
         }
       },

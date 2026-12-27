@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:tesseract",
+      "identifier": "superhero:tesseract",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_tesseract",
+      "minecraft:icon": "superhero_tesseract",
       "minecraft:display_name": {
         "value": "Tesseract"
       },

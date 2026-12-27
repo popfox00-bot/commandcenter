@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:doom_chestplate"
+      "identifier": "superhero:doom_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       }
     ],
     "result": {
-      "item": "enderite:doom_chestplate",
+      "item": "superhero:doom_chestplate",
       "count": 1
     }
   }

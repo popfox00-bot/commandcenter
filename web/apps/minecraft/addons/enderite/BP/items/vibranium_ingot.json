@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:vibranium_ingot",
+      "identifier": "superhero:vibranium_ingot",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_vibranium_ingot",
+      "minecraft:icon": "superhero_vibranium_ingot",
       "minecraft:display_name": {
         "value": "Vibranium Ingot"
       },

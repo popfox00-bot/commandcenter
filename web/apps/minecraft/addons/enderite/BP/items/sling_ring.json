@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:sling_ring",
+      "identifier": "superhero:sling_ring",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_sling_ring",
+      "minecraft:icon": "superhero_sling_ring",
       "minecraft:display_name": {
         "value": "Sling Ring"
       },

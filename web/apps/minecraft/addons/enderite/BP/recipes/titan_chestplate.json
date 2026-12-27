@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:titan_chestplate"
+      "identifier": "superhero:titan_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:titan_ingot"
+        "item": "superhero:titan_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:titan_ingot"
+        "item": "superhero:titan_ingot"
       }
     ],
     "result": {
-      "item": "enderite:titan_chestplate",
+      "item": "superhero:titan_chestplate",
       "count": 1
     }
   }

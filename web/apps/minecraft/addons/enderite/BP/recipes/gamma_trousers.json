@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:gamma_trousers"
+      "identifier": "superhero:gamma_trousers"
     },
     "tags": [
       "crafting_table"
@@ -26,7 +26,7 @@
       }
     ],
     "result": {
-      "item": "enderite:gamma_trousers",
+      "item": "superhero:gamma_trousers",
       "count": 1
     }
   }

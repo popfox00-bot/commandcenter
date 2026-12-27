@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:symbiote_lair_plating",
+      "identifier": "superhero:symbiote_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#e8e8f0",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_symbiote_lair_plating",
+          "texture": "superhero_symbiote_lair_plating",
           "render_method": "opaque"
         }
       },

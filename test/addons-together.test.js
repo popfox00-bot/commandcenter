@@ -17,7 +17,7 @@ test('nothing in common: pack ids, item and block names, recipe ids, texture key
   const both = [...uuids(A), ...uuids(B)]; assert.equal(new Set(both).size, both.length);
   const ia = read(A, 'files.json').items; const ib = read(B, 'files.json').items;
   assert.deepEqual(ia.filter((i) => ib.includes(i)), []);
-  assert.ok(ia.every((i) => i.startsWith('orefinder:')) && ib.every((i) => i.startsWith('enderite:')), 'each in its own namespace');
+  assert.ok(ia.every((i) => i.startsWith('orefinder:')) && ib.every((i) => i.startsWith('superhero:')), 'each in its own namespace');
   const recipeIds = (a) => read(a, 'files.json').files.filter((f) => f.startsWith('BP/recipes/')).map((f) => Object.values(read(a, f)).find((v) => v?.description)?.description.identifier);
   const ra = recipeIds(A); const rb = recipeIds(B); assert.deepEqual(ra.filter((r) => rb.includes(r)), []);
   const ta = Object.keys(read(A, 'RP/textures/item_texture.json').texture_data); const tb = Object.keys(read(B, 'RP/textures/item_texture.json').texture_data);
@@ -38,7 +38,7 @@ test('together: an Ore Finder outlines diamonds while Doom armor works (night vi
   const dim = new Dimension('together');
   for (const [x, y, z] of [[4, 0, 0], [5, 0, 0]]) dim.setBlock(x, y, z, 'minecraft:diamond_ore');
   const p = new Player(dim, { x: 0.5, y: 0, z: 0.5 });
-  p.gear.Head = new ItemStack('enderite:doom_helmet'); p.gear.Legs = new ItemStack('enderite:doom_leggings');
+  p.gear.Head = new ItemStack('superhero:doom_helmet'); p.gear.Legs = new ItemStack('superhero:doom_leggings');
   p.hand = new ItemStack('orefinder:diamond_finder');
   system.tick(10);
   world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
@@ -48,7 +48,7 @@ test('together: an Ore Finder outlines diamonds while Doom armor works (night vi
   assert.ok(p.getEffect('night_vision')); assert.ok(Math.abs(p.movement.currentValue - 0.15) < 1e-9);
   assert.equal(p.titles.at(-1), `ENDARMOR:${'D'.repeat(9)}${'0'.repeat(11)}`, 'the armor bar: 9 points in Doom green (helmet 3, leggings 6)');
   // Swinging a Doom Pickaxe isn't taken for a finder; its 3 × 3 still mines.
-  p.hand = new ItemStack('enderite:doom_pickaxe'); p.view = { x: 1, y: 0, z: 0 }; system.tick(10);
+  p.hand = new ItemStack('superhero:doom_pickaxe'); p.view = { x: 1, y: 0, z: 0 }; system.tick(10);
   const shapes = debugDrawer.shapes.length;
   world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
   assert.equal(debugDrawer.shapes.length, shapes, 'no outlines from a pickaxe');
@@ -62,7 +62,7 @@ test('together: a Spawner Locator is set on a fortress spawner while wearing End
   dim.setBlock(0, 70, 0, 'minecraft:mob_spawner');
   for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) dim.setBlock(x, 69, z, 'minecraft:nether_brick');
   const p = new Player(dim, { x: 3, y: 70, z: 0 });
-  for (const [slot, piece] of [['Head', 'helmet'], ['Chest', 'chestplate'], ['Legs', 'leggings'], ['Feet', 'boots']]) p.gear[slot] = new ItemStack(`enderite:enderite_${piece}`);
+  for (const [slot, piece] of [['Head', 'helmet'], ['Chest', 'chestplate'], ['Legs', 'leggings'], ['Feet', 'boots']]) p.gear[slot] = new ItemStack(`superhero:enderite_${piece}`);
   p.hand = new ItemStack('orefinder:spawner_locator'); system.tick(20);
   world.afterEvents.entityHitBlock.fire({ damagingEntity: p, hitBlock: dim.getBlock({ x: 0, y: 70, z: 0 }) });
   assert.equal(p.hand.typeId, 'orefinder:blaze_spawner_locator');
@@ -107,7 +107,7 @@ test('one pack from Superheroes and the Minimap: both change the HUD, so their h
   const load = (dir) => { const info = read(dir, 'files.json'); return { a: { dir, title: info.name }, info, files: info.files.map((f) => ({ path: f, bytes: new Uint8Array(readFileSync(join(ADDONS, dir, f))) })) }; };
   const entries = await mixPacks([load('enderite'), load('minimap')]);
   const hud = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Command Center Mix RP/ui/hud_screen.json').bytes));
-  assert.ok(hud.enderite_armor_bar && hud.cc_minimap, 'both kept'); assert.equal(hud.hud_title_text.modifications.length, 2, 'both packs\' changes to the title, one after the other');
+  assert.ok(hud.superhero_armor_bar && hud.cc_minimap, 'both kept'); assert.equal(hud.hud_title_text.modifications.length, 2, 'both packs\' changes to the title, one after the other');
   assert.ok(entries.some((e) => e.name === 'Command Center Mix RP/font/glyph_E1.png'));
 });
 

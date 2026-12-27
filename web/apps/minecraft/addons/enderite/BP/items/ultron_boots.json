@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:ultron_boots",
+      "identifier": "superhero:ultron_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_ultron_boots",
+      "minecraft:icon": "superhero_ultron_boots",
       "minecraft:display_name": {
         "value": "Ultron Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:ultron_alloy"
+              "superhero:ultron_alloy"
             ],
             "repair_amount": 259
           }

@@ -1,237 +1,237 @@
 {
   "format_version": "1.21.60",
-  "enderite:enderite_ore": {
+  "superhero:enderite_ore": {
     "sound": "stone"
   },
-  "enderite:vibranium_ore": {
+  "superhero:vibranium_ore": {
     "sound": "amethyst_block"
   },
-  "enderite:uru_ore": {
+  "superhero:uru_ore": {
     "sound": "nether_gold_ore"
   },
-  "enderite:adamantium_ore": {
+  "superhero:adamantium_ore": {
     "sound": "deepslate"
   },
-  "enderite:enderite_block": {
+  "superhero:enderite_block": {
     "sound": "netherite"
   },
-  "enderite:latverian_block": {
+  "superhero:latverian_block": {
     "sound": "netherite"
   },
-  "enderite:vibranium_block": {
+  "superhero:vibranium_block": {
     "sound": "netherite"
   },
-  "enderite:adamantium_block": {
+  "superhero:adamantium_block": {
     "sound": "netherite"
   },
-  "enderite:hyperforged_steel_block": {
+  "superhero:hyperforged_steel_block": {
     "sound": "netherite"
   },
-  "enderite:hero_forge": {
+  "superhero:hero_forge": {
     "sound": "anvil"
   },
-  "enderite:doom_lair_bricks": {
+  "superhero:doom_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:doom_lair_plating": {
+  "superhero:doom_lair_plating": {
     "sound": "metal"
   },
-  "enderite:doom_lair_lamp": {
+  "superhero:doom_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:doom_lair_core": {
+  "superhero:doom_lair_core": {
     "sound": "stone"
   },
-  "enderite:vibranium_lair_bricks": {
+  "superhero:vibranium_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:vibranium_lair_plating": {
+  "superhero:vibranium_lair_plating": {
     "sound": "metal"
   },
-  "enderite:vibranium_lair_lamp": {
+  "superhero:vibranium_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:vibranium_lair_core": {
+  "superhero:vibranium_lair_core": {
     "sound": "stone"
   },
-  "enderite:adamantium_lair_bricks": {
+  "superhero:adamantium_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:adamantium_lair_plating": {
+  "superhero:adamantium_lair_plating": {
     "sound": "metal"
   },
-  "enderite:adamantium_lair_lamp": {
+  "superhero:adamantium_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:adamantium_lair_core": {
+  "superhero:adamantium_lair_core": {
     "sound": "stone"
   },
-  "enderite:hyperforged_lair_bricks": {
+  "superhero:hyperforged_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:hyperforged_lair_plating": {
+  "superhero:hyperforged_lair_plating": {
     "sound": "metal"
   },
-  "enderite:hyperforged_lair_lamp": {
+  "superhero:hyperforged_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:hyperforged_lair_core": {
+  "superhero:hyperforged_lair_core": {
     "sound": "stone"
   },
-  "enderite:captain_lair_bricks": {
+  "superhero:captain_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:captain_lair_plating": {
+  "superhero:captain_lair_plating": {
     "sound": "metal"
   },
-  "enderite:captain_lair_lamp": {
+  "superhero:captain_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:captain_lair_core": {
+  "superhero:captain_lair_core": {
     "sound": "stone"
   },
-  "enderite:uru_lair_bricks": {
+  "superhero:uru_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:uru_lair_plating": {
+  "superhero:uru_lair_plating": {
     "sound": "metal"
   },
-  "enderite:uru_lair_lamp": {
+  "superhero:uru_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:uru_lair_core": {
+  "superhero:uru_lair_core": {
     "sound": "stone"
   },
-  "enderite:spider_lair_bricks": {
+  "superhero:spider_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:spider_lair_plating": {
+  "superhero:spider_lair_plating": {
     "sound": "metal"
   },
-  "enderite:spider_lair_lamp": {
+  "superhero:spider_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:spider_lair_core": {
+  "superhero:spider_lair_core": {
     "sound": "stone"
   },
-  "enderite:pym_lair_bricks": {
+  "superhero:pym_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:pym_lair_plating": {
+  "superhero:pym_lair_plating": {
     "sound": "metal"
   },
-  "enderite:pym_lair_lamp": {
+  "superhero:pym_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:pym_lair_core": {
+  "superhero:pym_lair_core": {
     "sound": "stone"
   },
-  "enderite:mystic_lair_bricks": {
+  "superhero:mystic_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:mystic_lair_plating": {
+  "superhero:mystic_lair_plating": {
     "sound": "metal"
   },
-  "enderite:mystic_lair_lamp": {
+  "superhero:mystic_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:mystic_lair_core": {
+  "superhero:mystic_lair_core": {
     "sound": "stone"
   },
-  "enderite:hellfire_lair_bricks": {
+  "superhero:hellfire_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:hellfire_lair_plating": {
+  "superhero:hellfire_lair_plating": {
     "sound": "metal"
   },
-  "enderite:hellfire_lair_lamp": {
+  "superhero:hellfire_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:hellfire_lair_core": {
+  "superhero:hellfire_lair_core": {
     "sound": "stone"
   },
-  "enderite:atlantean_lair_bricks": {
+  "superhero:atlantean_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:atlantean_lair_plating": {
+  "superhero:atlantean_lair_plating": {
     "sound": "metal"
   },
-  "enderite:atlantean_lair_lamp": {
+  "superhero:atlantean_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:atlantean_lair_core": {
+  "superhero:atlantean_lair_core": {
     "sound": "stone"
   },
-  "enderite:hulk_lair_bricks": {
+  "superhero:hulk_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:hulk_lair_plating": {
+  "superhero:hulk_lair_plating": {
     "sound": "metal"
   },
-  "enderite:hulk_lair_lamp": {
+  "superhero:hulk_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:hulk_lair_core": {
+  "superhero:hulk_lair_core": {
     "sound": "stone"
   },
-  "enderite:titan_lair_bricks": {
+  "superhero:titan_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:titan_lair_plating": {
+  "superhero:titan_lair_plating": {
     "sound": "metal"
   },
-  "enderite:titan_lair_lamp": {
+  "superhero:titan_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:titan_lair_core": {
+  "superhero:titan_lair_core": {
     "sound": "stone"
   },
-  "enderite:loki_lair_bricks": {
+  "superhero:loki_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:loki_lair_plating": {
+  "superhero:loki_lair_plating": {
     "sound": "metal"
   },
-  "enderite:loki_lair_lamp": {
+  "superhero:loki_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:loki_lair_core": {
+  "superhero:loki_lair_core": {
     "sound": "stone"
   },
-  "enderite:hydra_lair_bricks": {
+  "superhero:hydra_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:hydra_lair_plating": {
+  "superhero:hydra_lair_plating": {
     "sound": "metal"
   },
-  "enderite:hydra_lair_lamp": {
+  "superhero:hydra_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:hydra_lair_core": {
+  "superhero:hydra_lair_core": {
     "sound": "stone"
   },
-  "enderite:ultron_lair_bricks": {
+  "superhero:ultron_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:ultron_lair_plating": {
+  "superhero:ultron_lair_plating": {
     "sound": "metal"
   },
-  "enderite:ultron_lair_lamp": {
+  "superhero:ultron_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:ultron_lair_core": {
+  "superhero:ultron_lair_core": {
     "sound": "stone"
   },
-  "enderite:symbiote_lair_bricks": {
+  "superhero:symbiote_lair_bricks": {
     "sound": "stone"
   },
-  "enderite:symbiote_lair_plating": {
+  "superhero:symbiote_lair_plating": {
     "sound": "metal"
   },
-  "enderite:symbiote_lair_lamp": {
+  "superhero:symbiote_lair_lamp": {
     "sound": "glass"
   },
-  "enderite:symbiote_lair_core": {
+  "superhero:symbiote_lair_core": {
     "sound": "stone"
   }
 }

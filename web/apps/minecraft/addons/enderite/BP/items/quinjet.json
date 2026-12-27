@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:quinjet",
+      "identifier": "superhero:quinjet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_quinjet",
+      "minecraft:icon": "superhero_quinjet",
       "minecraft:display_name": {
         "value": "Quinjet"
       },

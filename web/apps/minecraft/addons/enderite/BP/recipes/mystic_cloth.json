@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:mystic_cloth"
+      "identifier": "superhero:mystic_cloth"
     },
     "tags": [
       "crafting_table"
@@ -24,7 +24,7 @@
       }
     ],
     "result": {
-      "item": "enderite:mystic_cloth",
+      "item": "superhero:mystic_cloth",
       "count": 2
     }
   }

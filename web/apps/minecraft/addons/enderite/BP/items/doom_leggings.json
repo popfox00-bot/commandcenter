@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_leggings",
+      "identifier": "superhero:doom_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_leggings",
+      "minecraft:icon": "superhero_doom_leggings",
       "minecraft:display_name": {
         "value": "Doctor Doom Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:latverian_ingot"
+              "superhero:latverian_ingot"
             ],
             "repair_amount": 200
           }

@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:pym_regulator",
+      "identifier": "superhero:pym_regulator",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_pym_regulator",
+      "minecraft:icon": "superhero_pym_regulator",
       "minecraft:display_name": {
         "value": "Pym Regulator"
       },

@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:ultron_helmet"
+      "identifier": "superhero:ultron_helmet"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:ultron_alloy"
+        "item": "superhero:ultron_alloy"
       }
     },
     "unlock": [
       {
-        "item": "enderite:ultron_alloy"
+        "item": "superhero:ultron_alloy"
       }
     ],
     "result": {
-      "item": "enderite:ultron_helmet",
+      "item": "superhero:ultron_helmet",
       "count": 1
     }
   }

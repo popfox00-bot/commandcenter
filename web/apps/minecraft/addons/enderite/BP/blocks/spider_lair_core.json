@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:spider_lair_core",
+      "identifier": "superhero:spider_lair_core",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#e8e8f0",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_spider_lair_core",
+          "texture": "superhero_spider_lair_core",
           "render_method": "opaque"
         }
       },
@@ -32,7 +32,7 @@
         ],
         "looping": true
       },
-      "enderite:lair_core": {}
+      "superhero:lair_core": {}
     }
   }
 }

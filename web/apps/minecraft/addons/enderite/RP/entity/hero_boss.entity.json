@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "enderite:hero_boss",
+      "identifier": "superhero:hero_boss",
       "materials": {
         "default": "entity_alphatest"
       },
@@ -49,7 +49,7 @@
         "attack": "animation.humanoid.attack.rotations"
       },
       "render_controllers": [
-        "controller.render.enderite.heroes"
+        "controller.render.superhero.heroes"
       ],
       "spawn_egg": {
         "base_color": "#d6a632",

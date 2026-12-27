@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:doom_shovel"
+      "identifier": "superhero:doom_shovel"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       },
       "R": {
         "item": "minecraft:blaze_rod"
@@ -22,11 +22,11 @@
     },
     "unlock": [
       {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       }
     ],
     "result": {
-      "item": "enderite:doom_shovel",
+      "item": "superhero:doom_shovel",
       "count": 1
     }
   }

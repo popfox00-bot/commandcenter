@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hyperforged_steel_block_forged"
+      "identifier": "superhero:hyperforged_steel_block_forged"
     },
     "tags": [
       "crafting_table"
@@ -26,7 +26,7 @@
       }
     ],
     "result": {
-      "item": "enderite:hyperforged_steel_block",
+      "item": "superhero:hyperforged_steel_block",
       "count": 1
     }
   }

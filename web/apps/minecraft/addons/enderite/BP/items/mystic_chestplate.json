@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:mystic_chestplate",
+      "identifier": "superhero:mystic_chestplate",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_mystic_chestplate",
+      "minecraft:icon": "superhero_mystic_chestplate",
       "minecraft:display_name": {
         "value": "Doctor Strange Chestplate"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:mystic_cloth"
+              "superhero:mystic_cloth"
             ],
             "repair_amount": 170
           }

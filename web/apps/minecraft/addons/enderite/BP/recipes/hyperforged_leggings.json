@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hyperforged_leggings"
+      "identifier": "superhero:hyperforged_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       }
     ],
     "result": {
-      "item": "enderite:hyperforged_leggings",
+      "item": "superhero:hyperforged_leggings",
       "count": 1
     }
   }

@@ -1,7 +1,7 @@
 // Superheroes (built on Enderite, Doom & Vibranium): what there is (no Minecraft imports, so the pack's builder and
 // tests read it too). Fan-made, for personal play; the heroes' looks are drawn here, nothing is copied.
 
-export const NS = 'enderite';
+export const NS = 'superhero';
 
 /**
  * Netherite's numbers, the base the tiers build on (Bedrock): tools' durability, mining speed and enchantability,
@@ -150,12 +150,12 @@ export const LAIR_RARITY = 1100;
 export const lairBlock = (hero, part) => id(`${hero}_lair_${part}`);
 /** What a boss leaves when beaten: its whole suit (and the hero's things). */
 export function suitDrop(hero) {
-  if (hero === 'captain') return { leather: [[0.2, 0.3, 0.75], [0.8, 0.15, 0.2], [0.2, 0.3, 0.75], [0.8, 0.15, 0.2]], items: ['enderite:captain_shield'] };
-  if (hero === 'hulk') return { items: ['enderite:gamma_trousers'] };
+  if (hero === 'captain') return { leather: [[0.2, 0.3, 0.75], [0.8, 0.15, 0.2], [0.2, 0.3, 0.75], [0.8, 0.15, 0.2]], items: ['superhero:captain_shield'] };
+  if (hero === 'hulk') return { items: ['superhero:gamma_trousers'] };
   const items = ARMOR.map((piece) => gear(hero, piece));
-  if (hero === 'doom') items.push('enderite:doom_cape');
-  if (hero === 'uru') items.push('enderite:mjolnir');
-  if (hero === 'mystic') items.push('enderite:cloak_of_levitation', 'enderite:sling_ring', 'enderite:eye_of_agamotto');
+  if (hero === 'doom') items.push('superhero:doom_cape');
+  if (hero === 'uru') items.push('superhero:mjolnir');
+  if (hero === 'mystic') items.push('superhero:cloak_of_levitation', 'superhero:sling_ring', 'superhero:eye_of_agamotto');
   if (hero === 'titan') items.push(GAUNTLET);
   if (POWER_ITEMS[hero]) items.push(POWER_ITEMS[hero][0]);
   if (hero === 'hellfire') items.push(HELLCYCLE);

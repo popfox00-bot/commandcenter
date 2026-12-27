@@ -38,7 +38,7 @@ test('who you are: a full suit of one metal makes its hero; Captain America is a
   for (const t of ['doom', 'vibranium', 'adamantium', 'hyperforged']) assert.equal(heroOf(suit(t)), t, HEROES[t]);
   assert.equal(heroOf(suit('enderite')), null);
   assert.equal(heroOf([...suit('hyperforged').slice(1), { piece: 'helmet', tier: 'doom' }]), null, 'a mixed suit is no one');
-  assert.equal(heroOf(suitOf({ helmet: gear('doom', 'helmet'), chestplate: 'enderite:doom_cape', leggings: gear('doom', 'leggings'), boots: gear('doom', 'boots') })), 'doom', 'Doom\'s Cape counts');
+  assert.equal(heroOf(suitOf({ helmet: gear('doom', 'helmet'), chestplate: 'superhero:doom_cape', leggings: gear('doom', 'leggings'), boots: gear('doom', 'boots') })), 'doom', 'Doom\'s Cape counts');
   assert.equal(heroOf([], { leather: [BLUE, BLUE, BLUE, RED], shield: true }), 'captain');
   assert.equal(heroOf([], { leather: [BLUE, BLUE, BLUE, RED], shield: false }), null, 'not without the shield');
   assert.equal(captainColors([BLUE, WHITE, BLUE, BLUE]), false, 'red and blue both');

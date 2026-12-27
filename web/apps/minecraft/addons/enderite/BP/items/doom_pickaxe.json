@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_pickaxe",
+      "identifier": "superhero:doom_pickaxe",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_pickaxe",
+      "minecraft:icon": "superhero_doom_pickaxe",
       "minecraft:display_name": {
         "value": "Doom Pickaxe"
       },
@@ -46,7 +46,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:latverian_ingot"
+              "superhero:latverian_ingot"
             ],
             "repair_amount": 730
           }

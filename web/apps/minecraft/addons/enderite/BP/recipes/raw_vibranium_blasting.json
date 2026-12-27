@@ -2,12 +2,12 @@
   "format_version": "1.20.10",
   "minecraft:recipe_furnace": {
     "description": {
-      "identifier": "enderite:raw_vibranium_blasting"
+      "identifier": "superhero:raw_vibranium_blasting"
     },
     "tags": [
       "blast_furnace"
     ],
-    "input": "enderite:raw_vibranium",
-    "output": "enderite:vibranium_ingot"
+    "input": "superhero:raw_vibranium",
+    "output": "superhero:vibranium_ingot"
   }
 }

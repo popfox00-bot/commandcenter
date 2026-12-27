@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:mystic_leggings"
+      "identifier": "superhero:mystic_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:mystic_cloth"
+        "item": "superhero:mystic_cloth"
       }
     },
     "unlock": [
       {
-        "item": "enderite:mystic_cloth"
+        "item": "superhero:mystic_cloth"
       }
     ],
     "result": {
-      "item": "enderite:mystic_leggings",
+      "item": "superhero:mystic_leggings",
       "count": 1
     }
   }

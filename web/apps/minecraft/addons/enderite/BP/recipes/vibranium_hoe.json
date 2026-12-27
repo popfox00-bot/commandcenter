@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:vibranium_hoe"
+      "identifier": "superhero:vibranium_hoe"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:vibranium_ingot"
+        "item": "superhero:vibranium_ingot"
       },
       "R": {
         "item": "minecraft:stick"
@@ -22,11 +22,11 @@
     },
     "unlock": [
       {
-        "item": "enderite:vibranium_ingot"
+        "item": "superhero:vibranium_ingot"
       }
     ],
     "result": {
-      "item": "enderite:vibranium_hoe",
+      "item": "superhero:vibranium_hoe",
       "count": 1
     }
   }

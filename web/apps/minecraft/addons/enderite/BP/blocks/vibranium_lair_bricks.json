@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:vibranium_lair_bricks",
+      "identifier": "superhero:vibranium_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#2a2730",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_vibranium_lair_bricks",
+          "texture": "superhero_vibranium_lair_bricks",
           "render_method": "opaque"
         }
       },

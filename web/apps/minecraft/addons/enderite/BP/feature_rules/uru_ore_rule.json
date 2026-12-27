@@ -2,8 +2,8 @@
   "format_version": "1.13.0",
   "minecraft:feature_rules": {
     "description": {
-      "identifier": "enderite:uru_ore_rule",
-      "places_feature": "enderite:uru_ore_feature"
+      "identifier": "superhero:uru_ore_rule",
+      "places_feature": "superhero:uru_ore_feature"
     },
     "conditions": {
       "placement_pass": "underground_pass",

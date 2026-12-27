@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:doom_lair_plating",
+      "identifier": "superhero:doom_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#2e7d4a",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_doom_lair_plating",
+          "texture": "superhero_doom_lair_plating",
           "render_method": "opaque"
         }
       },

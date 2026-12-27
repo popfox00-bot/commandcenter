@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:loki_scepter",
+      "identifier": "superhero:loki_scepter",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_loki_scepter",
+      "minecraft:icon": "superhero_loki_scepter",
       "minecraft:display_name": {
         "value": "Loki's Scepter"
       },

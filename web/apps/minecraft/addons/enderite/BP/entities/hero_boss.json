@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:entity": {
     "description": {
-      "identifier": "enderite:hero_boss",
+      "identifier": "superhero:hero_boss",
       "is_spawnable": false,
       "is_summonable": true,
       "is_experimental": false
     },
     "component_groups": {
-      "enderite:doom": {
+      "superhero:doom": {
         "minecraft:variant": {
           "value": 0
         },
@@ -28,7 +28,7 @@
           "value": 0.28
         }
       },
-      "enderite:vibranium": {
+      "superhero:vibranium": {
         "minecraft:variant": {
           "value": 1
         },
@@ -48,7 +48,7 @@
           "value": 0.34
         }
       },
-      "enderite:adamantium": {
+      "superhero:adamantium": {
         "minecraft:variant": {
           "value": 2
         },
@@ -68,7 +68,7 @@
           "value": 0.28
         }
       },
-      "enderite:hyperforged": {
+      "superhero:hyperforged": {
         "minecraft:variant": {
           "value": 3
         },
@@ -88,7 +88,7 @@
           "value": 0.28
         }
       },
-      "enderite:captain": {
+      "superhero:captain": {
         "minecraft:variant": {
           "value": 4
         },
@@ -108,7 +108,7 @@
           "value": 0.28
         }
       },
-      "enderite:uru": {
+      "superhero:uru": {
         "minecraft:variant": {
           "value": 5
         },
@@ -128,7 +128,7 @@
           "value": 0.28
         }
       },
-      "enderite:spider": {
+      "superhero:spider": {
         "minecraft:variant": {
           "value": 6
         },
@@ -148,7 +148,7 @@
           "value": 0.28
         }
       },
-      "enderite:pym": {
+      "superhero:pym": {
         "minecraft:variant": {
           "value": 7
         },
@@ -168,7 +168,7 @@
           "value": 0.34
         }
       },
-      "enderite:mystic": {
+      "superhero:mystic": {
         "minecraft:variant": {
           "value": 8
         },
@@ -188,7 +188,7 @@
           "value": 0.28
         }
       },
-      "enderite:hellfire": {
+      "superhero:hellfire": {
         "minecraft:variant": {
           "value": 9
         },
@@ -209,7 +209,7 @@
         },
         "minecraft:fire_immune": {}
       },
-      "enderite:atlantean": {
+      "superhero:atlantean": {
         "minecraft:variant": {
           "value": 10
         },
@@ -243,7 +243,7 @@
           "can_breach": true
         }
       },
-      "enderite:hulk": {
+      "superhero:hulk": {
         "minecraft:variant": {
           "value": 11
         },
@@ -263,7 +263,7 @@
           "value": 0.28
         }
       },
-      "enderite:titan": {
+      "superhero:titan": {
         "minecraft:variant": {
           "value": 12
         },
@@ -283,7 +283,7 @@
           "value": 0.28
         }
       },
-      "enderite:loki": {
+      "superhero:loki": {
         "minecraft:variant": {
           "value": 13
         },
@@ -303,7 +303,7 @@
           "value": 0.28
         }
       },
-      "enderite:hydra": {
+      "superhero:hydra": {
         "minecraft:variant": {
           "value": 14
         },
@@ -323,7 +323,7 @@
           "value": 0.28
         }
       },
-      "enderite:ultron": {
+      "superhero:ultron": {
         "minecraft:variant": {
           "value": 15
         },
@@ -343,7 +343,7 @@
           "value": 0.28
         }
       },
-      "enderite:symbiote": {
+      "superhero:symbiote": {
         "minecraft:variant": {
           "value": 16
         },
@@ -462,122 +462,122 @@
       }
     },
     "events": {
-      "enderite:as_doom": {
+      "superhero:as_doom": {
         "add": {
           "component_groups": [
-            "enderite:doom"
+            "superhero:doom"
           ]
         }
       },
-      "enderite:as_vibranium": {
+      "superhero:as_vibranium": {
         "add": {
           "component_groups": [
-            "enderite:vibranium"
+            "superhero:vibranium"
           ]
         }
       },
-      "enderite:as_adamantium": {
+      "superhero:as_adamantium": {
         "add": {
           "component_groups": [
-            "enderite:adamantium"
+            "superhero:adamantium"
           ]
         }
       },
-      "enderite:as_hyperforged": {
+      "superhero:as_hyperforged": {
         "add": {
           "component_groups": [
-            "enderite:hyperforged"
+            "superhero:hyperforged"
           ]
         }
       },
-      "enderite:as_captain": {
+      "superhero:as_captain": {
         "add": {
           "component_groups": [
-            "enderite:captain"
+            "superhero:captain"
           ]
         }
       },
-      "enderite:as_uru": {
+      "superhero:as_uru": {
         "add": {
           "component_groups": [
-            "enderite:uru"
+            "superhero:uru"
           ]
         }
       },
-      "enderite:as_spider": {
+      "superhero:as_spider": {
         "add": {
           "component_groups": [
-            "enderite:spider"
+            "superhero:spider"
           ]
         }
       },
-      "enderite:as_pym": {
+      "superhero:as_pym": {
         "add": {
           "component_groups": [
-            "enderite:pym"
+            "superhero:pym"
           ]
         }
       },
-      "enderite:as_mystic": {
+      "superhero:as_mystic": {
         "add": {
           "component_groups": [
-            "enderite:mystic"
+            "superhero:mystic"
           ]
         }
       },
-      "enderite:as_hellfire": {
+      "superhero:as_hellfire": {
         "add": {
           "component_groups": [
-            "enderite:hellfire"
+            "superhero:hellfire"
           ]
         }
       },
-      "enderite:as_atlantean": {
+      "superhero:as_atlantean": {
         "add": {
           "component_groups": [
-            "enderite:atlantean"
+            "superhero:atlantean"
           ]
         }
       },
-      "enderite:as_hulk": {
+      "superhero:as_hulk": {
         "add": {
           "component_groups": [
-            "enderite:hulk"
+            "superhero:hulk"
           ]
         }
       },
-      "enderite:as_titan": {
+      "superhero:as_titan": {
         "add": {
           "component_groups": [
-            "enderite:titan"
+            "superhero:titan"
           ]
         }
       },
-      "enderite:as_loki": {
+      "superhero:as_loki": {
         "add": {
           "component_groups": [
-            "enderite:loki"
+            "superhero:loki"
           ]
         }
       },
-      "enderite:as_hydra": {
+      "superhero:as_hydra": {
         "add": {
           "component_groups": [
-            "enderite:hydra"
+            "superhero:hydra"
           ]
         }
       },
-      "enderite:as_ultron": {
+      "superhero:as_ultron": {
         "add": {
           "component_groups": [
-            "enderite:ultron"
+            "superhero:ultron"
           ]
         }
       },
-      "enderite:as_symbiote": {
+      "superhero:as_symbiote": {
         "add": {
           "component_groups": [
-            "enderite:symbiote"
+            "superhero:symbiote"
           ]
         }
       }

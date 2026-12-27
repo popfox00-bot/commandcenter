@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:pym_particles"
+      "identifier": "superhero:pym_particles"
     },
     "tags": [
       "crafting_table"
@@ -24,7 +24,7 @@
       }
     ],
     "result": {
-      "item": "enderite:pym_particles",
+      "item": "superhero:pym_particles",
       "count": 2
     }
   }

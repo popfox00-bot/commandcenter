@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:titan_leggings"
+      "identifier": "superhero:titan_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:titan_ingot"
+        "item": "superhero:titan_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:titan_ingot"
+        "item": "superhero:titan_ingot"
       }
     ],
     "result": {
-      "item": "enderite:titan_leggings",
+      "item": "superhero:titan_leggings",
       "count": 1
     }
   }

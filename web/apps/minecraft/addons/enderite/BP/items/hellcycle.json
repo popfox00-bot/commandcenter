@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hellcycle",
+      "identifier": "superhero:hellcycle",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hellcycle",
+      "minecraft:icon": "superhero_hellcycle",
       "minecraft:display_name": {
         "value": "Ghost Rider's Hellcycle"
       },

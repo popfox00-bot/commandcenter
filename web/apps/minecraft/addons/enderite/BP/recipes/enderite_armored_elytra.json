@@ -2,14 +2,14 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:enderite_armored_elytra"
+      "identifier": "superhero:enderite_armored_elytra"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:enderite_chestplate"
+        "item": "superhero:enderite_chestplate"
       },
       {
         "item": "minecraft:elytra"
@@ -17,11 +17,11 @@
     ],
     "unlock": [
       {
-        "item": "enderite:enderite_chestplate"
+        "item": "superhero:enderite_chestplate"
       }
     ],
     "result": {
-      "item": "enderite:enderite_armored_elytra",
+      "item": "superhero:enderite_armored_elytra",
       "count": 1
     }
   }

@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hulk_lair_lamp",
+      "identifier": "superhero:hulk_lair_lamp",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#8cff4a",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hulk_lair_lamp",
+          "texture": "superhero_hulk_lair_lamp",
           "render_method": "opaque"
         }
       },

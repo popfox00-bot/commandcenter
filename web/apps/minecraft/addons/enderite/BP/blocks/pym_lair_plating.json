@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:pym_lair_plating",
+      "identifier": "superhero:pym_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#c8262c",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_pym_lair_plating",
+          "texture": "superhero_pym_lair_plating",
           "render_method": "opaque"
         }
       },

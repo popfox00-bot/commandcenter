@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:vibranium_helmet",
+      "identifier": "superhero:vibranium_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_vibranium_helmet",
+      "minecraft:icon": "superhero_vibranium_helmet",
       "minecraft:display_name": {
         "value": "Black Panther Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:vibranium_ingot"
+              "superhero:vibranium_ingot"
             ],
             "repair_amount": 220
           }

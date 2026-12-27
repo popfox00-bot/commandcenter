@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:loki_leggings",
+      "identifier": "superhero:loki_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_loki_leggings",
+      "minecraft:icon": "superhero_loki_leggings",
       "minecraft:display_name": {
         "value": "Loki Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:trickster_leather"
+              "superhero:trickster_leather"
             ],
             "repair_amount": 229
           }

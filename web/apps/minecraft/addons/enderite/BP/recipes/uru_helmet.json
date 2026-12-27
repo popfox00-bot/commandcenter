@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:uru_helmet"
+      "identifier": "superhero:uru_helmet"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:uru_ingot"
+        "item": "superhero:uru_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:uru_ingot"
+        "item": "superhero:uru_ingot"
       }
     ],
     "result": {
-      "item": "enderite:uru_helmet",
+      "item": "superhero:uru_helmet",
       "count": 1
     }
   }

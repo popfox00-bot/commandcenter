@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hydra_lair_bricks",
+      "identifier": "superhero:hydra_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#3a3a3e",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hydra_lair_bricks",
+          "texture": "superhero_hydra_lair_bricks",
           "render_method": "opaque"
         }
       },

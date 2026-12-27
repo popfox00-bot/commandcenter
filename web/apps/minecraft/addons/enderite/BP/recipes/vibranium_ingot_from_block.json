@@ -2,23 +2,23 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:vibranium_ingot_from_block"
+      "identifier": "superhero:vibranium_ingot_from_block"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:vibranium_block"
+        "item": "superhero:vibranium_block"
       }
     ],
     "unlock": [
       {
-        "item": "enderite:vibranium_block"
+        "item": "superhero:vibranium_block"
       }
     ],
     "result": {
-      "item": "enderite:vibranium_ingot",
+      "item": "superhero:vibranium_ingot",
       "count": 9
     }
   }

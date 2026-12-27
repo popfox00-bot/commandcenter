@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:vibranium_boots",
+      "identifier": "superhero:vibranium_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_vibranium_boots",
+      "minecraft:icon": "superhero_vibranium_boots",
       "minecraft:display_name": {
         "value": "Black Panther Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:vibranium_ingot"
+              "superhero:vibranium_ingot"
             ],
             "repair_amount": 259
           }

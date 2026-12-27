@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:uru_helmet",
+      "identifier": "superhero:uru_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_uru_helmet",
+      "minecraft:icon": "superhero_uru_helmet",
       "minecraft:display_name": {
         "value": "Thor Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:uru_ingot"
+              "superhero:uru_ingot"
             ],
             "repair_amount": 168
           }

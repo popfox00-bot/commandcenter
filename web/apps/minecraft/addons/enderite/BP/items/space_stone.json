@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:space_stone",
+      "identifier": "superhero:space_stone",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_space_stone",
+      "minecraft:icon": "superhero_space_stone",
       "minecraft:display_name": {
         "value": "Space Stone"
       },

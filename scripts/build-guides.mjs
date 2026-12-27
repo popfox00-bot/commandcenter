@@ -3,7 +3,7 @@
 import { writeFileSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 const { ADDONS } = await import('../web/apps/minecraft/addons.js');
-const NS = { 'ore-finder': 'orefinder', enderite: 'enderite', 'vanilla-plus': 'vplus', structures: 'structs', machines: 'machines', tycoon: 'tycoon', minimap: 'minimap' };
+const NS = { 'ore-finder': 'orefinder', enderite: 'superhero', 'vanilla-plus': 'vplus', structures: 'structs', machines: 'machines', tycoon: 'tycoon', minimap: 'minimap' };
 const KEY = { 'ore-finder': 'OreFinder', enderite: 'Superheroes', 'vanilla-plus': 'VanillaPlus', structures: 'Structures', machines: 'Machines', tycoon: 'Tycoon', minimap: 'Minimap' };
 const root = new URL('../web/apps/minecraft/addons/', import.meta.url).pathname; const runtime = new URL('./cc-guide-runtime.js', import.meta.url).pathname;
 const plain = (t) => String(t).replace(/§/g, '&');

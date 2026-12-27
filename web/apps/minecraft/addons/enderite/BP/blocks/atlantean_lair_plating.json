@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:atlantean_lair_plating",
+      "identifier": "superhero:atlantean_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#e0882a",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_atlantean_lair_plating",
+          "texture": "superhero_atlantean_lair_plating",
           "render_method": "opaque"
         }
       },

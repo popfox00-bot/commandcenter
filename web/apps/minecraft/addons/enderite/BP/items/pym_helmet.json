@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:pym_helmet",
+      "identifier": "superhero:pym_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_pym_helmet",
+      "minecraft:icon": "superhero_pym_helmet",
       "minecraft:display_name": {
         "value": "Ant-Man Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:pym_particles"
+              "superhero:pym_particles"
             ],
             "repair_amount": 117
           }

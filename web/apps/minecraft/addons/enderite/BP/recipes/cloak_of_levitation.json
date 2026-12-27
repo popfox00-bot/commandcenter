@@ -2,14 +2,14 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:cloak_of_levitation"
+      "identifier": "superhero:cloak_of_levitation"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:mystic_chestplate"
+        "item": "superhero:mystic_chestplate"
       },
       {
         "item": "minecraft:red_wool"
@@ -20,11 +20,11 @@
     ],
     "unlock": [
       {
-        "item": "enderite:mystic_chestplate"
+        "item": "superhero:mystic_chestplate"
       }
     ],
     "result": {
-      "item": "enderite:cloak_of_levitation",
+      "item": "superhero:cloak_of_levitation",
       "count": 1
     }
   }

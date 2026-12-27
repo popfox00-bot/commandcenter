@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:latverian_block",
+      "identifier": "superhero:latverian_block",
       "menu_category": {
         "category": "construction"
       }
@@ -20,7 +20,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_latverian_block",
+          "texture": "superhero_latverian_block",
           "render_method": "opaque"
         }
       },

@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:vibranium_boots"
+      "identifier": "superhero:vibranium_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:vibranium_ingot"
+        "item": "superhero:vibranium_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:vibranium_ingot"
+        "item": "superhero:vibranium_ingot"
       }
     ],
     "result": {
-      "item": "enderite:vibranium_boots",
+      "item": "superhero:vibranium_boots",
       "count": 1
     }
   }

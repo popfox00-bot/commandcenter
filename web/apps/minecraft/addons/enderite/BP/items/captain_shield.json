@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:captain_shield",
+      "identifier": "superhero:captain_shield",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_captain_shield",
+      "minecraft:icon": "superhero_captain_shield",
       "minecraft:display_name": {
         "value": "Captain America's Shield"
       },

@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:infinity_gauntlet",
+      "identifier": "superhero:infinity_gauntlet",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_infinity_gauntlet",
+      "minecraft:icon": "superhero_infinity_gauntlet",
       "minecraft:display_name": {
         "value": "Infinity Gauntlet"
       },

@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:trickster_leather",
+      "identifier": "superhero:trickster_leather",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_trickster_leather",
+      "minecraft:icon": "superhero_trickster_leather",
       "minecraft:display_name": {
         "value": "Trickster Leather"
       },

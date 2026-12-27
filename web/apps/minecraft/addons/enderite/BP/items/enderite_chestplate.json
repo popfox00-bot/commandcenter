@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:enderite_chestplate",
+      "identifier": "superhero:enderite_chestplate",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_enderite_chestplate",
+      "minecraft:icon": "superhero_enderite_chestplate",
       "minecraft:display_name": {
         "value": "Enderite Chestplate"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:enderite_ingot"
+              "superhero:enderite_ingot"
             ],
             "repair_amount": 170
           }

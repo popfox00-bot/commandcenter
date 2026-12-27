@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:pym_leggings"
+      "identifier": "superhero:pym_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:pym_particles"
+        "item": "superhero:pym_particles"
       }
     },
     "unlock": [
       {
-        "item": "enderite:pym_particles"
+        "item": "superhero:pym_particles"
       }
     ],
     "result": {
-      "item": "enderite:pym_leggings",
+      "item": "superhero:pym_leggings",
       "count": 1
     }
   }

@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hydra_leggings",
+      "identifier": "superhero:hydra_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hydra_leggings",
+      "minecraft:icon": "superhero_hydra_leggings",
       "minecraft:display_name": {
         "value": "Red Skull Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:hydra_alloy"
+              "superhero:hydra_alloy"
             ],
             "repair_amount": 229
           }

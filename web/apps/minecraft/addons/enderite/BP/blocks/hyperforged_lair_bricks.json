@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hyperforged_lair_bricks",
+      "identifier": "superhero:hyperforged_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#8a1f1c",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hyperforged_lair_bricks",
+          "texture": "superhero_hyperforged_lair_bricks",
           "render_method": "opaque"
         }
       },

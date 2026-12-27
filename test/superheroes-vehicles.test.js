@@ -22,7 +22,7 @@ test('the rules and files: speed eased toward what\'s asked; the bike up a step 
   assert.equal(read('BP/entities/quinjet_vehicle.json')['minecraft:entity'].components['minecraft:rideable'].seat_count, 4);
   for (const r of ['hellcycle', 'quinjet']) assert.ok(read(`BP/recipes/${r}.json`)['minecraft:recipe_shaped']);
   assert.ok(suitDrop('hellfire').items.includes(HELLCYCLE)); assert.ok(levelled(HELLCYCLE) && levelled(QUINJET));
-  assert.match(readFileSync(join(ROOT, 'RP/texts/en_US.lang'), 'utf8'), /entity\.enderite:quinjet_vehicle\.name=Quinjet/);
+  assert.match(readFileSync(join(ROOT, 'RP/texts/en_US.lang'), 'utf8'), /entity\.superhero:quinjet_vehicle\.name=Quinjet/);
 });
 
 const fakeUrl = pathToFileURL(resolve(import.meta.dirname, 'helpers/fake-minecraft.js')).href;
@@ -35,7 +35,7 @@ const { world, system, Dimension, Player, ItemStack } = mc;
 test('in play: the Hellcycle set down from its item, ridden forward over the ground (up a step), burning a mob in its path; picked up again, its level kept; the Quinjet flies where the pilot looks and climbs on jump', () => {
   world.players.length = 0; const dim = new Dimension('minecraft:overworld', 'minecraft:air'); world.dims.set(dim.id, dim);
   for (let x = -5; x <= 60; x++) for (let z = -3; z <= 3; z++) dim.setBlock(x, 63, z, 'minecraft:grass_block'); dim.setBlock(8, 64, 0, 'minecraft:stone');
-  const p = new Player(dim, { x: 0, y: 64, z: 3 }); const it = new ItemStack(HELLCYCLE); it.setDynamicProperty('enderite:level', 2); p.hand = it;
+  const p = new Player(dim, { x: 0, y: 64, z: 3 }); const it = new ItemStack(HELLCYCLE); it.setDynamicProperty('superhero:level', 2); p.hand = it;
   const ev = { player: p, block: dim.getBlock({ x: 0, y: 63, z: 0 }), itemStack: it, isFirstEvent: true, cancel: false };
   world.beforeEvents.playerInteractWithBlock.fire(ev); assert.equal(ev.cancel, true); system.tick(1);
   const bike = world.players.find((e) => e.typeId === HELLCYCLE_ENTITY); assert.ok(bike); assert.deepEqual(bike.location, { x: 0.5, y: 64, z: 0.5 }); assert.equal(p.hand, undefined, 'the item used');
@@ -47,7 +47,7 @@ test('in play: the Hellcycle set down from its item, ridden forward over the gro
   assert.ok(bike.location.x > 12, `on along the ground (${bike.location.x})`); assert.ok(mob.damage > 0, 'the mob in its path hurt (and set alight)'); assert.ok(p.effects.get('fire_resistance'));
   // Off and picked up: its level comes back on the item.
   bike.rideable.riders.length = 0; p.isSneaking = true; world.afterEvents.entityHitEntity.fire({ damagingEntity: p, hitEntity: bike }); p.isSneaking = false;
-  assert.equal(bike.removed, true); const back = p.bag.find((i) => i.typeId === HELLCYCLE); assert.ok(back); assert.equal(back.getDynamicProperty('enderite:level'), 2);
+  assert.equal(bike.removed, true); const back = p.bag.find((i) => i.typeId === HELLCYCLE); assert.ok(back); assert.equal(back.getDynamicProperty('superhero:level'), 2);
   // The Quinjet: up and away.
   const jet = dim.spawnEntity(QUINJET_ENTITY, { x: 30.5, y: 64, z: 0.5 }); V.trackVehicle(jet); jet.rideable.addRider(p);
   p.view = { x: 0, y: 0, z: 1 }; p.move = { x: 0, y: 1 }; world.afterEvents.playerButtonInput.fire({ player: p, button: 'Jump', newButtonState: 'Pressed' });

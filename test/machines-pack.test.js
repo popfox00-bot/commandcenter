@@ -27,7 +27,7 @@ test('the pack: two blocks, filament (16 from a coal block in string), the gener
 test('what can be printed, and for how much: rarer costs more (a diamond more than leather); gear, enchanted things and the listed treasures never; power only from a generator', () => {
   assert.ok(filamentFor('minecraft:diamond') > filamentFor('minecraft:leather')); assert.ok(filamentFor('minecraft:netherite_ingot') > filamentFor('minecraft:diamond'));
   assert.deepEqual([filamentFor('minecraft:dirt'), filamentFor('minecraft:oak_log'), filamentFor('minecraft:apple'), filamentFor('minecraft:music_disc_cat')], [1, 1, 2, 32]);
-  for (const t of ['minecraft:nether_star', 'minecraft:enchanted_golden_apple', 'minecraft:enchanted_book', 'minecraft:beacon', 'minecraft:dragon_egg', 'minecraft:elytra', 'minecraft:diamond_chestplate', 'minecraft:netherite_sword', 'minecraft:bow', 'minecraft:shield', 'minecraft:red_shulker_box', 'enderite:doom_helmet']) assert.ok(cantPrint(t), t);
+  for (const t of ['minecraft:nether_star', 'minecraft:enchanted_golden_apple', 'minecraft:enchanted_book', 'minecraft:beacon', 'minecraft:dragon_egg', 'minecraft:elytra', 'minecraft:diamond_chestplate', 'minecraft:netherite_sword', 'minecraft:bow', 'minecraft:shield', 'minecraft:red_shulker_box', 'superhero:doom_helmet']) assert.ok(cantPrint(t), t);
   assert.ok(cantPrint('minecraft:carrot', { durability: true }), 'anything with durability is gear'); assert.ok(cantPrint('minecraft:book', { enchanted: true }));
   for (const t of ['minecraft:diamond', 'minecraft:golden_apple', 'minecraft:potion', 'minecraft:totem_of_undying', 'minecraft:oak_planks']) assert.equal(cantPrint(t), null, t);
   assert.deepEqual([copiesFor(100, 16, 64), copiesFor(10, 16, 1), copiesFor(64, 1, 8)], [6, 0, 8]);

@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hyperforged_steel_block",
+      "identifier": "superhero:hyperforged_steel_block",
       "menu_category": {
         "category": "construction"
       }
@@ -20,7 +20,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hyperforged_steel_block",
+          "texture": "superhero_hyperforged_steel_block",
           "render_method": "opaque"
         }
       },

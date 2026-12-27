@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:adamantium_helmet",
+      "identifier": "superhero:adamantium_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_adamantium_helmet",
+      "minecraft:icon": "superhero_adamantium_helmet",
       "minecraft:display_name": {
         "value": "Wolverine Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:adamantium_ingot"
+              "superhero:adamantium_ingot"
             ],
             "repair_amount": 337
           }

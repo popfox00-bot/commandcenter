@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_hoe",
+      "identifier": "superhero:doom_hoe",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_hoe",
+      "minecraft:icon": "superhero_doom_hoe",
       "minecraft:display_name": {
         "value": "Doom Hoe"
       },
@@ -46,7 +46,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:latverian_ingot"
+              "superhero:latverian_ingot"
             ],
             "repair_amount": 730
           }

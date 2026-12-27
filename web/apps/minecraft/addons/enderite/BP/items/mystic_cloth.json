@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:mystic_cloth",
+      "identifier": "superhero:mystic_cloth",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_mystic_cloth",
+      "minecraft:icon": "superhero_mystic_cloth",
       "minecraft:display_name": {
         "value": "Mystic Cloth"
       },

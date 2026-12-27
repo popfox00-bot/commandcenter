@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:panther_claws",
+      "identifier": "superhero:panther_claws",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_panther_claws",
+      "minecraft:icon": "superhero_panther_claws",
       "minecraft:display_name": {
         "value": "Panther Claws"
       },

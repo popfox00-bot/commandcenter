@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:spider_silk"
+      "identifier": "superhero:spider_silk"
     },
     "tags": [
       "crafting_table"
@@ -24,7 +24,7 @@
       }
     ],
     "result": {
-      "item": "enderite:spider_silk",
+      "item": "superhero:spider_silk",
       "count": 2
     }
   }

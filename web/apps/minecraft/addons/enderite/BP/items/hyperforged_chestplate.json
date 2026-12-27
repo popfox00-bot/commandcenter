@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hyperforged_chestplate",
+      "identifier": "superhero:hyperforged_chestplate",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hyperforged_chestplate",
+      "minecraft:icon": "superhero_hyperforged_chestplate",
       "minecraft:display_name": {
         "value": "Iron Man Chestplate"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:hyperforged_ingot"
+              "superhero:hyperforged_ingot"
             ],
             "repair_amount": 245
           }

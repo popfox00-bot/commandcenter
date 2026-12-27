@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:spider_leggings",
+      "identifier": "superhero:spider_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_spider_leggings",
+      "minecraft:icon": "superhero_spider_leggings",
       "minecraft:display_name": {
         "value": "Spider-Man Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:spider_silk"
+              "superhero:spider_silk"
             ],
             "repair_amount": 160
           }

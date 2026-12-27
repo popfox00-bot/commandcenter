@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:enderite_hoe",
+      "identifier": "superhero:enderite_hoe",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_enderite_hoe",
+      "minecraft:icon": "superhero_enderite_hoe",
       "minecraft:display_name": {
         "value": "Enderite Hoe"
       },
@@ -46,7 +46,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:enderite_ingot"
+              "superhero:enderite_ingot"
             ],
             "repair_amount": 584
           }

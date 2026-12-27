@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:spider_boots"
+      "identifier": "superhero:spider_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       }
     },
     "unlock": [
       {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       }
     ],
     "result": {
-      "item": "enderite:spider_boots",
+      "item": "superhero:spider_boots",
       "count": 1
     }
   }

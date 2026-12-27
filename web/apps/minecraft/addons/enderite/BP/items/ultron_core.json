@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:ultron_core",
+      "identifier": "superhero:ultron_core",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_ultron_core",
+      "minecraft:icon": "superhero_ultron_core",
       "minecraft:display_name": {
         "value": "Ultron's Core"
       },

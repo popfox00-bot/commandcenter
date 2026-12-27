@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:vibranium_hoe",
+      "identifier": "superhero:vibranium_hoe",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_vibranium_hoe",
+      "minecraft:icon": "superhero_vibranium_hoe",
       "minecraft:display_name": {
         "value": "Vibranium Hoe"
       },
@@ -46,7 +46,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:vibranium_ingot"
+              "superhero:vibranium_ingot"
             ],
             "repair_amount": 1095
           }

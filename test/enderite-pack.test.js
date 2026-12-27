@@ -25,7 +25,7 @@ test('manifests: data and a script (stable modules only, no experiment), and the
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   // (Its version in its name, and what changed in each version in its details, so copies can be told apart.)
-  assert.match(bp.header.name, /^Superheroes v3\.8\.0$/); assert.match(bp.header.description, /Changes: 3\.8\.0: .*3\.7\.1: .*3\.7\.0: .*3\.6\.1: .*3\.6\.0: .*3\.5\.1: .*3\.5\.0: .*3\.4\.0: .*3\.3\.0: .*3\.2\.0: .*3\.1\.3: .*3\.1\.2: .*3\.1\.1: .*3\.1\.0: .*3\.0\.0: .*2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
+  assert.match(bp.header.name, /^Superheroes v4\.0\.0$/); assert.match(bp.header.description, /Changes: 4\.0\.0: .*3\.8\.0: .*3\.7\.1: .*3\.7\.0: .*3\.6\.1: .*3\.6\.0: .*3\.5\.1: .*3\.5\.0: .*3\.4\.0: .*3\.3\.0: .*3\.2\.0: .*3\.1\.3: .*3\.1\.2: .*3\.1\.1: .*3\.1\.0: .*3\.0\.0: .*2\.1\.1: .*2\.1\.0: .*2\.0\.0: .*1\.0\.0: first release/);
 });
 
 test('every tier: all five tools and four armor pieces, each with an icon, and armor with how it looks worn; the app\'s card shows real icons', async () => {
@@ -89,10 +89,10 @@ test('ores: Enderite in the End\'s stone (coal\'s frequency, iron\'s vein size);
   for (const [ore, stone] of [['enderite_ore', 'end_stone'], ['vibranium_ore', 'amethyst_block']]) {
     const c = read(`BP/blocks/${ore}.json`)['minecraft:block'].components;
     assert.equal(c['minecraft:material_instances']['*'].texture, stone); assert.equal(c['minecraft:material_instances'].flecks.render_method, 'alpha_test');
-    assert.equal(c['minecraft:geometry'], 'geometry.enderite.ore');
+    assert.equal(c['minecraft:geometry'], 'geometry.superhero.ore');
   }
   const geo = read('RP/models/blocks/enderite_ore.geo.json')['minecraft:geometry'][0];
-  assert.equal(geo.description.identifier, 'geometry.enderite.ore'); assert.equal(geo.bones[0].cubes[1].uv.up.material_instance, 'flecks');
+  assert.equal(geo.description.identifier, 'geometry.superhero.ore'); assert.equal(geo.bones[0].cubes[1].uv.up.material_instance, 'flecks');
   // (Every block as Mojang writes its own, with nothing that needs an experiment: item_specific_speeds does, and the
   // game then drops the block and the ore features placing it.)
   for (const f of info.files.filter((x) => x.startsWith('BP/blocks/'))) {
@@ -107,7 +107,7 @@ test('the colored armor bar: a HUD layer reading the hidden title, the game\'s o
   assert.equal(hud.namespace, 'hud');
   // (The whole row drawn while this armor is worn: per icon the game's empty one, and its two half-points each filled
   // from the game's full icon, tinted per tier or white for other armor.)
-  const bar = hud.enderite_armor_bar; assert.equal(bar.controls.length, 10 * (1 + 2 * 12));
+  const bar = hud.superhero_armor_bar; assert.equal(bar.controls.length, 10 * (1 + 2 * 12));
   const ctl = bar.controls.map((c) => Object.values(c)[0]);
   assert.deepEqual([...new Set(ctl.map((c) => c.texture))].sort(), ['textures/ui/armor_empty', 'textures/ui/armor_full']);
   assert.equal(new Set(ctl.filter((c) => c.color).map((c) => JSON.stringify(c.color))).size, 12, 'eleven tiers and white');

@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:enderite_helmet",
+      "identifier": "superhero:enderite_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_enderite_helmet",
+      "minecraft:icon": "superhero_enderite_helmet",
       "minecraft:display_name": {
         "value": "Enderite Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:enderite_ingot"
+              "superhero:enderite_ingot"
             ],
             "repair_amount": 117
           }

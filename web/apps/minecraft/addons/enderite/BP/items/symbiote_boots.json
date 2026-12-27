@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:symbiote_boots",
+      "identifier": "superhero:symbiote_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_symbiote_boots",
+      "minecraft:icon": "superhero_symbiote_boots",
       "minecraft:display_name": {
         "value": "Venom Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:symbiote_goo"
+              "superhero:symbiote_goo"
             ],
             "repair_amount": 199
           }

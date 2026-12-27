@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:pym_leggings",
+      "identifier": "superhero:pym_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_pym_leggings",
+      "minecraft:icon": "superhero_pym_leggings",
       "minecraft:display_name": {
         "value": "Ant-Man Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:pym_particles"
+              "superhero:pym_particles"
             ],
             "repair_amount": 160
           }

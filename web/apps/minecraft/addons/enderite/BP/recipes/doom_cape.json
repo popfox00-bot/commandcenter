@@ -2,14 +2,14 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:doom_cape"
+      "identifier": "superhero:doom_cape"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:doom_chestplate"
+        "item": "superhero:doom_chestplate"
       },
       {
         "item": "minecraft:elytra"
@@ -17,11 +17,11 @@
     ],
     "unlock": [
       {
-        "item": "enderite:doom_chestplate"
+        "item": "superhero:doom_chestplate"
       }
     ],
     "result": {
-      "item": "enderite:doom_cape",
+      "item": "superhero:doom_cape",
       "count": 1
     }
   }

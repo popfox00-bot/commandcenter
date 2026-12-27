@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "animation.enderite.size_small": {
+    "animation.superhero.size_small": {
       "loop": true,
       "bones": {
         "root": {
@@ -9,7 +9,7 @@
         }
       }
     },
-    "animation.enderite.size_giant": {
+    "animation.superhero.size_giant": {
       "loop": true,
       "bones": {
         "root": {
@@ -17,7 +17,7 @@
         }
       }
     },
-    "animation.enderite.size_normal": {
+    "animation.superhero.size_normal": {
       "loop": true,
       "bones": {
         "root": {

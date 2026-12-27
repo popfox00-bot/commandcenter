@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:quinjet"
+      "identifier": "superhero:quinjet"
     },
     "tags": [
       "crafting_table"
@@ -17,7 +17,7 @@
         "item": "minecraft:glass"
       },
       "H": {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       },
       "E": {
         "item": "minecraft:elytra"
@@ -32,7 +32,7 @@
       }
     ],
     "result": {
-      "item": "enderite:quinjet",
+      "item": "superhero:quinjet",
       "count": 1
     }
   }

@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:captain_lair_bricks",
+      "identifier": "superhero:captain_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#3a4e7a",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_captain_lair_bricks",
+          "texture": "superhero_captain_lair_bricks",
           "render_method": "opaque"
         }
       },

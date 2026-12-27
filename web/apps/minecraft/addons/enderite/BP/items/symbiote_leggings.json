@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:symbiote_leggings",
+      "identifier": "superhero:symbiote_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_symbiote_leggings",
+      "minecraft:icon": "superhero_symbiote_leggings",
       "minecraft:display_name": {
         "value": "Venom Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:symbiote_goo"
+              "superhero:symbiote_goo"
             ],
             "repair_amount": 229
           }

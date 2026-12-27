@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "enderite:adamantium_helmet",
+      "identifier": "superhero:adamantium_helmet",
       "materials": {
         "default": "armor",
         "enchanted": "armor_enchanted"

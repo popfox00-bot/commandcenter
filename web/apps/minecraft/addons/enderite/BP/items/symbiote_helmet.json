@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:symbiote_helmet",
+      "identifier": "superhero:symbiote_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_symbiote_helmet",
+      "minecraft:icon": "superhero_symbiote_helmet",
       "minecraft:display_name": {
         "value": "Venom Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:symbiote_goo"
+              "superhero:symbiote_goo"
             ],
             "repair_amount": 168
           }

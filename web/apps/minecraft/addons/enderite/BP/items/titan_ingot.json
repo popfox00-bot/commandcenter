@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:titan_ingot",
+      "identifier": "superhero:titan_ingot",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_titan_ingot",
+      "minecraft:icon": "superhero_titan_ingot",
       "minecraft:display_name": {
         "value": "Titan Ingot"
       },

@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_shovel",
+      "identifier": "superhero:doom_shovel",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_shovel",
+      "minecraft:icon": "superhero_doom_shovel",
       "minecraft:display_name": {
         "value": "Doom Shovel"
       },
@@ -53,7 +53,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:latverian_ingot"
+              "superhero:latverian_ingot"
             ],
             "repair_amount": 730
           }

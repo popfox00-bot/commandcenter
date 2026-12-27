@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:mind_stone",
+      "identifier": "superhero:mind_stone",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_mind_stone",
+      "minecraft:icon": "superhero_mind_stone",
       "minecraft:display_name": {
         "value": "Mind Stone"
       },

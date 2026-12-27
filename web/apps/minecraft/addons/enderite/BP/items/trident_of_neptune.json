@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:trident_of_neptune",
+      "identifier": "superhero:trident_of_neptune",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_trident_of_neptune",
+      "minecraft:icon": "superhero_trident_of_neptune",
       "minecraft:display_name": {
         "value": "Trident of Neptune"
       },

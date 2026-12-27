@@ -1,241 +1,241 @@
 {
-  "resource_pack_name": "enderite",
+  "resource_pack_name": "superhero",
   "texture_name": "atlas.terrain",
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
-    "enderite_enderite_ore": {
+    "superhero_enderite_ore": {
       "textures": "textures/blocks/enderite_ore"
     },
-    "enderite_vibranium_ore": {
+    "superhero_vibranium_ore": {
       "textures": "textures/blocks/vibranium_ore"
     },
-    "enderite_adamantium_ore": {
+    "superhero_adamantium_ore": {
       "textures": "textures/blocks/adamantium_ore"
     },
-    "enderite_uru_ore": {
+    "superhero_uru_ore": {
       "textures": "textures/blocks/uru_ore"
     },
-    "enderite_hero_forge": {
+    "superhero_hero_forge": {
       "textures": "textures/blocks/hero_forge"
     },
-    "enderite_adamantium_block": {
+    "superhero_adamantium_block": {
       "textures": "textures/blocks/adamantium_block"
     },
-    "enderite_hyperforged_steel_block": {
+    "superhero_hyperforged_steel_block": {
       "textures": "textures/blocks/hyperforged_steel_block"
     },
-    "enderite_enderite_block": {
+    "superhero_enderite_block": {
       "textures": "textures/blocks/enderite_block"
     },
-    "enderite_latverian_block": {
+    "superhero_latverian_block": {
       "textures": "textures/blocks/latverian_block"
     },
-    "enderite_vibranium_block": {
+    "superhero_vibranium_block": {
       "textures": "textures/blocks/vibranium_block"
     },
-    "enderite_doom_lair_bricks": {
+    "superhero_doom_lair_bricks": {
       "textures": "textures/blocks/doom_lair_bricks"
     },
-    "enderite_doom_lair_plating": {
+    "superhero_doom_lair_plating": {
       "textures": "textures/blocks/doom_lair_plating"
     },
-    "enderite_doom_lair_lamp": {
+    "superhero_doom_lair_lamp": {
       "textures": "textures/blocks/doom_lair_lamp"
     },
-    "enderite_doom_lair_core": {
+    "superhero_doom_lair_core": {
       "textures": "textures/blocks/doom_lair_core"
     },
-    "enderite_vibranium_lair_bricks": {
+    "superhero_vibranium_lair_bricks": {
       "textures": "textures/blocks/vibranium_lair_bricks"
     },
-    "enderite_vibranium_lair_plating": {
+    "superhero_vibranium_lair_plating": {
       "textures": "textures/blocks/vibranium_lair_plating"
     },
-    "enderite_vibranium_lair_lamp": {
+    "superhero_vibranium_lair_lamp": {
       "textures": "textures/blocks/vibranium_lair_lamp"
     },
-    "enderite_vibranium_lair_core": {
+    "superhero_vibranium_lair_core": {
       "textures": "textures/blocks/vibranium_lair_core"
     },
-    "enderite_adamantium_lair_bricks": {
+    "superhero_adamantium_lair_bricks": {
       "textures": "textures/blocks/adamantium_lair_bricks"
     },
-    "enderite_adamantium_lair_plating": {
+    "superhero_adamantium_lair_plating": {
       "textures": "textures/blocks/adamantium_lair_plating"
     },
-    "enderite_adamantium_lair_lamp": {
+    "superhero_adamantium_lair_lamp": {
       "textures": "textures/blocks/adamantium_lair_lamp"
     },
-    "enderite_adamantium_lair_core": {
+    "superhero_adamantium_lair_core": {
       "textures": "textures/blocks/adamantium_lair_core"
     },
-    "enderite_hyperforged_lair_bricks": {
+    "superhero_hyperforged_lair_bricks": {
       "textures": "textures/blocks/hyperforged_lair_bricks"
     },
-    "enderite_hyperforged_lair_plating": {
+    "superhero_hyperforged_lair_plating": {
       "textures": "textures/blocks/hyperforged_lair_plating"
     },
-    "enderite_hyperforged_lair_lamp": {
+    "superhero_hyperforged_lair_lamp": {
       "textures": "textures/blocks/hyperforged_lair_lamp"
     },
-    "enderite_hyperforged_lair_core": {
+    "superhero_hyperforged_lair_core": {
       "textures": "textures/blocks/hyperforged_lair_core"
     },
-    "enderite_captain_lair_bricks": {
+    "superhero_captain_lair_bricks": {
       "textures": "textures/blocks/captain_lair_bricks"
     },
-    "enderite_captain_lair_plating": {
+    "superhero_captain_lair_plating": {
       "textures": "textures/blocks/captain_lair_plating"
     },
-    "enderite_captain_lair_lamp": {
+    "superhero_captain_lair_lamp": {
       "textures": "textures/blocks/captain_lair_lamp"
     },
-    "enderite_captain_lair_core": {
+    "superhero_captain_lair_core": {
       "textures": "textures/blocks/captain_lair_core"
     },
-    "enderite_uru_lair_bricks": {
+    "superhero_uru_lair_bricks": {
       "textures": "textures/blocks/uru_lair_bricks"
     },
-    "enderite_uru_lair_plating": {
+    "superhero_uru_lair_plating": {
       "textures": "textures/blocks/uru_lair_plating"
     },
-    "enderite_uru_lair_lamp": {
+    "superhero_uru_lair_lamp": {
       "textures": "textures/blocks/uru_lair_lamp"
     },
-    "enderite_uru_lair_core": {
+    "superhero_uru_lair_core": {
       "textures": "textures/blocks/uru_lair_core"
     },
-    "enderite_spider_lair_bricks": {
+    "superhero_spider_lair_bricks": {
       "textures": "textures/blocks/spider_lair_bricks"
     },
-    "enderite_spider_lair_plating": {
+    "superhero_spider_lair_plating": {
       "textures": "textures/blocks/spider_lair_plating"
     },
-    "enderite_spider_lair_lamp": {
+    "superhero_spider_lair_lamp": {
       "textures": "textures/blocks/spider_lair_lamp"
     },
-    "enderite_spider_lair_core": {
+    "superhero_spider_lair_core": {
       "textures": "textures/blocks/spider_lair_core"
     },
-    "enderite_pym_lair_bricks": {
+    "superhero_pym_lair_bricks": {
       "textures": "textures/blocks/pym_lair_bricks"
     },
-    "enderite_pym_lair_plating": {
+    "superhero_pym_lair_plating": {
       "textures": "textures/blocks/pym_lair_plating"
     },
-    "enderite_pym_lair_lamp": {
+    "superhero_pym_lair_lamp": {
       "textures": "textures/blocks/pym_lair_lamp"
     },
-    "enderite_pym_lair_core": {
+    "superhero_pym_lair_core": {
       "textures": "textures/blocks/pym_lair_core"
     },
-    "enderite_mystic_lair_bricks": {
+    "superhero_mystic_lair_bricks": {
       "textures": "textures/blocks/mystic_lair_bricks"
     },
-    "enderite_mystic_lair_plating": {
+    "superhero_mystic_lair_plating": {
       "textures": "textures/blocks/mystic_lair_plating"
     },
-    "enderite_mystic_lair_lamp": {
+    "superhero_mystic_lair_lamp": {
       "textures": "textures/blocks/mystic_lair_lamp"
     },
-    "enderite_mystic_lair_core": {
+    "superhero_mystic_lair_core": {
       "textures": "textures/blocks/mystic_lair_core"
     },
-    "enderite_hellfire_lair_bricks": {
+    "superhero_hellfire_lair_bricks": {
       "textures": "textures/blocks/hellfire_lair_bricks"
     },
-    "enderite_hellfire_lair_plating": {
+    "superhero_hellfire_lair_plating": {
       "textures": "textures/blocks/hellfire_lair_plating"
     },
-    "enderite_hellfire_lair_lamp": {
+    "superhero_hellfire_lair_lamp": {
       "textures": "textures/blocks/hellfire_lair_lamp"
     },
-    "enderite_hellfire_lair_core": {
+    "superhero_hellfire_lair_core": {
       "textures": "textures/blocks/hellfire_lair_core"
     },
-    "enderite_atlantean_lair_bricks": {
+    "superhero_atlantean_lair_bricks": {
       "textures": "textures/blocks/atlantean_lair_bricks"
     },
-    "enderite_atlantean_lair_plating": {
+    "superhero_atlantean_lair_plating": {
       "textures": "textures/blocks/atlantean_lair_plating"
     },
-    "enderite_atlantean_lair_lamp": {
+    "superhero_atlantean_lair_lamp": {
       "textures": "textures/blocks/atlantean_lair_lamp"
     },
-    "enderite_atlantean_lair_core": {
+    "superhero_atlantean_lair_core": {
       "textures": "textures/blocks/atlantean_lair_core"
     },
-    "enderite_hulk_lair_bricks": {
+    "superhero_hulk_lair_bricks": {
       "textures": "textures/blocks/hulk_lair_bricks"
     },
-    "enderite_hulk_lair_plating": {
+    "superhero_hulk_lair_plating": {
       "textures": "textures/blocks/hulk_lair_plating"
     },
-    "enderite_hulk_lair_lamp": {
+    "superhero_hulk_lair_lamp": {
       "textures": "textures/blocks/hulk_lair_lamp"
     },
-    "enderite_hulk_lair_core": {
+    "superhero_hulk_lair_core": {
       "textures": "textures/blocks/hulk_lair_core"
     },
-    "enderite_titan_lair_bricks": {
+    "superhero_titan_lair_bricks": {
       "textures": "textures/blocks/titan_lair_bricks"
     },
-    "enderite_titan_lair_plating": {
+    "superhero_titan_lair_plating": {
       "textures": "textures/blocks/titan_lair_plating"
     },
-    "enderite_titan_lair_lamp": {
+    "superhero_titan_lair_lamp": {
       "textures": "textures/blocks/titan_lair_lamp"
     },
-    "enderite_titan_lair_core": {
+    "superhero_titan_lair_core": {
       "textures": "textures/blocks/titan_lair_core"
     },
-    "enderite_loki_lair_bricks": {
+    "superhero_loki_lair_bricks": {
       "textures": "textures/blocks/loki_lair_bricks"
     },
-    "enderite_loki_lair_plating": {
+    "superhero_loki_lair_plating": {
       "textures": "textures/blocks/loki_lair_plating"
     },
-    "enderite_loki_lair_lamp": {
+    "superhero_loki_lair_lamp": {
       "textures": "textures/blocks/loki_lair_lamp"
     },
-    "enderite_loki_lair_core": {
+    "superhero_loki_lair_core": {
       "textures": "textures/blocks/loki_lair_core"
     },
-    "enderite_hydra_lair_bricks": {
+    "superhero_hydra_lair_bricks": {
       "textures": "textures/blocks/hydra_lair_bricks"
     },
-    "enderite_hydra_lair_plating": {
+    "superhero_hydra_lair_plating": {
       "textures": "textures/blocks/hydra_lair_plating"
     },
-    "enderite_hydra_lair_lamp": {
+    "superhero_hydra_lair_lamp": {
       "textures": "textures/blocks/hydra_lair_lamp"
     },
-    "enderite_hydra_lair_core": {
+    "superhero_hydra_lair_core": {
       "textures": "textures/blocks/hydra_lair_core"
     },
-    "enderite_ultron_lair_bricks": {
+    "superhero_ultron_lair_bricks": {
       "textures": "textures/blocks/ultron_lair_bricks"
     },
-    "enderite_ultron_lair_plating": {
+    "superhero_ultron_lair_plating": {
       "textures": "textures/blocks/ultron_lair_plating"
     },
-    "enderite_ultron_lair_lamp": {
+    "superhero_ultron_lair_lamp": {
       "textures": "textures/blocks/ultron_lair_lamp"
     },
-    "enderite_ultron_lair_core": {
+    "superhero_ultron_lair_core": {
       "textures": "textures/blocks/ultron_lair_core"
     },
-    "enderite_symbiote_lair_bricks": {
+    "superhero_symbiote_lair_bricks": {
       "textures": "textures/blocks/symbiote_lair_bricks"
     },
-    "enderite_symbiote_lair_plating": {
+    "superhero_symbiote_lair_plating": {
       "textures": "textures/blocks/symbiote_lair_plating"
     },
-    "enderite_symbiote_lair_lamp": {
+    "superhero_symbiote_lair_lamp": {
       "textures": "textures/blocks/symbiote_lair_lamp"
     },
-    "enderite_symbiote_lair_core": {
+    "superhero_symbiote_lair_core": {
       "textures": "textures/blocks/symbiote_lair_core"
     }
   }

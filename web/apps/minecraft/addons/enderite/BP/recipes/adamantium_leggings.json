@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:adamantium_leggings"
+      "identifier": "superhero:adamantium_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:adamantium_ingot"
+        "item": "superhero:adamantium_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:adamantium_ingot"
+        "item": "superhero:adamantium_ingot"
       }
     ],
     "result": {
-      "item": "enderite:adamantium_leggings",
+      "item": "superhero:adamantium_leggings",
       "count": 1
     }
   }

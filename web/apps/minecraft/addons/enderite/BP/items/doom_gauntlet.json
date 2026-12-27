@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_gauntlet",
+      "identifier": "superhero:doom_gauntlet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_gauntlet",
+      "minecraft:icon": "superhero_doom_gauntlet",
       "minecraft:display_name": {
         "value": "Doom's Gauntlet"
       },

@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:doom_bow"
+      "identifier": "superhero:doom_bow"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "L": {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       },
       "S": {
         "item": "minecraft:string"
@@ -22,11 +22,11 @@
     },
     "unlock": [
       {
-        "item": "enderite:latverian_ingot"
+        "item": "superhero:latverian_ingot"
       }
     ],
     "result": {
-      "item": "enderite:doom_bow",
+      "item": "superhero:doom_bow",
       "count": 1
     }
   }

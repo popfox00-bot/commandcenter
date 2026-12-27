@@ -5,32 +5,32 @@
       "entries": [
         {
           "type": "item",
-          "name": "enderite:space_stone",
+          "name": "superhero:space_stone",
           "weight": 1
         },
         {
           "type": "item",
-          "name": "enderite:mind_stone",
+          "name": "superhero:mind_stone",
           "weight": 1
         },
         {
           "type": "item",
-          "name": "enderite:reality_stone",
+          "name": "superhero:reality_stone",
           "weight": 1
         },
         {
           "type": "item",
-          "name": "enderite:power_stone",
+          "name": "superhero:power_stone",
           "weight": 1
         },
         {
           "type": "item",
-          "name": "enderite:time_stone",
+          "name": "superhero:time_stone",
           "weight": 1
         },
         {
           "type": "item",
-          "name": "enderite:soul_stone",
+          "name": "superhero:soul_stone",
           "weight": 1
         }
       ]
@@ -40,7 +40,7 @@
       "entries": [
         {
           "type": "item",
-          "name": "enderite:titan_ingot",
+          "name": "superhero:titan_ingot",
           "weight": 1,
           "functions": [
             {

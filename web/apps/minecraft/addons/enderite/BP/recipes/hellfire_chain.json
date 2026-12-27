@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:hellfire_chain"
+      "identifier": "superhero:hellfire_chain"
     },
     "tags": [
       "crafting_table"
@@ -24,7 +24,7 @@
       }
     ],
     "result": {
-      "item": "enderite:hellfire_chain",
+      "item": "superhero:hellfire_chain",
       "count": 2
     }
   }

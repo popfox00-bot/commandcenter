@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:titan_boots",
+      "identifier": "superhero:titan_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_titan_boots",
+      "minecraft:icon": "superhero_titan_boots",
       "minecraft:display_name": {
         "value": "Thanos Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:titan_ingot"
+              "superhero:titan_ingot"
             ],
             "repair_amount": 285
           }

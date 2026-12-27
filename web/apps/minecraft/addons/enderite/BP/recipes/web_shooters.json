@@ -2,20 +2,20 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:web_shooters"
+      "identifier": "superhero:web_shooters"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       },
       {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       },
       {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       },
       {
         "item": "minecraft:iron_ingot"
@@ -23,11 +23,11 @@
     ],
     "unlock": [
       {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       }
     ],
     "result": {
-      "item": "enderite:web_shooters",
+      "item": "superhero:web_shooters",
       "count": 1
     }
   }

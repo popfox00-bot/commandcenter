@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hydra_chestplate"
+      "identifier": "superhero:hydra_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:hydra_alloy"
+        "item": "superhero:hydra_alloy"
       }
     },
     "unlock": [
       {
-        "item": "enderite:hydra_alloy"
+        "item": "superhero:hydra_alloy"
       }
     ],
     "result": {
-      "item": "enderite:hydra_chestplate",
+      "item": "superhero:hydra_chestplate",
       "count": 1
     }
   }

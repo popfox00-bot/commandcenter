@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:vibranium_leggings"
+      "identifier": "superhero:vibranium_leggings"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:vibranium_ingot"
+        "item": "superhero:vibranium_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:vibranium_ingot"
+        "item": "superhero:vibranium_ingot"
       }
     ],
     "result": {
-      "item": "enderite:vibranium_leggings",
+      "item": "superhero:vibranium_leggings",
       "count": 1
     }
   }

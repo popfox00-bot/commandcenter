@@ -2,20 +2,20 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:penance_chain"
+      "identifier": "superhero:penance_chain"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:hellfire_chain"
+        "item": "superhero:hellfire_chain"
       },
       {
-        "item": "enderite:hellfire_chain"
+        "item": "superhero:hellfire_chain"
       },
       {
-        "item": "enderite:hellfire_chain"
+        "item": "superhero:hellfire_chain"
       },
       {
         "item": "minecraft:blaze_rod"
@@ -23,11 +23,11 @@
     ],
     "unlock": [
       {
-        "item": "enderite:hellfire_chain"
+        "item": "superhero:hellfire_chain"
       }
     ],
     "result": {
-      "item": "enderite:penance_chain",
+      "item": "superhero:penance_chain",
       "count": 1
     }
   }

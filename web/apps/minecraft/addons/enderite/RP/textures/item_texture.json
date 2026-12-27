@@ -1,362 +1,362 @@
 {
-  "resource_pack_name": "enderite",
+  "resource_pack_name": "superhero",
   "texture_name": "atlas.items",
   "texture_data": {
-    "enderite_enderite_sword": {
+    "superhero_enderite_sword": {
       "textures": "textures/items/enderite_sword"
     },
-    "enderite_enderite_pickaxe": {
+    "superhero_enderite_pickaxe": {
       "textures": "textures/items/enderite_pickaxe"
     },
-    "enderite_enderite_axe": {
+    "superhero_enderite_axe": {
       "textures": "textures/items/enderite_axe"
     },
-    "enderite_enderite_shovel": {
+    "superhero_enderite_shovel": {
       "textures": "textures/items/enderite_shovel"
     },
-    "enderite_enderite_hoe": {
+    "superhero_enderite_hoe": {
       "textures": "textures/items/enderite_hoe"
     },
-    "enderite_doom_sword": {
+    "superhero_doom_sword": {
       "textures": "textures/items/doom_sword"
     },
-    "enderite_doom_pickaxe": {
+    "superhero_doom_pickaxe": {
       "textures": "textures/items/doom_pickaxe"
     },
-    "enderite_doom_axe": {
+    "superhero_doom_axe": {
       "textures": "textures/items/doom_axe"
     },
-    "enderite_doom_shovel": {
+    "superhero_doom_shovel": {
       "textures": "textures/items/doom_shovel"
     },
-    "enderite_doom_hoe": {
+    "superhero_doom_hoe": {
       "textures": "textures/items/doom_hoe"
     },
-    "enderite_vibranium_sword": {
+    "superhero_vibranium_sword": {
       "textures": "textures/items/vibranium_sword"
     },
-    "enderite_vibranium_pickaxe": {
+    "superhero_vibranium_pickaxe": {
       "textures": "textures/items/vibranium_pickaxe"
     },
-    "enderite_vibranium_axe": {
+    "superhero_vibranium_axe": {
       "textures": "textures/items/vibranium_axe"
     },
-    "enderite_vibranium_shovel": {
+    "superhero_vibranium_shovel": {
       "textures": "textures/items/vibranium_shovel"
     },
-    "enderite_vibranium_hoe": {
+    "superhero_vibranium_hoe": {
       "textures": "textures/items/vibranium_hoe"
     },
-    "enderite_enderite_helmet": {
+    "superhero_enderite_helmet": {
       "textures": "textures/items/enderite_helmet"
     },
-    "enderite_enderite_chestplate": {
+    "superhero_enderite_chestplate": {
       "textures": "textures/items/enderite_chestplate"
     },
-    "enderite_enderite_leggings": {
+    "superhero_enderite_leggings": {
       "textures": "textures/items/enderite_leggings"
     },
-    "enderite_enderite_boots": {
+    "superhero_enderite_boots": {
       "textures": "textures/items/enderite_boots"
     },
-    "enderite_doom_helmet": {
+    "superhero_doom_helmet": {
       "textures": "textures/items/doom_helmet"
     },
-    "enderite_doom_chestplate": {
+    "superhero_doom_chestplate": {
       "textures": "textures/items/doom_chestplate"
     },
-    "enderite_doom_leggings": {
+    "superhero_doom_leggings": {
       "textures": "textures/items/doom_leggings"
     },
-    "enderite_doom_boots": {
+    "superhero_doom_boots": {
       "textures": "textures/items/doom_boots"
     },
-    "enderite_vibranium_helmet": {
+    "superhero_vibranium_helmet": {
       "textures": "textures/items/vibranium_helmet"
     },
-    "enderite_vibranium_chestplate": {
+    "superhero_vibranium_chestplate": {
       "textures": "textures/items/vibranium_chestplate"
     },
-    "enderite_vibranium_leggings": {
+    "superhero_vibranium_leggings": {
       "textures": "textures/items/vibranium_leggings"
     },
-    "enderite_vibranium_boots": {
+    "superhero_vibranium_boots": {
       "textures": "textures/items/vibranium_boots"
     },
-    "enderite_adamantium_helmet": {
+    "superhero_adamantium_helmet": {
       "textures": "textures/items/adamantium_helmet"
     },
-    "enderite_adamantium_chestplate": {
+    "superhero_adamantium_chestplate": {
       "textures": "textures/items/adamantium_chestplate"
     },
-    "enderite_adamantium_leggings": {
+    "superhero_adamantium_leggings": {
       "textures": "textures/items/adamantium_leggings"
     },
-    "enderite_adamantium_boots": {
+    "superhero_adamantium_boots": {
       "textures": "textures/items/adamantium_boots"
     },
-    "enderite_hyperforged_helmet": {
+    "superhero_hyperforged_helmet": {
       "textures": "textures/items/hyperforged_helmet"
     },
-    "enderite_hyperforged_chestplate": {
+    "superhero_hyperforged_chestplate": {
       "textures": "textures/items/hyperforged_chestplate"
     },
-    "enderite_hyperforged_leggings": {
+    "superhero_hyperforged_leggings": {
       "textures": "textures/items/hyperforged_leggings"
     },
-    "enderite_hyperforged_boots": {
+    "superhero_hyperforged_boots": {
       "textures": "textures/items/hyperforged_boots"
     },
-    "enderite_uru_helmet": {
+    "superhero_uru_helmet": {
       "textures": "textures/items/uru_helmet"
     },
-    "enderite_uru_chestplate": {
+    "superhero_uru_chestplate": {
       "textures": "textures/items/uru_chestplate"
     },
-    "enderite_uru_leggings": {
+    "superhero_uru_leggings": {
       "textures": "textures/items/uru_leggings"
     },
-    "enderite_uru_boots": {
+    "superhero_uru_boots": {
       "textures": "textures/items/uru_boots"
     },
-    "enderite_spider_helmet": {
+    "superhero_spider_helmet": {
       "textures": "textures/items/spider_helmet"
     },
-    "enderite_spider_chestplate": {
+    "superhero_spider_chestplate": {
       "textures": "textures/items/spider_chestplate"
     },
-    "enderite_spider_leggings": {
+    "superhero_spider_leggings": {
       "textures": "textures/items/spider_leggings"
     },
-    "enderite_spider_boots": {
+    "superhero_spider_boots": {
       "textures": "textures/items/spider_boots"
     },
-    "enderite_pym_helmet": {
+    "superhero_pym_helmet": {
       "textures": "textures/items/pym_helmet"
     },
-    "enderite_pym_chestplate": {
+    "superhero_pym_chestplate": {
       "textures": "textures/items/pym_chestplate"
     },
-    "enderite_pym_leggings": {
+    "superhero_pym_leggings": {
       "textures": "textures/items/pym_leggings"
     },
-    "enderite_pym_boots": {
+    "superhero_pym_boots": {
       "textures": "textures/items/pym_boots"
     },
-    "enderite_mystic_helmet": {
+    "superhero_mystic_helmet": {
       "textures": "textures/items/mystic_helmet"
     },
-    "enderite_mystic_chestplate": {
+    "superhero_mystic_chestplate": {
       "textures": "textures/items/mystic_chestplate"
     },
-    "enderite_mystic_leggings": {
+    "superhero_mystic_leggings": {
       "textures": "textures/items/mystic_leggings"
     },
-    "enderite_mystic_boots": {
+    "superhero_mystic_boots": {
       "textures": "textures/items/mystic_boots"
     },
-    "enderite_hellfire_helmet": {
+    "superhero_hellfire_helmet": {
       "textures": "textures/items/hellfire_helmet"
     },
-    "enderite_hellfire_chestplate": {
+    "superhero_hellfire_chestplate": {
       "textures": "textures/items/hellfire_chestplate"
     },
-    "enderite_hellfire_leggings": {
+    "superhero_hellfire_leggings": {
       "textures": "textures/items/hellfire_leggings"
     },
-    "enderite_hellfire_boots": {
+    "superhero_hellfire_boots": {
       "textures": "textures/items/hellfire_boots"
     },
-    "enderite_atlantean_helmet": {
+    "superhero_atlantean_helmet": {
       "textures": "textures/items/atlantean_helmet"
     },
-    "enderite_atlantean_chestplate": {
+    "superhero_atlantean_chestplate": {
       "textures": "textures/items/atlantean_chestplate"
     },
-    "enderite_atlantean_leggings": {
+    "superhero_atlantean_leggings": {
       "textures": "textures/items/atlantean_leggings"
     },
-    "enderite_atlantean_boots": {
+    "superhero_atlantean_boots": {
       "textures": "textures/items/atlantean_boots"
     },
-    "enderite_titan_helmet": {
+    "superhero_titan_helmet": {
       "textures": "textures/items/titan_helmet"
     },
-    "enderite_titan_chestplate": {
+    "superhero_titan_chestplate": {
       "textures": "textures/items/titan_chestplate"
     },
-    "enderite_titan_leggings": {
+    "superhero_titan_leggings": {
       "textures": "textures/items/titan_leggings"
     },
-    "enderite_titan_boots": {
+    "superhero_titan_boots": {
       "textures": "textures/items/titan_boots"
     },
-    "enderite_loki_helmet": {
+    "superhero_loki_helmet": {
       "textures": "textures/items/loki_helmet"
     },
-    "enderite_loki_chestplate": {
+    "superhero_loki_chestplate": {
       "textures": "textures/items/loki_chestplate"
     },
-    "enderite_loki_leggings": {
+    "superhero_loki_leggings": {
       "textures": "textures/items/loki_leggings"
     },
-    "enderite_loki_boots": {
+    "superhero_loki_boots": {
       "textures": "textures/items/loki_boots"
     },
-    "enderite_hydra_helmet": {
+    "superhero_hydra_helmet": {
       "textures": "textures/items/hydra_helmet"
     },
-    "enderite_hydra_chestplate": {
+    "superhero_hydra_chestplate": {
       "textures": "textures/items/hydra_chestplate"
     },
-    "enderite_hydra_leggings": {
+    "superhero_hydra_leggings": {
       "textures": "textures/items/hydra_leggings"
     },
-    "enderite_hydra_boots": {
+    "superhero_hydra_boots": {
       "textures": "textures/items/hydra_boots"
     },
-    "enderite_ultron_helmet": {
+    "superhero_ultron_helmet": {
       "textures": "textures/items/ultron_helmet"
     },
-    "enderite_ultron_chestplate": {
+    "superhero_ultron_chestplate": {
       "textures": "textures/items/ultron_chestplate"
     },
-    "enderite_ultron_leggings": {
+    "superhero_ultron_leggings": {
       "textures": "textures/items/ultron_leggings"
     },
-    "enderite_ultron_boots": {
+    "superhero_ultron_boots": {
       "textures": "textures/items/ultron_boots"
     },
-    "enderite_symbiote_helmet": {
+    "superhero_symbiote_helmet": {
       "textures": "textures/items/symbiote_helmet"
     },
-    "enderite_symbiote_chestplate": {
+    "superhero_symbiote_chestplate": {
       "textures": "textures/items/symbiote_chestplate"
     },
-    "enderite_symbiote_leggings": {
+    "superhero_symbiote_leggings": {
       "textures": "textures/items/symbiote_leggings"
     },
-    "enderite_symbiote_boots": {
+    "superhero_symbiote_boots": {
       "textures": "textures/items/symbiote_boots"
     },
-    "enderite_adamantium_ingot": {
+    "superhero_adamantium_ingot": {
       "textures": "textures/items/adamantium_ingot"
     },
-    "enderite_raw_adamantium": {
+    "superhero_raw_adamantium": {
       "textures": "textures/items/raw_adamantium"
     },
-    "enderite_hyperforged_ingot": {
+    "superhero_hyperforged_ingot": {
       "textures": "textures/items/hyperforged_ingot"
     },
-    "enderite_captain_shield": {
+    "superhero_captain_shield": {
       "textures": "textures/items/captain_shield"
     },
-    "enderite_uru_ingot": {
+    "superhero_uru_ingot": {
       "textures": "textures/items/uru_ingot"
     },
-    "enderite_raw_uru": {
+    "superhero_raw_uru": {
       "textures": "textures/items/raw_uru"
     },
-    "enderite_mjolnir": {
+    "superhero_mjolnir": {
       "textures": "textures/items/mjolnir"
     },
-    "enderite_spider_silk": {
+    "superhero_spider_silk": {
       "textures": "textures/items/spider_silk"
     },
-    "enderite_pym_particles": {
+    "superhero_pym_particles": {
       "textures": "textures/items/pym_particles"
     },
-    "enderite_mystic_cloth": {
+    "superhero_mystic_cloth": {
       "textures": "textures/items/mystic_cloth"
     },
-    "enderite_sling_ring": {
+    "superhero_sling_ring": {
       "textures": "textures/items/sling_ring"
     },
-    "enderite_eye_of_agamotto": {
+    "superhero_eye_of_agamotto": {
       "textures": "textures/items/eye_of_agamotto"
     },
-    "enderite_hellfire_chain": {
+    "superhero_hellfire_chain": {
       "textures": "textures/items/hellfire_chain"
     },
-    "enderite_atlantean_scale": {
+    "superhero_atlantean_scale": {
       "textures": "textures/items/atlantean_scale"
     },
-    "enderite_trickster_leather": {
+    "superhero_trickster_leather": {
       "textures": "textures/items/trickster_leather"
     },
-    "enderite_hydra_alloy": {
+    "superhero_hydra_alloy": {
       "textures": "textures/items/hydra_alloy"
     },
-    "enderite_ultron_alloy": {
+    "superhero_ultron_alloy": {
       "textures": "textures/items/ultron_alloy"
     },
-    "enderite_symbiote_goo": {
+    "superhero_symbiote_goo": {
       "textures": "textures/items/symbiote_goo"
     },
-    "enderite_loki_scepter": {
+    "superhero_loki_scepter": {
       "textures": "textures/items/loki_scepter"
     },
-    "enderite_tesseract": {
+    "superhero_tesseract": {
       "textures": "textures/items/tesseract"
     },
-    "enderite_ultron_core": {
+    "superhero_ultron_core": {
       "textures": "textures/items/ultron_core"
     },
-    "enderite_gamma_trousers": {
+    "superhero_gamma_trousers": {
       "textures": "textures/items/gamma_trousers"
     },
-    "enderite_cloak_of_levitation": {
+    "superhero_cloak_of_levitation": {
       "textures": "textures/items/cloak_of_levitation"
     },
-    "enderite_enderite_ingot": {
+    "superhero_enderite_ingot": {
       "textures": "textures/items/enderite_ingot"
     },
-    "enderite_latverian_ingot": {
+    "superhero_latverian_ingot": {
       "textures": "textures/items/latverian_ingot"
     },
-    "enderite_vibranium_ingot": {
+    "superhero_vibranium_ingot": {
       "textures": "textures/items/vibranium_ingot"
     },
-    "enderite_enderite_nugget": {
+    "superhero_enderite_nugget": {
       "textures": "textures/items/enderite_nugget"
     },
-    "enderite_raw_vibranium": {
+    "superhero_raw_vibranium": {
       "textures": "textures/items/raw_vibranium"
     },
-    "enderite_doom_cape": {
+    "superhero_doom_cape": {
       "textures": "textures/items/doom_cape"
     },
-    "enderite_enderite_armored_elytra": {
+    "superhero_enderite_armored_elytra": {
       "textures": "textures/items/enderite_armored_elytra"
     },
-    "enderite_doom_bow": {
+    "superhero_doom_bow": {
       "textures": "textures/items/doom_bow"
     },
-    "enderite_space_stone": {
+    "superhero_space_stone": {
       "textures": "textures/items/space_stone"
     },
-    "enderite_mind_stone": {
+    "superhero_mind_stone": {
       "textures": "textures/items/mind_stone"
     },
-    "enderite_reality_stone": {
+    "superhero_reality_stone": {
       "textures": "textures/items/reality_stone"
     },
-    "enderite_power_stone": {
+    "superhero_power_stone": {
       "textures": "textures/items/power_stone"
     },
-    "enderite_time_stone": {
+    "superhero_time_stone": {
       "textures": "textures/items/time_stone"
     },
-    "enderite_soul_stone": {
+    "superhero_soul_stone": {
       "textures": "textures/items/soul_stone"
     },
-    "enderite_infinity_gauntlet": {
+    "superhero_infinity_gauntlet": {
       "textures": "textures/items/infinity_gauntlet"
     },
-    "enderite_lair_map": {
+    "superhero_lair_map": {
       "textures": "textures/items/lair_map"
     },
-    "enderite_titan_ingot": {
+    "superhero_titan_ingot": {
       "textures": "textures/items/titan_ingot"
     }
   }

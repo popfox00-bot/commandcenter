@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:symbiote_goo",
+      "identifier": "superhero:symbiote_goo",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_symbiote_goo",
+      "minecraft:icon": "superhero_symbiote_goo",
       "minecraft:display_name": {
         "value": "Symbiote Goo"
       },

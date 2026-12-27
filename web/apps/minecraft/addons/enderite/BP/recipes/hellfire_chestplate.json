@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hellfire_chestplate"
+      "identifier": "superhero:hellfire_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:hellfire_chain"
+        "item": "superhero:hellfire_chain"
       }
     },
     "unlock": [
       {
-        "item": "enderite:hellfire_chain"
+        "item": "superhero:hellfire_chain"
       }
     ],
     "result": {
-      "item": "enderite:hellfire_chestplate",
+      "item": "superhero:hellfire_chestplate",
       "count": 1
     }
   }

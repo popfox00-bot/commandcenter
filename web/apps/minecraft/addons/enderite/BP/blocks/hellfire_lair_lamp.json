@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hellfire_lair_lamp",
+      "identifier": "superhero:hellfire_lair_lamp",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#ff7a1a",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hellfire_lair_lamp",
+          "texture": "superhero_hellfire_lair_lamp",
           "render_method": "opaque"
         }
       },

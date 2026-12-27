@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:web_shooters",
+      "identifier": "superhero:web_shooters",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_web_shooters",
+      "minecraft:icon": "superhero_web_shooters",
       "minecraft:display_name": {
         "value": "Web Shooters"
       },

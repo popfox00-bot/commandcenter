@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:spider_boots",
+      "identifier": "superhero:spider_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_spider_boots",
+      "minecraft:icon": "superhero_spider_boots",
       "minecraft:display_name": {
         "value": "Spider-Man Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:spider_silk"
+              "superhero:spider_silk"
             ],
             "repair_amount": 138
           }

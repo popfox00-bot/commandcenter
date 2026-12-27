@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:spider_chestplate"
+      "identifier": "superhero:spider_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       }
     },
     "unlock": [
       {
-        "item": "enderite:spider_silk"
+        "item": "superhero:spider_silk"
       }
     ],
     "result": {
-      "item": "enderite:spider_chestplate",
+      "item": "superhero:spider_chestplate",
       "count": 1
     }
   }

@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:atlantean_boots"
+      "identifier": "superhero:atlantean_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     },
     "unlock": [
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     ],
     "result": {
-      "item": "enderite:atlantean_boots",
+      "item": "superhero:atlantean_boots",
       "count": 1
     }
   }

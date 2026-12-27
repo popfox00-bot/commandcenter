@@ -2,12 +2,12 @@
   "format_version": "1.13.0",
   "minecraft:ore_feature": {
     "description": {
-      "identifier": "enderite:enderite_ore_feature"
+      "identifier": "superhero:enderite_ore_feature"
     },
     "count": 9,
     "replace_rules": [
       {
-        "places_block": "enderite:enderite_ore",
+        "places_block": "superhero:enderite_ore",
         "may_replace": [
           "minecraft:end_stone"
         ]

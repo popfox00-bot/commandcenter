@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:atlantean_helmet"
+      "identifier": "superhero:atlantean_helmet"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     },
     "unlock": [
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     ],
     "result": {
-      "item": "enderite:atlantean_helmet",
+      "item": "superhero:atlantean_helmet",
       "count": 1
     }
   }

@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hydra_helmet"
+      "identifier": "superhero:hydra_helmet"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:hydra_alloy"
+        "item": "superhero:hydra_alloy"
       }
     },
     "unlock": [
       {
-        "item": "enderite:hydra_alloy"
+        "item": "superhero:hydra_alloy"
       }
     ],
     "result": {
-      "item": "enderite:hydra_helmet",
+      "item": "superhero:hydra_helmet",
       "count": 1
     }
   }

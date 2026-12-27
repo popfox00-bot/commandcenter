@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:mystic_boots"
+      "identifier": "superhero:mystic_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:mystic_cloth"
+        "item": "superhero:mystic_cloth"
       }
     },
     "unlock": [
       {
-        "item": "enderite:mystic_cloth"
+        "item": "superhero:mystic_cloth"
       }
     ],
     "result": {
-      "item": "enderite:mystic_boots",
+      "item": "superhero:mystic_boots",
       "count": 1
     }
   }

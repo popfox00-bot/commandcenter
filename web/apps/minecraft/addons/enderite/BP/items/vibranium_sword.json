@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:vibranium_sword",
+      "identifier": "superhero:vibranium_sword",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_vibranium_sword",
+      "minecraft:icon": "superhero_vibranium_sword",
       "minecraft:display_name": {
         "value": "Vibranium Sword"
       },
@@ -48,7 +48,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:vibranium_ingot"
+              "superhero:vibranium_ingot"
             ],
             "repair_amount": 1095
           }

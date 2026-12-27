@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:vibranium_lair_lamp",
+      "identifier": "superhero:vibranium_lair_lamp",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#b48cff",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_vibranium_lair_lamp",
+          "texture": "superhero_vibranium_lair_lamp",
           "render_method": "opaque"
         }
       },

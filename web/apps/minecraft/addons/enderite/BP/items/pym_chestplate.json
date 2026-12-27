@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:pym_chestplate",
+      "identifier": "superhero:pym_chestplate",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_pym_chestplate",
+      "minecraft:icon": "superhero_pym_chestplate",
       "minecraft:display_name": {
         "value": "Ant-Man Chestplate"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:pym_particles"
+              "superhero:pym_particles"
             ],
             "repair_amount": 170
           }

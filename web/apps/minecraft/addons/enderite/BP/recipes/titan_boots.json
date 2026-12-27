@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:titan_boots"
+      "identifier": "superhero:titan_boots"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:titan_ingot"
+        "item": "superhero:titan_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:titan_ingot"
+        "item": "superhero:titan_ingot"
       }
     ],
     "result": {
-      "item": "enderite:titan_boots",
+      "item": "superhero:titan_boots",
       "count": 1
     }
   }

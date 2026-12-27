@@ -2,20 +2,20 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:trident_of_neptune"
+      "identifier": "superhero:trident_of_neptune"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       },
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       },
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       },
       {
         "item": "minecraft:prismarine_shard"
@@ -23,11 +23,11 @@
     ],
     "unlock": [
       {
-        "item": "enderite:atlantean_scale"
+        "item": "superhero:atlantean_scale"
       }
     ],
     "result": {
-      "item": "enderite:trident_of_neptune",
+      "item": "superhero:trident_of_neptune",
       "count": 1
     }
   }

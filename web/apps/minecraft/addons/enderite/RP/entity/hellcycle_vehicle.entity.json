@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "enderite:hellcycle_vehicle",
+      "identifier": "superhero:hellcycle_vehicle",
       "materials": {
         "default": "entity_alphatest"
       },
@@ -10,7 +10,7 @@
         "default": "textures/entity/hellcycle_vehicle"
       },
       "geometry": {
-        "default": "geometry.enderite.hellcycle_vehicle"
+        "default": "geometry.superhero.hellcycle_vehicle"
       },
       "render_controllers": [
         "controller.render.default"

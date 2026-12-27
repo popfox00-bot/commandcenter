@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:gamma_trousers",
+      "identifier": "superhero:gamma_trousers",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_gamma_trousers",
+      "minecraft:icon": "superhero_gamma_trousers",
       "minecraft:display_name": {
         "value": "Gamma Trousers (Hulk)"
       },

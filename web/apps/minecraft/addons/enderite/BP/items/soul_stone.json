@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:soul_stone",
+      "identifier": "superhero:soul_stone",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_soul_stone",
+      "minecraft:icon": "superhero_soul_stone",
       "minecraft:display_name": {
         "value": "Soul Stone"
       },

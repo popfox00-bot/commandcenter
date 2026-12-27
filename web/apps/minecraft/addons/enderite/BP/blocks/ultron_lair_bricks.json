@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:ultron_lair_bricks",
+      "identifier": "superhero:ultron_lair_bricks",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#4a525c",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_ultron_lair_bricks",
+          "texture": "superhero_ultron_lair_bricks",
           "render_method": "opaque"
         }
       },

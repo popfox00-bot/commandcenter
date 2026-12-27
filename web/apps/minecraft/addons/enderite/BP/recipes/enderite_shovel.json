@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:enderite_shovel"
+      "identifier": "superhero:enderite_shovel"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:enderite_ingot"
+        "item": "superhero:enderite_ingot"
       },
       "R": {
         "item": "minecraft:stick"
@@ -22,11 +22,11 @@
     },
     "unlock": [
       {
-        "item": "enderite:enderite_ingot"
+        "item": "superhero:enderite_ingot"
       }
     ],
     "result": {
-      "item": "enderite:enderite_shovel",
+      "item": "superhero:enderite_shovel",
       "count": 1
     }
   }

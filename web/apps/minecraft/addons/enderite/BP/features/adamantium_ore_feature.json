@@ -2,12 +2,12 @@
   "format_version": "1.13.0",
   "minecraft:ore_feature": {
     "description": {
-      "identifier": "enderite:adamantium_ore_feature"
+      "identifier": "superhero:adamantium_ore_feature"
     },
     "count": 4,
     "replace_rules": [
       {
-        "places_block": "enderite:adamantium_ore",
+        "places_block": "superhero:adamantium_ore",
         "may_replace": [
           "minecraft:deepslate"
         ]

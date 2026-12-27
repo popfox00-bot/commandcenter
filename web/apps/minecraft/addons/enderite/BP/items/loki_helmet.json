@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:loki_helmet",
+      "identifier": "superhero:loki_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_loki_helmet",
+      "minecraft:icon": "superhero_loki_helmet",
       "minecraft:display_name": {
         "value": "Loki Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:trickster_leather"
+              "superhero:trickster_leather"
             ],
             "repair_amount": 168
           }

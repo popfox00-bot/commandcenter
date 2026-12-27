@@ -2,7 +2,7 @@
   "format_version": "1.21.60",
   "minecraft:entity": {
     "description": {
-      "identifier": "enderite:quinjet_vehicle",
+      "identifier": "superhero:quinjet_vehicle",
       "is_spawnable": false,
       "is_summonable": true,
       "is_experimental": false

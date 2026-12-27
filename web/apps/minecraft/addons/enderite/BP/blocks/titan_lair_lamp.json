@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:titan_lair_lamp",
+      "identifier": "superhero:titan_lair_lamp",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#c46bff",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_titan_lair_lamp",
+          "texture": "superhero_titan_lair_lamp",
           "render_method": "opaque"
         }
       },

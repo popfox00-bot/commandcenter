@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hellfire_leggings",
+      "identifier": "superhero:hellfire_leggings",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hellfire_leggings",
+      "minecraft:icon": "superhero_hellfire_leggings",
       "minecraft:display_name": {
         "value": "Ghost Rider Leggings"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:hellfire_chain"
+              "superhero:hellfire_chain"
             ],
             "repair_amount": 200
           }

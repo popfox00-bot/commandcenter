@@ -16,10 +16,10 @@ const VILLAINS = [['loki', 'Loki', LOKI_SCEPTER], ['hydra', 'Red Skull', TESSERA
 test('four villains: a full suit of each makes them; each has a lair (its building, blocks, boss and goons), a material in its chest, its boss leaving the suit and its thing; their things levelled', () => {
   for (const [h, name, thing] of VILLAINS) {
     assert.equal(HEROES[h], name); const worn = Object.fromEntries(ARMOR.map((piece) => [piece, gear(h, piece)])); assert.equal(heroOf(suitOf(worn)), h, name);
-    const L = LAIRS.find((l) => l.hero === h); assert.equal(L.boss, name); assert.ok(existsSync(join(ROOT, `BP/structures/enderite/lair_${h}.mcstructure`)));
+    const L = LAIRS.find((l) => l.hero === h); assert.equal(L.boss, name); assert.ok(existsSync(join(ROOT, `BP/structures/superhero/lair_${h}.mcstructure`)));
     for (const piece of ARMOR) { assert.ok(info.items.includes(gear(h, piece)), `${h} ${piece}`); assert.ok(existsSync(join(ROOT, `RP/textures/items/${h}_${piece}.png`))); }
     assert.ok(existsSync(join(ROOT, `RP/textures/entity/heroes/${h}.png`)) && existsSync(join(ROOT, `RP/textures/models/armor/${h}_1.png`)));
-    const loot = JSON.parse(readFileSync(join(ROOT, `BP/loot_tables/chests/lair_${h}.json`), 'utf8')); assert.equal(loot.pools[0].entries[0].name, `enderite:${L.material}`);
+    const loot = JSON.parse(readFileSync(join(ROOT, `BP/loot_tables/chests/lair_${h}.json`), 'utf8')); assert.equal(loot.pools[0].entries[0].name, `superhero:${L.material}`);
     const drop = suitDrop(h).items; assert.ok(ARMOR.every((piece) => drop.includes(gear(h, piece)))); if (thing) { assert.ok(drop.includes(thing)); assert.ok(levelled(thing)); assert.ok(info.items.includes(thing)); }
   }
 });

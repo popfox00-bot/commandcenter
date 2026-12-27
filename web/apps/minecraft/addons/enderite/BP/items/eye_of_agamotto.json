@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:eye_of_agamotto",
+      "identifier": "superhero:eye_of_agamotto",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_eye_of_agamotto",
+      "minecraft:icon": "superhero_eye_of_agamotto",
       "minecraft:display_name": {
         "value": "Eye of Agamotto"
       },

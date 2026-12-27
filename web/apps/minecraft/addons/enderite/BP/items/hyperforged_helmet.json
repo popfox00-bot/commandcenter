@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hyperforged_helmet",
+      "identifier": "superhero:hyperforged_helmet",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hyperforged_helmet",
+      "minecraft:icon": "superhero_hyperforged_helmet",
       "minecraft:display_name": {
         "value": "Iron Man Helmet"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:hyperforged_ingot"
+              "superhero:hyperforged_ingot"
             ],
             "repair_amount": 168
           }

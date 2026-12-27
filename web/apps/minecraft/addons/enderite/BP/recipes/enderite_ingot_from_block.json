@@ -2,23 +2,23 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "enderite:enderite_ingot_from_block"
+      "identifier": "superhero:enderite_ingot_from_block"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "enderite:enderite_block"
+        "item": "superhero:enderite_block"
       }
     ],
     "unlock": [
       {
-        "item": "enderite:enderite_block"
+        "item": "superhero:enderite_block"
       }
     ],
     "result": {
-      "item": "enderite:enderite_ingot",
+      "item": "superhero:enderite_ingot",
       "count": 9
     }
   }

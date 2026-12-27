@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:ultron_chestplate",
+      "identifier": "superhero:ultron_chestplate",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_ultron_chestplate",
+      "minecraft:icon": "superhero_ultron_chestplate",
       "minecraft:display_name": {
         "value": "Ultron Chestplate"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:ultron_alloy"
+              "superhero:ultron_alloy"
             ],
             "repair_amount": 319
           }

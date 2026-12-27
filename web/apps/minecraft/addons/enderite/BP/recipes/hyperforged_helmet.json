@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:hyperforged_helmet"
+      "identifier": "superhero:hyperforged_helmet"
     },
     "tags": [
       "crafting_table"
@@ -13,16 +13,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:hyperforged_ingot"
+        "item": "superhero:hyperforged_ingot"
       }
     ],
     "result": {
-      "item": "enderite:hyperforged_helmet",
+      "item": "superhero:hyperforged_helmet",
       "count": 1
     }
   }

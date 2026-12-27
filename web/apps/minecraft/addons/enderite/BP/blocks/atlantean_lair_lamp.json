@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:atlantean_lair_lamp",
+      "identifier": "superhero:atlantean_lair_lamp",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#7ff5e0",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_atlantean_lair_lamp",
+          "texture": "superhero_atlantean_lair_lamp",
           "render_method": "opaque"
         }
       },

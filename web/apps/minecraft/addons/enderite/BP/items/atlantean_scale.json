@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:atlantean_scale",
+      "identifier": "superhero:atlantean_scale",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_atlantean_scale",
+      "minecraft:icon": "superhero_atlantean_scale",
       "minecraft:display_name": {
         "value": "Atlantean Scale"
       },

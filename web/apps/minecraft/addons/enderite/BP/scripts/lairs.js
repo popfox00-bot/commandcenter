@@ -46,7 +46,7 @@ export function wakeLair(dim, at, hero) {
   for (const p of dim.getPlayers({ location: spot, maxDistance: 40 })) { say(p, `§c${L.boss} awakens in the ${L.name}!`); try { p.sendMessage(`§c${L.boss}§r and their ${L.goon}s guard the ${L.name}.`); } catch { /* gone */ } }
   return boss;
 }
-const coreHero = (typeId) => { const m = /^enderite:(.+)_lair_core$/.exec(typeId ?? ''); return m ? m[1] : null; };
+const coreHero = (typeId) => { const m = /^superhero:(.+)_lair_core$/.exec(typeId ?? ''); return m ? m[1] : null; };
 export function onCoreTick({ block, dimension }) {
   const hero = coreHero(block?.typeId); if (!hero) return;
   const at = { x: block.location.x, y: block.location.y, z: block.location.z };
@@ -342,14 +342,14 @@ export function lairCommand(p, hero) {
 }
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {
-    r.registerEnum('enderite:lair_hero', Object.keys(LAIR_NAMES));
-    r.registerCommand({ name: 'enderite:lair', cheatsRequired: false, description: 'Where the hero lairs are: /lair for those known, /lair doom (ironman, thor…) for the nearest of one', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'enderite:lair_hero', type: CustomCommandParamType.Enum }] }, (origin, name) => {
+    r.registerEnum('superhero:lair_hero', Object.keys(LAIR_NAMES));
+    r.registerCommand({ name: 'superhero:lair', cheatsRequired: false, description: 'Where the hero lairs are: /lair for those known, /lair doom (ironman, thor…) for the nearest of one', permissionLevel: CommandPermissionLevel.Any, optionalParameters: [{ name: 'superhero:lair_hero', type: CustomCommandParamType.Enum }] }, (origin, name) => {
       const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure };
       system.run(() => lairCommand(p, name ? LAIR_NAMES[name] : null)); return { status: CustomCommandStatus.Success };
     });
   } catch { /* registered */ }
 });
-// (By a vanilla command too: /scriptevent enderite:lair doom.)
+// (By a vanilla command too: /scriptevent superhero:lair doom.)
 system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
-  if (id !== 'enderite:lair' || p?.typeId !== 'minecraft:player') return; const k = String(message ?? '').trim().toLowerCase(); lairCommand(p, k ? LAIR_NAMES[k] ?? null : null);
+  if (id !== 'superhero:lair' || p?.typeId !== 'minecraft:player') return; const k = String(message ?? '').trim().toLowerCase(); lairCommand(p, k ? LAIR_NAMES[k] ?? null : null);
 });

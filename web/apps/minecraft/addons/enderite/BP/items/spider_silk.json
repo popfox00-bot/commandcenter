@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:spider_silk",
+      "identifier": "superhero:spider_silk",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_spider_silk",
+      "minecraft:icon": "superhero_spider_silk",
       "minecraft:display_name": {
         "value": "Spider Silk"
       }

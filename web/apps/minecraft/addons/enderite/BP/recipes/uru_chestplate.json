@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "enderite:uru_chestplate"
+      "identifier": "superhero:uru_chestplate"
     },
     "tags": [
       "crafting_table"
@@ -14,16 +14,16 @@
     ],
     "key": {
       "I": {
-        "item": "enderite:uru_ingot"
+        "item": "superhero:uru_ingot"
       }
     },
     "unlock": [
       {
-        "item": "enderite:uru_ingot"
+        "item": "superhero:uru_ingot"
       }
     ],
     "result": {
-      "item": "enderite:uru_chestplate",
+      "item": "superhero:uru_chestplate",
       "count": 1
     }
   }

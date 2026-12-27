@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:cloak_of_levitation",
+      "identifier": "superhero:cloak_of_levitation",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_cloak_of_levitation",
+      "minecraft:icon": "superhero_cloak_of_levitation",
       "minecraft:display_name": {
         "value": "Cloak of Levitation"
       },

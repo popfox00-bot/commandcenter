@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:captain_lair_plating",
+      "identifier": "superhero:captain_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#c9cdd6",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_captain_lair_plating",
+          "texture": "superhero_captain_lair_plating",
           "render_method": "opaque"
         }
       },

@@ -2,7 +2,7 @@
   "format_version": "1.26.50",
   "minecraft:block": {
     "description": {
-      "identifier": "enderite:hellfire_lair_plating",
+      "identifier": "superhero:hellfire_lair_plating",
       "menu_category": {
         "category": "construction"
       }
@@ -17,7 +17,7 @@
       "minecraft:map_color": "#6a6f78",
       "minecraft:material_instances": {
         "*": {
-          "texture": "enderite_hellfire_lair_plating",
+          "texture": "superhero_hellfire_lair_plating",
           "render_method": "opaque"
         }
       },

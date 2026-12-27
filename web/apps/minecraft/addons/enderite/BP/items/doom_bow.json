@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:doom_bow",
+      "identifier": "superhero:doom_bow",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_doom_bow",
+      "minecraft:icon": "superhero_doom_bow",
       "minecraft:display_name": {
         "value": "Doom Bow"
       },

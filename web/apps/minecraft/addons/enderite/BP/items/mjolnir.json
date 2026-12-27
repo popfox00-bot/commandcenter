@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:mjolnir",
+      "identifier": "superhero:mjolnir",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_mjolnir",
+      "minecraft:icon": "superhero_mjolnir",
       "minecraft:display_name": {
         "value": "Mjölnir"
       },

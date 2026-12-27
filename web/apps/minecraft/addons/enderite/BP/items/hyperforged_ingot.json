@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:hyperforged_ingot",
+      "identifier": "superhero:hyperforged_ingot",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_hyperforged_ingot",
+      "minecraft:icon": "superhero_hyperforged_ingot",
       "minecraft:display_name": {
         "value": "Hyperforged Steel Ingot"
       },

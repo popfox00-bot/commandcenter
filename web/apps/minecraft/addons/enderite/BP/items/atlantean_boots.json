@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "enderite:atlantean_boots",
+      "identifier": "superhero:atlantean_boots",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "enderite_atlantean_boots",
+      "minecraft:icon": "superhero_atlantean_boots",
       "minecraft:display_name": {
         "value": "Aquaman Boots"
       },
@@ -34,7 +34,7 @@
         "repair_items": [
           {
             "items": [
-              "enderite:atlantean_scale"
+              "superhero:atlantean_scale"
             ],
             "repair_amount": 138
           }

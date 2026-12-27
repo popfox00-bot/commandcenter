@@ -5,6 +5,7 @@
 // pointing the way and the distance, like a satnav. Other Command Center packs tell it their places (hero lairs,
 // gravestones, waystones, photos, tycoon houses) by script event; on its own it's an ordinary minimap.
 // Use a compass or map, or type /minimap, for its menu.
+import { UI, iconOf } from './cc-guide.js'; // (the shared menu style)
 import { world, system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, LocationWaypoint, WaypointTexture } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, G, SIZE, ZOOMS, KINDS, OWN_KINDS, kindOf, groundColour } from './data.js';
@@ -12,6 +13,8 @@ import { arrowFor, yawOf, guideArrow, distance, compass, otherSide, drawRows, re
 import './cc-guide.js';
 
 const K = (s) => `${NS}:${s}`;
+/** Each kind of place's icon in the menus. */
+const PLACE_ICON = { home: 'textures/items/bed_red', base: 'textures/blocks/chest_front', village: 'textures/items/emerald', portal: 'textures/blocks/obsidian', stronghold: 'textures/items/ender_eye', monument: 'textures/items/prismarine_shard', mansion: 'textures/items/totem', ancient_city: 'textures/items/echo_shard', trial: 'textures/items/trial_key', outpost: 'textures/items/crossbow_standby', shipwreck: 'textures/items/map_filled', ruined_portal: 'textures/items/gold_nugget', mine: 'textures/items/iron_pickaxe', farm: 'textures/items/wheat', death: 'textures/items/bone', lair: 'textures/items/nether_star', lair_map: 'textures/items/map_filled', grave: 'textures/items/bone', waystone: 'textures/items/ender_pearl', photo: 'textures/items/painting', tycoon: 'textures/items/gold_ingot', waypoint: 'textures/items/compass_item' };
 export const MARK = '§m§a§p§r'; // (the subtitle the pack's HUD draws as the map starts with this)
 const say = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { /* gone */ } };
 const pj = (p, k, d) => { try { return JSON.parse(p.getDynamicProperty(K(k)) ?? 'null') ?? d; } catch { return d; } };
@@ -93,9 +96,9 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: p }) => {
 // ---------- the menus ----------
 export async function mainMenu(p) {
   const s = settingsOf(p); const t = navTarget(p);
-  const f = new ActionFormData().title('Minimap').body(`${dimName(p.dimension.id)} · ${Math.floor(p.location.x)}, ${Math.floor(p.location.y)}, ${Math.floor(p.location.z)}${t ? `\n§eNavigating to ${t.name}` : ''}`)
-    .button('Full map').button('Navigate to…').button('Save this place').button('Places (Atlas)').button(`Settings\n§8map ${s.on ? 'shown' : 'hidden'} · zoom ${s.zoom}`);
-  if (t) f.button('§cStop navigating');
+  const f = new ActionFormData().title(`${UI.tiles}Minimap`).body(`${dimName(p.dimension.id)} · ${Math.floor(p.location.x)}, ${Math.floor(p.location.y)}, ${Math.floor(p.location.z)}${t ? `\n§eNavigating to ${t.name}` : ''}`)
+    .button('Full map\n§8explored', iconOf('minecraft:filled_map')).button('Navigate\n§8to a place', iconOf('minecraft:compass')).button('Save\n§8this place', iconOf('minecraft:name_tag')).button('Places\n§8the atlas', iconOf('minecraft:writable_book')).button(`Settings\n§8${s.on ? 'shown' : 'hidden'} · ×${s.zoom}`, iconOf('minecraft:redstone'));
+  if (t) f.button('§cStop\n§8navigating', iconOf('minecraft:barrier'));
   const r = await show(f, p); if (r.canceled || r.selection == null) return;
   return [fullMap, navigateMenu, savePlaceMenu, placesMenu, settingsMenu, () => { stopNav(p); say(p, '§7Navigation stopped'); }][r.selection](p);
 }
@@ -119,8 +122,8 @@ export async function fullMap(p, centre = { x: Math.floor(p.location.x / 16), z:
 async function pickPlace(p, title) {
   const list = placesFor(p).sort((a, b) => (a.dim === p.dimension.id ? distance(p.location, a) : 1e9) - (b.dim === p.dimension.id ? distance(p.location, b) : 1e9));
   if (!list.length) { say(p, '§7No places yet: save one, or explore'); return null; }
-  const f = new ActionFormData().title(title);
-  for (const v of list) { const [, kind, glyph, col] = kindOf(v.type); f.button(`§${col}${glyph}§r ${v.name}\n§8${kind} · ${v.dim === p.dimension.id ? `${distance(p.location, v)}m ${compass(p.location, v)}` : dimName(v.dim)}`); }
+  const f = new ActionFormData().title(`${UI.cards}${title}`);
+  for (const v of list) { const [, kind] = kindOf(v.type); f.button(`${v.name}\n§8${kind} · ${v.dim === p.dimension.id ? `${distance(p.location, v)}m ${compass(p.location, v)}` : dimName(v.dim)}`, PLACE_ICON[v.type] ?? iconOf('minecraft:ender_pearl')); }
   const r = await show(f, p); return r.canceled || r.selection == null ? null : list[r.selection];
 }
 async function navigateMenu(p) { const v = await pickPlace(p, 'Navigate to…'); if (v) startNav(p, v); }
@@ -136,7 +139,7 @@ async function placesMenu(p) {
   const v = await pickPlace(p, 'Places (Atlas)'); if (!v) return;
   const same = v.dim === p.dimension.id; const other = v.dim === 'minecraft:nether' ? otherSide(v, false) : otherSide(v, true); const mine = v.owner === p.name && String(v.id).startsWith('own:');
   const body = [`§l${v.name}§r · ${kindOf(v.type)[1]}`, `${v.x}, ${v.y}, ${v.z} (${dimName(v.dim)})`, same ? `${distance(p.location, v)} blocks ${compass(p.location, v)} of you` : 'In another dimension', `§7The same spot in the ${v.dim === 'minecraft:nether' ? 'Overworld' : 'Nether'}: ${other.x}, ${other.y}, ${other.z}`].join('\n');
-  const f = new ActionFormData().title('Place').body(body).button('Navigate there').button('Measure to another place'); if (mine) f.button('§cDelete');
+  const f = new ActionFormData().title(`${UI.cards}Place`).body(body).button('Navigate there\n§8arrow and distance', iconOf('minecraft:compass')).button('Measure\n§8to another place', iconOf('minecraft:filled_map')); if (mine) f.button('§cDelete\n§8this place', iconOf('minecraft:barrier'));
   const r = await show(f, p); if (r.canceled || r.selection == null) return;
   if (r.selection === 0) startNav(p, v);
   if (r.selection === 1) { const w = await pickPlace(p, `From ${v.name} to…`); if (w) await show(new ActionFormData().title('Measure').body(`${v.name} → ${w.name}\n${v.dim === w.dim ? `${distance(v, w)} blocks ${compass(v, w)}` : 'In different dimensions'}`).button('OK'), p); }

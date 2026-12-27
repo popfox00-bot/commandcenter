@@ -8,6 +8,7 @@
 // other gear, anything enchanted, nether stars, enchanted golden apples, enchanted books, beacons, the dragon egg,
 // elytra and carriers of items (shulker boxes, bundles) can't be printed. The original is kept whole in a hidden
 // container high above the printer (so a copy is exact: a potion's kind, a banner's pattern, a dye's colour).
+import { UI, iconOf } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS, PRINTER, GENERATOR, FILAMENT, HOLDER, FILAMENT_MAX, BATTERY, SOLAR, CABLE, SMELTER, QUARRY, COLLECTOR, BATTERY_MAX, SOLAR_RATE, FUEL_LEFT, COST_POWER, SMELT_HOLD, SMELT_RATE, DIG_RATE, COLLECT_REACH, HOSTILE, ANIMALS, CABLE_ARMS, MACHINES, DESK, CHAIR, COMPUTER, SEAT, PHONE, PIPE, IT_CHEST, IT_STORE, IT_STORE_DOUBLE, MODEM, WINDMILL, PIPE_ARMS, WIFI_RANGE, windRate, PIPE_CONTAINERS } from './data.js';
@@ -158,12 +159,12 @@ function menu(p, dim, at) {
     `Filament: ${pr.filament}/${FILAMENT_MAX}${original ? ` · ${each} a copy` : ''}`,
     `Power: ${powerLine(dim, at)}`,
   ].join('\n');
-  const form = new ActionFormData().title('3D Printer').body(body);
+  const form = new ActionFormData().title(`${UI.cards}3D Printer`).body(body);
   const acts = [];
-  if (original) for (const n of [1, 8, 64]) acts.push([`Print ${n === 64 ? 'a stack (64)' : n}`, () => print(p, dim, at, n)]);
-  if (original) acts.push(['Take the original back', () => takeBack(p, dim, at)]);
+  if (original) for (const n of [1, 8, 64]) acts.push([`Print ${n === 64 ? 'a stack' : n}\n§8${n} × ${each} filament`, () => print(p, dim, at, n), iconOf(original.typeId)]);
+  if (original) acts.push(['Take it back\n§8the original', () => takeBack(p, dim, at), iconOf('minecraft:chest')]);
   if (!acts.length) { say(p, original ? '' : '§7Use the printer holding what to copy, and holding filament to load it'); if (!original) return; }
-  for (const [t] of acts) form.button(t);
+  for (const [t, , ic] of acts) form.button(t, ic);
   form.show(p).then((r) => { if (!r.canceled && r.selection != null) acts[r.selection][1](); }).catch(() => {});
 }
 function print(p, dim, at, wanted) {
@@ -275,7 +276,7 @@ function quarryMenu(p, dim, at) {
   const key = keyOf(dim, at); const s = sites()[key] ?? { kind: QUARRY };
   const box = outputBox(dim, at); const minY = dim.heightRange?.min ?? -64; const layers = at.y - minY; const done = Math.floor((s.step ?? 0) / 256);
   const body = [`${s.on ? '§aDigging' : '§7Stopped'}§r · layer ${Math.min(done + 1, layers)} of ${layers} (its chunk, from under it down)`, `Mined: ${fmt(s.mined ?? 0)} blocks`, `Output: ${box ? '§aa chest against it' : '§cput a chest or barrel against it'}`, `Power: ${powerLine(dim, at)}`, '', '§7It goes round bedrock, liquids, spawners, containers and machines.'].join('\n');
-  const form = new ActionFormData().title('Quarry').body(body).button(s.on ? 'Stop' : 'Start digging').button('Start over from the top').button('Close');
+  const form = new ActionFormData().title(`${UI.cards}Quarry`).body(body).button(s.on ? 'Stop\n§8digging' : 'Start\n§8digging', iconOf('minecraft:diamond_pickaxe')).button('Start over\n§8from the top', iconOf('minecraft:redstone')).button('Close', iconOf('minecraft:barrier'));
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null || r.selection === 2) return;
     const all = sites(); const q = all[key] ??= { kind: QUARRY };
@@ -306,7 +307,7 @@ system.runInterval(() => {
 function collectorMenu(p, dim, at) {
   const key = keyOf(dim, at); const s = sites()[key] ?? { kind: COLLECTOR };
   const body = [`Takes: ${s.animals ? 'monsters and farm animals (not babies, named or tamed ones)' : 'monsters only'}, within ${COLLECT_REACH} blocks`, `Experience kept: ${s.xp ?? 0}`, `Drops into: ${outputBox(dim, at) ? '§aa chest against it' : '§7nothing yet (they stay on the ground): put a chest against it'}`, `Power: ${powerLine(dim, at)}`].join('\n');
-  new ActionFormData().title('Mob Farm Collector').body(body).button(`Take the experience (${s.xp ?? 0})`).button(s.animals ? 'Monsters only' : 'Farm animals too').button('Close').show(p).then((r) => {
+  new ActionFormData().title(`${UI.cards}Mob Farm Collector`).body(body).button(`Take the XP\n§8${s.xp ?? 0} stored`, iconOf('minecraft:experience_bottle')).button(s.animals ? 'Monsters only\n§8leave animals' : 'Farm animals too\n§8collect them', iconOf(s.animals ? 'minecraft:rotten_flesh' : 'minecraft:wheat')).button('Close', iconOf('minecraft:barrier')).show(p).then((r) => {
     if (r.canceled || r.selection == null || r.selection === 2) return;
     const all = sites(); const c = all[key] ??= { kind: COLLECTOR };
     if (r.selection === 0) { if (c.xp) { try { p.addExperience(c.xp); } catch { /* gone */ } say(p, `§aTook ${c.xp} experience`); c.xp = 0; } }

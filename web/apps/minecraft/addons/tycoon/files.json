@@ -1,7 +1,7 @@
 {
   "name": "Tycoon",
   "file": "Tycoon.mcaddon",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "minGame": "1.26.50",
   "items": [
     "tycoon:money_miner",
@@ -108,6 +108,10 @@
     "RP/textures/items/iron_ore_chunk.png",
     "RP/textures/items/money_miner.png",
     "RP/textures/items/tycoon_starter.png",
-    "RP/textures/terrain_texture.json"
+    "RP/textures/terrain_texture.json",
+    "RP/textures/ui/cc_tile.png",
+    "RP/textures/ui/cc_tile_hover.png",
+    "RP/textures/ui/cc_tile_pressed.png",
+    "RP/ui/server_form.json"
   ]
 }

@@ -22,7 +22,8 @@ test('nothing in common: pack ids, item and block names, recipe ids, texture key
   const ra = recipeIds(A); const rb = recipeIds(B); assert.deepEqual(ra.filter((r) => rb.includes(r)), []);
   const ta = Object.keys(read(A, 'RP/textures/item_texture.json').texture_data); const tb = Object.keys(read(B, 'RP/textures/item_texture.json').texture_data);
   assert.deepEqual(ta.filter((t) => tb.includes(t)), []);
-  assert.equal(read(A, 'files.json').files.some((f) => f.startsWith('RP/ui/')), false, 'only one pack changes the HUD');
+  assert.equal(read(A, 'files.json').files.some((f) => f.startsWith('RP/ui/hud')), false, 'only one pack changes the HUD');
+  assert.equal(readFileSync(join(ADDONS, A, 'RP/ui/server_form.json'), 'utf8'), readFileSync(join(ADDONS, B, 'RP/ui/server_form.json'), 'utf8'), 'the shared menu style: byte for byte the same in both');
 });
 
 // ---------- both scripts in one world ----------
@@ -130,4 +131,12 @@ test('every chat command the packs add works without cheats (Bedrock\'s custom c
     for (const c of calls) { n++; assert.match(c, /cheatsRequired: false/, `${d}/${f}: ${c.slice(0, 60)}`); }
   }
   assert.ok(n >= 9, 'instructions in every pack, /tycoon, /minimap');
+});
+
+test('the shared menu style: every pack carries the same file, and one pack made from them all carries it once', async () => {
+  const dirs = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines', 'tycoon', 'minimap'];
+  const files = dirs.map((d) => readFileSync(join(ADDONS, d, 'RP/ui/server_form.json'), 'utf8')); assert.equal(new Set(files).size, 1, 'byte for byte the same');
+  const load = (dir) => { const info = read(dir, 'files.json'); return { a: { dir, title: info.name }, info, files: info.files.map((f) => ({ path: f, bytes: new Uint8Array(readFileSync(join(ADDONS, dir, f))) })) }; };
+  const e = await mixPacks(dirs.map(load)); const ui = JSON.parse(new TextDecoder().decode(e.find((x) => x.name.endsWith('RP/ui/server_form.json')).bytes));
+  assert.equal(ui.long_form_scrolling_content.modifications.length, 1, 'once');
 });

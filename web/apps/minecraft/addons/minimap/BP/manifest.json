@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Minimap v1.0.1",
-    "description": "A minimap in the upper left, the full map, places and navigation; shows the other Command Center packs' places. v1.0.1 (Command Center). Changes: 1.0.1: /instructions (and /tycoon, /minimap) work in worlds without cheats; 1.0.0: first release: a minimap in the upper left, the full map, places (an atlas), navigation, and the other packs' places.",
+    "name": "Minimap v1.1.0",
+    "description": "A minimap in the upper left, the full map, places and navigation; shows the other Command Center packs' places. v1.1.0 (Command Center). Changes: 1.1.0: menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list; 1.0.1: /instructions (and /tycoon, /minimap) work in worlds without cheats; 1.0.0: first release: a minimap in the upper left, the full map, places (an atlas), navigation, and the other packs' places.",
     "uuid": "1b7e4d2a-9c3f-4e58-a6d1-8f2b5c7e3a91",
     "version": [
       1,
-      0,
-      1
+      1,
+      0
     ],
     "min_engine_version": [
       1,
@@ -21,8 +21,8 @@
       "uuid": "5d3a8f1c-2e7b-4c96-b4a8-3f6d9e1b7c52",
       "version": [
         1,
-        0,
-        1
+        1,
+        0
       ]
     },
     {
@@ -32,8 +32,8 @@
       "entry": "scripts/main.js",
       "version": [
         1,
-        0,
-        1
+        1,
+        0
       ]
     }
   ],
@@ -42,8 +42,8 @@
       "uuid": "9a4c1e7f-3d8b-4f26-a5c9-6e2b4d8f1a34",
       "version": [
         1,
-        0,
-        1
+        1,
+        0
       ]
     },
     {

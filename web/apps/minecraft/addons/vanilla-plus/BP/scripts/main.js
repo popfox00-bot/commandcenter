@@ -6,6 +6,7 @@
 // time with a clock), swapping armor with an armor stand, the animal feeder, the mob net, full-bright, quick stack,
 // the experience bank, the chunk loader, the crop sickle, and the Spider King (summoned by a rune) with his spawner
 // pickaxe.
+import { UI } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, GRAVE, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
@@ -396,8 +397,8 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   system.run(() => {
     const others = readJSON(WAYS, []).filter((w) => wayKey(w) !== wayKey(here));
     if (!others.length) { say(p, '§7No other waystones yet: place another to travel between them'); return; }
-    const form = new ActionFormData().title('Waystones');
-    for (const w of others) form.button(`${w.name}\n§8${w.x}, ${w.y}, ${w.z} · ${waystoneCost(here, w)} level${waystoneCost(here, w) === 1 ? '' : 's'}`);
+    const form = new ActionFormData().title(`${UI.cards}Waystones`);
+    for (const w of others) form.button(`${w.name}\n§8${waystoneCost(here, w)} level${waystoneCost(here, w) === 1 ? '' : 's'} · ${w.x}, ${w.z}`, 'textures/blocks/waystone_top');
     form.show(p).then((r) => {
       if (r.canceled || r.selection == null) return;
       const w = others[r.selection]; const cost = waystoneCost(here, w);
@@ -573,15 +574,15 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
 });
 function bankMenu(p) {
   const has = banked(p); const mine = total(p); const lv = levelForXp(mine);
-  const form = new ActionFormData().title('Experience Bank').body(`Banked: ${has} points (${levelForXp(has)} levels' worth from nothing)\nYou: level ${lv} (${mine} points)`);
+  const form = new ActionFormData().title(`${UI.tiles}Experience Bank`).body(`Banked: ${has} points (${levelForXp(has)} levels' worth from nothing)\nYou: level ${lv} (${mine} points)`);
   const acts = [
-    ['Put in all your levels', () => { p.setDynamicProperty(BANKED, has + mine); setTotal(p, 0); }],
-    ['Put in 10 levels', () => { const keep = xpForLevel(Math.max(0, lv - 10)); p.setDynamicProperty(BANKED, has + (mine - keep)); setTotal(p, keep); }],
-    ['Take out 10 levels', () => { const want = Math.min(has, xpForLevel(lv + 10) - mine); p.setDynamicProperty(BANKED, has - want); setTotal(p, mine + want); }],
-    ['Take out everything', () => { p.setDynamicProperty(BANKED, 0); setTotal(p, mine + has); }],
-    [`Fill bottles (${XP_PER_BOTTLE} points each, from your empty glass bottles)`, () => fillBottles(p)],
+    ['Put in all\n§8every level',  () => { p.setDynamicProperty(BANKED, has + mine); setTotal(p, 0); }],
+    ['Put in 10\n§8levels', () => { const keep = xpForLevel(Math.max(0, lv - 10)); p.setDynamicProperty(BANKED, has + (mine - keep)); setTotal(p, keep); }],
+    ['Take out 10\n§8levels', () => { const want = Math.min(has, xpForLevel(lv + 10) - mine); p.setDynamicProperty(BANKED, has - want); setTotal(p, mine + want); }],
+    ['Take out all\n§8everything', () => { p.setDynamicProperty(BANKED, 0); setTotal(p, mine + has); }],
+    [`Fill bottles\n§8${XP_PER_BOTTLE} points each`, () => fillBottles(p)],
   ];
-  for (const [label] of acts) form.button(label);
+  acts.forEach(([label], i) => form.button(label, ['textures/items/experience_bottle', 'textures/items/experience_bottle', 'textures/items/emerald', 'textures/items/emerald', 'textures/items/potion_bottle_empty'][i]));
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     acts[r.selection][1](); try { p.playSound('random.orb'); } catch { /* left */ }

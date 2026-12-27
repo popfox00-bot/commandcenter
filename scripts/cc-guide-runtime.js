@@ -57,3 +57,15 @@ system.runInterval(() => {
     for (let i = 0; i < c.size; i++) { const t = c.getItem(i)?.typeId; if (t && t.startsWith(`${GUIDE.ns}:`)) { p.setDynamicProperty(GIVEN, true); giveGuide(p); break; } }
   }
 }, 40);
+
+/** The shared menu style's markers: a menu title starting with one is drawn as tiles (four across) or cards (two across). */
+export const UI = { tiles: '§g§r§g§r', cards: '§c§d§c§d' };
+/** An item's icon for a menu tile: Minecraft's own texture (by its file's name where that differs from the id), or a pack's own item art. */
+const ICON_FILE = { 'minecraft:golden_apple': 'items/apple_golden', 'minecraft:enchanted_golden_apple': 'items/apple_golden', 'minecraft:totem_of_undying': 'items/totem', 'minecraft:experience_bottle': 'items/experience_bottle', 'minecraft:filled_map': 'items/map_filled', 'minecraft:compass': 'items/compass_item', 'minecraft:clock': 'items/clock_item', 'minecraft:redstone': 'items/redstone_dust', 'minecraft:writable_book': 'items/book_writable', 'minecraft:chest': 'blocks/chest_front', 'minecraft:water_bucket': 'items/bucket_water', 'minecraft:quartz_block': 'blocks/quartz_block_side', 'minecraft:barrier': 'blocks/barrier', 'minecraft:grass_block': 'blocks/grass_side_carried' };
+export function iconOf(typeId) {
+  if (!typeId) return undefined; if (ICON_FILE[typeId]) return `textures/${ICON_FILE[typeId]}`;
+  const [ns, name] = typeId.split(':'); if (ns !== 'minecraft') return `textures/items/${name}`;
+  return /(_block|_ore|^dragon_egg|^beacon|^glass|^tnt|^obsidian|^bookshelf|^stone|^dirt|^sand)$|_block$|^dragon_egg$|^beacon$/.test(name) ? `textures/blocks/${name}` : `textures/items/${name}`;
+}
+/** Effect icons (the game's own). */
+export const effectIcon = (e) => `textures/ui/${e}_effect`;

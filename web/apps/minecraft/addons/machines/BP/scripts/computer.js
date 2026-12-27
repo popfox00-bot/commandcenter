@@ -4,6 +4,7 @@
 // Waypoints with a guide trail, the Machine Manager, Music, a Clock, World Info, a Timer, a Terminal and Settings.
 // The Phone carries most of them, on a battery of its own (charged at a Battery), with a Camera, Photos and teleporting
 // to waypoints and photos. Photos, notes, waypoints, mail and scores are the player's own: the same on both.
+import { UI, iconOf } from './cc-guide.js'; // (the shared menu style)
 import { world, system, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { GUIDES, PAGES, RECIPES, NAMES } from './library.js';
@@ -98,9 +99,9 @@ export async function openPhone(p, api) {
 
 function desktop(ctx) {
   const { p } = ctx; const c = G.clockTime(world.getTimeOfDay()); const unread = (wj('mail', {})[p.name] ?? []).filter((m) => !m.read).length;
-  const form = new ActionFormData().title(ctx.title())
-    .header(`${c.text} · Day ${world.getDay()} · ${c.part}`)
-    .label(`§7${ctx.status()}§7 · Signed in: §f${p.name}${unread ? ` §7· §e${unread} new mail` : ''}`).divider();
+  // (The desktop: its apps as tiles, like a real one; the time and status above them.)
+  const form = new ActionFormData().title(`${UI.tiles}${ctx.title()}`)
+    .body(`§l${c.text}§r · Day ${world.getDay()} · ${c.part}\n§7${ctx.status()}§7 · Signed in: §f${p.name}${unread ? ` §7· §e${unread} new mail` : ''}`);
   for (const [id, label] of ctx.apps) form.button(id === 'mail' && unread ? `${label} §e(${unread})` : label, ICON(id === 'phoneSettings' ? 'settings' : id));
   return show(form, p).then((r) => {
     if (r.canceled || r.selection == null) { sound(p, 'random.click', 0.7); return undefined; }
@@ -127,7 +128,7 @@ export function teleport(ctx, to, cost) {
 }
 /** A page of text with Back (and other buttons): → the chosen index (Back is -1). */
 async function page(p, title, body, buttons = []) {
-  const f = new ActionFormData().title(title).body(body); for (const [b, ic] of buttons.map((x) => (Array.isArray(x) ? x : [x]))) f.button(b, ic); f.button('§7← Back');
+  const f = new ActionFormData().title(`${UI.cards}${title}`).body(body); for (const [b, ic] of buttons.map((x) => (Array.isArray(x) ? x : [x]))) f.button(b, ic); f.button('§7← Back\n§8to the desktop', iconOf('minecraft:barrier'));
   const r = await show(f, p); if (r.canceled || r.selection == null) return null; return r.selection === buttons.length ? -1 : r.selection;
 }
 /** A list to choose from: → index, -1 for Back, null if closed. */

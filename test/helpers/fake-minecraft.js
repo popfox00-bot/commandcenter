@@ -269,7 +269,7 @@ export class ModalFormData {
 }
 export class ActionFormData {
   constructor() { this.buttons = []; forms.push(this); this.answer = undefined; }
-  title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b, icon) { this.buttons.push(b); (this.icons ??= []).push(icon); return this; }
+  title(t) { this.raw = String(t); this.t = String(t).replace(/^(§g§r§g§r|§c§d§c§d)/, ''); this.layout = this.raw.startsWith('§g§r§g§r') ? 'tiles' : this.raw.startsWith('§c§d§c§d') ? 'cards' : 'list'; return this; } body(b) { this.b = b; return this; } button(b, icon) { this.buttons.push(b); (this.icons ??= []).push(icon); return this; }
   header(t) { (this.labels ??= []).push(t); return this; } label(t) { (this.labels ??= []).push(t); return this; } divider() { return this; }
   /** Answered a moment later (as a person would): the test sets `answer` first. */
   show() { return awaitAnswer(this, (a) => ({ canceled: false, selection: a })); }

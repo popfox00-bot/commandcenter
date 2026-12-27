@@ -7,6 +7,7 @@
 // clear ground, without what no item makes, and with chests empty (so nothing is copied for free). It builds up layer
 // by layer from the bottom, turned and mirrored whichever way you choose, its spot outlined while you decide. Survival
 // takes blocks from chests near you too. Undo the last build; make blueprints of designs; or build from the library.
+import { UI } from './cc-guide.js'; // (the shared menu style)
 import { world, system, GameMode, StructureSaveMode, StructureRotation, StructureAnimationMode, StructureMirrorAxis, BlockPermutation, ItemStack } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, WAND, UNOBTAINABLE, LIQUIDS, REPLACEABLE, BLUEPRINT, CHEST_REACH, CONTAINERS, LIBRARY, libSize } from './data.js';
@@ -53,7 +54,7 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   if (itemStack?.typeId !== WAND || p?.typeId !== 'minecraft:player') return;
   if ((lastWandTick.get(p.id) ?? -9) >= system.currentTick - 1) return; // (that was on a block)
   const s = picks.get(p.id); const both = s?.a && s?.b;
-  const form = new ActionFormData().title("Builder's Wand").body(both ? `Selected: ${boxOf(s.a, s.b).size.x} × ${boxOf(s.a, s.b).size.y} × ${boxOf(s.a, s.b).size.z}` : 'Use the wand on two opposite corners of your build to select it. Sneak and use it on a block to build a saved design there.');
+  const form = new ActionFormData().title(UI.cards + "Builder's Wand").body(both ? `Selected: ${boxOf(s.a, s.b).size.x} × ${boxOf(s.a, s.b).size.y} × ${boxOf(s.a, s.b).size.z}` : 'Use the wand on two opposite corners of your build to select it. Sneak and use it on a block to build a saved design there.');
   const acts = [];
   if (both) acts.push(['Save the selection', () => saveForm(p)]);
   acts.push(['Placements (ghost builds)', () => placementsMenu(p)]);
@@ -93,12 +94,12 @@ function saveForm(p) {
 function listMenu(p) {
   const list = designs();
   if (!list.length) { say(p, '§7No designs saved yet'); return; }
-  const form = new ActionFormData().title('My designs').body('Tap one to make a blueprint of it or delete it. (To build one, sneak and use the wand on a block.)');
-  for (const d of list) form.button(`${d.name}\n§8${d.size.x} × ${d.size.y} × ${d.size.z}`);
+  const form = new ActionFormData().title(UI.cards + 'My designs').body('Tap one to make a blueprint of it or delete it. (To build one, sneak and use the wand on a block.)');
+  for (const d of list) form.button(`${d.name}\n§8${d.size.x} × ${d.size.y} × ${d.size.z}`, 'textures/items/blueprint');
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     const d = list[r.selection];
-    new ActionFormData().title(`"${d.name}"`).body('A blueprint is a paper you can keep or give away: hold it in your off hand to build it, or use it to add it to your designs.').button('Make a blueprint (a paper)').button('§cDelete').button('Back').show(p).then((q) => {
+    new ActionFormData().title(UI.cards + `"${d.name}"`).body('A blueprint is a paper you can keep or give away: hold it in your off hand to build it, or use it to add it to your designs.').button('Make a blueprint (a paper)').button('§cDelete').button('Back').show(p).then((q) => {
       if (q.canceled || q.selection == null || q.selection === 2) return;
       if (q.selection === 0) { makeBlueprint(p, d); return; }
       // (Deleted from the list; kept for any blueprint made of it.)
@@ -152,19 +153,19 @@ function buildMenu(p, dim, at, face) {
   let off; try { off = p.getComponent('minecraft:equippable')?.getEquipment('Offhand'); } catch { off = undefined; }
   const fromPaper = blueprintOf(off); if (fromPaper) { turnMenu(p, dim, origin, fromPaper); return; }
   const list = [...designs(), ...LIBRARY.map(libDesign).filter(Boolean)];
-  const form = new ActionFormData().title('Build a design here').body(`Its corner goes at ${where(origin)}, and it builds out east, south and up from there.`);
-  for (const d of list) form.button(`${d.name}\n§8${d.size.x} × ${d.size.y} × ${d.size.z}`);
+  const form = new ActionFormData().title(UI.cards + 'Build a design here').body(`Its corner goes at ${where(origin)}, and it builds out east, south and up from there.`);
+  for (const d of list) form.button(`${d.name}\n§8${d.size.x} × ${d.size.y} × ${d.size.z}`, 'textures/items/blueprint');
   form.show(p).then((r) => {
     if (r.canceled || r.selection == null) return;
     turnMenu(p, dim, origin, list[r.selection]);
   }).catch(() => {});
 }
 function turnMenu(p, dim, origin, d) {
-  const turn = new ActionFormData().title(`Turn "${d.name}"?`); for (const [t] of TURNS) turn.button(t);
+  const turn = new ActionFormData().title(UI.cards + `Turn "${d.name}"?`); for (const [t] of TURNS) turn.button(t);
   turn.show(p).then((q) => {
     if (q.canceled || q.selection == null) return;
     const rotation = TURNS[q.selection][1];
-    const mirror = new ActionFormData().title(`Mirror "${d.name}"?`); for (const [t] of MIRRORS) mirror.button(t);
+    const mirror = new ActionFormData().title(UI.cards + `Mirror "${d.name}"?`); for (const [t] of MIRRORS) mirror.button(t);
     mirror.show(p).then((m) => { if (!m.canceled && m.selection != null) confirmBuild(p, dim, origin, d, rotation, MIRRORS[m.selection][1]); }).catch(() => {});
   }).catch(() => {});
 }
@@ -199,13 +200,13 @@ function confirmBuild(p, dim, origin, d, rotation, mirror = StructureMirrorAxis.
     body += `\n\n§rIt takes: ${listOf(need.items) || 'nothing'}`;
     if (Object.keys(need.left).length) body += `\n§7Left out (Survival can't make): ${listOf(need.left)}`;
     body += '\n§7Chests and the like come empty; signs blank.';
-    if (short.length) { new ActionFormData().title(`Can't build "${d.name}" yet`).body(body).button('OK').show(p).catch(() => {}); outline(p, origin, size); return; }
+    if (short.length) { new ActionFormData().title(UI.cards + `Can't build "${d.name}" yet`).body(body).button('OK').show(p).catch(() => {}); outline(p, origin, size); return; }
   }
   // (Its spot outlined while you decide.)
   const max = { x: origin.x + size.x - 1, y: origin.y + size.y - 1, z: origin.z + size.z - 1 };
   const showing = system.runInterval(() => { for (const q of boxEdges(origin, max)) { try { dim.spawnParticle('minecraft:villager_happy', q); } catch { /* unloaded */ } } }, 10);
   const stop = () => { try { system.clearRun(showing); } catch { /* gone */ } };
-  new ActionFormData().title(`Build "${d.name}"?`).body(`${body}\n\n§7Its spot is outlined in green.`).button('§2Build').button('Cancel').show(p).then((r) => {
+  new ActionFormData().title(UI.cards + `Build "${d.name}"?`).body(`${body}\n\n§7Its spot is outlined in green.`).button('§2Build').button('Cancel').show(p).then((r) => {
     stop(); if (r.canceled || r.selection !== 0) return;
     build(p, dim, origin, d, st, rotation, need, mirror);
   }).catch(stop);

@@ -3,6 +3,7 @@
 // not done, or the one you pick). Move it a block at a time, turn it, mirror it; see what it still takes (the
 // material list, against what you carry); check it (the verifier: right, missing, wrong); or build a layer from your
 // inventory. Add-ons can't draw see-through blocks, so the ghost is drawn with particles.
+import { UI } from './cc-guide.js'; // (the shared menu style)
 import { world, system, BlockPermutation } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { NS } from './data.js';
@@ -45,15 +46,15 @@ export function layerOf(pl) {
 // ---------- the menus ----------
 export async function placementsMenu(p) {
   const list = placements().filter((o) => o.owner === p.name);
-  const f = new ActionFormData().title('Placements').body('A placement is a design laid out as a ghost where you want it, to build against layer by layer: green sparks where a block goes, red flames where a block is wrong.');
-  f.button('§2New placement here'); for (const pl of list) { const c = check(pl); f.button(`${pl.design.name}\n§8${c ? Math.floor((100 * c.right) / Math.max(1, c.total)) : 0}% built · ${pl.origin.x}, ${pl.origin.y}, ${pl.origin.z}`); }
+  const f = new ActionFormData().title(UI.cards + 'Placements').body('A placement is a design laid out as a ghost where you want it, to build against layer by layer: green sparks where a block goes, red flames where a block is wrong.');
+  f.button('§2New placement\n§8a ghost to build on', 'textures/items/builders_wand'); for (const pl of list) { const c = check(pl); f.button(`${pl.design.name}\n§8${c ? Math.floor((100 * c.right) / Math.max(1, c.total)) : 0}% built · ${pl.origin.x}, ${pl.origin.y}, ${pl.origin.z}`, 'textures/blocks/structure_block'); }
   const r = await show(f, p); if (r.canceled || r.selection == null) return;
   if (r.selection === 0) return newPlacement(p);
   return placementMenu(p, list[r.selection - 1].id);
 }
 export async function newPlacement(p) {
   const all = kit.designs(); if (!all.length) { say(p, '§7Save a design first (the wand on two corners)'); return; }
-  const f = new ActionFormData().title('New placement').body('Which design? Its corner goes where you stand (move it after).'); for (const d of all) f.button(`${d.name}\n§8${d.size.x} × ${d.size.y} × ${d.size.z}`);
+  const f = new ActionFormData().title(UI.cards + 'New placement').body('Which design? Its corner goes where you stand (move it after).'); for (const d of all) f.button(`${d.name}\n§8${d.size.x} × ${d.size.y} × ${d.size.z}`, 'textures/items/blueprint');
   const r = await show(f, p); if (r.canceled || r.selection == null) return;
   return place(p, all[r.selection]);
 }
@@ -68,7 +69,7 @@ export async function placementMenu(p, id) {
   const body = [`§l${pl.design.name}§r · ${size.x} × ${size.y} × ${size.z} at ${pl.origin.x}, ${pl.origin.y}, ${pl.origin.z}`, `${TURN_NAMES[pl.rotation]}, ${MIRROR_NAMES[pl.mirror]}`,
     c ? `§a${c.right} right§r · §e${c.missing.length} to place§r · §c${c.wrong.length} wrong§r of ${c.total} (${Math.floor((100 * c.right) / Math.max(1, c.total))}%)` : '§cIts design is gone',
     `Layer ${lay + 1} of ${pl.design.size.y}${pl.layer == null ? ' (the lowest not done)' : ''}${cl ? `: ${cl.missing.length} to place, ${cl.wrong.length} wrong` : ''}`].join('\n');
-  const f = new ActionFormData().title('Placement').body(body);
+  const f = new ActionFormData().title(UI.cards + 'Placement').body(body);
   const acts = [['Move', () => moveMenu(p, id)], ['Turn a quarter right', () => { pl.rotation = ROTATIONS[(ROTATIONS.indexOf(pl.rotation) + 1) % 4]; update(pl); return placementMenu(p, id); }],
     ['Mirror', () => { pl.mirror = MIRROR_AXES[(MIRROR_AXES.indexOf(pl.mirror) + 1) % 3]; update(pl); return placementMenu(p, id); }], ['Layers', () => layerMenu(p, id)],
     ['Material list', () => materials(p, id)], ['Verify (what\'s wrong)', () => verifyMenu(p, id)], [`Build layer ${lay + 1}${kit.creative(p) ? '' : ' from my inventory'}`, () => buildLayer(p, id)],
@@ -79,7 +80,7 @@ export async function placementMenu(p, id) {
 async function moveMenu(p, id) {
   const pl = placements().find((o) => o.id === id); if (!pl) return;
   const steps = [['East (+X)', [1, 0, 0]], ['West (−X)', [-1, 0, 0]], ['Up', [0, 1, 0]], ['Down', [0, -1, 0]], ['South (+Z)', [0, 0, 1]], ['North (−Z)', [0, 0, -1]]];
-  const f = new ActionFormData().title('Move the placement').body(`Its corner: ${pl.origin.x}, ${pl.origin.y}, ${pl.origin.z}. Each a block at a time (sneak-use the wand for a menu again).`);
+  const f = new ActionFormData().title(UI.cards + 'Move the placement').body(`Its corner: ${pl.origin.x}, ${pl.origin.y}, ${pl.origin.z}. Each a block at a time (sneak-use the wand for a menu again).`);
   for (const [t] of steps) f.button(t); f.button('To where I stand'); f.button('§7Done');
   const r = await show(f, p); if (r.canceled || r.selection == null || r.selection === steps.length + 1) return placementMenu(p, id);
   if (r.selection === steps.length) { const l = p.location; pl.origin = { x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) }; }
@@ -88,7 +89,7 @@ async function moveMenu(p, id) {
 }
 async function layerMenu(p, id) {
   const pl = placements().find((o) => o.id === id); if (!pl) return; const cur = layerOf(pl);
-  const f = new ActionFormData().title('Layers').body(`Showing layer ${cur + 1} of ${pl.design.size.y}. The ghost shows one layer at a time, as Litematica's layer view.`)
+  const f = new ActionFormData().title(UI.cards + 'Layers').body(`Showing layer ${cur + 1} of ${pl.design.size.y}. The ghost shows one layer at a time, as Litematica's layer view.`)
     .button('The lowest not done (follows you up)').button('Up a layer').button('Down a layer').button('§7Back');
   const r = await show(f, p); if (r.canceled || r.selection == null) return;
   if (r.selection === 0) pl.layer = null; if (r.selection === 1) pl.layer = Math.min(pl.design.size.y - 1, cur + 1); if (r.selection === 2) pl.layer = Math.max(0, cur - 1);
@@ -106,7 +107,7 @@ export function materialsOf(p, pl) {
 }
 async function materials(p, id) {
   const pl = placements().find((o) => o.id === id); const m = pl && materialsOf(p, pl); if (!m) return;
-  const f = new ActionFormData().title('Material list').body([`§lStill to place:§r ${listOf(m.need, 20) || 'nothing: it\'s built!'}`, '', `§lYou\'re short of:§r ${listOf(m.short, 20) || '§anothing: you carry all of it'}`].join('\n')).button('§7Back');
+  const f = new ActionFormData().title(UI.cards + 'Material list').body([`§lStill to place:§r ${listOf(m.need, 20) || 'nothing: it\'s built!'}`, '', `§lYou\'re short of:§r ${listOf(m.short, 20) || '§anothing: you carry all of it'}`].join('\n')).button('§7Back');
   await show(f, p); return placementMenu(p, id);
 }
 async function verifyMenu(p, id) {
@@ -115,7 +116,7 @@ async function verifyMenu(p, id) {
   const lines = [`§a${c.right} right§r, §e${c.missing.length} missing§r, §c${c.wrong.length} wrong§r of ${c.total}.`];
   for (const w of c.wrong.slice(0, 12)) lines.push(`§c${w.x}, ${w.y}, ${w.z}§r: ${nice(w.was)} should be ${nice(w.type)}`);
   if (c.wrong.length > 12) lines.push(`…and ${c.wrong.length - 12} more`);
-  await show(new ActionFormData().title('Verify').body(lines.join('\n')).button('§7Back'), p); return placementMenu(p, id);
+  await show(new ActionFormData().title(UI.cards + 'Verify').body(lines.join('\n')).button('§7Back'), p); return placementMenu(p, id);
 }
 /** One layer's missing blocks placed: in Creative free, in Survival each from your inventory (wrong blocks are left). */
 export function buildLayer(p, id) {

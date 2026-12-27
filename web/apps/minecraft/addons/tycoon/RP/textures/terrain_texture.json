@@ -63,6 +63,9 @@
     },
     "tycoon_elevator_side": {
       "textures": "textures/blocks/elevator_side"
+    },
+    "tycoon_exit_button": {
+      "textures": "textures/blocks/exit_button"
     }
   }
 }

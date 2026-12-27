@@ -8,7 +8,7 @@ export const world = {
   beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal(), playerBreakBlock: signal() },
   time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; }, setTimeOfDay(t) { this.time = t; }, getMoonPhase() { return this.moon ?? 0; },
   chat: [], sendMessage(m) { this.chat.push(m); },
-  scoreboard: { objectives: new Map(), slots: {}, getObjective(id) { return this.objectives.get(id); }, addObjective(id, name) { const o = new FakeObjective(id, name); this.objectives.set(id, o); return o; }, getObjectiveAtDisplaySlot(slot) { return this.slots[slot]; }, setObjectiveAtDisplaySlot(slot, d) { this.slots[slot] = d; } },
+  scoreboard: { objectives: new Map(), slots: {}, getObjective(id) { return this.objectives.get(id); }, addObjective(id, name) { const o = new FakeObjective(id, name); this.objectives.set(id, o); return o; }, getObjectiveAtDisplaySlot(slot) { return this.slots[slot]; }, setObjectiveAtDisplaySlot(slot, d) { this.slots[slot] = d; }, clearObjectiveAtDisplaySlot(slot) { const o = this.slots[slot]; delete this.slots[slot]; return o?.objective; } },
   dims: new Map(), getDimension(idd) { return this.dims.get(idd) ?? this.dims.get(`minecraft:${idd}`); },
   getDefaultSpawnLocation() { return this.spawn ?? { x: 0, y: 64, z: 0 }; },
   props: new Map(), players: [],

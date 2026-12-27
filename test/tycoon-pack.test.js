@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { EXIT } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
 import { NS, MONEY_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, UPGRADES } from '../web/apps/minecraft/addons/tycoon/BP/scripts/data.js';
 import { priceOf, breakPay, perBreak, autoPerSecond, genPerSecond, generatorPrice, rebirthCost, dailyBonus, speedOf, passed, money } from '../web/apps/minecraft/addons/tycoon/BP/scripts/logic.js';
 
@@ -14,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: four blocks (the Money Block drops nothing), the Money Miner, the Starter, the bill, the starter house; stable modules; its own ids', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.3\.1$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Tycoon v1\.4\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   assert.deepEqual(info.blocks.slice(0, 5), [MONEY_BLOCK, 'tycoon:golden_money_block', UPGRADE, SHOP, GENERATOR]); assert.deepEqual(info.items.filter((i) => !/ore_chunk/.test(i)).sort(), [BILL, MINER, STARTER].sort());
   assert.equal(read('BP/blocks/money_block.json')['minecraft:block'].components['minecraft:loot'], 'loot_tables/empty.json');
@@ -46,13 +47,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let n = 0; const fresh = () => { world.players.length = 0; world.props.clear(); return new Dimension(`ty-${n++}`, 'minecraft:air'); };
 const mine = (p, dim, at) => { dim.setBlock(at.x, at.y, at.z, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock(at), brokenBlockPermutation: { type: { id: MONEY_BLOCK } } }); };
 
-test('the starter: used on the ground it builds the house (and gives a Money Miner, once); the Money Block pays and grows back; upgrades bought; generators and the auto miner earn every second; the shop; bills; daily bonus; rebirth', async () => {
-  const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 3 });
+test('the starter: used, it takes you to your pocket-world plot and builds the house there (and gives a Money Miner, once); the Money Block pays and grows back; upgrades bought; generators and the auto miner earn every second; the shop; bills; daily bonus; rebirth', async () => {
+  world.players.length = 0; world.props.clear(); const dim = new Dimension('minecraft:overworld', 'minecraft:air'); world.dims.set(dim.id, dim); const p = new Player(dim, { x: 0, y: 64, z: 3 });
   world.structureManager.createEmpty(`${NS}:starter_house`, { x: 15, y: 9, z: 15 });
   const st = new ItemStack(STARTER); p.gear.Mainhand = st; p.hand = st;
-  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 63, z: 0 }), itemStack: st, isFirstEvent: true, cancel: false });
-  const placed = world.structureManager.placed.at(-1); assert.equal(placed.name, `${NS}:starter_house`); assert.deepEqual(placed.at, { x: -7, y: 63, z: -7 });
-  assert.equal(p.bag.find((i) => i.typeId === MINER)?.typeId, MINER); assert.equal(p.hand, undefined, 'used up in Survival');
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 63, z: 0 }), itemStack: st, isFirstEvent: true, cancel: false }); system.tick(1); system.tick(5);
+  const c = T.plotOf(p.name); assert.equal(Math.floor(p.location.x), c.x, 'on your plot'); assert.equal(T.inPocket(p), true);
+  const placed = world.structureManager.placed.at(-1); assert.equal(placed.name, `${NS}:starter_house`); assert.deepEqual(placed.at, { x: c.x - 7, y: c.y - 1, z: c.z - 7 });
+  assert.equal(dim.typeAt(c.x + 10, c.y - 1, c.z + 10), 'minecraft:grass_block', 'its island');
+  assert.equal(p.bag.find((i) => i.typeId === MINER)?.typeId, MINER); assert.equal(p.hand, st, 'the Starter kept: a way in');
   // Mining: $1, the block back a tick later.
   mine(p, dim, { x: 0, y: 64, z: 0 }); assert.equal(T.stateOf(p).money, 1); system.tick(1); assert.equal(dim.typeAt(0, 64, 0), MONEY_BLOCK);
   // Rich enough for an upgrade: Cash per Break level 1 ($25), then $2 a break.
@@ -78,6 +81,14 @@ test('the starter: used on the ground it builds the house (and gives a Money Min
   const after = T.stateOf(p); assert.deepEqual([after.money, after.rebirths, after.levels], [0, 1, {}]); mine(p, dim, { x: 0, y: 64, z: 0 }); assert.equal(T.stateOf(p).money, 2);
   // Milestones: passing $100 in all is announced.
   assert.ok(T.stateOf(p).total >= 100);
+  // The board while in Tycoon; the Exit button takes you back where you were, no income and no board out there; /tycoon in again.
+  assert.equal(world.scoreboard.getObjectiveAtDisplaySlot(mc.DisplaySlotId.Sidebar)?.objective?.id, `${NS}:money`);
+  dim.setBlock(c.x - 3, c.y, c.z + 6, EXIT); world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: c.x - 3, y: c.y, z: c.z + 6 }), isFirstEvent: true, cancel: false }); system.tick(1);
+  assert.deepEqual([p.location.x, p.location.z], [0, 3], 'back where you were'); assert.equal(T.inPocket(p), false);
+  m0 = T.stateOf(p).money; system.tick(20); assert.equal(T.stateOf(p).money, m0, 'no income outside Tycoon'); assert.equal(world.scoreboard.getObjectiveAtDisplaySlot(mc.DisplaySlotId.Sidebar), undefined, 'no board');
+  system.commands['tycoon:tycoon'].cb({ sourceEntity: p }); system.tick(1); assert.equal(T.inPocket(p), true, '/tycoon: in again'); assert.equal(world.structureManager.placed.filter((x) => x.name === `${NS}:starter_house`).length, 1, 'the house built once');
+  // Off the edge: back at your door.
+  p.location = { x: c.x + 40, y: 100, z: c.z }; system.tick(20); assert.deepEqual([p.location.x, p.location.z], [c.x + 0.5, c.z + 10.5]);
 });
 
 // ---------- 1.1.0: more upgrades and the Rebirth Shop ----------

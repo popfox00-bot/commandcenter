@@ -189,12 +189,9 @@ world.afterEvents.projectileHitEntity.subscribe((ev) => {
 
 // ---------- flight: Doom's Cape, Iron Man's suit (double-tap jump; jump rises, sneak lowers) ----------
 
-/** Hovering still: levitation at 255 holds a player exactly where they are (no sinking, no bobbing). */
-const HOVER = 255;
-function hover(p, on) {
-  try { const e = p.getEffect('levitation'); if (on) { if (!e || e.amplifier !== HOVER || e.duration < 20) p.addEffect('levitation', 80, { amplifier: HOVER, showParticles: false }); } else if (e?.amplifier === HOVER) p.removeEffect('levitation'); } catch { /* left */ }
-}
-const stopFlying = (p, ticks, text) => { flying.set(p.id, { until: system.currentTick + ticks }); hover(p, false); if (text) say(p, text); };
+/** (Earlier versions held a hover with levitation, which in today's game lifts you endlessly: any left over is taken off.) */
+function hover(p) { try { const e = p.getEffect('levitation'); if (e?.amplifier === 255) p.removeEffect('levitation'); } catch { /* left */ } }
+const stopFlying = (p, ticks, text) => { flying.set(p.id, { until: system.currentTick + ticks }); hover(p); if (text) say(p, text); };
 const canFly = (st) => !!st && (st.worn.chestplate === DOOM_CAPE || st.hero === 'hyperforged' || (st.hero === 'uru' && st.mjolnir) || st.worn.chestplate === CLOAK);
 const lastJump = new Map();
 world.afterEvents.playerButtonInput.subscribe(({ player: p, button, newButtonState }) => {
@@ -211,12 +208,13 @@ system.runInterval(() => {
     let up = false; let down = false; let move = { x: 0, y: 0 };
     try { up = p.inputInfo.getButtonState('Jump') === 'Pressed'; down = p.inputInfo.getButtonState('Sneak') === 'Pressed'; move = p.inputInfo.getMovementVector(); } catch { /* left */ }
     if (p.isOnGround && down) { stopFlying(p, 20, '§7Landed'); continue; }
-    const want = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, 0);
-    const v = easeVelocity(f.v, want); f.v = v;
-    // (Not rising or sinking: held perfectly still in the air; rising or sinking: let go, and pushed.)
-    hover(p, !up && !down);
-    const still = Math.hypot(v.x, v.z) < 0.02 && Math.abs(v.y) < 0.02;
-    if (!still) { try { p.applyKnockback({ x: v.x, z: v.z }, up || down ? v.y : 0); } catch { /* left */ } }
+    // (Creative-style: the stick sets where you go, jump rises, sneak sinks; let go and you stay at the height you
+    // stopped at: every tick your movement is set outright, so there's no drifting, sinking or rising on its own.)
+    if (up || down || f.holdY == null) f.holdY = p.location.y;
+    const want = flightVelocity(move, p.getViewDirection(), up, down, p.isSprinting, f.holdY - p.location.y);
+    const v = easeVelocity(f.v, want, 0.6); f.v = v;
+    hover(p);
+    try { p.applyKnockback({ x: v.x, z: v.z }, v.y); } catch { /* left */ }
     f.until = system.currentTick + 60;
   }
 }, 1);
@@ -621,7 +619,7 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   try { p.playSound('item.trident.return'); } catch { /* left */ }
 });
 
-world.afterEvents.playerSpawn.subscribe(({ player: p }) => { hover(p, false); });
+world.afterEvents.playerSpawn.subscribe(({ player: p }) => { hover(p); });
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { state.delete(playerId); flying.delete(playerId); lastJump.delete(playerId); lights.delete(playerId); });
 
 // ---------- 3.2.0: hero levels and the Hero Forge ----------

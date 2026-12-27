@@ -2,9 +2,9 @@
 // Upgrade Station (pickaxe speed, cash per break, lucky strikes, an auto miner, generator boost, a daily bonus,
 // rebirths that multiply everything) and the Shop Terminal (Cash Generators that earn while you play, gear, $100 bills).
 // The Tycoon Starter, used on the ground, builds the house that starts the game. Everyone's money is on the sidebar.
-import { world, system, ItemStack, EquipmentSlot, DisplaySlotId, BlockPermutation } from '@minecraft/server';
+import { world, system, ItemStack, EquipmentSlot, DisplaySlotId, BlockPermutation, BlockVolume, CommandPermissionLevel, CustomCommandStatus } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, LINE_ITEMS, FLOOR_HEIGHT, ORE_CAP, ELEVATOR, ELEVATOR_REACH } from './data.js';
+import { NS, MONEY_BLOCK, GOLDEN_BLOCK, UPGRADE, SHOP, GENERATOR, MINER, STARTER, BILL, BILL_VALUE, UPGRADES, PERKS, SHOP_ITEMS, tokensFor, CONVEYOR, UPGRADER, COLLECTOR, ORES, DROPPERS, LINE_ITEMS, FLOOR_HEIGHT, ORE_CAP, ELEVATOR, ELEVATOR_REACH, POCKET, EXIT } from './data.js';
 import { priceOf, perkPrice, breakPay, autoPerSecond, genPerSecond, generatorPrice, rebirthCost, dailyBonus, speedOf, passed, money, multiplier, perBreak, luckChance, luckPays, interest, xpPerBreak, headStart, keptLevels, idleEarnings, floorPrice, ore, dropper, oreWorth, STEP } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
@@ -29,7 +29,6 @@ const spend = (p, s, cost) => { if (s.money < cost) { say(p, `§cYou need ${mone
 function board(p, s) {
   try {
     const sb = world.scoreboard; const o = sb.getObjective(K('money')) ?? sb.addObjective(K('money'), '§a$ Tycoon');
-    if (!sb.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar)) sb.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: o });
     o.setScore(p, Math.min(2000000000, Math.floor(s.money)));
   } catch { /* no scoreboard */ }
 }
@@ -67,7 +66,7 @@ let ticks = 0;
 system.runInterval(() => {
   ticks++;
   for (const p of world.getAllPlayers()) {
-    const s = stateOf(p); const income = perSecondOf(p, s); s.seen = Date.now();
+    const s = stateOf(p); s.seen = Date.now(); if (!inPocket(p)) { save(p, s); continue; } const income = perSecondOf(p, s);
     if (ticks % 60 === 0 && interest(s.money, s.levels) > 0) { const i = interest(s.money, s.levels); s.money += i; s.total += i; say(p, `§2Interest: +${money(i)}`); }
     if (income > 0) earn(p, income, s); else save(p, s);
     // (The Money Miner's speed: Efficiency on it, Haste beyond.)
@@ -123,7 +122,7 @@ function confirmRebirth(p) {
 export function rebirth(p) {
   const s = stateOf(p); const cost = rebirthCost(s.rebirths, s.perks); if (s.money < cost) { say(p, `§cRebirth needs ${money(cost)}`); return false; }
   const rb = s.rebirths + 1; const levels = keptLevels(s.levels, s.perks);
-  const next = { ...fresh(), total: s.total, rebirths: rb, day: s.day, perks: s.perks, tokens: (s.tokens ?? 0) + tokensFor(rb), money: headStart(s.perks), levels, started: s.started }; save(p, next); tunePickaxes(p, levels.speed ?? 0);
+  const next = { ...fresh(), total: s.total, rebirths: rb, day: s.day, perks: s.perks, tokens: (s.tokens ?? 0) + tokensFor(rb), money: headStart(s.perks), levels, started: s.started, house: s.house, back: s.back }; save(p, next); // (the house and the way home outlast a rebirth) tunePickaxes(p, levels.speed ?? 0);
   try { p.onScreenDisplay.setTitle('§5Reborn', { subtitle: `§7×${multiplier(next.rebirths)} everything`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 }); } catch { /* gone */ }
   sound(p, 'random.totem'); return true;
 }
@@ -165,17 +164,14 @@ export function buy(p, item, cost, n, name) {
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const t = ev.block?.typeId; const p = ev.player; if (!ev.isFirstEvent) return;
   if (t === UPGRADE || t === SHOP) { ev.cancel = true; system.run(() => (t === UPGRADE ? upgradeMenu(p) : shopMenu(p))); return; }
-  if (ev.itemStack?.typeId === STARTER) {
-    ev.cancel = true; const at = { x: ev.block.location.x, y: ev.block.location.y + 1, z: ev.block.location.z };
-    system.run(() => startHouse(p, ev.block.dimension, at));
-  }
+  if (ev.itemStack?.typeId === STARTER) { ev.cancel = true; system.run(() => enterTycoon(p)); return; }
+  if (t === EXIT) { ev.cancel = true; system.run(() => leaveTycoon(p)); }
 });
-/** The Tycoon Starter: the house that starts the game, centred where it's used; a Money Miner to begin with. */
+/** The house that starts the game (on your pocket-world plot), centred at `at`; a Money Miner to begin with. */
 export function startHouse(p, dim, at) {
   try { world.structureManager.place(`${NS}:starter_house`, dim, { x: at.x - 7, y: at.y - 1, z: at.z - 7 }); } catch { say(p, '§cCouldn\'t build here'); return false; }
   const s = stateOf(p); s.house = { x: at.x, y: at.y, z: at.z, dim: dim.id }; if (!s.started) { s.started = true; give(p, new ItemStack(MINER)); } save(p, s); tellHouse(p);
-  let creative = false; try { creative = String(p.getGameMode()).toLowerCase() === 'creative'; } catch { /* no */ }
-  if (!creative) { try { const eq = p.getComponent('minecraft:equippable'); const it = eq.getEquipment(EquipmentSlot.Mainhand); if (it?.typeId === STARTER) { if (it.amount > 1) { it.amount -= 1; eq.setEquipment(EquipmentSlot.Mainhand, it); } else eq.setEquipment(EquipmentSlot.Mainhand, undefined); } } catch { /* left */ } }
+  // (1.4.0: the Starter is a way in to the pocket world, kept, not used up.)
   try { p.onScreenDisplay.setTitle('§aTycoon', { subtitle: '§7Mine the Money Block · upgrade · get rich', fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 }); } catch { /* gone */ }
   sound(p, 'random.levelup'); board(p, stateOf(p)); return true;
 }
@@ -201,14 +197,20 @@ export function buyFloor(p) {
   const s = stateOf(p); const h = s.house; if (!h) { say(p, '§cBuild your house first (the Tycoon Starter)'); return false; }
   const fl = s.perks?.floors ?? 0; const price = floorPrice(fl); if (price == null) { say(p, '§7The house has every floor'); return false; }
   if (!spend(p, s, price)) return false;
+  if (!placeFloor(p, h, fl)) { s.money += price; save(p, s); say(p, '§cCouldn\'t build here (is it loaded?)'); return false; }
+  s.perks = { ...s.perks, floors: fl + 1 }; save(p, s);
+  sound(p, 'random.levelup'); say(p, `§6Floor ${fl + 2} built! §7All income ×${multiplier(s.rebirths, s.perks)} · take the elevator in the corner (jump on it)`); tellHouse(p); return true;
+}
+
+/** A floor (fl: how many the house has beyond the first) on top of a house: its elevator below, its ore line the player's. → placed? */
+export function placeFloor(p, h, fl) {
   const dim = world.getDimension(h.dim); const o = { x: h.x - 7, y: h.y - 1 + FLOOR_HEIGHT * (fl + 1), z: h.z - 7 };
-  try { world.structureManager.place(`${NS}:floor`, dim, o); } catch { s.money += price; save(p, s); say(p, '§cCouldn\'t build here (is it loaded?)'); return false; }
+  try { world.structureManager.place(`${NS}:floor`, dim, o); } catch { return false; }
   // (An elevator in the floor below, at its corner, under the new floor's: jump on it to go up, sneak to go down.)
   try { dim.getBlock({ x: o.x + 1, y: o.y - FLOOR_HEIGHT, z: o.z + 1 })?.setType(ELEVATOR); } catch { /* unloaded */ }
-  s.perks = { ...s.perks, floors: fl + 1 }; save(p, s);
   // (Its ready line: an Iron Dropper, conveyors, a Cash Collector, all the player's.)
   const all = lineParts(); all[keyOf(dim, { x: o.x + 3, y: o.y + 1, z: o.z + 11 })] = { owner: p.name, block: DROPPERS[0][0] }; all[keyOf(dim, { x: o.x + 11, y: o.y + 1, z: o.z + 11 })] = { owner: p.name, block: COLLECTOR }; setLineParts(all);
-  sound(p, 'random.levelup'); say(p, `§6Floor ${fl + 2} built! §7All income ×${multiplier(s.rebirths, s.perks)} · take the elevator in the corner (jump on it)`); tellHouse(p); return true;
+  return true;
 }
 
 // ---------- 1.2.0: droppers drop ores onto conveyors; upgraders raise them; the Cash Collector sells them ----------
@@ -305,3 +307,69 @@ export function rideElevators() {
   }
 }
 system.runInterval(() => rideElevators(), 2);
+
+// ---------- 1.4.0: the pocket world: /tycoon in, the Exit button (or /tycoon) out ----------
+/** Each player's plot: its middle, in a row far out in the sky. */
+export function plotOf(name) {
+  let all; try { all = JSON.parse(world.getDynamicProperty(K('plots')) ?? '{}'); } catch { all = {}; }
+  if (all[name] === undefined) { all[name] = Object.keys(all).length; try { world.setDynamicProperty(K('plots'), JSON.stringify(all)); } catch { /* full */ } }
+  return { x: POCKET.x + all[name] * POCKET.spacing, y: POCKET.y, z: POCKET.z, dim: 'minecraft:overworld' };
+}
+export const inPocket = (p) => p.dimension.id === 'minecraft:overworld' && Math.abs(p.location.z - POCKET.z) < POCKET.near && p.location.x > POCKET.x - POCKET.near && p.location.x < POCKET.x + 64 * POCKET.spacing && p.location.y > POCKET.y - 40;
+const inPocketArea = (p) => p.dimension.id === 'minecraft:overworld' && Math.abs(p.location.z - POCKET.z) < POCKET.near && p.location.x > POCKET.x - POCKET.near && p.location.x < POCKET.x + 64 * POCKET.spacing;
+/** The plot's island: a grass platform with a quartz rim, and the house on it (with the floors already bought). */
+function buildPlot(p, c) {
+  const dim = world.getDimension(c.dim); const H = POCKET.half;
+  try {
+    dim.fillBlocks(new BlockVolume({ x: c.x - H, y: c.y - 4, z: c.z - H }, { x: c.x + H, y: c.y - 2, z: c.z + H }), 'minecraft:stone');
+    dim.fillBlocks(new BlockVolume({ x: c.x - H, y: c.y - 1, z: c.z - H }, { x: c.x + H, y: c.y - 1, z: c.z + H }), 'minecraft:grass_block');
+    for (const [a, b] of [[-H, -H], [H, -H], [-H, H], [H, H]]) dim.fillBlocks(new BlockVolume({ x: c.x + Math.min(a, 0), y: c.y - 1, z: c.z + b }, { x: c.x + Math.max(a, 0), y: c.y - 1, z: c.z + b }), 'minecraft:smooth_quartz');
+    dim.fillBlocks(new BlockVolume({ x: c.x - H, y: c.y - 1, z: c.z - H }, { x: c.x - H, y: c.y - 1, z: c.z + H }), 'minecraft:smooth_quartz');
+    dim.fillBlocks(new BlockVolume({ x: c.x + H, y: c.y - 1, z: c.z - H }, { x: c.x + H, y: c.y - 1, z: c.z + H }), 'minecraft:smooth_quartz');
+  } catch { return false; }
+  if (!startHouse(p, dim, { x: c.x, y: c.y, z: c.z })) return false;
+  const s = stateOf(p); for (let f = 0; f < (s.perks?.floors ?? 0); f++) placeFloor(p, s.house, f);
+  return true;
+}
+const loaded = (c) => { try { return !!world.getDimension(c.dim).getBlock({ x: c.x, y: c.y, z: c.z }); } catch { return false; } };
+/** Into the pocket world (your plot built the first time, once the ground there has loaded). */
+export function enterTycoon(p) {
+  if (inPocket(p)) { say(p, '§7You\'re in Tycoon: the Exit button by the door (or /tycoon) takes you back'); return false; }
+  const s = stateOf(p); s.back = { x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension.id }; save(p, s);
+  const c = plotOf(p.name); const home = s.house && Math.abs(s.house.z - POCKET.z) < POCKET.near ? s.house : null;
+  try { p.addEffect('slow_falling', 200, { showParticles: false }); p.addEffect('resistance', 200, { amplifier: 4, showParticles: false }); p.teleport({ x: c.x + 0.5, y: c.y + 2, z: c.z + 10.5 }, { dimension: world.getDimension(c.dim) }); } catch { say(p, '§cCouldn\'t reach Tycoon'); return false; }
+  if (home) { say(p, '§aWelcome back to Tycoon'); board(p, stateOf(p)); showBoard(); return true; }
+  let tries = 0; const go = () => { tries++; if (loaded(c)) { if (buildPlot(p, c)) { const r = stateOf(p); r.house = { x: c.x, y: c.y, z: c.z, dim: c.dim }; save(p, r); tellHouse(p); showBoard(); } return; } if (tries < 40) system.runTimeout(go, 5); };
+  system.runTimeout(go, 5); return true;
+}
+/** Back where you came from. */
+export function leaveTycoon(p) {
+  const s = stateOf(p); const b = s.back ?? (() => { try { const w = world.getDefaultSpawnLocation(); return { x: w.x, y: w.y < 32000 ? w.y : 80, z: w.z, dim: 'minecraft:overworld' }; } catch { return { x: 0, y: 80, z: 0, dim: 'minecraft:overworld' }; } })();
+  try { p.addEffect('slow_falling', 100, { showParticles: false }); p.teleport({ x: b.x, y: b.y, z: b.z }, { dimension: world.getDimension(b.dim) }); } catch { return false; }
+  say(p, '§7You left Tycoon (/tycoon to go back)'); system.run(showBoard); return true;
+}
+/** The money board: on the side of the screen while anyone's in Tycoon, gone otherwise. */
+export function showBoard() {
+  try {
+    const sb = world.scoreboard; const any = world.getAllPlayers().some((q) => inPocket(q)); const o = sb.getObjective(K('money')) ?? sb.addObjective(K('money'), '§a$ Tycoon');
+    const on = sb.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar)?.objective?.id === o.id;
+    if (any && !on) sb.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: o }); else if (!any && on) sb.clearObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
+  } catch { /* no scoreboard */ }
+}
+system.runInterval(() => {
+  showBoard();
+  // (Fallen off your plot: back at your door.)
+  for (const p of world.getAllPlayers()) {
+    if (!inPocketArea(p) || p.location.y > POCKET.fallY) continue; const s = stateOf(p); const h = s.house && Math.abs(s.house.z - POCKET.z) < POCKET.near ? s.house : plotOf(p.name);
+    try { p.teleport({ x: h.x + 0.5, y: h.y + 1, z: h.z + 10.5 }); p.addEffect('resistance', 60, { amplifier: 4, showParticles: false }); } catch { /* left */ }
+  }
+}, 20);
+// /tycoon: in, or out again.
+system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
+  try {
+    r.registerCommand({ name: 'tycoon:tycoon', description: 'Go to your Tycoon plot (or back again)', permissionLevel: CommandPermissionLevel.Any }, (origin) => {
+      const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure };
+      system.run(() => (inPocket(p) ? leaveTycoon(p) : enterTycoon(p))); return { status: CustomCommandStatus.Success };
+    });
+  } catch { /* registered */ }
+});

@@ -173,8 +173,9 @@ export function flightVelocity(move, view, up, down, fast, drift = 0) {
   // (Bedrock's movement input counts left as +x, so the strafe is turned round to go the way you press.)
   const side = -move.x;
   const speed = fast ? 1.0 : 0.55;
-  // (Hovering, it holds its height only past a small drift, gently: no bobbing.)
-  const hold = Math.abs(drift) < 0.2 ? 0 : Math.max(-0.2, Math.min(0.2, drift * 0.35));
+  // (Hovering, it holds the height you stopped at.)
+  // (Holding the height: a pull back to it, in proportion, with nothing extra once there.)
+  const hold = Math.abs(drift) < 0.02 ? 0 : Math.max(-0.3, Math.min(0.3, drift * 0.5));
   return { x: (f.x * move.y + r.x * side) * speed, y: up ? 0.45 : down ? -0.45 : hold, z: (f.z * move.y + r.z * side) * speed };
 }
 /** Eased toward the wanted velocity (so flying starts, turns and stops smoothly). */
@@ -260,3 +261,30 @@ export function asgardRock(dx, y, dz) { const h = ahash(dx * 31 + y, dz * 17 - y
 export const RAINBOW = ['red', 'orange', 'yellow', 'lime', 'light_blue', 'blue', 'purple'].map((c) => `minecraft:${c}_stained_glass`);
 /** Near enough Asgard (in the overworld) to count as there. */
 export const inAsgard = (loc, dimId, A) => dimId === 'minecraft:overworld' && Math.hypot(loc.x - A.x, loc.z - A.z) < A.near;
+
+// ---------- 3.6.0: lairs found in the world, placed by the script (world generation shows its custom blocks as unknown) ----------
+/** A biome's lair tags (the words lairs list), from its id. */
+export function biomeTags(id) {
+  const n = String(id).replace('minecraft:', ''); const t = new Set();
+  const has = (...w) => w.some((x) => n.includes(x));
+  if (has('ocean')) t.add('ocean');
+  if (has('forest', 'flower')) t.add('forest'); if (has('dark_forest', 'roofed')) t.add('roofed'); if (has('birch')) t.add('birch');
+  if (has('taiga', 'grove')) t.add('taiga'); if (has('snow', 'frozen', 'ice', 'cold', 'grove')) t.add('cold');
+  if (has('hills', 'windswept', 'extreme')) t.add('extreme_hills'); if (has('peaks', 'slopes', 'mountain', 'windswept', 'meadow', 'grove')) t.add('mountains'); if (has('meadow')) t.add('meadow');
+  if (has('plains')) t.add('plains'); if (has('desert')) t.add('desert'); if (has('badlands', 'mesa')) t.add('mesa'); if (has('savanna')) t.add('savanna');
+  if (has('jungle', 'bamboo')) t.add('jungle'); if (has('swamp', 'mangrove')) t.add('swamp'); if (has('cherry')) t.add('forest');
+  return t;
+}
+const lhash = (x, z, k) => { let n = (x * 374761393 + z * 668265263 + k * 1442695041) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+/**
+ * Whether a chunk has a lair, and whose: as rare as before (each lair as a village, 1 in `rarity` chunks), only where
+ * its biomes are, the sea's lair only in the sea and the land's never in it. → hero or null.
+ */
+export function lairFor(cx, cz, biomeId, lairs, rarity, salt = 0) {
+  if (lhash(cx, cz, 11 + salt) >= lairs.length / rarity) return null;
+  const tags = biomeTags(biomeId); const sea = tags.has('ocean');
+  const fits = lairs.filter((L) => (L.underwater ? sea : !sea) && L.biomes.some((b) => tags.has(b)));
+  return fits.length ? fits[Math.floor(lhash(cx, cz, 29 + salt) * fits.length)].hero : null;
+}
+/** Ground a lair may go on: natural blocks only (never someone's build). */
+export const NATURAL = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|mycelium|sand|red_sand|gravel|stone|deepslate|andesite|diorite|granite|tuff|snow|snow_layer|powder_snow|ice|packed_ice|blue_ice|water|clay|mud|moss_block|.*terracotta|hardened_clay|sandstone|red_sandstone|calcite|dripstone_block|.*_leaves|.*_log|short_grass|tall_grass|fern|large_fern|.*flower.*|dandelion|poppy|seagrass|kelp.*|sweet_berry_bush|cactus|deadbush|bush|leaf_litter|pink_petals|.*_mushroom|vine|azalea.*|mangrove_roots|muddy_mangrove_roots|sugar_cane|reeds|pumpkin|melon_block)$/;

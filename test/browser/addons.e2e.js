@@ -1,4 +1,4 @@
-// Minecraft → Behavior Packs → Ready to download: the Ore Finder & Spawner Locator add-on's card, and its .mcaddon (both
+// Minecraft → Behavior Packs → Ready to download: the Mining Plus add-on's card, and its .mcaddon (both
 // packs, as Minecraft imports them).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,32 +24,33 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 import { readZip } from '../../web/lib/zip.js';
 
-test('Behavior Packs: the Ore Finder & Spawner Locator card (recipes, how to use, install); Download gives a .mcaddon with both packs', async () => {
+test('Behavior Packs: the Mining Plus card (recipes, how to use, install); Download gives a .mcaddon with both packs (the finders and the new metals)', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto(`${origin}${BASE}#/mcbehavior`);
-  const card = page.getByRole('region', { name: 'Ore Finder & Spawner Locator' });
+  const card = page.getByRole('region', { name: 'Mining Plus' });
   await card.waitFor();
   await card.getByText('Recipes (crafting table)').click();
   await card.getByText(/a nether star in the middle, diamonds above, below, left and right, blaze rods in the corners/).waitFor();
+  await card.getByText(/2 Rutile Ingots and 2 Ilmenite Ingots/).waitFor();
   await card.getByText('Install and turn it on').click();
   await card.getByText(/Beta APIs/).waitFor();
   const dl = page.waitForEvent('download');
   await card.getByRole('button', { name: /Download \.mcaddon/ }).click();
   const file = await dl;
-  assert.equal(file.suggestedFilename(), 'Ore-Finder-and-Spawner-Locator.mcaddon');
+  assert.equal(file.suggestedFilename(), 'Mining-Plus.mcaddon');
   const entries = await readZip(new Uint8Array(await readFile(await file.path())));
   const names = entries.map((e) => e.name);
-  for (const need of ['Ore Finder BP/manifest.json', 'Ore Finder RP/manifest.json', 'Ore Finder BP/scripts/main.js', 'Ore Finder BP/recipes/search_beacon.json', 'Ore Finder RP/textures/items/zombie_spawner_locator.png', 'Ore Finder BP/items/diamond_finder.json']) assert.ok(names.includes(need), need);
-  const bp = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Ore Finder BP/manifest.json').bytes));
-  assert.match(bp.header.name, /^Ore Finder & Spawner Locator v\d+\.\d+\.\d+$/, 'its version in its name');
+  for (const need of ['Mining Plus BP/manifest.json', 'Mining Plus RP/manifest.json', 'Mining Plus BP/scripts/main.js', 'Mining Plus BP/scripts/metals-main.js', 'Mining Plus BP/recipes/search_beacon.json', 'Mining Plus RP/textures/items/zombie_spawner_locator.png', 'Mining Plus BP/items/diamond_finder.json', 'Mining Plus BP/items/titanium_pickaxe.json', 'Mining Plus BP/blocks/rutile_ore.json', 'Mining Plus RP/textures/models/armor/titanium_1.png']) assert.ok(names.includes(need), need);
+  const bp = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Mining Plus BP/manifest.json').bytes));
+  assert.match(bp.header.name, /^Mining Plus v\d+\.\d+\.\d+$/, 'its version in its name');
   await card.getByText(/saved: open it to add both packs/).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-test('Behavior Packs: the Superheroes card (built on Enderite, Doom & Vibranium); its .mcaddon has both packs (blocks, ore generation, the heroes\' armor, the HUD layer)', async () => {
+test('Behavior Packs: the Superheroes card (built on Doom & Vibranium); its .mcaddon has both packs (blocks, ore generation, the heroes\' armor, the HUD layer)', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
@@ -63,7 +64,7 @@ test('Behavior Packs: the Superheroes card (built on Enderite, Doom & Vibranium)
   const file = await dl;
   assert.equal(file.suggestedFilename(), 'Superheroes.mcaddon');
   const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
-  for (const need of ['Superheroes BP/manifest.json', 'Superheroes RP/manifest.json', 'Superheroes BP/scripts/main.js', 'Superheroes BP/blocks/vibranium_ore.json', 'Superheroes BP/feature_rules/enderite_ore_rule.json', 'Superheroes RP/attachables/doom_chestplate.json', 'Superheroes RP/ui/hud_screen.json', 'Superheroes RP/textures/models/armor/hyperforged_1.png', 'Superheroes BP/recipes/hyperforged_steel_block_forged.json', 'Superheroes BP/items/captain_shield.json', 'Superheroes RP/models/blocks/enderite_ore.geo.json']) assert.ok(names.includes(need), need);
+  for (const need of ['Superheroes BP/manifest.json', 'Superheroes RP/manifest.json', 'Superheroes BP/scripts/main.js', 'Superheroes BP/blocks/vibranium_ore.json', 'Superheroes BP/feature_rules/vibranium_ore_rule.json', 'Superheroes RP/attachables/doom_chestplate.json', 'Superheroes RP/ui/hud_screen.json', 'Superheroes RP/textures/models/armor/hyperforged_1.png', 'Superheroes BP/recipes/hyperforged_steel_block_forged.json', 'Superheroes BP/items/captain_shield.json', 'Superheroes RP/models/blocks/ore.geo.json']) assert.ok(names.includes(need), need);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -121,7 +122,7 @@ test('Behavior Packs: one pack from several: tick some, and the .mcaddon is ONE 
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto(`${origin}${BASE}#/mcbehavior`);
   const card = page.getByRole('region', { name: 'One pack from several' }); await card.waitFor();
-  await card.getByRole('checkbox', { name: 'Ore Finder' }).uncheck(); await card.getByRole('checkbox', { name: 'Superheroes' }).uncheck(); await card.getByRole('checkbox', { name: 'Structures' }).uncheck(); await card.getByRole('checkbox', { name: 'Tycoon' }).uncheck(); await card.getByRole('checkbox', { name: 'Minimap' }).uncheck();
+  await card.getByRole('checkbox', { name: 'Mining Plus' }).uncheck(); await card.getByRole('checkbox', { name: 'Superheroes' }).uncheck(); await card.getByRole('checkbox', { name: 'Structures' }).uncheck(); await card.getByRole('checkbox', { name: 'Tycoon' }).uncheck(); await card.getByRole('checkbox', { name: 'Minimap' }).uncheck();
   const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download as one \.mcaddon/ }).click(); const file = await dl;
   assert.equal(file.suggestedFilename(), 'Command-Center-Mix.mcaddon');
   const entries = await readZip(new Uint8Array(await readFile(await file.path()))); const names = entries.map((e) => e.name);
@@ -130,11 +131,11 @@ test('Behavior Packs: one pack from several: tick some, and the .mcaddon is ONE 
   assert.ok(!names.some((n) => /scripts\/(ore-finder|enderite|structures)\//.test(n)), 'only the ticked packs');
   await card.getByText(/Command-Center-Mix\.mcaddon saved \(Vanilla Plus, Machines\)/).waitFor();
   await page.reload(); await page.getByRole('region', { name: 'One pack from several' }).waitFor();
-  assert.equal(await page.getByRole('checkbox', { name: 'Ore Finder' }).isChecked(), false, 'remembered');
+  assert.equal(await page.getByRole('checkbox', { name: 'Mining Plus' }).isChecked(), false, 'remembered');
   assert.deepEqual(errors, []); await context.close();
 });
 
-test('Behavior Packs: one pack from several, everything but Superheroes and Tycoon: the Ore Finder (it needs Beta APIs) is kept a pack of its own in the same download, so the mix itself needs no experiment', async () => {
+test('Behavior Packs: one pack from several, everything but Superheroes and Tycoon: Mining Plus (it needs Beta APIs) is kept a pack of its own in the same download, so the mix itself needs no experiment', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
@@ -149,7 +150,7 @@ test('Behavior Packs: one pack from several, everything but Superheroes and Tyco
   assert.ok(!mixMan.dependencies.some((d) => /beta/.test(String(d.version ?? ''))), 'the mix: stable modules only');
   for (const d of ['vanilla-plus', 'structures', 'machines', 'minimap']) assert.ok(names.includes(`Command Center Mix BP/scripts/${d}/main.js`), d);
   assert.ok(!names.some((n) => /Mix BP\/scripts\/(ore-finder|enderite|tycoon)\//.test(n)));
-  const ore = tops.find((t) => t.endsWith(' BP') && !t.startsWith('Command Center Mix')); assert.ok(names.includes(`${ore}/scripts/main.js`), 'the Ore Finder whole, apart');
+  const ore = tops.find((t) => t.endsWith(' BP') && !t.startsWith('Command Center Mix')); assert.ok(names.includes(`${ore}/scripts/main.js`), 'Mining Plus whole, apart'); assert.equal(ore, 'Mining Plus BP');
   await card.getByText(/kept apart: it needs the Beta APIs experiment/).waitFor();
   assert.deepEqual(errors, []); await context.close();
 });

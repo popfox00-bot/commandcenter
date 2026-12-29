@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "orefinder:magma_cube_spawner_locator",
+      "identifier": "miningplus:magma_cube_spawner_locator",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "orefinder_magma_cube_spawner_locator",
+      "minecraft:icon": "miningplus_magma_cube_spawner_locator",
       "minecraft:display_name": {
         "value": "Magma Cube Spawner Locator"
       },

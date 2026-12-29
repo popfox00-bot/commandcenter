@@ -10,36 +10,50 @@ import { mixPacks, needsBeta } from './addon-mix.js';
 
 export const ADDONS = [
   {
-    dir: 'ore-finder', folder: 'Ore Finder',
-    title: 'Ore Finder & Spawner Locator',
-    blurb: 'Ore Finders mark every matching ore within 32 blocks, through walls, for 30 seconds (10 uses each, a durability bar). Spawner Locators point to the nearest spawner of their mob.',
-    icons: [['coal_finder', 'Coal Ore Finder'], ['iron_finder', 'Iron Ore Finder'], ['copper_finder', 'Copper Ore Finder'], ['gold_finder', 'Gold Ore Finder'], ['nether_gold_finder', 'Nether Gold Ore Finder'], ['redstone_finder', 'Redstone Ore Finder'], ['lapis_finder', 'Lapis Ore Finder'], ['diamond_finder', 'Diamond Ore Finder'], ['emerald_finder', 'Emerald Ore Finder'], ['quartz_finder', 'Nether Quartz Ore Finder'], ['debris_finder', 'Ancient Debris Finder'], ['search_beacon', 'Search Beacon'], ['spawner_locator', 'Spawner Locator (unassigned)'], ['zombie_spawner_locator', 'Zombie Spawner Locator'], ['skeleton_spawner_locator', 'Skeleton Spawner Locator'], ['spider_spawner_locator', 'Spider Spawner Locator'], ['cave_spider_spawner_locator', 'Cave Spider Spawner Locator'], ['blaze_spawner_locator', 'Blaze Spawner Locator'], ['magma_cube_spawner_locator', 'Magma Cube Spawner Locator']],
+    dir: 'ore-finder', folder: 'Mining Plus',
+    title: 'Mining Plus',
+    blurb: 'New ores and metals with their own tools, armor and powers: Enderite, Emerald, Tungsten (Wolframite + Scheelite), Titanium (Rutile + Ilmenite, the strongest), Platinum (Sperrylite + Cooperite). Plus Ore Finders that mark every matching ore within 32 blocks through walls, and Spawner Locators.',
+    icons: [['titanium_pickaxe', 'Titanium Pickaxe'], ['titanium_chestplate', 'Titanium Chestplate'], ['tungsten_sword', 'Tungsten Sword'], ['platinum_helmet', 'Platinum Helmet'], ['emerald_pickaxe', 'Emerald Pickaxe'], ['enderite_boots', 'Enderite Boots'], ['titanium_armored_elytra', 'Titanium Armored Elytra'], ['titanium_ingot', 'Titanium Ingot'], ['tungsten_ingot', 'Tungsten Ingot'], ['platinum_ingot', 'Platinum Ingot'], ['raw_rutile', 'Raw Rutile'], ['raw_ilmenite', 'Raw Ilmenite'], ['raw_wolframite', 'Raw Wolframite'], ['raw_scheelite', 'Raw Scheelite'], ['raw_sperrylite', 'Raw Sperrylite'], ['raw_cooperite', 'Raw Cooperite'], ['coal_finder', 'Coal Ore Finder'], ['iron_finder', 'Iron Ore Finder'], ['copper_finder', 'Copper Ore Finder'], ['gold_finder', 'Gold Ore Finder'], ['nether_gold_finder', 'Nether Gold Ore Finder'], ['redstone_finder', 'Redstone Ore Finder'], ['lapis_finder', 'Lapis Ore Finder'], ['diamond_finder', 'Diamond Ore Finder'], ['emerald_finder', 'Emerald Ore Finder'], ['quartz_finder', 'Nether Quartz Ore Finder'], ['debris_finder', 'Ancient Debris Finder'], ['search_beacon', 'Search Beacon'], ['spawner_locator', 'Spawner Locator (unassigned)'], ['zombie_spawner_locator', 'Zombie Spawner Locator'], ['skeleton_spawner_locator', 'Skeleton Spawner Locator'], ['spider_spawner_locator', 'Spider Spawner Locator'], ['cave_spider_spawner_locator', 'Cave Spider Spawner Locator'], ['blaze_spawner_locator', 'Blaze Spawner Locator'], ['magma_cube_spawner_locator', 'Magma Cube Spawner Locator']],
     recipes: [
-  ['Ore Finder (one for each ore)', '8 of the ore\'s drop around a compass: coal, raw iron, raw copper, raw gold, gold nuggets (Nether gold), redstone, lapis, diamonds, emeralds, quartz or ancient debris'],
+  ['Raw ore into ingots', 'smelt Raw Wolframite, Scheelite, Rutile, Ilmenite, Sperrylite or Cooperite (furnace or blast furnace). Those ingots make no gear of their own'],
+  ['Tungsten Ingot', '2 Wolframite Ingots and 2 Scheelite Ingots, anywhere in the grid'],
+  ['Titanium Ingot', '2 Rutile Ingots and 2 Ilmenite Ingots, anywhere in the grid'],
+  ['Platinum Ingot', '1 Sperrylite Ingot and 1 Cooperite Ingot'],
+  ['Enderite Ingot', '9 Enderite Nuggets (Enderite ore in the End drops them)'],
+  ['Tools and armor', 'the usual shapes, with sticks for handles: Enderite, Emerald (emeralds), Platinum, Tungsten or Titanium ingots'],
+  ['Armored Elytra', 'an Enderite or Titanium chestplate with an Elytra, anywhere in the grid'],
+  ['Blocks and nuggets', '9 ingots make a block (Sperrylite and Cooperite make decorative Tiles); an ingot makes 9 nuggets and back'],
+  ['Ore Finder (one for each ore)', '8 of the ore\'s drop around a compass: coal, raw iron, raw copper, raw gold, gold nuggets (Nether gold), redstone, lapis, diamonds, emeralds, quartz, ancient debris, Enderite nuggets, or raw Wolframite, Scheelite, Sperrylite, Rutile, Ilmenite or Cooperite'],
   ['Search Beacon', 'a nether star in the middle, diamonds above, below, left and right, blaze rods in the corners'],
   ['Spawner Locator (unassigned)', 'a Search Beacon and a compass, anywhere in the grid'],
     ],
     howTo: [
+      'Where the ores are: Wolframite (y -56 to 24), Scheelite (y -48 to 32) and Sperrylite (deep, y -64 to 8) in the overworld\'s stone and deepslate; Rutile and Ilmenite in the Nether as rarely as Ancient Debris, at the same heights (mostly y 8 to 24); Cooperite in the Nether\'s netherrack; Enderite in the End\'s stone; and Emerald ore now in every overworld biome. An iron pickaxe or better for most; Rutile and Ilmenite need diamond or better. Fortune works (not on Rutile and Ilmenite, as Ancient Debris).',
+      'The tiers: Enderite, Emerald and Platinum are as strong as Diamond; Tungsten is stronger than Netherite; Titanium is the strongest of all.',
+      'Enderite: boots give slow falling when you fall fast (sneak to drop); the sword can blink what it hits a few blocks away (1 in 4); an Enderite Armored Elytra glides and carries a chestplate\'s armor. A beacon on a pyramid of Enderite blocks doubles its effect.',
+      'Emerald: tools come enchanted with Fortune III (the sword with Looting III). A full suit gives Luck and Hero of the Village (cheaper trades).',
+      'Platinum: very shiny (always glinting), lasts 30% longer than Diamond and takes enchantments best. A full suit gives Regeneration.',
+      'Tungsten: the pickaxe cuts obsidian and ancient debris fast. A full suit gives Fire Resistance.',
+      'Titanium: tools come with Efficiency V (the sword Sharpness V), armor with Protection IV; very shiny. A full suit gives Speed. The Titanium Armored Elytra glides with Titanium chestplate armor.',
       'Ore Finder: swing it (Button 1, the attack button) or use it. Each matching ore block within 32 blocks every way is marked in its color for 30 seconds, only for you: a colored marker at its middle that shows through stone, and an outline round the block once you can see it. 10 uses, shown as a durability bar like a tool\'s; a search that finds nothing doesn\'t spend one.',
       'Spawner Locator (unassigned): hit or use it on a monster spawner. In a Nether fortress it becomes a Blaze one, in a bastion a Magma Cube one, in a mineshaft a Cave Spider one; at a dungeon (zombie, skeleton or spider) it listens for what spawns, so stay close a little while; if nothing spawns in a minute it asks you. Trial Chamber spawners aren\'t taken.',
     ],
     install: [
         'Tap Download, then open the .mcaddon file (on a phone: from Files or Downloads; on a PC: double-click). Minecraft opens and imports both packs.',
-        'Create or edit a world: Behavior Packs → add "Ore Finder & Spawner Locator" (its resource pack comes with it).',
-        'In the world\'s settings, Experiments: turn on "Beta APIs" (the see-through outlines and the arrow use it). Bedrock 1.26.50 or newer.',
+        'Create or edit a world: Behavior Packs → add "Mining Plus" (its resource pack comes with it). Remove any older "Ore Finder & Spawner Locator".',
+        'In the world\'s settings, Experiments: turn on "Beta APIs" (the see-through outlines and the arrow use it; without it the whole pack\'s scripts don\'t run). Bedrock 1.26.50 or newer. New ores appear in newly explored chunks.',
         'Play: craft a compass, then a finder. In a world that\'s already open, leave and come back after adding the pack.',
-      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions OreFinder for it any time (or /instructions for the list).',
+      'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions MiningPlus for it any time (or /instructions for the list).',
     ],
   },
   {
     dir: 'enderite', folder: 'Superheroes',
     title: 'Superheroes',
-    blurb: 'Fan-made hero suits, built on Enderite, Doom & Vibranium. A full suit makes you the hero, with powers: Doctor Doom, Black Panther (Vibranium), Wolverine (Adamantium), Iron Man (Hyperforged Steel), Captain America (a dyed leather suit and his shield), Thor (Uru and Mjölnir), Spider-Man, the Hulk, Ant-Man, Doctor Strange, Ghost Rider and Aquaman. Enderite and the metals\' tools, ores and beacons are all still here.',
-    icons: [['doom_helmet', 'Doctor Doom Helmet'], ['doom_chestplate', 'Doctor Doom Chestplate'], ['vibranium_helmet', 'Black Panther Helmet'], ['vibranium_chestplate', 'Black Panther Chestplate'], ['adamantium_helmet', 'Wolverine Helmet'], ['adamantium_chestplate', 'Wolverine Chestplate'], ['hyperforged_helmet', 'Iron Man Helmet'], ['hyperforged_chestplate', 'Iron Man Chestplate'], ['captain_shield', "Captain America's Shield"], ['uru_helmet', 'Thor Helmet'], ['mjolnir', 'Mjölnir'], ['spider_helmet', 'Spider-Man Helmet'], ['gamma_trousers', 'Gamma Trousers (Hulk)'], ['pym_helmet', 'Ant-Man Helmet'], ['cloak_of_levitation', 'Cloak of Levitation'], ['eye_of_agamotto', 'Eye of Agamotto'], ['hellfire_helmet', 'Ghost Rider Helmet'], ['atlantean_chestplate', 'Aquaman Chestplate'], ['adamantium_ingot', 'Adamantium Ingot'], ['hyperforged_ingot', 'Hyperforged Steel Ingot'], ['vibranium_ingot', 'Vibranium Ingot'], ['latverian_ingot', 'Latverian Metal Ingot'], ['enderite_ingot', 'Enderite Ingot'], ['enderite_pickaxe', 'Enderite Pickaxe'], ['doom_pickaxe', 'Doom Pickaxe'], ['doom_bow', 'Doom Bow'], ['doom_cape', "Doom's Cape"], ['vibranium_sword', 'Vibranium Sword']],
+    blurb: 'Fan-made hero suits, built on Doom & Vibranium (Enderite is in Mining Plus now). A full suit makes you the hero, with powers: Doctor Doom, Black Panther (Vibranium), Wolverine (Adamantium), Iron Man (Hyperforged Steel), Captain America (a dyed leather suit and his shield), Thor (Uru and Mjölnir), Spider-Man, the Hulk, Ant-Man, Doctor Strange, Ghost Rider and Aquaman. Enderite and the metals\' tools, ores and beacons are all still here.',
+    icons: [['doom_helmet', 'Doctor Doom Helmet'], ['doom_chestplate', 'Doctor Doom Chestplate'], ['vibranium_helmet', 'Black Panther Helmet'], ['vibranium_chestplate', 'Black Panther Chestplate'], ['adamantium_helmet', 'Wolverine Helmet'], ['adamantium_chestplate', 'Wolverine Chestplate'], ['hyperforged_helmet', 'Iron Man Helmet'], ['hyperforged_chestplate', 'Iron Man Chestplate'], ['captain_shield', "Captain America's Shield"], ['uru_helmet', 'Thor Helmet'], ['mjolnir', 'Mjölnir'], ['spider_helmet', 'Spider-Man Helmet'], ['gamma_trousers', 'Gamma Trousers (Hulk)'], ['pym_helmet', 'Ant-Man Helmet'], ['cloak_of_levitation', 'Cloak of Levitation'], ['eye_of_agamotto', 'Eye of Agamotto'], ['hellfire_helmet', 'Ghost Rider Helmet'], ['atlantean_chestplate', 'Aquaman Chestplate'], ['adamantium_ingot', 'Adamantium Ingot'], ['hyperforged_ingot', 'Hyperforged Steel Ingot'], ['vibranium_ingot', 'Vibranium Ingot'], ['latverian_ingot', 'Latverian Metal Ingot'], ['doom_pickaxe', 'Doom Pickaxe'], ['doom_bow', 'Doom Bow'], ['doom_cape', "Doom's Cape"], ['vibranium_sword', 'Vibranium Sword']],
     recipes: [
       ['Titan armor (Thanos)', 'Titan ingots (from the Sanctuary of Thanos) in the usual armor shapes'],
-      ['Enderite Ingot', '9 Enderite Nuggets (one drops from each Enderite ore). Ingots make a Block of Enderite (9) and go back to 9 nuggets'],
-      ['Latverian Metal Ingot', 'an Enderite ingot, a Netherite ingot and a Netherite Upgrade template (a crafting table)'],
+      ['Latverian Metal Ingot', 'an Ender Pearl, a Netherite ingot and a Netherite Upgrade template (a crafting table)'],
       ['Vibranium Ingot', 'Raw Vibranium smelted in a blast furnace (only there)'],
       ['Adamantium Ingot', 'Raw Adamantium smelted in a furnace or blast furnace'],
       ['Block of Hyperforged Steel', '5 iron ingots and 4 netherite ingots laid out as TNT is (iron where its gunpowder goes, netherite where its sand goes). A block makes 9 Hyperforged Steel Ingots'],
@@ -56,8 +70,8 @@ export const ADDONS = [
       ['Gamma Trousers (Hulk)', 'leggings\' shape in purple wool with glowstone at the top middle'],
       ['Cloak of Levitation', 'a Mystic chestplate, red wool and a phantom membrane'],
       ['Sling Ring / Eye of Agamotto', 'four gold ingots round an ender pearl / an emerald (a plus shape)'],
-      ['Tools', 'Enderite, Doom (blaze rods for sticks) and Vibranium tools in the usual shapes; the Doom Bow from Latverian ingots and string'],
-      ["Doom's Cape / Enderite Armored Elytra", 'a Doom or Enderite chestplate with an Elytra (a crafting table: add-ons can\'t add anvil recipes)'],
+      ['Tools', 'Doom (blaze rods for sticks) and Vibranium tools in the usual shapes; the Doom Bow from Latverian ingots and string'],
+      ["Doom's Cape", 'a Doom chestplate with an Elytra (a crafting table: add-ons can\'t add anvil recipes)'],
     ],
     howTo: [
       'Finding lairs: type /lair for the lairs known in your world, nearest first (how far, which way, where); /lair and a hero (doom, panther, wolverine, ironman, cap, thor, spiderman, antman, strange, ghostrider, aquaman, hulk, thanos, loki, redskull, ultron, venom) for the nearest of theirs, with a star on the locator bar. If none is known yet, one is marked 600 to 1,200 blocks away and built as you come near (like a Lair Map). (The game\'s own /locate can\'t find an add-on\'s structures without an experiment.) Or /scriptevent superhero:lair doom.',
@@ -86,7 +100,7 @@ export const ADDONS = [
       'Villain suits: Loki has Speed and Resistance (sneak and swing an empty hand to vanish, leaving a decoy); Red Skull has Strength and Resistance (sneak and swing for a Hydra blast); Ultron has Resistance, needs no air and sees in the dark (swing for an eye beam, sneak and swing to fly up); Venom has Strength, Speed and leaps, slows what he hits (sneak and swing to pull a foe in with a tendril).',
       'Their things (from their bosses, levelled at the Hero Forge too): Loki\'s Scepter (use it on a creature: for a while it fights the nearest other creature for you), the Tesseract (use it to blink to where you look, 8 blocks farther each level) and Ultron\'s Core (use it: a blast that hurts and throws back everything round you).',
       'Hero levels: every suit piece and hero item (Mjölnir, the shield, the Cloak, the Gauntlet…) starts at level 1. At the Hero Forge, two of the same at the same level (two Thor chestplates at level 1) become one a level up, up to 5, for some experience. A suit works at its lowest piece\'s level, so all four must be levelled: each level makes its powers stronger every two levels, adds Regeneration at 2, extra hearts at 4 and Absorption at 5, and its blasts and strikes hit 25% harder a level.',
-      'The Hero Forge: an Enderite ingot, a diamond block and an Enderite ingot across the top; iron blocks either side of an anvil; obsidian along the bottom. Use it to forge.',
+      'The Hero Forge: a Netherite ingot, a diamond block and a Netherite ingot across the top; iron blocks either side of an anvil; obsidian along the bottom. Use it to forge.',
       'Lair sizes: from a single building (Spider-Man\'s tower, Pym\'s lab, the Sanctum, the Hellfire ruins) to outposts (S.H.I.E.L.D.\'s watchtower and barracks, the Weapon X bunker, Wakanda, Atlantis, the gamma crater) and walled towns (Castle Doom, Asgard with its Bifröst, the Sanctuary of Thanos), each with its hero\'s own blocks and a dozen or more kinds of vanilla block.',
       'Infinity Stones, each its own power when used: Space teleports you up to 48 blocks where you look; Mind dazes the mobs round you; Reality turns nearby monsters into chickens; Power blasts the mobs round you (not you, not blocks); Time ripens nearby crops and moves the day on; Soul draws life from nearby mobs into you. Each recharges; a whole Gauntlet can use any of them from its menu.',
       'Hero lairs: the world makes a lair for each hero, as rarely as villages, each in its own biomes and built from its own blocks (bricks, plating, lamps): Castle Doom (forests, taiga, hills), a Wakandan Temple (savanna, jungle), a Weapon X Bunker (taiga, snow), Avengers Tower (a skyscraper with a landing pad, plains), a S.H.I.E.L.D. Outpost (forest, plains), an Asgardian Hall (mountains), a Webbed Tower (dark forest), Pym Laboratory, the Sanctum Sanctorum (forests), Hellfire Ruins (desert, badlands), an Atlantean Shrine (on the sea floor), a Gamma Crater Lab (desert, savanna) and the Sanctuary of Thanos.',
@@ -106,13 +120,13 @@ export const ADDONS = [
       'Doctor Strange (with the Cloak of Levitation as the chestplate to fly): Slow Falling always; double-tap jump to fly. Sling Ring: sneak and use to set a portal point, use to step through (and use again to go back). Eye of Agamotto: use to turn back five seconds, place and health (every 30 s).',
       'Ghost Rider: fire and lava can\'t hurt him, Strength. Swing an empty hand to lash your chain (burns and pulls); sneak and swing for the Penance Stare (Weakness and Slowness II). Sprinting leaves a trail of fire that sets those it touches alight.',
       'Aquaman: breathes underwater (Conduit Power); in water, Dolphin\'s Grace, night vision and Strength II. Sneak and swing an empty hand in water to call the sea: dolphins and axolotls come (every 30 s).',
-      'The metals: Enderite ore in the End (any pickaxe, Fortune), Vibranium ore inside amethyst geodes (an Enderite-or-better pickaxe), Adamantium in deep deepslate. Tools, beacons (Enderite doubles, Vibranium gives every effect) and the colored armor bar as before.',
+      'The metals: Vibranium ore inside amethyst geodes (a Netherite-or-better pickaxe, Mining Plus\'s Tungsten and Titanium too), Adamantium in deep deepslate. Tools, the Vibranium beacon (every effect) and the colored armor bar as before. Enderite, its gear and its beacon moved to the Mining Plus pack in 4.2.0.',
     ],
     install: [
       'Updating from a version before 4.0.0: every Superheroes id changed from enderite: to superhero:, so Superheroes items and blocks from the old version are gone from existing worlds (Minecraft can\'t carry them across). New gear, lairs and worlds work as usual.',
       'Tap Download, then open the .mcaddon file (on a phone: from Files or Downloads; on a PC: double-click). Minecraft opens and imports both packs.',
       'In the world\'s Behavior Packs, remove any older "Enderite, Doom & Vibranium" and add "Superheroes v…" (its resource pack comes with it); items you already have carry over. No experiments needed. Bedrock 1.26.50 or newer.',
-      'New ore appears in newly made chunks. Works alongside the Ore Finder & Spawner Locator (that one needs Beta APIs on).',
+      'New ore appears in newly made chunks. Works alongside Mining Plus (that one needs Beta APIs on).',
       'Fan-made for personal play: the heroes belong to their owners.',
       'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Superheroes for it any time (or /instructions for the list).',
     ],
@@ -179,7 +193,7 @@ export const ADDONS = [
     install: [
       'Tap Download, then open the .mcaddon file. Minecraft imports both packs.',
       'In a world\'s Behavior Packs add "Vanilla Plus v…" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.',
-      'Works alongside the Ore Finder and Superheroes packs.',
+      'Works alongside the Mining Plus and Superheroes packs.',
       'Its guide: a book is given the first time one of its items comes into your inventory; type /instructions VanillaPlus for it any time (or /instructions for the list).',
     ],
   },
@@ -324,12 +338,24 @@ export const ADDONS = [
 ];
 
 /** The add-on's files, zipped as a .mcaddon (its two packs as folders). → { blob, name, info }. */
+/**
+ * A file's bytes, tried again once (after a moment) if the network drops it, and every pack's files fetched a dozen at a
+ * time rather than all at once: a choice of every pack is about 1,400 files, more than a phone or a small server takes in
+ * one go ("Failed to fetch").
+ */
+async function bytesOf(url) {
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error(`${url.pathname.split('/').pop()}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); } catch (e) { if (i >= 2) throw e; await new Promise((ok) => setTimeout(ok, 300 * (i + 1))); }
+  }
+}
+async function inTurn(list, fn, at = 12) {
+  const out = new Array(list.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(at, list.length) }, async () => { while (next < list.length) { const i = next++; out[i] = await fn(list[i], i); } }));
+  return out;
+}
 export async function buildAddon(a, base = new URL(`./addons/${a.dir}/`, import.meta.url)) {
   const info = await (await fetch(new URL('files.json', base))).json();
-  const files = await Promise.all(info.files.map(async (f) => {
-    const r = await fetch(new URL(f, base)); if (!r.ok) throw new Error(`${f}: ${r.status}`);
-    return { name: `${a.folder} ${f.slice(0, 2)}/${f.slice(3)}`, bytes: new Uint8Array(await r.arrayBuffer()) };
-  }));
+  const files = await inTurn(info.files, async (f) => ({ name: `${a.folder} ${f.slice(0, 2)}/${f.slice(3)}`, bytes: await bytesOf(new URL(f, base)) }));
   return { blob: new Blob([createZip(files)], { type: 'application/zip' }), name: info.file, info };
 }
 
@@ -338,12 +364,12 @@ export async function buildAddon(a, base = new URL(`./addons/${a.dir}/`, import.
 
 /** The chosen add-ons fetched and made into one .mcaddon. */
 export async function buildMix(chosen) {
-  const packs = await Promise.all(chosen.map(async (a) => {
+  const packs = await inTurn(chosen, async (a) => { // (one pack after another, a dozen files at a time)
     const base = new URL(`./addons/${a.dir}/`, import.meta.url);
     const info = await (await fetch(new URL('files.json', base))).json();
-    const files = await Promise.all(info.files.map(async (f) => { const r = await fetch(new URL(f, base)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return { path: f, bytes: new Uint8Array(await r.arrayBuffer()) }; }));
+    const files = await inTurn(info.files, async (f) => ({ path: f, bytes: await bytesOf(new URL(f, base)) }));
     return { a, info, files };
-  }));
+  }, 1);
   // (A pack needing a beta module (the Ore Finder's see-through outlines) goes in the same download as a pack of its
   // own: inside the mix it would make every pack's scripts need the Beta APIs experiment.)
   const beta = packs.filter(needsBeta); const mixed = packs.filter((x) => !needsBeta(x));

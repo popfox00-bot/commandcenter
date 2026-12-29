@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "miningplus:enderite_armored_elytra"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "miningplus:enderite_chestplate",
+        "count": 1
+      },
+      {
+        "item": "minecraft:elytra",
+        "count": 1
+      }
+    ],
+    "unlock": [
+      {
+        "item": "miningplus:enderite_chestplate"
+      }
+    ],
+    "result": {
+      "item": "miningplus:enderite_armored_elytra",
+      "count": 1
+    }
+  }
+}

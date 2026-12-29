@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:platinum_axe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "II",
+      "IR",
+      " R"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:platinum_ingot"
+      },
+      "R": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:platinum_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:platinum_axe",
+      "count": 1
+    }
+  }
+}

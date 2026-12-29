@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:titanium_shovel"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I",
+      "R",
+      "R"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:titanium_ingot"
+      },
+      "R": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:titanium_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:titanium_shovel",
+      "count": 1
+    }
+  }
+}

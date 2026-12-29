@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:enderite_ingot_from_nuggets"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NNN",
+      "NNN",
+      "NNN"
+    ],
+    "key": {
+      "N": {
+        "item": "miningplus:enderite_nugget"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:enderite_nugget"
+      }
+    ],
+    "result": {
+      "item": "miningplus:enderite_ingot",
+      "count": 1
+    }
+  }
+}

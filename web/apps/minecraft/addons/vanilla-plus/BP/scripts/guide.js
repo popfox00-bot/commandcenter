@@ -127,7 +127,7 @@ export const GUIDE = {
  "install": [
   "Tap Download, then open the .mcaddon file. Minecraft imports both packs.",
   "In a world's Behavior Packs add \"Vanilla Plus v…\" (its resource pack comes with it). No experiments. Bedrock 1.26.50 or newer.",
-  "Works alongside the Ore Finder and Superheroes packs.",
+  "Works alongside the Mining Plus and Superheroes packs.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions VanillaPlus for it any time (or /instructions for the list)."
  ],
  "onJoin": false

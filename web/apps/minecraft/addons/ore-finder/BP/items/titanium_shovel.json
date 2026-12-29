@@ -1,0 +1,59 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:titanium_shovel",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_titanium_shovel",
+      "minecraft:display_name": {
+        "value": "Titanium Shovel"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 3250
+      },
+      "minecraft:damage": {
+        "value": 6
+      },
+      "minecraft:enchantable": {
+        "slot": "shovel",
+        "value": 18
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_shovel_item_destructible')"
+            },
+            "speed": 11
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_shovel",
+          "minecraft:is_tool",
+          "minecraft:netherite_tier"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "miningplus:titanium_ingot"
+            ],
+            "repair_amount": 813
+          }
+        ]
+      },
+      "minecraft:rarity": "epic",
+      "minecraft:glint": true
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs
 import * as ART from './enderite-art.mjs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
-import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, gear, ORES, ENDERITE_BLOCK, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY, CAP_SHIELD, HYPERFORGED_BLOCK, ADAMANTIUM_BLOCK, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
+import { NS, TIERS, ARMOR_ONLY, ARMOR_TIERS, HEROES, TOOLS, ARMOR, statsOf, id, gear, ORES,  DOOM_BOW, DOOM_CAPE, ELYTRA_DURABILITY, CAP_SHIELD, HYPERFORGED_BLOCK, ADAMANTIUM_BLOCK, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO } from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 import * as D2 from '../web/apps/minecraft/addons/enderite/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/enderite/', import.meta.url).pathname;
@@ -15,9 +15,9 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes', 'blocks', 'features', 'feature_rules', 'loot_tables', 'structures', 'entities']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'attachables', 'ui', 'models', 'render_controllers', 'animations', 'entity']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [4, 1, 2]; const MIN_ENGINE = [1, 26, 50];
+const VERSION = [4, 2, 0]; const MIN_ENGINE = [1, 26, 50];
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
-const HISTORY = [['4.1.2', 'lair cores are plain blocks (their ticking component made the game show them as unknown), and the script wakes a lair\'s boss and goons when you come within 20 blocks of its core; Lair Map and /lair lairs are centred on their spot'], ['4.1.1', '/lair now really registers (cc:lair): Minecraft refused it for its namespace'], ['4.1.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['4.0.0', 'everything renamed from enderite: to superhero: (items, blocks, creatures, /superhero:lair, events, saved data): Superheroes items and blocks from before this version are gone from existing worlds'], ['3.8.0', '/lair: where the lairs are (those known, nearest first, or /lair doom for the nearest of one, a new one marked if none is known); also /scriptevent enderite:lair doom'], ['3.7.1', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['3.7.0', 'suit art: every hero\'s armor icons (helmet, chestplate, leggings, boots) drawn from their own suit (no more one shape in many colours), and every boss a face and hair under the suit (Thor\'s beard, Doctor Strange\'s goatee, Aquaman\'s long hair…)'], ['3.6.1', 'lairs found in the world are now placed by the script as you explore (placed by world generation their own blocks showed as unknown "?" blocks and no boss woke); never where you have been near, never on a build; flight under full control (the stick, jump and sneak set your movement every tick, and you stay at the height you stop at) instead of the levitation hover that lifted you endlessly'], ['3.6.0', 'every hero\'s own controls: Use, Attack, Sneak + Use (a menu of more powers) and Sneak + Attack, with eight new hero things (Doom\'s Gauntlet, Panther Claws, Adamantium Claws, the Repulsor Gauntlet, Web Shooters, the Pym Regulator, the Penance Chain, the Trident of Neptune)'], ['3.5.1', 'fixes: lair blocks showing as unknown blocks (and so no bosses), invisible structure-void blocks, suit effects flashing and night vision flickering, hovering that always sank, Spider-Man stuck below the top of a wall'], ['3.5.0', 'the Bifrost (a level-5 Mjölnir: anywhere on the map, your places, or Asgard), Loki\'s level-5 Scepter steps to any spot in sight, and Asgard: a floating island of gold and quartz with Odin\'s hall and Asgardians to trade with'], ['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
+const HISTORY = [['4.2.0', 'Enderite (its ore, ingots, tools, armor, armored elytra and beacon) moved to the new Mining Plus pack; Latverian Metal is made from an ender pearl, a Netherite ingot and a Netherite Upgrade, the Hero Forge with Netherite ingots; Vibranium ore needs a Netherite-or-better pickaxe'], ['4.1.2', 'lair cores are plain blocks (their ticking component made the game show them as unknown), and the script wakes a lair\'s boss and goons when you come within 20 blocks of its core; Lair Map and /lair lairs are centred on their spot'], ['4.1.1', '/lair now really registers (cc:lair): Minecraft refused it for its namespace'], ['4.1.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['4.0.0', 'everything renamed from enderite: to superhero: (items, blocks, creatures, /superhero:lair, events, saved data): Superheroes items and blocks from before this version are gone from existing worlds'], ['3.8.0', '/lair: where the lairs are (those known, nearest first, or /lair doom for the nearest of one, a new one marked if none is known); also /scriptevent enderite:lair doom'], ['3.7.1', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['3.7.0', 'suit art: every hero\'s armor icons (helmet, chestplate, leggings, boots) drawn from their own suit (no more one shape in many colours), and every boss a face and hair under the suit (Thor\'s beard, Doctor Strange\'s goatee, Aquaman\'s long hair…)'], ['3.6.1', 'lairs found in the world are now placed by the script as you explore (placed by world generation their own blocks showed as unknown "?" blocks and no boss woke); never where you have been near, never on a build; flight under full control (the stick, jump and sneak set your movement every tick, and you stay at the height you stop at) instead of the levitation hover that lifted you endlessly'], ['3.6.0', 'every hero\'s own controls: Use, Attack, Sneak + Use (a menu of more powers) and Sneak + Attack, with eight new hero things (Doom\'s Gauntlet, Panther Claws, Adamantium Claws, the Repulsor Gauntlet, Web Shooters, the Pym Regulator, the Penance Chain, the Trident of Neptune)'], ['3.5.1', 'fixes: lair blocks showing as unknown blocks (and so no bosses), invisible structure-void blocks, suit effects flashing and night vision flickering, hovering that always sank, Spider-Man stuck below the top of a wall'], ['3.5.0', 'the Bifrost (a level-5 Mjölnir: anywhere on the map, your places, or Asgard), Loki\'s level-5 Scepter steps to any spot in sight, and Asgard: a floating island of gold and quartz with Odin\'s hall and Asgardians to trade with'], ['3.4.0', 'vehicles: Ghost Rider\'s Hellcycle (fast, a trail of fire, jumps) and the Quinjet (flies where you look, four seats); both levelled at the Hero Forge'], ['3.3.0', 'the villains: Loki, Red Skull, Ultron and Venom, each with a suit, powers, lair, boss and goons; Loki\'s Scepter, the Tesseract and Ultron\'s Core'], ['3.2.0', 'hero levels: forge two of the same piece into one a level up (to 5) at the Hero Forge; a suit works at its lowest piece\'s level, each level stronger'], 
   ['3.1.3', 'tells the Minimap pack (if it\'s there) its places'], ['3.1.2', 'a guide book on first getting one of its items, and /instructions'], ['3.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['3.1.0', 'each Infinity Stone its own power; lairs from single buildings to walled towns, with far more detail; Iron Man\'s is Avengers Tower'],
   ['3.0.0', 'hero lairs in the world (as rare as villages), each with its own blocks, the hero as a boss (beaten, their whole suit) and their goons; Thanos, his Titan suit and the Infinity Gauntlet (six stones in his Sanctuary\'s chests); Lair Maps from Cartographers'],
@@ -42,7 +42,7 @@ const short = (full) => full.split(':')[1];
 // ---------- manifests ----------
 json(join(BP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Superheroes ${V}`, description: `Fan-made hero suits on new metals: Enderite, Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), Uru (Thor), and the suits of Spider-Man, Hulk, Ant-Man, Doctor Strange, Ghost Rider and Aquaman, with Captain America's Shield. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Superheroes ${V}`, description: `Fan-made hero suits on new metals: Doom (Doctor Doom), Vibranium (Black Panther), Adamantium (Wolverine), Hyperforged Steel (Iron Man), Uru (Thor), and the suits of Spider-Man, Hulk, Ant-Man, Doctor Strange, Ghost Rider and Aquaman, with Captain America's Shield. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'data', uuid: UUID.bpData, version: VERSION }, { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION }],
   dependencies: [{ uuid: UUID.rp, version: VERSION }, { module_name: '@minecraft/server', version: '2.10.0' }, { module_name: '@minecraft/server-ui', version: '2.0.0' }],
   metadata: { authors: ['Command Center'] },
@@ -56,11 +56,9 @@ json(join(RP, 'manifest.json'), {
 
 // ---------- blocks, ore generation ----------
 const BLOCKS = [
-  { full: ORES.enderite.block, name: 'Enderite Ore', seconds: 6, resist: 9, light: 0, map: '#7a4fa8', sound: 'stone' },
   { full: ORES.vibranium.block, name: 'Vibranium Ore', seconds: 12, resist: 12, light: 7, map: '#2a2236', sound: 'amethyst_block' },
   { full: ORES.uru.block, name: 'Uru Ore', seconds: 12, resist: 1200, light: 3, map: '#9fb4d8', sound: 'nether_gold_ore' },
   { full: ORES.adamantium.block, name: 'Adamantium Ore', seconds: 15, resist: 1200, light: 0, map: '#c9d3df', sound: 'deepslate' },
-  { full: ENDERITE_BLOCK, name: 'Block of Enderite', seconds: 10, resist: 1200, light: 0, map: '#9b59d0', sound: 'netherite' },
   { full: id('latverian_block'), name: 'Block of Latverian Metal', seconds: 10, resist: 1200, light: 0, map: '#2e7d4a', sound: 'netherite' },
   { full: id('vibranium_block'), name: 'Block of Vibranium', seconds: 12, resist: 1200, light: 12, map: '#2a2236', sound: 'netherite' },
   { full: ADAMANTIUM_BLOCK, name: 'Block of Adamantium', seconds: 15, resist: 1200, light: 0, map: '#c9d3df', sound: 'netherite' },
@@ -77,11 +75,11 @@ for (const b of BLOCKS) {
       'minecraft:destructible_by_mining': { seconds_to_destroy: b.seconds },
       'minecraft:destructible_by_explosion': { explosion_resistance: b.resist },
       // Ores: Minecraft's own stone underneath (end stone, or amethyst for Vibranium), so they match it exactly, even
-      // under a texture pack; the flecks a see-through layer just over it (RP/models/blocks/enderite_ore.geo.json).
+      // under a texture pack; the flecks a see-through layer just over it (RP/models/blocks/ore.geo.json).
       ...(b.full.endsWith('_ore')
-        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: { [ORES.enderite.block]: 'end_stone', [ORES.vibranium.block]: 'amethyst_block', [ORES.adamantium.block]: 'deepslate', [ORES.uru.block]: 'netherrack' }[b.full], render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
+        ? { 'minecraft:geometry': `geometry.${NS}.ore`, 'minecraft:material_instances': { '*': { texture: { [ORES.vibranium.block]: 'amethyst_block', [ORES.adamantium.block]: 'deepslate', [ORES.uru.block]: 'netherrack' }[b.full], render_method: 'opaque' }, flecks: { texture: `${NS}_${short(b.full)}`, render_method: 'alpha_test' } } }
         : { 'minecraft:geometry': 'minecraft:geometry.full_block', 'minecraft:material_instances': { '*': { texture: `${NS}_${short(b.full)}`, render_method: 'opaque' } } }),
-      // (Ores drop by script: a nugget, or raw vibranium for an Enderite-or-better pickaxe, with Fortune.)
+      // (Ores drop by script: raw vibranium for a Netherite-or-better pickaxe, with Fortune.)
       ...(b.full.endsWith('_ore') ? { 'minecraft:loot': 'loot_tables/empty.json' } : {}),
       'minecraft:map_color': b.map,
       'minecraft:light_emission': b.light,
@@ -89,13 +87,6 @@ for (const b of BLOCKS) {
   } });
 }
 json(join(BP, 'loot_tables', 'empty.json'), { pools: [] });
-// Enderite: as often as coal ore (about 30 tries a chunk), in veins the size of iron's (9), in the End's stone only.
-json(join(BP, 'features', 'enderite_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:enderite_ore_feature` }, count: 9, replace_rules: [{ places_block: ORES.enderite.block, may_replace: [ORES.enderite.replaces] }] } });
-json(join(BP, 'feature_rules', 'enderite_ore_rule.json'), { format_version: '1.13.0', 'minecraft:feature_rules': {
-  description: { identifier: `${NS}:enderite_ore_rule`, places_feature: `${NS}:enderite_ore_feature` },
-  conditions: { placement_pass: 'underground_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'the_end' }] },
-  distribution: { iterations: 60, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [0, 90] }, z: { distribution: 'uniform', extent: [0, 15] } },
-} });
 // Vibranium: only in place of amethyst blocks (the inside of geodes), placed after the geodes are.
 json(join(BP, 'features', 'vibranium_ore_feature.json'), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:vibranium_ore_feature` }, count: 3, replace_rules: [{ places_block: ORES.vibranium.block, may_replace: [ORES.vibranium.replaces] }] } });
 json(join(BP, 'feature_rules', 'vibranium_ore_rule.json'), { format_version: '1.13.0', 'minecraft:feature_rules': {
@@ -126,8 +117,6 @@ const item = (full, name, components, category = 'items') => {
   items.push(full); names[full] = name;
   json(join(BP, 'items', `${short(full)}.json`), { format_version: '1.21.60', 'minecraft:item': { description: { identifier: full, menu_category: { category } }, components: { 'minecraft:icon': `${NS}_${short(full)}`, 'minecraft:display_name': { value: name }, ...components } } });
 };
-item(id('enderite_nugget'), 'Enderite Nugget', {});
-item(id('enderite_ingot'), 'Enderite Ingot', {});
 item(id('latverian_ingot'), 'Latverian Metal Ingot', { 'minecraft:rarity': 'rare' });
 item(id('raw_vibranium'), 'Raw Vibranium', {});
 item(id('vibranium_ingot'), 'Vibranium Ingot', { 'minecraft:rarity': 'epic' });
@@ -196,29 +185,26 @@ item(DOOM_CAPE, "Doom's Cape", { 'minecraft:max_stack_size': 1, 'minecraft:weara
 { const m = statsOf(ARMOR_TIERS.find((t) => t.id === 'mystic'));
   item(CLOAK, 'Cloak of Levitation', { 'minecraft:max_stack_size': 1, 'minecraft:wearable': { slot: 'slot.armor.chest', protection: 8 }, 'minecraft:durability': { max_durability: m.armor.chestplate.durability }, 'minecraft:enchantable': { slot: 'armor_torso', value: m.tool.enchant }, 'minecraft:tags': { tags: ['minecraft:is_armor'] }, 'minecraft:rarity': 'epic' }, 'equipment'); }
 item(GAMMA_TROUSERS, 'Gamma Trousers (Hulk)', { 'minecraft:max_stack_size': 1, 'minecraft:wearable': { slot: 'slot.armor.legs', protection: 6 }, 'minecraft:durability': { max_durability: 900 }, 'minecraft:enchantable': { slot: 'armor_legs', value: 15 }, 'minecraft:tags': { tags: ['minecraft:is_armor'] }, 'minecraft:rarity': 'epic' }, 'equipment');
-item(ARMORED_ELYTRA, 'Enderite Armored Elytra', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
 item(DOOM_BOW, 'Doom Bow', { 'minecraft:max_stack_size': 1, 'minecraft:rarity': 'epic', 'minecraft:glint': true }, 'equipment');
 
 // ---------- recipes ----------
 const recipes = [];
 const shaped = (name, pattern, key, result, count = 1) => { recipes.push(name); json(join(BP, 'recipes', `${name}.json`), { format_version: '1.20.10', 'minecraft:recipe_shaped': { description: { identifier: `${NS}:${name}` }, tags: ['crafting_table'], pattern, key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, { item: v }])), unlock: [{ item: Object.values(key)[0] }], result: { item: result, count } } }); };
 const shapeless = (name, ingredients, result, count = 1) => { recipes.push(name); json(join(BP, 'recipes', `${name}.json`), { format_version: '1.20.10', 'minecraft:recipe_shapeless': { description: { identifier: `${NS}:${name}` }, tags: ['crafting_table'], ingredients: ingredients.map((i) => ({ item: i })), unlock: [{ item: ingredients[0] }], result: { item: result, count } } }); };
-shaped('enderite_ingot_from_nuggets', ['NNN', 'NNN', 'NNN'], { N: id('enderite_nugget') }, id('enderite_ingot'));
-shapeless('enderite_nuggets_from_ingot', [id('enderite_ingot')], id('enderite_nugget'), 9);
-for (const [blk, ingot] of [[ENDERITE_BLOCK, id('enderite_ingot')], [id('latverian_block'), id('latverian_ingot')], [id('vibranium_block'), id('vibranium_ingot')], [ADAMANTIUM_BLOCK, id('adamantium_ingot')], [HYPERFORGED_BLOCK, id('hyperforged_ingot')]]) {
+for (const [blk, ingot] of [[id('latverian_block'), id('latverian_ingot')], [id('vibranium_block'), id('vibranium_ingot')], [ADAMANTIUM_BLOCK, id('adamantium_ingot')], [HYPERFORGED_BLOCK, id('hyperforged_ingot')]]) {
   shaped(`${short(blk)}`, ['III', 'III', 'III'], { I: ingot }, blk);
   shapeless(`${short(ingot)}_from_block`, [blk], ingot, 9);
 }
-// Latverian Metal: an Enderite ingot, a Netherite ingot and a Netherite Upgrade (the smithing table only takes armor and
+// Latverian Metal: an Ender Pearl, a Netherite ingot and a Netherite Upgrade (the smithing table only takes armor and
 // tools to upgrade, so it's made at a crafting table from the same three).
-shapeless('latverian_ingot', [id('enderite_ingot'), 'minecraft:netherite_ingot', 'minecraft:netherite_upgrade_smithing_template'], id('latverian_ingot'));
+shapeless('latverian_ingot', ['minecraft:ender_pearl', 'minecraft:netherite_ingot', 'minecraft:netherite_upgrade_smithing_template'], id('latverian_ingot'));
 recipes.push('raw_vibranium_blasting');
 json(join(BP, 'recipes', 'raw_vibranium_blasting.json'), { format_version: '1.20.10', 'minecraft:recipe_furnace': { description: { identifier: `${NS}:raw_vibranium_blasting` }, tags: ['blast_furnace'], input: id('raw_vibranium'), output: id('vibranium_ingot') } });
 // Raw Adamantium smelts (furnace or blast furnace) into an ingot.
 recipes.push('adamantium_ingot_smelting');
 json(join(BP, 'recipes', 'adamantium_ingot_smelting.json'), { format_version: '1.20.10', 'minecraft:recipe_furnace': { description: { identifier: `${NS}:adamantium_ingot_smelting` }, tags: ['furnace', 'blast_furnace'], input: id('raw_adamantium'), output: id('adamantium_ingot') } });
 // Hyperforged Steel: 5 iron ingots and 4 netherite ingots laid out as TNT is (iron where its gunpowder goes).
-shaped('hero_forge', ['EDE', 'IAI', 'OOO'], { E: id('enderite_ingot'), D: 'minecraft:diamond_block', I: 'minecraft:iron_block', A: 'minecraft:anvil', O: 'minecraft:obsidian' }, D2.HERO_FORGE);
+shaped('hero_forge', ['EDE', 'IAI', 'OOO'], { E: 'minecraft:netherite_ingot', D: 'minecraft:diamond_block', I: 'minecraft:iron_block', A: 'minecraft:anvil', O: 'minecraft:obsidian' }, D2.HERO_FORGE);
 shaped('hyperforged_steel_block_forged', ['INI', 'NIN', 'INI'], { I: 'minecraft:iron_ingot', N: 'minecraft:netherite_ingot' }, HYPERFORGED_BLOCK);
 // Captain America's Shield: a shield's shape in Vibranium (an iron ingot at the top, as a shield's).
 shaped('captain_shield', ['VIV', 'VVV', ' V '], { V: id('vibranium_ingot'), I: 'minecraft:iron_ingot' }, CAP_SHIELD);
@@ -241,7 +227,6 @@ for (const t of TIERS) {
   for (const tool of TOOLS) shaped(`${t.id}_${tool}`, TOOL_PATTERN[tool], { I: t.ingot, R: t.rod }, gear(t.id, tool));
 }
 for (const t of ARMOR_TIERS) for (const piece of ARMOR) shaped(`${t.id}_${piece}`, ARMOR_PATTERN[piece], { I: t.ingot }, gear(t.id, piece));
-shapeless('enderite_armored_elytra', [gear('enderite', 'chestplate'), 'minecraft:elytra'], ARMORED_ELYTRA);
 shapeless('doom_cape', [gear('doom', 'chestplate'), 'minecraft:elytra'], DOOM_CAPE);
 shaped('doom_bow', [' LS', 'L S', ' LS'], { L: id('latverian_ingot'), S: 'minecraft:string' }, DOOM_BOW);
 
@@ -296,11 +281,9 @@ saveItem(CAP_SHIELD, ART.shieldIcon());
   saveItem(D2.ULTRON_CORE, ART.icon(CORE, { m: M.ultron.metal, t: M.ultron.trim, a: M.ultron.accent }));
   saveItem(GAMMA_TROUSERS, ART.heroIcon('leggings', 'hulk')); // (as they look on him)
   saveItem(CLOAK, ART.icon(ART.SHAPES.cape, { m: ART.HERO.mystic.cape, t: ART.HERO.mystic.gold, a: ART.HERO.mystic.gold })); }
-saveItem(id('enderite_ingot'), drawn('ingot', 'enderite')); saveItem(id('latverian_ingot'), drawn('ingot', 'doom')); saveItem(id('vibranium_ingot'), drawn('ingot', 'vibranium'));
-saveItem(id('enderite_nugget'), drawn('nugget', 'enderite'));
+saveItem(id('latverian_ingot'), drawn('ingot', 'doom')); saveItem(id('vibranium_ingot'), drawn('ingot', 'vibranium'));
 saveItem(id('raw_vibranium'), drawn('raw', 'vibranium'));
 saveItem(DOOM_CAPE, drawn('cape', 'doom'));
-saveItem(ARMORED_ELYTRA, drawn('elytra', 'enderite'));
 saveItem(DOOM_BOW, drawn('bow', 'doom'));
 // Blocks: ores (specks on end stone, on a pale geode-white), and the metal blocks.
 // The flecks alone (the stone is the game's own): small outlined clusters, a dark rim, the metal, a highlight.
@@ -310,7 +293,6 @@ const FLECKS = [
   [4, 3, ['D']], [13, 13, ['DD']], [3, 14, ['D']],
 ];
 const flecks = (D, M, L) => { const c = canvas(); for (const [ox, oy, r] of FLECKS) c.rows(r, { D, M, L }, ox, oy); return c; };
-{ const r = ART.MATERIALS.enderite.metal; saveBlock(ORES.enderite.block, flecks(r[0], r[3], r[5])); }
 { const r = ART.MATERIALS.vibranium.metal; const g = ART.MATERIALS.vibranium.accent; saveBlock(ORES.vibranium.block, flecks(r[0], r[2], g[4])); }
 { const r = ART.MATERIALS.adamantium.metal; saveBlock(ORES.adamantium.block, flecks(r[1], r[4], r[5])); }
 { const r = ART.MATERIALS.uru.metal; const g = ART.MATERIALS.uru.accent; saveBlock(ORES.uru.block, flecks(r[0], r[3], g[4])); }
@@ -320,7 +302,7 @@ const flecks = (D, M, L) => { const c = canvas(); for (const [ox, oy, r] of FLEC
   saveBlock(D2.HERO_FORGE, c);
 }
 saveBlock(ADAMANTIUM_BLOCK, ART.metalBlock('adamantium')); saveBlock(HYPERFORGED_BLOCK, ART.metalBlock('hyperforged'));
-saveBlock(ENDERITE_BLOCK, ART.metalBlock('enderite')); saveBlock(id('latverian_block'), ART.metalBlock('doom')); saveBlock(id('vibranium_block'), ART.metalBlock('vibranium'));
+saveBlock(id('latverian_block'), ART.metalBlock('doom')); saveBlock(id('vibranium_block'), ART.metalBlock('vibranium'));
 // Pack icon: the Doom Pickaxe, four times the size, on a dark plate.
 for (const dir of [BP, RP]) {
   const small = drawn('pickaxe', 'doom'); const big = canvas(64);
@@ -335,7 +317,7 @@ json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, textur
 json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });
 // The ore's two layers: the stone cube, and the flecks a hair outside it (no flicker between the two).
 const face = (m) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { uv: [0, 0], uv_size: [16, 16], ...(m ? { material_instance: m } : {}) }]));
-json(join(RP, 'models', 'blocks', 'enderite_ore.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
+json(join(RP, 'models', 'blocks', 'ore.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
   description: { identifier: `geometry.${NS}.ore`, texture_width: 16, texture_height: 16, visible_bounds_width: 2, visible_bounds_height: 2, visible_bounds_offset: [0, 0.5, 0] },
   bones: [{ name: 'ore', pivot: [0, 0, 0], cubes: [
     { origin: [-8, 0, -8], size: [16, 16, 16], uv: face(null) },

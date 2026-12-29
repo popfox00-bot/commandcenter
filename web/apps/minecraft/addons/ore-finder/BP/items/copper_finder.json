@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "orefinder:copper_finder",
+      "identifier": "miningplus:copper_finder",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "orefinder_copper_finder",
+      "minecraft:icon": "miningplus_copper_finder",
       "minecraft:display_name": {
         "value": "Copper Ore Finder"
       },

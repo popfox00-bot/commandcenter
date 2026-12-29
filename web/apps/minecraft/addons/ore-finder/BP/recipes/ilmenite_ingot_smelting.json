@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "miningplus:ilmenite_ingot_smelting"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "miningplus:raw_ilmenite",
+    "output": "miningplus:ilmenite_ingot"
+  }
+}

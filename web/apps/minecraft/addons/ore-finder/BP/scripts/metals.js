@@ -1,0 +1,172 @@
+// Mining Plus: the metals (no Minecraft imports, so the pack's builder and tests read it too).
+//
+// Gear tiers: Enderite, Emerald and Platinum as Diamond; Tungsten stronger than Netherite; Titanium the strongest.
+// Wolframite + Scheelite make Tungsten, Rutile + Ilmenite make Titanium, Sperrylite + Cooperite make Platinum: those six
+// ores make no gear of their own (Sperrylite and Cooperite only a decorative block).
+
+export const NS = 'miningplus';
+export const id = (s) => `${NS}:${s}`;
+export const gear = (tier, piece) => id(`${tier}_${piece}`);
+export const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'];
+export const ARMOR = ['helmet', 'chestplate', 'leggings', 'boots'];
+export const SLOT_OF = { helmet: 'Head', chestplate: 'Chest', leggings: 'Legs', boots: 'Feet' };
+
+/** Bedrock's Diamond and Netherite numbers: tools' durability, mining speed, enchantability and attack damage; armor's points and durability. */
+export const DIAMOND = {
+  tool: { durability: 1561, speed: 8, enchant: 10 }, damage: { sword: 7, axe: 6, pickaxe: 5, shovel: 4, hoe: 4 },
+  armor: { helmet: [3, 363], chestplate: [8, 528], leggings: [6, 495], boots: [3, 429] },
+};
+export const NETHERITE = {
+  tool: { durability: 2031, speed: 9, enchant: 15 }, damage: { sword: 8, axe: 7, pickaxe: 6, shovel: 5, hoe: 5 },
+  armor: { helmet: [3, 407], chestplate: [8, 592], leggings: [6, 555], boots: [3, 481] },
+};
+
+/**
+ * The gear tiers. `base` the vanilla numbers they start from, `factor` over them (durability, and damage for
+ * Tungsten/Titanium), `guard` the share of damage a full set lets through besides its armor points (custom armor
+ * has no toughness, so the diamond-tier sets get a little back), `ingot` what it's made of, `shiny` always glinting,
+ * `enchant` enchantability. `colors` [dark, mid, light] for the armor bar, map and art hints.
+ */
+export const TIERS = [
+  { id: 'enderite', name: 'Enderite', base: 'diamond', factor: 1, guard: 0.92, enchant: 12, ingot: id('enderite_ingot'), elytra: true, rarity: 'rare' },
+  { id: 'emerald', name: 'Emerald', base: 'diamond', factor: 1, guard: 0.92, enchant: 14, ingot: 'minecraft:emerald', rarity: 'rare' },
+  { id: 'platinum', name: 'Platinum', base: 'diamond', factor: 1.3, guard: 0.92, enchant: 22, ingot: id('platinum_ingot'), shiny: true, rarity: 'rare' },
+  { id: 'tungsten', name: 'Tungsten', base: 'netherite', factor: 1.25, guard: 0.78, enchant: 15, ingot: id('tungsten_ingot'), rarity: 'epic', damageBonus: 1 },
+  { id: 'titanium', name: 'Titanium', base: 'netherite', factor: 1.6, guard: 0.62, enchant: 18, ingot: id('titanium_ingot'), shiny: true, elytra: true, rarity: 'epic', damageBonus: 2 },
+];
+export const tierOf = (tid) => TIERS.find((t) => t.id === tid);
+
+/** A tier's numbers, rounded as Minecraft takes them. */
+export function statsOf(tier) {
+  const B = tier.base === 'netherite' ? NETHERITE : DIAMOND; const f = tier.factor; const r = (v) => Math.round(v * f);
+  return {
+    tool: { durability: r(B.tool.durability), speed: B.tool.speed + (tier.base === 'netherite' ? Math.round((f - 1) * 4) : tier.id === 'platinum' ? 1 : 0), enchant: tier.enchant },
+    damage: Object.fromEntries(TOOLS.map((t) => [t, B.damage[t] + (tier.damageBonus ?? 0)])),
+    armor: Object.fromEntries(ARMOR.map((a) => [a, { protection: B.armor[a][0], durability: r(B.armor[a][1]) }])),
+  };
+}
+
+/**
+ * What each tier does beyond its numbers.
+ *   enchant: enchantments put on its gear by itself (tools by kind; `armor` every piece), kept topped up.
+ *   suit: effects a full set keeps up. boots/sword: single-piece powers (handled by the script).
+ */
+export const POWERS = {
+  enderite: { about: 'Boots: slow falling when you fall fast (sneak to drop). Sword: a hit can blink its target a few blocks away (1 in 4). The Enderite Armored Elytra: an elytra with a chestplate\'s armor.' },
+  emerald: { enchant: { sword: [['looting', 3]], pickaxe: [['fortune', 3]], axe: [['fortune', 3]], shovel: [['fortune', 3]], hoe: [['fortune', 3]] }, suit: [['luck', 0], ['village_hero', 0]], about: 'Tools come with Fortune III (the sword Looting III). A full suit: Luck, and Hero of the Village (cheaper trades).' },
+  platinum: { suit: [['regeneration', 0]], about: 'Very shiny (always glinting) and the most enchantable gear, lasting 30% longer than Diamond. A full suit: Regeneration.' },
+  tungsten: { suit: [['fire_resistance', 0]], obsidian: 40, about: 'Stronger than Netherite. The pickaxe cuts obsidian and ancient debris fast. A full suit: Fire Resistance (Tungsten has the highest melting point of any metal).' },
+  titanium: { enchant: { sword: [['sharpness', 5]], pickaxe: [['efficiency', 5]], axe: [['efficiency', 5]], shovel: [['efficiency', 5]], hoe: [['efficiency', 5]], armor: [['protection', 4]] }, suit: [['speed', 0]], about: 'The strongest gear. Tools come with Efficiency V (the sword Sharpness V), armor with Protection IV. Very shiny. A full suit: Speed (light and strong). The Titanium Armored Elytra.' },
+};
+
+/**
+ * The ores. `in`: where (overworld stone/deepslate, nether, end); `drop`: what mining it gives (by script, with
+ * Fortune unless `noFortune`); `pick`: the weakest pickaxe that mines it ('wooden'…'diamond'); `veins` the feature
+ * rules [size, tries a chunk, y from, y to]. `makes` the alloy it goes into; `deep` its deepslate twin's id.
+ */
+export const ORES = [
+  { key: 'enderite', name: 'Enderite Ore', block: id('enderite_ore'), drop: id('enderite_nugget'), base: 'end_stone', pick: 'wooden', veins: [[9, 60, 0, 90]], dim: 'the_end', replaces: ['minecraft:end_stone'] },
+  { key: 'wolframite', name: 'Wolframite Ore', block: id('wolframite_ore'), deep: id('deepslate_wolframite_ore'), drop: id('raw_wolframite'), base: 'stone', pick: 'iron', veins: [[5, 4, -56, 24]], dim: 'overworld', makes: 'tungsten' },
+  { key: 'scheelite', name: 'Scheelite Ore', block: id('scheelite_ore'), deep: id('deepslate_scheelite_ore'), drop: id('raw_scheelite'), base: 'stone', pick: 'iron', veins: [[5, 4, -48, 32]], dim: 'overworld', makes: 'tungsten' },
+  { key: 'sperrylite', name: 'Sperrylite Ore', block: id('sperrylite_ore'), deep: id('deepslate_sperrylite_ore'), drop: id('raw_sperrylite'), base: 'stone', pick: 'iron', veins: [[4, 3, -64, 8]], dim: 'overworld', makes: 'platinum' },
+  // (Rutile and Ilmenite: as Ancient Debris, each as rare: one small vein a chunk low down (y 8-24) and one anywhere from
+  // y 8 to 119, in netherrack, basalt and blackstone; a diamond pickaxe or better, no Fortune, and lava-proof.)
+  { key: 'rutile', name: 'Rutile Ore', block: id('rutile_ore'), drop: id('raw_rutile'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
+  { key: 'ilmenite', name: 'Ilmenite Ore', block: id('ilmenite_ore'), drop: id('raw_ilmenite'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
+  { key: 'cooperite', name: 'Cooperite Ore', block: id('cooperite_ore'), drop: id('raw_cooperite'), base: 'netherrack', pick: 'iron', veins: [[4, 6, 10, 117]], dim: 'nether', makes: 'platinum' },
+];
+export const NETHER_STONES = ['minecraft:netherrack', 'minecraft:basalt', 'minecraft:blackstone'];
+/** Vanilla emerald ore, made common enough for Emerald gear: small veins in every overworld biome (not only mountains). */
+export const EMERALD_VEINS = [3, 4, -32, 64];
+/** Every ore block this pack adds (with the deepslate twins). */
+export const ORE_BLOCKS = ORES.flatMap((o) => [o.block, ...(o.deep ? [o.deep] : [])]);
+export const oreOf = (blockId) => ORES.find((o) => o.block === blockId || o.deep === blockId);
+
+/** Pickaxe strength, weakest first; any pickaxe of a Mining Plus tier counts as its base (diamond or netherite) or better. */
+export const PICK_RANK = { wooden: 0, golden: 0, stone: 1, copper: 1, iron: 2, diamond: 3, netherite: 4 };
+export function pickRank(typeId) {
+  if (!typeId || !typeId.endsWith('_pickaxe')) return -1;
+  const [ns, name] = typeId.split(':'); const mat = name.replace('_pickaxe', '');
+  if (ns === NS) { const t = tierOf(mat); return t ? (t.base === 'netherite' ? 5 : 3) : -1; }
+  return PICK_RANK[mat] ?? 2;
+}
+
+/** The ingots and the alloys. Six "lesser" ingots smelted from raw ore; three alloys crafted from two of them. */
+export const LESSER = ['wolframite', 'scheelite', 'rutile', 'ilmenite', 'sperrylite', 'cooperite'];
+export const ALLOYS = {
+  tungsten: { name: 'Tungsten', from: [['wolframite', 2], ['scheelite', 2]] },
+  titanium: { name: 'Titanium', from: [['rutile', 2], ['ilmenite', 2]] },
+  platinum: { name: 'Platinum', from: [['sperrylite', 1], ['cooperite', 1]] },
+};
+/** Storage blocks (9 ingots ↔ a block): the four metals' and, decorative only, Sperrylite's and Cooperite's. */
+export const METAL_BLOCKS = ['enderite', 'platinum', 'tungsten', 'titanium', 'sperrylite', 'cooperite'];
+/** Nuggets (9 ↔ an ingot). */
+export const NUGGETS = ['enderite', 'platinum', 'tungsten', 'titanium'];
+export const ARMORED_ELYTRA = (tier) => id(`${tier}_armored_elytra`);
+export const ELYTRA_TIERS = TIERS.filter((t) => t.elytra).map((t) => t.id);
+
+/** Effects a beacon gives, by pyramid levels: an Enderite pyramid doubles them. */
+export const BEACON_POWERS = [
+  { effect: 'speed', name: 'Speed', level: 1 }, { effect: 'haste', name: 'Haste', level: 1 },
+  { effect: 'resistance', name: 'Resistance', level: 2 }, { effect: 'jump_boost', name: 'Jump Boost', level: 2 },
+  { effect: 'strength', name: 'Strength', level: 3 },
+];
+export const ENDERITE_BLOCK = id('enderite_block');
+
+// ---------- the reckoning (plain values in and out) ----------
+
+/** A Mining Plus tier from an item id (a tool, armor piece or armored elytra), or null. */
+export function tierIdOf(typeId) {
+  if (!typeId?.startsWith(`${NS}:`)) return null; const n = typeId.slice(NS.length + 1);
+  return TIERS.find((t) => n.startsWith(`${t.id}_`) && (TOOLS.some((x) => n === `${t.id}_${x}`) || ARMOR.some((x) => n === `${t.id}_${x}`) || n === `${t.id}_armored_elytra`))?.id ?? null;
+}
+/** What's worn ({ helmet, chestplate, leggings, boots }: item ids, an armored elytra as 'elytra:<tier>') → [{ piece, tier, elytra }]. */
+export function suitOf(worn) {
+  const out = [];
+  for (const piece of ARMOR) {
+    const t = worn[piece]; if (!t) continue;
+    if (piece === 'chestplate' && t.startsWith('elytra:')) { out.push({ piece, tier: t.slice(7), elytra: true }); continue; }
+    if (t === gear(tierIdOf(t), piece)) out.push({ piece, tier: tierIdOf(t) });
+  }
+  return out;
+}
+/** The tier of a full set (all four pieces, an armored elytra for the chestplate), or null. */
+export const fullSet = (suit) => (suit.length === 4 && suit.every((s) => s.tier === suit[0].tier) ? suit[0].tier : null);
+/**
+ * The share of a blow that gets through, from what the pieces add beyond their armor points (each piece's share:
+ * its points of 20). An armored elytra also brings the chestplate's 8 points (4% each), as an elytra has none.
+ */
+export function damageFactor(suit) {
+  let reduce = 0; let plain = 0;
+  for (const s of suit) {
+    const t = tierOf(s.tier); if (!t) continue;
+    reduce += (DIAMOND.armor[s.piece][0] / 20) * (1 - t.guard);
+    if (s.elytra) plain += DIAMOND.armor.chestplate[0] * 0.04;
+  }
+  return (1 - plain) * (1 - reduce);
+}
+/** Fortune's extra drops (as vanilla ores: 0 to level more, weighted to none). */
+export function fortuneBonus(level, rand = Math.random) { if (!level) return 0; return Math.max(0, Math.floor(rand() * (level + 2)) - 1); }
+/** What mining an ore gives: [[item id, count]] (nothing when the pickaxe is too weak; the ore itself with Silk Touch). */
+export function oreDrops(blockId, toolId, { fortune = 0, silk = false } = {}, rand = Math.random) {
+  const o = oreOf(blockId); if (!o) return null;
+  if (pickRank(toolId) < PICK_RANK[o.pick]) return [];
+  if (silk) return [[blockId, 1]];
+  return [[o.drop, 1 + (o.noFortune ? 0 : fortuneBonus(fortune, rand))]];
+}
+/** The enchantments a piece of gear should have from its tier (`kind`: a tool name or 'armor'). → [[name, level]] */
+export function autoEnchants(tier, kind) { const e = POWERS[tier]?.enchant; return (e && (e[kind] ?? (ARMOR.includes(kind) ? e.armor : null))) ?? []; }
+/** A beacon's pyramid levels (0-4) counting only layers wholly of `block` under (x, y, z). */
+export function pyramidLevels(x, y, z, typeAt, block) {
+  let levels = 0;
+  for (let l = 1; l <= 4; l++) { for (let dx = -l; dx <= l; dx++) for (let dz = -l; dz <= l; dz++) if (typeAt(x + dx, y - l, z + dz) !== block) return levels; levels = l; }
+  return levels;
+}
+/** A beacon effect's amplifier on an all-Enderite pyramid: twice the level (Resistance II becomes IV). */
+export const doubled = (amplifier) => 2 * (amplifier + 1) - 1;
+/** Somewhere a few blocks off for an Enderite sword's blink: candidate spots around `at` (the script keeps the first that's clear). */
+export function blinkSpots(at, rand = Math.random, n = 8) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const a = rand() * Math.PI * 2; const d = 3 + rand() * 4; out.push({ x: Math.floor(at.x + Math.cos(a) * d) + 0.5, y: Math.floor(at.y), z: Math.floor(at.z + Math.sin(a) * d) + 0.5 }); }
+  return out;
+}

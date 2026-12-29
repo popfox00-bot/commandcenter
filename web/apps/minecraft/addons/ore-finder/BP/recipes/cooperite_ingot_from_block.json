@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "miningplus:cooperite_ingot_from_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "miningplus:cooperite_block",
+        "count": 1
+      }
+    ],
+    "unlock": [
+      {
+        "item": "miningplus:cooperite_block"
+      }
+    ],
+    "result": {
+      "item": "miningplus:cooperite_ingot",
+      "count": 9
+    }
+  }
+}

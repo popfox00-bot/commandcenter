@@ -1,0 +1,19 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "miningplus:cooperite_ore_0_feature"
+    },
+    "count": 4,
+    "replace_rules": [
+      {
+        "places_block": "miningplus:cooperite_ore",
+        "may_replace": [
+          "minecraft:netherrack",
+          "minecraft:basalt",
+          "minecraft:blackstone"
+        ]
+      }
+    ]
+  }
+}

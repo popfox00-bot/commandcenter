@@ -1,9 +1,7 @@
 pack.name=Superheroes
-tile.superhero:enderite_ore.name=Enderite Ore
 tile.superhero:vibranium_ore.name=Vibranium Ore
 tile.superhero:uru_ore.name=Uru Ore
 tile.superhero:adamantium_ore.name=Adamantium Ore
-tile.superhero:enderite_block.name=Block of Enderite
 tile.superhero:latverian_block.name=Block of Latverian Metal
 tile.superhero:vibranium_block.name=Block of Vibranium
 tile.superhero:adamantium_block.name=Block of Adamantium

@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "orefinder:diamond_finder"
+      "identifier": "miningplus:diamond_finder"
     },
     "tags": [
       "crafting_table"
@@ -26,7 +26,7 @@
       }
     ],
     "result": {
-      "item": "orefinder:diamond_finder"
+      "item": "miningplus:diamond_finder"
     }
   }
 }

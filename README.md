@@ -3210,9 +3210,26 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 **Ready to download** (`web/apps/minecraft/addons.js`): add-ons built from requests, each zipped in the app into one
 `.mcaddon` (a behavior pack and its resource pack: open it and Minecraft imports both).
 
-- **Ore Finder & Spawner Locator** (Bedrock 1.26.50+, world experiment **Beta APIs** on). Files in
-  `web/apps/minecraft/addons/ore-finder/` (`BP/`, `RP/`), built from `BP/scripts/data.js` by
-  `node scripts/build-ore-finder.mjs` (items, recipes, manifests, 16 × 16 icons, `files.json`).
+- **Mining Plus** (2.0.0; was the Ore Finder & Spawner Locator; Bedrock 1.26.50+, world experiment **Beta APIs** on, which
+  the Ore Finder's see-through outlines need, and then the whole pack's scripts). Files in
+  `web/apps/minecraft/addons/ore-finder/` (the folder keeps its name; every id is `miningplus:`), built from
+  `BP/scripts/data.js` and `BP/scripts/metals.js` by `node scripts/build-ore-finder.mjs` (with
+  `scripts/mining-plus-metals.mjs` for the metals: blocks, ore features, items, recipes, art, worn armor).
+  - **Metals** (`metals.js`; the script is `metals-main.js`): Enderite (moved from Superheroes in Superheroes 4.2.0: the
+    End's ore, nuggets; Diamond tier; boots give slow falling when falling fast; the sword blinks its target away 1 in 4;
+    an armored elytra; a beacon on an Enderite pyramid doubles its effect), Emerald (Diamond tier from emeralds; tools
+    enchant themselves with Fortune III, the sword Looting III; a full suit: Luck and Hero of the Village; emerald ore
+    also generates in every overworld biome), Platinum (Sperrylite + Cooperite ingots; Diamond tier, 30% more
+    durability, enchantability 22, always glinting; a full suit: Regeneration), Tungsten (2 Wolframite + 2 Scheelite
+    ingots; above Netherite; the pickaxe cuts obsidian fast; a full suit: Fire Resistance) and Titanium (2 Rutile + 2
+    Ilmenite ingots; the strongest; tools Efficiency V, the sword Sharpness V, armor Protection IV, put on by the script;
+    a full suit: Speed; an armored elytra). Wolframite, Scheelite and Sperrylite in overworld stone and deepslate
+    (each with a deepslate twin); Rutile and Ilmenite in the Nether as Ancient Debris (as rare, y 8-24 and 8-119,
+    netherrack/basalt/blackstone, diamond pickaxe, no Fortune); Cooperite in netherrack. The six make no gear of their
+    own; Sperrylite and Cooperite make decorative Tiles. Ores show the game's own stone under a flecks layer and drop by
+    script (pickaxe strength, Fortune, Silk Touch); `cc:mined` from Vanilla Plus's vein miner, hammers and charges
+    drops them too. Custom armor has no toughness, so each tier's `guard` cuts damage by its share (an armored elytra
+    also adds a chestplate's 8 points).
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching
     ore block within a 32-block sphere for 30 seconds, for that player only: a box round it (debug boxes are hidden
@@ -3399,20 +3416,16 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Enderite, Doom & Vibranium** (the base of Superheroes; Bedrock 1.26.50+, no experiments). Files in `web/apps/minecraft/addons/enderite/`,
   built from `BP/scripts/data.js` by `node scripts/build-enderite.mjs` (blocks, ore features, items, recipes, armor
   attachables and textures, icons, the HUD layer, `files.json`).
-  - **Ores:** Enderite ore in the End's stone (60 tries a chunk, twice coal's, veins of 9 like iron), one Enderite
-    Nugget each with any pickaxe, more with Fortune; 9 nuggets an ingot. Vibranium ore (glowing) only in place of amethyst blocks inside
-    geodes; Raw Vibranium only for an Enderite-or-better pickaxe (one, more with Fortune as diamonds), smelted only in
-    a blast furnace.
-  - **Gear:** all five tools and four armor pieces per tier. Each tier is computed from Netherite (Enderite ×1.15, Doom
-    ×1.25 on that, Vibranium ×1.5 on that) in durability, mining speed, attack damage and enchantability. Armor
+  - **Ores:** (Enderite and its ore moved to Mining Plus in 4.2.0.) Vibranium ore (glowing) only in place of amethyst
+    blocks inside geodes; Raw Vibranium only for a Netherite-or-better pickaxe (Doom, Vibranium, and Mining Plus's
+    Tungsten and Titanium; one, more with Fortune as diamonds), smelted only in a blast furnace.
+  - **Gear:** all five tools and four armor pieces per tier. Each tier is computed from Netherite (Doom ×1.4375,
+    Vibranium ×1.5 on that) in durability, mining speed, attack damage and enchantability. Armor
     resistance is done in script on top of Netherite-strength armor (vanilla armor tops out at 20 points), and the
     armor bar shows each tier's points in its color: a HUD layer (`RP/ui/hud_screen.json`) reads a hidden title the
     script sends.
-  - **Enderite:** boots give slow falling; Enderite Chestplate + Elytra (crafting table: add-ons can't add anvil
-    recipes) → **Enderite Armored Elytra**, a real elytra that also armors like the chestplate, its plating (the
-    chestplate's durability) mending the elytra. A beacon on a pyramid wholly of Enderite blocks doubles its chosen
-    effect (chosen in a menu, paid with an ingot or gem).
-  - **Latverian Metal** (Enderite + Netherite ingot + Netherite Upgrade template; crafting table, since the smithing
+  - **Enderite** (its boots, Armored Elytra and beacon) is Mining Plus's since 4.2.0.
+  - **Latverian Metal** (an ender pearl + Netherite ingot + Netherite Upgrade template; crafting table, since the smithing
     table only upgrades armor and tools) → **Doom** gear (tools with blaze rods): night-vision helmet, +50%-speed
     leggings, no-fall-damage boots; 3 × 3 pickaxe, tree-felling axe, a shovel that digs stone at a diamond pickaxe's
     speed, a sword that poisons (II on a critical hit) and burns; the **Doom Bow** (a real bow with Infinity and Flame,
@@ -3427,7 +3440,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     face on vanilla's armor coverage (open face; bevels, seams, rivets, trim). While this armor is worn the game's armor
     row is hidden and the HUD layer draws the whole row from the game's `armor_empty`/`armor_full` icons (tinted per
     tier, white for other armor), in Mojang's armor-row panels. Each pack's name carries its version, and its details
-    list what changed in each; the ores are two layers (`RP/models/blocks/enderite_ore.geo.json`): the game's own end
+    list what changed in each; the ores are two layers (`RP/models/blocks/ore.geo.json`): the game's own end
     stone or amethyst texture and the flecks just over it. No Mojang art is copied into the pack.
   - Ore features use Mojang's `replace_rules` layout, and blocks are written as Mojang's own (pickaxe blocks by the
     `minecraft:is_pickaxe_item_destructible` tag): nothing that needs an experiment, or the game drops the file.

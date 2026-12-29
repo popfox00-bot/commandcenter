@@ -1,6 +1,6 @@
-// Ore Finder & Spawner Locator: what there is (no Minecraft imports, so the pack's builder and tests read it too).
+// Mining Plus (the Ore Finder & Spawner Locator, and the metals in metals.js): what there is (no Minecraft imports, so the pack's builder and tests read it too).
 
-export const NS = 'orefinder';
+export const NS = 'miningplus';
 /** How far a finder looks (a sphere: this many blocks every way), how long its highlights last, how often it can. */
 export const RADIUS = 32;
 export const HIGHLIGHT_SECONDS = 30;
@@ -23,6 +23,14 @@ export const FINDERS = [
   { id: 'diamond_finder', name: 'Diamond Ore Finder', drop: 'minecraft:diamond', blocks: ['minecraft:diamond_ore', 'minecraft:deepslate_diamond_ore'], color: [0.3, 0.95, 0.95], gem: '#4ee6e6' },
   { id: 'emerald_finder', name: 'Emerald Ore Finder', drop: 'minecraft:emerald', blocks: ['minecraft:emerald_ore', 'minecraft:deepslate_emerald_ore'], color: [0.2, 0.95, 0.45], gem: '#2ee06a' },
   { id: 'quartz_finder', name: 'Nether Quartz Ore Finder', drop: 'minecraft:quartz', blocks: ['minecraft:quartz_ore'], color: [1, 0.97, 0.92], gem: '#f2eee6' },
+  // (Mining Plus's own ores.)
+  { id: 'enderite_finder', name: 'Enderite Ore Finder', drop: 'miningplus:enderite_nugget', blocks: ['miningplus:enderite_ore'], color: [0.65, 0.4, 0.9], gem: '#9b59d0' },
+  { id: 'wolframite_finder', name: 'Wolframite Ore Finder', drop: 'miningplus:raw_wolframite', blocks: ['miningplus:wolframite_ore', 'miningplus:deepslate_wolframite_ore'], color: [0.55, 0.4, 0.3], gem: '#5a4030' },
+  { id: 'scheelite_finder', name: 'Scheelite Ore Finder', drop: 'miningplus:raw_scheelite', blocks: ['miningplus:scheelite_ore', 'miningplus:deepslate_scheelite_ore'], color: [1, 0.85, 0.45], gem: '#e8c46a' },
+  { id: 'sperrylite_finder', name: 'Sperrylite Ore Finder', drop: 'miningplus:raw_sperrylite', blocks: ['miningplus:sperrylite_ore', 'miningplus:deepslate_sperrylite_ore'], color: [0.92, 0.9, 0.82], gem: '#d8d4c4' },
+  { id: 'rutile_finder', name: 'Rutile Ore Finder', drop: 'miningplus:raw_rutile', blocks: ['miningplus:rutile_ore'], color: [0.85, 0.3, 0.15], gem: '#a3401f' },
+  { id: 'ilmenite_finder', name: 'Ilmenite Ore Finder', drop: 'miningplus:raw_ilmenite', blocks: ['miningplus:ilmenite_ore'], color: [0.55, 0.45, 0.8], gem: '#3a3848' },
+  { id: 'cooperite_finder', name: 'Cooperite Ore Finder', drop: 'miningplus:raw_cooperite', blocks: ['miningplus:cooperite_ore'], color: [0.5, 0.8, 0.8], gem: '#6f9a9c' },
   { id: 'debris_finder', name: 'Ancient Debris Finder', drop: 'minecraft:ancient_debris', blocks: ['minecraft:ancient_debris'], color: [0.75, 0.45, 0.3], gem: '#8a4b33' },
 ];
 

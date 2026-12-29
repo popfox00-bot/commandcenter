@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "orefinder:diamond_finder",
+      "identifier": "miningplus:diamond_finder",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "orefinder_diamond_finder",
+      "minecraft:icon": "miningplus_diamond_finder",
       "minecraft:display_name": {
         "value": "Diamond Ore Finder"
       },

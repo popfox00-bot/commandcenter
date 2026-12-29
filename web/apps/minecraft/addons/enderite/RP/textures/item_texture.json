@@ -2,21 +2,6 @@
   "resource_pack_name": "superhero",
   "texture_name": "atlas.items",
   "texture_data": {
-    "superhero_enderite_sword": {
-      "textures": "textures/items/enderite_sword"
-    },
-    "superhero_enderite_pickaxe": {
-      "textures": "textures/items/enderite_pickaxe"
-    },
-    "superhero_enderite_axe": {
-      "textures": "textures/items/enderite_axe"
-    },
-    "superhero_enderite_shovel": {
-      "textures": "textures/items/enderite_shovel"
-    },
-    "superhero_enderite_hoe": {
-      "textures": "textures/items/enderite_hoe"
-    },
     "superhero_doom_sword": {
       "textures": "textures/items/doom_sword"
     },
@@ -46,18 +31,6 @@
     },
     "superhero_vibranium_hoe": {
       "textures": "textures/items/vibranium_hoe"
-    },
-    "superhero_enderite_helmet": {
-      "textures": "textures/items/enderite_helmet"
-    },
-    "superhero_enderite_chestplate": {
-      "textures": "textures/items/enderite_chestplate"
-    },
-    "superhero_enderite_leggings": {
-      "textures": "textures/items/enderite_leggings"
-    },
-    "superhero_enderite_boots": {
-      "textures": "textures/items/enderite_boots"
     },
     "superhero_doom_helmet": {
       "textures": "textures/items/doom_helmet"
@@ -308,26 +281,17 @@
     "superhero_cloak_of_levitation": {
       "textures": "textures/items/cloak_of_levitation"
     },
-    "superhero_enderite_ingot": {
-      "textures": "textures/items/enderite_ingot"
-    },
     "superhero_latverian_ingot": {
       "textures": "textures/items/latverian_ingot"
     },
     "superhero_vibranium_ingot": {
       "textures": "textures/items/vibranium_ingot"
     },
-    "superhero_enderite_nugget": {
-      "textures": "textures/items/enderite_nugget"
-    },
     "superhero_raw_vibranium": {
       "textures": "textures/items/raw_vibranium"
     },
     "superhero_doom_cape": {
       "textures": "textures/items/doom_cape"
-    },
-    "superhero_enderite_armored_elytra": {
-      "textures": "textures/items/enderite_armored_elytra"
     },
     "superhero_doom_bow": {
       "textures": "textures/items/doom_bow"

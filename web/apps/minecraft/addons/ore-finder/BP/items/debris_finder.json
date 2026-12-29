@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "orefinder:debris_finder",
+      "identifier": "miningplus:debris_finder",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "orefinder_debris_finder",
+      "minecraft:icon": "miningplus_debris_finder",
       "minecraft:display_name": {
         "value": "Ancient Debris Finder"
       },

@@ -124,5 +124,5 @@ test('Adamantium ore: raw adamantium for a diamond or better pickaxe, nothing fo
   const mine = (tool) => { dim.items.length = 0; dim.setBlock(2, 0, 0, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 2, y: 0, z: 0 }), brokenBlockPermutation: { type: { id: ORES.adamantium.block } }, itemStackBeforeBreak: tool && new ItemStack(tool) }); return dim.items.map((i) => i.item.typeId); };
   assert.deepEqual(mine('minecraft:iron_pickaxe'), []);
   assert.deepEqual(mine('minecraft:diamond_pickaxe'), [id('raw_adamantium')]);
-  assert.deepEqual(mine(gear('enderite', 'pickaxe')), [id('raw_adamantium')]);
+  assert.deepEqual(mine(gear('doom', 'pickaxe')), [id('raw_adamantium')]);
 });

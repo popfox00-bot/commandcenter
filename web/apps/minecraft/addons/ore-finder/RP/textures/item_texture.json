@@ -1,63 +1,285 @@
 {
-  "resource_pack_name": "orefinder",
+  "resource_pack_name": "miningplus",
   "texture_name": "atlas.items",
   "texture_data": {
-    "orefinder_coal_finder": {
+    "miningplus_coal_finder": {
       "textures": "textures/items/coal_finder"
     },
-    "orefinder_iron_finder": {
+    "miningplus_iron_finder": {
       "textures": "textures/items/iron_finder"
     },
-    "orefinder_copper_finder": {
+    "miningplus_copper_finder": {
       "textures": "textures/items/copper_finder"
     },
-    "orefinder_gold_finder": {
+    "miningplus_gold_finder": {
       "textures": "textures/items/gold_finder"
     },
-    "orefinder_nether_gold_finder": {
+    "miningplus_nether_gold_finder": {
       "textures": "textures/items/nether_gold_finder"
     },
-    "orefinder_redstone_finder": {
+    "miningplus_redstone_finder": {
       "textures": "textures/items/redstone_finder"
     },
-    "orefinder_lapis_finder": {
+    "miningplus_lapis_finder": {
       "textures": "textures/items/lapis_finder"
     },
-    "orefinder_diamond_finder": {
+    "miningplus_diamond_finder": {
       "textures": "textures/items/diamond_finder"
     },
-    "orefinder_emerald_finder": {
+    "miningplus_emerald_finder": {
       "textures": "textures/items/emerald_finder"
     },
-    "orefinder_quartz_finder": {
+    "miningplus_quartz_finder": {
       "textures": "textures/items/quartz_finder"
     },
-    "orefinder_debris_finder": {
+    "miningplus_enderite_finder": {
+      "textures": "textures/items/enderite_finder"
+    },
+    "miningplus_wolframite_finder": {
+      "textures": "textures/items/wolframite_finder"
+    },
+    "miningplus_scheelite_finder": {
+      "textures": "textures/items/scheelite_finder"
+    },
+    "miningplus_sperrylite_finder": {
+      "textures": "textures/items/sperrylite_finder"
+    },
+    "miningplus_rutile_finder": {
+      "textures": "textures/items/rutile_finder"
+    },
+    "miningplus_ilmenite_finder": {
+      "textures": "textures/items/ilmenite_finder"
+    },
+    "miningplus_cooperite_finder": {
+      "textures": "textures/items/cooperite_finder"
+    },
+    "miningplus_debris_finder": {
       "textures": "textures/items/debris_finder"
     },
-    "orefinder_spawner_locator": {
+    "miningplus_spawner_locator": {
       "textures": "textures/items/spawner_locator"
     },
-    "orefinder_zombie_spawner_locator": {
+    "miningplus_zombie_spawner_locator": {
       "textures": "textures/items/zombie_spawner_locator"
     },
-    "orefinder_skeleton_spawner_locator": {
+    "miningplus_skeleton_spawner_locator": {
       "textures": "textures/items/skeleton_spawner_locator"
     },
-    "orefinder_spider_spawner_locator": {
+    "miningplus_spider_spawner_locator": {
       "textures": "textures/items/spider_spawner_locator"
     },
-    "orefinder_cave_spider_spawner_locator": {
+    "miningplus_cave_spider_spawner_locator": {
       "textures": "textures/items/cave_spider_spawner_locator"
     },
-    "orefinder_blaze_spawner_locator": {
+    "miningplus_blaze_spawner_locator": {
       "textures": "textures/items/blaze_spawner_locator"
     },
-    "orefinder_magma_cube_spawner_locator": {
+    "miningplus_magma_cube_spawner_locator": {
       "textures": "textures/items/magma_cube_spawner_locator"
     },
-    "orefinder_search_beacon": {
+    "miningplus_search_beacon": {
       "textures": "textures/items/search_beacon"
+    },
+    "miningplus_enderite_nugget": {
+      "textures": "textures/items/enderite_nugget"
+    },
+    "miningplus_raw_wolframite": {
+      "textures": "textures/items/raw_wolframite"
+    },
+    "miningplus_wolframite_ingot": {
+      "textures": "textures/items/wolframite_ingot"
+    },
+    "miningplus_raw_scheelite": {
+      "textures": "textures/items/raw_scheelite"
+    },
+    "miningplus_scheelite_ingot": {
+      "textures": "textures/items/scheelite_ingot"
+    },
+    "miningplus_raw_rutile": {
+      "textures": "textures/items/raw_rutile"
+    },
+    "miningplus_rutile_ingot": {
+      "textures": "textures/items/rutile_ingot"
+    },
+    "miningplus_raw_ilmenite": {
+      "textures": "textures/items/raw_ilmenite"
+    },
+    "miningplus_ilmenite_ingot": {
+      "textures": "textures/items/ilmenite_ingot"
+    },
+    "miningplus_raw_sperrylite": {
+      "textures": "textures/items/raw_sperrylite"
+    },
+    "miningplus_sperrylite_ingot": {
+      "textures": "textures/items/sperrylite_ingot"
+    },
+    "miningplus_raw_cooperite": {
+      "textures": "textures/items/raw_cooperite"
+    },
+    "miningplus_cooperite_ingot": {
+      "textures": "textures/items/cooperite_ingot"
+    },
+    "miningplus_tungsten_ingot": {
+      "textures": "textures/items/tungsten_ingot"
+    },
+    "miningplus_titanium_ingot": {
+      "textures": "textures/items/titanium_ingot"
+    },
+    "miningplus_platinum_ingot": {
+      "textures": "textures/items/platinum_ingot"
+    },
+    "miningplus_enderite_ingot": {
+      "textures": "textures/items/enderite_ingot"
+    },
+    "miningplus_platinum_nugget": {
+      "textures": "textures/items/platinum_nugget"
+    },
+    "miningplus_tungsten_nugget": {
+      "textures": "textures/items/tungsten_nugget"
+    },
+    "miningplus_titanium_nugget": {
+      "textures": "textures/items/titanium_nugget"
+    },
+    "miningplus_enderite_sword": {
+      "textures": "textures/items/enderite_sword"
+    },
+    "miningplus_enderite_pickaxe": {
+      "textures": "textures/items/enderite_pickaxe"
+    },
+    "miningplus_enderite_axe": {
+      "textures": "textures/items/enderite_axe"
+    },
+    "miningplus_enderite_shovel": {
+      "textures": "textures/items/enderite_shovel"
+    },
+    "miningplus_enderite_hoe": {
+      "textures": "textures/items/enderite_hoe"
+    },
+    "miningplus_enderite_helmet": {
+      "textures": "textures/items/enderite_helmet"
+    },
+    "miningplus_enderite_chestplate": {
+      "textures": "textures/items/enderite_chestplate"
+    },
+    "miningplus_enderite_leggings": {
+      "textures": "textures/items/enderite_leggings"
+    },
+    "miningplus_enderite_boots": {
+      "textures": "textures/items/enderite_boots"
+    },
+    "miningplus_enderite_armored_elytra": {
+      "textures": "textures/items/enderite_armored_elytra"
+    },
+    "miningplus_emerald_sword": {
+      "textures": "textures/items/emerald_sword"
+    },
+    "miningplus_emerald_pickaxe": {
+      "textures": "textures/items/emerald_pickaxe"
+    },
+    "miningplus_emerald_axe": {
+      "textures": "textures/items/emerald_axe"
+    },
+    "miningplus_emerald_shovel": {
+      "textures": "textures/items/emerald_shovel"
+    },
+    "miningplus_emerald_hoe": {
+      "textures": "textures/items/emerald_hoe"
+    },
+    "miningplus_emerald_helmet": {
+      "textures": "textures/items/emerald_helmet"
+    },
+    "miningplus_emerald_chestplate": {
+      "textures": "textures/items/emerald_chestplate"
+    },
+    "miningplus_emerald_leggings": {
+      "textures": "textures/items/emerald_leggings"
+    },
+    "miningplus_emerald_boots": {
+      "textures": "textures/items/emerald_boots"
+    },
+    "miningplus_platinum_sword": {
+      "textures": "textures/items/platinum_sword"
+    },
+    "miningplus_platinum_pickaxe": {
+      "textures": "textures/items/platinum_pickaxe"
+    },
+    "miningplus_platinum_axe": {
+      "textures": "textures/items/platinum_axe"
+    },
+    "miningplus_platinum_shovel": {
+      "textures": "textures/items/platinum_shovel"
+    },
+    "miningplus_platinum_hoe": {
+      "textures": "textures/items/platinum_hoe"
+    },
+    "miningplus_platinum_helmet": {
+      "textures": "textures/items/platinum_helmet"
+    },
+    "miningplus_platinum_chestplate": {
+      "textures": "textures/items/platinum_chestplate"
+    },
+    "miningplus_platinum_leggings": {
+      "textures": "textures/items/platinum_leggings"
+    },
+    "miningplus_platinum_boots": {
+      "textures": "textures/items/platinum_boots"
+    },
+    "miningplus_tungsten_sword": {
+      "textures": "textures/items/tungsten_sword"
+    },
+    "miningplus_tungsten_pickaxe": {
+      "textures": "textures/items/tungsten_pickaxe"
+    },
+    "miningplus_tungsten_axe": {
+      "textures": "textures/items/tungsten_axe"
+    },
+    "miningplus_tungsten_shovel": {
+      "textures": "textures/items/tungsten_shovel"
+    },
+    "miningplus_tungsten_hoe": {
+      "textures": "textures/items/tungsten_hoe"
+    },
+    "miningplus_tungsten_helmet": {
+      "textures": "textures/items/tungsten_helmet"
+    },
+    "miningplus_tungsten_chestplate": {
+      "textures": "textures/items/tungsten_chestplate"
+    },
+    "miningplus_tungsten_leggings": {
+      "textures": "textures/items/tungsten_leggings"
+    },
+    "miningplus_tungsten_boots": {
+      "textures": "textures/items/tungsten_boots"
+    },
+    "miningplus_titanium_sword": {
+      "textures": "textures/items/titanium_sword"
+    },
+    "miningplus_titanium_pickaxe": {
+      "textures": "textures/items/titanium_pickaxe"
+    },
+    "miningplus_titanium_axe": {
+      "textures": "textures/items/titanium_axe"
+    },
+    "miningplus_titanium_shovel": {
+      "textures": "textures/items/titanium_shovel"
+    },
+    "miningplus_titanium_hoe": {
+      "textures": "textures/items/titanium_hoe"
+    },
+    "miningplus_titanium_helmet": {
+      "textures": "textures/items/titanium_helmet"
+    },
+    "miningplus_titanium_chestplate": {
+      "textures": "textures/items/titanium_chestplate"
+    },
+    "miningplus_titanium_leggings": {
+      "textures": "textures/items/titanium_leggings"
+    },
+    "miningplus_titanium_boots": {
+      "textures": "textures/items/titanium_boots"
+    },
+    "miningplus_titanium_armored_elytra": {
+      "textures": "textures/items/titanium_armored_elytra"
     }
   }
 }

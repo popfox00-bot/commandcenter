@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:enderite_sword"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I",
+      "I",
+      "R"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:enderite_ingot"
+      },
+      "R": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:enderite_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:enderite_sword",
+      "count": 1
+    }
+  }
+}

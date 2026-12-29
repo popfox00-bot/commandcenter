@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.8\.1$/); assert.match(bp.header.description, /Changes: 1\.8\.1: .*1\.8\.0: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.8\.2$/); assert.match(bp.header.description, /Changes: 1\.8\.2: .*1\.8\.1: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -65,7 +65,7 @@ const fakeUrl = pathToFileURL(resolve(import.meta.dirname, 'helpers/fake-minecra
 register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { if (s.startsWith('@minecraft/')) return { url: ${JSON.stringify(fakeUrl)}, shortCircuit: true }; return n(s, c); }`)}`);
 const mc = await import(fakeUrl);
 await import(pathToFileURL(join(ROOT, 'BP/scripts/main.js')).href);
-const { world, system, Dimension, Player, ItemStack, Thing, forms } = mc;
+const { world, system, Dimension, Player, ItemStack, Thing, forms, EnchantmentType } = mc;
 let n = 0;
 const fresh = (fill = 'minecraft:air') => { world.players.length = 0; world.props.clear(); return new Dimension(`vp-${n++}`, fill); };
 const brk = (p, dim, at, type, tool, states) => { dim.setBlock(at.x, at.y, at.z, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock(at), brokenBlockPermutation: { type: { id: type }, getState: (s) => states?.[s] }, itemStackBeforeBreak: tool }); };
@@ -83,6 +83,16 @@ test('vein miner: sneaking with a pickaxe on an ore takes the vein (each block a
   const d4 = fresh(); const s = new Player(d4, { x: 5, y: 0, z: 0 }); for (let y = 1; y < 6; y++) d4.setBlock(0, y, 0, 'minecraft:oak_log');
   s.isSneaking = true; s.hand = new ItemStack('minecraft:iron_axe'); brk(s, d4, { x: 0, y: 0, z: 0 }, 'minecraft:oak_log', s.hand);
   assert.equal(destroyed(d4), 5);
+});
+
+test('vein miner on another pack\'s ore (Mining Plus\'s, which drops by script): each block broken is told to that pack (cc:mined), with the tool and its Fortune', () => {
+  const d = fresh('minecraft:stone'); const q = new Player(d, { x: 0, y: 0, z: 0 });
+  for (const x of [1, 2]) d.setBlock(x, 0, 0, 'miningplus:wolframite_ore');
+  const pk = new ItemStack('minecraft:diamond_pickaxe'); pk.ench.push({ type: new EnchantmentType('fortune'), level: 2 }); q.hand = pk; q.isSneaking = true;
+  const told = []; const on = (ev) => { if (ev.id === 'cc:mined') told.push(JSON.parse(ev.message)); }; system.afterEvents.scriptEventReceive.subscribe(on);
+  brk(q, d, { x: 0, y: 0, z: 0 }, 'miningplus:wolframite_ore', pk); system.tick(2);
+  assert.deepEqual(told.map((m) => [m.x, m.type, m.tool, m.fortune, m.silk]).sort(), [[1, 'miningplus:wolframite_ore', 'minecraft:diamond_pickaxe', 2, false], [2, 'miningplus:wolframite_ore', 'minecraft:diamond_pickaxe', 2, false]]);
+  assert.equal(destroyed(d), 2, 'and broken as before');
 });
 
 test('hammers and excavators: the 3 × 3 across the face (not bedrock, not what the tool doesn\'t dig); sneaking, one block', () => {

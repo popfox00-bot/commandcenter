@@ -1,0 +1,51 @@
+{
+  "format_version": "1.21.60",
+  "miningplus:enderite_ore": {
+    "sound": "stone"
+  },
+  "miningplus:wolframite_ore": {
+    "sound": "stone"
+  },
+  "miningplus:deepslate_wolframite_ore": {
+    "sound": "deepslate"
+  },
+  "miningplus:scheelite_ore": {
+    "sound": "stone"
+  },
+  "miningplus:deepslate_scheelite_ore": {
+    "sound": "deepslate"
+  },
+  "miningplus:sperrylite_ore": {
+    "sound": "stone"
+  },
+  "miningplus:deepslate_sperrylite_ore": {
+    "sound": "deepslate"
+  },
+  "miningplus:rutile_ore": {
+    "sound": "netherrack"
+  },
+  "miningplus:ilmenite_ore": {
+    "sound": "netherrack"
+  },
+  "miningplus:cooperite_ore": {
+    "sound": "netherrack"
+  },
+  "miningplus:enderite_block": {
+    "sound": "metal"
+  },
+  "miningplus:platinum_block": {
+    "sound": "metal"
+  },
+  "miningplus:tungsten_block": {
+    "sound": "metal"
+  },
+  "miningplus:titanium_block": {
+    "sound": "metal"
+  },
+  "miningplus:sperrylite_block": {
+    "sound": "stone"
+  },
+  "miningplus:cooperite_block": {
+    "sound": "stone"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "miningplus:rutile_ore_1_feature"
+    },
+    "count": 2,
+    "replace_rules": [
+      {
+        "places_block": "miningplus:rutile_ore",
+        "may_replace": [
+          "minecraft:netherrack",
+          "minecraft:basalt",
+          "minecraft:blackstone"
+        ]
+      }
+    ]
+  }
+}

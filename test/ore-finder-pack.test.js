@@ -1,4 +1,4 @@
-// The Ore Finder & Spawner Locator add-on (web/apps/minecraft/addons/ore-finder): its files are a valid pack (manifests,
+// Mining Plus's Ore Finder & Spawner Locator (web/apps/minecraft/addons/ore-finder; its metals: test/mining-plus.test.js): its files are a valid pack (manifests,
 // items, recipes, icons, what the app zips), its reckoning is right, and its script, run against a stand-in for
 // Minecraft's script API (test/helpers/fake-minecraft.js), outlines ores, spends uses, sets locators and points to the
 // nearest spawner.
@@ -25,6 +25,7 @@ test('manifests: a behavior pack with data and a script, and its resource pack, 
   assert.deepEqual(bp.modules.map((m) => m.type).sort(), ['data', 'script']);
   assert.equal(bp.modules.find((m) => m.type === 'script').entry, 'scripts/main.js');
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid) && rp.dependencies.some((d) => d.uuid === bp.header.uuid));
+  assert.match(bp.header.name, /^Mining Plus v2\.0\.0$/); assert.match(bp.header.description, /Changes: 2\.0\.0: Mining Plus.*1\.2\.0: /); assert.match(bp.header.description, /Beta APIs/);
   // Every module the script imports is declared (else Minecraft won't run it), and no more.
   const imports = new Set([...readFileSync(join(ROOT, 'BP/scripts/main.js'), 'utf8').matchAll(/from '(@minecraft\/[a-z-]+)'/g)].map((m) => m[1]));
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());
@@ -33,7 +34,7 @@ test('manifests: a behavior pack with data and a script, and its resource pack, 
 test('items: an Ore Finder for each ore, the Search Beacon, the unassigned locator and one locator per spawner mob, each with its icon', () => {
   const tex = read('RP/textures/item_texture.json').texture_data;
   const ids = [...FINDERS.map((f) => f.id), 'search_beacon', 'spawner_locator', ...SPAWNER_MOBS.map((m) => `${m.mob}_spawner_locator`)];
-  assert.deepEqual(info.items.sort(), ids.map((i) => `${NS}:${i}`).sort());
+  for (const i of ids) assert.ok(info.items.includes(`${NS}:${i}`), i); // (and the metals' items: test/mining-plus.test.js)
   for (const id of ids) {
     const it = read(`BP/items/${id}.json`)['minecraft:item'];
     assert.equal(it.description.identifier, `${NS}:${id}`);

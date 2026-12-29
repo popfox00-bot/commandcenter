@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "miningplus:enderite_ingot_from_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "miningplus:enderite_block",
+        "count": 1
+      }
+    ],
+    "unlock": [
+      {
+        "item": "miningplus:enderite_block"
+      }
+    ],
+    "result": {
+      "item": "miningplus:enderite_ingot",
+      "count": 9
+    }
+  }
+}

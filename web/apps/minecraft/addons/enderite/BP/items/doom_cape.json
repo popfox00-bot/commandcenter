@@ -18,11 +18,11 @@
         "protection": 8
       },
       "minecraft:durability": {
-        "max_durability": 1283
+        "max_durability": 1709
       },
       "minecraft:enchantable": {
         "slot": "armor_torso",
-        "value": 22
+        "value": 32
       },
       "minecraft:rarity": "epic",
       "minecraft:tags": {
@@ -34,9 +34,9 @@
         "repair_items": [
           {
             "items": [
-              "superhero:latverian_ingot"
+              "superhero:vibranium_ingot"
             ],
-            "repair_amount": 213
+            "repair_amount": 319
           }
         ]
       }

@@ -1,4 +1,4 @@
-// Ore Finder & Spawner Locator (Minecraft Bedrock, Script API).
+// Mining Plus: the Ore Finder & Spawner Locator (Minecraft Bedrock, Script API); the metals are in metals-main.js.
 //
 // Ore Finders: used (Button 1, the attack/swing button, or the use button), every matching ore block within a
 // 32-block sphere is outlined, each block's own cube, for 30 seconds, seen through walls (debug shapes, drawn for that
@@ -17,6 +17,7 @@ import { ActionFormData } from '@minecraft/server-ui';
 import { NS, RADIUS, HIGHLIGHT_SECONDS, USES, MAX_BOXES, FINDERS, SPAWNER_MOBS, SPAWNER, TRIAL_SPAWNER, LOCATOR, locatorId, PLACE_BLOCKS } from './data.js';
 import { inSphere, searchCube, placeOf, mobOf, inSpawnArea, nearestSpawner, remember, arrowFor, heightWords, toward } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
+import './metals-main.js'; // (the metals: ores, gear, powers, the Enderite beacon)
 
 const FINDER_BY_ID = new Map(FINDERS.map((f) => [`${NS}:${f.id}`, f]));
 const MOB_BY_LOCATOR = new Map(SPAWNER_MOBS.map((m) => [locatorId(m.mob), m]));

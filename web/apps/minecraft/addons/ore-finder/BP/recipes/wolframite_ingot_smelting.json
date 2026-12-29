@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "miningplus:wolframite_ingot_smelting"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "miningplus:raw_wolframite",
+    "output": "miningplus:wolframite_ingot"
+  }
+}

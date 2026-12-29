@@ -9,7 +9,7 @@
     ],
     "ingredients": [
       {
-        "item": "superhero:enderite_ingot"
+        "item": "minecraft:ender_pearl"
       },
       {
         "item": "minecraft:netherite_ingot"
@@ -20,7 +20,7 @@
     ],
     "unlock": [
       {
-        "item": "superhero:enderite_ingot"
+        "item": "minecraft:ender_pearl"
       }
     ],
     "result": {

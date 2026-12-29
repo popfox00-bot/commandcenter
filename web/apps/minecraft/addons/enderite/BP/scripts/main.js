@@ -1,16 +1,16 @@
-// Superheroes, built on Enderite, Doom & Vibranium (Minecraft Bedrock, Script API): what the items' own components
+// Superheroes, built on Doom & Vibranium (Minecraft Bedrock, Script API): what the items' own components
 // can't do. A full suit makes a hero: Doctor Doom (Doom: resistance, Doom Bolts), Black Panther (Vibranium: invincible,
 // speed, strength, kinetic energy released on a strike), Wolverine (Adamantium: healing factor, claws), Iron Man
 // (Hyperforged Steel: flight, repulsor blasts), Captain America (a red, white and blue leather suit with his shield:
 // strength, resistance, a thrown shield that ricochets). Single pieces have their own effects too.
 //
-// Ores drop by hand here (a nugget for Enderite ore; raw vibranium only for an Enderite-or-better pickaxe, with
-// Fortune). Armor resists more than Netherite (each tier's buff, on top of Netherite-strength armor), and the armor
-// bar shows it in color. Enderite boots: slow falling. The Enderite Armored Elytra (a real elytra: it glides) carries
-// a chestplate's protection and its durability. Doom: the helmet gives night vision, the leggings +50% speed, the
+// Ores drop by hand here (raw vibranium only for a Netherite-or-better pickaxe, with Fortune). Armor resists more than
+// Netherite (each tier's buff, on top of Netherite-strength armor), and the armor bar shows it in color. (Enderite,
+// its boots, armored elytra and beacon moved to the Mining Plus pack in 4.2.0.)
+// Doom: the helmet gives night vision, the leggings +50% speed, the
 // boots no fall damage, Doom's Cape flight; the pickaxe mines 3 × 3, the axe fells the whole tree, the sword poisons
 // and burns, the bow's arrows poison. Vibranium: a full suit is invincible and flies; held or worn it lights the way.
-// An Enderite block pyramid under a beacon doubles its effects; a 3 × 3 of Vibranium blocks gives every top effect.
+// A 3 × 3 of Vibranium blocks under a beacon gives every top effect.
 import { UI, iconOf, effectIcon } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
@@ -20,13 +20,12 @@ import './lairs.js'; // (3.0.0: the lairs, bosses, goons, the Infinity Gauntlet 
 import './vehicles.js'; // (3.4.0: the Hellcycle and the Quinjet)
 import { bifrostMenu } from './asgard.js'; // (3.5.0: the Bifrost and Asgard)
 import './powers.js'; // (3.6.0: every hero's Use / Attack / Sneak controls)
-import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, ENDERITE_BLOCK, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, ARMORED_ELYTRA, DOOM_BOW, DOOM_CAPE, BEACON_POWERS, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
-import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, pyramidLevels, threeByThree, doubled, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
+import { NS, TIERS, ARMOR, SLOT_OF, gear, ORES, VIBRANIUM_PICKS, ADAMANTIUM_PICKS, CAP_SHIELD, HEROES, MJOLNIR, GAMMA_TROUSERS, CLOAK, SLING_RING, EYE_OF_AGAMOTTO, VIBRANIUM_BLOCK, VIBRANIUM_BEACON, DOOM_BOW, DOOM_CAPE, UNBREAKABLE, LEAF_HINTS, statsOf } from './data.js';
+import { suitOf, damageFactor, fullVibranium, heroOf, alongRay, nextSize, rewindTo, armorBar, square, isLog, treeFrom, fortuneBonus, threeByThree, flightVelocity, easeVelocity, tierIdOf } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
 
 const K = (s) => `${NS}:${s}`;
-const ARMORED = K('armored'); const PLATING = K('plating'); const IS_DOOM_BOW = K('doom_bow');
-const CHEST_PLATING = statsOf(TIERS[0]).armor.chestplate.durability;
+const IS_DOOM_BOW = K('doom_bow');
 const ARMOR_CAUSES = new Set(['entityAttack', 'projectile', 'entityExplosion', 'blockExplosion', 'contact', 'fireworks', 'thorns', 'maceSmash', 'fallingBlock', 'anvil', 'lightning', 'ramAttack', 'sonicBoom']);
 /** Vanilla armor's points, for the armor bar's other pieces (by material, any slot's order: helmet, chest, legs, boots). */
 const VANILLA_POINTS = { leather: [1, 3, 2, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], golden: [2, 5, 3, 1], copper: [2, 4, 3, 1], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
@@ -47,7 +46,7 @@ function wornOf(p) {
   for (const piece of ARMOR) {
     const it = get(p, EquipmentSlot[SLOT_OF[piece]]);
     if (!it) continue;
-    worn[piece] = piece === 'chestplate' && it.typeId === 'minecraft:elytra' && it.getDynamicProperty(ARMORED) ? 'armored_elytra' : it.typeId;
+    worn[piece] = it.typeId;
   }
   return worn;
 }
@@ -69,7 +68,6 @@ function refresh(p) {
 
 function oreDrops(type, tool) {
   const silk = level(tool, 'silk_touch') > 0;
-  if (type === ORES.enderite.block) return tool?.typeId?.includes('pickaxe') ? (silk ? [[ORES.enderite.block, 1]] : [[ORES.enderite.drop, 1 + fortuneBonus(level(tool, 'fortune'))]]) : [];
   if (type === ORES.vibranium.block) return VIBRANIUM_PICKS.includes(tool?.typeId) ? (silk ? [[ORES.vibranium.block, 1]] : [[ORES.vibranium.drop, 1 + fortuneBonus(level(tool, 'fortune'))]]) : [];
   if (type === ORES.adamantium.block) return ADAMANTIUM_PICKS.includes(tool?.typeId) ? (silk ? [[ORES.adamantium.block, 1]] : [[ORES.adamantium.drop, 1]]) : [];
   return null;
@@ -101,7 +99,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPer
     let n = 0;
     for (const q of square(at, p.getViewDirection())) {
       const b = dim.getBlock(q);
-      if (!b || UNBREAKABLE.includes(b.typeId) || b.isLiquid || !(b.hasTag('minecraft:is_pickaxe_item_destructible') || b.typeId === ORES.enderite.block || b.typeId === ORES.vibranium.block)) continue;
+      if (!b || UNBREAKABLE.includes(b.typeId) || b.isLiquid || !(b.hasTag('minecraft:is_pickaxe_item_destructible') || b.typeId === ORES.vibranium.block)) continue;
       if (breakBlock(dim, q, tool)) n++;
     }
     wear(p, n);
@@ -142,37 +140,20 @@ function facing(p, who) {
   const v = p.getViewDirection(); const d = { x: who.location.x - p.location.x, z: who.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
   return (v.x * d.x + v.z * d.z) / (Math.hypot(v.x, v.z) || 1) / l > 0.2;
 }
-// (A hit wears the armored elytra's plating, as it would a chestplate.)
-world.afterEvents.entityHurt.subscribe(({ hurtEntity: p, damageSource }) => {
-  if (p.typeId !== 'minecraft:player' || !ARMOR_CAUSES.has(damageSource.cause)) return;
-  const it = get(p, EquipmentSlot.Chest);
-  if (it?.typeId === 'minecraft:elytra' && it.getDynamicProperty(ARMORED)) { it.setDynamicProperty(PLATING, Math.max(0, Number(it.getDynamicProperty(PLATING) ?? 0) - 1)); platingLore(it); put(p, EquipmentSlot.Chest, it); }
-});
 
-// ---------- crafted tokens become the real thing: an armored elytra, the Doom Bow ----------
+// ---------- crafted tokens become the real thing: the Doom Bow ----------
 
-function platingLore(it) { it.setLore([`§7Enderite chestplate armor: ${statsOf(TIERS[0]).armor.chestplate.protection} protection, Enderite resistance`, `§5Armor plating: ${it.getDynamicProperty(PLATING) ?? 0}/${CHEST_PLATING}`]); }
 function convertTokens(p) {
   const inv = p.getComponent('minecraft:inventory')?.container; if (!inv) return;
   for (let i = 0; i < inv.size; i++) {
     const it = inv.getItem(i); if (!it) continue;
-    if (it.typeId === ARMORED_ELYTRA) {
-      const e = new ItemStack('minecraft:elytra', 1); e.nameTag = '§dEnderite Armored Elytra';
-      e.setDynamicProperty(ARMORED, true); e.setDynamicProperty(PLATING, CHEST_PLATING); platingLore(e); inv.setItem(i, e);
-    } else if (it.typeId === DOOM_BOW) {
+    if (it.typeId === DOOM_BOW) {
       const b = new ItemStack('minecraft:bow', 1); b.nameTag = '§2Doom Bow';
       const en = b.getComponent('minecraft:enchantable');
       try { en?.addEnchantments([{ type: new EnchantmentType('infinity'), level: 1 }, { type: new EnchantmentType('flame'), level: 1 }]); } catch { /* left */ }
       b.setDynamicProperty(IS_DOOM_BOW, true); b.setLore(['§7Infinity and Flame; its arrows poison (5 s)']); inv.setItem(i, b);
     }
   }
-}
-/** The armored elytra's plating tops up the elytra's own durability (so it lasts as long as both together). */
-function platingTopUp(p) {
-  const it = get(p, EquipmentSlot.Chest); if (it?.typeId !== 'minecraft:elytra' || !it.getDynamicProperty(ARMORED)) return;
-  const d = it.getComponent('minecraft:durability'); const left = Number(it.getDynamicProperty(PLATING) ?? 0);
-  if (!d || d.damage <= 0 || left <= 0) return;
-  const take = Math.min(d.damage, left); d.damage -= take; it.setDynamicProperty(PLATING, left - take); platingLore(it); put(p, EquipmentSlot.Chest, it);
 }
 
 // ---------- Doom Sword, Doom Bow ----------
@@ -242,8 +223,8 @@ function otherPoints(worn) {
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
     const st = refresh(p); const { worn, suit } = st;
-    convertTokens(p); platingTopUp(p);
-    // Doom helmet: night vision. Doom leggings: +50% speed. Enderite boots: slow falling (sneak to drop fast).
+    convertTokens(p);
+    // Doom helmet: night vision. Doom leggings: +50% speed.
     const mv = p.getComponent('minecraft:movement');
     if (mv) {
       if (worn.leggings === gear('doom', 'leggings')) { const want = mv.defaultValue * 1.5; if (Math.abs(mv.currentValue - want) > 1e-4) mv.setCurrentValue(want); st.fast = true; } else if (st.fast) { mv.resetToDefaultValue(); st.fast = false; }
@@ -262,22 +243,13 @@ system.runInterval(() => {
     }
   }
 }, 10);
-system.runInterval(() => {
-  for (const p of world.getAllPlayers()) {
-    const st = state.get(p.id);
-    if (st?.worn.boots !== gear('enderite', 'boots') || p.isSneaking || p.isGliding || flying.get(p.id)?.since) continue;
-    try { if (!p.isOnGround && p.getVelocity().y < -0.5) p.addEffect('slow_falling', 10, { showParticles: false }); } catch { /* left */ }
-  }
-}, 2);
 
-// ---------- beacons: an Enderite pyramid doubles the effect; a 3 × 3 of Vibranium gives every top effect ----------
+// ---------- beacons: a 3 × 3 of Vibranium gives every top effect ----------
 
 const BEACONS = K('beacons');
 const beacons = () => { try { return JSON.parse(String(world.getDynamicProperty(BEACONS) ?? '[]')); } catch { return []; } };
 const saveBeacons = (list) => world.setDynamicProperty(BEACONS, JSON.stringify(list.slice(-64)));
-const PAYMENT = ['minecraft:iron_ingot', 'minecraft:gold_ingot', 'minecraft:diamond', 'minecraft:emerald', 'minecraft:netherite_ingot', K('enderite_ingot')];
 const typeIn = (dim) => (a, b, c) => { try { return dim.getBlock({ x: a, y: b, z: c })?.typeId; } catch { return undefined; } };
-const levelsAt = (dim, x, y, z) => pyramidLevels(x, y, z, typeIn(dim), ENDERITE_BLOCK);
 const vibraniumAt = (dim, x, y, z) => threeByThree(x, y, z, typeIn(dim), VIBRANIUM_BLOCK);
 /** Beacons near players found and kept: a Vibranium one works by itself (no payment, nothing to choose). */
 function findBeacons(p) {
@@ -298,32 +270,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const { player: p, block } = ev; const { x, y, z } = block.location;
   const below = block.dimension.getBlock({ x, y: y - 1, z });
   if (below?.typeId === VIBRANIUM_BLOCK) { ev.cancel = true; system.run(() => { if (p.isValid) { findBeacons(p); say(p, vibraniumAt(block.dimension, x, y, z) ? '§fVibranium beacon: Haste II, Strength II, Resistance II, Jump Boost II, Regeneration, Speed II, 50 blocks around' : '§7A Vibranium beacon needs a 3 × 3 of Vibranium blocks under it'); } }); return; }
-  if (below?.typeId !== ENDERITE_BLOCK) return;
-  ev.cancel = true;
-  system.run(() => chooseBeacon(p, block.dimension, x, y, z));
 });
-function chooseBeacon(p, dim, x, y, z) {
-  const levels = levelsAt(dim, x, y, z);
-  if (!levels) { say(p, '§7An Enderite beacon needs a full layer of Enderite blocks under it'); return; }
-  const pay = get(p, EquipmentSlot.Mainhand);
-  if (!PAYMENT.includes(pay?.typeId)) { say(p, '§7Hold an iron or gold ingot, a diamond, emerald, Netherite or Enderite ingot to set the beacon'); return; }
-  const choices = BEACON_POWERS.filter((b) => b.level <= levels);
-  const form = new ActionFormData().title(`${UI.tiles}Enderite Beacon`).body(`${levels} level${levels === 1 ? '' : 's'} of Enderite: every effect doubled.`);
-  for (const c of choices) form.button(`${c.name}\n§8doubled`, effectIcon(c.effect));
-  form.show(p).then((r) => {
-    if (r.canceled || r.selection == null) return;
-    const primary = choices[r.selection].effect;
-    const finish = (secondary) => {
-      const it = get(p, EquipmentSlot.Mainhand); if (!PAYMENT.includes(it?.typeId)) return;
-      if (it.amount > 1) { it.amount -= 1; put(p, EquipmentSlot.Mainhand, it); } else put(p, EquipmentSlot.Mainhand, undefined);
-      const list = beacons().filter((b) => !(b.d === dim.id && b.x === x && b.y === y && b.z === z));
-      saveBeacons([...list, { d: dim.id, x, y, z, primary, secondary }]);
-      p.playSound('beacon.power'); say(p, `§dEnderite beacon: ${choices[r.selection].name} doubled${secondary ? ` + ${secondary === 'regeneration' ? 'Regeneration' : 'a stronger primary'}` : ''}`);
-    };
-    if (levels < 4) { finish(null); return; }
-    new ActionFormData().title(`${UI.cards}Enderite Beacon`).body('Secondary power').button('Regeneration\n§8doubled', effectIcon('regeneration')).button(`${choices[r.selection].name} +1\n§8one level stronger, doubled`, effectIcon(choices[r.selection].effect)).show(p).then((s) => finish(s.canceled ? null : s.selection === 0 ? 'regeneration' : primary)).catch(() => {});
-  }).catch(() => {});
-}
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) findBeacons(p); // (every 4 s: beacons near players noticed)
   const list = beacons(); if (!list.length) return;
@@ -338,16 +285,7 @@ system.runInterval(() => {
       }
       continue;
     }
-    if (vibraniumAt(dim, b.x, b.y, b.z)) continue; // (a Vibranium base outranks)
-    const levels = levelsAt(dim, b.x, b.y, b.z); if (!levels) continue;
-    const range = 10 + levels * 10; const ticks = (9 + levels * 2) * 20;
-    for (const p of dim.getPlayers()) {
-      const l = p.location;
-      if (Math.abs(l.x - b.x) > range || Math.abs(l.z - b.z) > range || l.y < b.y - range) continue;
-      const primaryAmp = doubled(b.secondary === b.primary ? 1 : 0);
-      p.addEffect(b.primary, ticks, { amplifier: primaryAmp, showParticles: true });
-      if (b.secondary === 'regeneration') p.addEffect('regeneration', ticks, { amplifier: doubled(0), showParticles: true });
-    }
+    // (Enderite beacons are Mining Plus's now.)
   }
 }, 80);
 

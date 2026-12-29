@@ -1,0 +1,59 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:platinum_axe",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_platinum_axe",
+      "minecraft:display_name": {
+        "value": "Platinum Axe"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 2029
+      },
+      "minecraft:damage": {
+        "value": 5
+      },
+      "minecraft:enchantable": {
+        "slot": "axe",
+        "value": 22
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_axe_item_destructible')"
+            },
+            "speed": 9
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_axe",
+          "minecraft:is_tool",
+          "minecraft:diamond_tier"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "miningplus:platinum_ingot"
+            ],
+            "repair_amount": 507
+          }
+        ]
+      },
+      "minecraft:rarity": "rare",
+      "minecraft:glint": true
+    }
+  }
+}

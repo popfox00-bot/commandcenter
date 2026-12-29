@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "orefinder:skeleton_spawner_locator",
+      "identifier": "miningplus:skeleton_spawner_locator",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "orefinder_skeleton_spawner_locator",
+      "minecraft:icon": "miningplus_skeleton_spawner_locator",
       "minecraft:display_name": {
         "value": "Skeleton Spawner Locator"
       },

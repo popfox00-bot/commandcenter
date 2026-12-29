@@ -1,0 +1,47 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:platinum_helmet",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_platinum_helmet",
+      "minecraft:display_name": {
+        "value": "Platinum Helmet"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 472
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_head",
+        "value": 22
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "minecraft:trimmable_armors"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "miningplus:platinum_ingot"
+            ],
+            "repair_amount": 118
+          }
+        ]
+      },
+      "minecraft:rarity": "rare",
+      "minecraft:glint": true
+    }
+  }
+}

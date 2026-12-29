@@ -2,14 +2,14 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "orefinder:spawner_locator"
+      "identifier": "miningplus:spawner_locator"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "orefinder:search_beacon"
+        "item": "miningplus:search_beacon"
       },
       {
         "item": "minecraft:compass"
@@ -17,11 +17,11 @@
     ],
     "unlock": [
       {
-        "item": "orefinder:search_beacon"
+        "item": "miningplus:search_beacon"
       }
     ],
     "result": {
-      "item": "orefinder:spawner_locator"
+      "item": "miningplus:spawner_locator"
     }
   }
 }

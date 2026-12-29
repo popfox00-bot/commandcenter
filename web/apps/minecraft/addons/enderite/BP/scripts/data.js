@@ -15,11 +15,10 @@ export const NETHERITE = {
 export const ELYTRA_DURABILITY = 432;
 
 /**
- * The tiers, each a buff over the one before (Enderite 15% over Netherite, Doom 25% over Enderite, Vibranium 50% over
- * Doom): `factor` is over Netherite. `ingot` is what its gear is made of; `rod` its tools' handles.
+ * The tiers: Doom about 44% over Netherite, Vibranium 50% over Doom: `factor` is over Netherite. `ingot` is what its
+ * gear is made of; `rod` its tools' handles. (Enderite, once the first tier, moved to the Mining Plus pack in 4.2.0.)
  */
 export const TIERS = [
-  { id: 'enderite', name: 'Enderite', factor: 1.15, ingot: `${NS}:enderite_ingot`, rod: 'minecraft:stick', color: '#9b59d0', light: '#cfa6f2', dark: '#4a2370', bar: '#b26cf0' },
   { id: 'doom', name: 'Doom', factor: 1.15 * 1.25, ingot: `${NS}:latverian_ingot`, rod: 'minecraft:blaze_rod', color: '#2e7d4a', light: '#6fcf8f', dark: '#123a22', bar: '#3fbf6a' },
   { id: 'vibranium', name: 'Vibranium', factor: 1.15 * 1.25 * 1.5, ingot: `${NS}:vibranium_ingot`, rod: 'minecraft:stick', color: '#dfe7ef', light: '#ffffff', dark: '#8a98a8', bar: '#f4fbff' },
 ];
@@ -72,7 +71,6 @@ export function statsOf(tier) {
 /** Item ids. */
 export const id = (s) => `${NS}:${s}`;
 export const gear = (tier, piece) => id(`${tier}_${piece}`);
-export const ARMORED_ELYTRA = id('enderite_armored_elytra'); // (crafted as this; becomes a real elytra, armored)
 export const DOOM_BOW = id('doom_bow'); //                       (crafted as this; becomes a real bow, Infinity and Flame)
 export const DOOM_CAPE = id('doom_cape');
 
@@ -86,25 +84,17 @@ export const ADAMANTIUM_BLOCK = id('adamantium_block');
 /** Pickaxes that can mine adamantium ore: diamond or better (as ancient debris). */
 export const ADAMANTIUM_PICKS = ['minecraft:diamond_pickaxe', 'minecraft:netherite_pickaxe'];
 export const ORES = {
-  enderite: { block: id('enderite_ore'), drop: id('enderite_nugget'), replaces: 'minecraft:end_stone' },
   vibranium: { block: id('vibranium_ore'), drop: id('raw_vibranium'), replaces: 'minecraft:amethyst_block' },
   adamantium: { block: id('adamantium_ore'), drop: id('raw_adamantium'), replaces: 'minecraft:deepslate' },
   uru: { block: id('uru_ore'), drop: id('raw_uru'), replaces: 'minecraft:netherrack' },
 };
-/** The pickaxes that can mine vibranium ore (Enderite or better). */
-export const VIBRANIUM_PICKS = TIERS.map((t) => gear(t.id, 'pickaxe'));
-ADAMANTIUM_PICKS.push(...VIBRANIUM_PICKS);
-export const ENDERITE_BLOCK = id('enderite_block');
+/** The pickaxes that can mine vibranium ore: Netherite or better (Doom, Vibranium; Mining Plus's Tungsten and Titanium). */
+export const VIBRANIUM_PICKS = ['minecraft:netherite_pickaxe', ...TIERS.map((t) => gear(t.id, 'pickaxe')), 'miningplus:tungsten_pickaxe', 'miningplus:titanium_pickaxe'];
+ADAMANTIUM_PICKS.push(...VIBRANIUM_PICKS.filter((t) => !ADAMANTIUM_PICKS.includes(t)));
 export const VIBRANIUM_BLOCK = id('vibranium_block');
 /** A Vibranium beacon (a 3 × 3 of Vibranium blocks under it): every top beacon effect at once, at the largest range. */
 export const VIBRANIUM_BEACON = { range: 50, effects: [['haste', 1], ['strength', 1], ['resistance', 1], ['jump_boost', 1], ['regeneration', 0], ['speed', 1]] };
 
-/** Effects a beacon gives, by how many pyramid levels it needs (vanilla's), for the Enderite beacon's choices. */
-export const BEACON_POWERS = [
-  { effect: 'speed', name: 'Speed', level: 1 }, { effect: 'haste', name: 'Haste', level: 1 },
-  { effect: 'resistance', name: 'Resistance', level: 2 }, { effect: 'jump_boost', name: 'Jump Boost', level: 2 },
-  { effect: 'strength', name: 'Strength', level: 3 },
-];
 /** Logs and stems the Doom Axe fells whole trees of (and the leaves that say it's a tree). */
 export const LOG_SUFFIXES = ['_log', '_stem'];
 export const LEAF_HINTS = ['leaves', 'wart_block', 'shroomlight'];

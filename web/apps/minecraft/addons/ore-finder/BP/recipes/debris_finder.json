@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "orefinder:debris_finder"
+      "identifier": "miningplus:debris_finder"
     },
     "tags": [
       "crafting_table"
@@ -26,7 +26,7 @@
       }
     ],
     "result": {
-      "item": "orefinder:debris_finder"
+      "item": "miningplus:debris_finder"
     }
   }
 }

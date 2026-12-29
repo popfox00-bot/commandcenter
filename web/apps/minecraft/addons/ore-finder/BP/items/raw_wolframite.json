@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:raw_wolframite",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_raw_wolframite",
+      "minecraft:display_name": {
+        "value": "Raw Wolframite"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
 import { world, system, ItemStack, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from '@minecraft/server';
 import { GUIDE } from './guide.js';
 
-export const PACKS = ['OreFinder', 'Superheroes', 'VanillaPlus', 'Structures', 'Machines', 'Tycoon', 'Minimap'];
+export const PACKS = ['MiningPlus', 'Superheroes', 'VanillaPlus', 'Structures', 'Machines', 'Tycoon', 'Minimap'];
 const GIVEN = `${GUIDE.ns}:guide_given`;
 const PAGE = 240;
 /** A long text cut into book pages at word breaks. */

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "miningplus:tungsten_ingot"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "miningplus:wolframite_ingot",
+        "count": 2
+      },
+      {
+        "item": "miningplus:scheelite_ingot",
+        "count": 2
+      }
+    ],
+    "unlock": [
+      {
+        "item": "miningplus:wolframite_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:tungsten_ingot",
+      "count": 1
+    }
+  }
+}

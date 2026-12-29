@@ -17,7 +17,7 @@ test('nothing in common: pack ids, item and block names, recipe ids, texture key
   const both = [...uuids(A), ...uuids(B)]; assert.equal(new Set(both).size, both.length);
   const ia = read(A, 'files.json').items; const ib = read(B, 'files.json').items;
   assert.deepEqual(ia.filter((i) => ib.includes(i)), []);
-  assert.ok(ia.every((i) => i.startsWith('orefinder:')) && ib.every((i) => i.startsWith('superhero:')), 'each in its own namespace');
+  assert.ok(ia.every((i) => i.startsWith('miningplus:')) && ib.every((i) => i.startsWith('superhero:')), 'each in its own namespace');
   const recipeIds = (a) => read(a, 'files.json').files.filter((f) => f.startsWith('BP/recipes/')).map((f) => Object.values(read(a, f)).find((v) => v?.description)?.description.identifier);
   const ra = recipeIds(A); const rb = recipeIds(B); assert.deepEqual(ra.filter((r) => rb.includes(r)), []);
   const ta = Object.keys(read(A, 'RP/textures/item_texture.json').texture_data); const tb = Object.keys(read(B, 'RP/textures/item_texture.json').texture_data);
@@ -40,7 +40,7 @@ test('together: an Ore Finder outlines diamonds while Doom armor works (night vi
   for (const [x, y, z] of [[4, 0, 0], [5, 0, 0]]) dim.setBlock(x, y, z, 'minecraft:diamond_ore');
   const p = new Player(dim, { x: 0.5, y: 0, z: 0.5 });
   p.gear.Head = new ItemStack('superhero:doom_helmet'); p.gear.Legs = new ItemStack('superhero:doom_leggings');
-  p.hand = new ItemStack('orefinder:diamond_finder');
+  p.hand = new ItemStack('miningplus:diamond_finder');
   system.tick(10);
   world.afterEvents.playerSwingStart.fire({ player: p, heldItemStack: p.hand });
   assert.equal(debugDrawer.shapes.filter((s) => s.bound).length, 2, 'the finder outlined both');
@@ -58,20 +58,20 @@ test('together: an Ore Finder outlines diamonds while Doom armor works (night vi
   assert.equal(dim.commands.filter((c) => c.endsWith('air destroy')).length, 8);
 });
 
-test('together: a Spawner Locator is set on a fortress spawner while wearing Enderite; both packs\' messages and markers stay their own', () => {
+test('together: a Spawner Locator is set on a fortress spawner while wearing Doom armor; both packs\' messages and markers stay their own', () => {
   const dim = new Dimension('together-nether');
   dim.setBlock(0, 70, 0, 'minecraft:mob_spawner');
   for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) dim.setBlock(x, 69, z, 'minecraft:nether_brick');
   const p = new Player(dim, { x: 3, y: 70, z: 0 });
-  for (const [slot, piece] of [['Head', 'helmet'], ['Chest', 'chestplate'], ['Legs', 'leggings'], ['Feet', 'boots']]) p.gear[slot] = new ItemStack(`superhero:enderite_${piece}`);
-  p.hand = new ItemStack('orefinder:spawner_locator'); system.tick(20);
+  for (const [slot, piece] of [['Head', 'helmet'], ['Chest', 'chestplate'], ['Legs', 'leggings'], ['Feet', 'boots']]) p.gear[slot] = new ItemStack(`superhero:doom_${piece}`);
+  p.hand = new ItemStack('miningplus:spawner_locator'); system.tick(20);
   world.afterEvents.entityHitBlock.fire({ damagingEntity: p, hitBlock: dim.getBlock({ x: 0, y: 70, z: 0 }) });
-  assert.equal(p.hand.typeId, 'orefinder:blaze_spawner_locator');
+  assert.equal(p.hand.typeId, 'miningplus:blaze_spawner_locator');
   system.tick(4);
   assert.equal(p.waypoints.length, 1, 'the locator\'s marker');
-  assert.match(p.titles.at(-1), /^ENDARMOR:E{20}$/, 'the Enderite armor bar');
+  assert.match(p.titles.at(-1), /^ENDARMOR:D{20}$/, 'the Doom armor bar');
   const ev = { hurtEntity: p, damageSource: { cause: 'entityAttack' }, damage: 10, cancel: false }; world.beforeEvents.entityHurt.fire(ev);
-  assert.ok(Math.abs(ev.damage - 10 / 1.15) < 1e-9, 'the armor still resists');
+  assert.ok(Math.abs(ev.damage - 10 / 1.4375) < 1e-9, 'the armor still resists');
 });
 
 // ---------- one pack from several (Behavior Packs → "One pack from several") ----------
@@ -84,7 +84,7 @@ test('one pack from several: the chosen packs merged into one behavior and one r
   const bp = JSON.parse(txt('Command Center Mix BP/manifest.json')); const rp = JSON.parse(txt('Command Center Mix RP/manifest.json'));
   assert.equal(bp.dependencies[0].uuid, rp.header.uuid); assert.equal(rp.dependencies[0].uuid, bp.header.uuid);
   assert.deepEqual(bp.dependencies.slice(1).map((d) => d.module_name).sort(), ['@minecraft/debug-utilities', '@minecraft/server', '@minecraft/server-ui']);
-  assert.match(bp.header.description, /Ore Finder .*Machines \d/);
+  assert.match(bp.header.description, /Mining Plus .*Machines \d/);
   const mine = new Set(all.flatMap((x) => ['BP', 'RP'].flatMap((k) => { const m = read(x.a.dir, `${k}/manifest.json`); return [m.header.uuid, ...m.modules.map((y) => y.uuid)]; })));
   assert.ok([bp.header.uuid, rp.header.uuid].every((u) => !mine.has(u)), 'its own ids');
   const again = JSON.parse(new TextDecoder().decode((await mixPacks(all)).find((e) => e.name.endsWith('BP/manifest.json')).bytes)); assert.equal(again.header.uuid, bp.header.uuid, 'the same choice: the same pack');

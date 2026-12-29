@@ -1,8 +1,5 @@
 {
   "format_version": "1.21.60",
-  "superhero:enderite_ore": {
-    "sound": "stone"
-  },
   "superhero:vibranium_ore": {
     "sound": "amethyst_block"
   },
@@ -11,9 +8,6 @@
   },
   "superhero:adamantium_ore": {
     "sound": "deepslate"
-  },
-  "superhero:enderite_block": {
-    "sound": "netherite"
   },
   "superhero:latverian_block": {
     "sound": "netherite"

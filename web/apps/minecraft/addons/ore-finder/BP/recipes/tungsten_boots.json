@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:tungsten_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      "I I"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:tungsten_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:tungsten_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:tungsten_boots",
+      "count": 1
+    }
+  }
+}

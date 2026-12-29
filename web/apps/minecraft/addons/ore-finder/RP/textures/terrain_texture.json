@@ -1,0 +1,47 @@
+{
+  "resource_pack_name": "miningplus",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "miningplus_enderite_ore_flecks": {
+      "textures": "textures/blocks/enderite_ore_flecks"
+    },
+    "miningplus_wolframite_ore_flecks": {
+      "textures": "textures/blocks/wolframite_ore_flecks"
+    },
+    "miningplus_scheelite_ore_flecks": {
+      "textures": "textures/blocks/scheelite_ore_flecks"
+    },
+    "miningplus_sperrylite_ore_flecks": {
+      "textures": "textures/blocks/sperrylite_ore_flecks"
+    },
+    "miningplus_rutile_ore_flecks": {
+      "textures": "textures/blocks/rutile_ore_flecks"
+    },
+    "miningplus_ilmenite_ore_flecks": {
+      "textures": "textures/blocks/ilmenite_ore_flecks"
+    },
+    "miningplus_cooperite_ore_flecks": {
+      "textures": "textures/blocks/cooperite_ore_flecks"
+    },
+    "miningplus_enderite_block": {
+      "textures": "textures/blocks/enderite_block"
+    },
+    "miningplus_platinum_block": {
+      "textures": "textures/blocks/platinum_block"
+    },
+    "miningplus_tungsten_block": {
+      "textures": "textures/blocks/tungsten_block"
+    },
+    "miningplus_titanium_block": {
+      "textures": "textures/blocks/titanium_block"
+    },
+    "miningplus_sperrylite_block": {
+      "textures": "textures/blocks/sperrylite_block"
+    },
+    "miningplus_cooperite_block": {
+      "textures": "textures/blocks/cooperite_block"
+    }
+  }
+}

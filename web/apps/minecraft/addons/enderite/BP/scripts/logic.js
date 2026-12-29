@@ -1,20 +1,19 @@
-// Enderite, Doom & Vibranium: the reckoning, apart from the game (plain values in and out, so it's tested in Node).
+// Superheroes: the reckoning, apart from the game (plain values in and out, so it's tested in Node).
 import { ARMOR_TIERS, NETHERITE, ARMOR, LOG_SUFFIXES } from './data.js';
 
 const tierOf = (typeId) => ARMOR_TIERS.find((t) => typeId?.startsWith(`superhero:${t.id}_`)) ?? null;
 export const tierIdOf = (typeId) => tierOf(typeId)?.id ?? null;
 
 /**
- * What's worn, as [{ piece, tier }] for each armor slot holding this pack's armor (the armored elytra counts as an
- * Enderite chestplate, Doom's Cape as a Doom one). `worn`: { helmet, chestplate, leggings, boots } item ids (or a
+ * What's worn, as [{ piece, tier }] for each armor slot holding this pack's armor (Doom's Cape counts as a Doom
+ * chestplate). `worn`: { helmet, chestplate, leggings, boots } item ids (or a
  * marker 'armored_elytra' / the cape's id).
  */
 export function suitOf(worn) {
   const out = [];
   for (const piece of ARMOR) {
     const t = worn[piece]; if (!t) continue;
-    if (t === 'armored_elytra') out.push({ piece, tier: 'enderite', elytra: true });
-    else if (t === 'superhero:doom_cape') out.push({ piece, tier: 'doom', cape: true });
+    if (t === 'superhero:doom_cape') out.push({ piece, tier: 'doom', cape: true });
     else if (t === 'superhero:cloak_of_levitation') out.push({ piece, tier: 'mystic', cape: true });
     else if (t === `superhero:${tierIdOf(t)}_${piece}`) out.push({ piece, tier: tierIdOf(t) });
   }
@@ -81,11 +80,11 @@ export function alongRay(from, dir, at) {
 
 /**
  * The armor bar, 20 half-icons (10 icons of 2 points), each the tier of the piece giving those points: helmet's
- * first, then the chestplate's, leggings', boots' (vanilla points: 3, 8, 6, 3), '0' for none, 'E' / 'D' / 'V' for
- * Enderite, Doom, Vibranium, 'n' for any other armor.
+ * first, then the chestplate's, leggings', boots' (vanilla points: 3, 8, 6, 3), '0' for none, 'D' / 'V' for
+ * Doom, Vibranium (and a letter for each armor-only tier), 'n' for any other armor.
  */
 export function armorBar(suit, otherPoints = {}) {
-  const letters = { enderite: 'E', doom: 'D', vibranium: 'V', adamantium: 'A', hyperforged: 'H', uru: 'U', spider: 'S', pym: 'P', mystic: 'M', hellfire: 'G', atlantean: 'Q' };
+  const letters = { doom: 'D', vibranium: 'V', adamantium: 'A', hyperforged: 'H', uru: 'U', spider: 'S', pym: 'P', mystic: 'M', hellfire: 'G', atlantean: 'Q' };
   let out = '';
   for (const piece of ARMOR) {
     const s = suit.find((o) => o.piece === piece);

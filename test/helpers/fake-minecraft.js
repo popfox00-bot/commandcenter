@@ -109,7 +109,7 @@ export class ItemStack {
   getComponent(name) {
     if (name === 'minecraft:durability') return this.dur;
     if (name === 'minecraft:dyeable') { const it = this; return this.typeId.startsWith('minecraft:leather_') ? { get color() { return it.color; }, set color(c) { it.color = c; } } : undefined; }
-    if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e) };
+    if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e), removeEnchantment: (t) => { this.ench = this.ench.filter((e) => (e.type.id ?? e.type) !== (t.id ?? t)); } };
     return undefined;
   }
   setLore(l) { this.lore = l ?? []; } getLore() { return this.lore; }
@@ -129,7 +129,7 @@ export class Dimension {
     const key = `${x},${y},${z}`; const states = (this.states ??= new Map());
     const shovel = /dirt|grass|sand|gravel|clay|snow|mud/.test(typeId);
     return {
-      typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId),
+      typeId, location: { x, y, z }, dimension: this, isValid: true, isLiquid: /water|lava/.test(typeId), isAir: typeId === 'minecraft:air',
       hasTag: (t) => (t === 'minecraft:is_pickaxe_item_destructible' && stone) || (t === 'minecraft:is_shovel_item_destructible' && shovel),
       setType: (tt) => { dim.setBlock(x, y, z, tt); states.delete(key); },
       permutation: { type: { id: typeId }, getItemStack: (n = 1) => (/air$/.test(typeId) ? undefined : permOf(typeId).getItemStack(n)), getState: (n) => states.get(key)?.[n], withState: (n, v) => chainPerm(typeId, { ...(states.get(key) ?? {}), [n]: v }) },

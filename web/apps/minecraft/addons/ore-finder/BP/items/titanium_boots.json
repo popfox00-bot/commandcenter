@@ -1,0 +1,47 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:titanium_boots",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_titanium_boots",
+      "minecraft:display_name": {
+        "value": "Titanium Boots"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 770
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 18
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor",
+          "minecraft:trimmable_armors"
+        ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "miningplus:titanium_ingot"
+            ],
+            "repair_amount": 193
+          }
+        ]
+      },
+      "minecraft:rarity": "epic",
+      "minecraft:glint": true
+    }
+  }
+}

@@ -1,0 +1,213 @@
+// Mining Plus's metals (web/apps/minecraft/addons/ore-finder; metals.js, metals-main.js): the tiers' numbers, the ores
+// and where the world makes them, the alloys, every tool and armor piece with its art, and the script, run against a
+// stand-in for Minecraft's script API (test/helpers/fake-minecraft.js): drops, auto-enchantments, suit powers, the
+// armored elytras, damage, the Enderite sword, the Enderite beacon, and drops when another pack breaks an ore.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { NS, id, gear, TOOLS, ARMOR, TIERS, DIAMOND, NETHERITE, statsOf, ORES, ORE_BLOCKS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, ENDERITE_BLOCK, suitOf, fullSet, damageFactor, oreDrops, pickRank, autoEnchants, pyramidLevels, doubled, tierIdOf } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
+
+const ROOT = resolve(import.meta.dirname, '../web/apps/minecraft/addons/ore-finder');
+const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+const info = read('files.json');
+const stat = (tid) => statsOf(TIERS.find((t) => t.id === tid));
+
+// ---------- the numbers ----------
+
+test('tiers: Enderite, Emerald and Platinum as Diamond; Tungsten above Netherite; Titanium the strongest of all', () => {
+  for (const t of ['enderite', 'emerald']) { const s = stat(t); assert.equal(s.tool.durability, DIAMOND.tool.durability); assert.equal(s.damage.sword, DIAMOND.damage.sword); assert.equal(s.armor.chestplate.durability, DIAMOND.armor.chestplate[1]); }
+  assert.equal(stat('platinum').damage.sword, DIAMOND.damage.sword, 'Platinum hits as Diamond'); assert.ok(stat('platinum').tool.enchant > stat('emerald').tool.enchant, 'and takes enchantments best');
+  const w = stat('tungsten'); const ti = stat('titanium');
+  assert.ok(w.tool.durability > NETHERITE.tool.durability && w.damage.sword > NETHERITE.damage.sword && w.armor.chestplate.durability > NETHERITE.armor.chestplate[1], 'Tungsten over Netherite');
+  for (const k of ['durability', 'speed']) assert.ok(ti.tool[k] > w.tool[k], `Titanium ${k}`);
+  for (const tool of TOOLS) assert.ok(ti.damage[tool] > w.damage[tool], `Titanium ${tool}`);
+  const full = (tier) => ARMOR.map((piece) => ({ piece, tier }));
+  assert.ok(damageFactor(full('titanium')) < damageFactor(full('tungsten')) && damageFactor(full('tungsten')) < damageFactor(full('enderite')) && damageFactor(full('enderite')) < 1, 'and it lets the least damage through');
+  assert.ok(Math.abs(damageFactor(full('emerald')) - 0.92) < 1e-9);
+});
+
+test('the reckoning: suits (an armored elytra as its chestplate), ore drops by pickaxe, Fortune, Silk Touch; auto-enchantments; the beacon pyramid', () => {
+  const worn = { helmet: gear('titanium', 'helmet'), chestplate: 'elytra:titanium', leggings: gear('titanium', 'leggings'), boots: gear('titanium', 'boots') };
+  assert.equal(fullSet(suitOf(worn)), 'titanium'); assert.equal(fullSet(suitOf({ ...worn, boots: 'minecraft:diamond_boots' })), null);
+  assert.ok(damageFactor(suitOf({ chestplate: 'elytra:enderite' })) < damageFactor(suitOf({ chestplate: gear('enderite', 'chestplate') })), 'the elytra also brings a chestplate\'s 8 points');
+  assert.equal(tierIdOf(gear('platinum', 'hoe')), 'platinum'); assert.equal(tierIdOf(id('platinum_ingot')), null);
+  assert.ok(pickRank(gear('titanium', 'pickaxe')) > pickRank('minecraft:netherite_pickaxe') && pickRank(gear('emerald', 'pickaxe')) === pickRank('minecraft:diamond_pickaxe'));
+  // Rutile and Ilmenite: diamond or better, no Fortune (as Ancient Debris).
+  assert.deepEqual(oreDrops(id('rutile_ore'), 'minecraft:iron_pickaxe'), []);
+  assert.deepEqual(oreDrops(id('rutile_ore'), 'minecraft:diamond_pickaxe', { fortune: 3 }, () => 0.99), [[id('raw_rutile'), 1]]);
+  // Wolframite (and its deepslate twin): iron or better, Fortune adds.
+  assert.deepEqual(oreDrops(id('deepslate_wolframite_ore'), 'minecraft:stone_pickaxe'), []);
+  assert.deepEqual(oreDrops(id('deepslate_wolframite_ore'), 'minecraft:iron_pickaxe', { fortune: 3 }, () => 0.99), [[id('raw_wolframite'), 4]]);
+  assert.deepEqual(oreDrops(id('scheelite_ore'), gear('tungsten', 'pickaxe'), { silk: true }), [[id('scheelite_ore'), 1]], 'Silk Touch: the ore itself');
+  assert.deepEqual(oreDrops(id('enderite_ore'), 'minecraft:wooden_pickaxe'), [[id('enderite_nugget'), 1]], 'Enderite: any pickaxe');
+  assert.equal(oreDrops('minecraft:stone', 'minecraft:iron_pickaxe'), null, 'not ours');
+  assert.deepEqual(autoEnchants('emerald', 'pickaxe'), [['fortune', 3]]); assert.deepEqual(autoEnchants('emerald', 'sword'), [['looting', 3]]);
+  assert.deepEqual(autoEnchants('titanium', 'shovel'), [['efficiency', 5]]); assert.deepEqual(autoEnchants('titanium', 'boots'), [['protection', 4]]);
+  assert.deepEqual(autoEnchants('tungsten', 'pickaxe'), []);
+  const base = (lv) => (x, y, z) => (y < 10 && 10 - y <= lv && Math.abs(x) <= 10 - y && Math.abs(z) <= 10 - y ? ENDERITE_BLOCK : 'minecraft:air');
+  assert.equal(pyramidLevels(0, 10, 0, base(4), ENDERITE_BLOCK), 4); assert.equal(pyramidLevels(0, 10, 0, base(2), ENDERITE_BLOCK), 2);
+  assert.deepEqual([doubled(0), doubled(1)], [1, 3]);
+});
+
+// ---------- the files ----------
+
+test('ores: their blocks (the game\'s own stone under their flecks, drops by script), deepslate twins, where they generate; emerald everywhere', () => {
+  for (const o of ORES) {
+    for (const b of [o.block, o.deep].filter(Boolean)) {
+      const c = read(`BP/blocks/${b.split(':')[1]}.json`)['minecraft:block'].components;
+      assert.equal(c['minecraft:geometry'], `geometry.${NS}.ore`); assert.equal(c['minecraft:loot'], 'loot_tables/empty.json');
+      assert.equal(c['minecraft:material_instances']['*'].texture, b === o.deep ? 'deepslate' : o.base);
+      assert.deepEqual(c['minecraft:tags'], ['minecraft:is_pickaxe_item_destructible']); assert.equal(c['minecraft:destructible_by_mining'].item_specific_speeds, undefined, 'nothing needing an experiment');
+    }
+    o.veins.forEach(([size, tries, y0, y1], i) => {
+      const f = read(`BP/features/${o.key}_ore_${i}_feature.json`)['minecraft:ore_feature']; const r = read(`BP/feature_rules/${o.key}_ore_${i}_rule.json`)['minecraft:feature_rules'];
+      assert.deepEqual(Object.keys(f).sort(), ['count', 'description', 'replace_rules']); assert.equal(f.count, size);
+      assert.deepEqual([r.distribution.iterations, r.distribution.y.extent, r.conditions['minecraft:biome_filter'][0].value], [tries, [y0, y1], o.dim]);
+      if (o.deep) assert.deepEqual(f.replace_rules.map((x) => x.places_block), [o.block, o.deep], 'stone and deepslate each its own');
+    });
+  }
+  // Rutile and Ilmenite: as Ancient Debris (y 8-24 and 8-119, one vein each a chunk, in netherrack, basalt and blackstone).
+  for (const k of ['rutile', 'ilmenite']) {
+    const o = ORES.find((x) => x.key === k); assert.equal(o.dim, 'nether'); assert.deepEqual(o.veins.map((v) => [v[1], v[2], v[3]]), [[1, 8, 24], [1, 8, 119]]);
+    assert.deepEqual(read(`BP/features/${k}_ore_0_feature.json`)['minecraft:ore_feature'].replace_rules[0].may_replace, ['minecraft:netherrack', 'minecraft:basalt', 'minecraft:blackstone']);
+  }
+  for (const k of ['wolframite', 'scheelite']) assert.equal(ORES.find((x) => x.key === k).dim, 'overworld');
+  const em = read('BP/features/emerald_ore_feature.json')['minecraft:ore_feature'];
+  assert.deepEqual(em.replace_rules.map((x) => x.places_block), ['minecraft:emerald_ore', 'minecraft:deepslate_emerald_ore']);
+  assert.ok(read('RP/models/blocks/ore.geo.json')['minecraft:geometry'][0].bones[0].cubes[1].uv.up.material_instance === 'flecks');
+  // (Each block named, and its sound.)
+  const lang = readFileSync(join(ROOT, 'RP/texts/en_US.lang'), 'utf8'); const sounds = read('RP/blocks.json');
+  for (const b of info.blocks) { assert.match(lang, new RegExp(`tile\\.${b}\\.name=.`)); assert.ok(sounds[b]?.sound, b); }
+});
+
+test('items and art: raw ores, ingots, nuggets, blocks; every tier\'s tools and armor (with worn layers); the armored elytras; each with its own icon', () => {
+  const tex = read('RP/textures/item_texture.json').texture_data; const terrain = read('RP/textures/terrain_texture.json').texture_data;
+  const icon = (full) => { const it = read(`BP/items/${full.split(':')[1]}.json`)['minecraft:item']; assert.equal(it.description.identifier, full); const t = tex[it.components['minecraft:icon']]; assert.ok(t && existsSync(join(ROOT, `RP/${t.textures}.png`)), `${full}: icon`); return it.components; };
+  for (const k of LESSER) { icon(id(`raw_${k}`)); icon(id(`${k}_ingot`)); }
+  for (const k of [...Object.keys(ALLOYS), 'enderite']) icon(id(`${k}_ingot`));
+  for (const k of NUGGETS) icon(id(`${k}_nugget`));
+  for (const k of METAL_BLOCKS) { const c = read(`BP/blocks/${k}_block.json`)['minecraft:block'].components; assert.ok(terrain[c['minecraft:material_instances']['*'].texture], `${k} block texture`); }
+  for (const t of TIERS) {
+    const s = statsOf(t);
+    for (const tool of TOOLS) {
+      const c = icon(gear(t.id, tool));
+      assert.equal(c['minecraft:durability'].max_durability, s.tool.durability); assert.equal(c['minecraft:damage'].value, s.damage[tool] - 1);
+      assert.ok(c['minecraft:tags'].tags.includes(t.base === 'netherite' ? 'minecraft:netherite_tier' : 'minecraft:diamond_tier'));
+      assert.equal(!!c['minecraft:glint'], !!t.shiny, `${t.id}: shiny or not`);
+    }
+    for (const piece of ARMOR) {
+      const c = icon(gear(t.id, piece)); assert.equal(c['minecraft:durability'].max_durability, s.armor[piece].durability);
+      const a = read(`RP/attachables/${t.id}_${piece}.json`)['minecraft:attachable'].description;
+      assert.ok(existsSync(join(ROOT, `RP/${a.textures.default}.png`)), a.textures.default);
+    }
+  }
+  for (const t of ['enderite', 'titanium']) icon(ARMORED_ELYTRA(t));
+  assert.ok(!existsSync(join(ROOT, `BP/items/${gear('wolframite', 'pickaxe').split(':')[1]}.json`)), 'the six ores make no gear of their own');
+  // Tungsten's pickaxe cuts obsidian fast.
+  const pick = read('BP/items/tungsten_pickaxe.json')['minecraft:item'].components['minecraft:digger'].destroy_speeds;
+  assert.ok(pick.some((d) => d.block === 'minecraft:obsidian' && d.speed >= 30));
+});
+
+test('recipes: raw ores smelt into ingots; two ingots make each alloy; 9 ingots a block (Sperrylite and Cooperite decorative Tiles); gear in the usual shapes; the elytras', () => {
+  for (const k of LESSER) { const r = read(`BP/recipes/${k}_ingot_smelting.json`)['minecraft:recipe_furnace']; assert.deepEqual([r.input, r.output, r.tags], [id(`raw_${k}`), id(`${k}_ingot`), ['furnace', 'blast_furnace']]); }
+  const alloy = (k) => read(`BP/recipes/${k}_ingot.json`)['minecraft:recipe_shapeless'].ingredients.map((i) => `${i.item}×${i.count}`).sort();
+  assert.deepEqual(alloy('tungsten'), [`${id('scheelite_ingot')}×2`, `${id('wolframite_ingot')}×2`]);
+  assert.deepEqual(alloy('titanium'), [`${id('ilmenite_ingot')}×2`, `${id('rutile_ingot')}×2`]);
+  assert.deepEqual(alloy('platinum'), [`${id('cooperite_ingot')}×1`, `${id('sperrylite_ingot')}×1`]);
+  assert.equal(read('BP/recipes/sperrylite_block.json')['minecraft:recipe_shaped'].result.item, id('sperrylite_block'));
+  assert.match(readFileSync(join(ROOT, 'RP/texts/en_US.lang'), 'utf8'), /tile\.miningplus:cooperite_block\.name=Cooperite Tiles/);
+  const sword = read('BP/recipes/emerald_sword.json')['minecraft:recipe_shaped']; assert.deepEqual([sword.key.I.item, sword.key.R.item], ['minecraft:emerald', 'minecraft:stick']);
+  assert.deepEqual(read('BP/recipes/titanium_armored_elytra.json')['minecraft:recipe_shapeless'].ingredients.map((i) => i.item).sort(), [gear('titanium', 'chestplate'), 'minecraft:elytra'].sort());
+  assert.ok(!info.files.some((f) => /recipes\/(wolframite|scheelite|rutile|ilmenite|sperrylite|cooperite)_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots)/.test(f)));
+});
+
+// ---------- the script ----------
+
+const fakeUrl = pathToFileURL(resolve(import.meta.dirname, 'helpers/fake-minecraft.js')).href;
+register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { if (s.startsWith('@minecraft/')) return { url: ${JSON.stringify(fakeUrl)}, shortCircuit: true }; return n(s, c); }`)}`);
+const mc = await import(fakeUrl);
+await import(pathToFileURL(join(ROOT, 'BP/scripts/main.js')).href);
+const { world, system, Dimension, Player, ItemStack, EnchantmentType } = mc;
+let n = 0;
+const fresh = (fill = 'minecraft:stone') => { world.players.length = 0; const d = new Dimension(`mp-${n++}`, fill); world.dims.set(d.id, d); return d; };
+const breakIt = (p, dim, at, tool, type) => { dim.setBlock(at.x, at.y, at.z, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock(at), brokenBlockPermutation: { type: { id: type } }, itemStackBeforeBreak: tool }); };
+const hurt = (p, cause, damage = 10) => { const ev = { hurtEntity: p, damageSource: { cause }, damage, cancel: false }; world.beforeEvents.entityHurt.fire(ev); return ev; };
+const wearAll = (p, tier) => { for (const [slot, piece] of [['Head', 'helmet'], ['Chest', 'chestplate'], ['Legs', 'leggings'], ['Feet', 'boots']]) p.gear[slot] = new ItemStack(gear(tier, piece)); };
+const lv = (it, e) => it.ench.find((x) => (x.type.id ?? x.type) === e)?.level ?? 0;
+
+test('mining: ores drop by pickaxe (none for one too weak), Fortune adds; and when Vanilla Plus\'s vein miner breaks one (cc:mined)', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
+  breakIt(p, dim, { x: 1, y: 0, z: 0 }, new ItemStack('minecraft:iron_pickaxe'), id('rutile_ore'));
+  assert.equal(dim.items.length, 0); assert.match(p.bar.at(-1), /stronger pickaxe/);
+  breakIt(p, dim, { x: 2, y: 0, z: 0 }, new ItemStack('minecraft:diamond_pickaxe'), id('rutile_ore'));
+  assert.deepEqual(dim.items.map((d) => d.item.typeId), [id('raw_rutile')]);
+  let most = 0; const f3 = new ItemStack('minecraft:iron_pickaxe'); f3.ench.push({ type: new EnchantmentType('fortune'), level: 3 });
+  for (let i = 0; i < 60; i++) { dim.items.length = 0; breakIt(p, dim, { x: 3, y: 0, z: 0 }, f3, id('scheelite_ore')); most = Math.max(most, dim.items[0].item.amount); }
+  assert.ok(most > 1 && most <= 4, `Fortune III: up to 4 (${most})`);
+  dim.items.length = 0;
+  system.sendScriptEvent('cc:mined', JSON.stringify({ dim: dim.id, x: 5, y: 0, z: 0, type: id('deepslate_wolframite_ore'), tool: 'minecraft:diamond_pickaxe', fortune: 0, silk: false }));
+  system.tick(2);
+  assert.deepEqual(dim.items.map((d) => d.item.typeId), [id('raw_wolframite')], 'another pack\'s break drops too');
+});
+
+test('gear enchants itself: Emerald tools Fortune III (the sword Looting III), Titanium tools Efficiency V and armor Protection IV, worn or carried', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
+  p.inv[0] = new ItemStack(gear('emerald', 'pickaxe')); p.inv[1] = new ItemStack(gear('emerald', 'sword')); p.inv[2] = new ItemStack(gear('titanium', 'axe')); p.inv[3] = new ItemStack(gear('tungsten', 'pickaxe'));
+  p.gear.Chest = new ItemStack(gear('titanium', 'chestplate'));
+  system.tick(20);
+  assert.equal(lv(p.inv[0], 'fortune'), 3); assert.equal(lv(p.inv[1], 'looting'), 3); assert.equal(lv(p.inv[2], 'efficiency'), 5); assert.equal(p.inv[3].ench.length, 0, 'Tungsten: none');
+  assert.equal(lv(p.gear.Chest, 'protection'), 4);
+  const low = new ItemStack(gear('titanium', 'pickaxe')); low.ench.push({ type: new EnchantmentType('efficiency'), level: 2 }); p.inv[4] = low; system.tick(20);
+  assert.equal(lv(p.inv[4], 'efficiency'), 5, 'raised to V'); assert.equal(p.inv[4].ench.length, 1, 'once');
+});
+
+test('suits: Emerald Luck and Hero of the Village, Platinum Regeneration, Tungsten Fire Resistance, Titanium Speed; taken off with the suit; armor cuts damage by tier', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
+  wearAll(p, 'emerald'); system.tick(20);
+  assert.ok(p.getEffect('luck') && p.getEffect('village_hero'));
+  assert.ok(Math.abs(hurt(p, 'entityAttack').damage - 10 * 0.92) < 1e-9); assert.equal(hurt(p, 'starve').damage, 10, 'hunger isn\'t armor\'s');
+  wearAll(p, 'tungsten'); system.tick(20);
+  assert.ok(p.getEffect('fire_resistance')); assert.equal(p.getEffect('luck'), undefined, 'the Emerald suit\'s effects gone');
+  wearAll(p, 'titanium'); system.tick(20); assert.ok(p.getEffect('speed')); assert.ok(hurt(p, 'entityAttack').damage < 10 * 0.7);
+  wearAll(p, 'platinum'); system.tick(20); assert.ok(p.getEffect('regeneration'));
+  p.gear.Feet = undefined; system.tick(20); assert.equal(p.getEffect('regeneration'), undefined, 'not a full suit');
+});
+
+test('Enderite: the boots give slow falling when falling fast (not sneaking); the armored elytra becomes a real elytra carrying a chestplate\'s armor; the sword can blink its target', () => {
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0, y: 70, z: 0 });
+  p.gear.Feet = new ItemStack(gear('enderite', 'boots')); p.isOnGround = false; p.velocity = { x: 0, y: -0.9, z: 0 }; system.tick(2);
+  assert.ok(p.getEffect('slow_falling')); p.effects.delete('slow_falling'); p.isSneaking = true; system.tick(2); assert.equal(p.getEffect('slow_falling'), undefined);
+  p.inv[0] = new ItemStack(ARMORED_ELYTRA('titanium')); system.tick(20);
+  const e = p.inv[0]; assert.equal(e.typeId, 'minecraft:elytra'); assert.match(e.nameTag, /Titanium Armored Elytra/); assert.equal(e.getDynamicProperty(`${NS}:armored`), 'titanium');
+  p.gear.Chest = e; p.gear.Feet = undefined; system.tick(20);
+  assert.ok(hurt(p, 'entityAttack').damage < 10 * (1 - 0.32) + 1e-9, 'armors like a chestplate');
+  // The sword: a hit blinks the target (1 in 4: tried until it does) to clear ground nearby.
+  const ground = fresh('minecraft:air'); for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) ground.setBlock(x, 63, z, 'minecraft:stone');
+  const q = new Player(ground, { x: 0.5, y: 64, z: 0.5 }); q.hand = new ItemStack(gear('enderite', 'sword'));
+  const mob = new Player(ground, { x: 1.5, y: 64, z: 0.5 }); mob.typeId = 'minecraft:zombie';
+  const real = Math.random; let moved = false;
+  try { Math.random = () => 0.1; world.afterEvents.entityHitEntity.fire({ damagingEntity: q, hitEntity: mob }); moved = mob.location.x !== 1.5 || mob.location.z !== 0.5; } finally { Math.random = real; }
+  assert.ok(moved, 'blinked away'); assert.equal(mob.location.y, 64, 'onto the ground, not into it');
+});
+
+test('the Enderite beacon: a pyramid of Enderite blocks doubles the chosen effect (Resistance II → IV)', async () => {
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 3, y: 64, z: 3 });
+  dim.setBlock(0, 64, 0, 'minecraft:beacon');
+  for (let l = 1; l <= 4; l++) for (let x = -l; x <= l; x++) for (let z = -l; z <= l; z++) dim.setBlock(x, 64 - l, z, ENDERITE_BLOCK);
+  p.hand = new ItemStack('minecraft:iron_ingot', 3);
+  const forms = mc.forms; const before = forms.length;
+  world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: dim.getBlock({ x: 0, y: 64, z: 0 }), isFirstEvent: true, cancel: false });
+  const primary = forms[before]; assert.equal(primary.layout, 'tiles'); primary.answer = primary.buttons.findIndex((b) => b.startsWith('Resistance'));
+  await new Promise((r) => setTimeout(r, 30));
+  forms[before + 1].answer = 1; await new Promise((r) => setTimeout(r, 40));
+  assert.equal(p.hand.amount, 2, 'paid one ingot'); system.tick(80);
+  assert.equal(p.getEffect('resistance').amplifier, 3);
+});
+
+test('every ore in the pack has an Ore Finder', async () => {
+  const { FINDERS } = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/data.js');
+  for (const b of ORE_BLOCKS) assert.ok(FINDERS.some((f) => f.blocks.includes(b)), b);
+});

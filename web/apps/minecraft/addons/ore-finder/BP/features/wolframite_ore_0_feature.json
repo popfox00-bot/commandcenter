@@ -1,0 +1,27 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "miningplus:wolframite_ore_0_feature"
+    },
+    "count": 5,
+    "replace_rules": [
+      {
+        "places_block": "miningplus:wolframite_ore",
+        "may_replace": [
+          "minecraft:stone",
+          "minecraft:granite",
+          "minecraft:diorite",
+          "minecraft:andesite"
+        ]
+      },
+      {
+        "places_block": "miningplus:deepslate_wolframite_ore",
+        "may_replace": [
+          "minecraft:deepslate",
+          "minecraft:tuff"
+        ]
+      }
+    ]
+  }
+}

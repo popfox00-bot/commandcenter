@@ -36,7 +36,16 @@ function wear(p, tool, n) {
   if (dur.damage + used >= dur.maxDurability) { try { p.playSound('random.break'); } catch { /* left */ } return undefined; }
   dur.damage += used; return tool;
 }
-const destroy = (dim, l) => { try { dim.runCommand(`setblock ${l.x} ${l.y} ${l.z} air destroy`); } catch { /* unloaded */ } };
+const destroy = (dim, l, tool) => {
+  // (Another pack's block whose drops come by script, as Mining Plus's ores: that pack is told, with the tool used, so it
+  // drops them; the game's own blocks drop by themselves.)
+  let t; try { t = dim.getBlock(l)?.typeId; } catch { /* unloaded */ }
+  if (t && !t.startsWith('minecraft:')) {
+    const en = (n) => { try { return typeof tool === 'string' ? 0 : tool?.getComponent('minecraft:enchantable')?.getEnchantment(n)?.level ?? 0; } catch { return 0; } };
+    try { system.sendScriptEvent('cc:mined', JSON.stringify({ dim: dim.id, x: l.x, y: l.y, z: l.z, type: t, tool: typeof tool === 'string' ? tool : tool?.typeId, fortune: en('fortune'), silk: en('silk_touch') > 0 })); } catch { /* left */ }
+  }
+  try { dim.runCommand(`setblock ${l.x} ${l.y} ${l.z} air destroy`); } catch { /* unloaded */ }
+};
 
 // ---------- mining: the vein miner, hammers and excavators; farming: replanting ----------
 
@@ -47,7 +56,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPer
   if (p.isSneaking && ((isOre(type) && tid.endsWith('pickaxe')) || (isLog(type) && tid.endsWith('_axe')))) {
     const vein = veinFrom(at, type, typeAtIn(dim));
     let t = tool; let done = 0;
-    for (const q of vein) { t = wear(p, t, 1); destroy(dim, q); done++; if (!t) break; }
+    for (const q of vein) { const used = t; t = wear(p, t, 1); destroy(dim, q, used); done++; if (!t) break; }
     put(p, EquipmentSlot.Mainhand, t);
     if (done) say(p, `§7Vein: ${done + 1} blocks`);
     return;
@@ -60,7 +69,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPer
     for (const q of square(at, p.getViewDirection())) {
       let b; try { b = dim.getBlock(q); } catch { continue; }
       if (!b || b.typeId === 'minecraft:air' || b.isLiquid || UNBREAKABLE.includes(b.typeId) || !b.hasTag(tag)) continue;
-      t = wear(p, t, 1); destroy(dim, q); if (!t) break;
+      const used = t; t = wear(p, t, 1); destroy(dim, q, used); if (!t) break;
     }
     put(p, EquipmentSlot.Mainhand, t);
     return;
@@ -787,7 +796,7 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
     for (const q of tunnel(start, view, CHARGE_DEPTH)) {
       const t = typeAt(q.x, q.y, q.z);
       if (t === 'minecraft:air' || UNBREAKABLE.includes(t) || CHARGE_SPARES.includes(t) || /water|lava/.test(t)) continue;
-      if (isOre(t)) destroy(dim, q); else { try { dim.getBlock(q).setType('minecraft:air'); } catch { continue; } }
+      if (isOre(t)) destroy(dim, q, 'minecraft:diamond_pickaxe'); else { try { dim.getBlock(q).setType('minecraft:air'); } catch { continue; } }
       cleared++;
     }
     try { dim.spawnParticle('minecraft:huge_explosion_emitter', start); dim.playSound('random.explode', start); } catch { /* left */ }

@@ -4,9 +4,6 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
-    "superhero_enderite_ore": {
-      "textures": "textures/blocks/enderite_ore"
-    },
     "superhero_vibranium_ore": {
       "textures": "textures/blocks/vibranium_ore"
     },
@@ -24,9 +21,6 @@
     },
     "superhero_hyperforged_steel_block": {
       "textures": "textures/blocks/hyperforged_steel_block"
-    },
-    "superhero_enderite_block": {
-      "textures": "textures/blocks/enderite_block"
     },
     "superhero_latverian_block": {
       "textures": "textures/blocks/latverian_block"

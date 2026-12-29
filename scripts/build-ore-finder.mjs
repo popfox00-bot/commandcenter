@@ -1,4 +1,4 @@
-// Build the Ore Finder & Spawner Locator add-on's files from its data (web/apps/minecraft/addons/ore-finder): the
+// Build Mining Plus (the Ore Finder & Spawner Locator, and new metals: scripts/mining-plus-metals.mjs): its files from its data (web/apps/minecraft/addons/ore-finder): the
 // items, recipes, manifests, language file and item icons (16 × 16 pixel art), and files.json (what the Minecraft
 // app zips into a .mcaddon to download). Run: node scripts/build-ore-finder.mjs
 import { writeFormUI } from './cc-form-ui.mjs';
@@ -6,14 +6,16 @@ import { finish as ART_finish, canvas as ART_canvas } from './enderite-art.mjs';
 import { writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
+import { buildMetals } from './mining-plus-metals.mjs';
 import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 2, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+const VERSION = [2, 0, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
+  ['2.0.0', 'Mining Plus: the Ore Finder joined by new metals: Enderite (moved from Superheroes, now Diamond tier, slow-fall boots, an armored elytra), Emerald gear (Fortune III / Looting III; a full suit gives Luck), Tungsten (Wolframite + Scheelite: above Netherite), Titanium (Rutile + Ilmenite from the Nether: the strongest, Efficiency V and Protection IV, an armored elytra), Platinum (Sperrylite + Cooperite: Diamond tier, very shiny), each with its own art and powers; Ore Finders for the new ores; every id now miningplus:'],
   ['1.2.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['1.1.4', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.1.3', 'a guide book on first getting one of its items, and /instructions'], ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['1.1.1', 'its version in its name and details'],
   ['1.1.0', 'markers show ores through walls; a durability bar for its 10 uses'],
@@ -32,7 +34,7 @@ const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSy
 
 json(join(BP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Ore Finder & Spawner Locator ${V}`, description: `Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner of their kind. Turn on the Beta APIs experiment. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Mining Plus ${V}`, description: `New ores and metals (Enderite, Emerald, Tungsten, Titanium, Platinum) with their tools and armor; Ore Finders outline ores through walls; Spawner Locators point to the nearest spawner. Turn on the Beta APIs experiment. ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [
     { type: 'data', uuid: UUID.bpData, version: VERSION },
     { type: 'script', language: 'javascript', uuid: UUID.bpScript, entry: 'scripts/main.js', version: VERSION },
@@ -47,7 +49,7 @@ json(join(BP, 'manifest.json'), {
 });
 json(join(RP, 'manifest.json'), {
   format_version: 2,
-  header: { name: `Ore Finder & Spawner Locator ${V}`, description: `Item icons for the Ore Finder & Spawner Locator behavior pack. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
+  header: { name: `Mining Plus ${V}`, description: `Art for the Mining Plus behavior pack: ores, metals, tools and armor. ${historyText}`, uuid: UUID.rp, version: VERSION, min_engine_version: MIN_ENGINE },
   modules: [{ type: 'resources', uuid: UUID.rpRes, version: VERSION }],
   dependencies: [{ uuid: UUID.bp, version: VERSION }],
 });
@@ -94,11 +96,11 @@ function canvas(n = 16) {
   const line = (x0, y0, x1, y1, c) => { const dx = Math.abs(x1 - x0); const dy = -Math.abs(y1 - y0); const sx = x0 < x1 ? 1 : -1; const sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (;;) { set(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } };
   return { px, n, set, disc, line };
 }
-function png({ px, n }) {
-  const raw = Buffer.alloc((n * 4 + 1) * n);
-  for (let y = 0; y < n; y++) { raw[y * (n * 4 + 1)] = 0; Buffer.from(px.buffer, y * n * 4, n * 4).copy(raw, y * (n * 4 + 1) + 1); }
+function png({ px, n, w = n, h = n }) {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w * 4 + 1)] = 0; Buffer.from(px.buffer, y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1); }
   const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(td) >>> 0); return Buffer.concat([len, td, c]); };
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(n, 0); ihdr.writeUInt32BE(n, 4); ihdr[8] = 8; ihdr[9] = 6;
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 /** A compass: a metal rim, a face (painted by `face`), and a needle pointing up-right (`tip`) with a pale tail. */
@@ -145,7 +147,11 @@ for (const m of SPAWNER_MOBS) {
   for (const [x, y] of [[1, 1], [2, 2], [13, 13], [14, 14], [14, 1], [13, 2], [1, 14], [2, 13]]) c.set(x, y, hex('#f5b81b'));
   save('search_beacon', c);
 }
-json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: 'orefinder', texture_name: 'atlas.items', texture_data: tex });
+// The metals (scripts/mining-plus-metals.mjs): their blocks, items, recipes, ore generation, art and worn armor.
+const writePng = (rel, c) => { const p = join(RP, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png({ px: c.px, w: c.w, h: c.h })); };
+const metalNames = {}; const metalItems = [];
+const METALS = buildMetals({ BP, RP, json, write: writePng, items: metalItems, names: metalNames, itemTex: tex });
+json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: tex });
 
 // Pack icons: the diamond finder, four times the size.
 for (const dir of [BP, RP]) {
@@ -158,10 +164,10 @@ for (const dir of [BP, RP]) {
 
 mkdirSync(join(RP, 'texts'), { recursive: true });
 writeFileSync(join(RP, 'texts', 'languages.json'), '["en_US"]\n');
-writeFileSync(join(RP, 'texts', 'en_US.lang'), `pack.name=Ore Finder & Spawner Locator\npack.description=Item icons for the Ore Finder & Spawner Locator behavior pack.\n`);
+writeFileSync(join(RP, 'texts', 'en_US.lang'), `pack.name=Mining Plus\npack.description=Art for the Mining Plus behavior pack.\n${Object.entries(METALS.blockNames).map(([b, n]) => `tile.${b}.name=${n}`).join('\n')}\n`);
 // The menus: the shared Command Center style (tiles and cards; scripts/cc-form-ui.mjs), the same in every pack.
 writeFormUI(RP);
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = [...walk(BP), ...walk(RP)].map((p) => relative(ROOT, p)).sort();
-json(join(ROOT, 'files.json'), { name: 'Ore Finder & Spawner Locator', file: 'Ore-Finder-and-Spawner-Locator.mcaddon', version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), uses: USES, radius: RADIUS, seconds: HIGHLIGHT_SECONDS, items: items.map((i) => `${NS}:${i}`), finders: FINDERS.map((f) => ({ id: `${NS}:${f.id}`, name: f.name, drop: f.drop })), locators: SPAWNER_MOBS.map((m) => ({ id: locatorId(m.mob), name: `${m.name} Spawner Locator` })), files });
-console.log(`ore-finder: ${items.length} items, ${files.length} files`);
+json(join(ROOT, 'files.json'), { name: 'Mining Plus', file: 'Mining-Plus.mcaddon', blocks: METALS.blocks, recipes: METALS.recipes.length, version: VERSION.join('.'), minGame: MIN_ENGINE.join('.'), uses: USES, radius: RADIUS, seconds: HIGHLIGHT_SECONDS, items: [...items.map((i) => `${NS}:${i}`), ...metalItems], finders: FINDERS.map((f) => ({ id: `${NS}:${f.id}`, name: f.name, drop: f.drop })), locators: SPAWNER_MOBS.map((m) => ({ id: locatorId(m.mob), name: `${m.name} Spawner Locator` })), files });
+console.log(`mining-plus: ${items.length + metalItems.length} items, ${METALS.blocks.length} blocks, ${METALS.recipes.length} recipes, ${files.length} files`);

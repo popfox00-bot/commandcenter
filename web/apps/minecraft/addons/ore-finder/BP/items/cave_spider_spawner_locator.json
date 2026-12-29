@@ -2,13 +2,13 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "orefinder:cave_spider_spawner_locator",
+      "identifier": "miningplus:cave_spider_spawner_locator",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "orefinder_cave_spider_spawner_locator",
+      "minecraft:icon": "miningplus_cave_spider_spawner_locator",
       "minecraft:display_name": {
         "value": "Cave Spider Spawner Locator"
       },

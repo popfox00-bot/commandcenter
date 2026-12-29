@@ -37,6 +37,12 @@ function rewrite(bytes, mv) {
   }
   return changed ? enc.encode(t) : bytes;
 }
+/** Does this pack need a beta script module (and so the world's Beta APIs experiment)? Such a pack is kept as a pack
+ * of its own beside the mix: in the mix, its beta module would make every pack's scripts need the experiment. */
+export function needsBeta(pack) {
+  const f = pack.files.find((x) => x.path === 'BP/manifest.json'); if (!f) return false;
+  try { return (JSON.parse(dec.decode(f.bytes)).dependencies ?? []).some((d) => d.module_name && /beta/.test(String(d.version))); } catch { return false; }
+}
 const vnum = (v) => String(v).split('.').map(Number);
 const later = (a, b) => { for (let i = 0; i < 3; i++) { if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0) ? a : b; } return a; };
 /**

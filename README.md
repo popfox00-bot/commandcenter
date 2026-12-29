@@ -3435,6 +3435,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
 - **Both together:** the two add-ons work in the same world. They have their own namespaces and pack ids, no shared
   items, blocks, recipes or texture keys, only one changes the HUD, and both scripts run side by side
   (`test/addons-together.test.js`). With both, turn on Beta APIs (the Ore Finder needs it).
+  In **One pack from several**, a pack needing a beta script module (`needsBeta` in `addon-mix.js`: only the Ore Finder) is put in the download as a pack of its own beside the mix, so the mix's manifest has stable modules only and the other packs work with Beta APIs off.
 ### WorldAtlas
 
 **WorldAtlas** opens the Minecraft Bedrock world map (Overworld biomes from the seed, your own markers,

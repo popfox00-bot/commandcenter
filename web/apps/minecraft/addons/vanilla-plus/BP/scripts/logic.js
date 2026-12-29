@@ -4,15 +4,17 @@ import { ORE_EXTRAS, VEIN_CAP, CROPS, WAYSTONE_COST, FEED, FEEDER_CAP, RUNE, RUN
 export const isOre = (t) => !!t && (t.endsWith('_ore') || ORE_EXTRAS.includes(t));
 export const isLog = (t) => !!t && (t.endsWith('_log') || t.endsWith('_stem') || t.endsWith('_wood') || t.endsWith('_hyphae')) && !t.includes('stripped');
 
-/** The vein: every block of `type` touching (faces, edges, corners) the one broken, out to `cap`. → [{x,y,z}] */
+/** What counts as the same vein: redstone ore lit or not (touched or stood on, it glows: another block id), in stone or deepslate, is one. */
+export const veinKind = (t) => (/^minecraft:(lit_)?(deepslate_)?redstone_ore$/.test(t ?? '') ? 'minecraft:redstone_ore' : t);
+/** The vein: every block of `type` (or its vein kind) touching (faces, edges, corners) the one broken, out to `cap`. → [{x,y,z}] */
 export function veinFrom(start, type, typeAt, cap = VEIN_CAP) {
-  const key = (p) => `${p.x},${p.y},${p.z}`; const seen = new Set([key(start)]); const out = []; const queue = [start];
+  const kind = veinKind(type); const key = (p) => `${p.x},${p.y},${p.z}`; const seen = new Set([key(start)]); const out = []; const queue = [start];
   while (queue.length && out.length < cap) {
     const p = queue.shift();
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
       const q = { x: p.x + dx, y: p.y + dy, z: p.z + dz }; const k = key(q);
       if (seen.has(k)) continue; seen.add(k);
-      if (typeAt(q.x, q.y, q.z) === type && out.length < cap) { out.push(q); queue.push(q); }
+      if (veinKind(typeAt(q.x, q.y, q.z)) === kind && out.length < cap) { out.push(q); queue.push(q); }
     }
   }
   return out;

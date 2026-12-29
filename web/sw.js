@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "bbc624990522",
+  "version": "9539fcfddb9a",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1950,7 +1950,7 @@ const PRECACHE = {
     "apps/meals/meals-core.js": "5dfbedd93806",
     "apps/meals/meals.css": "5b3893abf47f",
     "apps/meals/meals.js": "c9d044cf5aa6",
-    "apps/minecraft/addon-mix.js": "f15b5fbc5547",
+    "apps/minecraft/addon-mix.js": "d76c14c6eb87",
     "apps/minecraft/addons/enderite/BP/blocks/adamantium_block.json": "f269c91793a7",
     "apps/minecraft/addons/enderite/BP/blocks/adamantium_lair_bricks.json": "da7ec02dfd36",
     "apps/minecraft/addons/enderite/BP/blocks/adamantium_lair_core.json": "fa9848e6e8df",
@@ -3044,7 +3044,7 @@ const PRECACHE = {
     "apps/minecraft/addons/vanilla-plus/BP/items/sickle.json": "fcbf7b54f8b6",
     "apps/minecraft/addons/vanilla-plus/BP/items/spawner_pickaxe.json": "434b31b2ffa3",
     "apps/minecraft/addons/vanilla-plus/BP/loot_tables/empty.json": "af73bfdbddd3",
-    "apps/minecraft/addons/vanilla-plus/BP/manifest.json": "59b7b55612c3",
+    "apps/minecraft/addons/vanilla-plus/BP/manifest.json": "06e44d7f7072",
     "apps/minecraft/addons/vanilla-plus/BP/pack_icon.png": "f218e13ca7c4",
     "apps/minecraft/addons/vanilla-plus/BP/recipes/animal_feeder.json": "ca89b5b8ac72",
     "apps/minecraft/addons/vanilla-plus/BP/recipes/backpack.json": "6d67f00d3cf8",
@@ -3076,12 +3076,12 @@ const PRECACHE = {
     "apps/minecraft/addons/vanilla-plus/BP/scripts/data.js": "c02ca7ced2d6",
     "apps/minecraft/addons/vanilla-plus/BP/scripts/guide.js": "f3e3b571a633",
     "apps/minecraft/addons/vanilla-plus/BP/scripts/icons.js": "e0447e6ff98c",
-    "apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js": "419fc21de957",
+    "apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js": "002d087c45c2",
     "apps/minecraft/addons/vanilla-plus/BP/scripts/main.js": "b79231ca5e51",
     "apps/minecraft/addons/vanilla-plus/RP/blocks.json": "cd4dccaf49e1",
     "apps/minecraft/addons/vanilla-plus/RP/entity/backpack.entity.json": "03d54c15f3e1",
     "apps/minecraft/addons/vanilla-plus/RP/entity/spider_king.entity.json": "a26d7acb88f2",
-    "apps/minecraft/addons/vanilla-plus/RP/manifest.json": "470b822cec01",
+    "apps/minecraft/addons/vanilla-plus/RP/manifest.json": "2323546f2ec6",
     "apps/minecraft/addons/vanilla-plus/RP/models/blocks/gravestone.geo.json": "41e5dc17bb46",
     "apps/minecraft/addons/vanilla-plus/RP/models/entity/backpack.geo.json": "65437c6f7850",
     "apps/minecraft/addons/vanilla-plus/RP/pack_icon.png": "f218e13ca7c4",
@@ -3127,8 +3127,8 @@ const PRECACHE = {
     "apps/minecraft/addons/vanilla-plus/RP/textures/ui/cc_tile_hover.png": "65f490afd3cc",
     "apps/minecraft/addons/vanilla-plus/RP/textures/ui/cc_tile_pressed.png": "ab977eebf057",
     "apps/minecraft/addons/vanilla-plus/RP/ui/server_form.json": "8c6629332744",
-    "apps/minecraft/addons/vanilla-plus/files.json": "f54d5a63165b",
-    "apps/minecraft/addons.js": "7c05c9fb573e",
+    "apps/minecraft/addons/vanilla-plus/files.json": "7077dcd8ba61",
+    "apps/minecraft/addons.js": "ef19a7b002bb",
     "apps/minecraft/behavior-core.js": "bc8c0f270c48",
     "apps/minecraft/behavior.css": "8276096ed790",
     "apps/minecraft/behavior.js": "0d19de15370f",
@@ -3634,8 +3634,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "369cb5d6b5f5",
-    "version.js": "3d72e8244aa8"
+    "version-now.js": "4045c32ee245",
+    "version.js": "2f9584e5c760"
   },
   "lazy": {
     "version": "a3513d30d414",

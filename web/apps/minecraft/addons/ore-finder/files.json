@@ -20,7 +20,7 @@
     "miningplus:cooperite_block"
   ],
   "recipes": 76,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minGame": "1.26.50",
   "uses": 10,
   "radius": 32,

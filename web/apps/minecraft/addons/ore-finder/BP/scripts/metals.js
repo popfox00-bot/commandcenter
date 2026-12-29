@@ -170,3 +170,34 @@ export function blinkSpots(at, rand = Math.random, n = 8) {
   for (let i = 0; i < n; i++) { const a = rand() * Math.PI * 2; const d = 3 + rand() * 4; out.push({ x: Math.floor(at.x + Math.cos(a) * d) + 0.5, y: Math.floor(at.y), z: Math.floor(at.z + Math.sin(a) * d) + 0.5 }); }
   return out;
 }
+
+// ---------- the tiers compared (the app's card, the guide book and the Machines library show these) ----------
+
+/** What each tier is made from, and what's special about it (the tables' last columns). */
+export const FEATURES = {
+  enderite: { from: 'Enderite ore (the End): 9 nuggets an ingot', gear: 'Sword: 1 hit in 4 blinks the target a few blocks away', suit: 'Boots alone: slow falling when falling fast (sneak to drop)', extra: 'Enderite Armored Elytra; Enderite beacon (doubles effects)' },
+  emerald: { from: 'Emeralds (ore in every overworld biome)', gear: 'Fortune III on tools, Looting III on the sword (by itself)', suit: 'Luck + Hero of the Village', extra: '—' },
+  platinum: { from: '1 Sperrylite + 1 Cooperite ingot', gear: 'Always glinting (very shiny)', suit: 'Regeneration', extra: 'Sperrylite and Cooperite alone: decorative Tiles' },
+  tungsten: { from: '2 Wolframite + 2 Scheelite ingots (overworld)', gear: 'Pickaxe cuts obsidian and ancient debris fast', suit: 'Fire Resistance', extra: '—' },
+  titanium: { from: '2 Rutile + 2 Ilmenite ingots (Nether, as rare as Ancient Debris)', gear: 'Efficiency V on tools, Sharpness V on the sword (by itself); always glinting', suit: 'Speed', extra: 'Titanium Armored Elytra; Protection IV on every armor piece' },
+};
+/** The three comparison tables, Diamond and Netherite first: [{ title, head, rows }]. */
+export function tierTables() {
+  const vanilla = [['Diamond (vanilla)', DIAMOND, 'toughness 2', 10], ['Netherite (vanilla)', NETHERITE, 'toughness 3, knockback resistance', 15]];
+  const pts = ARMOR.map((a) => DIAMOND.armor[a][0]).join(' / ');
+  const dmg = (d) => ['sword', 'axe', 'pickaxe', 'shovel', 'hoe'].map((t) => d[t]).join(' / ');
+  const cut = (t) => `${Math.round((1 - t.guard) * 100)}% less${t.id === 'titanium' ? ', plus Protection IV' : ''}`;
+  const armor = [
+    ...vanilla.map(([n, B, extra, en]) => [n, `${pts} = 20`, extra, ARMOR.map((a) => B.armor[a][1]).join(' / '), String(en)]),
+    ...TIERS.map((t) => { const s = statsOf(t); return [t.name, `${pts} = 20`, cut(t), ARMOR.map((a) => s.armor[a].durability).join(' / '), String(s.tool.enchant)]; }),
+  ];
+  const tools = [
+    ...vanilla.map(([n, B, , en]) => [n, String(B.tool.durability), String(B.tool.speed), dmg(B.damage), String(en)]),
+    ...TIERS.map((t) => { const s = statsOf(t); return [t.name, String(s.tool.durability), String(s.tool.speed), dmg(s.damage), String(s.tool.enchant)]; }),
+  ];
+  return [
+    { title: 'Armor', head: ['Tier', 'Armor points (head / chest / legs / boots)', 'Damage cut, full set', 'Durability (head / chest / legs / boots)', 'Enchantability'], rows: armor },
+    { title: 'Tools', head: ['Tier', 'Durability', 'Mining speed', 'Attack (sword / axe / pickaxe / shovel / hoe)', 'Enchantability'], rows: tools },
+    { title: 'Special features', head: ['Tier', 'Made from', 'Gear', 'Full armor set', 'Extras'], rows: TIERS.map((t) => [t.name, ...['from', 'gear', 'suit', 'extra'].map((k) => FEATURES[t.id][k])]) },
+  ];
+}

@@ -68,5 +68,176 @@ export const GUIDE = {
   "Play: craft a compass, then a finder. In a world that's already open, leave and come back after adding the pack.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions MiningPlus for it any time (or /instructions for the list)."
  ],
+ "tables": [
+  {
+   "title": "Armor",
+   "head": [
+    "Tier",
+    "Armor points (head / chest / legs / boots)",
+    "Damage cut, full set",
+    "Durability (head / chest / legs / boots)",
+    "Enchantability"
+   ],
+   "rows": [
+    [
+     "Diamond (vanilla)",
+     "3 / 8 / 6 / 3 = 20",
+     "toughness 2",
+     "363 / 528 / 495 / 429",
+     "10"
+    ],
+    [
+     "Netherite (vanilla)",
+     "3 / 8 / 6 / 3 = 20",
+     "toughness 3, knockback resistance",
+     "407 / 592 / 555 / 481",
+     "15"
+    ],
+    [
+     "Enderite",
+     "3 / 8 / 6 / 3 = 20",
+     "8% less",
+     "363 / 528 / 495 / 429",
+     "12"
+    ],
+    [
+     "Emerald",
+     "3 / 8 / 6 / 3 = 20",
+     "8% less",
+     "363 / 528 / 495 / 429",
+     "14"
+    ],
+    [
+     "Platinum",
+     "3 / 8 / 6 / 3 = 20",
+     "8% less",
+     "472 / 686 / 644 / 558",
+     "22"
+    ],
+    [
+     "Tungsten",
+     "3 / 8 / 6 / 3 = 20",
+     "22% less",
+     "509 / 740 / 694 / 601",
+     "15"
+    ],
+    [
+     "Titanium",
+     "3 / 8 / 6 / 3 = 20",
+     "38% less, plus Protection IV",
+     "651 / 947 / 888 / 770",
+     "18"
+    ]
+   ]
+  },
+  {
+   "title": "Tools",
+   "head": [
+    "Tier",
+    "Durability",
+    "Mining speed",
+    "Attack (sword / axe / pickaxe / shovel / hoe)",
+    "Enchantability"
+   ],
+   "rows": [
+    [
+     "Diamond (vanilla)",
+     "1561",
+     "8",
+     "7 / 6 / 5 / 4 / 4",
+     "10"
+    ],
+    [
+     "Netherite (vanilla)",
+     "2031",
+     "9",
+     "8 / 7 / 6 / 5 / 5",
+     "15"
+    ],
+    [
+     "Enderite",
+     "1561",
+     "8",
+     "7 / 6 / 5 / 4 / 4",
+     "12"
+    ],
+    [
+     "Emerald",
+     "1561",
+     "8",
+     "7 / 6 / 5 / 4 / 4",
+     "14"
+    ],
+    [
+     "Platinum",
+     "2029",
+     "9",
+     "7 / 6 / 5 / 4 / 4",
+     "22"
+    ],
+    [
+     "Tungsten",
+     "2539",
+     "10",
+     "9 / 8 / 7 / 6 / 6",
+     "15"
+    ],
+    [
+     "Titanium",
+     "3250",
+     "11",
+     "10 / 9 / 8 / 7 / 7",
+     "18"
+    ]
+   ]
+  },
+  {
+   "title": "Special features",
+   "head": [
+    "Tier",
+    "Made from",
+    "Gear",
+    "Full armor set",
+    "Extras"
+   ],
+   "rows": [
+    [
+     "Enderite",
+     "Enderite ore (the End): 9 nuggets an ingot",
+     "Sword: 1 hit in 4 blinks the target a few blocks away",
+     "Boots alone: slow falling when falling fast (sneak to drop)",
+     "Enderite Armored Elytra; Enderite beacon (doubles effects)"
+    ],
+    [
+     "Emerald",
+     "Emeralds (ore in every overworld biome)",
+     "Fortune III on tools, Looting III on the sword (by itself)",
+     "Luck + Hero of the Village",
+     "—"
+    ],
+    [
+     "Platinum",
+     "1 Sperrylite + 1 Cooperite ingot",
+     "Always glinting (very shiny)",
+     "Regeneration",
+     "Sperrylite and Cooperite alone: decorative Tiles"
+    ],
+    [
+     "Tungsten",
+     "2 Wolframite + 2 Scheelite ingots (overworld)",
+     "Pickaxe cuts obsidian and ancient debris fast",
+     "Fire Resistance",
+     "—"
+    ],
+    [
+     "Titanium",
+     "2 Rutile + 2 Ilmenite ingots (Nether, as rare as Ancient Debris)",
+     "Efficiency V on tools, Sharpness V on the sword (by itself); always glinting",
+     "Speed",
+     "Titanium Armored Elytra; Protection IV on every armor piece"
+    ]
+   ]
+  }
+ ],
  "onJoin": false
 };

@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Mining Plus v2.0.0",
-    "description": "Art for the Mining Plus behavior pack: ores, metals, tools and armor. v2.0.0 (Command Center). Changes: 2.0.0: Mining Plus: the Ore Finder joined by new metals: Enderite (moved from Superheroes, now Diamond tier, slow-fall boots, an armored elytra), Emerald gear (Fortune III / Looting III; a full suit gives Luck), Tungsten (Wolframite + Scheelite: above Netherite), Titanium (Rutile + Ilmenite from the Nether: the strongest, Efficiency V and Protection IV, an armored elytra), Platinum (Sperrylite + Cooperite: Diamond tier, very shiny), each with its own art and powers; Ore Finders for the new ores; every id now miningplus:; 1.2.0: menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list; 1.1.4: /instructions (and /tycoon, /minimap) work in worlds without cheats; 1.1.3: a guide book on first getting one of its items, and /instructions; 1.1.2: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.1.1: its version in its name and details; 1.1.0: markers show ores through walls; a durability bar for its 10 uses; 1.0.0: first release.",
+    "name": "Mining Plus v2.0.1",
+    "description": "Art for the Mining Plus behavior pack: ores, metals, tools and armor. v2.0.1 (Command Center). Changes: 2.0.1: the tiers compared, Diamond up (armor, tools, special features) in its guide book; 2.0.0: Mining Plus: the Ore Finder joined by new metals: Enderite (moved from Superheroes, now Diamond tier, slow-fall boots, an armored elytra), Emerald gear (Fortune III / Looting III; a full suit gives Luck), Tungsten (Wolframite + Scheelite: above Netherite), Titanium (Rutile + Ilmenite from the Nether: the strongest, Efficiency V and Protection IV, an armored elytra), Platinum (Sperrylite + Cooperite: Diamond tier, very shiny), each with its own art and powers; Ore Finders for the new ores; every id now miningplus:; 1.2.0: menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list; 1.1.4: /instructions (and /tycoon, /minimap) work in worlds without cheats; 1.1.3: a guide book on first getting one of its items, and /instructions; 1.1.2: vanilla-style item art: outlines in each item's own colour, top-left light, vanilla shapes; 1.1.1: its version in its name and details; 1.1.0: markers show ores through walls; a durability bar for its 10 uses; 1.0.0: first release.",
     "uuid": "d1b7e5c8-9a3f-4f21-b6d4-0e8c2a7f5b94",
     "version": [
       2,
       0,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         2,
         0,
-        0
+        1
       ]
     }
   ],
@@ -32,7 +32,7 @@
       "version": [
         2,
         0,
-        0
+        1
       ]
     }
   ]

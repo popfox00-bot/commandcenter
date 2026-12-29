@@ -3230,6 +3230,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     script (pickaxe strength, Fortune, Silk Touch); `cc:mined` from Vanilla Plus's vein miner, hammers and charges
     drops them too. Custom armor has no toughness, so each tier's `guard` cuts damage by its share (an armored elytra
     also adds a chestplate's 8 points).
+  - **Tiers compared:** `tierTables()` in `metals.js` (Diamond, Netherite, then each tier: armor, tools, special features) is the card's `tables` (drawn as tables under Tiers and stats), a section of the guide book (`cc-guide.js`: any card's `tables`) and a page in the Machines library.
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching
     ore block within a 32-block sphere for 30 seconds, for that player only: a box round it (debug boxes are hidden

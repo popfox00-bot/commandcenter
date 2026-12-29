@@ -22,3 +22,12 @@
 .bp-mix-list label.row:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .bp-mix-list input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--accent, #3b82f6); }
 .bp-mix-list span { flex: 1; text-align: left; }
+
+/* A card's comparison tables (Mining Plus's tiers): scroll sideways on a phone rather than squash. */
+.bp-table-wrap { overflow-x: auto; margin: 6px 0 10px; -webkit-overflow-scrolling: touch; }
+.bp-table { border-collapse: collapse; min-width: 560px; width: 100%; }
+.bp-table caption { text-align: left; font-weight: 700; padding: 2px 0 6px; }
+.bp-table th, .bp-table td { border-bottom: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+.bp-table thead th { font-weight: 600; opacity: .85; }
+.bp-table tbody th { white-space: nowrap; }
+.bp-table tr.bp-vanilla { opacity: .7; }

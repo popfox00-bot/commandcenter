@@ -377,9 +377,11 @@ async function packGuides(p) {
     const g = await choose(p, 'Mod packs', GUIDES.map((x) => [x.title, ICON('wiki')]), 'Every Command Center add-on: what it does, its recipes, how to use it.'); if (g === null) return null; if (g < 0) return -1;
     const x = GUIDES[g];
     for (;;) {
-      const s = await choose(p, x.title, ['How to use', 'Recipes', 'Install'], x.blurb); if (s === null) return null; if (s < 0) break;
-      const text = s === 0 ? x.howTo.map((t) => `• ${t}`).join('\n\n') : s === 1 ? x.recipes.map(([w, h]) => `§l${w}§r\n${h}`).join('\n\n') : x.install.map((t, k) => `${k + 1}. ${t}`).join('\n');
-      if ((await page(p, `${x.title}: ${['How to use', 'Recipes', 'Install'][s]}`, text)) === null) return null;
+      const parts = ['How to use', 'Recipes', 'Install', ...(x.tables ? ['Tiers and stats'] : [])];
+      const s = await choose(p, x.title, parts, x.blurb); if (s === null) return null; if (s < 0) break;
+      const text = s === 0 ? x.howTo.map((t) => `• ${t}`).join('\n\n') : s === 1 ? x.recipes.map(([w, h]) => `§l${w}§r\n${h}`).join('\n\n') : s === 2 ? x.install.map((t, k) => `${k + 1}. ${t}`).join('\n')
+        : x.tables.map((t) => `§l${t.title}§r\n${t.rows.map((r) => `§6${r[0]}§r\n${r.slice(1).map((v, i) => `${t.head[i + 1]}: ${v}`).join('\n')}`).join('\n\n')}`).join('\n\n');
+      if ((await page(p, `${x.title}: ${parts[s]}`, text)) === null) return null;
     }
   }
 }

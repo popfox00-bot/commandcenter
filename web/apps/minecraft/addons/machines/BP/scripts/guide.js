@@ -103,5 +103,6 @@ export const GUIDE = {
   "Works alongside the other packs.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions Machines for it any time (or /instructions for the list)."
  ],
+ "tables": [],
  "onJoin": false
 };

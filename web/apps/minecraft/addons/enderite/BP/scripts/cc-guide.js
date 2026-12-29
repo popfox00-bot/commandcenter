@@ -19,6 +19,8 @@ export function guidePages(g = GUIDE) {
   const pages = [`§l${g.title}§r\n\n${g.blurb}\n\n§8A Command Center add-on. Type /instructions ${g.key} for this book again.`];
   const section = (head, lines) => { if (!lines.length) return; let cur = `§l${head}§r\n`; for (const l of lines) { for (const piece of paginate(l, PAGE - 20)) { if ((cur + piece).length > PAGE) { pages.push(cur.trim()); cur = ''; } cur += `${piece}\n\n`; } } if (cur.trim()) pages.push(cur.trim()); };
   section('How to use', g.howTo.map((t) => `• ${t}`)); section('Recipes', g.recipes.map(([w, h]) => `${w}: ${h}`)); section('Setting it up', g.install.map((t, i) => `${i + 1}. ${t}`));
+  // (Comparison tables: a row a paragraph, each value named by its column.)
+  for (const t of g.tables ?? []) section(`Tiers: ${t.title}`, t.rows.map((r) => `${r[0]}: ${r.slice(1).map((v, i) => `${t.head[i + 1]} ${v}`).join('; ')}`));
   // (Any page still too long, cut again at word breaks.)
   return pages.flatMap((pg) => (pg.length > PAGE ? paginate(pg) : [pg])).slice(0, 50);
 }

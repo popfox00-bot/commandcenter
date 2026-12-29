@@ -7,11 +7,13 @@ import { icon } from '../../lib/icon.js';
 import { createZip } from '../../lib/zip.js';
 import { downloadBlob } from '../../lib/files.js';
 import { mixPacks, needsBeta } from './addon-mix.js';
+import { tierTables } from './addons/ore-finder/BP/scripts/metals.js'; // (Mining Plus's tiers compared: from the pack's own numbers)
 
 export const ADDONS = [
   {
     dir: 'ore-finder', folder: 'Mining Plus',
     title: 'Mining Plus',
+    tables: tierTables(),
     blurb: 'New ores and metals with their own tools, armor and powers: Enderite, Emerald, Tungsten (Wolframite + Scheelite), Titanium (Rutile + Ilmenite, the strongest), Platinum (Sperrylite + Cooperite). Plus Ore Finders that mark every matching ore within 32 blocks through walls, and Spawner Locators.',
     icons: [['titanium_pickaxe', 'Titanium Pickaxe'], ['titanium_chestplate', 'Titanium Chestplate'], ['tungsten_sword', 'Tungsten Sword'], ['platinum_helmet', 'Platinum Helmet'], ['emerald_pickaxe', 'Emerald Pickaxe'], ['enderite_boots', 'Enderite Boots'], ['titanium_armored_elytra', 'Titanium Armored Elytra'], ['titanium_ingot', 'Titanium Ingot'], ['tungsten_ingot', 'Tungsten Ingot'], ['platinum_ingot', 'Platinum Ingot'], ['raw_rutile', 'Raw Rutile'], ['raw_ilmenite', 'Raw Ilmenite'], ['raw_wolframite', 'Raw Wolframite'], ['raw_scheelite', 'Raw Scheelite'], ['raw_sperrylite', 'Raw Sperrylite'], ['raw_cooperite', 'Raw Cooperite'], ['coal_finder', 'Coal Ore Finder'], ['iron_finder', 'Iron Ore Finder'], ['copper_finder', 'Copper Ore Finder'], ['gold_finder', 'Gold Ore Finder'], ['nether_gold_finder', 'Nether Gold Ore Finder'], ['redstone_finder', 'Redstone Ore Finder'], ['lapis_finder', 'Lapis Ore Finder'], ['diamond_finder', 'Diamond Ore Finder'], ['emerald_finder', 'Emerald Ore Finder'], ['quartz_finder', 'Nether Quartz Ore Finder'], ['debris_finder', 'Ancient Debris Finder'], ['search_beacon', 'Search Beacon'], ['spawner_locator', 'Spawner Locator (unassigned)'], ['zombie_spawner_locator', 'Zombie Spawner Locator'], ['skeleton_spawner_locator', 'Skeleton Spawner Locator'], ['spider_spawner_locator', 'Spider Spawner Locator'], ['cave_spider_spawner_locator', 'Cave Spider Spawner Locator'], ['blaze_spawner_locator', 'Blaze Spawner Locator'], ['magma_cube_spawner_locator', 'Magma Cube Spawner Locator']],
     recipes: [
@@ -417,5 +419,11 @@ export function addonCard(a) {
     el('details', { class: 'bp-more' }, el('summary', { text: 'How to use' }),
       el('ul', { class: 'small' }, ...a.howTo.map((t) => el('li', { text: t })))),
     el('details', { class: 'bp-more' }, el('summary', { text: 'Install and turn it on' }),
-      steps(a.install)));
+      steps(a.install)),
+    // (Comparison tables, where a card has them: Mining Plus's tiers from Diamond up.)
+    ...(a.tables ? [el('details', { class: 'bp-more' }, el('summary', { text: 'Tiers and stats' }),
+      ...a.tables.map((t) => el('div', { class: 'bp-table-wrap', role: 'region', tabindex: '0', 'aria-label': t.title },
+        el('table', { class: 'bp-table small' }, el('caption', { text: t.title }),
+          el('thead', {}, el('tr', {}, ...t.head.map((h) => el('th', { scope: 'col', text: h })))),
+          el('tbody', {}, ...t.rows.map((r) => el('tr', { class: /vanilla/.test(r[0]) ? 'bp-vanilla' : '' }, el('th', { scope: 'row', text: r[0] }), ...r.slice(1).map((c) => el('td', { text: c })))))))))] : []));
 }

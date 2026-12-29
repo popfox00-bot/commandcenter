@@ -211,3 +211,16 @@ test('every ore in the pack has an Ore Finder', async () => {
   const { FINDERS } = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/data.js');
   for (const b of ORE_BLOCKS) assert.ok(FINDERS.some((f) => f.blocks.includes(b)), b);
 });
+
+test('the tiers compared, Diamond up: the card\'s tables, the guide book and the Machines library, all from the pack\'s own numbers', async () => {
+  const { tierTables } = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js');
+  const [armor, tools, feats] = tierTables();
+  assert.deepEqual(armor.rows.map((r) => r[0]), ['Diamond (vanilla)', 'Netherite (vanilla)', 'Enderite', 'Emerald', 'Platinum', 'Tungsten', 'Titanium']);
+  const ti = statsOf(TIERS.find((t) => t.id === 'titanium'));
+  assert.deepEqual(tools.rows.at(-1).slice(1, 3), [String(ti.tool.durability), String(ti.tool.speed)]);
+  assert.equal(armor.rows.at(-1)[3], ARMOR.map((a) => ti.armor[a].durability).join(' / ')); assert.match(armor.rows.at(-1)[2], /38% less, plus Protection IV/);
+  assert.equal(feats.rows.length, TIERS.length); assert.ok(feats.rows.every((r) => r.length === feats.head.length && r.every(Boolean)));
+  const { ADDONS } = await import('../web/apps/minecraft/addons.js'); assert.deepEqual(ADDONS.find((a) => a.dir === 'ore-finder').tables, tierTables());
+  const guide = readFileSync(join(ROOT, 'BP/scripts/guide.js'), 'utf8'); assert.match(guide, /"title": "Special features"/);
+  const lib = readFileSync(resolve(ROOT, '../machines/BP/scripts/library.js'), 'utf8'); assert.match(lib, /"tables":\[\{"title":"Armor"/);
+});

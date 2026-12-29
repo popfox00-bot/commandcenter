@@ -6,7 +6,7 @@ import { el } from '../../lib/dom.js';
 import { icon } from '../../lib/icon.js';
 import { createZip } from '../../lib/zip.js';
 import { downloadBlob } from '../../lib/files.js';
-import { mixPacks } from './addon-mix.js';
+import { mixPacks, needsBeta } from './addon-mix.js';
 
 export const ADDONS = [
   {
@@ -344,8 +344,12 @@ export async function buildMix(chosen) {
     const files = await Promise.all(info.files.map(async (f) => { const r = await fetch(new URL(f, base)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return { path: f, bytes: new Uint8Array(await r.arrayBuffer()) }; }));
     return { a, info, files };
   }));
-  const entries = await mixPacks(packs);
-  return { blob: new Blob([createZip(entries)], { type: 'application/zip' }), name: 'Command-Center-Mix.mcaddon' };
+  // (A pack needing a beta module (the Ore Finder's see-through outlines) goes in the same download as a pack of its
+  // own: inside the mix it would make every pack's scripts need the Beta APIs experiment.)
+  const beta = packs.filter(needsBeta); const mixed = packs.filter((x) => !needsBeta(x));
+  const entries = mixed.length ? await mixPacks(mixed) : [];
+  for (const { a, files } of beta) for (const { path, bytes } of files) if (/^(BP|RP)\//.test(path)) entries.push({ name: `${a.folder} ${path.slice(0, 2)}/${path.slice(3)}`, bytes });
+  return { blob: new Blob([createZip(entries)], { type: 'application/zip' }), name: 'Command-Center-Mix.mcaddon', apart: beta.map((x) => x.a.title) };
 }
 /** The card to choose packs and download them as one. */
 export function mixCard(list) {
@@ -357,7 +361,7 @@ export function mixCard(list) {
     if (!chosen.length) { status.textContent = 'Tick at least one pack.'; return; }
     try { localStorage.setItem(KEY, JSON.stringify(chosen.map((a) => a.dir))); } catch { /* private mode */ }
     btn.disabled = true; status.textContent = 'Packing…';
-    try { const { blob, name } = await buildMix(chosen); downloadBlob(blob, name); status.textContent = `${name} saved (${chosen.map((a) => a.title).join(', ')}): open it, then in a world add "Command Center Mix" only. Take the separate packs off that world, or their effects happen twice.`; } catch (e) { status.textContent = `Couldn't pack them: ${e.message}`; }
+    try { const { blob, name, apart } = await buildMix(chosen); downloadBlob(blob, name); status.textContent = `${name} saved (${chosen.map((a) => a.title).join(', ')}): open it, then in a world add "Command Center Mix"${apart.length ? ` and ${apart.join(', ')} (kept apart: it needs the Beta APIs experiment, and the rest then don't)` : ' only'}. Take the separate packs off that world, or their effects happen twice.`; } catch (e) { status.textContent = `Couldn't pack them: ${e.message}`; }
     btn.disabled = false;
   } }, icon('download', { size: 16 }), el('span', { text: ' Download as one .mcaddon' }));
   return el('section', { class: 'card bp-addon bp-mix', 'aria-label': 'One pack from several' },

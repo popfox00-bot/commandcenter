@@ -150,3 +150,10 @@ test('every chat command in every pack shares one namespace (cc:): Minecraft ref
   assert.ok(names.includes('cc:tycoon') && names.includes('cc:lair') && names.includes('cc:minimap') && names.includes('cc:instructions'), names.join(', '));
   assert.deepEqual([...new Set(names.map((n) => n.split(':')[0]))], ['cc']);
 });
+
+test('a pack needing a beta script module is known (it goes beside the mix, not in it): only the Ore Finder', async () => {
+  const { needsBeta } = await import('../web/apps/minecraft/addon-mix.js');
+  const dirs = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines', 'tycoon', 'minimap'];
+  const load = (dir) => ({ files: [{ path: 'BP/manifest.json', bytes: new Uint8Array(readFileSync(join(ADDONS, dir, 'BP/manifest.json'))) }] });
+  assert.deepEqual(dirs.filter((d) => needsBeta(load(d))), ['ore-finder']);
+});

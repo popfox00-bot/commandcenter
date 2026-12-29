@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.8\.0$/); assert.match(bp.header.description, /Changes: 1\.8\.0: .*1\.7\.2: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.8\.1$/); assert.match(bp.header.description, /Changes: 1\.8\.1: .*1\.8\.0: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -36,6 +36,10 @@ test('the reckoning: veins (touching every way, capped), the 3 × 3, ripe crops,
   assert.equal(veinFrom({ x: 0, y: 0, z: 0 }, 'minecraft:coal_ore', at).length, 2, 'diagonals join; the far one doesn\'t');
   const big = (x, y, z) => (Math.abs(x) < 10 && Math.abs(y) < 10 && Math.abs(z) < 10 ? 'minecraft:oak_log' : 'minecraft:air');
   assert.equal(veinFrom({ x: 0, y: 0, z: 0 }, 'minecraft:oak_log', big).length, 64, 'capped');
+  // Redstone ore glows when touched (another block id): lit and unlit, stone and deepslate, one vein.
+  const red = { '1,0,0': 'minecraft:redstone_ore', '2,0,0': 'minecraft:lit_redstone_ore', '3,0,0': 'minecraft:deepslate_redstone_ore', '4,0,0': 'minecraft:lit_deepslate_redstone_ore', '5,0,0': 'minecraft:coal_ore' };
+  const rat = (x, y, z) => red[`${x},${y},${z}`] ?? 'minecraft:stone';
+  assert.equal(veinFrom({ x: 0, y: 0, z: 0 }, 'minecraft:lit_redstone_ore', rat).length, 4, 'the whole redstone vein, not the coal');
   assert.ok(isOre('minecraft:deepslate_diamond_ore') && isOre('minecraft:ancient_debris') && isLog('minecraft:crimson_stem') && !isLog('minecraft:stripped_oak_log'));
   assert.ok(square({ x: 0, y: 5, z: 0 }, { x: 0, y: -1, z: 0 }).every((q) => q.y === 5));
   assert.ok(ripe('minecraft:wheat', () => 7) && !ripe('minecraft:wheat', () => 6) && ripe('minecraft:nether_wart', () => 3));

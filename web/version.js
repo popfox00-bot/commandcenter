@@ -4,6 +4,7 @@
 
 /** @type {{ v: string, date: string, notes: string }[]} */
 export const HISTORY = [
+  { v: '5.14', date: '2026-12-29', notes: 'Minecraft → Behavior Packs: the Vanilla Plus vein miner takes a whole redstone vein (glowing and unlit ore, stone and deepslate count as one). One pack from several: the Ore Finder, which needs the Beta APIs experiment, now comes as a pack of its own in the same download, so the rest of the mix works with no experiments.' },
   { v: '5.13', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: Superheroes 4.1.2: lair bosses and goons now wake when you come near (the lair core\'s ticking part made the game show it as an unknown block, so nothing woke them); lairs from Lair Maps and /lair sit centred on their spot.' },
   { v: '5.12', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: /tycoon, /lair and /minimap now work (Minecraft had been refusing them for using a different namespace from /instructions; all four are now cc:). Tycoon builds your plot once the ground has loaded, with a glass pad to stand on meanwhile, so you no longer fall and get lifted back.' },
   { v: '5.11', date: '2026-12-27', notes: 'Minecraft → Behavior Packs: every pack\'s menus redesigned (superpowers, the Hero Forge, Odin\'s and the traders\' trades, the Lair Map shop, Tycoon\'s station and shop, the computer, the Minimap, Structures, waystones…): tiles and cards with icons on clean rounded panels instead of a plain list.' },

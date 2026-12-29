@@ -134,6 +134,26 @@ test('Behavior Packs: one pack from several: tick some, and the .mcaddon is ONE 
   assert.deepEqual(errors, []); await context.close();
 });
 
+test('Behavior Packs: one pack from several, everything but Superheroes and Tycoon: the Ore Finder (it needs Beta APIs) is kept a pack of its own in the same download, so the mix itself needs no experiment', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const card = page.getByRole('region', { name: 'One pack from several' }); await card.waitFor();
+  const boxes = card.getByRole('checkbox'); for (let i = 0; i < await boxes.count(); i++) await boxes.nth(i).check();
+  await card.getByRole('checkbox', { name: 'Superheroes' }).uncheck(); await card.getByRole('checkbox', { name: 'Tycoon' }).uncheck();
+  const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download as one \.mcaddon/ }).click(); const file = await dl;
+  const entries = await readZip(new Uint8Array(await readFile(await file.path()))); const names = entries.map((e) => e.name);
+  const tops = [...new Set(names.map((n) => n.split('/')[0]))]; assert.equal(tops.length, 4, tops.join(', ')); assert.ok(tops.includes('Command Center Mix BP'));
+  const mixMan = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === 'Command Center Mix BP/manifest.json').bytes));
+  assert.ok(!mixMan.dependencies.some((d) => /beta/.test(String(d.version ?? ''))), 'the mix: stable modules only');
+  for (const d of ['vanilla-plus', 'structures', 'machines', 'minimap']) assert.ok(names.includes(`Command Center Mix BP/scripts/${d}/main.js`), d);
+  assert.ok(!names.some((n) => /Mix BP\/scripts\/(ore-finder|enderite|tycoon)\//.test(n)));
+  const ore = tops.find((t) => t.endsWith(' BP') && !t.startsWith('Command Center Mix')); assert.ok(names.includes(`${ore}/scripts/main.js`), 'the Ore Finder whole, apart');
+  await card.getByText(/kept apart: it needs the Beta APIs experiment/).waitFor();
+  assert.deepEqual(errors, []); await context.close();
+});
+
 test('Behavior Packs: the Tycoon card; its .mcaddon has both packs (the money block, the starter house, the script)', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
@@ -171,5 +191,6 @@ test('Behavior Packs: one pack from several with EVERY pack ticked downloads (pa
   const dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download as one \.mcaddon/ }).click(); const file = await dl;
   const names = (await readZip(new Uint8Array(await readFile(await file.path())))).map((e) => e.name);
   for (const need of ['Command Center Mix BP/blocks/elevator.json', 'Command Center Mix BP/blocks/tycoon/elevator.json', 'Command Center Mix BP/scripts/minimap/main.js', 'Command Center Mix BP/scripts/enderite/main.js']) assert.ok(names.includes(need), need);
+  assert.ok(!names.some((n) => n.startsWith('Command Center Mix BP/scripts/ore-finder/')), 'the Ore Finder apart (Beta APIs)');
   assert.doesNotMatch(await card.textContent(), /in two packs|couldn/i); assert.deepEqual(errors, []); await context.close();
 });

@@ -14,7 +14,7 @@
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { UI, effectIcon } from './cc-guide.js';
-import { NS, id, gear, ARMOR, SLOT_OF, TIERS, POWERS, ORE_BLOCKS, ARMORED_ELYTRA, ELYTRA_TIERS, BEACON_POWERS, ENDERITE_BLOCK, statsOf, tierIdOf, suitOf, fullSet, damageFactor, oreDrops, autoEnchants, pyramidLevels, doubled, blinkSpots, rangedOf, smeltOf, square, UNBREAKABLE, SWITCHES, bowBonus, ORES, GEODE, geodeRoll, knownGeode, bowMetalOf, isBow, bowId } from './metals.js';
+import { NS, id, gear, ARMOR, SLOT_OF, TIERS, POWERS, ORE_BLOCKS, ARMORED_ELYTRA, ELYTRA_TIERS, BEACON_POWERS, ENDERITE_BLOCK, statsOf, tierIdOf, suitOf, fullSet, damageFactor, oreDrops, autoEnchants, pyramidLevels, doubled, blinkSpots, rangedOf, smeltOf, square, UNBREAKABLE, SWITCHES, bowBonus, TIER_COLOR, VANILLA_BOW, RANGED, ORES, GEODE, geodeRoll, knownGeode, bowMetalOf, isBow, bowId } from './metals.js';
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); // (an elytra's dynamic property: the tier whose chestplate it carries)
@@ -68,25 +68,36 @@ function enchantUp(it) {
   return changed;
 }
 function elytraLore(it, tier) { const s = statsOf(TIERS.find((t) => t.id === tier)); it.setLore([`§7${TIERS.find((t) => t.id === tier).name} chestplate armor: ${s.armor.chestplate.protection} protection`, '§7Glides as an elytra']); }
-/** A crafted metal shield becomes a real shield (it raises and blocks as Minecraft's own), named for its metal, carrying
- * the metal's extra durability as plating that mends it as it wears. */
+/**
+ * Crafted metal bows and shields become Minecraft's own bow and shield (so they draw and block with the real
+ * animations), named in their metal's colour, carrying the metal's extra durability as plating that mends them as
+ * they wear; a bow's tier (its arrows' extra damage and speed) goes with it. Enchantments come along.
+ */
 const VANILLA_SHIELD = 336;
-function realShield(r) {
-  const it = new ItemStack('minecraft:shield', 1); it.nameTag = `§r${r.name} Shield`;
-  it.setDynamicProperty(K('shield'), r.id); it.setDynamicProperty(K('plating'), Math.max(0, r.shield - VANILLA_SHIELD)); shieldLore(it, r);
-  if (r.id === 'titanium') { try { it.getComponent('minecraft:enchantable')?.addEnchantment({ type: new EnchantmentType('unbreaking'), level: 3 }); } catch { /* left */ } }
-  return it;
+const BASE = { bow: VANILLA_BOW, shield: VANILLA_SHIELD };
+const TIER_KEY = { bow: K('bow'), shield: K('shield') };
+const rangedR = (tier) => RANGED.find((r) => r.id === tier);
+function realRanged(kind, r, from) {
+  const it = new ItemStack(`minecraft:${kind}`, 1); it.nameTag = `§r${TIER_COLOR[r.id] ?? ''}${r.name} ${kind === 'bow' ? 'Bow' : 'Shield'}`;
+  it.setDynamicProperty(TIER_KEY[kind], r.id); it.setDynamicProperty(K('plating'), Math.max(0, (kind === 'bow' ? r.bow[0] : r.shield) - BASE[kind]));
+  const en = it.getComponent('minecraft:enchantable');
+  try { for (const e of from?.getComponent('minecraft:enchantable')?.getEnchantments?.() ?? []) { try { en?.addEnchantment(e); } catch { /* not for this */ } } } catch { /* none */ }
+  if (tierIdOf(gear(r.id, 'sword'))) for (const [name, lv] of autoEnchants(r.id, kind)) { try { if ((en?.getEnchantment(name)?.level ?? 0) < lv) { try { en.removeEnchantment(name); } catch { /* none */ } en.addEnchantment({ type: new EnchantmentType(name), level: lv }); } } catch { /* clashes */ } }
+  rangedLore(it, kind, r); return it;
 }
-function shieldLore(it, r) { try { it.setLore([`§7${r.name} plating: ${it.getDynamicProperty(K('plating')) ?? 0}/${Math.max(0, r.shield - VANILLA_SHIELD)}`, '§8Mends the shield as it wears']); } catch { /* left */ } }
-/** A metal shield held, worn down: its plating mends it. */
-function shieldPlating(p) {
+const realBow = (r, from) => realRanged('bow', r, from);
+function rangedLore(it, kind, r) {
+  const full = Math.max(0, (kind === 'bow' ? r.bow[0] : r.shield) - BASE[kind]);
+  try { it.setLore([`${TIER_COLOR[r.id] ?? '§7'}${r.name} tier${kind === 'bow' ? `: arrows ×${r.bow[1]} damage, ×${r.bow[2]} speed` : ''}`, `§7Plating: ${it.getDynamicProperty(K('plating')) ?? 0}/${full} (mends it as it wears)`]); } catch { /* left */ }
+}
+/** A metal bow or shield held, worn down: its plating mends it. */
+function rangedPlating(p) {
   for (const slot of [EquipmentSlot.Offhand, EquipmentSlot.Mainhand]) {
-    const it = get(p, slot); if (it?.typeId !== 'minecraft:shield') continue;
-    const tier = it.getDynamicProperty(K('shield')); if (!tier) continue;
+    const it = get(p, slot); const kind = it?.typeId === 'minecraft:shield' ? 'shield' : it?.typeId === 'minecraft:bow' ? 'bow' : null; if (!kind) continue;
+    const r = rangedR(it.getDynamicProperty(TIER_KEY[kind])); if (!r) continue;
     const d = it.getComponent('minecraft:durability'); const left = Number(it.getDynamicProperty(K('plating')) ?? 0);
     if (!d || d.damage <= 0 || left <= 0) continue;
-    const take = Math.min(d.damage, left); d.damage -= take; it.setDynamicProperty(K('plating'), left - take);
-    const r = rangedOf(id(`${tier}_shield`))?.r; if (r) shieldLore(it, r); put(p, slot, it);
+    const take = Math.min(d.damage, left); d.damage -= take; it.setDynamicProperty(K('plating'), left - take); rangedLore(it, kind, r); put(p, slot, it);
   }
 }
 function tidyInventory(p) {
@@ -101,7 +112,7 @@ function tidyInventory(p) {
       inv.setItem(i, e); continue;
     }
     const sh = rangedOf(it.typeId);
-    if (sh?.kind === 'shield') { inv.setItem(i, realShield(sh.r)); continue; }
+    if (sh) { inv.setItem(i, realRanged(sh.kind, sh.r, it)); continue; } // (crafted, smithed or upgraded: made real)
     if (enchantUp(it)) inv.setItem(i, it);
   }
   for (const piece of ARMOR) { const slot = EquipmentSlot[SLOT_OF[piece]]; const it = get(p, slot); if (it && enchantUp(it)) put(p, slot, it); }
@@ -134,7 +145,7 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }
 });
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
-    tidyInventory(p); shieldPlating(p);
+    tidyInventory(p); rangedPlating(p);
     const suit = suitOf(wornOf(p)); const set = fullSet(suit); const st = state.get(p.id) ?? { effects: [] };
     // (Platinum: Regeneration only at or below half health.)
     let low = false; try { const h = p.getComponent('minecraft:health'); low = h.currentValue <= h.effectiveMax / 2; } catch { /* left */ }
@@ -267,15 +278,13 @@ world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPer
   void brokenBlockPermutation;
 });
 
-// ---------- tiered bows: their arrows hit harder and fly faster; tiered shields block while you sneak ----------
+// ---------- tiered bows (Minecraft's own bow, its tier in its name): their arrows hit harder and fly faster ----------
 
 const shots = new Map(); // player id → { bow, tick }
 world.afterEvents.itemReleaseUse?.subscribe?.(({ source: p, itemStack: before }) => {
-  const r = rangedOf(before?.typeId); if (r?.kind !== 'bow' || p?.typeId !== 'minecraft:player') return;
-  shots.set(p.id, { r: r.r, tick: system.currentTick });
-  // (The bow's wear, unless the game already took it.)
-  const was = before.getComponent('minecraft:durability')?.damage ?? 0;
-  system.run(() => { const now = get(p, EquipmentSlot.Mainhand); if (now?.typeId === before.typeId && (now.getComponent('minecraft:durability')?.damage ?? 0) <= was) wearItem(p, EquipmentSlot.Mainhand, 1); });
+  if (before?.typeId !== 'minecraft:bow' || p?.typeId !== 'minecraft:player') return;
+  let r; try { r = rangedR(before.getDynamicProperty(K('bow'))); } catch { return; } if (!r) return; // (a metal bow: the game wears it; its plating mends it)
+  shots.set(p.id, { r, tick: system.currentTick });
 });
 world.afterEvents.entitySpawn.subscribe(({ entity: e }) => {
   if (e?.typeId !== 'minecraft:arrow') return;
@@ -300,7 +309,7 @@ function blink(e) {
   }
   return false;
 }
-// (Shields: crafted ones become real shields with plating (realShield), so they raise and block as Minecraft's own.)
+// (Shields and bows: crafted ones become Minecraft's own with plating (realRanged), for the real animations.)
 
 
 // ---------- geodes: each one a player comes near is rolled once; one in two gets 3 to 6 of Platinum's and Titanium's ores ----------
@@ -331,16 +340,13 @@ system.runInterval(() => { for (const p of world.getAllPlayers()) seedGeodes(p);
 
 world.beforeEvents.itemUse.subscribe((ev) => {
   const p = ev.source; if (!p?.isSneaking || !isBow(ev.itemStack?.typeId)) return;
-  const metal = get(p, EquipmentSlot.Offhand); const to = bowMetalOf(metal?.typeId); if (!to || ev.itemStack.typeId === bowId(to.id)) return;
+  const metal = get(p, EquipmentSlot.Offhand); const to = bowMetalOf(metal?.typeId); if (!to) return;
+  let now; try { now = ev.itemStack.getDynamicProperty(K('bow')); } catch { now = undefined; } if (now === to.id) return;
   ev.cancel = true; // (not drawn: upgraded)
   system.run(() => {
     const bow = get(p, EquipmentSlot.Mainhand); const m = get(p, EquipmentSlot.Offhand); if (!isBow(bow?.typeId) || m?.typeId !== to.material) return;
     if (m.amount < 4) { say(p, `§7Upgrading a bow takes 4 of the metal in your off hand (you have ${m.amount})`); return; }
-    const up = new ItemStack(bowId(to.id), 1);
-    // (Its enchantments kept, and its name if it had one.)
-    try { const from = bow.getComponent('minecraft:enchantable'); const into = up.getComponent('minecraft:enchantable'); for (const e of from?.getEnchantments?.() ?? []) { try { into?.addEnchantment(e); } catch { /* not for this bow */ } } } catch { /* none */ }
-    if (bow.nameTag) up.nameTag = bow.nameTag;
-    put(p, EquipmentSlot.Mainhand, up);
+    put(p, EquipmentSlot.Mainhand, realBow(to, bow)); // (its enchantments kept)
     if (m.amount > 4) { m.amount -= 4; put(p, EquipmentSlot.Offhand, m); } else put(p, EquipmentSlot.Offhand, undefined);
     try { p.playSound('smithing_table.use'); } catch { /* gone */ } say(p, `§aUpgraded to a ${to.name} Bow (enchantments kept)`);
   });

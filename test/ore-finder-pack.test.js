@@ -25,7 +25,7 @@ test('manifests: a behavior pack with data and a script, and its resource pack, 
   assert.deepEqual(bp.modules.map((m) => m.type).sort(), ['data', 'script']);
   assert.equal(bp.modules.find((m) => m.type === 'script').entry, 'scripts/main.js');
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid) && rp.dependencies.some((d) => d.uuid === bp.header.uuid));
-  assert.match(bp.header.name, /^Mining Plus v2\.4\.0$/); assert.match(bp.header.description, /Changes: 2\.4\.0: .*2\.3\.0: .*2\.2\.0: .*2\.1\.0: .*2\.0\.1: .*2\.0\.0: Mining Plus.*1\.2\.0: /); assert.match(bp.header.description, /Beta APIs/);
+  assert.match(bp.header.name, /^Mining Plus v2\.5\.0$/); assert.match(bp.header.description, /Changes: 2\.5\.0: .*2\.4\.0: .*2\.3\.0: .*2\.2\.0: .*2\.1\.0: .*2\.0\.1: .*2\.0\.0: Mining Plus.*1\.2\.0: /); assert.match(bp.header.description, /Beta APIs/);
   // Every module the script imports is declared (else Minecraft won't run it), and no more.
   const imports = new Set([...readFileSync(join(ROOT, 'BP/scripts/main.js'), 'utf8').matchAll(/from '(@minecraft\/[a-z-]+)'/g)].map((m) => m[1]));
   assert.deepEqual([...imports].sort(), bp.dependencies.filter((d) => d.module_name).map((d) => d.module_name).sort());

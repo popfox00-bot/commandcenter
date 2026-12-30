@@ -362,10 +362,15 @@ const computerApi = {
   powerAt, usePower, allSites: sites, charges, patchSite: (key, f) => patch(key, f),
 };
 /** Sitting: an invisible seat on the chair, ridden. */
+// (As on Minecraft's cushion: the seat entity a quarter-block below the seat's top (the cushion's height), the rider
+// just above it, so you sit on the chair; facing the way the chair faces, toward a desk set before it.)
+const SEAT_TOP = 9 / 16; const CHAIR_YAW = { south: 0, west: 90, north: 180, east: -90 };
 function sit(p, dim, at) {
-  const mid = { x: at.x + 0.5, y: at.y + 0.35, z: at.z + 0.5 };
+  const mid = { x: at.x + 0.5, y: at.y + SEAT_TOP - 0.25, z: at.z + 0.5 };
+  let yaw = 180; try { yaw = CHAIR_YAW[dim.getBlock(at)?.permutation.getState('minecraft:cardinal_direction')] ?? 180; } catch { /* default */ }
   let seat; try { seat = dim.getEntities({ location: mid, maxDistance: 0.6, type: SEAT })[0]; } catch { seat = undefined; }
   try { seat ??= dim.spawnEntity(SEAT, mid); } catch { return; }
+  try { seat.setRotation({ x: 0, y: yaw }); p.setRotation?.({ x: 0, y: yaw }); } catch { /* left */ }
   seatsOut.add(seat);
   try { if (seat.getComponent('minecraft:rideable')?.addRider(p)) say(p, '§7Sitting (jump or sneak to stand)'); } catch { /* left */ }
 }

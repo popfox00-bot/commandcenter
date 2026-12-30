@@ -305,7 +305,11 @@ test('the Tungsten pickaxe smelts what it mines (raw ore, cobblestone…); hamme
 });
 
 test('bows: an arrow from a tiered bow flies faster and hits harder (Tungsten\'s sets alight); shields: a metal shield is a real shield whose plating mends it', () => {
-  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0, y: 64, z: 0 }); const bow = new ItemStack(id('tungsten_bow')); p.hand = bow;
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.inv[0] = new ItemStack(id('tungsten_bow')); system.tick(20);
+  // (Crafted, it becomes Minecraft's own bow, for the real draw: its tier in its coloured name, Flame, plating.)
+  const bow = p.inv[0]; assert.equal(bow.typeId, 'minecraft:bow'); assert.equal(bow.nameTag, '§r§4Tungsten Bow'); assert.equal(lv(bow, 'flame'), 1);
+  assert.equal(bow.getDynamicProperty(`${NS}:plating`), 1310 - 384); assert.match(bow.lore[0], /Tungsten tier: arrows ×1\.5 damage/);
+  p.hand = bow; p.inv[0] = undefined;
   world.afterEvents.itemReleaseUse.fire({ source: p, itemStack: bow, useDuration: 20 });
   const arrow = new Thing(dim, 'minecraft:arrow', { x: 0, y: 65, z: 0 }); arrow.velocity = { x: 2, y: 0, z: 0 }; arrow.applyImpulse = (v) => { arrow.velocity = { x: arrow.velocity.x + v.x, y: arrow.velocity.y + v.y, z: arrow.velocity.z + v.z }; };
   arrow.getVelocity = () => arrow.velocity; const base = arrow.getComponent.bind(arrow); arrow.getComponent = (n) => (n === 'minecraft:projectile' ? { owner: p } : base(n));
@@ -314,13 +318,14 @@ test('bows: an arrow from a tiered bow flies faster and hits harder (Tungsten\'s
   const zombie = new Player(dim, { x: 8, y: 64, z: 0 }); zombie.typeId = 'minecraft:zombie';
   world.afterEvents.projectileHitEntity.fire({ projectile: arrow, source: p, getEntityHit: () => ({ entity: zombie }) });
   assert.equal(zombie.damage, mcMetals.bowBonus(1.5)); assert.equal(zombie.fire, 5);
-  system.tick(1); assert.equal(p.hand.dur.damage, 1, 'the bow wears');
+  bow.dur.damage = 12; system.tick(20); assert.equal(p.hand.dur.damage, 0, 'worn by the game, mended by its plating'); assert.equal(bow.getDynamicProperty(`${NS}:plating`), 1310 - 384 - 12);
+  const plain = new ItemStack('minecraft:bow'); world.afterEvents.itemReleaseUse.fire({ source: p, itemStack: plain, useDuration: 20 }); assert.equal(p.id && true, true);
   // A crafted metal shield becomes a real shield (raises and blocks as Minecraft's own), its plating mending it.
   const q = new Player(dim, { x: 0, y: 64, z: 0 }); q.inv[0] = new ItemStack(id('titanium_shield')); system.tick(20);
   const sh = q.inv[0]; assert.equal(sh.typeId, 'minecraft:shield'); assert.match(sh.nameTag, /Titanium Shield/); assert.equal(lv(sh, 'unbreaking'), 3);
   const plating = mcMetals.RANGED.find((r) => r.id === 'titanium').shield - 336; assert.equal(sh.getDynamicProperty(`${NS}:plating`), plating);
   q.gear.Offhand = sh; q.inv[0] = undefined; sh.dur.damage = 30; system.tick(20);
-  assert.equal(sh.dur.damage, 0, 'mended'); assert.equal(sh.getDynamicProperty(`${NS}:plating`), plating - 30); assert.match(sh.lore[0], new RegExp(`plating: ${plating - 30}/${plating}`));
+  assert.equal(sh.dur.damage, 0, 'mended'); assert.equal(sh.getDynamicProperty(`${NS}:plating`), plating - 30); assert.match(sh.lore[1], new RegExp(`Plating: ${plating - 30}/${plating}`)); assert.equal(sh.nameTag, '§r§3Titanium Shield', 'its tier in a coloured name');
 });
 
 test('geodes: each one near a player is rolled once; one in two gets 3 to 6 of Platinum\'s and Titanium\'s ores in place of its amethyst', async () => {
@@ -354,10 +359,10 @@ test('bow upgrades keep enchantments: the Bow Upgrade at a smithing table (any b
   const bow = new ItemStack('minecraft:bow'); bow.ench.push({ type: new EnchantmentType('power'), level: 4 }, { type: new EnchantmentType('infinity'), level: 1 }); bow.nameTag = 'Old Faithful'; p.hand = bow;
   p.gear.Offhand = new ItemStack('minecraft:diamond', 6); p.isSneaking = true;
   const ev = { source: p, itemStack: bow, cancel: false }; world.beforeEvents.itemUse.fire(ev); system.tick(1);
-  assert.equal(ev.cancel, true, 'not drawn: upgraded'); assert.equal(p.hand.typeId, bid('diamond'));
-  assert.deepEqual([lv(p.hand, 'power'), lv(p.hand, 'infinity')], [4, 1], 'enchantments kept'); assert.equal(p.hand.nameTag, 'Old Faithful'); assert.equal(p.gear.Offhand.amount, 2, '4 diamonds used');
+  assert.equal(ev.cancel, true, 'not drawn: upgraded'); assert.equal(p.hand.typeId, 'minecraft:bow', 'still Minecraft\'s own bow'); assert.equal(p.hand.getDynamicProperty(`${NS}:bow`), 'diamond'); assert.match(p.hand.nameTag, /§bDiamond Bow/); assert.deepEqual([lv(p.hand, 'power'), lv(p.hand, 'infinity')], [4, 1], 'enchantments kept');
+  assert.deepEqual([lv(p.hand, 'power'), lv(p.hand, 'infinity')], [4, 1], 'enchantments kept');  assert.equal(p.gear.Offhand.amount, 2, '4 diamonds used');
   p.gear.Offhand = new ItemStack(id('titanium_ingot'), 2); const short = { source: p, itemStack: p.hand, cancel: false }; world.beforeEvents.itemUse.fire(short); system.tick(1);
-  assert.equal(p.hand.typeId, bid('diamond'), 'not enough metal: unchanged'); assert.match(p.bar.at(-1), /takes 4/);
+  assert.equal(p.hand.getDynamicProperty(`${NS}:bow`), 'diamond', 'not enough metal: unchanged'); assert.match(p.bar.at(-1), /takes 4/);
   p.isSneaking = false; p.gear.Offhand = new ItemStack(id('titanium_ingot'), 8); const draw = { source: p, itemStack: p.hand, cancel: false }; world.beforeEvents.itemUse.fire(draw); assert.equal(draw.cancel, false, 'not sneaking: drawn as usual');
 });
 

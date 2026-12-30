@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.26.60",
   "minecraft:entity": {
     "description": {
       "identifier": "machines:seat",
@@ -15,13 +15,15 @@
         ],
         "interact_text": "Sit",
         "pull_in_entities": false,
+        "dismount_mode": "on_top_center",
         "seats": [
           {
             "position": [
               0,
-              0,
+              0.0625,
               0
-            ]
+            ],
+            "lock_rider_rotation": 90
           }
         ]
       },

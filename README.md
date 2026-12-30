@@ -3254,6 +3254,10 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     Fortune III). Recipes: Machines, Vanilla Plus, Tycoon and Structures wrote format-1.20.10 crafting recipes without
     `unlock`, which Minecraft drops (every one of Mojang's at that format has one); their builders now add
     `{ context: 'AlwaysUnlocked' }`, and a test checks every pack's recipes.
+  - **2.5.0:** crafted bows, like shields, become Minecraft's own (`realRanged`): the real draw animation (a custom
+    shooter has none without an attachable copying the game's own, which can't be checked here); the tier in a name
+    coloured by `TIER_COLOR` and a lore line, the rest of its durability as plating; arrows keep their tier's damage
+    and speed (`miningplus:bow` on the bow).
   - **Tiers compared:** `tierTables()` in `metals.js` (Diamond, Netherite, then each tier: armor, tools, special features) is the card's `tables` (drawn as tables under Tiers and stats), a section of the guide book (`cc-guide.js`: any card's `tables`) and a page in the Machines library.
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching

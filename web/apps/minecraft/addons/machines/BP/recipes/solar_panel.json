@@ -29,6 +29,11 @@
     "result": {
       "item": "machines:solar_panel",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

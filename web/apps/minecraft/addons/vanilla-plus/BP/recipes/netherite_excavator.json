@@ -18,6 +18,11 @@
     "result": {
       "item": "vplus:netherite_excavator",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

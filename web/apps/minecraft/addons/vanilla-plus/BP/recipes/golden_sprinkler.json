@@ -18,6 +18,11 @@
     "result": {
       "item": "vplus:golden_sprinkler",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

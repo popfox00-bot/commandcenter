@@ -9,7 +9,7 @@
 import { UI } from './cc-guide.js'; // (the shared menu style)
 import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode, CommandPermissionLevel, CustomCommandStatus, BlockPermutation } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
-import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, GRAVE, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
+import { NS, VEIN_CAP, TREE_CAP, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, GRAVE, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
 import { ICONS } from './icons.js';
 import { tunnel, sowSpots, repelled, xpForLevel, levelForXp, chunkOf, chunkOutline, circleOutline, runeAt, kindsIn, itemName, fitInto, isOre, isLog, veinFrom, square, ripe, wandSpots, nextElevator, waystoneCost, hudLine, clockOf, biomeName, feederPick } from './logic.js';
 import './cc-guide.js'; // (its guide book on first getting one of its items, and /instructions)
@@ -54,7 +54,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPer
   const tid = tool?.typeId ?? '';
   // Vein miner: sneaking with a pickaxe on an ore, or an axe on a log, takes every touching block of it.
   if (p.isSneaking && ((isOre(type) && tid.endsWith('pickaxe')) || (isLog(type) && tid.endsWith('_axe')))) {
-    const vein = veinFrom(at, type, typeAtIn(dim));
+    const vein = veinFrom(at, type, typeAtIn(dim), isLog(type) ? TREE_CAP : VEIN_CAP); // (trees: the whole tree)
     let t = tool; let done = 0;
     for (const q of vein) { const used = t; t = wear(p, t, 1); destroy(dim, q, used); done++; if (!t) break; }
     put(p, EquipmentSlot.Mainhand, t);

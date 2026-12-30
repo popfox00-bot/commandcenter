@@ -29,6 +29,11 @@
     "result": {
       "item": "machines:modem",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

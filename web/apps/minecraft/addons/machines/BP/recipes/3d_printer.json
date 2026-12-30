@@ -29,6 +29,11 @@
     "result": {
       "item": "machines:3d_printer",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

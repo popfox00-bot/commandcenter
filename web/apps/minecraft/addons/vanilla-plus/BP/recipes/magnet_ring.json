@@ -26,6 +26,11 @@
     "result": {
       "item": "vplus:magnet_ring",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -53,7 +53,7 @@ export function statsOf(tier) {
  */
 export const POWERS = {
   enderite: { about: 'Boots: slow falling when you fall fast (sneak to drop). Sword: a hit can blink its target a few blocks away (1 in 4). The Enderite Armored Elytra: an elytra with a chestplate\'s armor.' },
-  emerald: { enchant: { sword: [['looting', 3]], pickaxe: [['fortune', 3]], axe: [['fortune', 3]], shovel: [['fortune', 3]], hoe: [['fortune', 3]] }, suit: [['luck', 0], ['village_hero', 0]], about: 'Tools come with Fortune III (the sword Looting III). A full suit: Luck, and Hero of the Village (cheaper trades).' },
+  emerald: { enchant: { sword: [['looting', 3]], pickaxe: [['fortune', 3]], axe: [['fortune', 3]], shovel: [['fortune', 3]], hoe: [['fortune', 3]], hammer: [['fortune', 3]], excavator: [['fortune', 3]] }, suit: [['luck', 0], ['village_hero', 0]], about: 'Tools come with Fortune III (the sword Looting III). A full suit: Luck, and Hero of the Village (cheaper trades).' },
   platinum: { lowHealth: [['regeneration', 0]], about: 'Very shiny (always glinting) and the most enchantable gear, lasting 30% longer than Diamond. A full suit: Regeneration whenever you\'re at or below half health. Boots: a magnet for dropped items; helmet: light round you (sneak and use either to switch it on or off).' },
   tungsten: { enchant: { sword: [['fire_aspect', 2]], bow: [['flame', 1]] }, suit: [['fire_resistance', 0]], obsidian: 40, about: 'Stronger than Netherite. The sword comes with Fire Aspect II, the bow with Flame. The pickaxe cuts obsidian and ancient debris fast, and smelts what it mines (sneak and use it to switch that on or off). A full suit: Fire Resistance (Tungsten has the highest melting point of any metal).' },
   titanium: { enchant: { sword: [['sharpness', 5]], pickaxe: [['efficiency', 5]], axe: [['efficiency', 5]], shovel: [['efficiency', 5]], hoe: [['efficiency', 5]], hammer: [['efficiency', 5]], excavator: [['efficiency', 5]], bow: [['power', 5]], armor: [['protection', 4]] }, all: [['unbreaking', 3]], suit: [['speed', 0]], about: 'The strongest gear. Tools come with Efficiency V (the sword Sharpness V, the bow Power V), armor with Protection IV, and everything with Unbreaking III. Very shiny. A full suit: Speed (light and strong). The Titanium Armored Elytra.' },
@@ -186,8 +186,8 @@ export const FEATURES = {
   enderite: { from: 'Enderite ore (the End): 9 nuggets an ingot', gear: 'Sword: 1 hit in 4 blinks the target a few blocks away', suit: 'Boots alone: slow falling when falling fast (sneak to drop)', extra: 'Enderite Armored Elytra; Enderite beacon (doubles effects)' },
   emerald: { from: 'Emeralds (ore in every overworld biome)', gear: 'Fortune III on tools, Looting III on the sword (by itself)', suit: 'Luck + Hero of the Village', extra: '—' },
   platinum: { from: '1 Sperrylite + 1 Cooperite ingot', gear: 'Always glinting (very shiny); boots: item magnet, helmet: light (sneak + use to switch)', suit: 'Regeneration at or below half health', extra: 'Sperrylite and Cooperite alone: decorative Tiles' },
-  tungsten: { from: '1 Wolframite + 1 Scheelite ingot (overworld)', gear: 'Sword Fire Aspect II, bow Flame (by themselves); pickaxe cuts obsidian fast and smelts what it mines (sneak + use to switch)', suit: 'Fire Resistance', extra: 'Hammer and Excavator (3 × 3)' },
-  titanium: { from: '1 Rutile + 1 Ilmenite ingot (Nether, as rare as Ancient Debris)', gear: 'Efficiency V on tools, Sharpness V on the sword, Power V on the bow, Unbreaking III on everything (by themselves); always glinting', suit: 'Speed', extra: 'Titanium Armored Elytra; Hammer and Excavator (3 × 3); Protection IV on every armor piece' },
+  tungsten: { from: '1 Wolframite + 1 Scheelite ingot (overworld)', gear: 'Sword Fire Aspect II, bow Flame (by themselves); pickaxe cuts obsidian fast and smelts what it mines (sneak + use to switch)', suit: 'Fire Resistance', extra: '—' },
+  titanium: { from: '1 Rutile + 1 Ilmenite ingot (Nether, as rare as Ancient Debris)', gear: 'Efficiency V on tools, Sharpness V on the sword, Power V on the bow, Unbreaking III on everything (by themselves); always glinting', suit: 'Speed', extra: 'Titanium Armored Elytra; Protection IV on every armor piece' },
 };
 /** The three comparison tables, Diamond and Netherite first: [{ title, head, rows }]. */
 export function tierTables() {
@@ -239,8 +239,11 @@ export function rangedOf(typeId) {
   for (const r of RANGED) { if (typeId === bowId(r.id)) return { kind: 'bow', r }; if (typeId === shieldId(r.id)) return { kind: 'shield', r }; }
   return null;
 }
-/** Hammers (pickaxe blocks) and excavators (shovel blocks), 3 × 3: Tungsten's and Titanium's, three times a pickaxe's wear, a little slower. */
-export const BIG_TIERS = ['tungsten', 'titanium'];
+/** Hammers (pickaxe blocks) and excavators (shovel blocks), 3 × 3: every Mining Plus metal's (Vanilla Plus has iron's,
+ * diamond's and netherite's), three times a pickaxe's wear, a little slower. */
+export const BIG_TIERS = TIERS.map((t) => t.id);
+/** What a hammer or excavator is made from: 3 blocks (a hammer) or 1 (an excavator) of the metal, over 2 sticks. */
+export const bigBlockOf = (tier) => (tier === 'emerald' ? 'minecraft:emerald_block' : id(`${tier}_block`));
 export function bigToolsOf(tier) {
   const s = statsOf(tierOf(tier));
   return [{ kind: 'hammer', digs: 'pickaxe', durability: s.tool.durability * 3, speed: s.tool.speed - 2, damage: s.damage.pickaxe + 1 }, { kind: 'excavator', digs: 'shovel', durability: s.tool.durability * 3, speed: s.tool.speed - 2, damage: s.damage.shovel + 1 }];

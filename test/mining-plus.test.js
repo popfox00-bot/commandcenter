@@ -222,7 +222,7 @@ test('every ore in the pack has an Ore Finder', async () => {
 test('the tiers compared, Diamond up: the card\'s tables, the guide book and the Machines library, all from the pack\'s own numbers', async () => {
   const { tierTables } = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js');
   const [armor, tools, ranged, big, feats, depth] = tierTables();
-  assert.equal(ranged.rows.length, 11); assert.equal(big.rows.length, 4); assert.equal(depth.title, 'Ore depths'); assert.ok(depth.rows.some((r) => r[0] === 'Rutile' && /mostly y 8 to 24/.test(r[2]) && /geodes/.test(r[5])));
+  assert.equal(ranged.rows.length, 11); assert.equal(big.rows.length, 10, 'a hammer and an excavator for each of the five metals'); assert.equal(depth.title, 'Ore depths'); assert.ok(depth.rows.some((r) => r[0] === 'Rutile' && /mostly y 8 to 24/.test(r[2]) && /geodes/.test(r[5])));
   assert.deepEqual(armor.rows.map((r) => r[0]), ['Diamond (vanilla)', 'Netherite (vanilla)', 'Enderite', 'Emerald', 'Platinum', 'Tungsten', 'Titanium']);
   const ti = statsOf(TIERS.find((t) => t.id === 'titanium'));
   assert.deepEqual(tools.rows.at(-1).slice(1, 3), [String(ti.tool.durability), String(ti.tool.speed)]);
@@ -268,6 +268,9 @@ test('raw ore blocks (9 ↔ 1), geode twins in amethyst (each its own finder), b
   }
   const durs = mcMetals.RANGED.map((r) => r.bow[0]); assert.equal(Math.max(...durs), mcMetals.RANGED.find((r) => r.id === 'titanium').bow[0], 'Titanium\'s lasts longest');
   for (const t of mcMetals.BIG_TIERS) for (const k of ['hammer', 'excavator']) assert.ok(read(`BP/items/${t}_${k}.json`)['minecraft:item'].components['minecraft:digger']);
+  assert.deepEqual(mcMetals.BIG_TIERS, ['enderite', 'emerald', 'platinum', 'tungsten', 'titanium']);
+  assert.equal(read('BP/recipes/emerald_hammer.json')['minecraft:recipe_shaped'].key.B.item, 'minecraft:emerald_block'); assert.equal(read('BP/recipes/platinum_excavator.json')['minecraft:recipe_shaped'].key.B.item, id('platinum_block'));
+  assert.deepEqual(mcMetals.autoEnchants('emerald', 'hammer'), [['fortune', 3]]); assert.deepEqual(mcMetals.autoEnchants('titanium', 'excavator'), [['efficiency', 5], ['unbreaking', 3]]);
 });
 
 test('switches: sneak and use the Platinum boots (magnet), helmet (light) or Tungsten pickaxe (smelting) to turn it off and on; the magnet pulls items, the helmet lights the way', async () => {

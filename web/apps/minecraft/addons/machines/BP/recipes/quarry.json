@@ -29,6 +29,11 @@
     "result": {
       "item": "machines:quarry",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

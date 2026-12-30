@@ -21,6 +21,11 @@
     "result": {
       "item": "vplus:mining_charge",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

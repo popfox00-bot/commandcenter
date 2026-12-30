@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:enderite_hammer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      " S ",
+      " S "
+    ],
+    "key": {
+      "B": {
+        "item": "miningplus:enderite_block"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:enderite_block"
+      }
+    ],
+    "result": {
+      "item": "miningplus:enderite_hammer",
+      "count": 1
+    }
+  }
+}

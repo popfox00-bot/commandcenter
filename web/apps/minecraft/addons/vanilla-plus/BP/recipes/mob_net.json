@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:mob_net",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

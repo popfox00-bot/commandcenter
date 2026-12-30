@@ -6,12 +6,16 @@ export const GUIDE = {
  "blurb": "New ores and metals with their own tools, armor and powers: Enderite, Emerald, Tungsten (Wolframite + Scheelite), Titanium (Rutile + Ilmenite, the strongest), Platinum (Sperrylite + Cooperite). Plus Ore Finders that mark every matching ore within 32 blocks through walls, and Spawner Locators.",
  "howTo": [
   "Where the ores are: Wolframite (y -56 to 24), Scheelite (y -48 to 32) and Sperrylite (deep, y -64 to 8) in the overworld's stone and deepslate; Rutile and Ilmenite in the Nether as rarely as Ancient Debris, at the same heights (mostly y 8 to 24); Cooperite in the Nether's netherrack; Enderite in the End's stone; and Emerald ore now in every overworld biome. An iron pickaxe or better for most; Rutile and Ilmenite need diamond or better. Fortune works (not on Rutile and Ilmenite, as Ancient Debris).",
-  "The tiers: Enderite, Emerald and Platinum are as strong as Diamond; Tungsten is stronger than Netherite; Titanium is the strongest of all.",
+  "The tiers: Enderite, Emerald and Platinum are as strong as Diamond; Tungsten is stronger than Netherite; Titanium is the strongest of all. Tiers, stats and where each ore is: the tables below (Tiers, stats and ore depths), in this guide book, and in the Machines computer's library.",
+  "Amethyst geodes can also hold Sperrylite, Cooperite, Rutile and Ilmenite (a small chance in each geode).",
+  "Switches: sneak and use the Platinum boots (magnet), Platinum helmet (light) or Tungsten pickaxe (smelting) while holding it to turn its power on or off.",
+  "Hammers and excavators (Tungsten, Titanium): mine a 3 × 3 across the face you hit (sneak for one block).",
+  "Bows: draw and loose as a bow; each metal's arrows hit harder and fly faster (see the table). Shields: hold one in either hand and sneak to block blows and arrows from in front; each metal's lasts longer.",
   "Enderite: boots give slow falling when you fall fast (sneak to drop); the sword can blink what it hits a few blocks away (1 in 4); an Enderite Armored Elytra glides and carries a chestplate's armor. A beacon on a pyramid of Enderite blocks doubles its effect.",
   "Emerald: tools come enchanted with Fortune III (the sword with Looting III). A full suit gives Luck and Hero of the Village (cheaper trades).",
-  "Platinum: very shiny (always glinting), lasts 30% longer than Diamond and takes enchantments best. A full suit gives Regeneration.",
-  "Tungsten: the pickaxe cuts obsidian and ancient debris fast. A full suit gives Fire Resistance.",
-  "Titanium: tools come with Efficiency V (the sword Sharpness V), armor with Protection IV; very shiny. A full suit gives Speed. The Titanium Armored Elytra glides with Titanium chestplate armor.",
+  "Platinum: very shiny (always glinting), lasts 30% longer than Diamond and takes enchantments best. A full suit gives Regeneration whenever you're at or below half health. The boots pull dropped items and experience to you; the helmet lights the way round you.",
+  "Tungsten: the sword comes with Fire Aspect II and the bow with Flame. The pickaxe cuts obsidian and ancient debris fast and smelts what it mines (raw ores into ingots, cobblestone into stone, sand into glass…). A full suit gives Fire Resistance.",
+  "Titanium: tools come with Efficiency V (the sword Sharpness V, the bow Power V), armor with Protection IV, and every Titanium item with Unbreaking III; very shiny. A full suit gives Speed. The Titanium Armored Elytra glides with Titanium chestplate armor.",
   "Ore Finder: swing it (Button 1, the attack button) or use it. Each matching ore block within 32 blocks every way is marked in its color for 30 seconds, only for you: a colored marker at its middle that shows through stone, and an outline round the block once you can see it. 10 uses, shown as a durability bar like a tool's; a search that finds nothing doesn't spend one.",
   "Spawner Locator (unassigned): hit or use it on a monster spawner. In a Nether fortress it becomes a Blaze one, in a bastion a Magma Cube one, in a mineshaft a Cave Spider one; at a dungeon (zombie, skeleton or spider) it listens for what spawns, so stay close a little while; if nothing spawns in a minute it asks you. Trial Chamber spawners aren't taken."
  ],
@@ -22,11 +26,11 @@ export const GUIDE = {
   ],
   [
    "Tungsten Ingot",
-   "2 Wolframite Ingots and 2 Scheelite Ingots, anywhere in the grid"
+   "1 Wolframite Ingot and 1 Scheelite Ingot, anywhere in the grid"
   ],
   [
    "Titanium Ingot",
-   "2 Rutile Ingots and 2 Ilmenite Ingots, anywhere in the grid"
+   "1 Rutile Ingot and 1 Ilmenite Ingot, anywhere in the grid"
   ],
   [
    "Platinum Ingot",
@@ -43,6 +47,22 @@ export const GUIDE = {
   [
    "Armored Elytra",
    "an Enderite or Titanium chestplate with an Elytra, anywhere in the grid"
+  ],
+  [
+   "Upgrade templates (a choice: crafting the gear outright works too)",
+   "Enderite, Platinum, Tungsten or Titanium Upgrade: 7 diamonds round the metal's ingot, with end stone (Enderite), a quartz block (Platinum), deepslate (Tungsten) or netherrack (Titanium) under it; a template, 7 diamonds and that block copy it. At a smithing table: the template, a Diamond piece (Netherite too for Tungsten and Titanium; Tungsten too for Titanium) and the ingot make that piece in the new metal, enchantments kept"
+  ],
+  [
+   "Hammer and Excavator (Tungsten, Titanium)",
+   "Hammer: 3 blocks of the metal across the top, 2 sticks below. Excavator: 1 block over 2 sticks"
+  ],
+  [
+   "Bows and shields (copper, iron, gold, diamond, netherite, and each Mining Plus metal)",
+   "a bow or a shield with 4 of the metal round it (ingots, or diamonds / emeralds)"
+  ],
+  [
+   "Raw ore blocks",
+   "9 raw Wolframite, Scheelite, Rutile, Ilmenite, Sperrylite or Cooperite make a block, and back"
   ],
   [
    "Blocks and nuggets",
@@ -68,6 +88,7 @@ export const GUIDE = {
   "Play: craft a compass, then a finder. In a world that's already open, leave and come back after adding the pack.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions MiningPlus for it any time (or /instructions for the list)."
  ],
+ "tablesTitle": "Tiers, stats and ore depths",
  "tables": [
   {
    "title": "Armor",
@@ -192,6 +213,159 @@ export const GUIDE = {
    ]
   },
   {
+   "title": "Bows and shields",
+   "head": [
+    "Tier",
+    "Bow durability",
+    "Arrow damage",
+    "Arrow speed",
+    "Shield durability",
+    "Enchantability",
+    "Special"
+   ],
+   "rows": [
+    [
+     "Vanilla bow and shield",
+     "384",
+     "×1",
+     "×1",
+     "336",
+     "1 / 14",
+     "—"
+    ],
+    [
+     "Copper",
+     "450",
+     "×1.1",
+     "×1",
+     "400",
+     "13",
+     "—"
+    ],
+    [
+     "Iron",
+     "550",
+     "×1.15",
+     "×1.05",
+     "500",
+     "14",
+     "—"
+    ],
+    [
+     "Golden",
+     "320",
+     "×1.1",
+     "×1.15",
+     "250",
+     "22",
+     "—"
+    ],
+    [
+     "Diamond",
+     "800",
+     "×1.25",
+     "×1.1",
+     "700",
+     "10",
+     "—"
+    ],
+    [
+     "Netherite",
+     "1050",
+     "×1.35",
+     "×1.15",
+     "900",
+     "15",
+     "—"
+    ],
+    [
+     "Enderite",
+     "800",
+     "×1.25",
+     "×1.1",
+     "700",
+     "12",
+     "arrows and blocked blows can blink the attacker away (1 in 4)"
+    ],
+    [
+     "Emerald",
+     "800",
+     "×1.25",
+     "×1.1",
+     "700",
+     "14",
+     "—"
+    ],
+    [
+     "Platinum",
+     "1040",
+     "×1.25",
+     "×1.1",
+     "910",
+     "22",
+     "always glinting"
+    ],
+    [
+     "Tungsten",
+     "1310",
+     "×1.5",
+     "×1.2",
+     "1125",
+     "15",
+     "the bow comes with Flame"
+    ],
+    [
+     "Titanium",
+     "1680",
+     "×1.75",
+     "×1.3",
+     "1440",
+     "18",
+     "the bow comes with Power V; both with Unbreaking III"
+    ]
+   ]
+  },
+  {
+   "title": "Hammers and excavators",
+   "head": [
+    "Tool",
+    "Durability",
+    "Mining speed",
+    "Attack",
+    "Digs"
+   ],
+   "rows": [
+    [
+     "Tungsten Hammer",
+     "7617",
+     "8",
+     "8",
+     "3 × 3 of what a pickaxe digs (sneak: one block)"
+    ],
+    [
+     "Tungsten Excavator",
+     "7617",
+     "8",
+     "7",
+     "3 × 3 of what a shovel digs (sneak: one block)"
+    ],
+    [
+     "Titanium Hammer",
+     "9750",
+     "9",
+     "9",
+     "3 × 3 of what a pickaxe digs (sneak: one block)"
+    ],
+    [
+     "Titanium Excavator",
+     "9750",
+     "9",
+     "8",
+     "3 × 3 of what a shovel digs (sneak: one block)"
+    ]
+   ]
+  },
+  {
    "title": "Special features",
    "head": [
     "Tier",
@@ -218,23 +392,100 @@ export const GUIDE = {
     [
      "Platinum",
      "1 Sperrylite + 1 Cooperite ingot",
-     "Always glinting (very shiny)",
-     "Regeneration",
+     "Always glinting (very shiny); boots: item magnet, helmet: light (sneak + use to switch)",
+     "Regeneration at or below half health",
      "Sperrylite and Cooperite alone: decorative Tiles"
     ],
     [
      "Tungsten",
-     "2 Wolframite + 2 Scheelite ingots (overworld)",
-     "Pickaxe cuts obsidian and ancient debris fast",
+     "1 Wolframite + 1 Scheelite ingot (overworld)",
+     "Sword Fire Aspect II, bow Flame (by themselves); pickaxe cuts obsidian fast and smelts what it mines (sneak + use to switch)",
      "Fire Resistance",
-     "—"
+     "Hammer and Excavator (3 × 3)"
     ],
     [
      "Titanium",
-     "2 Rutile + 2 Ilmenite ingots (Nether, as rare as Ancient Debris)",
-     "Efficiency V on tools, Sharpness V on the sword (by itself); always glinting",
+     "1 Rutile + 1 Ilmenite ingot (Nether, as rare as Ancient Debris)",
+     "Efficiency V on tools, Sharpness V on the sword, Power V on the bow, Unbreaking III on everything (by themselves); always glinting",
      "Speed",
-     "Titanium Armored Elytra; Protection IV on every armor piece"
+     "Titanium Armored Elytra; Hammer and Excavator (3 × 3); Protection IV on every armor piece"
+    ]
+   ]
+  },
+  {
+   "title": "Ore depths",
+   "head": [
+    "Ore",
+    "Where",
+    "Heights",
+    "Veins a chunk (tries × size)",
+    "Pickaxe",
+    "Also"
+   ],
+   "rows": [
+    [
+     "Enderite",
+     "The End's stone",
+     "y 0 to 90",
+     "60 × 9",
+     "Wooden (any)",
+     "—"
+    ],
+    [
+     "Wolframite",
+     "Overworld stone and deepslate",
+     "y -56 to 24",
+     "4 × 5",
+     "Iron or better",
+     "—"
+    ],
+    [
+     "Scheelite",
+     "Overworld stone and deepslate",
+     "y -48 to 32",
+     "4 × 5",
+     "Iron or better",
+     "—"
+    ],
+    [
+     "Sperrylite",
+     "Overworld stone and deepslate",
+     "y -64 to 8",
+     "3 × 4",
+     "Iron or better",
+     "also in amethyst geodes (y -58 to 30)"
+    ],
+    [
+     "Rutile",
+     "Nether: netherrack, basalt, blackstone",
+     "mostly y 8 to 24, also y 8 to 119",
+     "1 × 3 + 1 × 2",
+     "Diamond or better",
+     "also in amethyst geodes (y -58 to 30)"
+    ],
+    [
+     "Ilmenite",
+     "Nether: netherrack, basalt, blackstone",
+     "mostly y 8 to 24, also y 8 to 119",
+     "1 × 3 + 1 × 2",
+     "Diamond or better",
+     "also in amethyst geodes (y -58 to 30)"
+    ],
+    [
+     "Cooperite",
+     "Nether: netherrack, basalt, blackstone",
+     "y 10 to 117",
+     "6 × 4",
+     "Iron or better",
+     "also in amethyst geodes (y -58 to 30)"
+    ],
+    [
+     "Emerald (vanilla)",
+     "Overworld stone and deepslate, every biome",
+     "y -32 to 64",
+     "4 × 3",
+     "Iron or better",
+     "Mining Plus adds it beyond mountains"
     ]
    ]
   }

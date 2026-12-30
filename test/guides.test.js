@@ -31,6 +31,7 @@ const { world, system, Dimension, Player, ItemStack } = mc;
 test('a book: pages of at most 240 characters; given the first time a pack\'s item is carried (once); /instructions Tycoon gives Tycoon\'s, Structures\'s pack gives its own', () => {
   const pages = G1.guidePages(); assert.ok(pages.length >= 4); assert.ok(pages.every((p) => p.length <= 240), 'pages fit'); assert.match(pages[0], /Tycoon/);
   assert.deepEqual(G1.paginate('one two three four five', 9), ['one two', 'three', 'four five']);
+  assert.deepEqual(G1.volumes(Array.from({ length: 81 }, (_, i) => i)).map((v) => v.length), [50, 31], 'a book holds 50 pages: past that, a second volume');
   assert.ok(system.commands['cc:instructions'], 'registered once'); assert.deepEqual(system.enums['cc:pack'], G1.PACKS);
   world.players.length = 0; world.props.clear(); const dim = new Dimension('g-0', 'minecraft:air'); const p = new Player(dim, { x: 0, y: 64, z: 0 });
   p.inv[3] = new ItemStack('tycoon:money_miner'); system.tick(40);

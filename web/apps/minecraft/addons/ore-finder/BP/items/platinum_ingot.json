@@ -13,7 +13,12 @@
         "value": "Platinum Ingot"
       },
       "minecraft:rarity": "rare",
-      "minecraft:glint": true
+      "minecraft:glint": true,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transform_materials"
+        ]
+      }
     }
   }
 }

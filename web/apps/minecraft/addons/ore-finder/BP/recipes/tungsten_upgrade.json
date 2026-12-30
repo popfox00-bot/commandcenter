@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:tungsten_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "DID",
+      "DBD",
+      "DDD"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:tungsten_ingot"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "B": {
+        "item": "minecraft:deepslate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:tungsten_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:tungsten_upgrade_smithing_template",
+      "count": 1
+    }
+  }
+}

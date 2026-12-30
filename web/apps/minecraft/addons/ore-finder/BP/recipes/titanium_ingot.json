@@ -10,11 +10,11 @@
     "ingredients": [
       {
         "item": "miningplus:rutile_ingot",
-        "count": 2
+        "count": 1
       },
       {
         "item": "miningplus:ilmenite_ingot",
-        "count": 2
+        "count": 1
       }
     ],
     "unlock": [

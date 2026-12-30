@@ -280,6 +280,90 @@
     },
     "miningplus_titanium_armored_elytra": {
       "textures": "textures/items/titanium_armored_elytra"
+    },
+    "miningplus_enderite_upgrade_smithing_template": {
+      "textures": "textures/items/enderite_upgrade_smithing_template"
+    },
+    "miningplus_platinum_upgrade_smithing_template": {
+      "textures": "textures/items/platinum_upgrade_smithing_template"
+    },
+    "miningplus_tungsten_upgrade_smithing_template": {
+      "textures": "textures/items/tungsten_upgrade_smithing_template"
+    },
+    "miningplus_titanium_upgrade_smithing_template": {
+      "textures": "textures/items/titanium_upgrade_smithing_template"
+    },
+    "miningplus_tungsten_hammer": {
+      "textures": "textures/items/tungsten_hammer"
+    },
+    "miningplus_tungsten_excavator": {
+      "textures": "textures/items/tungsten_excavator"
+    },
+    "miningplus_titanium_hammer": {
+      "textures": "textures/items/titanium_hammer"
+    },
+    "miningplus_titanium_excavator": {
+      "textures": "textures/items/titanium_excavator"
+    },
+    "miningplus_copper_bow": {
+      "textures": "textures/items/copper_bow"
+    },
+    "miningplus_copper_shield": {
+      "textures": "textures/items/copper_shield"
+    },
+    "miningplus_iron_bow": {
+      "textures": "textures/items/iron_bow"
+    },
+    "miningplus_iron_shield": {
+      "textures": "textures/items/iron_shield"
+    },
+    "miningplus_gold_bow": {
+      "textures": "textures/items/gold_bow"
+    },
+    "miningplus_gold_shield": {
+      "textures": "textures/items/gold_shield"
+    },
+    "miningplus_diamond_bow": {
+      "textures": "textures/items/diamond_bow"
+    },
+    "miningplus_diamond_shield": {
+      "textures": "textures/items/diamond_shield"
+    },
+    "miningplus_netherite_bow": {
+      "textures": "textures/items/netherite_bow"
+    },
+    "miningplus_netherite_shield": {
+      "textures": "textures/items/netherite_shield"
+    },
+    "miningplus_enderite_bow": {
+      "textures": "textures/items/enderite_bow"
+    },
+    "miningplus_enderite_shield": {
+      "textures": "textures/items/enderite_shield"
+    },
+    "miningplus_emerald_bow": {
+      "textures": "textures/items/emerald_bow"
+    },
+    "miningplus_emerald_shield": {
+      "textures": "textures/items/emerald_shield"
+    },
+    "miningplus_platinum_bow": {
+      "textures": "textures/items/platinum_bow"
+    },
+    "miningplus_platinum_shield": {
+      "textures": "textures/items/platinum_shield"
+    },
+    "miningplus_tungsten_bow": {
+      "textures": "textures/items/tungsten_bow"
+    },
+    "miningplus_tungsten_shield": {
+      "textures": "textures/items/tungsten_shield"
+    },
+    "miningplus_titanium_bow": {
+      "textures": "textures/items/titanium_bow"
+    },
+    "miningplus_titanium_shield": {
+      "textures": "textures/items/titanium_shield"
     }
   }
 }

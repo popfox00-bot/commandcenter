@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:titanium_hammer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      " S ",
+      " S "
+    ],
+    "key": {
+      "B": {
+        "item": "miningplus:titanium_block"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:titanium_block"
+      }
+    ],
+    "result": {
+      "item": "miningplus:titanium_hammer",
+      "count": 1
+    }
+  }
+}

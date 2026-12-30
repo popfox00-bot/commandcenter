@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:tungsten_hammer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      " S ",
+      " S "
+    ],
+    "key": {
+      "B": {
+        "item": "miningplus:tungsten_block"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:tungsten_block"
+      }
+    ],
+    "result": {
+      "item": "miningplus:tungsten_hammer",
+      "count": 1
+    }
+  }
+}

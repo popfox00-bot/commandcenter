@@ -39,7 +39,8 @@
         "tags": [
           "minecraft:is_shovel",
           "minecraft:is_tool",
-          "minecraft:netherite_tier"
+          "minecraft:netherite_tier",
+          "minecraft:transformable_items"
         ]
       },
       "minecraft:repairable": {

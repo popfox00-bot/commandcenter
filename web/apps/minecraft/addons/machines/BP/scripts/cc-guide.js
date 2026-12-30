@@ -20,17 +20,23 @@ export function guidePages(g = GUIDE) {
   const section = (head, lines) => { if (!lines.length) return; let cur = `§l${head}§r\n`; for (const l of lines) { for (const piece of paginate(l, PAGE - 20)) { if ((cur + piece).length > PAGE) { pages.push(cur.trim()); cur = ''; } cur += `${piece}\n\n`; } } if (cur.trim()) pages.push(cur.trim()); };
   section('How to use', g.howTo.map((t) => `• ${t}`)); section('Recipes', g.recipes.map(([w, h]) => `${w}: ${h}`)); section('Setting it up', g.install.map((t, i) => `${i + 1}. ${t}`));
   // (Comparison tables: a row a paragraph, each value named by its column.)
-  for (const t of g.tables ?? []) section(`Tiers: ${t.title}`, t.rows.map((r) => `${r[0]}: ${r.slice(1).map((v, i) => `${t.head[i + 1]} ${v}`).join('; ')}`));
+  for (const t of g.tables ?? []) section(t.title, t.rows.map((r) => `${r[0]}: ${r.slice(1).map((v, i) => `${t.head[i + 1]} ${v}`).join('; ')}`));
   // (Any page still too long, cut again at word breaks.)
-  return pages.flatMap((pg) => (pg.length > PAGE ? paginate(pg) : [pg])).slice(0, 50);
+  return pages.flatMap((pg) => (pg.length > PAGE ? paginate(pg) : [pg]));
 }
-export function guideBook(g = GUIDE) {
-  const b = new ItemStack('minecraft:writable_book'); b.nameTag = `§r§6${g.title} Guide`;
-  try { b.setLore([`§7How to use ${g.title}`]); b.getComponent('minecraft:book')?.setContents(guidePages(g)); } catch { /* no book component */ }
-  return b;
+/** A book holds 50 pages: a longer guide comes as volumes (Guide, Guide II…). → [[pages], …] */
+export const volumes = (pages, per = 50) => Array.from({ length: Math.ceil(pages.length / per) }, (_, i) => pages.slice(i * per, (i + 1) * per));
+export function guideBooks(g = GUIDE) {
+  const vols = volumes(guidePages(g)); const roman = ['', ' II', ' III', ' IV', ' V'];
+  return vols.map((pages, i) => {
+    const b = new ItemStack('minecraft:writable_book'); b.nameTag = `§r§6${g.title} Guide${roman[i] ?? ` ${i + 1}`}`;
+    try { b.setLore([`§7How to use ${g.title}${vols.length > 1 ? ` (${i + 1} of ${vols.length})` : ''}`]); b.getComponent('minecraft:book')?.setContents(pages); } catch { /* no book component */ }
+    return b;
+  });
 }
+export const guideBook = (g = GUIDE) => guideBooks(g)[0];
 const give = (p, it) => { try { const left = p.getComponent('minecraft:inventory')?.container?.addItem(it); if (left) p.dimension.spawnItem(left, p.location); } catch { /* gone */ } };
-export function giveGuide(p, g = GUIDE) { give(p, guideBook(g)); try { p.sendMessage(`§6[${g.title}]§r Here's its guide book. /instructions ${g.key} gives it again.`); } catch { /* gone */ } }
+export function giveGuide(p, g = GUIDE) { const books = guideBooks(g); for (const b of books) give(p, b); try { p.sendMessage(`§6[${g.title}]§r Here's its guide${books.length > 1 ? ` (${books.length} books)` : ' book'}. /instructions ${g.key} gives it again.`); } catch { /* gone */ } }
 
 system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
   try {

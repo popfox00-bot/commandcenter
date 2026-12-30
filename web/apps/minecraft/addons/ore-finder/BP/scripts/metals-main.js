@@ -7,10 +7,14 @@
 // armored elytra (Enderite, Titanium) is a real elytra that also carries its chestplate's armor. Every Mining Plus
 // armor piece cuts damage by its tier's share (custom armor has no toughness, so this stands in for it, and makes
 // Tungsten and Titanium the strongest). A beacon on a pyramid of Enderite blocks doubles its effect.
+// 5.17: Platinum regenerates only at or below half health; Platinum boots pull dropped items to you and the helmet lights
+// the way, the Tungsten pickaxe smelts what it mines (each switched by sneaking and using it while held); Tungsten and
+// Titanium hammers and excavators take a 3 × 3; tiered bows add arrow damage and speed, tiered shields block blows and
+// shots from in front while you sneak with one in either hand.
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { UI, effectIcon } from './cc-guide.js';
-import { NS, id, gear, ARMOR, SLOT_OF, TIERS, POWERS, ORE_BLOCKS, ARMORED_ELYTRA, ELYTRA_TIERS, BEACON_POWERS, ENDERITE_BLOCK, statsOf, tierIdOf, suitOf, fullSet, damageFactor, oreDrops, autoEnchants, pyramidLevels, doubled, blinkSpots } from './metals.js';
+import { NS, id, gear, ARMOR, SLOT_OF, TIERS, POWERS, ORE_BLOCKS, ARMORED_ELYTRA, ELYTRA_TIERS, BEACON_POWERS, ENDERITE_BLOCK, statsOf, tierIdOf, suitOf, fullSet, damageFactor, oreDrops, autoEnchants, pyramidLevels, doubled, blinkSpots, rangedOf, smeltOf, square, UNBREAKABLE, SWITCHES, bowBonus } from './metals.js';
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); // (an elytra's dynamic property: the tier whose chestplate it carries)
@@ -25,9 +29,19 @@ const level = (item, ench) => { try { return item?.getComponent('minecraft:encha
 
 function dropAt(dim, loc, drops) { for (const [what, n] of drops) { try { dim.spawnItem(new ItemStack(what, n), { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 }); } catch { /* unloaded */ } } }
 const tooWeak = new Map(); // (one warning a while)
+/** A hammer mines as its tier's pickaxe, an excavator as its shovel (for ore drops). */
+const asTool = (typeId) => (typeId?.endsWith('_hammer') ? typeId.replace(/_hammer$/, '_pickaxe') : typeId);
+const off = (it) => { try { return !!it?.getDynamicProperty(K('off')); } catch { return false; } };
+/** The held item's wear: `n` uses, Unbreaking spared; broken when used up. → the item, or undefined if it broke. */
+function wearItem(p, slot, n) {
+  const it = get(p, slot); const d = it?.getComponent('minecraft:durability'); if (!d || n <= 0) return it;
+  const ub = level(it, 'unbreaking'); let take = 0; for (let i = 0; i < n; i++) if (Math.random() < 1 / (ub + 1)) take++;
+  if (d.damage + take >= d.maxDurability) { put(p, slot, undefined); try { p.playSound('random.break'); } catch { /* gone */ } return undefined; }
+  d.damage += take; put(p, slot, it); return it;
+}
 world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPermutation, itemStackBeforeBreak: tool }) => {
   const type = brokenBlockPermutation.type.id; if (!ORE_BLOCKS.includes(type)) return;
-  const drops = oreDrops(type, tool?.typeId, { fortune: level(tool, 'fortune'), silk: level(tool, 'silk_touch') > 0 });
+  const drops = oreDrops(type, asTool(tool?.typeId), { fortune: level(tool, 'fortune'), silk: level(tool, 'silk_touch') > 0 });
   if (drops?.length) dropAt(block.dimension, block.location, drops);
   else if (drops && (tooWeak.get(p.id) ?? -999) < system.currentTick - 100) { tooWeak.set(p.id, system.currentTick); say(p, '§7That ore needs a stronger pickaxe'); }
 });
@@ -92,20 +106,16 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
   if (p?.typeId !== 'minecraft:player' || !e?.isValid || e.typeId === 'minecraft:player' || Math.random() >= 0.25) return;
   if (get(p, EquipmentSlot.Mainhand)?.typeId !== gear('enderite', 'sword')) return;
-  const dim = e.dimension; const air = (x, y, z) => { try { const b = dim.getBlock({ x, y, z }); return !!b && b.isAir; } catch { return false; } };
-  for (const s of blinkSpots(e.location)) {
-    for (const dy of [0, 1, -1, 2]) {
-      const y = s.y + dy; if (!air(s.x, y, s.z) || !air(s.x, y + 1, s.z) || air(s.x, y - 1, s.z)) continue;
-      try { dim.spawnParticle('minecraft:portal_reverse_particle', e.location); e.teleport({ x: s.x, y, z: s.z }); dim.playSound('mob.endermen.portal', { x: s.x, y, z: s.z }); } catch { /* left */ }
-      return;
-    }
-  }
+  try { e.dimension.spawnParticle('minecraft:portal_reverse_particle', e.location); } catch { /* left */ }
+  blink(e);
 });
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
     tidyInventory(p);
     const suit = suitOf(wornOf(p)); const set = fullSet(suit); const st = state.get(p.id) ?? { effects: [] };
-    const want = set ? (POWERS[set].suit ?? []) : [];
+    // (Platinum: Regeneration only at or below half health.)
+    let low = false; try { const h = p.getComponent('minecraft:health'); low = h.currentValue <= h.effectiveMax / 2; } catch { /* left */ }
+    const want = set ? [...(POWERS[set].suit ?? []), ...(low ? POWERS[set].lowHealth ?? [] : [])] : [];
     // (Effects the suit gave and no longer does: taken off.)
     for (const e of st.effects) if (!want.some(([w]) => w === e)) { try { p.removeEffect(e); } catch { /* gone */ } }
     for (const [e, amp] of want) { try { const has = p.getEffect(e); if (!has || has.duration < 300) p.addEffect(e, 600, { amplifier: amp, showParticles: false }); } catch { /* left */ } }
@@ -164,3 +174,124 @@ system.runInterval(() => {
     }
   }
 }, 80);
+
+// ---------- switches: sneak and use the Platinum boots or helmet, or the Tungsten pickaxe, to turn its power on or off ----------
+
+world.beforeEvents.itemUse.subscribe((ev) => {
+  const p = ev.source; const label = SWITCHES[ev.itemStack?.typeId]; if (!label || !p?.isSneaking) return;
+  ev.cancel = true; // (not put on, not used: switched)
+  system.run(() => {
+    const it = get(p, EquipmentSlot.Mainhand); if (it?.typeId !== ev.itemStack.typeId) return;
+    const nowOff = !off(it); it.setDynamicProperty(K('off'), nowOff || undefined);
+    try { it.setLore([nowOff ? `§7${label}: off` : `§a${label}: on`, '§8Sneak and use to switch']); } catch { /* left */ }
+    put(p, EquipmentSlot.Mainhand, it); say(p, nowOff ? `§7${label} off` : `§e${label} on`); try { p.playSound(nowOff ? 'random.click' : 'random.orb'); } catch { /* gone */ }
+  });
+});
+
+// ---------- Platinum boots: a magnet; Platinum helmet: light where you stand ----------
+
+const MAGNET_RANGE = 8;
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    const boots = get(p, EquipmentSlot.Feet); if (boots?.typeId !== gear('platinum', 'boots') || off(boots) || p.isSneaking) continue;
+    for (const type of ['minecraft:item', 'minecraft:xp_orb']) {
+      let near = []; try { near = p.dimension.getEntities({ location: p.location, maxDistance: MAGNET_RANGE, type }); } catch { /* none */ }
+      for (const e of near) { try { e.teleport(p.location); } catch { /* gone */ } }
+    }
+  }
+}, 4);
+const lights = new Map(); // player id → where their light is
+function setLight(p, on) {
+  const was = lights.get(p.id); let at;
+  try { const head = p.getHeadLocation(); at = { x: Math.floor(head.x), y: Math.floor(head.y), z: Math.floor(head.z) }; } catch { return; }
+  if (was && (!on || was.x !== at.x || was.y !== at.y || was.z !== at.z || was.dim !== p.dimension.id)) {
+    try { const b = world.getDimension(was.dim).getBlock(was); if (b?.typeId === 'minecraft:light_block_15') b.setType('minecraft:air'); } catch { /* unloaded */ }
+    lights.delete(p.id);
+  }
+  if (!on || lights.has(p.id)) return;
+  try { const b = p.dimension.getBlock(at); if (b?.typeId === 'minecraft:air') { b.setType('minecraft:light_block_15'); lights.set(p.id, { dim: p.dimension.id, ...at }); } } catch { /* unloaded */ }
+}
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) { const h = get(p, EquipmentSlot.Head); setLight(p, h?.typeId === gear('platinum', 'helmet') && !off(h)); }
+}, 5);
+world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => { const was = lights.get(playerId); if (!was) return; try { const b = world.getDimension(was.dim).getBlock(was); if (b?.typeId === 'minecraft:light_block_15') b.setType('minecraft:air'); } catch { /* unloaded */ } lights.delete(playerId); });
+
+// ---------- the Tungsten pickaxe smelts what it mines; hammers and excavators take a 3 × 3 ----------
+
+/** Drops that just fell round a block, smelted (as a furnace would). */
+function smeltDrops(dim, at) {
+  let near = []; try { near = dim.getEntities({ location: { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, maxDistance: 1.6, type: 'minecraft:item' }); } catch { return; }
+  for (const e of near) {
+    let stack; try { stack = e.getComponent('minecraft:item')?.itemStack; } catch { continue; }
+    const to = smeltOf(stack?.typeId); if (!to) continue;
+    try { dim.spawnItem(new ItemStack(to, stack.amount), e.location); e.remove(); } catch { /* gone */ }
+  }
+}
+const DIGS = { hammer: 'minecraft:is_pickaxe_item_destructible', excavator: 'minecraft:is_shovel_item_destructible' };
+world.afterEvents.playerBreakBlock.subscribe(({ player: p, block, brokenBlockPermutation, itemStackBeforeBreak: tool }) => {
+  const dim = block.dimension; const at = { x: block.location.x, y: block.location.y, z: block.location.z };
+  if (tool?.typeId === gear('tungsten', 'pickaxe') && !off(tool)) system.run(() => smeltDrops(dim, at));
+  const kind = /_(hammer|excavator)$/.exec(tool?.typeId ?? '')?.[1]; if (!kind || !tierIdOf(tool.typeId) || p.isSneaking) return;
+  let n = 0;
+  for (const q of square(at, p.getViewDirection())) {
+    let b; try { b = dim.getBlock(q); } catch { continue; }
+    if (!b || b.isAir || b.isLiquid || UNBREAKABLE.includes(b.typeId) || !b.hasTag?.(DIGS[kind])) continue;
+    if (ORE_BLOCKS.includes(b.typeId)) { const d = oreDrops(b.typeId, asTool(tool.typeId), { fortune: level(tool, 'fortune'), silk: level(tool, 'silk_touch') > 0 }); if (d?.length) dropAt(dim, q, d); try { b.setType('minecraft:air'); } catch { continue; } }
+    else { try { dim.runCommand(`setblock ${q.x} ${q.y} ${q.z} air destroy`); } catch { continue; } }
+    n++;
+  }
+  wearItem(p, EquipmentSlot.Mainhand, n);
+  void brokenBlockPermutation;
+});
+
+// ---------- tiered bows: their arrows hit harder and fly faster; tiered shields block while you sneak ----------
+
+const shots = new Map(); // player id → { bow, tick }
+world.afterEvents.itemReleaseUse?.subscribe?.(({ source: p, itemStack: before }) => {
+  const r = rangedOf(before?.typeId); if (r?.kind !== 'bow' || p?.typeId !== 'minecraft:player') return;
+  shots.set(p.id, { r: r.r, tick: system.currentTick });
+  // (The bow's wear, unless the game already took it.)
+  const was = before.getComponent('minecraft:durability')?.damage ?? 0;
+  system.run(() => { const now = get(p, EquipmentSlot.Mainhand); if (now?.typeId === before.typeId && (now.getComponent('minecraft:durability')?.damage ?? 0) <= was) wearItem(p, EquipmentSlot.Mainhand, 1); });
+});
+world.afterEvents.entitySpawn.subscribe(({ entity: e }) => {
+  if (e?.typeId !== 'minecraft:arrow') return;
+  let owner; try { owner = e.getComponent('minecraft:projectile')?.owner; } catch { return; }
+  const s = owner && shots.get(owner.id); if (!s || system.currentTick - s.tick > 2) return;
+  try { e.setDynamicProperty(K('bow'), s.r.id); const v = e.getVelocity(); const k = s.r.bow[2] - 1; if (k > 0) e.applyImpulse({ x: v.x * k, y: v.y * k, z: v.z * k }); } catch { /* gone */ }
+});
+world.afterEvents.projectileHitEntity.subscribe((ev) => {
+  let bow; try { bow = ev.projectile?.getDynamicProperty(K('bow')); } catch { return; } if (!bow) return;
+  const r = rangedOf(id(`${bow}_bow`))?.r; let hit; try { hit = ev.getEntityHit()?.entity; } catch { return; } if (!r || !hit?.isValid) return;
+  try { hit.applyDamage(bowBonus(r.bow[1]), { cause: 'projectile', damagingEntity: ev.source }); } catch { /* gone */ }
+  if (r.id === 'tungsten') { try { hit.setOnFire(5, true); } catch { /* left */ } }
+  if (r.id === 'enderite' && Math.random() < 0.25) blink(hit);
+});
+/** An Enderite blink: the entity to clear ground a few blocks off. */
+function blink(e) {
+  const dim = e.dimension; const air = (x, y, z) => { try { const b = dim.getBlock({ x, y, z }); return !!b && b.isAir; } catch { return false; } };
+  for (const s of blinkSpots(e.location)) for (const dy of [0, 1, -1, 2]) {
+    const y = s.y + dy; if (!air(s.x, y, s.z) || !air(s.x, y + 1, s.z) || air(s.x, y - 1, s.z)) continue;
+    try { e.teleport({ x: s.x, y, z: s.z }); dim.playSound('mob.endermen.portal', { x: s.x, y, z: s.z }); } catch { /* left */ }
+    return true;
+  }
+  return false;
+}
+/** Whether `who` is in front of the player (within about 80° of where they look). */
+function facing(p, who) {
+  if (!who?.location) return false;
+  const v = p.getViewDirection(); const d = { x: who.location.x - p.location.x, z: who.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
+  return (v.x * d.x + v.z * d.z) / (Math.hypot(v.x, v.z) || 1) / l > 0.2;
+}
+world.beforeEvents.entityHurt.subscribe((ev) => {
+  const p = ev.hurtEntity; if (p.typeId !== 'minecraft:player' || !p.isSneaking) return;
+  const cause = ev.damageSource.cause; if (cause !== 'entityAttack' && cause !== 'projectile') return;
+  const slot = [EquipmentSlot.Offhand, EquipmentSlot.Mainhand].find((sl) => rangedOf(get(p, sl)?.typeId)?.kind === 'shield'); if (!slot) return;
+  const who = ev.damageSource.damagingEntity; if (!facing(p, who)) return;
+  ev.cancel = true; const dmg = ev.damage; const r = rangedOf(get(p, slot).typeId).r;
+  system.run(() => {
+    try { p.playSound('item.shield.block'); } catch { /* gone */ }
+    wearItem(p, slot, Math.max(1, Math.ceil(dmg)));
+    if (r.id === 'enderite' && cause === 'entityAttack' && who?.isValid && Math.random() < 0.25) blink(who);
+  });
+});

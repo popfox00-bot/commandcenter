@@ -3230,6 +3230,15 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     script (pickaxe strength, Fortune, Silk Touch); `cc:mined` from Vanilla Plus's vein miner, hammers and charges
     drops them too. Custom armor has no toughness, so each tier's `guard` cuts damage by its share (an armored elytra
     also adds a chestplate's 8 points).
+  - **2.1.0:** bows (custom `minecraft:shooter` items; the script adds each tier's arrow damage and speed, `RANGED` in
+    `metals.js`) and shields (held in either hand while sneaking, they block blows and arrows from in front, wearing by
+    the damage) for copper, iron, gold, diamond, netherite and each metal; Tungsten and Titanium hammers and excavators
+    (3 × 3); smithing upgrade templates (`TEMPLATES`; crafting outright still works); raw ore blocks; the Tungsten
+    pickaxe smelts its drops (`smeltOf`); Platinum boots (magnet) and helmet (light), the Tungsten pickaxe's smelting
+    switched by sneak + use (`SWITCHES`); geode twins of Sperrylite, Cooperite, Rutile and Ilmenite in amethyst geodes;
+    the depth chart (`depthTable()`). Tungsten and Titanium ingots from 1 + 1; Platinum's Regeneration at or below half
+    health; every Titanium item Unbreaking III (`POWERS.titanium.all`); Tungsten sword Fire Aspect II, bow Flame.
+    Guide books past 50 pages come as volumes (`volumes` in the shared guide runtime).
   - **Tiers compared:** `tierTables()` in `metals.js` (Diamond, Netherite, then each tier: armor, tools, special features) is the card's `tables` (drawn as tables under Tiers and stats), a section of the guide book (`cc-guide.js`: any card's `tables`) and a page in the Machines library.
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching

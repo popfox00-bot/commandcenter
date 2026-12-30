@@ -4,7 +4,7 @@
 // armor as it's worn, and the block names.
 import * as ART from './enderite-art.mjs';
 import { join } from 'node:path';
-import { NS, id, gear, TOOLS, ARMOR, TIERS, statsOf, ORES, NETHER_STONES, EMERALD_VEINS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, POWERS } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
+import { NS, id, gear, TOOLS, ARMOR, TIERS, statsOf, ORES, NETHER_STONES, EMERALD_VEINS, GEODE_VEINS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, POWERS, RANGED, bowId, shieldId, BIG_TIERS, bigToolsOf, TEMPLATES, templateId, fromPiece, rawBlockId } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
 
 const R = ART.ramp;
 // Each metal's colours: metal (the body), accent (gems, highlights), trim (bands, edges).
@@ -46,6 +46,16 @@ function tileBlock(k) {
 }
 /** A shiny metal block: the riveted plates, with extra sparkles (Platinum and Titanium). */
 function shinyBlock(k) { const c = ART.metalBlock(k); const A = ART.MATERIALS[k].accent; for (const [x, y] of [[2, 2], [3, 3], [11, 4], [4, 12], [12, 11], [13, 12]]) c.set(x, y, A[5]); return c; }
+// A kite shield (face, rim, a boss in the middle) and a smithing template (a slab with the metal's ingot inlaid).
+const SHIELD = ['................', '..tttttttttttt..', '..tmmmmmmmmmmt..', '..tmmmmmmmmmmt..', '..tmmmmaammmmt..', '..tmmmaaaammmt..', '..tmmmaaaammmt..', '..tmmmmaammmmt..', '..tmmmmmmmmmmt..', '...tmmmmmmmmt...', '...tmmmmmmmmt...', '....tmmmmmmt....', '.....tmmmmt.....', '......tmmt......', '.......tt.......', '................'];
+const TEMPLATE = ['................', '................', '...tttttttttt...', '..thhhhhhhhhht..', '..thhhhhhhhhht..', '..thhhmmmmhhht..', '..thhmmaammhht..', '..thhmaaaamhht..', '..thhmmaammhht..', '..thhhmmmmhhht..', '..thhhhhhhhhht..', '..thhhhhhhhhht..', '...tttttttttt...', '................', '................', '................'];
+const SLATE = R({ h: 220, s: 0.12, l: 0.34 });
+/** Raw ore stored as a block: lumps of the raw ore, lit from the top left. */
+function rawBlock(k) {
+  const M = ART.MATERIALS[k]; const c = ART.canvas(16); const h = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 1000 / 1000;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const lump = (Math.sin(x * 1.3 + y * 0.4) + Math.cos(y * 1.1 - x * 0.6)) * 0.8; c.set(x, y, (h(x, y) > 0.86 ? M.accent : M.metal)[Math.max(0, Math.min(5, Math.round(2.6 + lump + (h(x + 3, y) - 0.5) * 1.2 + (x + y < 10 ? 0.4 : 0))))]); }
+  return c;
+}
 /** Shiny items: white glints on the brightest pixels' corner. */
 function sparkle(c) { for (const [x, y] of [[3, 2], [12, 3]]) { const p = c.get(x, y); if (p[3]) c.set(x, y, [255, 255, 255, 255]); } return c; }
 
@@ -106,6 +116,18 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
       conditions: { placement_pass: 'underground_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }] },
       distribution: { iterations: tries, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [y0, y1] }, z: { distribution: 'uniform', extent: [0, 15] } },
     } }); }
+  // (Geode twins: Platinum's and Titanium's ores on amethyst, a small chance in each geode, in place of amethyst blocks,
+  // placed after the geodes are.)
+  for (const o of ORES.filter((x) => x.geode)) {
+    block(o.geode, `Amethyst ${o.name}`, { seconds: o.pick === 'diamond' ? 25 : 4.5, resist: o.resist ?? 3, map: hexOf(ART.MATERIALS[o.key].metal[3]), ore: 'amethyst_block', tex: `${o.key}_ore_flecks`, sound: 'amethyst_block' });
+    const [size, tries, y0, y1] = GEODE_VEINS; const fid = `${o.key}_geode`;
+    json(join(BP, 'features', `${fid}_feature.json`), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:${fid}_feature` }, count: size, replace_rules: [{ places_block: o.geode, may_replace: ['minecraft:amethyst_block'] }] } });
+    json(join(BP, 'feature_rules', `${fid}_rule.json`), { format_version: '1.13.0', 'minecraft:feature_rules': {
+      description: { identifier: `${NS}:${fid}_rule`, places_feature: `${NS}:${fid}_feature` },
+      conditions: { placement_pass: 'final_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }] },
+      distribution: { iterations: tries, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [y0, y1] }, z: { distribution: 'uniform', extent: [0, 15] } },
+    } });
+  }
   const face = (m) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { uv: [0, 0], uv_size: [16, 16], ...(m ? { material_instance: m } : {}) }]));
   json(join(RP, 'models', 'blocks', 'ore.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
     description: { identifier: `geometry.${NS}.ore`, texture_width: 16, texture_height: 16, visible_bounds_width: 2, visible_bounds_height: 2, visible_bounds_offset: [0, 0.5, 0] },
@@ -118,14 +140,19 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
     item(id(`raw_${k}`), `Raw ${cap(k)}`, {}); saveItem(id(`raw_${k}`), drawn('raw', k));
     item(id(`${k}_ingot`), `${cap(k)} Ingot`, {}); saveItem(id(`${k}_ingot`), drawn('ingot', k));
     smelt(`${k}_ingot_smelting`, id(`raw_${k}`), id(`${k}_ingot`));
+    // (Raw ore stored as a block, 9 ↔ 1.)
+    block(rawBlockId(k), `Block of Raw ${cap(k)}`, { seconds: 5, resist: 6, map: hexOf(ART.MATERIALS[k].metal[2]), tex: `raw_${k}_block`, sound: 'stone' });
+    saveBlockTex(`raw_${k}_block`, rawBlock(k));
+    shaped(`raw_${k}_block`, ['RRR', 'RRR', 'RRR'], { R: id(`raw_${k}`) }, rawBlockId(k));
+    shapeless(`raw_${k}_from_block`, [[rawBlockId(k)]], id(`raw_${k}`), 9);
   }
   for (const [k, a] of Object.entries(ALLOYS)) {
     const t = TIERS.find((x) => x.id === k);
-    item(id(`${k}_ingot`), `${a.name} Ingot`, { 'minecraft:rarity': t.rarity, ...(t.shiny ? { 'minecraft:glint': true } : {}) });
+    item(id(`${k}_ingot`), `${a.name} Ingot`, { 'minecraft:rarity': t.rarity, ...(t.shiny ? { 'minecraft:glint': true } : {}), 'minecraft:tags': { tags: ['minecraft:transform_materials'] } });
     saveItem(id(`${k}_ingot`), t.shiny ? sparkle(drawn('ingot', k)) : drawn('ingot', k));
     shapeless(`${k}_ingot`, a.from.map(([m, n]) => [id(`${m}_ingot`), n]), id(`${k}_ingot`));
   }
-  item(id('enderite_ingot'), 'Enderite Ingot', { 'minecraft:rarity': 'rare' }); saveItem(id('enderite_ingot'), drawn('ingot', 'enderite'));
+  item(id('enderite_ingot'), 'Enderite Ingot', { 'minecraft:rarity': 'rare', 'minecraft:tags': { tags: ['minecraft:transform_materials'] } }); saveItem(id('enderite_ingot'), drawn('ingot', 'enderite'));
   for (const k of NUGGETS) {
     if (k !== 'enderite') { const t = TIERS.find((x) => x.id === k); item(id(`${k}_nugget`), `${cap(k)} Nugget`, t?.shiny ? { 'minecraft:glint': true } : {}); saveItem(id(`${k}_nugget`), drawn('nugget', k)); }
     shaped(`${k}_ingot_from_nuggets`, ['NNN', 'NNN', 'NNN'], { N: id(`${k}_nugget`) }, id(`${k}_ingot`));
@@ -159,7 +186,7 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
         'minecraft:durability': { max_durability: s.tool.durability }, 'minecraft:damage': { value: s.damage[tool] - 1 },
         'minecraft:enchantable': { slot: tool, value: s.tool.enchant },
         'minecraft:digger': { use_efficiency: true, destroy_speeds: speeds },
-        'minecraft:tags': { tags: [TOOL_TAG[tool], 'minecraft:is_tool', tierTag] },
+        'minecraft:tags': { tags: [TOOL_TAG[tool], 'minecraft:is_tool', tierTag, 'minecraft:transformable_items'] },
         ...repair(t.ingot, s.tool.durability), ...extra,
       }, 'equipment');
       shaped(`${t.id}_${tool}`, TOOL_PATTERN[tool], { I: t.ingot, R: 'minecraft:stick' }, gear(t.id, tool));
@@ -170,7 +197,7 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
       item(gear(t.id, piece), `${t.name} ${cap(piece)}`, {
         'minecraft:max_stack_size': 1, 'minecraft:wearable': { slot: SLOT[piece][0], protection: a.protection },
         'minecraft:durability': { max_durability: a.durability }, 'minecraft:enchantable': { slot: SLOT[piece][1], value: s.tool.enchant },
-        'minecraft:tags': { tags: ['minecraft:is_armor', 'minecraft:trimmable_armors'] }, ...repair(t.ingot, a.durability), ...extra,
+        'minecraft:tags': { tags: ['minecraft:is_armor', 'minecraft:trimmable_armors', 'minecraft:transformable_items'] }, ...repair(t.ingot, a.durability), ...extra,
       }, 'equipment');
       shaped(`${t.id}_${piece}`, ARMOR_PATTERN[piece], { I: t.ingot }, gear(t.id, piece));
       saveItem(gear(t.id, piece), t.shiny ? sparkle(drawn(piece, t.id)) : drawn(piece, t.id));
@@ -187,6 +214,62 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
       shapeless(`${t.id}_armored_elytra`, [[gear(t.id, 'chestplate')], ['minecraft:elytra']], ARMORED_ELYTRA(t.id));
       saveItem(ARMORED_ELYTRA(t.id), drawn('elytra', t.id));
     }
+  }
+
+  // ---------- smithing upgrade templates (a choice: the gear crafts outright too) ----------
+  for (const [tier, tp] of Object.entries(TEMPLATES)) {
+    const t = TIERS.find((x) => x.id === tier); const tid = templateId(tier);
+    item(tid, `${t.name} Upgrade`, { 'minecraft:rarity': t.rarity, 'minecraft:tags': { tags: ['minecraft:transform_templates'] } });
+    saveItem(tid, ART.icon(TEMPLATE, { t: SLATE, h: SLATE.map((c, i) => SLATE[Math.min(5, i + 1)]), m: ART.MATERIALS[tier].metal, a: ART.MATERIALS[tier].accent }));
+    // (The first: 7 diamonds, the tier's ingot and its stone. Then copied as Netherite's is: a template, 7 diamonds and the stone make two.)
+    shaped(`${tier}_upgrade`, ['DID', 'DBD', 'DDD'], { I: t.ingot, D: 'minecraft:diamond', B: tp.block }, tid);
+    shaped(`${tier}_upgrade_duplicate`, ['DTD', 'DBD', 'DDD'], { T: tid, D: 'minecraft:diamond', B: tp.block }, tid, 2);
+    for (const from of tp.from) for (const piece of [...TOOLS, ...ARMOR]) {
+      recipe(`smithing_${from}_${piece}_to_${tier}`, { 'minecraft:recipe_smithing_transform': { description: { identifier: `${NS}:smithing_${from}_${piece}_to_${tier}` }, tags: ['smithing_table'], template: tid, base: fromPiece(from, piece), addition: t.ingot, result: gear(tier, piece) } });
+    }
+  }
+  // ---------- hammers and excavators (3 × 3: the script breaks the rest) ----------
+  for (const tier of BIG_TIERS) {
+    const t = TIERS.find((x) => x.id === tier);
+    for (const b of bigToolsOf(tier)) {
+      const full = gear(tier, b.kind);
+      item(full, `${t.name} ${cap(b.kind)}`, {
+        'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:durability': { max_durability: b.durability }, 'minecraft:damage': { value: b.damage - 1 },
+        'minecraft:enchantable': { slot: b.digs, value: t.enchant }, 'minecraft:digger': { use_efficiency: true, destroy_speeds: [{ block: { tags: `q.any_tag('${DIG[b.digs]}')` }, speed: b.speed }] },
+        'minecraft:tags': { tags: [TOOL_TAG[b.digs], 'minecraft:is_tool', 'minecraft:netherite_tier'] }, ...repair(t.ingot, b.durability), 'minecraft:rarity': t.rarity, ...(t.shiny ? { 'minecraft:glint': true } : {}),
+      }, 'equipment');
+      shaped(`${tier}_${b.kind}`, b.kind === 'hammer' ? ['BBB', ' S ', ' S '] : ['B', 'S', 'S'], { B: id(`${tier}_block`), S: 'minecraft:stick' }, full);
+      saveItem(full, (t.shiny ? sparkle : (c) => c)(ART.icon(b.kind === 'hammer' ? ART.SHAPES.hammer : ART.SHAPES.shovel, mats(tier))));
+    }
+  }
+  // ---------- bows and shields: vanilla's metals and Mining Plus's ----------
+  const VANILLA_MATS = {
+    copper: { metal: R({ h: 22, s: 0.6, l: 0.5 }), accent: R({ h: 165, s: 0.45, l: 0.55 }), trim: R({ h: 18, s: 0.5, l: 0.3 }) },
+    iron: { metal: R({ h: 210, s: 0.05, l: 0.72 }), accent: R({ h: 210, s: 0.05, l: 0.9, spread: 0.4 }), trim: R({ h: 210, s: 0.05, l: 0.42 }) },
+    gold: { metal: R({ h: 48, s: 0.85, l: 0.55 }), accent: R({ h: 52, s: 0.9, l: 0.8, spread: 0.4 }), trim: R({ h: 38, s: 0.7, l: 0.35 }) },
+    diamond: { metal: R({ h: 178, s: 0.62, l: 0.58 }), accent: R({ h: 180, s: 0.7, l: 0.85, spread: 0.4 }), trim: R({ h: 185, s: 0.5, l: 0.32 }) },
+    netherite: { metal: R({ h: 330, s: 0.06, l: 0.27, spread: 0.8 }), accent: R({ h: 20, s: 0.3, l: 0.5 }), trim: R({ h: 330, s: 0.05, l: 0.15, spread: 0.5 }) },
+  };
+  const matsOf = (k) => { const M = ART.MATERIALS[k] ?? VANILLA_MATS[k]; return { m: M.metal, a: M.accent, t: M.trim, h: ART.HANDLES.wood, s: ART.HANDLES.string }; };
+  for (const r of RANGED) {
+    const t = TIERS.find((x) => x.id === r.id); const extra = { 'minecraft:rarity': t?.rarity ?? 'common', ...(r.shiny ? { 'minecraft:glint': true } : {}) };
+    // A bow: drawn and loosed as a bow is (arrows from the inventory or off hand); its arrows' extra damage and speed
+    // come from the script.
+    item(bowId(r.id), `${r.name} Bow`, {
+      'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:durability': { max_durability: r.bow[0] },
+      'minecraft:enchantable': { slot: 'bow', value: r.enchant }, 'minecraft:use_modifiers': { use_duration: 72000, movement_modifier: 0.35 },
+      'minecraft:shooter': { ammunition: [{ item: 'minecraft:arrow', use_offhand: true, search_inventory: true, use_in_creative: true }], max_draw_duration: 1, scale_power_by_draw_duration: true, charge_on_draw: false },
+      ...repair(r.material, r.bow[0]), ...extra,
+    }, 'equipment');
+    shaped(`${r.id}_bow`, [' M ', 'MBM', ' M '], { B: 'minecraft:bow', M: r.material }, bowId(r.id));
+    saveItem(bowId(r.id), (r.shiny ? sparkle : (c) => c)(ART.icon(ART.SHAPES.bow, matsOf(r.id))));
+    // A shield: held (either hand) while sneaking, it blocks blows and shots from in front (the script).
+    item(shieldId(r.id), `${r.name} Shield`, {
+      'minecraft:max_stack_size': 1, 'minecraft:allow_off_hand': true, 'minecraft:durability': { max_durability: r.shield },
+      'minecraft:enchantable': { slot: 'shield', value: r.enchant }, ...repair(r.material, r.shield), ...extra,
+    }, 'equipment');
+    shaped(`${r.id}_shield`, [' M ', 'MSM', ' M '], { S: 'minecraft:shield', M: r.material }, shieldId(r.id));
+    saveItem(shieldId(r.id), (r.shiny ? sparkle : (c) => c)(ART.icon(SHIELD, matsOf(r.id))));
   }
 
   json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });

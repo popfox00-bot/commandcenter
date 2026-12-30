@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:platinum_bow"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " M ",
+      "MBM",
+      " M "
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:bow"
+      },
+      "M": {
+        "item": "miningplus:platinum_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:bow"
+      }
+    ],
+    "result": {
+      "item": "miningplus:platinum_bow",
+      "count": 1
+    }
+  }
+}

@@ -54,9 +54,9 @@ export function statsOf(tier) {
 export const POWERS = {
   enderite: { about: 'Boots: slow falling when you fall fast (sneak to drop). Sword: a hit can blink its target a few blocks away (1 in 4). The Enderite Armored Elytra: an elytra with a chestplate\'s armor.' },
   emerald: { enchant: { sword: [['looting', 3]], pickaxe: [['fortune', 3]], axe: [['fortune', 3]], shovel: [['fortune', 3]], hoe: [['fortune', 3]] }, suit: [['luck', 0], ['village_hero', 0]], about: 'Tools come with Fortune III (the sword Looting III). A full suit: Luck, and Hero of the Village (cheaper trades).' },
-  platinum: { suit: [['regeneration', 0]], about: 'Very shiny (always glinting) and the most enchantable gear, lasting 30% longer than Diamond. A full suit: Regeneration.' },
-  tungsten: { suit: [['fire_resistance', 0]], obsidian: 40, about: 'Stronger than Netherite. The pickaxe cuts obsidian and ancient debris fast. A full suit: Fire Resistance (Tungsten has the highest melting point of any metal).' },
-  titanium: { enchant: { sword: [['sharpness', 5]], pickaxe: [['efficiency', 5]], axe: [['efficiency', 5]], shovel: [['efficiency', 5]], hoe: [['efficiency', 5]], armor: [['protection', 4]] }, suit: [['speed', 0]], about: 'The strongest gear. Tools come with Efficiency V (the sword Sharpness V), armor with Protection IV. Very shiny. A full suit: Speed (light and strong). The Titanium Armored Elytra.' },
+  platinum: { lowHealth: [['regeneration', 0]], about: 'Very shiny (always glinting) and the most enchantable gear, lasting 30% longer than Diamond. A full suit: Regeneration whenever you\'re at or below half health. Boots: a magnet for dropped items; helmet: light round you (sneak and use either to switch it on or off).' },
+  tungsten: { enchant: { sword: [['fire_aspect', 2]], bow: [['flame', 1]] }, suit: [['fire_resistance', 0]], obsidian: 40, about: 'Stronger than Netherite. The sword comes with Fire Aspect II, the bow with Flame. The pickaxe cuts obsidian and ancient debris fast, and smelts what it mines (sneak and use it to switch that on or off). A full suit: Fire Resistance (Tungsten has the highest melting point of any metal).' },
+  titanium: { enchant: { sword: [['sharpness', 5]], pickaxe: [['efficiency', 5]], axe: [['efficiency', 5]], shovel: [['efficiency', 5]], hoe: [['efficiency', 5]], hammer: [['efficiency', 5]], excavator: [['efficiency', 5]], bow: [['power', 5]], armor: [['protection', 4]] }, all: [['unbreaking', 3]], suit: [['speed', 0]], about: 'The strongest gear. Tools come with Efficiency V (the sword Sharpness V, the bow Power V), armor with Protection IV, and everything with Unbreaking III. Very shiny. A full suit: Speed (light and strong). The Titanium Armored Elytra.' },
 };
 
 /**
@@ -68,19 +68,22 @@ export const ORES = [
   { key: 'enderite', name: 'Enderite Ore', block: id('enderite_ore'), drop: id('enderite_nugget'), base: 'end_stone', pick: 'wooden', veins: [[9, 60, 0, 90]], dim: 'the_end', replaces: ['minecraft:end_stone'] },
   { key: 'wolframite', name: 'Wolframite Ore', block: id('wolframite_ore'), deep: id('deepslate_wolframite_ore'), drop: id('raw_wolframite'), base: 'stone', pick: 'iron', veins: [[5, 4, -56, 24]], dim: 'overworld', makes: 'tungsten' },
   { key: 'scheelite', name: 'Scheelite Ore', block: id('scheelite_ore'), deep: id('deepslate_scheelite_ore'), drop: id('raw_scheelite'), base: 'stone', pick: 'iron', veins: [[5, 4, -48, 32]], dim: 'overworld', makes: 'tungsten' },
-  { key: 'sperrylite', name: 'Sperrylite Ore', block: id('sperrylite_ore'), deep: id('deepslate_sperrylite_ore'), drop: id('raw_sperrylite'), base: 'stone', pick: 'iron', veins: [[4, 3, -64, 8]], dim: 'overworld', makes: 'platinum' },
+  { key: 'sperrylite', name: 'Sperrylite Ore', block: id('sperrylite_ore'), geode: id('geode_sperrylite_ore'), deep: id('deepslate_sperrylite_ore'), drop: id('raw_sperrylite'), base: 'stone', pick: 'iron', veins: [[4, 3, -64, 8]], dim: 'overworld', makes: 'platinum' },
   // (Rutile and Ilmenite: as Ancient Debris, each as rare: one small vein a chunk low down (y 8-24) and one anywhere from
   // y 8 to 119, in netherrack, basalt and blackstone; a diamond pickaxe or better, no Fortune, and lava-proof.)
-  { key: 'rutile', name: 'Rutile Ore', block: id('rutile_ore'), drop: id('raw_rutile'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
-  { key: 'ilmenite', name: 'Ilmenite Ore', block: id('ilmenite_ore'), drop: id('raw_ilmenite'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
-  { key: 'cooperite', name: 'Cooperite Ore', block: id('cooperite_ore'), drop: id('raw_cooperite'), base: 'netherrack', pick: 'iron', veins: [[4, 6, 10, 117]], dim: 'nether', makes: 'platinum' },
+  { key: 'rutile', name: 'Rutile Ore', block: id('rutile_ore'), geode: id('geode_rutile_ore'), drop: id('raw_rutile'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
+  { key: 'ilmenite', name: 'Ilmenite Ore', block: id('ilmenite_ore'), geode: id('geode_ilmenite_ore'), drop: id('raw_ilmenite'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
+  { key: 'cooperite', name: 'Cooperite Ore', block: id('cooperite_ore'), geode: id('geode_cooperite_ore'), drop: id('raw_cooperite'), base: 'netherrack', pick: 'iron', veins: [[4, 6, 10, 117]], dim: 'nether', makes: 'platinum' },
 ];
 export const NETHER_STONES = ['minecraft:netherrack', 'minecraft:basalt', 'minecraft:blackstone'];
+/** Platinum's and Titanium's ores (Sperrylite, Cooperite, Rutile, Ilmenite) can also turn up in amethyst geodes: each a
+ * small chance, in place of amethyst blocks, as twins on amethyst. [size, tries a chunk, y from, y to] */
+export const GEODE_VEINS = [2, 5, -58, 30];
 /** Vanilla emerald ore, made common enough for Emerald gear: small veins in every overworld biome (not only mountains). */
 export const EMERALD_VEINS = [3, 4, -32, 64];
-/** Every ore block this pack adds (with the deepslate twins). */
-export const ORE_BLOCKS = ORES.flatMap((o) => [o.block, ...(o.deep ? [o.deep] : [])]);
-export const oreOf = (blockId) => ORES.find((o) => o.block === blockId || o.deep === blockId);
+/** Every ore block this pack adds (with the deepslate and geode twins). */
+export const ORE_BLOCKS = ORES.flatMap((o) => [o.block, ...(o.deep ? [o.deep] : []), ...(o.geode ? [o.geode] : [])]);
+export const oreOf = (blockId) => ORES.find((o) => o.block === blockId || o.deep === blockId || o.geode === blockId);
 
 /** Pickaxe strength, weakest first; any pickaxe of a Mining Plus tier counts as its base (diamond or netherite) or better. */
 export const PICK_RANK = { wooden: 0, golden: 0, stone: 1, copper: 1, iron: 2, diamond: 3, netherite: 4 };
@@ -91,11 +94,11 @@ export function pickRank(typeId) {
   return PICK_RANK[mat] ?? 2;
 }
 
-/** The ingots and the alloys. Six "lesser" ingots smelted from raw ore; three alloys crafted from two of them. */
+/** The ingots and the alloys. Six "lesser" ingots smelted from raw ore; three alloys crafted from one of each of two. */
 export const LESSER = ['wolframite', 'scheelite', 'rutile', 'ilmenite', 'sperrylite', 'cooperite'];
 export const ALLOYS = {
-  tungsten: { name: 'Tungsten', from: [['wolframite', 2], ['scheelite', 2]] },
-  titanium: { name: 'Titanium', from: [['rutile', 2], ['ilmenite', 2]] },
+  tungsten: { name: 'Tungsten', from: [['wolframite', 1], ['scheelite', 1]] },
+  titanium: { name: 'Titanium', from: [['rutile', 1], ['ilmenite', 1]] },
   platinum: { name: 'Platinum', from: [['sperrylite', 1], ['cooperite', 1]] },
 };
 /** Storage blocks (9 ingots ↔ a block): the four metals' and, decorative only, Sperrylite's and Cooperite's. */
@@ -118,7 +121,7 @@ export const ENDERITE_BLOCK = id('enderite_block');
 /** A Mining Plus tier from an item id (a tool, armor piece or armored elytra), or null. */
 export function tierIdOf(typeId) {
   if (!typeId?.startsWith(`${NS}:`)) return null; const n = typeId.slice(NS.length + 1);
-  return TIERS.find((t) => n.startsWith(`${t.id}_`) && (TOOLS.some((x) => n === `${t.id}_${x}`) || ARMOR.some((x) => n === `${t.id}_${x}`) || n === `${t.id}_armored_elytra`))?.id ?? null;
+  return TIERS.find((t) => n.startsWith(`${t.id}_`) && ([...TOOLS, ...ARMOR, 'armored_elytra', 'bow', 'shield', 'hammer', 'excavator'].some((x) => n === `${t.id}_${x}`)))?.id ?? null;
 }
 /** What's worn ({ helmet, chestplate, leggings, boots }: item ids, an armored elytra as 'elytra:<tier>') → [{ piece, tier, elytra }]. */
 export function suitOf(worn) {
@@ -155,7 +158,7 @@ export function oreDrops(blockId, toolId, { fortune = 0, silk = false } = {}, ra
   return [[o.drop, 1 + (o.noFortune ? 0 : fortuneBonus(fortune, rand))]];
 }
 /** The enchantments a piece of gear should have from its tier (`kind`: a tool name or 'armor'). → [[name, level]] */
-export function autoEnchants(tier, kind) { const e = POWERS[tier]?.enchant; return (e && (e[kind] ?? (ARMOR.includes(kind) ? e.armor : null))) ?? []; }
+export function autoEnchants(tier, kind) { const e = POWERS[tier]?.enchant; return [...((e && (e[kind] ?? (ARMOR.includes(kind) ? e.armor : null))) ?? []), ...(kind && kind !== 'armored_elytra' ? POWERS[tier]?.all ?? [] : [])]; }
 /** A beacon's pyramid levels (0-4) counting only layers wholly of `block` under (x, y, z). */
 export function pyramidLevels(x, y, z, typeAt, block) {
   let levels = 0;
@@ -177,9 +180,9 @@ export function blinkSpots(at, rand = Math.random, n = 8) {
 export const FEATURES = {
   enderite: { from: 'Enderite ore (the End): 9 nuggets an ingot', gear: 'Sword: 1 hit in 4 blinks the target a few blocks away', suit: 'Boots alone: slow falling when falling fast (sneak to drop)', extra: 'Enderite Armored Elytra; Enderite beacon (doubles effects)' },
   emerald: { from: 'Emeralds (ore in every overworld biome)', gear: 'Fortune III on tools, Looting III on the sword (by itself)', suit: 'Luck + Hero of the Village', extra: '—' },
-  platinum: { from: '1 Sperrylite + 1 Cooperite ingot', gear: 'Always glinting (very shiny)', suit: 'Regeneration', extra: 'Sperrylite and Cooperite alone: decorative Tiles' },
-  tungsten: { from: '2 Wolframite + 2 Scheelite ingots (overworld)', gear: 'Pickaxe cuts obsidian and ancient debris fast', suit: 'Fire Resistance', extra: '—' },
-  titanium: { from: '2 Rutile + 2 Ilmenite ingots (Nether, as rare as Ancient Debris)', gear: 'Efficiency V on tools, Sharpness V on the sword (by itself); always glinting', suit: 'Speed', extra: 'Titanium Armored Elytra; Protection IV on every armor piece' },
+  platinum: { from: '1 Sperrylite + 1 Cooperite ingot', gear: 'Always glinting (very shiny); boots: item magnet, helmet: light (sneak + use to switch)', suit: 'Regeneration at or below half health', extra: 'Sperrylite and Cooperite alone: decorative Tiles' },
+  tungsten: { from: '1 Wolframite + 1 Scheelite ingot (overworld)', gear: 'Sword Fire Aspect II, bow Flame (by themselves); pickaxe cuts obsidian fast and smelts what it mines (sneak + use to switch)', suit: 'Fire Resistance', extra: 'Hammer and Excavator (3 × 3)' },
+  titanium: { from: '1 Rutile + 1 Ilmenite ingot (Nether, as rare as Ancient Debris)', gear: 'Efficiency V on tools, Sharpness V on the sword, Power V on the bow, Unbreaking III on everything (by themselves); always glinting', suit: 'Speed', extra: 'Titanium Armored Elytra; Hammer and Excavator (3 × 3); Protection IV on every armor piece' },
 };
 /** The three comparison tables, Diamond and Netherite first: [{ title, head, rows }]. */
 export function tierTables() {
@@ -198,6 +201,99 @@ export function tierTables() {
   return [
     { title: 'Armor', head: ['Tier', 'Armor points (head / chest / legs / boots)', 'Damage cut, full set', 'Durability (head / chest / legs / boots)', 'Enchantability'], rows: armor },
     { title: 'Tools', head: ['Tier', 'Durability', 'Mining speed', 'Attack (sword / axe / pickaxe / shovel / hoe)', 'Enchantability'], rows: tools },
+    { title: 'Bows and shields', head: ['Tier', 'Bow durability', 'Arrow damage', 'Arrow speed', 'Shield durability', 'Enchantability', 'Special'], rows: [['Vanilla bow and shield', '384', '×1', '×1', '336', '1 / 14', '—'], ...RANGED.map((r) => [r.name, String(r.bow[0]), `×${r.bow[1]}`, `×${r.bow[2]}`, String(r.shield), String(r.enchant), r.note ?? '—'])] },
+    { title: 'Hammers and excavators', head: ['Tool', 'Durability', 'Mining speed', 'Attack', 'Digs'], rows: BIG_TIERS.flatMap((t) => bigToolsOf(t).map((b) => [`${tierOf(t).name} ${b.kind === 'hammer' ? 'Hammer' : 'Excavator'}`, String(b.durability), String(b.speed), String(b.damage), `3 × 3 of what a ${b.digs} digs (sneak: one block)`])) },
     { title: 'Special features', head: ['Tier', 'Made from', 'Gear', 'Full armor set', 'Extras'], rows: TIERS.map((t) => [t.name, ...['from', 'gear', 'suit', 'extra'].map((k) => FEATURES[t.id][k])]) },
+    depthTable(),
   ];
 }
+
+// ---------- bows and shields (the vanilla metals too), hammers, upgrade templates, raw ore blocks, smelting ----------
+
+/**
+ * Bows and shields, tier by tier: vanilla's metals first, then Mining Plus's. `bow`: its durability, arrow damage ×
+ * and arrow speed × (a vanilla bow: 384, ×1, ×1); `shield`: its durability (vanilla's: 336); `enchant` enchantability.
+ */
+export const RANGED = [
+  { id: 'copper', name: 'Copper', material: 'minecraft:copper_ingot', bow: [450, 1.1, 1.0], shield: 400, enchant: 13 },
+  { id: 'iron', name: 'Iron', material: 'minecraft:iron_ingot', bow: [550, 1.15, 1.05], shield: 500, enchant: 14 },
+  { id: 'gold', name: 'Golden', material: 'minecraft:gold_ingot', bow: [320, 1.1, 1.15], shield: 250, enchant: 22 },
+  { id: 'diamond', name: 'Diamond', material: 'minecraft:diamond', bow: [800, 1.25, 1.1], shield: 700, enchant: 10 },
+  { id: 'netherite', name: 'Netherite', material: 'minecraft:netherite_ingot', bow: [1050, 1.35, 1.15], shield: 900, enchant: 15 },
+  { id: 'enderite', name: 'Enderite', material: id('enderite_ingot'), bow: [800, 1.25, 1.1], shield: 700, enchant: 12, note: 'arrows and blocked blows can blink the attacker away (1 in 4)' },
+  { id: 'emerald', name: 'Emerald', material: 'minecraft:emerald', bow: [800, 1.25, 1.1], shield: 700, enchant: 14 },
+  { id: 'platinum', name: 'Platinum', material: id('platinum_ingot'), bow: [1040, 1.25, 1.1], shield: 910, enchant: 22, shiny: true, note: 'always glinting' },
+  { id: 'tungsten', name: 'Tungsten', material: id('tungsten_ingot'), bow: [1310, 1.5, 1.2], shield: 1125, enchant: 15, note: 'the bow comes with Flame' },
+  { id: 'titanium', name: 'Titanium', material: id('titanium_ingot'), bow: [1680, 1.75, 1.3], shield: 1440, enchant: 18, shiny: true, note: 'the bow comes with Power V; both with Unbreaking III' },
+];
+export const bowId = (m) => id(`${m}_bow`);
+export const shieldId = (m) => id(`${m}_shield`);
+/** A bow or shield from its id → { kind: 'bow' | 'shield', r } or null. */
+export function rangedOf(typeId) {
+  for (const r of RANGED) { if (typeId === bowId(r.id)) return { kind: 'bow', r }; if (typeId === shieldId(r.id)) return { kind: 'shield', r }; }
+  return null;
+}
+/** Hammers (pickaxe blocks) and excavators (shovel blocks), 3 × 3: Tungsten's and Titanium's, three times a pickaxe's wear, a little slower. */
+export const BIG_TIERS = ['tungsten', 'titanium'];
+export function bigToolsOf(tier) {
+  const s = statsOf(tierOf(tier));
+  return [{ kind: 'hammer', digs: 'pickaxe', durability: s.tool.durability * 3, speed: s.tool.speed - 2, damage: s.damage.pickaxe + 1 }, { kind: 'excavator', digs: 'shovel', durability: s.tool.durability * 3, speed: s.tool.speed - 2, damage: s.damage.shovel + 1 }];
+}
+/**
+ * Smithing upgrade templates (a choice: crafting the gear outright works as well): at a smithing table, the template,
+ * a piece of `from` gear and the tier's ingot make that piece in the new tier, enchantments kept. `block` goes in the
+ * template's recipe (as netherrack in Netherite's).
+ */
+export const TEMPLATES = {
+  enderite: { block: 'minecraft:end_stone', from: ['diamond'] },
+  platinum: { block: 'minecraft:quartz_block', from: ['diamond'] },
+  tungsten: { block: 'minecraft:deepslate', from: ['diamond', 'netherite'] },
+  titanium: { block: 'minecraft:netherrack', from: ['diamond', 'netherite', 'tungsten'] },
+};
+export const templateId = (tier) => id(`${tier}_upgrade_smithing_template`);
+/** The piece a template upgrades from (vanilla's diamond and netherite gear, or a Mining Plus tier's). */
+export const fromPiece = (from, piece) => (tierOf(from) ? gear(from, piece) : `minecraft:${from}_${piece}`);
+/** Raw ore blocks (9 raw ore ↔ a block), for storage. */
+export const rawBlockId = (k) => id(`raw_${k}_block`);
+/** What the Tungsten pickaxe's smelting makes of a drop (as a furnace would), or null. */
+const SMELTS = {
+  'minecraft:raw_iron': 'minecraft:iron_ingot', 'minecraft:raw_gold': 'minecraft:gold_ingot', 'minecraft:raw_copper': 'minecraft:copper_ingot',
+  'minecraft:cobblestone': 'minecraft:stone', 'minecraft:cobbled_deepslate': 'minecraft:deepslate', 'minecraft:stone': 'minecraft:smooth_stone',
+  'minecraft:sand': 'minecraft:glass', 'minecraft:red_sand': 'minecraft:glass', 'minecraft:clay_ball': 'minecraft:brick', 'minecraft:netherrack': 'minecraft:netherbrick',
+  'minecraft:ancient_debris': 'minecraft:netherite_scrap', 'minecraft:cactus': 'minecraft:green_dye', 'minecraft:wet_sponge': 'minecraft:sponge', 'minecraft:kelp': 'minecraft:dried_kelp',
+  'minecraft:iron_ore': 'minecraft:iron_ingot', 'minecraft:deepslate_iron_ore': 'minecraft:iron_ingot', 'minecraft:gold_ore': 'minecraft:gold_ingot', 'minecraft:deepslate_gold_ore': 'minecraft:gold_ingot',
+  'minecraft:copper_ore': 'minecraft:copper_ingot', 'minecraft:deepslate_copper_ore': 'minecraft:copper_ingot', 'minecraft:nether_gold_ore': 'minecraft:gold_ingot',
+  'minecraft:stone_bricks': 'minecraft:cracked_stone_bricks', 'minecraft:sea_pickle': 'minecraft:lime_dye', 'minecraft:chorus_fruit': 'minecraft:popped_chorus_fruit',
+};
+export function smeltOf(itemId) {
+  if (SMELTS[itemId]) return SMELTS[itemId];
+  if (/^minecraft:[a-z_]+_(log|wood)$/.test(itemId ?? '')) return 'minecraft:charcoal'; // (logs and wood, stripped or not; Nether stems don't make charcoal)
+  const raw = /^miningplus:raw_([a-z]+)$/.exec(itemId ?? ''); if (raw && LESSER.includes(raw[1])) return id(`${raw[1]}_ingot`);
+  return null;
+}
+
+/** Where each ore is: the depth chart. → { title, head, rows } */
+export function depthTable() {
+  const where = (o) => ({ overworld: 'Overworld stone and deepslate', nether: 'Nether: netherrack, basalt, blackstone', the_end: 'The End\'s stone' })[o.dim];
+  const rows = ORES.map((o) => [o.name.replace(' Ore', ''), where(o), o.veins.map(([, , a, b], i) => `${o.veins.length > 1 ? (i ? 'also ' : 'mostly ') : ''}y ${a} to ${b}`).join(', '), o.veins.map(([sz, n]) => `${n} × ${sz}`).join(' + '), `${o.pick[0].toUpperCase()}${o.pick.slice(1)}${o.pick === 'wooden' ? ' (any)' : ' or better'}`, o.geode ? `also in amethyst geodes (y ${GEODE_VEINS[2]} to ${GEODE_VEINS[3]})` : '—']);
+  rows.push(['Emerald (vanilla)', 'Overworld stone and deepslate, every biome', `y ${EMERALD_VEINS[2]} to ${EMERALD_VEINS[3]}`, `${EMERALD_VEINS[1]} × ${EMERALD_VEINS[0]}`, 'Iron or better', 'Mining Plus adds it beyond mountains']);
+  return { title: 'Ore depths', head: ['Ore', 'Where', 'Heights', 'Veins a chunk (tries × size)', 'Pickaxe', 'Also'], rows };
+}
+
+/** The 3 × 3 across the face looked at (looking up or down: flat; else upright) → the 8 other blocks (hammers, excavators). */
+export function square(b, view) {
+  const ax = Math.abs(view.x); const ay = Math.abs(view.y); const az = Math.abs(view.z); const out = [];
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if (!i && !j) continue;
+    if (ay >= ax && ay >= az) out.push({ x: b.x + i, y: b.y, z: b.z + j });
+    else if (ax >= az) out.push({ x: b.x, y: b.y + i, z: b.z + j });
+    else out.push({ x: b.x + i, y: b.y + j, z: b.z });
+  }
+  return out;
+}
+/** Blocks a hammer or excavator never takes. */
+export const UNBREAKABLE = ['minecraft:bedrock', 'minecraft:barrier', 'minecraft:end_portal_frame', 'minecraft:end_portal', 'minecraft:portal', 'minecraft:end_gateway', 'minecraft:command_block', 'minecraft:chain_command_block', 'minecraft:repeating_command_block', 'minecraft:structure_block', 'minecraft:jigsaw', 'minecraft:light_block', 'minecraft:reinforced_deepslate', 'minecraft:trial_spawner', 'minecraft:vault', 'minecraft:mob_spawner'];
+/** Gear switched on and off by sneaking and using it while held: the Platinum boots' magnet and helmet's light, the Tungsten pickaxe's smelting. */
+export const SWITCHES = { [gear('platinum', 'boots')]: 'Magnet', [gear('platinum', 'helmet')]: 'Light', [gear('tungsten', 'pickaxe')]: 'Smelting' };
+/** Arrow damage added by a tiered bow: a full-draw arrow's (about 6) times what the bow adds. */
+export const bowBonus = (mult, base = 6) => Math.round(base * (mult - 1) * 10) / 10;

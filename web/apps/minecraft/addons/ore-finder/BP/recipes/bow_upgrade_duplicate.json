@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:bow_upgrade_duplicate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "STS",
+      "SIS"
+    ],
+    "key": {
+      "T": {
+        "item": "miningplus:bow_upgrade_smithing_template"
+      },
+      "S": {
+        "item": "minecraft:string"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:bow_upgrade_smithing_template"
+      }
+    ],
+    "result": {
+      "item": "miningplus:bow_upgrade_smithing_template",
+      "count": 2
+    }
+  }
+}

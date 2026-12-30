@@ -17,6 +17,11 @@
       "minecraft:durability": {
         "max_durability": 1040
       },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transformable_items"
+        ]
+      },
       "minecraft:enchantable": {
         "slot": "bow",
         "value": 22

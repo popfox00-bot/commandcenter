@@ -364,6 +364,9 @@
     },
     "miningplus_titanium_shield": {
       "textures": "textures/items/titanium_shield"
+    },
+    "miningplus_bow_upgrade_smithing_template": {
+      "textures": "textures/items/bow_upgrade_smithing_template"
     }
   }
 }

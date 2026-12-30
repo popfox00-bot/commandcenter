@@ -1,0 +1,38 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "miningplus:bow_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:bow",
+        "count": 1
+      },
+      {
+        "item": "minecraft:string",
+        "count": 1
+      },
+      {
+        "item": "minecraft:string",
+        "count": 1
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 1
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:bow"
+      }
+    ],
+    "result": {
+      "item": "miningplus:bow_upgrade_smithing_template",
+      "count": 1
+    }
+  }
+}

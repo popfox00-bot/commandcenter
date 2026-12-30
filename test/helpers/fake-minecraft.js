@@ -109,7 +109,7 @@ export class ItemStack {
   getComponent(name) {
     if (name === 'minecraft:durability') return this.dur;
     if (name === 'minecraft:dyeable') { const it = this; return this.typeId.startsWith('minecraft:leather_') ? { get color() { return it.color; }, set color(c) { it.color = c; } } : undefined; }
-    if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e), removeEnchantment: (t) => { this.ench = this.ench.filter((e) => (e.type.id ?? e.type) !== (t.id ?? t)); } };
+    if (name === 'minecraft:enchantable') return { getEnchantment: (t) => this.ench.find((e) => (e.type.id ?? e.type) === (t.id ?? t)), addEnchantments: (l) => this.ench.push(...l), addEnchantment: (e) => this.ench.push(e), getEnchantments: () => [...this.ench], removeEnchantment: (t) => { this.ench = this.ench.filter((e) => (e.type.id ?? e.type) !== (t.id ?? t)); } };
     return undefined;
   }
   setLore(l) { this.lore = l ?? []; } getLore() { return this.lore; }

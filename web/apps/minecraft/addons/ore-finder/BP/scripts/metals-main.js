@@ -11,10 +11,10 @@
 // the way, the Tungsten pickaxe smelts what it mines (each switched by sneaking and using it while held); Tungsten and
 // Titanium hammers and excavators take a 3 × 3; tiered bows add arrow damage and speed, tiered shields block blows and
 // shots from in front while you sneak with one in either hand.
-import { world, system, ItemStack, EquipmentSlot, EnchantmentType } from '@minecraft/server';
+import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { UI, effectIcon } from './cc-guide.js';
-import { NS, id, gear, ARMOR, SLOT_OF, TIERS, POWERS, ORE_BLOCKS, ARMORED_ELYTRA, ELYTRA_TIERS, BEACON_POWERS, ENDERITE_BLOCK, statsOf, tierIdOf, suitOf, fullSet, damageFactor, oreDrops, autoEnchants, pyramidLevels, doubled, blinkSpots, rangedOf, smeltOf, square, UNBREAKABLE, SWITCHES, bowBonus } from './metals.js';
+import { NS, id, gear, ARMOR, SLOT_OF, TIERS, POWERS, ORE_BLOCKS, ARMORED_ELYTRA, ELYTRA_TIERS, BEACON_POWERS, ENDERITE_BLOCK, statsOf, tierIdOf, suitOf, fullSet, damageFactor, oreDrops, autoEnchants, pyramidLevels, doubled, blinkSpots, rangedOf, smeltOf, square, UNBREAKABLE, SWITCHES, bowBonus, ORES, GEODE, geodeRoll, knownGeode, bowMetalOf, isBow, bowId } from './metals.js';
 
 const K = (s) => `${NS}:${s}`;
 const ARMORED = K('armored'); // (an elytra's dynamic property: the tier whose chestplate it carries)
@@ -293,5 +293,48 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
     try { p.playSound('item.shield.block'); } catch { /* gone */ }
     wearItem(p, slot, Math.max(1, Math.ceil(dmg)));
     if (r.id === 'enderite' && cause === 'entityAttack' && who?.isValid && Math.random() < 0.25) blink(who);
+  });
+});
+
+// ---------- geodes: each one a player comes near is rolled once; one in two gets 3 to 6 of Platinum's and Titanium's ores ----------
+
+const GEODES = K('geodes'); // (where rolled geodes are, kept with the world)
+const GEODE_ORES = ORES.filter((o) => o.geode).map((o) => o.geode);
+const rolled = () => { try { return JSON.parse(String(world.getDynamicProperty(GEODES) ?? '[]')); } catch { return []; } };
+/** Geodes round a player found (by their budding amethyst), each new one rolled. → how many ore blocks were placed */
+export function seedGeodes(p) {
+  if (p.dimension.id !== 'minecraft:overworld') return 0;
+  const dim = p.dimension; const at = p.location; const { min, max } = dim.heightRange; const r = GEODE.near;
+  let found; try { found = dim.getBlocks(new BlockVolume({ x: Math.floor(at.x) - r, y: Math.max(min, Math.floor(at.y) - r), z: Math.floor(at.z) - r }, { x: Math.floor(at.x) + r, y: Math.min(max - 1, Math.floor(at.y) + r), z: Math.floor(at.z) + r }), { includeTypes: ['minecraft:budding_amethyst'] }, true); } catch { return 0; }
+  const centers = rolled(); let placed = 0; let changed = false;
+  for (const l of found.getBlockLocationIterator()) {
+    if (knownGeode(centers, l)) continue;
+    centers.push({ x: l.x, y: l.y, z: l.z }); changed = true;
+    const n = geodeRoll(); if (!n) continue;
+    // (n of the geode's amethyst blocks, round its budding amethyst, become the ores.)
+    let shell = []; try { shell = [...dim.getBlocks(new BlockVolume({ x: l.x - 6, y: l.y - 6, z: l.z - 6 }, { x: l.x + 6, y: l.y + 6, z: l.z + 6 }), { includeTypes: ['minecraft:amethyst_block'] }, true).getBlockLocationIterator()]; } catch { continue; }
+    for (let i = 0; i < n && shell.length; i++) { const k = Math.floor(Math.random() * shell.length); const q = shell.splice(k, 1)[0]; try { dim.getBlock(q)?.setType(GEODE_ORES[Math.floor(Math.random() * GEODE_ORES.length)]); placed++; } catch { /* unloaded */ } }
+  }
+  if (changed) { try { world.setDynamicProperty(GEODES, JSON.stringify(centers.slice(-3000))); } catch { /* full */ } }
+  return placed;
+}
+system.runInterval(() => { for (const p of world.getAllPlayers()) seedGeodes(p); }, 200);
+
+// ---------- bows upgraded in hand (as at a smithing table, enchantments kept): a bow held, 4 of a metal in the off hand, sneak and use ----------
+
+world.beforeEvents.itemUse.subscribe((ev) => {
+  const p = ev.source; if (!p?.isSneaking || !isBow(ev.itemStack?.typeId)) return;
+  const metal = get(p, EquipmentSlot.Offhand); const to = bowMetalOf(metal?.typeId); if (!to || ev.itemStack.typeId === bowId(to.id)) return;
+  ev.cancel = true; // (not drawn: upgraded)
+  system.run(() => {
+    const bow = get(p, EquipmentSlot.Mainhand); const m = get(p, EquipmentSlot.Offhand); if (!isBow(bow?.typeId) || m?.typeId !== to.material) return;
+    if (m.amount < 4) { say(p, `§7Upgrading a bow takes 4 of the metal in your off hand (you have ${m.amount})`); return; }
+    const up = new ItemStack(bowId(to.id), 1);
+    // (Its enchantments kept, and its name if it had one.)
+    try { const from = bow.getComponent('minecraft:enchantable'); const into = up.getComponent('minecraft:enchantable'); for (const e of from?.getEnchantments?.() ?? []) { try { into?.addEnchantment(e); } catch { /* not for this bow */ } } } catch { /* none */ }
+    if (bow.nameTag) up.nameTag = bow.nameTag;
+    put(p, EquipmentSlot.Mainhand, up);
+    if (m.amount > 4) { m.amount -= 4; put(p, EquipmentSlot.Offhand, m); } else put(p, EquipmentSlot.Offhand, undefined);
+    try { p.playSound('smithing_table.use'); } catch { /* gone */ } say(p, `§aUpgraded to a ${to.name} Bow (enchantments kept)`);
   });
 });

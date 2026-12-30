@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.8\.4$/); assert.match(bp.header.description, /Changes: 1\.8\.4: .*1\.8\.3: .*1\.8\.2: .*1\.8\.1: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.9\.0$/); assert.match(bp.header.description, /Changes: 1\.9\.0: .*1\.8\.4: .*1\.8\.3: .*1\.8\.2: .*1\.8\.1: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -440,4 +440,32 @@ test('1.7.0: backpack and ender pouch menus are drawn as a grid of tiles, four a
   for (const t of ['cc_tile', 'cc_tile_hover', 'cc_tile_pressed']) assert.ok(existsSync(join(ROOT, `RP/textures/ui/${t}.png`)));
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack(POUCH); world.afterEvents.itemUse.fire({ source: p, itemStack: p.hand });
   const m = forms.at(-1); assert.equal(m.layout, 'tiles', 'a grid menu'); assert.equal(m.icons[0], 'textures/blocks/chest_side'); m.answer = null; await wait(30);
+});
+
+test('veins: an ore and its deepslate twin are one vein (gold ore and deepslate gold ore), as are Mining Plus\'s deepslate and geode twins', async () => {
+  const { veinKind } = await import('../web/apps/minecraft/addons/vanilla-plus/BP/scripts/logic.js');
+  assert.equal(veinKind('minecraft:deepslate_gold_ore'), 'minecraft:gold_ore'); assert.equal(veinKind('minecraft:lit_deepslate_redstone_ore'), 'minecraft:redstone_ore');
+  assert.equal(veinKind('miningplus:geode_rutile_ore'), 'miningplus:rutile_ore'); assert.equal(veinKind('minecraft:deepslate'), 'minecraft:deepslate', 'not an ore: itself');
+  const gold = { '1,0,0': 'minecraft:gold_ore', '2,0,0': 'minecraft:deepslate_gold_ore', '3,0,0': 'minecraft:deepslate_gold_ore', '4,0,0': 'minecraft:deepslate_iron_ore' };
+  assert.equal(veinFrom({ x: 0, y: 0, z: 0 }, 'minecraft:gold_ore', (x, y, z) => gold[`${x},${y},${z}`] ?? 'minecraft:stone').length, 3, 'across the boundary, not into the iron');
+});
+
+test('/grave: your gravestones in chat (newest first, how far), and the star back on the locator bar; with none, says so', () => {
+  const dim = fresh('minecraft:air'); world.dims.set(dim.id, dim); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.name = 'Griever';
+  assert.ok(system.commands['cc:grave'], 'registered'); assert.equal(system.commands['cc:grave'].cheatsRequired, false);
+  system.commands['cc:grave'].cb({ sourceEntity: p }); system.tick(1); assert.match(p.messages.at(-1), /no gravestones/);
+  world.setDynamicProperty('vplus:graves', JSON.stringify({ [`${dim.id}:30,64,40`]: { owner: 'Griever', id: 'g1', xp: 5, at: 1 }, [`${dim.id}:3,64,4`]: { owner: 'Griever', id: 'g2', xp: 0, at: 2 }, [`${dim.id}:9,9,9`]: { owner: 'Someone', id: 'g3', at: 3 } }));
+  system.commands['cc:grave'].cb({ sourceEntity: p }); system.tick(1);
+  const msg = p.messages.at(-1); assert.match(msg, /3, 64, 4.*\n.*30, 64, 40/s, 'newest first'); assert.match(msg, /50 blocks away/); assert.doesNotMatch(msg, /9, 9, 9/, 'only yours');
+  assert.equal(p.waypoints.length, 1, 'the star back');
+});
+
+test('a pickaxe used on a block (not sneaking) places a torch from your inventory on that face; not on a chest; not without torches', () => {
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0, y: 64, z: 0 }); p.hand = new ItemStack('minecraft:iron_pickaxe');
+  dim.setBlock(2, 64, 0, 'minecraft:stone'); p.inv[5] = new ItemStack('minecraft:torch', 3);
+  const use = (b, face) => { const ev = { player: p, block: dim.getBlock(b), blockFace: face, itemStack: p.hand, isFirstEvent: true, cancel: false }; world.beforeEvents.playerInteractWithBlock.fire(ev); system.tick(1); return ev; };
+  assert.equal(use({ x: 2, y: 64, z: 0 }, 'West').cancel, true); assert.equal(dim.typeAt(1, 64, 0), 'minecraft:torch'); assert.equal(p.inv[5].amount, 2, 'one torch used');
+  use({ x: 2, y: 64, z: 0 }, 'Up'); assert.equal(dim.typeAt(2, 65, 0), 'minecraft:torch');
+  dim.setBlock(5, 64, 0, 'minecraft:chest'); assert.equal(use({ x: 5, y: 64, z: 0 }, 'Up').cancel, false, 'a chest opens as usual');
+  p.inv[5] = undefined; dim.setBlock(7, 64, 0, 'minecraft:stone'); assert.equal(use({ x: 7, y: 64, z: 0 }, 'Up').cancel, false, 'no torches: nothing');
 });

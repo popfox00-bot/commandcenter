@@ -217,7 +217,8 @@ export function tierTables() {
 
 /**
  * Bows and shields, tier by tier: vanilla's metals first, then Mining Plus's. `bow`: its durability, arrow damage ×
- * and arrow speed × (a vanilla bow: 384, ×1, ×1); `shield`: its durability (vanilla's: 336); `enchant` enchantability.
+ * and arrow speed × (a vanilla bow: 384, ×1, ×1); `shield`: its durability (vanilla's: 336; a metal shield is a real
+ * shield whose plating, the rest, mends it as it wears); `enchant` enchantability.
  */
 export const RANGED = [
   { id: 'copper', name: 'Copper', material: 'minecraft:copper_ingot', bow: [450, 1.1, 1.0], shield: 400, enchant: 13 },
@@ -225,7 +226,7 @@ export const RANGED = [
   { id: 'gold', name: 'Golden', material: 'minecraft:gold_ingot', bow: [320, 1.1, 1.15], shield: 250, enchant: 22 },
   { id: 'diamond', name: 'Diamond', material: 'minecraft:diamond', bow: [800, 1.25, 1.1], shield: 700, enchant: 10 },
   { id: 'netherite', name: 'Netherite', material: 'minecraft:netherite_ingot', bow: [1050, 1.35, 1.15], shield: 900, enchant: 15 },
-  { id: 'enderite', name: 'Enderite', material: id('enderite_ingot'), bow: [800, 1.25, 1.1], shield: 700, enchant: 12, note: 'arrows and blocked blows can blink the attacker away (1 in 4)' },
+  { id: 'enderite', name: 'Enderite', material: id('enderite_ingot'), bow: [800, 1.25, 1.1], shield: 700, enchant: 12, note: 'arrows can blink what they hit away (1 in 4)' },
   { id: 'emerald', name: 'Emerald', material: 'minecraft:emerald', bow: [800, 1.25, 1.1], shield: 700, enchant: 14 },
   { id: 'platinum', name: 'Platinum', material: id('platinum_ingot'), bow: [1040, 1.25, 1.1], shield: 910, enchant: 22, shiny: true, note: 'always glinting' },
   { id: 'tungsten', name: 'Tungsten', material: id('tungsten_ingot'), bow: [1310, 1.5, 1.2], shield: 1125, enchant: 15, note: 'the bow comes with Flame' },
@@ -308,3 +309,47 @@ export const UNBREAKABLE = ['minecraft:bedrock', 'minecraft:barrier', 'minecraft
 export const SWITCHES = { [gear('platinum', 'boots')]: 'Magnet', [gear('platinum', 'helmet')]: 'Light', [gear('tungsten', 'pickaxe')]: 'Smelting' };
 /** Arrow damage added by a tiered bow: a full-draw arrow's (about 6) times what the bow adds. */
 export const bowBonus = (mult, base = 6) => Math.round(base * (mult - 1) * 10) / 10;
+
+// ---------- the guide book: short pages with the items' own pictures (a font page of icons, glyph_E3) ----------
+
+/** The icons on the font page, in order: each is the character U+E300 + its place (RP/font/glyph_E3.png, 16 × 16 each). */
+export const GLYPH_ICONS = [
+  'enderite_ingot', 'platinum_ingot', 'tungsten_ingot', 'titanium_ingot', 'emerald_pickaxe',
+  ...LESSER.map((k) => `raw_${k}`), ...LESSER.map((k) => `${k}_ingot`), ...NUGGETS.map((k) => `${k}_nugget`),
+  ...TIERS.flatMap((t) => [`${t.id}_pickaxe`, `${t.id}_sword`, `${t.id}_chestplate`, `${t.id}_helmet`, `${t.id}_boots`]),
+  ...RANGED.flatMap((r) => [`${r.id}_bow`, `${r.id}_shield`]),
+  'tungsten_hammer', 'tungsten_excavator', 'titanium_hammer', 'titanium_excavator',
+  ...Object.keys(TEMPLATES).map((t) => `${t}_upgrade_smithing_template`), 'bow_upgrade_smithing_template',
+  'enderite_armored_elytra', 'titanium_armored_elytra', 'diamond_finder', 'rutile_finder', 'spawner_locator', 'search_beacon',
+];
+export const glyph = (name) => { const i = GLYPH_ICONS.indexOf(name); return i < 0 ? '' : String.fromCharCode(0xe300 + i); };
+/**
+ * The Mining Plus guide book: a page a subject, set as a reference card (a bold title, then short lines, each led by
+ * the item's picture), filled rather than half empty. → [page text] (each within a book page: 13 lines of about 19
+ * characters).
+ */
+export function bookPages() {
+  const g = glyph; const T = (s) => `§l${s}§r`; const page = (...lines) => lines.filter((l) => l != null).join('\n');
+  const tierLine = { enderite: 'Diamond tier', emerald: 'Diamond tier', platinum: 'Diamond tier', tungsten: 'Above Netherite', titanium: 'The strongest' };
+  const from = { enderite: `${g('enderite_nugget')} 9 nuggets (End)`, emerald: 'Emeralds', platinum: `${g('sperrylite_ingot')}+${g('cooperite_ingot')} 1+1 ingots`, tungsten: `${g('wolframite_ingot')}+${g('scheelite_ingot')} 1+1 ingots`, titanium: `${g('rutile_ingot')}+${g('ilmenite_ingot')} 1+1 ingots` };
+  const perks = {
+    enderite: ['Boots: slow fall', 'Sword: blinks foes', 'Armored Elytra', 'Beacon: doubles'],
+    emerald: ['Tools: Fortune III', 'Sword: Looting III', 'Suit: Luck,', ' Hero of Village'],
+    platinum: ['Always shiny', 'Suit: Regen at', ' half health', 'Boots: magnet', 'Helmet: light'],
+    tungsten: ['Sword: Fire Asp. II', 'Bow: Flame', 'Pick: smelts drops', 'Suit: Fire Resist.', 'Hammer, Excavator'],
+    titanium: ['Tools: Efficiency V', 'All: Unbreaking III', 'Armor: Prot. IV', 'Suit: Speed', 'Elytra, Hammer'],
+  };
+  const pages = [];
+  pages.push(page(T('Mining Plus'), '', `${g('enderite_ingot')}${g('emerald_pickaxe')}${g('platinum_ingot')}${g('tungsten_ingot')}${g('titanium_ingot')}`, '', 'New ores, metals,', 'tools, armor, bows', 'and shields.', '', 'Metals ....... 2-6', 'Ores ......... 7', 'Bows, shields  8', 'Upgrades ..... 9', 'Finders ...... 10'));
+  for (const t of TIERS) {
+    const s = statsOf(t); const head = t.id === 'emerald' ? g('emerald_pickaxe') : g(`${t.id}_ingot`);
+    pages.push(page(`${head} ${T(t.name)}`, tierLine[t.id], from[t.id], '', `${g(`${t.id}_pickaxe`)} ${s.tool.durability} uses`, `${g(`${t.id}_sword`)} ${s.damage.sword} attack`, `${g(`${t.id}_chestplate`)} ${s.armor.chestplate.durability}, -${Math.round((1 - t.guard) * 100)}% dmg`, '', ...perks[t.id]));
+  }
+  const oreLine = (o) => `${g(`raw_${o.key}`) || g('enderite_nugget')}${o.name.replace(' Ore', '')} ${o.veins.map(([, , a, b]) => `${a}..${b}`)[0]}${o.pick === 'diamond' ? '*' : ''}`;
+  pages.push(page(`${T('Ores')} (y range)`, ...ORES.map(oreLine), `${g('emerald_pickaxe')}Emerald -32..64`, '*diamond pick, or', 'iron. Fortune: more.', 'Half of geodes: 3-6'));
+  pages.push(page(`${T('Bows, shields')}`, 'arrow damage', ...RANGED.map((r) => `${g(`${r.id}_bow`)}${g(`${r.id}_shield`)} ${r.name} ×${r.bow[1]}`), 'Bow or shield + 4.'));
+  pages.push(page(T('Upgrades'), 'Enchants are kept.', `${g('titanium_upgrade_smithing_template')} template + piece`, ' + ingot: smithing', `${g('bow_upgrade_smithing_template')} any bow + metal`, 'Or hold the bow, 4', 'metal in off hand,', 'sneak and use.', '', `${g('titanium_hammer')}${g('tungsten_excavator')} Hammers: 3×3`, 'Sneak+use Platinum', 'boots/helmet, Tung-', 'sten pick: on/off'));
+  pages.push(page(T('Finders'), `${g('diamond_finder')}${g('rutile_finder')} Ore Finder:`, ' 8 of an ore\'s drop', ' round a compass.', ' Use: ores glow', ' through walls,', ' 32 blocks, 10 uses', '', `${g('search_beacon')} Search Beacon:`, ' nether star, 4', ' diamonds, 4 blaze', `${g('spawner_locator')} + compass: a`, ' Spawner Locator'));
+  pages.push(page(T('Setting it up'), 'Add Mining Plus to', 'the world. Turn on', 'Experiments: Beta', 'APIs (the Ore', 'Finders need it).', '', 'New ores appear in', 'new chunks.', '', 'This book again:', '/instructions', 'MiningPlus'));
+  return pages;
+}

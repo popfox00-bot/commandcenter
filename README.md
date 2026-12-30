@@ -3245,6 +3245,11 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     name carried over by the script). Geode ores are placed by the script (`seedGeodes`): each geode (its budding
     amethyst) within 24 blocks of a player is rolled once (`geodeRoll`: 1 in 2 gets 3-6), recorded in `miningplus:geodes`.
     Fortune works on every Mining Plus ore.
+  - **2.3.0:** crafted metal shields become real `minecraft:shield`s (`realShield`), named for the metal, carrying the
+    rest of its durability as plating (`miningplus:plating`) that mends the shield as it wears, so they raise and block
+    as Minecraft's own (custom items can't). The guide book is its own (`bookPages()`, the card's `book`, used by the
+    shared runtime in place of the generated text): one subject a page, a bold title then short lines led by the items'
+    pictures from a font page (`RP/font/glyph_E3.png`, `GLYPH_ICONS`: U+E300 on; the Minimap's page is E1).
   - **Tiers compared:** `tierTables()` in `metals.js` (Diamond, Netherite, then each tier: armor, tools, special features) is the card's `tables` (drawn as tables under Tiers and stats), a section of the guide book (`cc-guide.js`: any card's `tables`) and a page in the Machines library.
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching
@@ -3377,7 +3382,7 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   and in Survival the blocks still standing returned); Blueprint papers carrying a design (an item dynamic property);
   and a library of ready-made designs (`LIBRARY`, made with `createEmpty` the first time). Tested in
   `test/structures-pack.test.js` against the stand-in API.
-- **Vanilla Plus** (pack 1.7.0; 1.7.0 draws the backpack and pouch menus as a 4-column grid of rounded item tiles: `RP/ui/server_form.json` restyles only menus whose title starts with the `GRID` marker; no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
+- **Vanilla Plus** (1.9.0: `/grave` (`cc:grave`, `tellGraves`) lists your gravestones in chat and puts the locator star back; `veinKind` takes an ore and its deepslate twin (and Mining Plus's geode twins) as one vein; a pickaxe used on a block, not sneaking, places a torch from your inventory, skipping blocks with a use of their own) (pack 1.7.0; 1.7.0 draws the backpack and pouch menus as a 4-column grid of rounded item tiles: `RP/ui/server_form.json` restyles only menus whose title starts with the `GRID` marker; no experiments; `web/apps/minecraft/addons/vanilla-plus/`, built by
   `node scripts/build-vanilla-plus.mjs` with art from `scripts/enderite-art.mjs`): a vein miner (sneak: a whole ore
   vein or tree, up to 64, each a tool use), auto-replant from the crop's own seeds and right-click harvest, tool swap
   when a tool breaks, the Building Wand (3 × 3 / 5 × 5 on a face, from your inventory), hammers and excavators (iron,

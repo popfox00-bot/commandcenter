@@ -7,13 +7,14 @@ import { icon } from '../../lib/icon.js';
 import { createZip } from '../../lib/zip.js';
 import { downloadBlob } from '../../lib/files.js';
 import { mixPacks, needsBeta } from './addon-mix.js';
-import { tierTables } from './addons/ore-finder/BP/scripts/metals.js'; // (Mining Plus's tiers compared: from the pack's own numbers)
+import { tierTables, bookPages } from './addons/ore-finder/BP/scripts/metals.js'; // (Mining Plus's tiers compared: from the pack's own numbers)
 
 export const ADDONS = [
   {
     dir: 'ore-finder', folder: 'Mining Plus',
     title: 'Mining Plus',
     tables: tierTables(), tablesTitle: 'Tiers, stats and ore depths',
+    book: bookPages(), // (its guide book: short pages with the items' pictures, in place of the card's text)
     blurb: 'New ores and metals with their own tools, armor and powers: Enderite, Emerald, Tungsten (Wolframite + Scheelite), Titanium (Rutile + Ilmenite, the strongest), Platinum (Sperrylite + Cooperite). Plus Ore Finders that mark every matching ore within 32 blocks through walls, and Spawner Locators.',
     icons: [['titanium_pickaxe', 'Titanium Pickaxe'], ['titanium_chestplate', 'Titanium Chestplate'], ['tungsten_sword', 'Tungsten Sword'], ['platinum_helmet', 'Platinum Helmet'], ['emerald_pickaxe', 'Emerald Pickaxe'], ['enderite_boots', 'Enderite Boots'], ['titanium_armored_elytra', 'Titanium Armored Elytra'], ['titanium_ingot', 'Titanium Ingot'], ['tungsten_ingot', 'Tungsten Ingot'], ['platinum_ingot', 'Platinum Ingot'], ['raw_rutile', 'Raw Rutile'], ['raw_ilmenite', 'Raw Ilmenite'], ['raw_wolframite', 'Raw Wolframite'], ['raw_scheelite', 'Raw Scheelite'], ['raw_sperrylite', 'Raw Sperrylite'], ['raw_cooperite', 'Raw Cooperite'], ['coal_finder', 'Coal Ore Finder'], ['iron_finder', 'Iron Ore Finder'], ['copper_finder', 'Copper Ore Finder'], ['gold_finder', 'Gold Ore Finder'], ['nether_gold_finder', 'Nether Gold Ore Finder'], ['redstone_finder', 'Redstone Ore Finder'], ['lapis_finder', 'Lapis Ore Finder'], ['diamond_finder', 'Diamond Ore Finder'], ['emerald_finder', 'Emerald Ore Finder'], ['quartz_finder', 'Nether Quartz Ore Finder'], ['debris_finder', 'Ancient Debris Finder'], ['search_beacon', 'Search Beacon'], ['spawner_locator', 'Spawner Locator (unassigned)'], ['zombie_spawner_locator', 'Zombie Spawner Locator'], ['skeleton_spawner_locator', 'Skeleton Spawner Locator'], ['spider_spawner_locator', 'Spider Spawner Locator'], ['cave_spider_spawner_locator', 'Cave Spider Spawner Locator'], ['blaze_spawner_locator', 'Blaze Spawner Locator'], ['magma_cube_spawner_locator', 'Magma Cube Spawner Locator']],
     recipes: [
@@ -40,7 +41,7 @@ export const ADDONS = [
       'Amethyst geodes: one geode in two holds 3 to 6 Sperrylite, Cooperite, Rutile or Ilmenite ores, in place of amethyst blocks (each geode is settled once, when you first come near it).',
       'Switches: sneak and use the Platinum boots (magnet), Platinum helmet (light) or Tungsten pickaxe (smelting) while holding it to turn its power on or off.',
       'Hammers and excavators (Tungsten, Titanium): mine a 3 × 3 across the face you hit (sneak for one block).',
-      'Bows: draw and loose as a bow; each metal\'s arrows hit harder and fly faster (see the table). Shields: hold one in either hand and sneak to block blows and arrows from in front; each metal\'s lasts longer.',
+      'Bows: draw and loose as a bow; each metal\'s arrows hit harder and fly faster (see the table). Shields: each metal\'s becomes a real shield once crafted (it raises and blocks as usual: sneak, or hold use), named for its metal, with plating that mends it as it wears, so it lasts as long as the table shows (Titanium\'s with Unbreaking III).',
       'Enderite: boots give slow falling when you fall fast (sneak to drop); the sword can blink what it hits a few blocks away (1 in 4); an Enderite Armored Elytra glides and carries a chestplate\'s armor. A beacon on a pyramid of Enderite blocks doubles its effect.',
       'Emerald: tools come enchanted with Fortune III (the sword with Looting III). A full suit gives Luck and Hero of the Village (cheaper trades).',
       'Platinum: very shiny (always glinting), lasts 30% longer than Diamond and takes enchantments best. A full suit gives Regeneration whenever you\'re at or below half health. The boots pull dropped items and experience to you; the helmet lights the way round you.',
@@ -172,13 +173,15 @@ export const ADDONS = [
       ['Animal Feeder', 'planks in a bowl (top corners and the bottom two rows) round a hay bale'],
     ],
     howTo: [
-      'Vein miner: sneak while mining an ore with a pickaxe, or a log with an axe: the whole vein or tree comes out (up to 64 blocks, each a use of the tool).',
+      'Vein miner: sneak while mining an ore with a pickaxe, or a log with an axe: the whole vein or tree comes out (up to 64 blocks, each a use of the tool). An ore and its deepslate twin count as one vein, and glowing redstone too.',
+      'Torches from your pickaxe: use (not mine) a pickaxe on a block to place a torch from your inventory on that face (not on chests, doors and the like; sneak to skip).',
       'Farming: harvest a ripe crop and it\'s planted again from its own seeds. Or right-click a ripe crop (not holding bone meal) to harvest it without breaking it.',
       'Tool swap: when the tool in your hand breaks, the next one of its kind in your inventory comes to hand.',
       'Building wand: use it on a block to lay a 3 × 3 of that block on the face you clicked (sneak: 5 × 5), only over blocks of the same kind, from your inventory.',
       'Hammers and excavators: mine 3 × 3 across the face you look at (hammers what a pickaxe digs, excavators what a shovel does); sneak to mine one block.',
       'Magnet ring: use it to switch it on or off (its description says which). While it\'s on and in your inventory or off hand, drops and experience within 8 blocks come to you; sneak to pause it. In a chest or backpack it does nothing.',
       'Gravestone: when you die, a gravestone stands where you fell, holding everything you dropped and all your experience (not just the little the game drops). When you respawn a marker on the locator bar leads to it; use it to take everything back (armor goes straight back on). Only you can open it (anyone in Creative).',
+      '/grave: where your gravestones are, in chat (newest first, how far), and the red star back on your locator bar.',
       'Backpacks: use one from your hand, anywhere, to open it: its things shown as a grid of tiles, four across (each item\'s picture, name and count); tap one to take it out, or Put in… to move things in (one at a time, or everything but your hotbar). The Backpack holds 27 stacks, the Large Backpack 54. What\'s inside is kept whole (enchantments, durability, names, even a shulker box\'s contents), and the backpack shows how full it is.',
       'Waystones: name one when you place it; use one to pick any other and travel there for 1 to 5 levels (by distance; 5 to another dimension).',
       'Elevators: stand on one and jump to go up to the next elevator above (two free blocks over it), sneak to go down; up to 32 blocks.',

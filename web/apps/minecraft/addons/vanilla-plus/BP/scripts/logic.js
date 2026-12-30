@@ -4,8 +4,11 @@ import { ORE_EXTRAS, VEIN_CAP, CROPS, WAYSTONE_COST, FEED, FEEDER_CAP, RUNE, RUN
 export const isOre = (t) => !!t && (t.endsWith('_ore') || ORE_EXTRAS.includes(t));
 export const isLog = (t) => !!t && (t.endsWith('_log') || t.endsWith('_stem') || t.endsWith('_wood') || t.endsWith('_hyphae')) && !t.includes('stripped');
 
-/** What counts as the same vein: redstone ore lit or not (touched or stood on, it glows: another block id), in stone or deepslate, is one. */
-export const veinKind = (t) => (/^minecraft:(lit_)?(deepslate_)?redstone_ore$/.test(t ?? '') ? 'minecraft:redstone_ore' : t);
+/**
+ * What counts as the same vein: an ore in stone and its deepslate twin (gold ore and deepslate gold ore), redstone ore lit
+ * or not (touched, it glows: another block id), and another pack's twins (Mining Plus's deepslate and geode ores) are one.
+ */
+export const veinKind = (t) => (/_ore$/.test(t ?? '') ? t.replace(/:(lit_)?(deepslate_|geode_)?/, ':') : t);
 /** The vein: every block of `type` (or its vein kind) touching (faces, edges, corners) the one broken, out to `cap`. → [{x,y,z}] */
 export function veinFrom(start, type, typeAt, cap = VEIN_CAP) {
   const kind = veinKind(type); const key = (p) => `${p.x},${p.y},${p.z}`; const seen = new Set([key(start)]); const out = []; const queue = [start];

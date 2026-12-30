@@ -59,9 +59,9 @@ function rawBlock(k) {
 /** Shiny items: white glints on the brightest pixels' corner. */
 function sparkle(c) { for (const [x, y] of [[3, 2], [12, 3]]) { const p = c.get(x, y); if (p[3]) c.set(x, y, [255, 255, 255, 255]); } return c; }
 
-export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
+export function buildMetals({ BP, RP, json, write, items, names, itemTex, icons = {} }) {
   const terrainTex = {}; const blockNames = {}; const blockSounds = {}; const recipes = [];
-  const saveItem = (full, c) => { write(`textures/items/${short(full)}.png`, ART.finish(c)); itemTex[`${NS}_${short(full)}`] = { textures: `textures/items/${short(full)}` }; };
+  const saveItem = (full, c) => { const f = ART.finish(c); icons[short(full)] = f; write(`textures/items/${short(full)}.png`, f); itemTex[`${NS}_${short(full)}`] = { textures: `textures/items/${short(full)}` }; };
   const saveBlockTex = (key, c) => { write(`textures/blocks/${key}.png`, c); terrainTex[`${NS}_${key}`] = { textures: `textures/blocks/${key}` }; };
   const item = (full, name, components, category = 'items') => {
     items.push(full); names[full] = name;

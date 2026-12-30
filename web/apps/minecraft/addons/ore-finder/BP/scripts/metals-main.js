@@ -9,8 +9,8 @@
 // Tungsten and Titanium the strongest). A beacon on a pyramid of Enderite blocks doubles its effect.
 // 5.17: Platinum regenerates only at or below half health; Platinum boots pull dropped items to you and the helmet lights
 // the way, the Tungsten pickaxe smelts what it mines (each switched by sneaking and using it while held); Tungsten and
-// Titanium hammers and excavators take a 3 × 3; tiered bows add arrow damage and speed, tiered shields block blows and
-// shots from in front while you sneak with one in either hand.
+// Titanium hammers and excavators take a 3 × 3; tiered bows add arrow damage and speed; tiered shields are real shields
+// whose metal plating mends them as they wear (5.19).
 import { world, system, ItemStack, EquipmentSlot, EnchantmentType, BlockVolume } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { UI, effectIcon } from './cc-guide.js';
@@ -68,6 +68,27 @@ function enchantUp(it) {
   return changed;
 }
 function elytraLore(it, tier) { const s = statsOf(TIERS.find((t) => t.id === tier)); it.setLore([`§7${TIERS.find((t) => t.id === tier).name} chestplate armor: ${s.armor.chestplate.protection} protection`, '§7Glides as an elytra']); }
+/** A crafted metal shield becomes a real shield (it raises and blocks as Minecraft's own), named for its metal, carrying
+ * the metal's extra durability as plating that mends it as it wears. */
+const VANILLA_SHIELD = 336;
+function realShield(r) {
+  const it = new ItemStack('minecraft:shield', 1); it.nameTag = `§r${r.name} Shield`;
+  it.setDynamicProperty(K('shield'), r.id); it.setDynamicProperty(K('plating'), Math.max(0, r.shield - VANILLA_SHIELD)); shieldLore(it, r);
+  if (r.id === 'titanium') { try { it.getComponent('minecraft:enchantable')?.addEnchantment({ type: new EnchantmentType('unbreaking'), level: 3 }); } catch { /* left */ } }
+  return it;
+}
+function shieldLore(it, r) { try { it.setLore([`§7${r.name} plating: ${it.getDynamicProperty(K('plating')) ?? 0}/${Math.max(0, r.shield - VANILLA_SHIELD)}`, '§8Mends the shield as it wears']); } catch { /* left */ } }
+/** A metal shield held, worn down: its plating mends it. */
+function shieldPlating(p) {
+  for (const slot of [EquipmentSlot.Offhand, EquipmentSlot.Mainhand]) {
+    const it = get(p, slot); if (it?.typeId !== 'minecraft:shield') continue;
+    const tier = it.getDynamicProperty(K('shield')); if (!tier) continue;
+    const d = it.getComponent('minecraft:durability'); const left = Number(it.getDynamicProperty(K('plating')) ?? 0);
+    if (!d || d.damage <= 0 || left <= 0) continue;
+    const take = Math.min(d.damage, left); d.damage -= take; it.setDynamicProperty(K('plating'), left - take);
+    const r = rangedOf(id(`${tier}_shield`))?.r; if (r) shieldLore(it, r); put(p, slot, it);
+  }
+}
 function tidyInventory(p) {
   const inv = p.getComponent('minecraft:inventory')?.container; if (!inv) return;
   for (let i = 0; i < inv.size; i++) {
@@ -79,6 +100,8 @@ function tidyInventory(p) {
       try { e.getComponent('minecraft:enchantable')?.addEnchantment({ type: new EnchantmentType('unbreaking'), level: tier === 'titanium' ? 3 : 2 }); } catch { /* left */ }
       inv.setItem(i, e); continue;
     }
+    const sh = rangedOf(it.typeId);
+    if (sh?.kind === 'shield') { inv.setItem(i, realShield(sh.r)); continue; }
     if (enchantUp(it)) inv.setItem(i, it);
   }
   for (const piece of ARMOR) { const slot = EquipmentSlot[SLOT_OF[piece]]; const it = get(p, slot); if (it && enchantUp(it)) put(p, slot, it); }
@@ -111,7 +134,7 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }
 });
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
-    tidyInventory(p);
+    tidyInventory(p); shieldPlating(p);
     const suit = suitOf(wornOf(p)); const set = fullSet(suit); const st = state.get(p.id) ?? { effects: [] };
     // (Platinum: Regeneration only at or below half health.)
     let low = false; try { const h = p.getComponent('minecraft:health'); low = h.currentValue <= h.effectiveMax / 2; } catch { /* left */ }
@@ -277,24 +300,8 @@ function blink(e) {
   }
   return false;
 }
-/** Whether `who` is in front of the player (within about 80° of where they look). */
-function facing(p, who) {
-  if (!who?.location) return false;
-  const v = p.getViewDirection(); const d = { x: who.location.x - p.location.x, z: who.location.z - p.location.z }; const l = Math.hypot(d.x, d.z) || 1;
-  return (v.x * d.x + v.z * d.z) / (Math.hypot(v.x, v.z) || 1) / l > 0.2;
-}
-world.beforeEvents.entityHurt.subscribe((ev) => {
-  const p = ev.hurtEntity; if (p.typeId !== 'minecraft:player' || !p.isSneaking) return;
-  const cause = ev.damageSource.cause; if (cause !== 'entityAttack' && cause !== 'projectile') return;
-  const slot = [EquipmentSlot.Offhand, EquipmentSlot.Mainhand].find((sl) => rangedOf(get(p, sl)?.typeId)?.kind === 'shield'); if (!slot) return;
-  const who = ev.damageSource.damagingEntity; if (!facing(p, who)) return;
-  ev.cancel = true; const dmg = ev.damage; const r = rangedOf(get(p, slot).typeId).r;
-  system.run(() => {
-    try { p.playSound('item.shield.block'); } catch { /* gone */ }
-    wearItem(p, slot, Math.max(1, Math.ceil(dmg)));
-    if (r.id === 'enderite' && cause === 'entityAttack' && who?.isValid && Math.random() < 0.25) blink(who);
-  });
-});
+// (Shields: crafted ones become real shields with plating (realShield), so they raise and block as Minecraft's own.)
+
 
 // ---------- geodes: each one a player comes near is rolled once; one in two gets 3 to 6 of Platinum's and Titanium's ores ----------
 

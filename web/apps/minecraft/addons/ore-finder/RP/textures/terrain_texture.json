@@ -25,6 +25,24 @@
     "miningplus_cooperite_ore_flecks": {
       "textures": "textures/blocks/cooperite_ore_flecks"
     },
+    "miningplus_raw_wolframite_block": {
+      "textures": "textures/blocks/raw_wolframite_block"
+    },
+    "miningplus_raw_scheelite_block": {
+      "textures": "textures/blocks/raw_scheelite_block"
+    },
+    "miningplus_raw_rutile_block": {
+      "textures": "textures/blocks/raw_rutile_block"
+    },
+    "miningplus_raw_ilmenite_block": {
+      "textures": "textures/blocks/raw_ilmenite_block"
+    },
+    "miningplus_raw_sperrylite_block": {
+      "textures": "textures/blocks/raw_sperrylite_block"
+    },
+    "miningplus_raw_cooperite_block": {
+      "textures": "textures/blocks/raw_cooperite_block"
+    },
     "miningplus_enderite_block": {
       "textures": "textures/blocks/enderite_block"
     },

@@ -4,8 +4,8 @@
 
 const signal = () => { const hs = []; return { subscribe: (f) => { hs.push(f); return f; }, unsubscribe: () => {}, fire: (ev) => { for (const h of hs) h(ev); } }; };
 export const world = {
-  afterEvents: { itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal(), entityDie: signal(), playerSpawn: signal(), playerPlaceBlock: signal(), playerInteractWithBlock: signal() },
-  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal(), playerBreakBlock: signal() },
+  afterEvents: { itemReleaseUse: signal(), itemUse: signal(), playerSwingStart: signal(), entityHitBlock: signal(), entitySpawn: signal(), playerLeave: signal(), playerBreakBlock: signal(), entityHurt: signal(), entityHitEntity: signal(), projectileHitEntity: signal(), playerButtonInput: signal(), entityDie: signal(), playerSpawn: signal(), playerPlaceBlock: signal(), playerInteractWithBlock: signal() },
+  beforeEvents: { playerInteractWithBlock: signal(), entityHurt: signal(), playerInteractWithEntity: signal(), playerBreakBlock: signal(), itemUse: signal() },
   time: 0, day: 1, getTimeOfDay() { return this.time; }, getDay() { return this.day; }, setTimeOfDay(t) { this.time = t; }, getMoonPhase() { return this.moon ?? 0; },
   chat: [], sendMessage(m) { this.chat.push(m); },
   scoreboard: { objectives: new Map(), slots: {}, getObjective(id) { return this.objectives.get(id); }, addObjective(id, name) { const o = new FakeObjective(id, name); this.objectives.set(id, o); return o; }, getObjectiveAtDisplaySlot(slot) { return this.slots[slot]; }, setObjectiveAtDisplaySlot(slot, d) { this.slots[slot] = d; }, clearObjectiveAtDisplaySlot(slot) { const o = this.slots[slot]; delete this.slots[slot]; return o?.objective; } },

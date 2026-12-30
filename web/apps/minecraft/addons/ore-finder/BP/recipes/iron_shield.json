@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:iron_shield"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " M ",
+      "MSM",
+      " M "
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:shield"
+      },
+      "M": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:shield"
+      }
+    ],
+    "result": {
+      "item": "miningplus:iron_shield",
+      "count": 1
+    }
+  }
+}

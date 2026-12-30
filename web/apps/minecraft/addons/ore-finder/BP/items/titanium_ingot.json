@@ -13,7 +13,12 @@
         "value": "Titanium Ingot"
       },
       "minecraft:rarity": "epic",
-      "minecraft:glint": true
+      "minecraft:glint": true,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transform_materials"
+        ]
+      }
     }
   }
 }

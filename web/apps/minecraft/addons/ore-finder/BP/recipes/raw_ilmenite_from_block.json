@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "miningplus:raw_ilmenite_from_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "miningplus:raw_ilmenite_block",
+        "count": 1
+      }
+    ],
+    "unlock": [
+      {
+        "item": "miningplus:raw_ilmenite_block"
+      }
+    ],
+    "result": {
+      "item": "miningplus:raw_ilmenite",
+      "count": 9
+    }
+  }
+}

@@ -33,8 +33,8 @@ test('Behavior Packs: the Mining Plus card (recipes, how to use, install); Downl
   await card.waitFor();
   await card.getByText('Recipes (crafting table)').click();
   await card.getByText(/a nether star in the middle, diamonds above, below, left and right, blaze rods in the corners/).waitFor();
-  await card.getByText(/2 Rutile Ingots and 2 Ilmenite Ingots/).waitFor();
-  await card.getByText('Tiers and stats').click(); await card.getByRole('table', { name: 'Armor' }).waitFor();
+  await card.getByText(/1 Rutile Ingot and 1 Ilmenite Ingot/).waitFor();
+  await card.locator('summary', { hasText: 'Tiers, stats and ore depths' }).click(); await card.getByRole('table', { name: 'Ore depths' }).waitFor(); await card.getByRole('table', { name: 'Armor' }).waitFor();
   assert.equal(await card.getByRole('table', { name: 'Tools' }).getByRole('row').count(), 8, 'a head row and 7 tiers, Diamond up');
   await card.getByText('Install and turn it on').click();
   await card.getByText(/Beta APIs/).waitFor();

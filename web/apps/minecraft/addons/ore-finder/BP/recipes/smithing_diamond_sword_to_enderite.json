@@ -1,0 +1,15 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "miningplus:smithing_diamond_sword_to_enderite"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "miningplus:enderite_upgrade_smithing_template",
+    "base": "minecraft:diamond_sword",
+    "addition": "miningplus:enderite_ingot",
+    "result": "miningplus:enderite_sword"
+  }
+}

@@ -12,7 +12,12 @@
       "minecraft:display_name": {
         "value": "Tungsten Ingot"
       },
-      "minecraft:rarity": "epic"
+      "minecraft:rarity": "epic",
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transform_materials"
+        ]
+      }
     }
   }
 }

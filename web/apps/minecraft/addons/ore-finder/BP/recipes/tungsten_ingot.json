@@ -10,11 +10,11 @@
     "ingredients": [
       {
         "item": "miningplus:wolframite_ingot",
-        "count": 2
+        "count": 1
       },
       {
         "item": "miningplus:scheelite_ingot",
-        "count": 2
+        "count": 1
       }
     ],
     "unlock": [

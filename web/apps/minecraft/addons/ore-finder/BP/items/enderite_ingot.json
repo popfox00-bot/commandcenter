@@ -12,7 +12,12 @@
       "minecraft:display_name": {
         "value": "Enderite Ingot"
       },
-      "minecraft:rarity": "rare"
+      "minecraft:rarity": "rare",
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transform_materials"
+        ]
+      }
     }
   }
 }

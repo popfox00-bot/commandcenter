@@ -1,0 +1,17 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "miningplus:sperrylite_geode_feature"
+    },
+    "count": 2,
+    "replace_rules": [
+      {
+        "places_block": "miningplus:geode_sperrylite_ore",
+        "may_replace": [
+          "minecraft:amethyst_block"
+        ]
+      }
+    ]
+  }
+}

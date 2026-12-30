@@ -22,6 +22,7 @@ export const GUIDE = {
   "Works on its own, and with every other Command Center pack (it shows their places).",
   "Its guide: a book the first time you join a world with it; type /instructions Minimap for it any time (or /instructions for the list)."
  ],
+ "tablesTitle": "Tiers and stats",
  "tables": [],
  "onJoin": true
 };

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:titanium_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "DID",
+      "DBD",
+      "DDD"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:titanium_ingot"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "B": {
+        "item": "minecraft:netherrack"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:titanium_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:titanium_upgrade_smithing_template",
+      "count": 1
+    }
+  }
+}

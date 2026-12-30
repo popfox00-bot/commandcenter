@@ -27,7 +27,8 @@
       "minecraft:tags": {
         "tags": [
           "minecraft:is_armor",
-          "minecraft:trimmable_armors"
+          "minecraft:trimmable_armors",
+          "minecraft:transformable_items"
         ]
       },
       "minecraft:repairable": {

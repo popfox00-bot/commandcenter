@@ -45,7 +45,7 @@ test('the reckoning: suits (an armored elytra as its chestplate), ore drops by p
   assert.deepEqual(oreDrops(id('enderite_ore'), 'minecraft:wooden_pickaxe'), [[id('enderite_nugget'), 1]], 'Enderite: any pickaxe');
   assert.equal(oreDrops('minecraft:stone', 'minecraft:iron_pickaxe'), null, 'not ours');
   assert.deepEqual(autoEnchants('emerald', 'pickaxe'), [['fortune', 3]]); assert.deepEqual(autoEnchants('emerald', 'sword'), [['looting', 3]]);
-  assert.deepEqual(autoEnchants('titanium', 'shovel'), [['efficiency', 5]]); assert.deepEqual(autoEnchants('titanium', 'boots'), [['protection', 4]]);
+  assert.deepEqual(autoEnchants('titanium', 'shovel'), [['efficiency', 5], ['unbreaking', 3]]); assert.deepEqual(autoEnchants('titanium', 'boots'), [['protection', 4], ['unbreaking', 3]]); assert.deepEqual(autoEnchants('titanium', 'shield'), [['unbreaking', 3]]);
   assert.deepEqual(autoEnchants('tungsten', 'pickaxe'), []);
   const base = (lv) => (x, y, z) => (y < 10 && 10 - y <= lv && Math.abs(x) <= 10 - y && Math.abs(z) <= 10 - y ? ENDERITE_BLOCK : 'minecraft:air');
   assert.equal(pyramidLevels(0, 10, 0, base(4), ENDERITE_BLOCK), 4); assert.equal(pyramidLevels(0, 10, 0, base(2), ENDERITE_BLOCK), 2);
@@ -114,8 +114,8 @@ test('items and art: raw ores, ingots, nuggets, blocks; every tier\'s tools and 
 test('recipes: raw ores smelt into ingots; two ingots make each alloy; 9 ingots a block (Sperrylite and Cooperite decorative Tiles); gear in the usual shapes; the elytras', () => {
   for (const k of LESSER) { const r = read(`BP/recipes/${k}_ingot_smelting.json`)['minecraft:recipe_furnace']; assert.deepEqual([r.input, r.output, r.tags], [id(`raw_${k}`), id(`${k}_ingot`), ['furnace', 'blast_furnace']]); }
   const alloy = (k) => read(`BP/recipes/${k}_ingot.json`)['minecraft:recipe_shapeless'].ingredients.map((i) => `${i.item}×${i.count}`).sort();
-  assert.deepEqual(alloy('tungsten'), [`${id('scheelite_ingot')}×2`, `${id('wolframite_ingot')}×2`]);
-  assert.deepEqual(alloy('titanium'), [`${id('ilmenite_ingot')}×2`, `${id('rutile_ingot')}×2`]);
+  assert.deepEqual(alloy('tungsten'), [`${id('scheelite_ingot')}×1`, `${id('wolframite_ingot')}×1`], 'one of each');
+  assert.deepEqual(alloy('titanium'), [`${id('ilmenite_ingot')}×1`, `${id('rutile_ingot')}×1`]);
   assert.deepEqual(alloy('platinum'), [`${id('cooperite_ingot')}×1`, `${id('sperrylite_ingot')}×1`]);
   assert.equal(read('BP/recipes/sperrylite_block.json')['minecraft:recipe_shaped'].result.item, id('sperrylite_block'));
   assert.match(readFileSync(join(ROOT, 'RP/texts/en_US.lang'), 'utf8'), /tile\.miningplus:cooperite_block\.name=Cooperite Tiles/);
@@ -130,7 +130,8 @@ const fakeUrl = pathToFileURL(resolve(import.meta.dirname, 'helpers/fake-minecra
 register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { if (s.startsWith('@minecraft/')) return { url: ${JSON.stringify(fakeUrl)}, shortCircuit: true }; return n(s, c); }`)}`);
 const mc = await import(fakeUrl);
 await import(pathToFileURL(join(ROOT, 'BP/scripts/main.js')).href);
-const { world, system, Dimension, Player, ItemStack, EnchantmentType } = mc;
+const { world, system, Dimension, Player, ItemStack, EnchantmentType, Thing } = mc;
+const mcMetals = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js');
 let n = 0;
 const fresh = (fill = 'minecraft:stone') => { world.players.length = 0; const d = new Dimension(`mp-${n++}`, fill); world.dims.set(d.id, d); return d; };
 const breakIt = (p, dim, at, tool, type) => { dim.setBlock(at.x, at.y, at.z, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock(at), brokenBlockPermutation: { type: { id: type } }, itemStackBeforeBreak: tool }); };
@@ -153,15 +154,17 @@ test('mining: ores drop by pickaxe (none for one too weak), Fortune adds; and wh
   assert.deepEqual(dim.items.map((d) => d.item.typeId), [id('raw_wolframite')], 'another pack\'s break drops too');
 });
 
-test('gear enchants itself: Emerald tools Fortune III (the sword Looting III), Titanium tools Efficiency V and armor Protection IV, worn or carried', () => {
+test('gear enchants itself: Emerald tools Fortune III (the sword Looting III), Titanium tools Efficiency V and armor Protection IV (all Titanium Unbreaking III), the Tungsten sword Fire Aspect II, worn or carried', () => {
   const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 });
   p.inv[0] = new ItemStack(gear('emerald', 'pickaxe')); p.inv[1] = new ItemStack(gear('emerald', 'sword')); p.inv[2] = new ItemStack(gear('titanium', 'axe')); p.inv[3] = new ItemStack(gear('tungsten', 'pickaxe'));
   p.gear.Chest = new ItemStack(gear('titanium', 'chestplate'));
   system.tick(20);
   assert.equal(lv(p.inv[0], 'fortune'), 3); assert.equal(lv(p.inv[1], 'looting'), 3); assert.equal(lv(p.inv[2], 'efficiency'), 5); assert.equal(p.inv[3].ench.length, 0, 'Tungsten: none');
-  assert.equal(lv(p.gear.Chest, 'protection'), 4);
+  assert.equal(lv(p.gear.Chest, 'protection'), 4); assert.equal(lv(p.gear.Chest, 'unbreaking'), 3);
+  p.inv[5] = new ItemStack(gear('tungsten', 'sword')); p.inv[6] = new ItemStack(id('titanium_shield')); p.inv[7] = new ItemStack(id('tungsten_bow')); p.inv[8] = new ItemStack(id('titanium_bow')); system.tick(20);
+  assert.equal(lv(p.inv[5], 'fire_aspect'), 2); assert.equal(lv(p.inv[6], 'unbreaking'), 3, 'the Titanium shield'); assert.equal(lv(p.inv[7], 'flame'), 1); assert.deepEqual([lv(p.inv[8], 'power'), lv(p.inv[8], 'unbreaking')], [5, 3]);
   const low = new ItemStack(gear('titanium', 'pickaxe')); low.ench.push({ type: new EnchantmentType('efficiency'), level: 2 }); p.inv[4] = low; system.tick(20);
-  assert.equal(lv(p.inv[4], 'efficiency'), 5, 'raised to V'); assert.equal(p.inv[4].ench.length, 1, 'once');
+  assert.equal(lv(p.inv[4], 'efficiency'), 5, 'raised to V'); assert.equal(p.inv[4].ench.length, 2, 'once (and Unbreaking III)'); assert.equal(lv(p.inv[4], 'unbreaking'), 3);
 });
 
 test('suits: Emerald Luck and Hero of the Village, Platinum Regeneration, Tungsten Fire Resistance, Titanium Speed; taken off with the suit; armor cuts damage by tier', () => {
@@ -172,8 +175,10 @@ test('suits: Emerald Luck and Hero of the Village, Platinum Regeneration, Tungst
   wearAll(p, 'tungsten'); system.tick(20);
   assert.ok(p.getEffect('fire_resistance')); assert.equal(p.getEffect('luck'), undefined, 'the Emerald suit\'s effects gone');
   wearAll(p, 'titanium'); system.tick(20); assert.ok(p.getEffect('speed')); assert.ok(hurt(p, 'entityAttack').damage < 10 * 0.7);
-  wearAll(p, 'platinum'); system.tick(20); assert.ok(p.getEffect('regeneration'));
-  p.gear.Feet = undefined; system.tick(20); assert.equal(p.getEffect('regeneration'), undefined, 'not a full suit');
+  wearAll(p, 'platinum'); p.hp = 20; system.tick(20); assert.equal(p.getEffect('regeneration'), undefined, 'Platinum: not at full health');
+  p.hp = 10; system.tick(20); assert.ok(p.getEffect('regeneration'), 'at half health');
+  p.hp = 18; system.tick(20); assert.equal(p.getEffect('regeneration'), undefined, 'healed: off again');
+  p.hp = 6; p.gear.Feet = undefined; system.tick(20); assert.equal(p.getEffect('regeneration'), undefined, 'not a full suit');
 });
 
 test('Enderite: the boots give slow falling when falling fast (not sneaking); the armored elytra becomes a real elytra carrying a chestplate\'s armor; the sword can blink its target', () => {
@@ -214,7 +219,8 @@ test('every ore in the pack has an Ore Finder', async () => {
 
 test('the tiers compared, Diamond up: the card\'s tables, the guide book and the Machines library, all from the pack\'s own numbers', async () => {
   const { tierTables } = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js');
-  const [armor, tools, feats] = tierTables();
+  const [armor, tools, ranged, big, feats, depth] = tierTables();
+  assert.equal(ranged.rows.length, 11); assert.equal(big.rows.length, 4); assert.equal(depth.title, 'Ore depths'); assert.ok(depth.rows.some((r) => r[0] === 'Rutile' && /mostly y 8 to 24/.test(r[2]) && /geodes/.test(r[5])));
   assert.deepEqual(armor.rows.map((r) => r[0]), ['Diamond (vanilla)', 'Netherite (vanilla)', 'Enderite', 'Emerald', 'Platinum', 'Tungsten', 'Titanium']);
   const ti = statsOf(TIERS.find((t) => t.id === 'titanium'));
   assert.deepEqual(tools.rows.at(-1).slice(1, 3), [String(ti.tool.durability), String(ti.tool.speed)]);
@@ -223,4 +229,92 @@ test('the tiers compared, Diamond up: the card\'s tables, the guide book and the
   const { ADDONS } = await import('../web/apps/minecraft/addons.js'); assert.deepEqual(ADDONS.find((a) => a.dir === 'ore-finder').tables, tierTables());
   const guide = readFileSync(join(ROOT, 'BP/scripts/guide.js'), 'utf8'); assert.match(guide, /"title": "Special features"/);
   const lib = readFileSync(resolve(ROOT, '../machines/BP/scripts/library.js'), 'utf8'); assert.match(lib, /"tables":\[\{"title":"Armor"/);
+});
+
+// ---------- 5.17 ----------
+
+test('upgrade templates (crafting still works): recipes for the template and its copy; at a smithing table, a Diamond (or Netherite, or Tungsten for Titanium) piece becomes the new metal\'s', () => {
+  const { TEMPLATES, templateId, fromPiece } = mcMetals;
+  for (const [tier, tp] of Object.entries(TEMPLATES)) {
+    const it = read(`BP/items/${templateId(tier).split(':')[1]}.json`)['minecraft:item']; assert.ok(it.components['minecraft:tags'].tags.includes('minecraft:transform_templates'));
+    assert.equal(read(`BP/recipes/${tier}_upgrade_duplicate.json`)['minecraft:recipe_shaped'].result.count, 2);
+    for (const from of tp.from) for (const piece of [...TOOLS, ...ARMOR]) {
+      const r = read(`BP/recipes/smithing_${from}_${piece}_to_${tier}.json`)['minecraft:recipe_smithing_transform'];
+      assert.deepEqual([r.template, r.base, r.result, r.tags], [templateId(tier), fromPiece(from, piece), gear(tier, piece), ['smithing_table']]);
+    }
+    assert.ok(existsSync(join(ROOT, `BP/recipes/${tier}_sword.json`)), 'crafting outright still works');
+  }
+  assert.ok(read('BP/items/titanium_ingot.json')['minecraft:item'].components['minecraft:tags'].tags.includes('minecraft:transform_materials'));
+  assert.ok(read('BP/items/tungsten_chestplate.json')['minecraft:item'].components['minecraft:tags'].tags.includes('minecraft:transformable_items'));
+  assert.equal(fromPiece('netherite', 'boots'), 'minecraft:netherite_boots'); assert.equal(fromPiece('tungsten', 'axe'), gear('tungsten', 'axe'));
+});
+
+test('raw ore blocks (9 ↔ 1), geode twins in amethyst (each its own finder), bows (shooters) and shields with their stats and art', () => {
+  for (const k of LESSER) { assert.ok(read(`BP/recipes/raw_${k}_block.json`)['minecraft:recipe_shaped']); assert.equal(read(`BP/recipes/raw_${k}_from_block.json`)['minecraft:recipe_shapeless'].result.count, 9); }
+  for (const o of ORES.filter((x) => x.geode)) {
+    assert.equal(read(`BP/blocks/${o.geode.split(':')[1]}.json`)['minecraft:block'].components['minecraft:material_instances']['*'].texture, 'amethyst_block');
+    const r = read(`BP/feature_rules/${o.key}_geode_rule.json`)['minecraft:feature_rules']; assert.equal(r.conditions.placement_pass, 'final_pass');
+    assert.deepEqual(read(`BP/features/${o.key}_geode_feature.json`)['minecraft:ore_feature'].replace_rules[0].may_replace, ['minecraft:amethyst_block']);
+    assert.deepEqual(oreDrops(o.geode, 'minecraft:diamond_pickaxe', {}, () => 0), [[o.drop, 1]], 'drops as its ore');
+  }
+  const tex = read('RP/textures/item_texture.json').texture_data;
+  for (const r of mcMetals.RANGED) {
+    const b = read(`BP/items/${r.id}_bow.json`)['minecraft:item'].components; assert.equal(b['minecraft:durability'].max_durability, r.bow[0]);
+    assert.equal(b['minecraft:shooter'].ammunition[0].item, 'minecraft:arrow'); assert.equal(b['minecraft:enchantable'].slot, 'bow'); assert.ok(b['minecraft:use_modifiers'].use_duration > 0);
+    const sh = read(`BP/items/${r.id}_shield.json`)['minecraft:item'].components; assert.equal(sh['minecraft:durability'].max_durability, r.shield); assert.equal(sh['minecraft:allow_off_hand'], true);
+    for (const c of [b, sh]) assert.ok(existsSync(join(ROOT, `RP/${tex[c['minecraft:icon']].textures}.png`)));
+    assert.deepEqual(read(`BP/recipes/${r.id}_bow.json`)['minecraft:recipe_shaped'].key.B.item, 'minecraft:bow');
+  }
+  const durs = mcMetals.RANGED.map((r) => r.bow[0]); assert.equal(Math.max(...durs), mcMetals.RANGED.find((r) => r.id === 'titanium').bow[0], 'Titanium\'s lasts longest');
+  for (const t of mcMetals.BIG_TIERS) for (const k of ['hammer', 'excavator']) assert.ok(read(`BP/items/${t}_${k}.json`)['minecraft:item'].components['minecraft:digger']);
+});
+
+test('switches: sneak and use the Platinum boots (magnet), helmet (light) or Tungsten pickaxe (smelting) to turn it off and on; the magnet pulls items, the helmet lights the way', async () => {
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0.5, y: 64, z: 0.5 });
+  p.gear.Feet = new ItemStack(gear('platinum', 'boots')); const drop = dim.spawnItem(new ItemStack('minecraft:cobblestone', 3), { x: 5, y: 64, z: 0 }); system.tick(4);
+  assert.deepEqual(drop.location, p.location, 'pulled in');
+  p.gear.Head = new ItemStack(gear('platinum', 'helmet')); system.tick(5); assert.equal(dim.typeAt(0, 65, 0), 'minecraft:light_block_15', 'light at your head');
+  p.location = { x: 4.5, y: 64, z: 0.5 }; system.tick(5); assert.equal(dim.typeAt(0, 65, 0), 'minecraft:air'); assert.equal(dim.typeAt(4, 65, 0), 'minecraft:light_block_15', 'it follows');
+  // Switched off with the helmet in hand (sneaking): not put on.
+  p.hand = p.gear.Head; p.isSneaking = true; const ev = { source: p, itemStack: p.hand, cancel: false }; world.beforeEvents.itemUse.fire(ev); system.tick(1);
+  assert.equal(ev.cancel, true); assert.match(p.hand.lore[0], /Light: off/);
+  p.gear.Head = p.hand; p.hand = undefined; p.isSneaking = false; system.tick(5); assert.equal(dim.typeAt(4, 65, 0), 'minecraft:air', 'switched off');
+  const notSneaking = { source: p, itemStack: new ItemStack(gear('platinum', 'boots')), cancel: false }; world.beforeEvents.itemUse.fire(notSneaking); assert.equal(notSneaking.cancel, false, 'not sneaking: used as usual');
+});
+
+test('the Tungsten pickaxe smelts what it mines (raw ore, cobblestone…); hammers and excavators take a 3 × 3 (not bedrock; sneak for one), with ore drops', () => {
+  const dim = fresh(); const p = new Player(dim, { x: 0, y: 0, z: 0 }); p.view = { x: 1, y: 0, z: 0 };
+  const pick = new ItemStack(gear('tungsten', 'pickaxe')); p.hand = pick;
+  dim.setBlock(3, 0, 0, 'minecraft:air'); dim.spawnItem(new ItemStack('minecraft:raw_iron', 2), { x: 3.5, y: 0.5, z: 0.5 }); dim.spawnItem(new ItemStack('minecraft:cobblestone', 1), { x: 3.5, y: 0.5, z: 0.5 });
+  world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock({ x: 3, y: 0, z: 0 }), brokenBlockPermutation: { type: { id: 'minecraft:iron_ore' } }, itemStackBeforeBreak: pick }); system.tick(1);
+  const left = dim.getEntities({ location: { x: 3.5, y: 0.5, z: 0.5 }, maxDistance: 2, type: 'minecraft:item' }).map((e) => `${e.getComponent('minecraft:item').itemStack.typeId}×${e.getComponent('minecraft:item').itemStack.amount}`).sort();
+  assert.deepEqual(left, ['minecraft:iron_ingot×2', 'minecraft:stone×1']);
+  // The hammer: a 3 × 3 across the face, the middle one already mined; bedrock and a Rutile ore among it.
+  const d2 = fresh(); const q = new Player(d2, { x: 0, y: 0, z: 0 }); q.view = { x: 1, y: 0, z: 0 };
+  d2.setBlock(5, 1, 0, 'minecraft:bedrock'); d2.setBlock(5, -1, 1, id('rutile_ore'));
+  const hammer = new ItemStack(gear('titanium', 'hammer')); q.hand = hammer;
+  d2.setBlock(5, 0, 0, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: q, block: d2.getBlock({ x: 5, y: 0, z: 0 }), brokenBlockPermutation: { type: { id: 'minecraft:stone' } }, itemStackBeforeBreak: hammer });
+  assert.equal(d2.commands.filter((c) => c.endsWith('air destroy')).length, 6, '8 round it, less the bedrock and the ore');
+  assert.equal(d2.typeAt(5, 1, 0), 'minecraft:bedrock'); assert.equal(d2.typeAt(5, -1, 1), 'minecraft:air'); assert.ok(d2.items.some((i) => i.item.typeId === id('raw_rutile')), 'the ore\'s drop (a Titanium hammer mines as a Titanium pickaxe)');
+  q.isSneaking = true; const before = d2.commands.length; world.afterEvents.playerBreakBlock.fire({ player: q, block: d2.getBlock({ x: 5, y: 0, z: 0 }), brokenBlockPermutation: { type: { id: 'minecraft:stone' } }, itemStackBeforeBreak: hammer });
+  assert.equal(d2.commands.length, before, 'sneaking: one block');
+});
+
+test('bows: an arrow from a tiered bow flies faster and hits harder (Tungsten\'s sets alight); shields: sneaking with one, blows and arrows from in front are blocked and wear it', () => {
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0, y: 64, z: 0 }); const bow = new ItemStack(id('tungsten_bow')); p.hand = bow;
+  world.afterEvents.itemReleaseUse.fire({ source: p, itemStack: bow, useDuration: 20 });
+  const arrow = new Thing(dim, 'minecraft:arrow', { x: 0, y: 65, z: 0 }); arrow.velocity = { x: 2, y: 0, z: 0 }; arrow.applyImpulse = (v) => { arrow.velocity = { x: arrow.velocity.x + v.x, y: arrow.velocity.y + v.y, z: arrow.velocity.z + v.z }; };
+  arrow.getVelocity = () => arrow.velocity; const base = arrow.getComponent.bind(arrow); arrow.getComponent = (n) => (n === 'minecraft:projectile' ? { owner: p } : base(n));
+  world.afterEvents.entitySpawn.fire({ entity: arrow });
+  assert.equal(arrow.getDynamicProperty(`${NS}:bow`), 'tungsten'); assert.ok(Math.abs(arrow.velocity.x - 2 * 1.2) < 1e-9, 'faster');
+  const zombie = new Player(dim, { x: 8, y: 64, z: 0 }); zombie.typeId = 'minecraft:zombie';
+  world.afterEvents.projectileHitEntity.fire({ projectile: arrow, source: p, getEntityHit: () => ({ entity: zombie }) });
+  assert.equal(zombie.damage, mcMetals.bowBonus(1.5)); assert.equal(zombie.fire, 5);
+  system.tick(1); assert.equal(p.hand.dur.damage, 1, 'the bow wears');
+  // A shield in the off hand, sneaking, facing the attacker.
+  const q = new Player(dim, { x: 0, y: 64, z: 0 }); q.view = { x: 1, y: 0, z: 0 }; q.gear.Offhand = new ItemStack(id('iron_shield')); q.isSneaking = true;
+  const hit = (from) => { const ev = { hurtEntity: q, damageSource: { cause: 'entityAttack', damagingEntity: from }, damage: 4, cancel: false }; world.beforeEvents.entityHurt.fire(ev); return ev; };
+  assert.equal(hit(zombie).cancel, true, 'blocked'); system.tick(1); assert.equal(q.gear.Offhand.dur.damage, 4, 'worn by the blow');
+  const behind = new Player(dim, { x: -6, y: 64, z: 0 }); assert.equal(hit(behind).cancel, false, 'not from behind');
+  q.isSneaking = false; assert.equal(hit(zombie).cancel, false, 'only while sneaking');
 });

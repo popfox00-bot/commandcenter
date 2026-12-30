@@ -30,6 +30,36 @@
   "miningplus:cooperite_ore": {
     "sound": "netherrack"
   },
+  "miningplus:geode_sperrylite_ore": {
+    "sound": "amethyst_block"
+  },
+  "miningplus:geode_rutile_ore": {
+    "sound": "amethyst_block"
+  },
+  "miningplus:geode_ilmenite_ore": {
+    "sound": "amethyst_block"
+  },
+  "miningplus:geode_cooperite_ore": {
+    "sound": "amethyst_block"
+  },
+  "miningplus:raw_wolframite_block": {
+    "sound": "stone"
+  },
+  "miningplus:raw_scheelite_block": {
+    "sound": "stone"
+  },
+  "miningplus:raw_rutile_block": {
+    "sound": "stone"
+  },
+  "miningplus:raw_ilmenite_block": {
+    "sound": "stone"
+  },
+  "miningplus:raw_sperrylite_block": {
+    "sound": "stone"
+  },
+  "miningplus:raw_cooperite_block": {
+    "sound": "stone"
+  },
   "miningplus:enderite_block": {
     "sound": "metal"
   },

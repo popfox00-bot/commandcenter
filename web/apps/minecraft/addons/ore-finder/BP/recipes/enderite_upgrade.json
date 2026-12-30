@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "miningplus:enderite_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "DID",
+      "DBD",
+      "DDD"
+    ],
+    "key": {
+      "I": {
+        "item": "miningplus:enderite_ingot"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "B": {
+        "item": "minecraft:end_stone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "miningplus:enderite_ingot"
+      }
+    ],
+    "result": {
+      "item": "miningplus:enderite_upgrade_smithing_template",
+      "count": 1
+    }
+  }
+}

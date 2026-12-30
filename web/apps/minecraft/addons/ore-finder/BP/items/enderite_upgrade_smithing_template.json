@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:enderite_upgrade_smithing_template",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_enderite_upgrade_smithing_template",
+      "minecraft:display_name": {
+        "value": "Enderite Upgrade"
+      },
+      "minecraft:rarity": "rare",
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transform_templates"
+        ]
+      }
+    }
+  }
+}

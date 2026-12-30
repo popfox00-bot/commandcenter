@@ -7,7 +7,7 @@
 
 /* PRECACHE:BEGIN */
 const PRECACHE = {
-  "version": "1086b0ea2829",
+  "version": "cebaa0741f0b",
   "files": [
     "app.js",
     "apps/bills/bills-core.js",
@@ -1917,6 +1917,7 @@ const PRECACHE = {
     "apps/minecraft/pixel-core.js",
     "apps/minecraft/pixel-editor.css",
     "apps/minecraft/pixel-editor.js",
+    "apps/minecraft/uploads.js",
     "apps/minecraft/wiki-format.js",
     "apps/minecraft/wiki-pages.js",
     "apps/minecraft/wiki.css",
@@ -4264,10 +4265,10 @@ const PRECACHE = {
     "apps/minecraft/addons/vanilla-plus/RP/textures/ui/cc_tile_pressed.png": "ab977eebf057",
     "apps/minecraft/addons/vanilla-plus/RP/ui/server_form.json": "8c6629332744",
     "apps/minecraft/addons/vanilla-plus/files.json": "8501f02519d7",
-    "apps/minecraft/addons.js": "1d06f9780bab",
+    "apps/minecraft/addons.js": "b2abac90fa27",
     "apps/minecraft/behavior-core.js": "bc8c0f270c48",
     "apps/minecraft/behavior.css": "a12c123458c6",
-    "apps/minecraft/behavior.js": "0d19de15370f",
+    "apps/minecraft/behavior.js": "2b0e7a4657b4",
     "apps/minecraft/commands-core.js": "6fab0b8f1cf7",
     "apps/minecraft/commands.css": "5907f77f7f57",
     "apps/minecraft/commands.js": "3d046b5c4628",
@@ -4300,6 +4301,7 @@ const PRECACHE = {
     "apps/minecraft/pixel-core.js": "4c4f54ea13aa",
     "apps/minecraft/pixel-editor.css": "c3a803a3765b",
     "apps/minecraft/pixel-editor.js": "4bafc6b2b596",
+    "apps/minecraft/uploads.js": "fdc4b030f66f",
     "apps/minecraft/wiki-format.js": "b9a8042965fd",
     "apps/minecraft/wiki-pages.js": "0d3cb218b7f3",
     "apps/minecraft/wiki.css": "4b7ff28b6dce",
@@ -4770,8 +4772,8 @@ const PRECACHE = {
     "vendor/zxing/reader/index.js": "3c364d847740",
     "vendor/zxing/share.js": "68b09047a19c",
     "vendor/zxing/zxing_reader.wasm": "aecc1876de03",
-    "version-now.js": "5a7b9688f972",
-    "version.js": "05ef0b279cdc"
+    "version-now.js": "c5e5dafc2aec",
+    "version.js": "43d07aa3c23d"
   },
   "lazy": {
     "version": "a3513d30d414",

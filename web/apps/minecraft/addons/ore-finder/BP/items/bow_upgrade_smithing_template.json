@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "miningplus:bow_upgrade_smithing_template",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "miningplus_bow_upgrade_smithing_template",
+      "minecraft:display_name": {
+        "value": "Bow Upgrade"
+      },
+      "minecraft:rarity": "uncommon",
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:transform_templates"
+        ]
+      }
+    }
+  }
+}

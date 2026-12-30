@@ -35,9 +35,10 @@ test('the reckoning: suits (an armored elytra as its chestplate), ore drops by p
   assert.ok(damageFactor(suitOf({ chestplate: 'elytra:enderite' })) < damageFactor(suitOf({ chestplate: gear('enderite', 'chestplate') })), 'the elytra also brings a chestplate\'s 8 points');
   assert.equal(tierIdOf(gear('platinum', 'hoe')), 'platinum'); assert.equal(tierIdOf(id('platinum_ingot')), null);
   assert.ok(pickRank(gear('titanium', 'pickaxe')) > pickRank('minecraft:netherite_pickaxe') && pickRank(gear('emerald', 'pickaxe')) === pickRank('minecraft:diamond_pickaxe'));
-  // Rutile and Ilmenite: diamond or better, no Fortune (as Ancient Debris).
+  // Rutile and Ilmenite: diamond or better; Fortune works on them too (on every Mining Plus ore).
   assert.deepEqual(oreDrops(id('rutile_ore'), 'minecraft:iron_pickaxe'), []);
-  assert.deepEqual(oreDrops(id('rutile_ore'), 'minecraft:diamond_pickaxe', { fortune: 3 }, () => 0.99), [[id('raw_rutile'), 1]]);
+  assert.deepEqual(oreDrops(id('rutile_ore'), 'minecraft:diamond_pickaxe', { fortune: 3 }, () => 0.99), [[id('raw_rutile'), 4]]);
+  for (const o of ORES) assert.deepEqual(oreDrops(o.block, 'minecraft:netherite_pickaxe', { fortune: 3 }, () => 0.99), [[o.drop, 4]], `${o.key}: Fortune III, up to 4`);
   // Wolframite (and its deepslate twin): iron or better, Fortune adds.
   assert.deepEqual(oreDrops(id('deepslate_wolframite_ore'), 'minecraft:stone_pickaxe'), []);
   assert.deepEqual(oreDrops(id('deepslate_wolframite_ore'), 'minecraft:iron_pickaxe', { fortune: 3 }, () => 0.99), [[id('raw_wolframite'), 4]]);
@@ -132,6 +133,7 @@ const mc = await import(fakeUrl);
 await import(pathToFileURL(join(ROOT, 'BP/scripts/main.js')).href);
 const { world, system, Dimension, Player, ItemStack, EnchantmentType, Thing } = mc;
 const mcMetals = await import('../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js');
+const mcMain = await import(pathToFileURL(join(ROOT, 'BP/scripts/metals-main.js')).href);
 let n = 0;
 const fresh = (fill = 'minecraft:stone') => { world.players.length = 0; const d = new Dimension(`mp-${n++}`, fill); world.dims.set(d.id, d); return d; };
 const breakIt = (p, dim, at, tool, type) => { dim.setBlock(at.x, at.y, at.z, 'minecraft:air'); world.afterEvents.playerBreakBlock.fire({ player: p, block: dim.getBlock(at), brokenBlockPermutation: { type: { id: type } }, itemStackBeforeBreak: tool }); };
@@ -253,8 +255,7 @@ test('raw ore blocks (9 ↔ 1), geode twins in amethyst (each its own finder), b
   for (const k of LESSER) { assert.ok(read(`BP/recipes/raw_${k}_block.json`)['minecraft:recipe_shaped']); assert.equal(read(`BP/recipes/raw_${k}_from_block.json`)['minecraft:recipe_shapeless'].result.count, 9); }
   for (const o of ORES.filter((x) => x.geode)) {
     assert.equal(read(`BP/blocks/${o.geode.split(':')[1]}.json`)['minecraft:block'].components['minecraft:material_instances']['*'].texture, 'amethyst_block');
-    const r = read(`BP/feature_rules/${o.key}_geode_rule.json`)['minecraft:feature_rules']; assert.equal(r.conditions.placement_pass, 'final_pass');
-    assert.deepEqual(read(`BP/features/${o.key}_geode_feature.json`)['minecraft:ore_feature'].replace_rules[0].may_replace, ['minecraft:amethyst_block']);
+    assert.ok(!existsSync(join(ROOT, `BP/features/${o.key}_geode_feature.json`)), 'placed by the script, not world generation');
     assert.deepEqual(oreDrops(o.geode, 'minecraft:diamond_pickaxe', {}, () => 0), [[o.drop, 1]], 'drops as its ore');
   }
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -317,4 +318,42 @@ test('bows: an arrow from a tiered bow flies faster and hits harder (Tungsten\'s
   assert.equal(hit(zombie).cancel, true, 'blocked'); system.tick(1); assert.equal(q.gear.Offhand.dur.damage, 4, 'worn by the blow');
   const behind = new Player(dim, { x: -6, y: 64, z: 0 }); assert.equal(hit(behind).cancel, false, 'not from behind');
   q.isSneaking = false; assert.equal(hit(zombie).cancel, false, 'only while sneaking');
+});
+
+test('geodes: each one near a player is rolled once; one in two gets 3 to 6 of Platinum\'s and Titanium\'s ores in place of its amethyst', async () => {
+  const { geodeRoll, knownGeode, GEODE } = mcMetals;
+  assert.equal(geodeRoll(() => 0.7), 0, 'the other half: none'); assert.equal(geodeRoll(() => 0.1), GEODE.min + Math.floor(0.1 * 4));
+  const counts = new Set(); for (let i = 0; i < 400; i++) { const n = geodeRoll(); counts.add(n); } assert.deepEqual([...counts].sort(), [0, 3, 4, 5, 6]);
+  let hits = 0; for (let i = 0; i < 2000; i++) if (geodeRoll()) hits++; assert.ok(hits > 850 && hits < 1150, `about half (${hits} of 2000)`);
+  assert.ok(knownGeode([{ x: 0, y: 0, z: 0 }], { x: 6, y: -4, z: 9 })); assert.ok(!knownGeode([{ x: 0, y: 0, z: 0 }], { x: 30, y: 0, z: 0 }));
+  // In play: a geode (budding amethyst in a shell of amethyst blocks) near a player.
+  const dim = fresh('minecraft:air'); dim.id = 'minecraft:overworld'; world.dims.set(dim.id, dim);
+  dim.setBlock(10, 20, 10, 'minecraft:budding_amethyst'); for (let x = 8; x <= 12; x++) for (let z = 8; z <= 12; z++) dim.setBlock(x, 18, z, 'minecraft:amethyst_block');
+  const p = new Player(dim, { x: 4, y: 20, z: 4 }); const geodes = ORES.filter((o) => o.geode).map((o) => o.geode);
+  const real = Math.random; let placed;
+  try { Math.random = () => 0.2; placed = mcMain.seedGeodes(p); } finally { Math.random = real; }
+  assert.ok(placed >= 3 && placed <= 6, `3 to 6 (${placed})`);
+  let ores = 0; for (let x = 8; x <= 12; x++) for (let z = 8; z <= 12; z++) if (geodes.includes(dim.typeAt(x, 18, z))) ores++; assert.equal(ores, placed, 'in place of amethyst blocks');
+  assert.equal(mcMain.seedGeodes(p), 0, 'once: the same geode isn\'t rolled again');
+});
+
+test('bow upgrades keep enchantments: the Bow Upgrade at a smithing table (any bow to any metal\'s), or in hand with 4 of the metal in the off hand', () => {
+  const { BOW_TEMPLATE, RANGED: RR, bowId: bid } = mcMetals;
+  assert.ok(read(`BP/items/${BOW_TEMPLATE.split(':')[1]}.json`)['minecraft:item'].components['minecraft:tags'].tags.includes('minecraft:transform_templates'));
+  for (const to of RR) {
+    const r = read(`BP/recipes/smithing_bow_to_${to.id}_bow.json`)['minecraft:recipe_smithing_transform'];
+    assert.deepEqual([r.template, r.base, r.addition, r.result], [BOW_TEMPLATE, 'minecraft:bow', to.material, bid(to.id)]);
+  }
+  assert.equal(read('BP/recipes/smithing_iron_bow_to_titanium_bow.json')['minecraft:recipe_smithing_transform'].base, bid('iron'), 'from another metal\'s bow too');
+  assert.ok(read('BP/items/iron_bow.json')['minecraft:item'].components['minecraft:tags'].tags.includes('minecraft:transformable_items'));
+  // In hand: a plain enchanted bow, 4 diamonds in the off hand, sneak and use.
+  const dim = fresh('minecraft:air'); const p = new Player(dim, { x: 0, y: 64, z: 0 });
+  const bow = new ItemStack('minecraft:bow'); bow.ench.push({ type: new EnchantmentType('power'), level: 4 }, { type: new EnchantmentType('infinity'), level: 1 }); bow.nameTag = 'Old Faithful'; p.hand = bow;
+  p.gear.Offhand = new ItemStack('minecraft:diamond', 6); p.isSneaking = true;
+  const ev = { source: p, itemStack: bow, cancel: false }; world.beforeEvents.itemUse.fire(ev); system.tick(1);
+  assert.equal(ev.cancel, true, 'not drawn: upgraded'); assert.equal(p.hand.typeId, bid('diamond'));
+  assert.deepEqual([lv(p.hand, 'power'), lv(p.hand, 'infinity')], [4, 1], 'enchantments kept'); assert.equal(p.hand.nameTag, 'Old Faithful'); assert.equal(p.gear.Offhand.amount, 2, '4 diamonds used');
+  p.gear.Offhand = new ItemStack(id('titanium_ingot'), 2); const short = { source: p, itemStack: p.hand, cancel: false }; world.beforeEvents.itemUse.fire(short); system.tick(1);
+  assert.equal(p.hand.typeId, bid('diamond'), 'not enough metal: unchanged'); assert.match(p.bar.at(-1), /takes 4/);
+  p.isSneaking = false; p.gear.Offhand = new ItemStack(id('titanium_ingot'), 8); const draw = { source: p, itemStack: p.hand, cancel: false }; world.beforeEvents.itemUse.fire(draw); assert.equal(draw.cancel, false, 'not sneaking: drawn as usual');
 });

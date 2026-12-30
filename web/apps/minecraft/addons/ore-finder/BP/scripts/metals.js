@@ -61,7 +61,7 @@ export const POWERS = {
 
 /**
  * The ores. `in`: where (overworld stone/deepslate, nether, end); `drop`: what mining it gives (by script, with
- * Fortune unless `noFortune`); `pick`: the weakest pickaxe that mines it ('wooden'…'diamond'); `veins` the feature
+ * Fortune); `pick`: the weakest pickaxe that mines it ('wooden'…'diamond'); `veins` the feature
  * rules [size, tries a chunk, y from, y to]. `makes` the alloy it goes into; `deep` its deepslate twin's id.
  */
 export const ORES = [
@@ -70,15 +70,20 @@ export const ORES = [
   { key: 'scheelite', name: 'Scheelite Ore', block: id('scheelite_ore'), deep: id('deepslate_scheelite_ore'), drop: id('raw_scheelite'), base: 'stone', pick: 'iron', veins: [[5, 4, -48, 32]], dim: 'overworld', makes: 'tungsten' },
   { key: 'sperrylite', name: 'Sperrylite Ore', block: id('sperrylite_ore'), geode: id('geode_sperrylite_ore'), deep: id('deepslate_sperrylite_ore'), drop: id('raw_sperrylite'), base: 'stone', pick: 'iron', veins: [[4, 3, -64, 8]], dim: 'overworld', makes: 'platinum' },
   // (Rutile and Ilmenite: as Ancient Debris, each as rare: one small vein a chunk low down (y 8-24) and one anywhere from
-  // y 8 to 119, in netherrack, basalt and blackstone; a diamond pickaxe or better, no Fortune, and lava-proof.)
-  { key: 'rutile', name: 'Rutile Ore', block: id('rutile_ore'), geode: id('geode_rutile_ore'), drop: id('raw_rutile'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
-  { key: 'ilmenite', name: 'Ilmenite Ore', block: id('ilmenite_ore'), geode: id('geode_ilmenite_ore'), drop: id('raw_ilmenite'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', noFortune: true, resist: 1200, makes: 'titanium' },
+  // y 8 to 119, in netherrack, basalt and blackstone; a diamond pickaxe or better, and lava-proof. Fortune works on
+  // every Mining Plus ore.)
+  { key: 'rutile', name: 'Rutile Ore', block: id('rutile_ore'), geode: id('geode_rutile_ore'), drop: id('raw_rutile'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', resist: 1200, makes: 'titanium' },
+  { key: 'ilmenite', name: 'Ilmenite Ore', block: id('ilmenite_ore'), geode: id('geode_ilmenite_ore'), drop: id('raw_ilmenite'), base: 'netherrack', pick: 'diamond', veins: [[3, 1, 8, 24], [2, 1, 8, 119]], dim: 'nether', resist: 1200, makes: 'titanium' },
   { key: 'cooperite', name: 'Cooperite Ore', block: id('cooperite_ore'), geode: id('geode_cooperite_ore'), drop: id('raw_cooperite'), base: 'netherrack', pick: 'iron', veins: [[4, 6, 10, 117]], dim: 'nether', makes: 'platinum' },
 ];
 export const NETHER_STONES = ['minecraft:netherrack', 'minecraft:basalt', 'minecraft:blackstone'];
-/** Platinum's and Titanium's ores (Sperrylite, Cooperite, Rutile, Ilmenite) can also turn up in amethyst geodes: each a
- * small chance, in place of amethyst blocks, as twins on amethyst. [size, tries a chunk, y from, y to] */
-export const GEODE_VEINS = [2, 5, -58, 30];
+/** Platinum's and Titanium's ores (Sperrylite, Cooperite, Rutile, Ilmenite) in amethyst geodes, as twins on amethyst:
+ * every geode a player comes near is rolled once, and one in two gets 3 to 6 of them in place of amethyst blocks. */
+export const GEODE = { chance: 0.5, min: 3, max: 6, near: 24, apart: 10 };
+/** One geode's roll: how many ore blocks it gets (0, or min…max). */
+export const geodeRoll = (rand = Math.random) => (rand() < GEODE.chance ? GEODE.min + Math.floor(rand() * (GEODE.max - GEODE.min + 1)) : 0);
+/** Whether a budding amethyst block at `l` belongs to a geode already rolled (any rolled within `apart` blocks). */
+export const knownGeode = (centers, l) => centers.some((c) => Math.abs(c.x - l.x) <= GEODE.apart && Math.abs(c.y - l.y) <= GEODE.apart && Math.abs(c.z - l.z) <= GEODE.apart);
 /** Vanilla emerald ore, made common enough for Emerald gear: small veins in every overworld biome (not only mountains). */
 export const EMERALD_VEINS = [3, 4, -32, 64];
 /** Every ore block this pack adds (with the deepslate and geode twins). */
@@ -251,6 +256,12 @@ export const TEMPLATES = {
   titanium: { block: 'minecraft:netherrack', from: ['diamond', 'netherite', 'tungsten'] },
 };
 export const templateId = (tier) => id(`${tier}_upgrade_smithing_template`);
+/** The Bow Upgrade template: at a smithing table, any bow (a plain one or another metal's) and a metal (4 of it the other
+ * way) make that metal's bow, its enchantments kept. */
+export const BOW_TEMPLATE = id('bow_upgrade_smithing_template');
+/** Bows upgraded without the smithing table: a bow held, 4 of a metal in the off hand, sneak and use. → the RANGED entry, or null. */
+export const bowMetalOf = (itemId) => RANGED.find((r) => r.material === itemId) ?? null;
+export const isBow = (itemId) => itemId === 'minecraft:bow' || rangedOf(itemId)?.kind === 'bow';
 /** The piece a template upgrades from (vanilla's diamond and netherite gear, or a Mining Plus tier's). */
 export const fromPiece = (from, piece) => (tierOf(from) ? gear(from, piece) : `minecraft:${from}_${piece}`);
 /** Raw ore blocks (9 raw ore ↔ a block), for storage. */
@@ -275,7 +286,7 @@ export function smeltOf(itemId) {
 /** Where each ore is: the depth chart. → { title, head, rows } */
 export function depthTable() {
   const where = (o) => ({ overworld: 'Overworld stone and deepslate', nether: 'Nether: netherrack, basalt, blackstone', the_end: 'The End\'s stone' })[o.dim];
-  const rows = ORES.map((o) => [o.name.replace(' Ore', ''), where(o), o.veins.map(([, , a, b], i) => `${o.veins.length > 1 ? (i ? 'also ' : 'mostly ') : ''}y ${a} to ${b}`).join(', '), o.veins.map(([sz, n]) => `${n} × ${sz}`).join(' + '), `${o.pick[0].toUpperCase()}${o.pick.slice(1)}${o.pick === 'wooden' ? ' (any)' : ' or better'}`, o.geode ? `also in amethyst geodes (y ${GEODE_VEINS[2]} to ${GEODE_VEINS[3]})` : '—']);
+  const rows = ORES.map((o) => [o.name.replace(' Ore', ''), where(o), o.veins.map(([, , a, b], i) => `${o.veins.length > 1 ? (i ? 'also ' : 'mostly ') : ''}y ${a} to ${b}`).join(', '), o.veins.map(([sz, n]) => `${n} × ${sz}`).join(' + '), `${o.pick[0].toUpperCase()}${o.pick.slice(1)}${o.pick === 'wooden' ? ' (any)' : ' or better'}`, o.geode ? 'also in amethyst geodes (1 geode in 2 has 3-6 of these ores)' : '—']);
   rows.push(['Emerald (vanilla)', 'Overworld stone and deepslate, every biome', `y ${EMERALD_VEINS[2]} to ${EMERALD_VEINS[3]}`, `${EMERALD_VEINS[1]} × ${EMERALD_VEINS[0]}`, 'Iron or better', 'Mining Plus adds it beyond mountains']);
   return { title: 'Ore depths', head: ['Ore', 'Where', 'Heights', 'Veins a chunk (tries × size)', 'Pickaxe', 'Also'], rows };
 }

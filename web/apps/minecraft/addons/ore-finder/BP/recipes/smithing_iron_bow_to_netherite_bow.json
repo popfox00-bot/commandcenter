@@ -1,0 +1,15 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "miningplus:smithing_iron_bow_to_netherite_bow"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "miningplus:bow_upgrade_smithing_template",
+    "base": "miningplus:iron_bow",
+    "addition": "minecraft:netherite_ingot",
+    "result": "miningplus:netherite_bow"
+  }
+}

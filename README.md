@@ -3239,6 +3239,12 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     the depth chart (`depthTable()`). Tungsten and Titanium ingots from 1 + 1; Platinum's Regeneration at or below half
     health; every Titanium item Unbreaking III (`POWERS.titanium.all`); Tungsten sword Fire Aspect II, bow Flame.
     Guide books past 50 pages come as volumes (`volumes` in the shared guide runtime).
+  - **2.2.0:** the Bow Upgrade template (`BOW_TEMPLATE`): smithing recipes from a vanilla bow or any metal's to any
+    metal's (bows are tagged `minecraft:transformable_items`); and, since the smithing table may refuse a vanilla bow
+    or vanilla materials, an in-hand upgrade: a bow held, 4 of the metal in the off hand, sneak + use (enchantments and
+    name carried over by the script). Geode ores are placed by the script (`seedGeodes`): each geode (its budding
+    amethyst) within 24 blocks of a player is rolled once (`geodeRoll`: 1 in 2 gets 3-6), recorded in `miningplus:geodes`.
+    Fortune works on every Mining Plus ore.
   - **Tiers compared:** `tierTables()` in `metals.js` (Diamond, Netherite, then each tier: armor, tools, special features) is the card's `tables` (drawn as tables under Tiers and stats), a section of the guide book (`cc-guide.js`: any card's `tables`) and a page in the Machines library.
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching

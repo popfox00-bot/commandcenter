@@ -5,9 +5,9 @@ export const GUIDE = {
  "title": "Mining Plus",
  "blurb": "New ores and metals with their own tools, armor and powers: Enderite, Emerald, Tungsten (Wolframite + Scheelite), Titanium (Rutile + Ilmenite, the strongest), Platinum (Sperrylite + Cooperite). Plus Ore Finders that mark every matching ore within 32 blocks through walls, and Spawner Locators.",
  "howTo": [
-  "Where the ores are: Wolframite (y -56 to 24), Scheelite (y -48 to 32) and Sperrylite (deep, y -64 to 8) in the overworld's stone and deepslate; Rutile and Ilmenite in the Nether as rarely as Ancient Debris, at the same heights (mostly y 8 to 24); Cooperite in the Nether's netherrack; Enderite in the End's stone; and Emerald ore now in every overworld biome. An iron pickaxe or better for most; Rutile and Ilmenite need diamond or better. Fortune works (not on Rutile and Ilmenite, as Ancient Debris).",
+  "Where the ores are: Wolframite (y -56 to 24), Scheelite (y -48 to 32) and Sperrylite (deep, y -64 to 8) in the overworld's stone and deepslate; Rutile and Ilmenite in the Nether as rarely as Ancient Debris, at the same heights (mostly y 8 to 24); Cooperite in the Nether's netherrack; Enderite in the End's stone; and Emerald ore now in every overworld biome. An iron pickaxe or better for most; Rutile and Ilmenite need diamond or better. Fortune gives more of every new ore's drop (raw ore, or Enderite nuggets), Rutile and Ilmenite included.",
   "The tiers: Enderite, Emerald and Platinum are as strong as Diamond; Tungsten is stronger than Netherite; Titanium is the strongest of all. Tiers, stats and where each ore is: the tables below (Tiers, stats and ore depths), in this guide book, and in the Machines computer's library.",
-  "Amethyst geodes can also hold Sperrylite, Cooperite, Rutile and Ilmenite (a small chance in each geode).",
+  "Amethyst geodes: one geode in two holds 3 to 6 Sperrylite, Cooperite, Rutile or Ilmenite ores, in place of amethyst blocks (each geode is settled once, when you first come near it).",
   "Switches: sneak and use the Platinum boots (magnet), Platinum helmet (light) or Tungsten pickaxe (smelting) while holding it to turn its power on or off.",
   "Hammers and excavators (Tungsten, Titanium): mine a 3 × 3 across the face you hit (sneak for one block).",
   "Bows: draw and loose as a bow; each metal's arrows hit harder and fly faster (see the table). Shields: hold one in either hand and sneak to block blows and arrows from in front; each metal's lasts longer.",
@@ -59,6 +59,10 @@ export const GUIDE = {
   [
    "Bows and shields (copper, iron, gold, diamond, netherite, and each Mining Plus metal)",
    "a bow or a shield with 4 of the metal round it (ingots, or diamonds / emeralds)"
+  ],
+  [
+   "Bow upgrades, keeping enchantments",
+   "Bow Upgrade template: a bow, 2 string and an iron ingot (a template, 4 string and 2 iron ingots copy it). At a smithing table: the template, any bow (a plain one or another metal's) and the metal make that metal's bow. Or, anywhere: hold the bow, put 4 of the metal in your off hand, sneak and use"
   ],
   [
    "Raw ore blocks",
@@ -453,7 +457,7 @@ export const GUIDE = {
      "y -64 to 8",
      "3 × 4",
      "Iron or better",
-     "also in amethyst geodes (y -58 to 30)"
+     "also in amethyst geodes (1 geode in 2 has 3-6 of these ores)"
     ],
     [
      "Rutile",
@@ -461,7 +465,7 @@ export const GUIDE = {
      "mostly y 8 to 24, also y 8 to 119",
      "1 × 3 + 1 × 2",
      "Diamond or better",
-     "also in amethyst geodes (y -58 to 30)"
+     "also in amethyst geodes (1 geode in 2 has 3-6 of these ores)"
     ],
     [
      "Ilmenite",
@@ -469,7 +473,7 @@ export const GUIDE = {
      "mostly y 8 to 24, also y 8 to 119",
      "1 × 3 + 1 × 2",
      "Diamond or better",
-     "also in amethyst geodes (y -58 to 30)"
+     "also in amethyst geodes (1 geode in 2 has 3-6 of these ores)"
     ],
     [
      "Cooperite",
@@ -477,7 +481,7 @@ export const GUIDE = {
      "y 10 to 117",
      "6 × 4",
      "Iron or better",
-     "also in amethyst geodes (y -58 to 30)"
+     "also in amethyst geodes (1 geode in 2 has 3-6 of these ores)"
     ],
     [
      "Emerald (vanilla)",

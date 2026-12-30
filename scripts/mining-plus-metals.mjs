@@ -4,7 +4,7 @@
 // armor as it's worn, and the block names.
 import * as ART from './enderite-art.mjs';
 import { join } from 'node:path';
-import { NS, id, gear, TOOLS, ARMOR, TIERS, statsOf, ORES, NETHER_STONES, EMERALD_VEINS, GEODE_VEINS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, POWERS, RANGED, bowId, shieldId, BIG_TIERS, bigToolsOf, TEMPLATES, templateId, fromPiece, rawBlockId } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
+import { NS, id, gear, TOOLS, ARMOR, TIERS, statsOf, ORES, NETHER_STONES, EMERALD_VEINS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, POWERS, RANGED, bowId, shieldId, BIG_TIERS, bigToolsOf, TEMPLATES, templateId, fromPiece, rawBlockId, BOW_TEMPLATE } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
 
 const R = ART.ramp;
 // Each metal's colours: metal (the body), accent (gems, highlights), trim (bands, edges).
@@ -116,18 +116,9 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
       conditions: { placement_pass: 'underground_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }] },
       distribution: { iterations: tries, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [y0, y1] }, z: { distribution: 'uniform', extent: [0, 15] } },
     } }); }
-  // (Geode twins: Platinum's and Titanium's ores on amethyst, a small chance in each geode, in place of amethyst blocks,
-  // placed after the geodes are.)
-  for (const o of ORES.filter((x) => x.geode)) {
-    block(o.geode, `Amethyst ${o.name}`, { seconds: o.pick === 'diamond' ? 25 : 4.5, resist: o.resist ?? 3, map: hexOf(ART.MATERIALS[o.key].metal[3]), ore: 'amethyst_block', tex: `${o.key}_ore_flecks`, sound: 'amethyst_block' });
-    const [size, tries, y0, y1] = GEODE_VEINS; const fid = `${o.key}_geode`;
-    json(join(BP, 'features', `${fid}_feature.json`), { format_version: '1.13.0', 'minecraft:ore_feature': { description: { identifier: `${NS}:${fid}_feature` }, count: size, replace_rules: [{ places_block: o.geode, may_replace: ['minecraft:amethyst_block'] }] } });
-    json(join(BP, 'feature_rules', `${fid}_rule.json`), { format_version: '1.13.0', 'minecraft:feature_rules': {
-      description: { identifier: `${NS}:${fid}_rule`, places_feature: `${NS}:${fid}_feature` },
-      conditions: { placement_pass: 'final_pass', 'minecraft:biome_filter': [{ test: 'has_biome_tag', operator: '==', value: 'overworld' }] },
-      distribution: { iterations: tries, coordinate_eval_order: 'zyx', x: { distribution: 'uniform', extent: [0, 15] }, y: { distribution: 'uniform', extent: [y0, y1] }, z: { distribution: 'uniform', extent: [0, 15] } },
-    } });
-  }
+  // (Geode twins: Platinum's and Titanium's ores on amethyst. The script puts them in geodes as players come near: one
+  // geode in two gets 3 to 6.)
+  for (const o of ORES.filter((x) => x.geode)) block(o.geode, `Amethyst ${o.name}`, { seconds: o.pick === 'diamond' ? 25 : 4.5, resist: o.resist ?? 3, map: hexOf(ART.MATERIALS[o.key].metal[3]), ore: 'amethyst_block', tex: `${o.key}_ore_flecks`, sound: 'amethyst_block' });
   const face = (m) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { uv: [0, 0], uv_size: [16, 16], ...(m ? { material_instance: m } : {}) }]));
   json(join(RP, 'models', 'blocks', 'ore.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
     description: { identifier: `geometry.${NS}.ore`, texture_width: 16, texture_height: 16, visible_bounds_width: 2, visible_bounds_height: 2, visible_bounds_offset: [0, 0.5, 0] },
@@ -256,7 +247,7 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
     // A bow: drawn and loosed as a bow is (arrows from the inventory or off hand); its arrows' extra damage and speed
     // come from the script.
     item(bowId(r.id), `${r.name} Bow`, {
-      'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:durability': { max_durability: r.bow[0] },
+      'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:durability': { max_durability: r.bow[0] }, 'minecraft:tags': { tags: ['minecraft:transformable_items'] },
       'minecraft:enchantable': { slot: 'bow', value: r.enchant }, 'minecraft:use_modifiers': { use_duration: 72000, movement_modifier: 0.35 },
       'minecraft:shooter': { ammunition: [{ item: 'minecraft:arrow', use_offhand: true, search_inventory: true, use_in_creative: true }], max_draw_duration: 1, scale_power_by_draw_duration: true, charge_on_draw: false },
       ...repair(r.material, r.bow[0]), ...extra,
@@ -270,6 +261,16 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex }) {
     }, 'equipment');
     shaped(`${r.id}_shield`, [' M ', 'MSM', ' M '], { S: 'minecraft:shield', M: r.material }, shieldId(r.id));
     saveItem(shieldId(r.id), (r.shiny ? sparkle : (c) => c)(ART.icon(SHIELD, matsOf(r.id))));
+  }
+
+  // ---------- the Bow Upgrade: any bow to any metal's at a smithing table, enchantments kept ----------
+  item(BOW_TEMPLATE, 'Bow Upgrade', { 'minecraft:rarity': 'uncommon', 'minecraft:tags': { tags: ['minecraft:transform_templates'] } });
+  saveItem(BOW_TEMPLATE, ART.icon(TEMPLATE, { t: SLATE, h: SLATE.map((c, i) => SLATE[Math.min(5, i + 1)]), m: ART.HANDLES.wood, a: ART.HANDLES.string }));
+  shapeless('bow_upgrade', [['minecraft:bow'], ['minecraft:string'], ['minecraft:string'], ['minecraft:iron_ingot']], BOW_TEMPLATE);
+  shaped('bow_upgrade_duplicate', ['STS', 'SIS'], { T: BOW_TEMPLATE, S: 'minecraft:string', I: 'minecraft:iron_ingot' }, BOW_TEMPLATE, 2);
+  for (const to of RANGED) for (const from of ['minecraft:bow', ...RANGED.filter((r) => r.id !== to.id).map((r) => bowId(r.id))]) {
+    const name = `smithing_${from.split(':')[1]}_to_${to.id}_bow`;
+    recipe(name, { 'minecraft:recipe_smithing_transform': { description: { identifier: `${NS}:${name}` }, tags: ['smithing_table'], template: BOW_TEMPLATE, base: from, addition: to.material, result: bowId(to.id) } });
   }
 
   json(join(RP, 'textures', 'terrain_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.terrain', padding: 8, num_mip_levels: 4, texture_data: terrainTex });

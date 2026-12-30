@@ -1,0 +1,15 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "miningplus:smithing_bow_to_iron_bow"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "miningplus:bow_upgrade_smithing_template",
+    "base": "minecraft:bow",
+    "addition": "minecraft:iron_ingot",
+    "result": "miningplus:iron_bow"
+  }
+}

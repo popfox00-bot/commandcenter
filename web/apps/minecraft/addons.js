@@ -6,6 +6,7 @@ import { el } from '../../lib/dom.js';
 import { icon } from '../../lib/icon.js';
 import { createZip } from '../../lib/zip.js';
 import { downloadBlob } from '../../lib/files.js';
+import { kept, forget, blobOf, dateText } from './uploads.js'; // (your own files, uploaded: used in place of the built ones)
 import { mixPacks, needsBeta } from './addon-mix.js';
 import { tierTables, bookPages } from './addons/ore-finder/BP/scripts/metals.js'; // (Mining Plus's tiers compared: from the pack's own numbers)
 
@@ -392,11 +393,29 @@ export async function buildMix(chosen) {
   return { blob: new Blob([createZip(entries)], { type: 'application/zip' }), name: 'Command-Center-Mix.mcaddon', apart: beta.map((x) => x.a.title) };
 }
 /** The card to choose packs and download them as one. */
+/**
+ * A card's line for your own uploaded file, when there is one: its name and date, and buttons for the built-in version
+ * and to remove it. → { line, use() → the kept file or undefined (when "the built-in one" was asked for once) }.
+ */
+function ownFile(target, status) {
+  const line = el('p', { class: 'small bp-own', hidden: true }); let builtOnce = false;
+  const draw = async () => {
+    if (line.dataset.shown && !line.isConnected) { document.removeEventListener('cc-mcuploads', draw); return; } line.dataset.shown = '1';
+    const v = await kept(target); line.hidden = !v; if (!v) { line.replaceChildren(); return; }
+    line.replaceChildren(el('strong', { text: 'Your file: ' }), el('span', { text: `${v.name} (uploaded ${dateText(v.at)}). Download gives this one. ` }),
+      el('button', { type: 'button', class: 'btn small', text: 'Download the built-in one', onclick: () => { builtOnce = true; line.closest('section')?.querySelector('button.btn.primary')?.click(); } }), ' ',
+      el('button', { type: 'button', class: 'btn small', text: 'Remove my file', onclick: async () => { await forget(target); status.textContent = `${v.name} removed: Download builds the pack again.`; document.dispatchEvent(new Event('cc-mcuploads')); } }));
+  };
+  draw(); document.addEventListener('cc-mcuploads', draw);
+  return { line, use: async () => { if (builtOnce) { builtOnce = false; return undefined; } return kept(target); } };
+}
+
 export function mixCard(list) {
   const KEY = 'cc.mcbehavior.mix'; let saved; try { saved = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { saved = null; }
   const boxes = list.map((a) => el('input', { type: 'checkbox', value: a.dir, checked: saved ? saved.includes(a.dir) : true, 'aria-label': a.title }));
-  const status = el('p', { class: 'small muted', 'aria-live': 'polite' });
+  const status = el('p', { class: 'small muted', 'aria-live': 'polite' }); const own = ownFile('mix', status);
   const btn = el('button', { type: 'button', class: 'btn primary', onclick: async () => {
+    const mine = await own.use(); if (mine) { downloadBlob(blobOf(mine), mine.name); status.textContent = `${mine.name} saved (your own file): open it to add it to Minecraft.`; return; }
     const chosen = list.filter((a, i) => boxes[i].checked);
     if (!chosen.length) { status.textContent = 'Tick at least one pack.'; return; }
     try { localStorage.setItem(KEY, JSON.stringify(chosen.map((a) => a.dir))); } catch { /* private mode */ }
@@ -408,13 +427,14 @@ export function mixCard(list) {
     el('h3', { text: 'One pack from several' }),
     el('p', { class: 'small', text: 'Tick the packs you want and download them together as a single behavior pack (and its resource pack), so a world needs just one to have them all. It\'s made from your choice when you download it; the same choice again updates it.' }),
     el('div', { class: 'bp-mix-list' }, ...list.map((a, i) => el('label', { class: 'row small' }, boxes[i], el('span', { text: a.title })))),
-    el('div', { class: 'row' }, btn), status);
+    el('div', { class: 'row' }, btn), own.line, status);
 }
 
 /** The card: what it does, how to set it up, and the download. */
 export function addonCard(a) {
-  const status = el('p', { class: 'small muted', 'aria-live': 'polite' });
+  const status = el('p', { class: 'small muted', 'aria-live': 'polite' }); const own = ownFile(a.dir, status);
   const btn = el('button', { type: 'button', class: 'btn primary', onclick: async () => {
+    const mine = await own.use(); if (mine) { downloadBlob(blobOf(mine), mine.name); status.textContent = `${mine.name} saved (your own file): open it to add it to Minecraft.`; return; }
     btn.disabled = true; status.textContent = 'Packing…';
     try { const { blob, name } = await buildAddon(a); downloadBlob(blob, name); status.textContent = `${name} saved: open it to add both packs to Minecraft.`; } catch (e) { status.textContent = `Couldn't pack it: ${e.message}`; }
     btn.disabled = false;
@@ -425,7 +445,7 @@ export function addonCard(a) {
     el('p', { class: 'small', text: a.blurb }),
     // (Its items as they look in the game.)
     el('div', { class: 'bp-icons', role: 'list', 'aria-label': 'Its items' }, ...a.icons.map(([file, name]) => el('img', { role: 'listitem', class: 'bp-icon', src: new URL(`./addons/${a.dir}/RP/textures/items/${file}.png`, import.meta.url).href, alt: name, title: name, width: '32', height: '32' }))),
-    el('div', { class: 'row' }, btn), status,
+    el('div', { class: 'row' }, btn), own.line, status,
     el('details', { class: 'bp-more' }, el('summary', { text: 'Recipes (crafting table)' }),
       el('ul', { class: 'small' }, ...a.recipes.map(([what, how]) => el('li', {}, el('strong', { text: `${what}: ` }), el('span', { text: how }))))),
     el('details', { class: 'bp-more' }, el('summary', { text: 'How to use' }),

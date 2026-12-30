@@ -3304,6 +3304,11 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
   blocks up to 200, 250 to another dimension; a 5-second cooldown). Never printed (`cantPrint`): gear
   (anything with durability, by kind or component), enchanted things, nether stars, enchanted golden apples,
   enchanted books, beacons, the dragon egg, elytra, shulker boxes and bundles. Tested in `test/machines-pack.test.js`.
+- **Your own files** (`web/apps/minecraft/uploads.js`, the first card on Behavior Packs): upload a `.mcaddon` (or
+  `.mcpack`, `.mcworld`, `.zip`: checked to be a zip, 50 MB at most) and choose what it's for: the mix, one of the packs,
+  or on its own. It's kept on the phone (IndexedDB, `mcupload:<target>`), and from then on that card's Download gives
+  your file (a line on the card says so, with "Download the built-in one" and "Remove my file"), so an updated pack sent
+  as a file needs no update of the app. Tested in `test/browser/addons.e2e.js`.
 - **One pack from several** (`web/apps/minecraft/addon-mix.js`, the first card on Behavior Packs): tick any of the
   add-ons and download them as one behavior pack and one resource pack, made in the browser at download time
   (`mixPacks`): each pack's scripts in `scripts/<dir>/` started by a generated `main.js`; other files where they were

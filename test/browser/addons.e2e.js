@@ -197,3 +197,30 @@ test('Behavior Packs: one pack from several with EVERY pack ticked downloads (pa
   assert.ok(!names.some((n) => n.startsWith('Command Center Mix BP/scripts/ore-finder/')), 'the Ore Finder apart (Beta APIs)');
   assert.doesNotMatch(await card.textContent(), /in two packs|couldn/i); assert.deepEqual(errors, []); await context.close();
 });
+
+test('Behavior Packs: your own files: a .mcaddon uploaded for a pack is kept on the phone, and that card\'s Download gives it (the built-in one still on hand); removed, the card builds its own again; not a pack: refused', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await context.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(`${origin}${BASE}#/mcbehavior`);
+  const own = page.getByRole('region', { name: 'Your own files' }); await own.waitFor();
+  const { createZip } = await import('../../web/lib/zip.js');
+  const zip = Buffer.from(createZip([{ name: 'Minimap BP/manifest.json', bytes: new TextEncoder().encode('{"mine":true}') }]));
+  // Not a pack: refused.
+  await own.getByLabel('Choose a .mcaddon file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  await own.getByRole('button', { name: /Keep this file/ }).click(); await own.getByText(/Choose a \.mcaddon, \.mcpack or \.zip file/).waitFor();
+  // A pack, for the Minimap.
+  await own.getByLabel('Choose a .mcaddon file').setInputFiles({ name: 'Minimap-new.mcaddon', mimeType: 'application/octet-stream', buffer: zip });
+  await own.getByLabel('What it\'s for').selectOption({ label: 'Minimap' }); await own.getByRole('button', { name: /Keep this file/ }).click();
+  await own.getByText(/Minimap-new\.mcaddon kept on this phone for Minimap/).waitFor(); await own.getByText(/For Minimap/).waitFor();
+  const card = page.getByRole('region', { name: 'Minimap', exact: true }); await card.getByText(/Your file:/).waitFor();
+  let dl = page.waitForEvent('download'); await card.getByRole('button', { name: /Download \.mcaddon/ }).click(); let file = await dl;
+  assert.equal(file.suggestedFilename(), 'Minimap-new.mcaddon'); assert.deepEqual(new Uint8Array(await readFile(await file.path())), new Uint8Array(zip), 'your file, as uploaded');
+  dl = page.waitForEvent('download'); await card.getByRole('button', { name: 'Download the built-in one' }).click(); file = await dl; assert.equal(file.suggestedFilename(), 'Minimap.mcaddon', 'the built-in one, once');
+  // Kept after a reload; removed, the card builds its own again.
+  await page.reload(); const card2 = page.getByRole('region', { name: 'Minimap', exact: true }); await card2.getByText(/Your file:/).waitFor();
+  await card2.getByRole('button', { name: 'Remove my file' }).click(); await card2.getByText(/removed: Download builds the pack again/).waitFor();
+  dl = page.waitForEvent('download'); await card2.getByRole('button', { name: /Download \.mcaddon/ }).click(); file = await dl; assert.equal(file.suggestedFilename(), 'Minimap.mcaddon');
+  await page.getByRole('region', { name: 'Your own files' }).getByText('None yet.').waitFor();
+  assert.deepEqual(errors, []); await context.close();
+});

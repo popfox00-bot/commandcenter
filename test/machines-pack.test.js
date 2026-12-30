@@ -15,7 +15,7 @@ const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const info = read('files.json');
 
 test('the pack: two blocks, filament (16 from a coal block in string), the generator round a nether star as TNT is laid out; alongside the other packs', () => {
-  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.6\.6$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
+  const bp = read('BP/manifest.json'); assert.match(bp.header.name, /^Machines v1\.7\.0$/); assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const fil = read('BP/recipes/raw_material_filament.json')['minecraft:recipe_shaped']; assert.deepEqual([fil.pattern, fil.key.C.item, fil.key.S.item, fil.result.count], [['SSS', 'SCS', 'SSS'], 'minecraft:coal_block', 'minecraft:string', 16]);
   const gen = read('BP/recipes/generator.json')['minecraft:recipe_shaped']; assert.deepEqual([gen.pattern, gen.key.I.item, gen.key.R.item, gen.key.N.item], [['IRI', 'RNR', 'IRI'], 'minecraft:iron_block', 'minecraft:redstone_block', 'minecraft:nether_star']);
@@ -218,7 +218,9 @@ test('the office blocks: a desk, a chair and a computer that turn to face you, t
   for (const n of ['chair', 'computer']) { const b = block(n); assert.deepEqual(b.description.traits['minecraft:placement_direction'].enabled_states, ['minecraft:cardinal_direction']); assert.equal(b.permutations.length, 4); }
   assert.equal(block('computer').components['minecraft:material_instances'].screen.texture, 'machines_computer_screen');
   assert.ok(read('RP/models/blocks/computer.geo.json')['minecraft:geometry'][0].bones[0].cubes.some((c) => c.uv.north.material_instance === 'screen'));
-  assert.equal(read('BP/entities/seat.json')['minecraft:entity'].components['minecraft:rideable'].family_types[0], 'player');
+  const ride = read('BP/entities/seat.json')['minecraft:entity'].components['minecraft:rideable']; assert.equal(ride.family_types[0], 'player');
+  // (Set out as Minecraft's cushion is: the rider just above the seat, getting up on top of it, facing the chair's way.)
+  assert.deepEqual([ride.seats[0].position, ride.dismount_mode, ride.seats[0].lock_rider_rotation], [[0, 0.0625, 0], 'on_top_center', 90]);
   for (const [app] of APPS) assert.ok(existsSync(join(ROOT, `RP/textures/machines/apps/${app}.png`)), app);
   const desk = read('BP/recipes/desk.json')['minecraft:recipe_shaped']; assert.deepEqual(desk.key.P, { tag: 'minecraft:planks' });
   assert.deepEqual(GUIDES.map((g) => g.title), ['Mining Plus', 'Superheroes', 'Vanilla Plus', 'Structures', 'Machines', 'Tycoon', 'Minimap']);
@@ -264,7 +266,7 @@ test('the computer: dark without power; with it, a desktop of apps (each opened 
   me.mode = 'Creative'; assert.match(terminal(me, 'time set midnight')[0], /Time set/); assert.equal(world.getTimeOfDay(), 18000); world.time = 0; assert.match(terminal(me, 'nonsense')[0], /Unknown command/);
   // A chair: sat on (a seat ridden), the seat gone once nobody's on it.
   dim.setBlock(0, 64, 3, CHAIR); use(me, dim, { x: 0, y: 64, z: 3 }, undefined);
-  const seat = world.players.find((e) => e.typeId === SEAT); assert.ok(seat); assert.deepEqual(seat.rideable.getRiders(), [me]); assert.match(me.bar.at(-1), /Sitting/);
+  const seat = world.players.find((e) => e.typeId === SEAT); assert.ok(seat); assert.ok(Math.abs(seat.location.y - (64 + 9 / 16 - 0.25)) < 1e-9, 'a cushion\'s height below the seat\'s top'); assert.deepEqual(seat.rideable.getRiders(), [me]); assert.match(me.bar.at(-1), /Sitting/);
   seat.rideable.riders.length = 0; system.tick(20); assert.equal(seat.removed, true);
 });
 

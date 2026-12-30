@@ -233,6 +233,10 @@ export const RANGED = [
   { id: 'titanium', name: 'Titanium', material: id('titanium_ingot'), bow: [1680, 1.75, 1.3], shield: 1440, enchant: 18, shiny: true, note: 'the bow comes with Power V; both with Unbreaking III' },
 ];
 export const bowId = (m) => id(`${m}_bow`);
+/** Each metal's colour, for its bow's and shield's name (they're Minecraft's own bow and shield once crafted, for the
+ * real draw and block animations: the name and its colour say the tier). */
+export const TIER_COLOR = { copper: '§6', iron: '§f', gold: '§e', diamond: '§b', netherite: '§8', enderite: '§5', emerald: '§a', platinum: '§7', tungsten: '§4', titanium: '§3' };
+export const VANILLA_BOW = 384;
 export const shieldId = (m) => id(`${m}_shield`);
 /** A bow or shield from its id → { kind: 'bow' | 'shield', r } or null. */
 export function rangedOf(typeId) {

@@ -1,8 +1,8 @@
 {
   "name": "Machines",
   "file": "Machines.mcaddon",
-  "version": "1.6.6",
-  "minGame": "1.26.50",
+  "version": "1.7.0",
+  "minGame": "1.26.60",
   "items": [
     "machines:raw_material_filament",
     "machines:phone"

@@ -16,6 +16,7 @@ export function paginate(text, size = PAGE) {
 }
 /** The guide's pages: a title page, how to use it, recipes, setting it up. */
 export function guidePages(g = GUIDE) {
+  if (g.book?.length) return [...g.book]; // (a pack's own book, set page by page: Mining Plus's, with pictures)
   const pages = [`§l${g.title}§r\n\n${g.blurb}\n\n§8A Command Center add-on. Type /instructions ${g.key} for this book again.`];
   const section = (head, lines) => { if (!lines.length) return; let cur = `§l${head}§r\n`; for (const l of lines) { for (const piece of paginate(l, PAGE - 20)) { if ((cur + piece).length > PAGE) { pages.push(cur.trim()); cur = ''; } cur += `${piece}\n\n`; } } if (cur.trim()) pages.push(cur.trim()); };
   section('How to use', g.howTo.map((t) => `• ${t}`)); section('Recipes', g.recipes.map(([w, h]) => `${w}: ${h}`)); section('Setting it up', g.install.map((t, i) => `${i + 1}. ${t}`));

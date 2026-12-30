@@ -7,15 +7,16 @@ import { writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 import { buildMetals } from './mining-plus-metals.mjs';
+import { GLYPH_ICONS } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
 import { NS, FINDERS, SPAWNER_MOBS, USES, RADIUS, HIGHLIGHT_SECONDS, locatorId } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/data.js';
 
 const ROOT = new URL('../web/apps/minecraft/addons/ore-finder/', import.meta.url).pathname;
 const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [2, 2, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
+const VERSION = [2, 3, 0]; const MIN_ENGINE = [1, 26, 50]; // (Script API @minecraft/server 2.10.0)
 // What changed in each version: shown in the pack's details in Minecraft, so a copy can be told from another.
 const HISTORY = [
-  ['2.2.0', "bow upgrades keeping enchantments (the Bow Upgrade at a smithing table, or a bow held with 4 of a metal in the off hand); one amethyst geode in two gets 3-6 of Platinum's and Titanium's ores; Fortune on every new ore, Rutile and Ilmenite included"], ['2.1.0', "tiered bows and shields (copper, iron, gold, diamond, netherite and each metal), Tungsten and Titanium hammers and excavators, optional smithing upgrade templates, raw ore blocks, the Tungsten pickaxe's smelting, Platinum magnet boots and light helmet (sneak + use to switch), Platinum, Cooperite, Rutile and Ilmenite ores in amethyst geodes, the ore depth chart; Tungsten and Titanium ingots from 1 + 1, Platinum's Regeneration only at or below half health, Titanium gear Unbreaking III, the Tungsten sword Fire Aspect II and bow Flame"], ['2.0.1', "the tiers compared, Diamond up (armor, tools, special features) in its guide book"], ['2.0.0', 'Mining Plus: the Ore Finder joined by new metals: Enderite (moved from Superheroes, now Diamond tier, slow-fall boots, an armored elytra), Emerald gear (Fortune III / Looting III; a full suit gives Luck), Tungsten (Wolframite + Scheelite: above Netherite), Titanium (Rutile + Ilmenite from the Nether: the strongest, Efficiency V and Protection IV, an armored elytra), Platinum (Sperrylite + Cooperite: Diamond tier, very shiny), each with its own art and powers; Ore Finders for the new ores; every id now miningplus:'],
+  ['2.3.0', "a new guide book: short full pages with the items' own pictures (a font page of icons); metal shields become real shields (they raise and block as Minecraft's own) with metal plating that mends them"], ['2.2.0', "bow upgrades keeping enchantments (the Bow Upgrade at a smithing table, or a bow held with 4 of a metal in the off hand); one amethyst geode in two gets 3-6 of Platinum's and Titanium's ores; Fortune on every new ore, Rutile and Ilmenite included"], ['2.1.0', "tiered bows and shields (copper, iron, gold, diamond, netherite and each metal), Tungsten and Titanium hammers and excavators, optional smithing upgrade templates, raw ore blocks, the Tungsten pickaxe's smelting, Platinum magnet boots and light helmet (sneak + use to switch), Platinum, Cooperite, Rutile and Ilmenite ores in amethyst geodes, the ore depth chart; Tungsten and Titanium ingots from 1 + 1, Platinum's Regeneration only at or below half health, Titanium gear Unbreaking III, the Tungsten sword Fire Aspect II and bow Flame"], ['2.0.1', "the tiers compared, Diamond up (armor, tools, special features) in its guide book"], ['2.0.0', 'Mining Plus: the Ore Finder joined by new metals: Enderite (moved from Superheroes, now Diamond tier, slow-fall boots, an armored elytra), Emerald gear (Fortune III / Looting III; a full suit gives Luck), Tungsten (Wolframite + Scheelite: above Netherite), Titanium (Rutile + Ilmenite from the Nether: the strongest, Efficiency V and Protection IV, an armored elytra), Platinum (Sperrylite + Cooperite: Diamond tier, very shiny), each with its own art and powers; Ore Finders for the new ores; every id now miningplus:'],
   ['1.2.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['1.1.4', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.1.3', 'a guide book on first getting one of its items, and /instructions'], ['1.1.2', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], 
   ['1.1.1', 'its version in its name and details'],
   ['1.1.0', 'markers show ores through walls; a durability bar for its 10 uses'],
@@ -119,7 +120,8 @@ function compass({ rim = '#8f8f8f', rimDark = '#3b3b3b', rimLight = '#d6d6d6', f
 const tex = {};
 // (Finished as vanilla icons are: outlines a deep shade of what they outline, lit top-left; see enderite-art.mjs.)
 const vanillaFinish = (c) => { if (c.n !== 16) return c; const a = ART_canvas(16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const i = (y * 16 + x) * 4; if (c.px[i + 3]) a.set(x, y, [c.px[i], c.px[i + 1], c.px[i + 2], c.px[i + 3]]); } const f = ART_finish(a); c.px.set(f.px); return c; };
-const save = (name, c0) => { const c = vanillaFinish(c0); const p = join(RP, 'textures', 'items', `${name}.png`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); tex[`${NS}_${name}`] = { textures: `textures/items/${name}` }; };
+const ICONS = {}; // (every icon drawn, for the guide book's font page)
+const save = (name, c0) => { const c = vanillaFinish(c0); ICONS[name] = { w: c.n, h: c.n, get: (x, y) => { const i = (y * c.n + x) * 4; return [c.px[i], c.px[i + 1], c.px[i + 2], c.px[i + 3]]; } }; const p = join(RP, 'textures', 'items', `${name}.png`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png(c)); tex[`${NS}_${name}`] = { textures: `textures/items/${name}` }; };
 
 // Ore Finders: a stone face speckled with the ore, its needle and set gem in the ore's color.
 for (const f of FINDERS) {
@@ -150,7 +152,14 @@ for (const m of SPAWNER_MOBS) {
 // The metals (scripts/mining-plus-metals.mjs): their blocks, items, recipes, ore generation, art and worn armor.
 const writePng = (rel, c) => { const p = join(RP, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, png({ px: c.px, w: c.w, h: c.h })); };
 const metalNames = {}; const metalItems = [];
-const METALS = buildMetals({ BP, RP, json, write: writePng, items: metalItems, names: metalNames, itemTex: tex });
+const METALS = buildMetals({ BP, RP, json, write: writePng, items: metalItems, names: metalNames, itemTex: tex, icons: ICONS });
+// The guide book's pictures: a font page (RP/font/glyph_E3.png: 16 × 16 icons, one a character from U+E300), in the
+// order of GLYPH_ICONS, so the book can show an item inline (the Minimap's page is E1; this one is its own).
+{
+  const page = ART_canvas(256);
+  GLYPH_ICONS.forEach((name, i) => { const ic = ICONS[name]; if (!ic) throw new Error(`guide icon missing: ${name}`); const ox = (i % 16) * 16; const oy = Math.floor(i / 16) * 16; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const c = ic.get(x, y); if (c[3]) page.set(ox + x, oy + y, c); } });
+  writePng('font/glyph_E3.png', page);
+}
 json(join(RP, 'textures', 'item_texture.json'), { resource_pack_name: NS, texture_name: 'atlas.items', texture_data: tex });
 
 // Pack icons: the diamond finder, four times the size.

@@ -7,7 +7,7 @@
 // the experience bank, the chunk loader, the crop sickle, and the Spider King (summoned by a rune) with his spawner
 // pickaxe.
 import { UI } from './cc-guide.js'; // (the shared menu style)
-import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode } from '@minecraft/server';
+import { world, system, ItemStack, EquipmentSlot, GameMode, LocationWaypoint, WaypointTexture, StructureSaveMode, CommandPermissionLevel, CustomCommandStatus, BlockPermutation } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import { NS, CROPS, BIG_TOOLS, UNBREAKABLE, WAND, MAGNET, LENS, REPELLENT, REPEL_RANGE, HOOK, HOOK_RANGE, CHARGE, CHARGE_DEPTH, CHARGE_REACH, CHARGE_SPARES, PLANTER, SEEDS, SPRINKLER, GOLDEN_SPRINKLER, SPRINKLE, TRASH, POUCH, STACKABLE_CONTAINERS, GRAVE, XP_BANK, XP_PER_BOTTLE, CHUNK_LOADER, MAX_LOADERS, SPAWNER_PICKAXE, CAPTURED_SPAWNER, SICKLE, SPIDER_KING, BACKPACK, LARGE_BACKPACK, BACKPACK_SLOTS, BACKPACK_ENTITY, NET, WAYSTONE, ELEVATOR, FEEDER, MAGNET_RANGE, ELEVATOR_RANGE, FEED, FEEDER_RANGE, NET_REFUSES } from './data.js';
 import { ICONS } from './icons.js';
@@ -256,14 +256,38 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   system.run(() => openGrave(p, dim, at));
 });
 const deathMarks = new Map();
-world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
-  let d = null; try { d = JSON.parse(p.getDynamicProperty(K('death')) ?? 'null'); } catch { d = null; }
-  if (!d || initialSpawn) return;
-  say(p, `§6Your things and experience are in your gravestone at ${d.x}, ${d.y}, ${d.z}: use it to take them back`);
+/** The red star on the locator bar to a gravestone (replacing an earlier one). */
+function markGrave(p, d) {
+  const was = deathMarks.get(p.id); if (was) { try { p.locatorBar.removeWaypoint(was.wp); } catch { /* gone */ } }
   try {
     const wp = new LocationWaypoint({ dimension: world.getDimension(d.dim), x: d.x + 0.5, y: d.y + 0.5, z: d.z + 0.5 }, { textureBoundsList: [{ lowerBound: 0, texture: WaypointTexture.SmallStar }] }, { red: 1, green: 0.3, blue: 0.3 });
     p.locatorBar.addWaypoint(wp); deathMarks.set(p.id, { wp, ...d });
   } catch { /* locator bar off */ }
+}
+const DIM_NAME = { 'minecraft:overworld': 'the Overworld', 'minecraft:nether': 'the Nether', 'minecraft:the_end': 'the End' };
+/** /grave: where your gravestones are (in chat, nearest first), and the star back on the locator bar to the newest. → how many */
+export function tellGraves(p) {
+  const mine = Object.entries(readJSON(GRAVES, {})).filter(([, g]) => g.owner === p.name).map(([k, g]) => { const dim = k.slice(0, k.lastIndexOf(':')); const [x, y, z] = k.slice(k.lastIndexOf(':') + 1).split(',').map(Number); return { dim, x, y, z, at: g.at ?? 0, xp: g.xp ?? 0 }; });
+  if (!mine.length) { try { p.sendMessage('§7You have no gravestones.'); } catch { /* gone */ } return 0; }
+  const far = (g) => (g.dim === p.dimension.id ? Math.round(Math.hypot(p.location.x - g.x, p.location.y - g.y, p.location.z - g.z)) : null);
+  const lines = mine.sort((a, b) => b.at - a.at).map((g, i) => `§6${i ? '•' : '★'}§r ${g.x}, ${g.y}, ${g.z} in ${DIM_NAME[g.dim] ?? g.dim}${far(g) != null ? ` §7(${far(g)} blocks away)` : ''}`);
+  try { p.sendMessage(`§6Your gravestone${mine.length > 1 ? 's' : ''}§r (newest first; the star on your locator bar leads to it):\n${lines.join('\n')}`); } catch { /* gone */ }
+  markGrave(p, mine[0]); return mine.length;
+}
+system.beforeEvents?.startup?.subscribe?.(({ customCommandRegistry: r }) => {
+  try {
+    r.registerCommand({ name: 'cc:grave', cheatsRequired: false, description: 'Where your gravestones are (in chat), and a star back on the locator bar', permissionLevel: CommandPermissionLevel.Any }, (origin) => {
+      const p = origin.sourceEntity ?? origin.initiator; if (p?.typeId !== 'minecraft:player') return { status: CustomCommandStatus.Failure, message: 'Only a player has gravestones' };
+      system.run(() => tellGraves(p)); return { status: CustomCommandStatus.Success };
+    });
+  } catch { /* registered */ }
+});
+world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
+  let d = null; try { d = JSON.parse(p.getDynamicProperty(K('death')) ?? 'null'); } catch { d = null; }
+  if (!d || initialSpawn) return;
+  say(p, `§6Your things and experience are in your gravestone at ${d.x}, ${d.y}, ${d.z}: use it to take them back`);
+  try { p.sendMessage(`§6Your gravestone§r is at ${d.x}, ${d.y}, ${d.z} in ${DIM_NAME[d.dim] ?? d.dim}: follow the red star on your locator bar. §7/grave shows this again.`); } catch { /* gone */ }
+  markGrave(p, d);
 });
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
@@ -874,3 +898,25 @@ world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => { held.delete(playerId); hasMagnet.delete(playerId); deathMarks.delete(playerId); });
+
+// ---------- a pickaxe used on a block (not mined): a torch from your inventory placed there ----------
+
+/** Blocks used for something of their own (a chest, a door…): a pickaxe used on them does what they do. */
+const OWN_USE = /chest|barrel|door|gate|trapdoor|button|lever|crafting|furnace|smoker|anvil|table|bed|shulker|hopper|dispenser|dropper|bell|lectern|beacon|enchant|loom|grindstone|stonecutter|cartography|smithing|brewing|cauldron|noteblock|jukebox|repeater|comparator|daylight|sign|crafter|vault|campfire|composter|respawn|lodestone|cake|flower_pot|frame|chiseled_bookshelf|decorated_pot/;
+const TORCH_FACE = { Up: 'top', North: 'north', South: 'south', East: 'east', West: 'west' };
+const OFFSET = { Up: [0, 1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  const { player: p, block, blockFace, itemStack } = ev;
+  if (!ev.isFirstEvent || p.isSneaking || !itemStack?.typeId?.endsWith('_pickaxe') || !TORCH_FACE[blockFace]) return;
+  if (!block.typeId.startsWith('minecraft:') || OWN_USE.test(block.typeId)) return;
+  const c = inv(p); let slot = -1; if (c) for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === 'minecraft:torch') { slot = i; break; }
+  if (slot < 0 && !creative(p)) return;
+  ev.cancel = true;
+  system.run(() => {
+    const [dx, dy, dz] = OFFSET[blockFace]; const at = { x: block.location.x + dx, y: block.location.y + dy, z: block.location.z + dz };
+    let target; try { target = p.dimension.getBlock(at); } catch { return; } if (!target || !(target.isAir || target.typeId === 'minecraft:air')) return;
+    try { target.setPermutation(BlockPermutation.resolve('minecraft:torch', { torch_facing_direction: TORCH_FACE[blockFace] })); } catch { try { target.setType('minecraft:torch'); } catch { return; } }
+    if (!creative(p) && c) { const it = c.getItem(slot); if (it?.typeId === 'minecraft:torch') { if (it.amount > 1) { it.amount -= 1; c.setItem(slot, it); } else c.setItem(slot, undefined); } }
+    try { p.playSound('dig.wood', { location: at }); } catch { /* gone */ }
+  });
+});

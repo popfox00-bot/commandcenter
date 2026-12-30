@@ -10,7 +10,7 @@ export const GUIDE = {
   "Amethyst geodes: one geode in two holds 3 to 6 Sperrylite, Cooperite, Rutile or Ilmenite ores, in place of amethyst blocks (each geode is settled once, when you first come near it).",
   "Switches: sneak and use the Platinum boots (magnet), Platinum helmet (light) or Tungsten pickaxe (smelting) while holding it to turn its power on or off.",
   "Hammers and excavators (Tungsten, Titanium): mine a 3 × 3 across the face you hit (sneak for one block).",
-  "Bows: draw and loose as a bow; each metal's arrows hit harder and fly faster (see the table). Shields: hold one in either hand and sneak to block blows and arrows from in front; each metal's lasts longer.",
+  "Bows: draw and loose as a bow; each metal's arrows hit harder and fly faster (see the table). Shields: each metal's becomes a real shield once crafted (it raises and blocks as usual: sneak, or hold use), named for its metal, with plating that mends it as it wears, so it lasts as long as the table shows (Titanium's with Unbreaking III).",
   "Enderite: boots give slow falling when you fall fast (sneak to drop); the sword can blink what it hits a few blocks away (1 in 4); an Enderite Armored Elytra glides and carries a chestplate's armor. A beacon on a pyramid of Enderite blocks doubles its effect.",
   "Emerald: tools come enchanted with Fortune III (the sword with Looting III). A full suit gives Luck and Hero of the Village (cheaper trades).",
   "Platinum: very shiny (always glinting), lasts 30% longer than Diamond and takes enchantments best. A full suit gives Regeneration whenever you're at or below half health. The boots pull dropped items and experience to you; the helmet lights the way round you.",
@@ -91,6 +91,19 @@ export const GUIDE = {
   "In the world's settings, Experiments: turn on \"Beta APIs\" (the see-through outlines and the arrow use it; without it the whole pack's scripts don't run). Bedrock 1.26.50 or newer. New ores appear in newly explored chunks.",
   "Play: craft a compass, then a finder. In a world that's already open, leave and come back after adding the pack.",
   "Its guide: a book is given the first time one of its items comes into your inventory; type /instructions MiningPlus for it any time (or /instructions for the list)."
+ ],
+ "book": [
+  "§lMining Plus§r\n\n\n\nNew ores, metals,\ntools, armor, bows\nand shields.\n\nMetals ....... 2-6\nOres ......... 7\nBows, shields  8\nUpgrades ..... 9\nFinders ...... 10",
+  " §lEnderite§r\nDiamond tier\n 9 nuggets (End)\n\n 1561 uses\n 7 attack\n 528, -8% dmg\n\nBoots: slow fall\nSword: blinks foes\nArmored Elytra\nBeacon: doubles",
+  " §lEmerald§r\nDiamond tier\nEmeralds\n\n 1561 uses\n 7 attack\n 528, -8% dmg\n\nTools: Fortune III\nSword: Looting III\nSuit: Luck,\n Hero of Village",
+  " §lPlatinum§r\nDiamond tier\n+ 1+1 ingots\n\n 2029 uses\n 7 attack\n 686, -8% dmg\n\nAlways shiny\nSuit: Regen at\n half health\nBoots: magnet\nHelmet: light",
+  " §lTungsten§r\nAbove Netherite\n+ 1+1 ingots\n\n 2539 uses\n 9 attack\n 740, -22% dmg\n\nSword: Fire Asp. II\nBow: Flame\nPick: smelts drops\nSuit: Fire Resist.\nHammer, Excavator",
+  " §lTitanium§r\nThe strongest\n+ 1+1 ingots\n\n 3250 uses\n 10 attack\n 947, -38% dmg\n\nTools: Efficiency V\nAll: Unbreaking III\nArmor: Prot. IV\nSuit: Speed\nElytra, Hammer",
+  "§lOres§r (y range)\nEnderite 0..90\nWolframite -56..24\nScheelite -48..32\nSperrylite -64..8\nRutile 8..24*\nIlmenite 8..24*\nCooperite 10..117\nEmerald -32..64\n*diamond pick, or\niron. Fortune: more.\nHalf of geodes: 3-6",
+  "§lBows, shields§r\narrow damage\n Copper ×1.1\n Iron ×1.15\n Golden ×1.1\n Diamond ×1.25\n Netherite ×1.35\n Enderite ×1.25\n Emerald ×1.25\n Platinum ×1.25\n Tungsten ×1.5\n Titanium ×1.75\nBow or shield + 4.",
+  "§lUpgrades§r\nEnchants are kept.\n template + piece\n + ingot: smithing\n any bow + metal\nOr hold the bow, 4\nmetal in off hand,\nsneak and use.\n\n Hammers: 3×3\nSneak+use Platinum\nboots/helmet, Tung-\nsten pick: on/off",
+  "§lFinders§r\n Ore Finder:\n 8 of an ore's drop\n round a compass.\n Use: ores glow\n through walls,\n 32 blocks, 10 uses\n\n Search Beacon:\n nether star, 4\n diamonds, 4 blaze\n + compass: a\n Spawner Locator",
+  "§lSetting it up§r\nAdd Mining Plus to\nthe world. Turn on\nExperiments: Beta\nAPIs (the Ore\nFinders need it).\n\nNew ores appear in\nnew chunks.\n\nThis book again:\n/instructions\nMiningPlus"
  ],
  "tablesTitle": "Tiers, stats and ore depths",
  "tables": [
@@ -289,7 +302,7 @@ export const GUIDE = {
      "×1.1",
      "700",
      "12",
-     "arrows and blocked blows can blink the attacker away (1 in 4)"
+     "arrows can blink what they hit away (1 in 4)"
     ],
     [
      "Emerald",

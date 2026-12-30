@@ -1,7 +1,7 @@
 {
   "name": "Superheroes",
   "file": "Superheroes.mcaddon",
-  "version": "4.2.2",
+  "version": "4.2.3",
   "minGame": "1.26.50",
   "items": [
     "superhero:latverian_ingot",

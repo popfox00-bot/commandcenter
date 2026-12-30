@@ -30,7 +30,7 @@
     "miningplus:cooperite_block"
   ],
   "recipes": 285,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "minGame": "1.26.50",
   "uses": 10,
   "radius": 32,
@@ -782,6 +782,7 @@
     "RP/attachables/tungsten_helmet.json",
     "RP/attachables/tungsten_leggings.json",
     "RP/blocks.json",
+    "RP/font/glyph_E3.png",
     "RP/manifest.json",
     "RP/models/blocks/ore.geo.json",
     "RP/pack_icon.png",

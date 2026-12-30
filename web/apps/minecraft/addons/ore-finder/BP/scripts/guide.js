@@ -9,7 +9,7 @@ export const GUIDE = {
   "The tiers: Enderite, Emerald and Platinum are as strong as Diamond; Tungsten is stronger than Netherite; Titanium is the strongest of all. Tiers, stats and where each ore is: the tables below (Tiers, stats and ore depths), in this guide book, and in the Machines computer's library.",
   "Amethyst geodes: one geode in two holds 3 to 6 Sperrylite, Cooperite, Rutile or Ilmenite ores, in place of amethyst blocks (each geode is settled once, when you first come near it).",
   "Switches: sneak and use the Platinum boots (magnet), Platinum helmet (light) or Tungsten pickaxe (smelting) while holding it to turn its power on or off.",
-  "Hammers and excavators (Tungsten, Titanium): mine a 3 × 3 across the face you hit (sneak for one block).",
+  "Hammers and excavators (every Mining Plus metal; Emerald's with Fortune III, Titanium's with Efficiency V): mine a 3 × 3 across the face you hit (sneak for one block).",
   "Bows: draw and loose as a bow; each metal's arrows hit harder and fly faster (see the table). Shields: each metal's becomes a real shield once crafted (it raises and blocks as usual: sneak, or hold use), named for its metal, with plating that mends it as it wears, so it lasts as long as the table shows (Titanium's with Unbreaking III).",
   "Enderite: boots give slow falling when you fall fast (sneak to drop); the sword can blink what it hits a few blocks away (1 in 4); an Enderite Armored Elytra glides and carries a chestplate's armor. A beacon on a pyramid of Enderite blocks doubles its effect.",
   "Emerald: tools come enchanted with Fortune III (the sword with Looting III). A full suit gives Luck and Hero of the Village (cheaper trades).",
@@ -53,7 +53,7 @@ export const GUIDE = {
    "Enderite, Platinum, Tungsten or Titanium Upgrade: 7 diamonds round the metal's ingot, with end stone (Enderite), a quartz block (Platinum), deepslate (Tungsten) or netherrack (Titanium) under it; a template, 7 diamonds and that block copy it. At a smithing table: the template, a Diamond piece (Netherite too for Tungsten and Titanium; Tungsten too for Titanium) and the ingot make that piece in the new metal, enchantments kept"
   ],
   [
-   "Hammer and Excavator (Tungsten, Titanium)",
+   "Hammer and Excavator (Enderite, Emerald, Platinum, Tungsten, Titanium; Vanilla Plus has iron, diamond and netherite ones)",
    "Hammer: 3 blocks of the metal across the top, 2 sticks below. Excavator: 1 block over 2 sticks"
   ],
   [
@@ -353,6 +353,48 @@ export const GUIDE = {
    ],
    "rows": [
     [
+     "Enderite Hammer",
+     "4683",
+     "6",
+     "6",
+     "3 × 3 of what a pickaxe digs (sneak: one block)"
+    ],
+    [
+     "Enderite Excavator",
+     "4683",
+     "6",
+     "5",
+     "3 × 3 of what a shovel digs (sneak: one block)"
+    ],
+    [
+     "Emerald Hammer",
+     "4683",
+     "6",
+     "6",
+     "3 × 3 of what a pickaxe digs (sneak: one block)"
+    ],
+    [
+     "Emerald Excavator",
+     "4683",
+     "6",
+     "5",
+     "3 × 3 of what a shovel digs (sneak: one block)"
+    ],
+    [
+     "Platinum Hammer",
+     "6087",
+     "7",
+     "6",
+     "3 × 3 of what a pickaxe digs (sneak: one block)"
+    ],
+    [
+     "Platinum Excavator",
+     "6087",
+     "7",
+     "5",
+     "3 × 3 of what a shovel digs (sneak: one block)"
+    ],
+    [
      "Tungsten Hammer",
      "7617",
      "8",
@@ -418,14 +460,14 @@ export const GUIDE = {
      "1 Wolframite + 1 Scheelite ingot (overworld)",
      "Sword Fire Aspect II, bow Flame (by themselves); pickaxe cuts obsidian fast and smelts what it mines (sneak + use to switch)",
      "Fire Resistance",
-     "Hammer and Excavator (3 × 3)"
+     "—"
     ],
     [
      "Titanium",
      "1 Rutile + 1 Ilmenite ingot (Nether, as rare as Ancient Debris)",
      "Efficiency V on tools, Sharpness V on the sword, Power V on the bow, Unbreaking III on everything (by themselves); always glinting",
      "Speed",
-     "Titanium Armored Elytra; Hammer and Excavator (3 × 3); Protection IV on every armor piece"
+     "Titanium Armored Elytra; Protection IV on every armor piece"
     ]
    ]
   },

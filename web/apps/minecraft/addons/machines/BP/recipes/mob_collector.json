@@ -29,6 +29,11 @@
     "result": {
       "item": "machines:mob_collector",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

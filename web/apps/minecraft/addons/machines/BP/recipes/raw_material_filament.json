@@ -23,6 +23,11 @@
     "result": {
       "item": "machines:raw_material_filament",
       "count": 16
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

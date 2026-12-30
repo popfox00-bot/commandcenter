@@ -26,6 +26,11 @@
     "result": {
       "item": "structs:builders_wand",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

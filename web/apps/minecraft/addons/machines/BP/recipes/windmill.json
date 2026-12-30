@@ -26,6 +26,11 @@
     "result": {
       "item": "machines:windmill",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

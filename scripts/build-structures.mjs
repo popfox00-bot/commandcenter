@@ -12,8 +12,8 @@ const BP = join(ROOT, 'BP'); const RP = join(ROOT, 'RP');
 for (const d of ['items', 'recipes']) rmSync(join(BP, d), { recursive: true, force: true });
 for (const d of ['textures', 'texts']) rmSync(join(RP, d), { recursive: true, force: true });
 // (Raise VERSION with every change, or Minecraft may keep the copy it has.)
-const VERSION = [1, 3, 4]; const MIN_ENGINE = [1, 26, 50];
-const HISTORY = [['1.3.4', "a pack can give its own guide book (the shared guide runtime)"], ['1.3.3', "guide books past 50 pages come as volumes"], ['1.3.2', "guide books can carry comparison tables (the shared guide runtime)"], ['1.3.1', "/instructions MiningPlus (the Ore Finder pack is Mining Plus now)"], ['1.3.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['1.2.1', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.2.0', 'placements, Litematica\'s way: a design laid out as a ghost (green sparks where blocks go, red flames where they\'re wrong), one layer at a time; move, turn and mirror it; the material list; the verifier; build a layer from your inventory'], ['1.1.2', 'a guide book on first getting one of its items, and /instructions'], ['1.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
+const VERSION = [1, 3, 5]; const MIN_ENGINE = [1, 26, 50];
+const HISTORY = [['1.3.5', "the Builder's Wand craftable again (its recipe needed an unlock)"], ['1.3.4', "a pack can give its own guide book (the shared guide runtime)"], ['1.3.3', "guide books past 50 pages come as volumes"], ['1.3.2', "guide books can carry comparison tables (the shared guide runtime)"], ['1.3.1', "/instructions MiningPlus (the Ore Finder pack is Mining Plus now)"], ['1.3.0', 'menus redesigned in the shared Command Center style: tiles (four across, an icon over a name) or cards (two across, an icon beside two lines) on rounded dark panels, instead of the plain list'], ['1.2.1', '/instructions (and /tycoon, /minimap) work in worlds without cheats'], ['1.2.0', 'placements, Litematica\'s way: a design laid out as a ghost (green sparks where blocks go, red flames where they\'re wrong), one layer at a time; move, turn and mirror it; the material list; the verifier; build a layer from your inventory'], ['1.1.2', 'a guide book on first getting one of its items, and /instructions'], ['1.1.1', 'vanilla-style item art: outlines in each item\'s own colour, top-left light, vanilla shapes'], ['1.1.0', 'mirroring and a preview outline, blueprints, undo, Survival builds from nearby chests, a library of ready-made designs'], ['1.0.0', 'first release: select a build with the Builder\'s Wand, save it, and have it build itself up anywhere']];
 const V = `v${VERSION.join('.')}`;
 const historyText = `${V} (Command Center). Changes: ${HISTORY.map(([v, what]) => `${v}: ${what}`).join('; ')}.`;
 // (Fixed, so an update replaces the pack rather than adding a second one.)
@@ -21,7 +21,10 @@ const UUID = {
   bp: '2f7a9c41-8e3d-4b6a-9d15-7c0e4a2b8f61', bpData: '5d1b8e3f-2a6c-4f9d-8b47-1e9c3a7d5f02', bpScript: '8a4e2c9b-6f1d-4d3a-b5e8-2c7f0a9d4e13',
   rp: 'b3c8f1a6-4d9e-4a2b-8f7c-5e1a9d3b6c24', rpRes: 'e6f2b9d4-1a8c-4e5b-9d3f-7a0c2e8b4f35',
 };
-const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(o, null, 2)}\n`); };
+// (Recipes at format 1.20.10 and later need an 'unlock', or Minecraft drops them: every one of Mojang's has one.
+// Ours are known from the start.)
+const unlocked = (o) => { for (const k of ['minecraft:recipe_shaped', 'minecraft:recipe_shapeless']) if (o?.[k] && !o[k].unlock) o[k].unlock = [{ context: 'AlwaysUnlocked' }]; return o; };
+const json = (p, o) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(unlocked(o), null, 2)}\n`); };
 json(join(BP, 'manifest.json'), {
   format_version: 2,
   header: { name: `Structures ${V}`, description: `Select a build with the Builder's Wand, save it, and have it build itself up anywhere, layer by layer (Survival: from your inventory). ${historyText}`, uuid: UUID.bp, version: VERSION, min_engine_version: MIN_ENGINE },

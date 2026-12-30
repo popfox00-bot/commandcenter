@@ -23,6 +23,11 @@
     "result": {
       "item": "machines:power_cable",
       "count": 16
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

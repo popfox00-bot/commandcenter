@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:elevator",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

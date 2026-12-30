@@ -157,3 +157,12 @@ test('a pack needing a beta script module is known (it goes beside the mix, not 
   const load = (dir) => ({ files: [{ path: 'BP/manifest.json', bytes: new Uint8Array(readFileSync(join(ADDONS, dir, 'BP/manifest.json'))) }] });
   assert.deepEqual(dirs.filter((d) => needsBeta(load(d))), ['ore-finder']);
 });
+
+test('every crafting recipe in every pack has an unlock (Minecraft drops a 1.20.10+ recipe without one, as filament and the feeder were)', () => {
+  const dirs = ['ore-finder', 'enderite', 'vanilla-plus', 'structures', 'machines', 'tycoon', 'minimap']; let n = 0;
+  for (const d of dirs) for (const f of read(d, 'files.json').files.filter((x) => x.startsWith('BP/recipes/'))) {
+    const r = read(d, f); const body = r['minecraft:recipe_shaped'] ?? r['minecraft:recipe_shapeless']; if (!body) continue;
+    assert.ok(Array.isArray(body.unlock) && body.unlock.length, `${d}/${f}: no unlock`); n++;
+  }
+  assert.ok(n > 250, `${n} recipes checked`);
+});

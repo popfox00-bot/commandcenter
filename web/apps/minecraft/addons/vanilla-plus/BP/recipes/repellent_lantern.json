@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:repellent_lantern",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

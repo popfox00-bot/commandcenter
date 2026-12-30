@@ -24,6 +24,11 @@
     "result": {
       "item": "vplus:seed_planter",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -16,7 +16,7 @@ const info = read('files.json');
 test('the pack: stable script modules (no experiments), every item with an icon, three blocks, a backpack\'s hidden container, the recipes', () => {
   const bp = read('BP/manifest.json'); const rp = read('RP/manifest.json');
   assert.deepEqual(bp.dependencies.filter((d) => d.module_name && d.version.includes('beta')), []);
-  assert.match(bp.header.name, /^Vanilla Plus v1\.9\.0$/); assert.match(bp.header.description, /Changes: 1\.9\.0: .*1\.8\.4: .*1\.8\.3: .*1\.8\.2: .*1\.8\.1: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
+  assert.match(bp.header.name, /^Vanilla Plus v1\.9\.1$/); assert.match(bp.header.description, /Changes: 1\.9\.1: .*1\.9\.0: .*1\.8\.4: .*1\.8\.3: .*1\.8\.2: .*1\.8\.1: .*1\.7\.1: .*1\.7\.0: .*1\.6\.0: .*1\.5\.1: .*1\.5\.0: .*1\.4\.0: .*1\.0\.0/);
   assert.ok(bp.dependencies.some((d) => d.uuid === rp.header.uuid));
   for (const f of info.files) assert.ok(existsSync(join(ROOT, f)), f);
   const tex = read('RP/textures/item_texture.json').texture_data;
@@ -468,4 +468,16 @@ test('a pickaxe used on a block (not sneaking) places a torch from your inventor
   use({ x: 2, y: 64, z: 0 }, 'Up'); assert.equal(dim.typeAt(2, 65, 0), 'minecraft:torch');
   dim.setBlock(5, 64, 0, 'minecraft:chest'); assert.equal(use({ x: 5, y: 64, z: 0 }, 'Up').cancel, false, 'a chest opens as usual');
   p.inv[5] = undefined; dim.setBlock(7, 64, 0, 'minecraft:stone'); assert.equal(use({ x: 7, y: 64, z: 0 }, 'Up').cancel, false, 'no torches: nothing');
+});
+
+test('tree feller: a tall 2 × 2 spruce (160 logs) comes down whole; ores keep their 64-block cap', () => {
+  const d = fresh('minecraft:air'); const s = new Player(d, { x: 6, y: 0, z: 0 });
+  for (let y = 1; y <= 40; y++) for (const [x, z] of [[0, 0], [1, 0], [0, 1], [1, 1]]) d.setBlock(x, y, z, 'minecraft:spruce_log');
+  s.isSneaking = true; s.hand = new ItemStack('minecraft:netherite_axe'); s.hand.dur.maxDurability = 2031;
+  for (const [x, z] of [[1, 0], [0, 1], [1, 1]]) d.setBlock(x, 0, z, 'minecraft:spruce_log'); // (the stump's other three)
+  brk(s, d, { x: 0, y: 0, z: 0 }, 'minecraft:spruce_log', s.hand);
+  assert.equal(destroyed(d), 163, 'every log, to the top');
+  const ore = fresh('minecraft:stone'); for (let x = 1; x <= 100; x++) ore.setBlock(x, 0, 0, 'minecraft:coal_ore');
+  const q = new Player(ore, { x: 0, y: 5, z: 0 }); q.isSneaking = true; q.hand = new ItemStack('minecraft:netherite_pickaxe'); q.hand.dur.maxDurability = 2031;
+  brk(q, ore, { x: 0, y: 0, z: 0 }, 'minecraft:coal_ore', q.hand); assert.equal(destroyed(ore), 64);
 });

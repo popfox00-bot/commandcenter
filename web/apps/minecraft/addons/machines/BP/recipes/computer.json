@@ -32,6 +32,11 @@
     "result": {
       "item": "machines:computer",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:full_bright_lens",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

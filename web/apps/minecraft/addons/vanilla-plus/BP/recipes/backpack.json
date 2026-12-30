@@ -26,6 +26,11 @@
     "result": {
       "item": "vplus:backpack",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -7,6 +7,8 @@ export const id = (s) => `${NS}:${s}`;
 /** Ores a vein miner takes whole (any block whose id ends in _ore, plus these). */
 export const ORE_EXTRAS = ['minecraft:ancient_debris', 'minecraft:amethyst_cluster', 'minecraft:glowstone', 'minecraft:obsidian'];
 export const VEIN_CAP = 64;
+/** A whole tree, however tall (a 2 × 2 spruce or jungle tree has well over 64 logs). */
+export const TREE_CAP = 512;
 
 /** Crops: their mature state, and what replants them. */
 export const CROPS = {

@@ -29,6 +29,11 @@
     "result": {
       "item": "machines:phone",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:iron_excavator",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -26,6 +26,11 @@
     "result": {
       "item": "tycoon:tycoon_starter",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

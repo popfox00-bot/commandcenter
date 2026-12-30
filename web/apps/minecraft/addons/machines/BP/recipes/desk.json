@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "machines:desk"
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

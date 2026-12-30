@@ -3250,6 +3250,10 @@ time), so they're read and built the next time the app is worked on (CLAUDE.md).
     as Minecraft's own (custom items can't). The guide book is its own (`bookPages()`, the card's `book`, used by the
     shared runtime in place of the generated text): one subject a page, a bold title then short lines led by the items'
     pictures from a font page (`RP/font/glyph_E3.png`, `GLYPH_ICONS`: U+E300 on; the Minimap's page is E1).
+  - **2.4.0:** hammers and excavators for every metal (`BIG_TIERS`, `bigBlockOf`: Emerald's from emerald blocks, with
+    Fortune III). Recipes: Machines, Vanilla Plus, Tycoon and Structures wrote format-1.20.10 crafting recipes without
+    `unlock`, which Minecraft drops (every one of Mojang's at that format has one); their builders now add
+    `{ context: 'AlwaysUnlocked' }`, and a test checks every pack's recipes.
   - **Tiers compared:** `tierTables()` in `metals.js` (Diamond, Netherite, then each tier: armor, tools, special features) is the card's `tables` (drawn as tables under Tiers and stats), a section of the guide book (`cc-guide.js`: any card's `tables`) and a page in the Machines library.
   - **Ore Finders:** 8 of an ore's drop around a compass (coal, raw iron/copper/gold, gold nuggets, redstone,
     lapis, diamonds, emeralds, quartz, ancient debris). Swinging it (Button 1) or using it outlines each matching

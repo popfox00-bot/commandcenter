@@ -4,7 +4,7 @@
 // armor as it's worn, and the block names.
 import * as ART from './enderite-art.mjs';
 import { join } from 'node:path';
-import { NS, id, gear, TOOLS, ARMOR, TIERS, statsOf, ORES, NETHER_STONES, EMERALD_VEINS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, POWERS, RANGED, bowId, shieldId, BIG_TIERS, bigToolsOf, TEMPLATES, templateId, fromPiece, rawBlockId, BOW_TEMPLATE } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
+import { NS, id, gear, TOOLS, ARMOR, TIERS, statsOf, ORES, NETHER_STONES, EMERALD_VEINS, LESSER, ALLOYS, METAL_BLOCKS, NUGGETS, ARMORED_ELYTRA, POWERS, RANGED, bowId, shieldId, BIG_TIERS, bigToolsOf, TEMPLATES, templateId, fromPiece, rawBlockId, BOW_TEMPLATE, bigBlockOf } from '../web/apps/minecraft/addons/ore-finder/BP/scripts/metals.js';
 
 const R = ART.ramp;
 // Each metal's colours: metal (the body), accent (gems, highlights), trim (bands, edges).
@@ -227,9 +227,9 @@ export function buildMetals({ BP, RP, json, write, items, names, itemTex, icons 
       item(full, `${t.name} ${cap(b.kind)}`, {
         'minecraft:max_stack_size': 1, 'minecraft:hand_equipped': true, 'minecraft:durability': { max_durability: b.durability }, 'minecraft:damage': { value: b.damage - 1 },
         'minecraft:enchantable': { slot: b.digs, value: t.enchant }, 'minecraft:digger': { use_efficiency: true, destroy_speeds: [{ block: { tags: `q.any_tag('${DIG[b.digs]}')` }, speed: b.speed }] },
-        'minecraft:tags': { tags: [TOOL_TAG[b.digs], 'minecraft:is_tool', 'minecraft:netherite_tier'] }, ...repair(t.ingot, b.durability), 'minecraft:rarity': t.rarity, ...(t.shiny ? { 'minecraft:glint': true } : {}),
+        'minecraft:tags': { tags: [TOOL_TAG[b.digs], 'minecraft:is_tool', t.base === 'netherite' ? 'minecraft:netherite_tier' : 'minecraft:diamond_tier'] }, ...repair(t.ingot, b.durability), 'minecraft:rarity': t.rarity, ...(t.shiny ? { 'minecraft:glint': true } : {}),
       }, 'equipment');
-      shaped(`${tier}_${b.kind}`, b.kind === 'hammer' ? ['BBB', ' S ', ' S '] : ['B', 'S', 'S'], { B: id(`${tier}_block`), S: 'minecraft:stick' }, full);
+      shaped(`${tier}_${b.kind}`, b.kind === 'hammer' ? ['BBB', ' S ', ' S '] : ['B', 'S', 'S'], { B: bigBlockOf(tier), S: 'minecraft:stick' }, full);
       saveItem(full, (t.shiny ? sparkle : (c) => c)(ART.icon(b.kind === 'hammer' ? ART.SHAPES.hammer : ART.SHAPES.shovel, mats(tier))));
     }
   }

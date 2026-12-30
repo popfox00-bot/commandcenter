@@ -26,6 +26,11 @@
     "result": {
       "item": "machines:auto_smelter",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

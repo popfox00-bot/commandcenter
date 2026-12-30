@@ -26,6 +26,11 @@
     "result": {
       "item": "machines:generator",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

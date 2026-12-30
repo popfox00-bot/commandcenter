@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:grappling_hook",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -22,6 +22,11 @@
     },
     "result": {
       "item": "machines:chair"
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

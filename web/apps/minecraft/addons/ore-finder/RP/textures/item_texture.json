@@ -293,6 +293,24 @@
     "miningplus_titanium_upgrade_smithing_template": {
       "textures": "textures/items/titanium_upgrade_smithing_template"
     },
+    "miningplus_enderite_hammer": {
+      "textures": "textures/items/enderite_hammer"
+    },
+    "miningplus_enderite_excavator": {
+      "textures": "textures/items/enderite_excavator"
+    },
+    "miningplus_emerald_hammer": {
+      "textures": "textures/items/emerald_hammer"
+    },
+    "miningplus_emerald_excavator": {
+      "textures": "textures/items/emerald_excavator"
+    },
+    "miningplus_platinum_hammer": {
+      "textures": "textures/items/platinum_hammer"
+    },
+    "miningplus_platinum_excavator": {
+      "textures": "textures/items/platinum_excavator"
+    },
     "miningplus_tungsten_hammer": {
       "textures": "textures/items/tungsten_hammer"
     },

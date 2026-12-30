@@ -29,6 +29,11 @@
     "result": {
       "item": "vplus:experience_bank",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

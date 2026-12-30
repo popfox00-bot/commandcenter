@@ -26,6 +26,11 @@
     "result": {
       "item": "vplus:waystone",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

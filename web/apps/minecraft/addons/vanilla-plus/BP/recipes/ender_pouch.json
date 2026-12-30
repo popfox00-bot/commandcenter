@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:ender_pouch",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

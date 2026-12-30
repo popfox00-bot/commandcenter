@@ -23,6 +23,11 @@
     "result": {
       "item": "vplus:building_wand",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }
